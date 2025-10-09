@@ -1,0 +1,72 @@
+::ng-deep {
+  .p-password {
+    width: 100%;
+    
+    input {
+      width: 100%;
+      padding: 12px 16px;
+      border-radius: 8px;
+      border: 2px solid #e5e7eb;
+      font-size: 16px;
+      transition: all 0.2s ease;
+      
+      &:focus {
+        border-color: #2563eb;
+        box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+        outline: none;
+      }
+    }
+  }
+
+  .p-inputtext {
+    padding: 12px 16px;
+    border-radius: 8px;
+    border: 2px solid #e5e7eb;
+    font-size: 16px;
+    transition: all 0.2s ease;
+    
+    &:focus {
+      border-color: #2563eb;
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+      outline: none;
+    }
+  }
+
+  .p-card {
+    border: none;
+    box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+    border-radius: 16px;
+    overflow: hidden;
+  }
+
+  .p-card-body {
+    padding: 2rem;
+  }
+
+  .p-checkbox {
+    .p-checkbox-box {
+      border-radius: 4px;
+      border: 2px solid #d1d5db;
+      
+      &.p-highlight {
+        background-color: #2563eb;
+        border-color: #2563eb;
+      }
+    }
+  }
+
+  .p-divider {
+    margin: 1.5rem 0;
+    
+    .p-divider-content {
+      background: white;
+      padding: 0 1rem;
+    }
+  }
+
+  .p-message {
+    border-radius: 8px;
+    margin-bottom: 1rem;
+  }
+}
+

@@ -1,0 +1,199 @@
+<?php
+
+namespace App\Infrastructure\Repositories;
+
+use App\Domain\Repositories\JobRepositoryInterface;
+use App\Domain\Entities\Job;
+use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Contracts\Pagination\LengthAwarePaginator;
+
+/**
+ * Job Repository Implementation
+ * 
+ * Concrete implementation of JobRepositoryInterface using Eloquent ORM.
+ */
+class JobRepository implements JobRepositoryInterface
+{
+    /**
+     * Find a job by ID.
+     */
+    public function findById(int $id): ?Job
+    {
+        return Job::with(['company', 'applications'])->find($id);
+    }
+
+    /**
+     * Get all jobs.
+     */
+    public function getAll(): Collection
+    {
+        return Job::with('company')->get();
+    }
+
+    /**
+     * Get paginated jobs.
+     */
+    public function getPaginated(int $perPage = 15): LengthAwarePaginator
+    {
+        return Job::with(['company', 'applications'])
+            ->orderBy('created_at', 'desc')
+            ->paginate($perPage);
+    }
+
+    /**
+     * Create a new job.
+     */
+    public function create(array $data): Job
+    {
+        return Job::create($data);
+    }
+
+    /**
+     * Update a job.
+     */
+    public function update(Job $job, array $data): Job
+    {
+        $job->update($data);
+        return $job->fresh(['company', 'applications']);
+    }
+
+    /**
+     * Delete a job.
+     */
+    public function delete(Job $job): bool
+    {
+        return $job->delete();
+    }
+
+    /**
+     * Get active jobs.
+     */
+    public function getActive(): Collection
+    {
+        return Job::active()
+            ->with('company')
+            ->orderBy('created_at', 'desc')
+            ->get();
+    }
+
+    /**
+     * Get jobs by company ID.
+     */
+    public function getByCompanyId(int $companyId): Collection
+    {
+        return Job::where('company_id', $companyId)
+            ->with(['company', 'applications'])
+            ->orderBy('created_at', 'desc')
+            ->get();
+    }
+
+    /**
+     * Find jobs by type.
+     */
+    public function findByType(string $type): Collection
+    {
+        return Job::byType($type)
+            ->active()
+            ->with('company')
+            ->get();
+    }
+
+    /**
+     * Find jobs by location.
+     */
+    public function findByLocation(string $location): Collection
+    {
+        return Job::byLocation($location)
+            ->active()
+            ->with('company')
+            ->get();
+    }
+
+    /**
+     * Find jobs by salary range.
+     */
+    public function findBySalaryRange(?float $minSalary = null, ?float $maxSalary = null): Collection
+    {
+        return Job::bySalaryRange($minSalary, $maxSalary)
+            ->active()
+            ->with('company')
+            ->get();
+    }
+
+    /**
+     * Search jobs by multiple criteria with pagination.
+     */
+    public function search(array $criteria, int $perPage = 15): LengthAwarePaginator
+    {
+        $query = Job::query()->with('company');
+
+        // Only show active jobs by default
+        if (!isset($criteria['include_inactive'])) {
+            $query->active();
+        }
+
+        if (isset($criteria['type'])) {
+            $query->byType($criteria['type']);
+        }
+
+        if (isset($criteria['location'])) {
+            $query->byLocation($criteria['location']);
+        }
+
+        if (isset($criteria['min_salary']) || isset($criteria['max_salary'])) {
+            $query->bySalaryRange($criteria['min_salary'] ?? null, $criteria['max_salary'] ?? null);
+        }
+
+        if (isset($criteria['company_id'])) {
+            $query->where('company_id', $criteria['company_id']);
+        }
+
+        if (isset($criteria['title'])) {
+            $query->where('title', 'like', '%' . $criteria['title'] . '%');
+        }
+
+        if (isset($criteria['description'])) {
+            $query->where('description', 'like', '%' . $criteria['description'] . '%');
+        }
+
+        return $query->orderBy('created_at', 'desc')->paginate($perPage);
+    }
+
+    /**
+     * Get jobs with company and applications count.
+     */
+    public function getAllWithRelations(): Collection
+    {
+        return Job::with('company')
+            ->withCount('applications')
+            ->orderBy('created_at', 'desc')
+            ->get();
+    }
+
+    /**
+     * Get recent jobs (created within last N days).
+     */
+    public function getRecent(int $days = 7): Collection
+    {
+        return Job::where('created_at', '>=', now()->subDays($days))
+            ->active()
+            ->with('company')
+            ->orderBy('created_at', 'desc')
+            ->get();
+    }
+
+    /**
+     * Get jobs that match worker skills.
+     */
+    public function getMatchingJobs(array $skills): Collection
+    {
+        $query = Job::active()->with('company');
+
+        foreach ($skills as $skill) {
+            $query->orWhere('requirements', 'like', '%' . $skill . '%')
+                  ->orWhere('description', 'like', '%' . $skill . '%');
+        }
+
+        return $query->orderBy('created_at', 'desc')->get();
+    }
+}

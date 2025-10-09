@@ -1,0 +1,117 @@
+<div class="min-h-screen flex items-center justify-center bg-gradient-to-br from-blue-50 to-indigo-100 py-12 px-4 sm:px-6 lg:px-8">
+  <div class="max-w-md w-full">
+    <div class="text-center mb-8">
+      <div class="flex justify-center mb-6">
+        <div class="bg-blue-600 p-4 rounded-full shadow-lg">
+          <i class="pi pi-building text-4xl text-white"></i>
+        </div>
+      </div>
+      <h2 class="text-3xl font-bold text-gray-900 mb-2">Company Login</h2>
+      <p class="text-gray-600">Sign in to your employer account</p>
+    </div>
+
+    <p-card class="shadow-xl border-0 rounded-2xl overflow-hidden">
+      @if (errorMessage) {
+        <p-message severity="error" [text]="errorMessage" styleClass="mb-4 w-full"></p-message>
+      }
+
+      <form [formGroup]="loginForm" (ngSubmit)="onSubmit()" class="space-y-4">
+        <!-- Email -->
+        <div class="field">
+          <label for="email" class="block text-sm font-medium text-gray-700 mb-2">
+            Company Email <span class="text-red-500">*</span>
+          </label>
+          <input 
+            pInputText 
+            id="email" 
+            type="email" 
+            formControlName="email"
+            placeholder="Enter your company email"
+            [class.ng-invalid]="isFieldInvalid('email')"
+            class="w-full" />
+          @if (isFieldInvalid('email')) {
+            <small class="text-red-500 mt-1 block">{{ getFieldError('email') }}</small>
+          }
+        </div>
+
+        <!-- Password -->
+        <div class="field">
+          <label for="password" class="block text-sm font-medium text-gray-700 mb-2">
+            Password <span class="text-red-500">*</span>
+          </label>
+          <p-password 
+            id="password" 
+            formControlName="password"
+            [feedback]="false"
+            [toggleMask]="true"
+            placeholder="Enter your password"
+            [inputStyleClass]="'w-full'"
+            styleClass="w-full">
+          </p-password>
+          @if (isFieldInvalid('password')) {
+            <small class="text-red-500 mt-1 block">{{ getFieldError('password') }}</small>
+          }
+        </div>
+
+        <!-- Remember Me & Forgot Password -->
+        <div class="flex items-center justify-between">
+          <div class="flex items-center">
+            <p-checkbox 
+              formControlName="rememberMe" 
+              [binary]="true" 
+              inputId="rememberMe">
+            </p-checkbox>
+            <label for="rememberMe" class="ml-2 text-sm text-gray-700 cursor-pointer">
+              Remember me
+            </label>
+          </div>
+          <a routerLink="/company/auth/forgot-password" class="text-sm text-blue-600 hover:text-blue-700">
+            Forgot password?
+          </a>
+        </div>
+
+        <!-- Submit Button -->
+        <button 
+          pButton 
+          type="submit" 
+          label="Sign In to Company Portal" 
+          icon="pi pi-sign-in"
+          [loading]="isLoading()"
+          [disabled]="isLoading()"
+          class="w-full bg-blue-600 hover:bg-blue-700 text-white font-semibold py-3 px-6 rounded-lg transition-all duration-200 shadow-md hover:shadow-lg transform hover:-translate-y-0.5">
+        </button>
+      </form>
+
+      <!-- Divider -->
+      <p-divider align="center">
+        <span class="text-sm text-gray-500">OR</span>
+      </p-divider>
+
+      <!-- Google Sign In -->
+      <button 
+        pButton 
+        label="Continue with Google" 
+        icon="pi pi-google"
+        [outlined]="true"
+        severity="secondary"
+        class="w-full border-2 border-gray-300 hover:border-gray-400 text-gray-700 hover:text-gray-900 font-semibold py-3 px-6 rounded-lg transition-all duration-200 hover:bg-gray-50">
+      </button>
+
+      <!-- Register Link -->
+      <div class="text-center mt-6">
+        <p class="text-sm text-gray-600">
+          Don't have a company account? 
+          <a routerLink="/company/auth/register" class="text-blue-600 hover:text-blue-700 font-medium">
+            Register your company
+          </a>
+        </p>
+        <p class="text-xs text-gray-500 mt-2">
+          Are you a job seeker? 
+          <a routerLink="/auth/login" class="text-blue-600 hover:text-blue-700 font-medium">
+            Job Seeker Login
+          </a>
+        </p>
+      </div>
+    </p-card>
+  </div>
+</div>

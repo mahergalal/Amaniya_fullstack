@@ -1,0 +1,91 @@
+<div class="min-h-screen flex items-center justify-center bg-gradient-to-br from-gray-900 to-gray-700 py-12 px-4 sm:px-6 lg:px-8">
+  <div class="max-w-md w-full">
+    <div class="text-center mb-8">
+      <div class="flex justify-center mb-6">
+        <div class="bg-red-600 p-4 rounded-full shadow-lg">
+          <i class="pi pi-shield text-4xl text-white"></i>
+        </div>
+      </div>
+      <h2 class="text-3xl font-bold text-white mb-2">Super Admin Access</h2>
+      <p class="text-gray-300">System super administrator login</p>
+    </div>
+
+    <p-card class="shadow-2xl border-0 rounded-2xl overflow-hidden bg-gray-800">
+      @if (errorMessage) {
+        <p-message severity="error" [text]="errorMessage" styleClass="mb-4 w-full"></p-message>
+      }
+
+      <form [formGroup]="loginForm" (ngSubmit)="onSubmit()" class="space-y-4">
+        <!-- Email -->
+        <div class="field">
+          <label for="email" class="block text-sm font-medium text-gray-300 mb-2">
+            Admin Email <span class="text-red-400">*</span>
+          </label>
+          <input 
+            pInputText 
+            id="email" 
+            type="email" 
+            formControlName="email"
+            placeholder="Enter admin email"
+            [class.ng-invalid]="isFieldInvalid('email')"
+            class="w-full bg-gray-700 text-white border-gray-600" />
+          @if (isFieldInvalid('email')) {
+            <small class="text-red-400 mt-1 block">{{ getFieldError('email') }}</small>
+          }
+        </div>
+
+        <!-- Password -->
+        <div class="field">
+          <label for="password" class="block text-sm font-medium text-gray-300 mb-2">
+            Password <span class="text-red-400">*</span>
+          </label>
+          <p-password 
+            id="password" 
+            formControlName="password"
+            [feedback]="false"
+            [toggleMask]="true"
+            placeholder="Enter admin password"
+            [inputStyleClass]="'w-full bg-gray-700 text-white border-gray-600'"
+            styleClass="w-full">
+          </p-password>
+          @if (isFieldInvalid('password')) {
+            <small class="text-red-400 mt-1 block">{{ getFieldError('password') }}</small>
+          }
+        </div>
+
+        <!-- Remember Me -->
+        <div class="flex items-center">
+          <p-checkbox 
+            formControlName="rememberMe" 
+            [binary]="true" 
+            inputId="rememberMe">
+          </p-checkbox>
+          <label for="rememberMe" class="ml-2 text-sm text-gray-300 cursor-pointer">
+            Remember me
+          </label>
+        </div>
+
+        <!-- Submit Button -->
+        <button 
+          pButton 
+          type="submit" 
+          label="Access Super Admin Panel" 
+          icon="pi pi-shield"
+          [loading]="isLoading()"
+          [disabled]="isLoading()"
+          class="w-full bg-red-600 hover:bg-red-700 text-white font-semibold py-3 px-6 rounded-lg transition-all duration-200 shadow-md hover:shadow-lg transform hover:-translate-y-0.5">
+        </button>
+      </form>
+
+      <!-- Warning Notice -->
+      <div class="mt-6 p-4 bg-red-900 bg-opacity-30 border border-red-700 rounded-lg">
+        <div class="flex items-center">
+          <i class="pi pi-exclamation-triangle text-red-400 mr-2"></i>
+          <p class="text-sm text-red-300">
+            <strong>Warning:</strong> This is a restricted area. Unauthorized access is prohibited.
+          </p>
+        </div>
+      </div>
+    </p-card>
+  </div>
+</div>

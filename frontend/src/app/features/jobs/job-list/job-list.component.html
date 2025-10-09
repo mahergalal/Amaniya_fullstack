@@ -1,0 +1,244 @@
+<app-header></app-header>
+
+<main class="min-h-screen bg-gray-50">
+  <div class="container mx-auto px-4 py-8">
+    <div class="flex flex-col lg:flex-row gap-8">
+      <!-- Sidebar Filters -->
+      <aside class="lg:w-1/4">
+        <div class="filter-card">
+          <p-card header="Search Filters" styleClass="sticky top-24">
+            <form [formGroup]="filterForm" class="space-y-6">
+            <!-- Search Keyword -->
+            <div class="field">
+              <label for="keyword" class="block text-sm font-medium text-gray-700 mb-2">
+                Keywords
+              </label>
+              <span class="p-input-icon-left w-full">
+                <i class="pi pi-search"></i>
+                <input 
+                  pInputText 
+                  id="keyword"
+                  formControlName="keyword"
+                  placeholder="Job title, keywords..."
+                  class="w-full" />
+              </span>
+            </div>
+
+            <!-- Location -->
+            <div class="field">
+              <label for="location" class="block text-sm font-medium text-gray-700 mb-2">
+                Location
+              </label>
+              <span class="p-input-icon-left w-full">
+                <i class="pi pi-map-marker"></i>
+                <input 
+                  pInputText 
+                  id="location"
+                  formControlName="location"
+                  placeholder="City, country..."
+                  class="w-full" />
+              </span>
+            </div>
+
+            <!-- Job Type -->
+            <div class="field">
+              <label for="type" class="block text-sm font-medium text-gray-700 mb-2">
+                Job Type
+              </label>
+              <p-dropdown 
+                id="type"
+                formControlName="type"
+                [options]="jobTypes"
+                optionLabel="label"
+                optionValue="value"
+                placeholder="Select type"
+                styleClass="w-full">
+              </p-dropdown>
+            </div>
+
+            <!-- Salary Range -->
+            <div class="field">
+              <label class="block text-sm font-medium text-gray-700 mb-2">
+                Salary Range
+              </label>
+              <p-slider 
+                [(ngModel)]="salaryRange"
+                [ngModelOptions]="{standalone: true}"
+                (onChange)="onSalaryRangeChange($event)"
+                [range]="true"
+                [min]="0"
+                [max]="200000"
+                [step]="10000">
+              </p-slider>
+              <div class="flex justify-between mt-2 text-sm text-gray-600">
+                <span>{{ formatSalary(salaryRange()[0]) }}</span>
+                <span>{{ formatSalary(salaryRange()[1]) }}</span>
+              </div>
+            </div>
+
+            <!-- Quick Location Filters -->
+            <div class="quick-filters">
+              <div class="filter-section">
+                <div class="section-title">Popular Locations</div>
+                <div class="filter-buttons">
+                  @for (location of popularLocations; track location) {
+                    <button 
+                      type="button"
+                      class="filter-btn"
+                      [class.active]="filterForm.get('location')?.value === location"
+                      (click)="selectLocation(location)">
+                      {{ location }}
+                    </button>
+                  }
+                </div>
+              </div>
+
+              <!-- Quick Category Filters -->
+              <div class="filter-section">
+                <div class="section-title">Popular Categories</div>
+                <div class="filter-buttons">
+                  @for (category of popularCategories; track category) {
+                    <button 
+                      type="button"
+                      class="filter-btn"
+                      [class.active]="filterForm.get('keyword')?.value === category"
+                      (click)="selectCategory(category)">
+                      {{ category }}
+                    </button>
+                  }
+                </div>
+              </div>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="filter-buttons flex flex-col gap-2">
+              <button 
+                pButton 
+                label="Apply Filters" 
+                icon="pi pi-search"
+                (click)="onSearch()"
+                class="w-full"
+                [disabled]="isLoading()">
+              </button>
+              <button 
+                pButton 
+                label="Clear All" 
+                icon="pi pi-times"
+                [outlined]="true"
+                severity="secondary"
+                (click)="onClearFilters()"
+                class="w-full">
+              </button>
+            </div>
+          </form>
+        </p-card>
+        </div>
+      </aside>
+
+      <!-- Main Content -->
+      <div class="flex-1">
+        <!-- Results Header -->
+        <div class="bg-white rounded-lg shadow-sm p-6 mb-6">
+          <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+            <div>
+              <h1 class="text-2xl font-bold text-gray-900 mb-1">Browse Jobs</h1>
+              @if (!isLoading()) {
+                <p class="text-gray-600">
+                  Showing {{ jobs().length }} of {{ totalRecords() }} jobs
+                </p>
+              }
+            </div>
+          </div>
+          
+          <!-- Active Filters -->
+          @if (hasActiveFilters()) {
+            <div class="active-filters mt-4">
+              <p class="text-sm text-gray-700 mb-2 font-medium">Active Filters:</p>
+              @for (filter of activeFilters(); track filter.key) {
+                <span class="filter-tag">
+                  {{ filter.label }}: {{ filter.value }}
+                  <i class="pi pi-times remove-filter" (click)="removeFilter(filter.key)"></i>
+                </span>
+              }
+            </div>
+          }
+        </div>
+
+        <!-- Jobs Grid -->
+        @if (isLoading()) {
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            @for (item of [1,2,3,4,5,6]; track item) {
+              <p-card>
+                <p-skeleton width="100%" height="150px"></p-skeleton>
+                <p-skeleton width="80%" height="20px" styleClass="mt-4"></p-skeleton>
+                <p-skeleton width="60%" height="15px" styleClass="mt-2"></p-skeleton>
+              </p-card>
+            }
+          </div>
+        } @else if (jobs().length > 0) {
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+            @for (job of jobs(); track job.id) {
+              <app-job-card 
+                [job]="job"
+                (apply)="onApplyJob($event)"
+                (view)="onViewJob($event)">
+              </app-job-card>
+            }
+          </div>
+
+          <!-- Pagination -->
+          @if (totalRecords() > perPage()) {
+            <div class="flex justify-center">
+              <p-paginator 
+                [first]="(currentPage() - 1) * perPage()"
+                [rows]="perPage()"
+                [totalRecords]="totalRecords()"
+                [rowsPerPageOptions]="[12, 24, 48]"
+                (onPageChange)="onPageChange($event)">
+              </p-paginator>
+            </div>
+          }
+        } @else {
+          <div class="bg-white rounded-lg shadow-sm p-12 text-center">
+            <div class="max-w-md mx-auto">
+              <i class="pi pi-search text-6xl text-gray-300 mb-4"></i>
+              <h3 class="text-xl font-semibold text-gray-900 mb-2">No jobs found</h3>
+              <p class="text-gray-600 mb-6">
+                @if (hasActiveFilters()) {
+                  We couldn't find any jobs matching your current filters.
+                } @else {
+                  There are no jobs available at the moment.
+                }
+              </p>
+              @if (hasActiveFilters()) {
+                <div class="space-y-3">
+                  <button 
+                    pButton 
+                    label="Clear All Filters" 
+                    icon="pi pi-times"
+                    (click)="onClearFilters()"
+                    class="w-full sm:w-auto">
+                  </button>
+                  <p class="text-sm text-gray-500">
+                    Try removing some filters to see more results
+                  </p>
+                </div>
+              } @else {
+                <button 
+                  pButton 
+                  label="Browse All Jobs" 
+                  icon="pi pi-refresh"
+                  (click)="loadJobs()"
+                  class="w-full sm:w-auto">
+                </button>
+              }
+            </div>
+          </div>
+        }
+      </div>
+    </div>
+  </div>
+</main>
+
+<app-footer></app-footer>
+

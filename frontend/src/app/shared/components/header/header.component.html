@@ -1,0 +1,75 @@
+<header class="sticky top-0 z-50 bg-white border-b border-gray-200 shadow-sm">
+  <div class="container mx-auto px-4">
+    <div class="flex items-center justify-between h-16">
+      <!-- Logo -->
+      <div class="flex items-center space-x-4">
+        <a routerLink="/" class="flex items-center space-x-2">
+          <i class="pi pi-briefcase text-3xl text-primary-600"></i>
+          <span class="text-2xl font-bold text-gray-900">Amaniya</span>
+        </a>
+      </div>
+
+      <!-- Desktop Navigation -->
+      <nav class="hidden md:flex items-center space-x-6">
+        @for (item of menuItems(); track item.label) {
+          <a 
+            [routerLink]="item.routerLink" 
+            routerLinkActive="text-primary-600"
+            [routerLinkActiveOptions]="{exact: item.routerLink === '/'}"
+            class="text-gray-700 hover:text-primary-600 transition-colors font-medium">
+            <i [class]="item.icon + ' mr-2'"></i>
+            {{ item.label }}
+          </a>
+        }
+      </nav>
+
+      <!-- Right Section -->
+      <div class="flex items-center space-x-4">
+        @if (isAuthenticated()) {
+          <!-- Notifications -->
+          <button 
+            pButton 
+            icon="pi pi-bell" 
+            [outlined]="true"
+            severity="secondary"
+            (click)="router.navigate(['/notifications'])"
+            class="relative">
+            @if (unreadNotifications() > 0) {
+              <span class="absolute -top-1 -right-1 bg-red-500 text-white text-xs rounded-full h-5 w-5 flex items-center justify-center">
+                {{ unreadNotifications() }}
+              </span>
+            }
+          </button>
+
+          <!-- User Menu -->
+          <div class="flex items-center space-x-3">
+            <p-avatar 
+              [label]="(user()?.name || 'U').charAt(0).toUpperCase()" 
+              styleClass="bg-primary-600 text-white cursor-pointer"
+              shape="circle"
+              (click)="op.toggle($event)">
+            </p-avatar>
+            <p-menu #op [model]="userMenuItems()" [popup]="true"></p-menu>
+          </div>
+        } @else {
+          <!-- Guest Buttons -->
+          <button 
+            pButton 
+            label="Login" 
+            icon="pi pi-sign-in" 
+            [outlined]="true"
+            severity="secondary"
+            routerLink="/auth/login">
+          </button>
+          <button 
+            pButton 
+            label="Register" 
+            icon="pi pi-user-plus"
+            routerLink="/auth/register">
+          </button>
+        }
+      </div>
+    </div>
+  </div>
+</header>
+

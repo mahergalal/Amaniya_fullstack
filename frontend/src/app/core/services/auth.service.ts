@@ -1,0 +1,167 @@
+import { Injectable, inject, signal } from '@angular/core';
+import { Router } from '@angular/router';
+import { Observable, tap } from 'rxjs';
+import { ApiService } from './api.service';
+import { User, AuthResponse, LoginRequest, RegisterRequest } from '../models';
+
+@Injectable({
+  providedIn: 'root'
+})
+export class AuthService {
+  private apiService = inject(ApiService);
+  private router = inject(Router);
+
+  // Signals for reactive state management
+  currentUser = signal<User | null>(null);
+  isAuthenticated = signal<boolean>(false);
+  isLoading = signal<boolean>(false);
+
+  private readonly TOKEN_KEY = 'auth_token';
+  private readonly USER_KEY = 'current_user';
+
+  constructor() {
+    this.loadUserFromStorage();
+  }
+
+  /**
+   * Load user from localStorage on app initialization
+   */
+  private loadUserFromStorage(): void {
+    const token = this.getToken();
+    const userStr = localStorage.getItem(this.USER_KEY);
+    
+    if (token && userStr) {
+      try {
+        const user = JSON.parse(userStr);
+        this.currentUser.set(user);
+        this.isAuthenticated.set(true);
+      } catch (error) {
+        this.clearAuth();
+      }
+    }
+  }
+
+  /**
+   * Login user
+   */
+  login(credentials: LoginRequest): Observable<AuthResponse> {
+    this.isLoading.set(true);
+    console.log('AuthService: Starting login with credentials:', credentials);
+    
+    return this.apiService.post<AuthResponse>('/auth/login', credentials).pipe(
+      tap((response: any) => {
+        console.log('AuthService: Login response received:', response);
+        if (response.success) {
+          this.setAuth(response.data.user, response.data.token);
+          this.navigateToDashboard(response.data.user);
+        }
+        this.isLoading.set(false);
+      }),
+      tap({
+        error: (error) => {
+          this.isLoading.set(false);
+          console.error('AuthService: Login error:', error);
+        }
+      })
+    );
+  }
+
+  /**
+   * Register new user
+   */
+  register(userData: RegisterRequest): Observable<AuthResponse> {
+    this.isLoading.set(true);
+    
+    return this.apiService.post<AuthResponse>('/auth/register', userData).pipe(
+      tap((response: any) => {
+        if (response.success) {
+          this.setAuth(response.data.user, response.data.token);
+          this.navigateToDashboard(response.data.user);
+        }
+        this.isLoading.set(false);
+      })
+    );
+  }
+
+  /**
+   * Logout user
+   */
+  logout(): Observable<any> {
+    return this.apiService.post('/auth/logout', {}).pipe(
+      tap(() => {
+        this.clearAuth();
+        this.router.navigate(['/auth/login']);
+      })
+    );
+  }
+
+  /**
+   * Get current user profile
+   */
+  getCurrentUser(): Observable<any> {
+    return this.apiService.get('/auth/me').pipe(
+      tap((response: any) => {
+        if (response.success && response.data) {
+          this.currentUser.set(response.data);
+          localStorage.setItem(this.USER_KEY, JSON.stringify(response.data));
+        }
+      })
+    );
+  }
+
+  /**
+   * Set authentication data
+   */
+  private setAuth(user: User, token: string): void {
+    this.currentUser.set(user);
+    this.isAuthenticated.set(true);
+    localStorage.setItem(this.TOKEN_KEY, token);
+    localStorage.setItem(this.USER_KEY, JSON.stringify(user));
+  }
+
+  /**
+   * Clear authentication data
+   */
+  private clearAuth(): void {
+    this.currentUser.set(null);
+    this.isAuthenticated.set(false);
+    localStorage.removeItem(this.TOKEN_KEY);
+    localStorage.removeItem(this.USER_KEY);
+  }
+
+  /**
+   * Get stored token
+   */
+  getToken(): string | null {
+    return localStorage.getItem(this.TOKEN_KEY);
+  }
+
+  /**
+   * Check if user has specific role
+   */
+  hasRole(role: string): boolean {
+    const user = this.currentUser();
+    return user ? user.role === role : false;
+  }
+
+  /**
+   * Navigate to appropriate dashboard based on role
+   */
+  private navigateToDashboard(user: User): void {
+    switch (user.role) {
+      case 'super_admin':
+        this.router.navigate(['/admin/dashboard']);
+        break;
+      case 'company_admin':
+      case 'hr_company':
+        this.router.navigate(['/company/dashboard']);
+        break;
+      case 'worker':
+        this.router.navigate(['/worker/dashboard']);
+        break;
+      default:
+        this.router.navigate(['/']);
+    }
+  }
+}
+

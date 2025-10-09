@@ -1,0 +1,164 @@
+import { Routes } from '@angular/router';
+import { authGuard } from './core/guards/auth.guard';
+import { guestGuard } from './core/guards/guest.guard';
+import { workerGuard, companyGuard, adminGuard } from './core/guards/role.guard';
+
+export const routes: Routes = [
+  // Public Routes
+  {
+    path: '',
+    loadComponent: () => import('./features/home/home.component').then(m => m.HomeComponent)
+  },
+  
+  // Worker Authentication Routes (Guest only)
+  {
+    path: 'auth',
+    canActivate: [guestGuard],
+    children: [
+      {
+        path: 'login',
+        loadComponent: () => import('./features/auth/login/login.component').then(m => m.LoginComponent)
+      },
+      {
+        path: 'register',
+        loadComponent: () => import('./features/auth/register/register.component').then(m => m.RegisterComponent)
+      }
+    ]
+  },
+
+  // Company Authentication Routes (Guest only)
+  {
+    path: 'company/auth',
+    canActivate: [guestGuard],
+    children: [
+      {
+        path: 'login',
+        loadComponent: () => import('./features/company-auth/login/company-login.component').then(m => m.CompanyLoginComponent)
+      },
+      {
+        path: 'register',
+        loadComponent: () => import('./features/company-auth/register/company-register.component').then(m => m.CompanyRegisterComponent)
+      }
+    ]
+  },
+
+  // Hidden Admin Authentication Route
+  {
+    path: 'system/admin/login',
+    canActivate: [guestGuard],
+    loadComponent: () => import('./features/admin-auth/login/admin-login.component').then(m => m.AdminLoginComponent)
+  },
+
+  // Jobs Routes (Public)
+  {
+    path: 'jobs',
+    children: [
+      {
+        path: '',
+        loadComponent: () => import('./features/jobs/job-list/job-list.component').then(m => m.JobListComponent)
+      },
+      {
+        path: ':id',
+        loadComponent: () => import('./features/jobs/job-detail/job-detail.component').then(m => m.JobDetailComponent)
+      }
+    ]
+  },
+
+  // Worker Routes
+  {
+    path: 'worker',
+    canActivate: [authGuard, workerGuard],
+    children: [
+      {
+        path: 'dashboard',
+        loadComponent: () => import('./features/dashboards/worker-dashboard/worker-dashboard.component').then(m => m.WorkerDashboardComponent)
+      },
+      {
+        path: 'profile',
+        loadComponent: () => import('./features/worker/profile/worker-profile.component').then(m => m.WorkerProfileComponent)
+      },
+      {
+        path: 'applications',
+        loadComponent: () => import('./features/worker/applications/worker-applications.component').then(m => m.WorkerApplicationsComponent)
+      },
+      {
+        path: '',
+        redirectTo: 'dashboard',
+        pathMatch: 'full'
+      }
+    ]
+  },
+
+  // Company Routes
+  {
+    path: 'company',
+    canActivate: [authGuard, companyGuard],
+    children: [
+      {
+        path: 'dashboard',
+        loadComponent: () => import('./features/dashboards/company-dashboard/company-dashboard.component').then(m => m.CompanyDashboardComponent)
+      },
+      {
+        path: 'profile',
+        loadComponent: () => import('./features/company/profile/company-profile.component').then(m => m.CompanyProfileComponent)
+      },
+      {
+        path: 'applications',
+        loadComponent: () => import('./features/company/applications/company-applications.component').then(m => m.CompanyApplicationsComponent)
+      },
+      {
+        path: 'jobs',
+        children: [
+          {
+            path: '',
+            loadComponent: () => import('./features/company/jobs/company-jobs.component').then(m => m.CompanyJobsComponent)
+          },
+          {
+            path: 'create',
+            loadComponent: () => import('./features/company/jobs/create-job/create-job.component').then(m => m.CreateJobComponent)
+          },
+          {
+            path: 'edit/:id',
+            loadComponent: () => import('./features/company/jobs/edit-job/edit-job.component').then(m => m.EditJobComponent)
+          }
+        ]
+      },
+      {
+        path: '',
+        redirectTo: 'dashboard',
+        pathMatch: 'full'
+      }
+    ]
+  },
+
+  // Admin Routes
+  {
+    path: 'admin',
+    canActivate: [authGuard, adminGuard],
+    children: [
+      {
+        path: 'dashboard',
+        loadComponent: () => import('./features/dashboards/admin-dashboard/admin-dashboard.component').then(m => m.AdminDashboardComponent)
+      },
+      {
+        path: 'users',
+        loadComponent: () => import('./features/admin/users/users.component').then(m => m.UsersComponent)
+      },
+      {
+        path: '',
+        redirectTo: 'dashboard',
+        pathMatch: 'full'
+      }
+    ]
+  },
+
+  // Error Routes
+  {
+    path: 'unauthorized',
+    loadComponent: () => import('./features/error/unauthorized/unauthorized.component').then(m => m.UnauthorizedComponent)
+  },
+  {
+    path: '**',
+    loadComponent: () => import('./features/error/not-found/not-found.component').then(m => m.NotFoundComponent)
+  }
+];

@@ -1,0 +1,215 @@
+<app-header></app-header>
+
+<main class="bg-gray-50">
+  <!-- Main Search Section -->
+  <section class="bg-blue-600 text-white py-12">
+    <div class="container mx-auto px-4">
+      <div class="max-w-6xl mx-auto">
+        <div class="text-center mb-8">
+          <h1 class="text-2xl font-bold mb-2">Search through 92,003 Jobs</h1>
+        </div>
+        
+        <!-- Search Form -->
+        <form [formGroup]="searchForm" (ngSubmit)="onSearch()" class="max-w-4xl mx-auto">
+          <div class="flex gap-3">
+            <div class="flex-1">
+              <input 
+                pInputText 
+                formControlName="keyword"
+                placeholder="Search by keywords, designation, company"
+                class="w-full h-12 text-gray-900 text-lg rounded-lg border-0" />
+            </div>
+            <button 
+              pButton 
+              type="submit"
+              label="Search Jobs" 
+              class="h-12 px-8 bg-blue-700 hover:bg-blue-800 rounded-lg font-semibold">
+            </button>
+          </div>
+        </form>
+
+        <!-- Employer CTA Card -->
+        <div class="max-w-4xl mx-auto mt-8">
+          <div class="bg-blue-500 rounded-lg p-6 text-center">
+            <h3 class="text-lg font-semibold mb-4">Let Employers Find You!</h3>
+            <div class="flex gap-3 justify-center">
+              <button 
+                pButton 
+                label="Register For Free" 
+                class="bg-red-500 hover:bg-red-600 border-0 px-6 py-2 rounded">
+              </button>
+              <button 
+                pButton 
+                label="Create Job Alert" 
+                [outlined]="true"
+                class="border-white text-white hover:bg-white hover:text-blue-500 px-6 py-2 rounded">
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Filter Cards Section -->
+  <section class="py-8">
+    <div class="container mx-auto px-4">
+      <div class="max-w-6xl mx-auto">
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <!-- Jobs By Location Card -->
+          <div class="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
+            <h3 class="text-lg font-semibold text-gray-900 mb-4">Jobs By Location</h3>
+            <div class="flex flex-wrap gap-2">
+              @for (location of popularLocations; track location) {
+                <button 
+                  type="button"
+                  (click)="searchForm.patchValue({location}); onSearch()"
+                  class="px-3 py-1.5 bg-gray-100 text-gray-700 rounded-md text-sm hover:bg-gray-200 transition-colors">
+                  {{ location }}
+                </button>
+              }
+              <button 
+                type="button"
+                class="px-3 py-1.5 bg-gray-100 text-gray-700 rounded-md text-sm hover:bg-gray-200 transition-colors">
+                +30 More
+              </button>
+            </div>
+          </div>
+
+          <!-- Jobs By Category Card -->
+          <div class="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
+            <h3 class="text-lg font-semibold text-gray-900 mb-4">Jobs By Category</h3>
+            <div class="flex flex-wrap gap-2">
+              @for (category of popularCategories; track category) {
+                <button 
+                  type="button"
+                  (click)="searchForm.patchValue({keyword: category}); onSearch()"
+                  class="px-3 py-1.5 bg-gray-100 text-gray-700 rounded-md text-sm hover:bg-gray-200 transition-colors">
+                  {{ category }}
+                </button>
+              }
+              <button 
+                type="button"
+                class="px-3 py-1.5 bg-gray-100 text-gray-700 rounded-md text-sm hover:bg-gray-200 transition-colors">
+                +97 More
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Jobs By Top Employers -->
+  <section class="py-8 bg-white">
+    <div class="container mx-auto px-4">
+      <div class="max-w-6xl mx-auto">
+        <h3 class="text-lg font-semibold text-gray-900 mb-6">Jobs By Top Employers</h3>
+        <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4">
+          @for (company of topEmployers; track company.name) {
+            <div class="bg-white border border-gray-200 rounded-lg p-4 text-center hover:shadow-md transition-shadow">
+              <div class="text-sm font-medium text-gray-700">{{ company.name }}</div>
+            </div>
+          }
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Career Reads -->
+  <section class="py-8 bg-gray-50">
+    <div class="container mx-auto px-4">
+      <div class="max-w-6xl mx-auto">
+        <div class="flex justify-between items-center mb-6">
+          <h3 class="text-lg font-semibold text-gray-900">Here are some good reads for your career!</h3>
+          <a href="#" class="text-blue-600 hover:text-blue-700 text-sm font-medium">View All</a>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+          @for (article of careerReads; track article.title) {
+            <div class="bg-white rounded-lg shadow-sm border border-gray-200 overflow-hidden">
+              <div class="h-40 bg-gray-200 flex items-center justify-center">
+                <i class="pi pi-image text-4xl text-gray-400"></i>
+              </div>
+              <div class="p-4">
+                <h4 class="font-semibold text-gray-900 mb-2">{{ article.title }}</h4>
+                <p class="text-gray-600 text-sm mb-3">{{ article.description }}</p>
+                <div class="flex justify-between items-center text-xs text-gray-500">
+                  <span>{{ article.views }} views</span>
+                  <span>{{ article.date }}</span>
+                </div>
+              </div>
+            </div>
+          }
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Trending Searches -->
+  <section class="py-8 bg-white">
+    <div class="container mx-auto px-4">
+      <div class="max-w-6xl mx-auto">
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+          <div>
+            <h3 class="text-lg font-semibold text-gray-900 mb-4">What kind of jobs are you looking for?</h3>
+            <div class="flex gap-3">
+              <input 
+                pInputText 
+                placeholder="Enter job title, skills, or company"
+                class="flex-1 h-10 text-sm" />
+              <button 
+                pButton 
+                label="Search" 
+                class="h-10 px-6 bg-blue-600 hover:bg-blue-700">
+              </button>
+            </div>
+          </div>
+          <div>
+            <h4 class="text-sm font-semibold text-gray-700 mb-3">Trending Searches</h4>
+            <div class="flex flex-wrap gap-2">
+              @for (search of trendingSearches; track search) {
+                <button 
+                  type="button"
+                  (click)="searchForm.patchValue({keyword: search}); onSearch()"
+                  class="px-3 py-1.5 bg-gray-100 text-gray-700 rounded-md text-sm hover:bg-gray-200 transition-colors">
+                  {{ search }}
+                </button>
+              }
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Mobile App Promotion -->
+  <section class="py-8 bg-gray-50">
+    <div class="container mx-auto px-4">
+      <div class="max-w-6xl mx-auto">
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 items-center">
+          <div>
+            <h3 class="text-xl font-semibold text-gray-900 mb-4">Download Amaniya App</h3>
+            <p class="text-gray-600 mb-4">Get job alerts and apply on the go with our mobile app.</p>
+            <div class="flex gap-4 mb-4">
+              <div class="w-24 h-24 bg-gray-300 rounded-lg flex items-center justify-center">
+                <i class="pi pi-qrcode text-2xl text-gray-500"></i>
+              </div>
+              <div class="flex flex-col gap-2">
+                <div class="w-32 h-10 bg-gray-300 rounded"></div>
+                <div class="w-32 h-10 bg-gray-300 rounded"></div>
+              </div>
+            </div>
+          </div>
+          <div class="text-center">
+            <div class="w-48 h-96 bg-gray-300 rounded-3xl mx-auto flex items-center justify-center">
+              <i class="pi pi-mobile text-6xl text-gray-500"></i>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<app-footer></app-footer>
+

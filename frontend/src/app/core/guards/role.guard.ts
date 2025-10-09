@@ -1,0 +1,31 @@
+import { inject } from '@angular/core';
+import { Router, CanActivateFn } from '@angular/router';
+import { AuthService } from '../services/auth.service';
+
+export const roleGuard = (allowedRoles: string[]): CanActivateFn => {
+  return (route, state) => {
+    const authService = inject(AuthService);
+    const router = inject(Router);
+
+    const user = authService.currentUser();
+    
+    if (!user) {
+      router.navigate(['/auth/login']);
+      return false;
+    }
+
+    if (allowedRoles.includes(user.role)) {
+      return true;
+    }
+
+    // User doesn't have required role
+    router.navigate(['/unauthorized']);
+    return false;
+  };
+};
+
+// Specific role guards for convenience
+export const workerGuard: CanActivateFn = roleGuard(['worker']);
+export const companyGuard: CanActivateFn = roleGuard(['company_admin', 'hr_company']);
+export const adminGuard: CanActivateFn = roleGuard(['super_admin']);
+

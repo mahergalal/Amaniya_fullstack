@@ -1,0 +1,169 @@
+<div class="min-h-screen flex items-center justify-center bg-gradient-to-br from-blue-50 to-indigo-100 py-12 px-4 sm:px-6 lg:px-8">
+  <div class="max-w-md w-full">
+    <div class="text-center mb-8">
+      <div class="flex justify-center mb-6">
+        <div class="bg-primary-600 p-4 rounded-full shadow-lg">
+          <i class="pi pi-user-plus text-4xl text-white"></i>
+        </div>
+      </div>
+      <h2 class="text-3xl font-bold text-gray-900 mb-2">Join as a Job Seeker</h2>
+      <p class="text-gray-600">Create your account and start finding your dream job</p>
+    </div>
+
+    <p-card class="shadow-xl border-0 rounded-2xl overflow-hidden">
+      @if (errorMessage) {
+        <p-message severity="error" [text]="errorMessage" styleClass="mb-4 w-full"></p-message>
+      }
+
+      <form [formGroup]="registerForm" (ngSubmit)="onSubmit()" class="space-y-4">
+        <!-- Full Name -->
+        <div class="field">
+          <label for="name" class="block text-sm font-medium text-gray-700 mb-2">
+            Full Name <span class="text-red-500">*</span>
+          </label>
+          <input 
+            pInputText 
+            id="name" 
+            type="text" 
+            formControlName="name"
+            placeholder="Enter your full name"
+            [class.ng-invalid]="isFieldInvalid('name')"
+            class="w-full" />
+          @if (isFieldInvalid('name')) {
+            <small class="text-red-500 mt-1 block">{{ getFieldError('name') }}</small>
+          }
+        </div>
+
+        <!-- Email -->
+        <div class="field">
+          <label for="email" class="block text-sm font-medium text-gray-700 mb-2">
+            Email Address <span class="text-red-500">*</span>
+          </label>
+          <input 
+            pInputText 
+            id="email" 
+            type="email" 
+            formControlName="email"
+            placeholder="Enter your email"
+            [class.ng-invalid]="isFieldInvalid('email')"
+            class="w-full" />
+          @if (isFieldInvalid('email')) {
+            <small class="text-red-500 mt-1 block">{{ getFieldError('email') }}</small>
+          }
+        </div>
+
+
+        <!-- Password -->
+        <div class="field">
+          <label for="password" class="block text-sm font-medium text-gray-700 mb-2">
+            Password <span class="text-red-500">*</span>
+          </label>
+          <p-password 
+            id="password" 
+            formControlName="password"
+            [toggleMask]="true"
+            placeholder="Create a strong password"
+            [inputStyleClass]="'w-full'"
+            styleClass="w-full">
+            <ng-template pTemplate="header">
+              <h6>Pick a password</h6>
+            </ng-template>
+            <ng-template pTemplate="footer">
+              <p-divider></p-divider>
+              <p class="mt-2 text-sm">Suggestions</p>
+              <ul class="pl-2 ml-2 mt-0 text-xs" style="line-height: 1.5">
+                <li>At least 8 characters</li>
+                <li>At least one lowercase letter</li>
+                <li>At least one uppercase letter</li>
+                <li>At least one number</li>
+              </ul>
+            </ng-template>
+          </p-password>
+          @if (isFieldInvalid('password')) {
+            <small class="text-red-500 mt-1 block">{{ getFieldError('password') }}</small>
+          }
+        </div>
+
+        <!-- Confirm Password -->
+        <div class="field">
+          <label for="password_confirmation" class="block text-sm font-medium text-gray-700 mb-2">
+            Confirm Password <span class="text-red-500">*</span>
+          </label>
+          <p-password 
+            id="password_confirmation" 
+            formControlName="password_confirmation"
+            [feedback]="false"
+            [toggleMask]="true"
+            placeholder="Re-enter your password"
+            [inputStyleClass]="'w-full'"
+            styleClass="w-full">
+          </p-password>
+          @if (isFieldInvalid('password_confirmation')) {
+            <small class="text-red-500 mt-1 block">{{ getFieldError('password_confirmation') }}</small>
+          }
+        </div>
+
+        <!-- Terms & Conditions -->
+        <div class="flex items-start">
+          <p-checkbox 
+            formControlName="agreeToTerms" 
+            [binary]="true" 
+            inputId="agreeToTerms">
+          </p-checkbox>
+          <label for="agreeToTerms" class="ml-2 text-sm text-gray-700 cursor-pointer">
+            I agree to the 
+            <a routerLink="/terms" class="text-primary-600 hover:text-primary-700">Terms of Service</a> 
+            and 
+            <a routerLink="/privacy" class="text-primary-600 hover:text-primary-700">Privacy Policy</a>
+          </label>
+        </div>
+        @if (isFieldInvalid('agreeToTerms')) {
+          <small class="text-red-500 block">You must agree to the terms and conditions</small>
+        }
+
+        <!-- Submit Button -->
+        <button 
+          pButton 
+          type="submit" 
+          label="Create Job Seeker Account" 
+          icon="pi pi-user-plus"
+          [loading]="isLoading()"
+          [disabled]="isLoading()"
+          class="w-full mt-6 bg-primary-600 hover:bg-primary-700 text-white font-semibold py-3 px-6 rounded-lg transition-all duration-200 shadow-md hover:shadow-lg transform hover:-translate-y-0.5">
+        </button>
+      </form>
+
+      <!-- Divider -->
+      <p-divider align="center">
+        <span class="text-sm text-gray-500">OR</span>
+      </p-divider>
+
+      <!-- Google Sign Up -->
+      <button 
+        pButton 
+        label="Sign up with Google" 
+        icon="pi pi-google"
+        [outlined]="true"
+        severity="secondary"
+        class="w-full border-2 border-gray-300 hover:border-gray-400 text-gray-700 hover:text-gray-900 font-semibold py-3 px-6 rounded-lg transition-all duration-200 hover:bg-gray-50">
+      </button>
+
+      <!-- Login Link -->
+      <div class="text-center mt-6">
+        <p class="text-sm text-gray-600">
+          Already have an account? 
+          <a routerLink="/auth/login" class="text-primary-600 hover:text-primary-700 font-medium">
+            Sign in here
+          </a>
+        </p>
+        <p class="text-xs text-gray-500 mt-2">
+          Are you an employer? 
+          <a routerLink="/company/auth/register" class="text-primary-600 hover:text-primary-700 font-medium">
+            Register as Company
+          </a>
+        </p>
+      </div>
+    </p-card>
+  </div>
+</div>
+

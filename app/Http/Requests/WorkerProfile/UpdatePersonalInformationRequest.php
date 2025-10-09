@@ -1,0 +1,110 @@
+<?php
+
+namespace App\Http\Requests\WorkerProfile;
+
+use Illuminate\Foundation\Http\FormRequest;
+
+/**
+ * Update Personal Information Request
+ * 
+ * Handles validation for updating personal information in worker profiles.
+ * Matches the fields from the Bayt.com personal information form.
+ */
+class UpdatePersonalInformationRequest extends FormRequest
+{
+    /**
+     * Determine if the user is authorized to make this request.
+     */
+    public function authorize(): bool
+    {
+        return auth()->check() && auth()->user()->isWorker();
+    }
+
+    /**
+     * Get the validation rules that apply to the request.
+     *
+     * @return array<string, \Illuminate\Contracts\Validation\ValidationRule|array<mixed>|string>
+     */
+    public function rules(): array
+    {
+        return [
+            'first_name' => [
+                'required',
+                'string',
+                'max:50',
+                'regex:/^[a-zA-Z\s\u0600-\u06FF]+$/u' // Supports Arabic and English
+            ],
+            'last_name' => [
+                'required',
+                'string',
+                'max:50',
+                'regex:/^[a-zA-Z\s\u0600-\u06FF]+$/u'
+            ],
+            'birth_date' => [
+                'required',
+                'date',
+                'before:today',
+                'after:1900-01-01'
+            ],
+            'country_of_residence' => [
+                'required',
+                'string',
+                'max:100'
+            ],
+            'nationality' => [
+                'required',
+                'string',
+                'max:100'
+            ],
+            'gender' => [
+                'required',
+                'in:male,female'
+            ],
+            'phone_number' => [
+                'required',
+                'string',
+                'regex:/^[0-9\-\s]+$/',
+                'max:20'
+            ],
+            'phone_country_code' => [
+                'required',
+                'string',
+                'regex:/^\+[0-9]{1,4}$/',
+                'max:5'
+            ]
+        ];
+    }
+
+    /**
+     * Get custom error messages for validation rules.
+     */
+    public function messages(): array
+    {
+        return [
+            'first_name.regex' => 'First name must only contain letters and spaces.',
+            'last_name.regex' => 'Last name must only contain letters and spaces.',
+            'birth_date.before' => 'Birth date must be before today.',
+            'birth_date.after' => 'Birth date must be after 1900.',
+            'gender.in' => 'Gender must be either male or female.',
+            'phone_number.regex' => 'Phone number must only contain numbers, dashes, and spaces.',
+            'phone_country_code.regex' => 'Country code must be in format +123.',
+        ];
+    }
+
+    /**
+     * Get custom attribute names for validation errors.
+     */
+    public function attributes(): array
+    {
+        return [
+            'first_name' => 'first name',
+            'last_name' => 'last name',
+            'birth_date' => 'birth date',
+            'country_of_residence' => 'country of residence',
+            'nationality' => 'nationality',
+            'gender' => 'gender',
+            'phone_number' => 'phone number',
+            'phone_country_code' => 'country code',
+        ];
+    }
+}

@@ -1,0 +1,205 @@
+<app-header></app-header>
+
+<main class="min-h-screen bg-gray-50">
+  <div class="container mx-auto px-4 py-8">
+    <!-- Welcome Section -->
+    <div class="mb-8">
+      <h1 class="text-3xl font-bold text-gray-900 mb-2">
+        Welcome back, {{ user()?.name }}!
+      </h1>
+      <p class="text-gray-600">Here's an overview of your job search progress</p>
+    </div>
+
+    <!-- Statistics Cards -->
+    <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
+      <p-card styleClass="bg-gradient-to-br from-blue-500 to-blue-600 text-white">
+        <div class="flex justify-between items-start">
+          <div>
+            <p class="text-sm opacity-90 mb-1">Total Applications</p>
+            <h3 class="text-3xl font-bold">{{ statistics()?.total || 0 }}</h3>
+          </div>
+          <i class="pi pi-file text-3xl opacity-80"></i>
+        </div>
+      </p-card>
+
+      <p-card styleClass="bg-gradient-to-br from-yellow-500 to-yellow-600 text-white">
+        <div class="flex justify-between items-start">
+          <div>
+            <p class="text-sm opacity-90 mb-1">Under Review</p>
+            <h3 class="text-3xl font-bold">{{ statistics()?.under_review || 0 }}</h3>
+          </div>
+          <i class="pi pi-clock text-3xl opacity-80"></i>
+        </div>
+      </p-card>
+
+      <p-card styleClass="bg-gradient-to-br from-green-500 to-green-600 text-white">
+        <div class="flex justify-between items-start">
+          <div>
+            <p class="text-sm opacity-90 mb-1">Accepted</p>
+            <h3 class="text-3xl font-bold">{{ statistics()?.accepted || 0 }}</h3>
+          </div>
+          <i class="pi pi-check-circle text-3xl opacity-80"></i>
+        </div>
+      </p-card>
+
+      <p-card styleClass="bg-gradient-to-br from-purple-500 to-purple-600 text-white">
+        <div class="flex justify-between items-start">
+          <div>
+            <p class="text-sm opacity-90 mb-1">Profile Views</p>
+            <h3 class="text-3xl font-bold">{{ statistics()?.profile_views || 0 }}</h3>
+          </div>
+          <i class="pi pi-eye text-3xl opacity-80"></i>
+        </div>
+      </p-card>
+    </div>
+
+    <!-- Main Content Grid -->
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+      <!-- Left Column - Recent Applications -->
+      <div class="lg:col-span-2">
+        <p-card>
+          <ng-template pTemplate="header">
+            <div class="flex justify-between items-center p-4">
+              <h2 class="text-xl font-bold text-gray-900">Recent Applications</h2>
+              <button 
+                pButton 
+                label="View All" 
+                icon="pi pi-arrow-right"
+                iconPos="right"
+                [text]="true"
+                routerLink="/worker/applications">
+              </button>
+            </div>
+          </ng-template>
+
+          @if (recentApplications().length > 0) {
+            <p-table [value]="recentApplications()" [tableStyle]="{'min-width': '100%'}">
+              <ng-template pTemplate="header">
+                <tr>
+                  <th>Job Title</th>
+                  <th>Company</th>
+                  <th>Status</th>
+                  <th>Applied Date</th>
+                </tr>
+              </ng-template>
+              <ng-template pTemplate="body" let-application>
+                <tr>
+                  <td>
+                    <a 
+                      [routerLink]="['/jobs', application.job?.id]"
+                      class="text-primary-600 hover:text-primary-700 font-medium">
+                      {{ application.job?.title }}
+                    </a>
+                  </td>
+                  <td>{{ application.job?.company?.name }}</td>
+                  <td>
+                    <p-tag 
+                      [value]="getStatusLabel(application.status)" 
+                      [severity]="getStatusSeverity(application.status)">
+                    </p-tag>
+                  </td>
+                  <td>{{ application.created_at | date:'mediumDate' }}</td>
+                </tr>
+              </ng-template>
+            </p-table>
+          } @else {
+            <div class="text-center py-8">
+              <i class="pi pi-inbox text-6xl text-gray-300 mb-4"></i>
+              <p class="text-gray-500 mb-4">No applications yet</p>
+              <button 
+                pButton 
+                label="Browse Jobs" 
+                icon="pi pi-search"
+                routerLink="/jobs">
+              </button>
+            </div>
+          }
+        </p-card>
+      </div>
+
+      <!-- Right Column - Quick Actions & Recommended Jobs -->
+      <div class="space-y-6">
+        <!-- Quick Actions -->
+        <p-card header="Quick Actions">
+          <div class="space-y-3">
+            <button 
+              pButton 
+              label="Browse Jobs" 
+              icon="pi pi-search"
+              routerLink="/jobs"
+              class="w-full">
+            </button>
+            <button 
+              pButton 
+              label="Update Profile" 
+              icon="pi pi-user"
+              [outlined]="true"
+              routerLink="/worker/profile"
+              class="w-full">
+            </button>
+            <button 
+              pButton 
+              label="View Applications" 
+              icon="pi pi-file"
+              [outlined]="true"
+              routerLink="/worker/applications"
+              class="w-full">
+            </button>
+          </div>
+        </p-card>
+
+        <!-- Profile Completion -->
+        <p-card header="Profile Completion">
+          <div class="space-y-3">
+            <div class="flex justify-between items-center mb-2">
+              <span class="text-sm text-gray-600">Complete your profile</span>
+              <span class="text-sm font-bold text-primary-600">75%</span>
+            </div>
+            <div class="w-full bg-gray-200 rounded-full h-2.5">
+              <div class="bg-primary-600 h-2.5 rounded-full" style="width: 75%"></div>
+            </div>
+            <p class="text-xs text-gray-500">
+              Complete your profile to increase your visibility to employers
+            </p>
+            <button 
+              pButton 
+              label="Complete Profile" 
+              icon="pi pi-arrow-right"
+              iconPos="right"
+              size="small"
+              [outlined]="true"
+              routerLink="/worker/profile"
+              class="w-full">
+            </button>
+          </div>
+        </p-card>
+      </div>
+    </div>
+
+    <!-- Recommended Jobs -->
+    @if (recommendedJobs().length > 0) {
+      <div class="mt-8">
+        <div class="flex justify-between items-center mb-6">
+          <h2 class="text-2xl font-bold text-gray-900">Recommended for You</h2>
+          <button 
+            pButton 
+            label="View More" 
+            icon="pi pi-arrow-right"
+            iconPos="right"
+            [text]="true"
+            routerLink="/jobs">
+          </button>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+          @for (job of recommendedJobs(); track job.id) {
+            <app-job-card [job]="job"></app-job-card>
+          }
+        </div>
+      </div>
+    }
+  </div>
+</main>
+
+<app-footer></app-footer>
+

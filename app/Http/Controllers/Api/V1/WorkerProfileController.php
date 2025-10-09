@@ -1,0 +1,1215 @@
+<?php
+
+namespace App\Http\Controllers\Api\V1;
+
+use App\Http\Controllers\Controller;
+use App\Http\Requests\WorkerProfile\CreateWorkerProfileRequest;
+use App\Http\Requests\WorkerProfile\UpdateWorkerProfileRequest;
+use App\Http\Requests\WorkerProfile\UpdatePersonalInformationRequest;
+use App\Http\Requests\WorkerProfile\UpdateEducationRequest;
+use App\Http\Requests\WorkerProfile\UpdateWorkExperienceRequest;
+use App\Http\Requests\WorkerProfile\UpdateJobPreferencesRequest;
+use App\Http\Resources\WorkerProfileResource;
+use App\Http\Traits\HasApiResponse;
+use App\Http\Traits\HasPagination;
+use App\Http\Traits\HasFiltering;
+use App\Application\Interfaces\WorkerProfileServiceInterface;
+use App\Application\DTOs\CreateWorkerProfileDTO;
+use App\Application\DTOs\UpdateWorkerProfileDTO;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
+
+/**
+ * Worker Profile Controller V1
+ * 
+ * Handles worker profile operations including CRUD and skill management.
+ * Follows clean architecture by delegating business logic to WorkerProfileService.
+ */
+class WorkerProfileController extends Controller
+{
+    use HasApiResponse, HasPagination, HasFiltering;
+
+    public function __construct(
+        private readonly WorkerProfileServiceInterface $workerProfileService
+    ) {
+        // Middleware is applied in routes/api_v1.php
+    }
+
+    /**
+     * Display a listing of worker profiles (for search/discovery).
+     *
+     * @OA\Get(
+     *     path="/api/v1/worker-profiles",
+     *     tags={"Worker Profiles"},
+     *     summary="Get list of worker profiles",
+     *     description="Retrieve worker profiles with optional filtering for company search and discovery",
+     *     @OA\Parameter(
+     *         name="skills",
+     *         in="query",
+     *         description="Filter by skills (comma-separated)",
+     *         required=false,
+     *         @OA\Schema(type="string", example="PHP,Laravel,JavaScript")
+     *     ),
+     *     @OA\Parameter(
+     *         name="nationality",
+     *         in="query",
+     *         description="Filter by nationality",
+     *         required=false,
+     *         @OA\Schema(type="string", example="American")
+     *     ),
+     *     @OA\Parameter(
+     *         name="min_experience",
+     *         in="query",
+     *         description="Minimum years of experience",
+     *         required=false,
+     *         @OA\Schema(type="integer", example=2)
+     *     ),
+     *     @OA\Parameter(
+     *         name="max_experience",
+     *         in="query",
+     *         description="Maximum years of experience",
+     *         required=false,
+     *         @OA\Schema(type="integer", example=10)
+     *     ),
+     *     @OA\Parameter(
+     *         name="education",
+     *         in="query",
+     *         description="Filter by education level",
+     *         required=false,
+     *         @OA\Schema(type="string", example="Bachelor's Degree")
+     *     ),
+     *     @OA\Response(
+     *         response=200,
+     *         description="Worker profiles retrieved successfully",
+     *         @OA\JsonContent(
+     *             @OA\Property(property="message", type="string", example="Worker profiles retrieved successfully"),
+     *             @OA\Property(property="data", type="array", @OA\Items(ref="#/components/schemas/WorkerProfile")),
+     *             @OA\Property(property="count", type="integer", example=25)
+     *         )
+     *     ),
+     *     @OA\Response(
+     *         response=500,
+     *         description="Server error",
+     *         @OA\JsonContent(
+     *             @OA\Property(property="message", type="string", example="Failed to retrieve worker profiles"),
+     *             @OA\Property(property="error", type="string")
+     *         )
+     *     )
+     * )
+     * 
+     * @param Request $request
+     * @return JsonResponse
+     */
+    public function index(Request $request): JsonResponse
+    {
+        try {
+            // Get all filter parameters including pagination and sorting
+            $criteria = $request->only([
+                'skills', 'nationality', 'min_experience', 'max_experience', 'education',
+                'location', 'availability', 'search', 'sort_by', 'sort_direction'
+            ]);
+            
+            // Support both 'limit' and 'per_page' for backward compatibility
+            $perPage = $request->get('limit', $request->get('per_page', 15));
+            $perPage = min(max(1, $perPage), 100); // Limit to 100 items per page
+            
+            // Support 'sort' parameter as alias for 'sort_direction'
+            if ($request->has('sort')) {
+                $criteria['sort_direction'] = $request->get('sort');
+            }
+            
+            $profiles = $this->workerProfileService->searchProfiles($criteria, $perPage);
+
+            return $this->success(
+                WorkerProfileResource::collection($profiles),
+                'Worker profiles retrieved successfully'
+            );
+
+        } catch (\Exception $e) {
+            return $this->serverError('Failed to retrieve worker profiles', $e->getMessage());
+        }
+    }
+
+    /**
+     * Store a newly created worker profile.
+     *
+     * @OA\Post(
+     *     path="/api/v1/worker-profiles",
+     *     tags={"Worker Profiles"},
+     *     summary="Create a new worker profile",
+     *     description="Create a new worker profile for the authenticated user (workers only)",
+     *     security={{"bearerAuth": {}}},
+     *     @OA\RequestBody(
+     *         required=true,
+     *         @OA\JsonContent(
+     *             required={"nationality", "education", "experience"},
+     *             @OA\Property(property="nationality", type="string", example="American"),
+     *             @OA\Property(property="education", type="string", example="Bachelor's Degree in Computer Science"),
+     *             @OA\Property(property="experience", type="integer", example=5, description="Years of experience"),
+     *             @OA\Property(property="skills", type="array", @OA\Items(type="string"), example={"PHP", "Laravel", "JavaScript", "MySQL"}),
+     *             @OA\Property(property="interests", type="array", @OA\Items(type="string"), example={"Web Development", "Machine Learning", "Startups"})
+     *         )
+     *     ),
+     *     @OA\Response(
+     *         response=201,
+     *         description="Worker profile created successfully",
+     *         @OA\JsonContent(
+     *             @OA\Property(property="message", type="string", example="Worker profile created successfully"),
+     *             @OA\Property(property="data", ref="#/components/schemas/WorkerProfile")
+     *         )
+     *     ),
+     *     @OA\Response(
+     *         response=401,
+     *         description="Unauthenticated",
+     *         @OA\JsonContent(@OA\Property(property="message", type="string", example="Unauthenticated"))
+     *     ),
+     *     @OA\Response(
+     *         response=403,
+     *         description="Unauthorized - Worker role required",
+     *         @OA\JsonContent(@OA\Property(property="message", type="string", example="Unauthorized"))
+     *     ),
+     *     @OA\Response(
+     *         response=422,
+     *         description="Validation error",
+     *         @OA\JsonContent(
+     *             @OA\Property(property="message", type="string", example="The given data was invalid."),
+     *             @OA\Property(property="errors", type="object")
+     *         )
+     *     )
+     * )
+     * 
+     * @param CreateWorkerProfileRequest $request
+     * @return JsonResponse
+     */
+    public function store(CreateWorkerProfileRequest $request): JsonResponse
+    {
+        try {
+            $data = $request->validated();
+            $data['user_id'] = $request->user()->id;
+
+            $dto = CreateWorkerProfileDTO::fromArray($data);
+            $profile = $this->workerProfileService->createProfile($dto);
+
+            return $this->created(
+                new WorkerProfileResource($profile),
+                'Worker profile created successfully'
+            );
+
+        } catch (\Exception $e) {
+            return $this->serverError('Failed to create worker profile', $e->getMessage());
+        }
+    }
+
+    /**
+     * Display the specified worker profile.
+     *
+     * @OA\Get(
+     *     path="/api/v1/worker-profiles/{id}",
+     *     tags={"Worker Profiles"},
+     *     summary="Get worker profile details",
+     *     description="Retrieve detailed information about a specific worker profile",
+     *     @OA\Parameter(
+     *         name="id",
+     *         in="path",
+     *         description="Worker User ID",
+     *         required=true,
+     *         @OA\Schema(type="integer", example=1)
+     *     ),
+     *     @OA\Response(
+     *         response=200,
+     *         description="Worker profile retrieved successfully",
+     *         @OA\JsonContent(
+     *             @OA\Property(property="message", type="string", example="Worker profile retrieved successfully"),
+     *             @OA\Property(property="data", ref="#/components/schemas/WorkerProfile")
+     *         )
+     *     ),
+     *     @OA\Response(
+     *         response=404,
+     *         description="Worker profile not found",
+     *         @OA\JsonContent(@OA\Property(property="message", type="string", example="Worker profile not found"))
+     *     ),
+     *     @OA\Response(
+     *         response=500,
+     *         description="Server error",
+     *         @OA\JsonContent(
+     *             @OA\Property(property="message", type="string", example="Failed to retrieve worker profile"),
+     *             @OA\Property(property="error", type="string")
+     *         )
+     *     )
+     * )
+     * 
+     * @param int $id
+     * @return JsonResponse
+     */
+    public function show(int $id): JsonResponse
+    {
+        try {
+            $profile = $this->workerProfileService->getProfileByUserId($id);
+
+            if (!$profile) {
+                return $this->notFound('Worker profile');
+            }
+
+            return $this->success(
+                new WorkerProfileResource($profile),
+                'Worker profile retrieved successfully'
+            );
+
+        } catch (\Exception $e) {
+            return $this->serverError('Failed to retrieve worker profile', $e->getMessage());
+        }
+    }
+
+    /**
+     * Update the specified worker profile.
+     *
+     * @OA\Put(
+     *     path="/api/v1/worker-profiles/{id}",
+     *     tags={"Worker Profiles"},
+     *     summary="Update worker profile",
+     *     description="Update worker profile information (profile owner only)",
+     *     security={{"bearerAuth": {}}},
+     *     @OA\Parameter(
+     *         name="id",
+     *         in="path",
+     *         description="Worker Profile ID",
+     *         required=true,
+     *         @OA\Schema(type="integer", example=1)
+     *     ),
+     *     @OA\RequestBody(
+     *         required=true,
+     *         @OA\JsonContent(
+     *             @OA\Property(property="nationality", type="string", example="Canadian"),
+     *             @OA\Property(property="education", type="string", example="Master's Degree in Software Engineering"),
+     *             @OA\Property(property="experience", type="integer", example=7, description="Years of experience"),
+     *             @OA\Property(property="skills", type="array", @OA\Items(type="string"), example={"PHP", "Laravel", "Vue.js", "PostgreSQL", "Docker"}),
+     *             @OA\Property(property="interests", type="array", @OA\Items(type="string"), example={"Full Stack Development", "DevOps", "Open Source"})
+     *         )
+     *     ),
+     *     @OA\Response(
+     *         response=200,
+     *         description="Worker profile updated successfully",
+     *         @OA\JsonContent(
+     *             @OA\Property(property="message", type="string", example="Worker profile updated successfully"),
+     *             @OA\Property(property="data", ref="#/components/schemas/WorkerProfile")
+     *         )
+     *     ),
+     *     @OA\Response(
+     *         response=401,
+     *         description="Unauthenticated",
+     *         @OA\JsonContent(@OA\Property(property="message", type="string", example="Unauthenticated"))
+     *     ),
+     *     @OA\Response(
+     *         response=403,
+     *         description="Unauthorized - Can only update own profile",
+     *         @OA\JsonContent(@OA\Property(property="message", type="string", example="Unauthorized"))
+     *     ),
+     *     @OA\Response(
+     *         response=404,
+     *         description="Worker profile not found",
+     *         @OA\JsonContent(@OA\Property(property="message", type="string", example="Worker profile not found"))
+     *     ),
+     *     @OA\Response(
+     *         response=422,
+     *         description="Validation error",
+     *         @OA\JsonContent(
+     *             @OA\Property(property="message", type="string", example="The given data was invalid."),
+     *             @OA\Property(property="errors", type="object")
+     *         )
+     *     )
+     * )
+     * 
+     * @param UpdateWorkerProfileRequest $request
+     * @param int $id
+     * @return JsonResponse
+     */
+    public function update(UpdateWorkerProfileRequest $request, int $id): JsonResponse
+    {
+        try {
+            $dto = UpdateWorkerProfileDTO::fromArray($request->validated());
+            $profile = $this->workerProfileService->updateProfile($id, $dto);
+
+            if (!$profile) {
+                return $this->notFound('Worker profile');
+            }
+
+            return $this->success(
+                new WorkerProfileResource($profile),
+                'Worker profile updated successfully'
+            );
+
+        } catch (\Exception $e) {
+            return $this->serverError('Failed to update worker profile', $e->getMessage());
+        }
+    }
+
+    /**
+     * Remove the specified worker profile.
+     *
+     * @OA\Delete(
+     *     path="/api/v1/worker-profiles/{id}",
+     *     tags={"Worker Profiles"},
+     *     summary="Delete worker profile",
+     *     description="Delete worker profile (profile owner only)",
+     *     security={{"bearerAuth": {}}},
+     *     @OA\Parameter(
+     *         name="id",
+     *         in="path",
+     *         description="Worker Profile ID",
+     *         required=true,
+     *         @OA\Schema(type="integer", example=1)
+     *     ),
+     *     @OA\Response(
+     *         response=200,
+     *         description="Worker profile deleted successfully",
+     *         @OA\JsonContent(@OA\Property(property="message", type="string", example="Worker profile deleted successfully"))
+     *     ),
+     *     @OA\Response(
+     *         response=401,
+     *         description="Unauthenticated",
+     *         @OA\JsonContent(@OA\Property(property="message", type="string", example="Unauthenticated"))
+     *     ),
+     *     @OA\Response(
+     *         response=403,
+     *         description="Unauthorized",
+     *         @OA\JsonContent(@OA\Property(property="message", type="string", example="Unauthorized"))
+     *     ),
+     *     @OA\Response(
+     *         response=404,
+     *         description="Worker profile not found",
+     *         @OA\JsonContent(@OA\Property(property="message", type="string", example="Worker profile not found"))
+     *     )
+     * )
+     * 
+     * @param int $id
+     * @return JsonResponse
+     */
+    public function destroy(int $id): JsonResponse
+    {
+        try {
+            $deleted = $this->workerProfileService->deleteProfile($id);
+
+            if (!$deleted) {
+                return $this->notFound('Worker profile');
+            }
+
+            return $this->noContent('Worker profile deleted successfully');
+
+        } catch (\Exception $e) {
+            return $this->serverError('Failed to delete worker profile', $e->getMessage());
+        }
+    }
+
+    /**
+     * Get matching jobs for the authenticated worker.
+     *
+     * @OA\Get(
+     *     path="/api/v1/worker/me/matching-jobs",
+     *     tags={"Worker Profiles"},
+     *     summary="Get matching jobs for worker",
+     *     description="Retrieve jobs that match the authenticated worker's skills and profile",
+     *     security={{"bearerAuth": {}}},
+     *     @OA\Response(
+     *         response=200,
+     *         description="Matching jobs retrieved successfully",
+     *         @OA\JsonContent(
+     *             @OA\Property(property="message", type="string", example="Matching jobs retrieved successfully"),
+     *             @OA\Property(property="data", type="array", @OA\Items(ref="#/components/schemas/Job")),
+     *             @OA\Property(property="count", type="integer", example=12)
+     *         )
+     *     ),
+     *     @OA\Response(
+     *         response=401,
+     *         description="Unauthenticated",
+     *         @OA\JsonContent(@OA\Property(property="message", type="string", example="Unauthenticated"))
+     *     ),
+     *     @OA\Response(
+     *         response=403,
+     *         description="Unauthorized - Worker role required",
+     *         @OA\JsonContent(@OA\Property(property="message", type="string", example="Unauthorized"))
+     *     )
+     * )
+     * 
+     * @param Request $request
+     * @return JsonResponse
+     */
+    public function matchingJobs(Request $request): JsonResponse
+    {
+        try {
+            $user = $request->user();
+            $jobs = $this->workerProfileService->getMatchingJobs($user->id);
+
+            return $this->success(
+                $jobs,
+                'Matching jobs retrieved successfully'
+            );
+
+        } catch (\Exception $e) {
+            return $this->serverError('Failed to retrieve matching jobs', $e->getMessage());
+        }
+    }
+
+    /**
+     * Upload CV file.
+     *
+     * @OA\Post(
+     *     path="/api/v1/worker/me/upload-cv",
+     *     tags={"Worker Profiles"},
+     *     summary="Upload CV file",
+     *     description="Upload CV file for the authenticated worker's profile",
+     *     security={{"bearerAuth": {}}},
+     *     @OA\RequestBody(
+     *         required=true,
+     *         @OA\MediaType(
+     *             mediaType="multipart/form-data",
+     *             @OA\Schema(
+     *                 @OA\Property(
+     *                     property="cv",
+     *                     type="string",
+     *                     format="binary",
+     *                     description="CV file (PDF, DOC, DOCX - max 5MB)"
+     *                 )
+     *             )
+     *         )
+     *     ),
+     *     @OA\Response(
+     *         response=200,
+     *         description="CV uploaded successfully",
+     *         @OA\JsonContent(
+     *             @OA\Property(property="message", type="string", example="CV uploaded successfully"),
+     *             @OA\Property(property="cv_path", type="string", example="worker-profiles/cvs/cv_123.pdf"),
+     *             @OA\Property(property="cv_url", type="string", format="url", example="https://example.com/storage/worker-profiles/cvs/cv_123.pdf")
+     *         )
+     *     ),
+     *     @OA\Response(
+     *         response=401,
+     *         description="Unauthenticated",
+     *         @OA\JsonContent(@OA\Property(property="message", type="string", example="Unauthenticated"))
+     *     ),
+     *     @OA\Response(
+     *         response=403,
+     *         description="Unauthorized - Worker role required",
+     *         @OA\JsonContent(@OA\Property(property="message", type="string", example="Unauthorized"))
+     *     ),
+     *     @OA\Response(
+     *         response=404,
+     *         description="Worker profile not found",
+     *         @OA\JsonContent(@OA\Property(property="message", type="string", example="Worker profile not found"))
+     *     ),
+     *     @OA\Response(
+     *         response=422,
+     *         description="Validation error",
+     *         @OA\JsonContent(
+     *             @OA\Property(property="message", type="string", example="The cv field is required."),
+     *             @OA\Property(property="errors", type="object")
+     *         )
+     *     )
+     * )
+     * 
+     * @param Request $request
+     * @return JsonResponse
+     */
+    public function uploadCV(Request $request): JsonResponse
+    {
+        $request->validate([
+            'cv' => 'required|file|mimes:pdf,doc,docx|max:5120'
+        ]);
+
+        try {
+            $user = $request->user();
+            $profile = $user->workerProfile;
+
+            if (!$profile) {
+                return $this->notFound('Worker profile');
+            }
+
+            $cvPath = $this->workerProfileService->uploadCV($profile->id, $request->file('cv'));
+
+            return $this->success(
+                [
+                    'cv_path' => $cvPath,
+                    'cv_url' => asset('storage/' . $cvPath),
+                ],
+                'CV uploaded successfully'
+            );
+
+        } catch (\Exception $e) {
+            return $this->serverError('Failed to upload CV', $e->getMessage());
+        }
+    }
+
+    /**
+     * Add a skill to worker profile.
+     *
+     * @OA\Post(
+     *     path="/api/v1/worker/me/skills",
+     *     tags={"Worker Profiles"},
+     *     summary="Add skill to worker profile",
+     *     description="Add a new skill to the authenticated worker's profile",
+     *     security={{"bearerAuth": {}}},
+     *     @OA\RequestBody(
+     *         required=true,
+     *         @OA\JsonContent(
+     *             required={"skill"},
+     *             @OA\Property(property="skill", type="string", maxLength=50, example="Node.js")
+     *         )
+     *     ),
+     *     @OA\Response(
+     *         response=200,
+     *         description="Skill added successfully",
+     *         @OA\JsonContent(
+     *             @OA\Property(property="message", type="string", example="Skill added successfully"),
+     *             @OA\Property(property="data", ref="#/components/schemas/WorkerProfile")
+     *         )
+     *     ),
+     *     @OA\Response(
+     *         response=401,
+     *         description="Unauthenticated",
+     *         @OA\JsonContent(@OA\Property(property="message", type="string", example="Unauthenticated"))
+     *     ),
+     *     @OA\Response(
+     *         response=403,
+     *         description="Unauthorized - Worker role required",
+     *         @OA\JsonContent(@OA\Property(property="message", type="string", example="Unauthorized"))
+     *     ),
+     *     @OA\Response(
+     *         response=404,
+     *         description="Worker profile not found",
+     *         @OA\JsonContent(@OA\Property(property="message", type="string", example="Worker profile not found"))
+     *     ),
+     *     @OA\Response(
+     *         response=422,
+     *         description="Validation error",
+     *         @OA\JsonContent(
+     *             @OA\Property(property="message", type="string", example="The skill field is required."),
+     *             @OA\Property(property="errors", type="object")
+     *         )
+     *     )
+     * )
+     * 
+     * @param Request $request
+     * @return JsonResponse
+     */
+    public function addSkill(Request $request): JsonResponse
+    {
+        $request->validate([
+            'skill' => 'required|string|max:50'
+        ]);
+
+        try {
+            $user = $request->user();
+            $profile = $user->workerProfile;
+
+            if (!$profile) {
+                return $this->notFound('Worker profile');
+            }
+
+            $updatedProfile = $this->workerProfileService->addSkill($profile->id, $request->skill);
+
+            return $this->success(
+                new WorkerProfileResource($updatedProfile),
+                'Skill added successfully'
+            );
+
+        } catch (\Exception $e) {
+            return $this->serverError('Failed to add skill', $e->getMessage());
+        }
+    }
+
+    /**
+     * Remove a skill from worker profile.
+     *
+     * @OA\Delete(
+     *     path="/api/v1/worker/me/skills",
+     *     tags={"Worker Profiles"},
+     *     summary="Remove skill from worker profile",
+     *     description="Remove a skill from the authenticated worker's profile",
+     *     security={{"bearerAuth": {}}},
+     *     @OA\RequestBody(
+     *         required=true,
+     *         @OA\JsonContent(
+     *             required={"skill"},
+     *             @OA\Property(property="skill", type="string", maxLength=50, example="PHP")
+     *         )
+     *     ),
+     *     @OA\Response(
+     *         response=200,
+     *         description="Skill removed successfully",
+     *         @OA\JsonContent(
+     *             @OA\Property(property="message", type="string", example="Skill removed successfully"),
+     *             @OA\Property(property="data", ref="#/components/schemas/WorkerProfile")
+     *         )
+     *     ),
+     *     @OA\Response(
+     *         response=401,
+     *         description="Unauthenticated",
+     *         @OA\JsonContent(@OA\Property(property="message", type="string", example="Unauthenticated"))
+     *     ),
+     *     @OA\Response(
+     *         response=403,
+     *         description="Unauthorized - Worker role required",
+     *         @OA\JsonContent(@OA\Property(property="message", type="string", example="Unauthorized"))
+     *     ),
+     *     @OA\Response(
+     *         response=404,
+     *         description="Worker profile not found",
+     *         @OA\JsonContent(@OA\Property(property="message", type="string", example="Worker profile not found"))
+     *     ),
+     *     @OA\Response(
+     *         response=422,
+     *         description="Validation error",
+     *         @OA\JsonContent(
+     *             @OA\Property(property="message", type="string", example="The skill field is required."),
+     *             @OA\Property(property="errors", type="object")
+     *         )
+     *     )
+     * )
+     * 
+     * @param Request $request
+     * @return JsonResponse
+     */
+    public function removeSkill(Request $request): JsonResponse
+    {
+        $request->validate([
+            'skill' => 'required|string|max:50'
+        ]);
+
+        try {
+            $user = $request->user();
+            $profile = $user->workerProfile;
+
+            if (!$profile) {
+                return $this->notFound('Worker profile');
+            }
+
+            $updatedProfile = $this->workerProfileService->removeSkill($profile->id, $request->skill);
+
+            return $this->success(
+                new WorkerProfileResource($updatedProfile),
+                'Skill removed successfully'
+            );
+
+        } catch (\Exception $e) {
+            return $this->serverError('Failed to remove skill', $e->getMessage());
+        }
+    }
+
+    /**
+     * Upload profile photo.
+     *
+     * @OA\Post(
+     *     path="/api/v1/worker/me/upload-profile-photo",
+     *     tags={"Worker Profiles"},
+     *     summary="Upload profile photo",
+     *     description="Upload profile photo for the authenticated worker's profile",
+     *     security={{"bearerAuth": {}}},
+     *     @OA\RequestBody(
+     *         required=true,
+     *         @OA\MediaType(
+     *             mediaType="multipart/form-data",
+     *             @OA\Schema(
+     *                 @OA\Property(
+     *                     property="profile_photo",
+     *                     type="string",
+     *                     format="binary",
+     *                     description="Profile photo file (JPG, PNG - max 5MB)"
+     *                 )
+     *             )
+     *         )
+     *     ),
+     *     @OA\Response(
+     *         response=200,
+     *         description="Profile photo uploaded successfully",
+     *         @OA\JsonContent(
+     *             @OA\Property(property="message", type="string", example="Profile photo uploaded successfully"),
+     *             @OA\Property(property="profile_photo_path", type="string", example="profile-photos/photo_123.jpg"),
+     *             @OA\Property(property="profile_photo_url", type="string", format="url", example="https://example.com/storage/profile-photos/photo_123.jpg")
+     *         )
+     *     )
+     * )
+     */
+    public function uploadProfilePhoto(Request $request): JsonResponse
+    {
+        $request->validate([
+            'profile_photo' => 'required|file|mimes:jpeg,jpg,png|max:5120'
+        ]);
+
+        try {
+            $user = $request->user();
+            $profile = $user->workerProfile;
+
+            if (!$profile) {
+                return $this->notFound('Worker profile');
+            }
+
+            $photoPath = $this->workerProfileService->uploadProfilePhoto($profile->id, $request->file('profile_photo'));
+
+            return $this->success(
+                [
+                    'profile_photo_path' => $photoPath,
+                    'profile_photo_url' => asset('storage/' . $photoPath),
+                ],
+                'Profile photo uploaded successfully'
+            );
+
+        } catch (\Exception $e) {
+            return $this->serverError('Failed to upload profile photo', $e->getMessage());
+        }
+    }
+
+    /**
+     * Upload cover photo.
+     *
+     * @OA\Post(
+     *     path="/api/v1/worker/me/upload-cover-photo",
+     *     tags={"Worker Profiles"},
+     *     summary="Upload cover photo",
+     *     description="Upload cover photo for the authenticated worker's profile",
+     *     security={{"bearerAuth": {}}},
+     *     @OA\RequestBody(
+     *         required=true,
+     *         @OA\MediaType(
+     *             mediaType="multipart/form-data",
+     *             @OA\Schema(
+     *                 @OA\Property(
+     *                     property="cover_photo",
+     *                     type="string",
+     *                     format="binary",
+     *                     description="Cover photo file (JPG, PNG - max 5MB)"
+     *                 )
+     *             )
+     *         )
+     *     ),
+     *     @OA\Response(
+     *         response=200,
+     *         description="Cover photo uploaded successfully",
+     *         @OA\JsonContent(
+     *             @OA\Property(property="message", type="string", example="Cover photo uploaded successfully"),
+     *             @OA\Property(property="cover_photo_path", type="string", example="cover-photos/cover_123.jpg"),
+     *             @OA\Property(property="cover_photo_url", type="string", format="url", example="https://example.com/storage/cover-photos/cover_123.jpg")
+     *         )
+     *     )
+     * )
+     */
+    public function uploadCoverPhoto(Request $request): JsonResponse
+    {
+        $request->validate([
+            'cover_photo' => 'required|file|mimes:jpeg,jpg,png|max:5120'
+        ]);
+
+        try {
+            $user = $request->user();
+            $profile = $user->workerProfile;
+
+            if (!$profile) {
+                return $this->notFound('Worker profile');
+            }
+
+            $photoPath = $this->workerProfileService->uploadCoverPhoto($profile->id, $request->file('cover_photo'));
+
+            return $this->success(
+                [
+                    'cover_photo_path' => $photoPath,
+                    'cover_photo_url' => asset('storage/' . $photoPath),
+                ],
+                'Cover photo uploaded successfully'
+            );
+
+        } catch (\Exception $e) {
+            return $this->serverError('Failed to upload cover photo', $e->getMessage());
+        }
+    }
+
+    /**
+     * Update personal information section.
+     *
+     * @OA\Put(
+     *     path="/api/v1/worker/me/personal-information",
+     *     tags={"Worker Profiles"},
+     *     summary="Update personal information",
+     *     description="Update personal information section of the authenticated worker's profile",
+     *     security={{"bearerAuth": {}}},
+     *     @OA\RequestBody(
+     *         required=true,
+     *         @OA\JsonContent(
+     *             required={"first_name", "last_name", "birth_date", "country_of_residence", "nationality", "gender", "phone_number", "phone_country_code"},
+     *             @OA\Property(property="first_name", type="string", example="John"),
+     *             @OA\Property(property="last_name", type="string", example="Doe"),
+     *             @OA\Property(property="birth_date", type="string", format="date", example="1990-05-15"),
+     *             @OA\Property(property="country_of_residence", type="string", example="United States"),
+     *             @OA\Property(property="nationality", type="string", example="American"),
+     *             @OA\Property(property="gender", type="string", enum={"male", "female"}, example="male"),
+     *             @OA\Property(property="phone_number", type="string", example="1234567890"),
+     *             @OA\Property(property="phone_country_code", type="string", example="+1")
+     *         )
+     *     ),
+     *     @OA\Response(
+     *         response=200,
+     *         description="Personal information updated successfully",
+     *         @OA\JsonContent(
+     *             @OA\Property(property="message", type="string", example="Personal information updated successfully"),
+     *             @OA\Property(property="data", ref="#/components/schemas/WorkerProfile")
+     *         )
+     *     )
+     * )
+     */
+    public function updatePersonalInformation(UpdatePersonalInformationRequest $request): JsonResponse
+    {
+        try {
+            $user = $request->user();
+            $profile = $user->workerProfile;
+
+            if (!$profile) {
+                return $this->notFound('Worker profile');
+            }
+
+            $data = $request->validated();
+            
+            // Update user table fields
+            $user->update([
+                'first_name' => $data['first_name'],
+                'last_name' => $data['last_name'],
+                'birth_date' => $data['birth_date'],
+                'country_of_residence' => $data['country_of_residence'],
+                'gender' => $data['gender'],
+                'phone_number' => $data['phone_number'],
+                'phone_country_code' => $data['phone_country_code'],
+            ]);
+
+            // Update worker profile fields
+            $profile->update([
+                'nationality' => $data['nationality'],
+            ]);
+
+            $profile->refresh();
+
+            return $this->success(
+                new WorkerProfileResource($profile),
+                'Personal information updated successfully'
+            );
+
+        } catch (\Exception $e) {
+            return $this->serverError('Failed to update personal information', $e->getMessage());
+        }
+    }
+
+    /**
+     * Update education section.
+     *
+     * @OA\Put(
+     *     path="/api/v1/worker/me/education",
+     *     tags={"Worker Profiles"},
+     *     summary="Update education information",
+     *     description="Update education records section of the authenticated worker's profile",
+     *     security={{"bearerAuth": {}}},
+     *     @OA\RequestBody(
+     *         required=true,
+     *         @OA\JsonContent(
+     *             required={"education_records"},
+     *             @OA\Property(
+     *                 property="education_records",
+     *                 type="array",
+     *                 @OA\Items(
+     *                     @OA\Property(property="education_level", type="string", enum={"high_school", "diploma", "bachelor", "masters", "doctorate"}, example="bachelor"),
+     *                     @OA\Property(property="university", type="string", example="Harvard University"),
+     *                     @OA\Property(property="major", type="string", example="Computer Science"),
+     *                     @OA\Property(property="education_country", type="string", example="United States"),
+     *                     @OA\Property(property="graduation_date", type="string", format="date", example="2020-06-15")
+     *                 )
+     *             )
+     *         )
+     *     ),
+     *     @OA\Response(
+     *         response=200,
+     *         description="Education information updated successfully",
+     *         @OA\JsonContent(
+     *             @OA\Property(property="message", type="string", example="Education information updated successfully"),
+     *             @OA\Property(property="data", ref="#/components/schemas/WorkerProfile")
+     *         )
+     *     )
+     * )
+     */
+    public function updateEducation(UpdateEducationRequest $request): JsonResponse
+    {
+        try {
+            $user = $request->user();
+            $profile = $user->workerProfile;
+
+            if (!$profile) {
+                return $this->notFound('Worker profile');
+            }
+
+            $data = $request->validated();
+            $profile->update(['education_records' => $data['education_records']]);
+            $profile->refresh();
+
+            return $this->success(
+                new WorkerProfileResource($profile),
+                'Education information updated successfully'
+            );
+
+        } catch (\Exception $e) {
+            return $this->serverError('Failed to update education information', $e->getMessage());
+        }
+    }
+
+    /**
+     * Update work experience section.
+     *
+     * @OA\Put(
+     *     path="/api/v1/worker/me/work-experience",
+     *     tags={"Worker Profiles"},
+     *     summary="Update work experience information",
+     *     description="Update work experience records section of the authenticated worker's profile",
+     *     security={{"bearerAuth": {}}},
+     *     @OA\RequestBody(
+     *         required=true,
+     *         @OA\JsonContent(
+     *             required={"work_experiences"},
+     *             @OA\Property(
+     *                 property="work_experiences",
+     *                 type="array",
+     *                 @OA\Items(
+     *                     @OA\Property(property="job_title", type="string", example="Software Engineer"),
+     *                     @OA\Property(property="company_name", type="string", example="Tech Corp"),
+     *                     @OA\Property(property="company_industry", type="string", example="Technology"),
+     *                     @OA\Property(property="job_location", type="string", example="United States"),
+     *                     @OA\Property(property="city", type="string", example="San Francisco"),
+     *                     @OA\Property(property="start_date", type="string", format="date", example="2020-01-01"),
+     *                     @OA\Property(property="is_current_job", type="boolean", example=false),
+     *                     @OA\Property(property="end_date", type="string", format="date", example="2022-12-31"),
+     *                     @OA\Property(property="description", type="string", example="Developed web applications using Laravel")
+     *                 )
+     *             )
+     *         )
+     *     ),
+     *     @OA\Response(
+     *         response=200,
+     *         description="Work experience updated successfully",
+     *         @OA\JsonContent(
+     *             @OA\Property(property="message", type="string", example="Work experience updated successfully"),
+     *             @OA\Property(property="data", ref="#/components/schemas/WorkerProfile")
+     *         )
+     *     )
+     * )
+     */
+    public function updateWorkExperience(UpdateWorkExperienceRequest $request): JsonResponse
+    {
+        try {
+            $user = $request->user();
+            $profile = $user->workerProfile;
+
+            if (!$profile) {
+                return $this->notFound('Worker profile');
+            }
+
+            $data = $request->validated();
+            $profile->update(['work_experiences' => $data['work_experiences']]);
+            $profile->refresh();
+
+            return $this->success(
+                new WorkerProfileResource($profile),
+                'Work experience updated successfully'
+            );
+
+        } catch (\Exception $e) {
+            return $this->serverError('Failed to update work experience', $e->getMessage());
+        }
+    }
+
+    /**
+     * Update job preferences section.
+     *
+     * @OA\Put(
+     *     path="/api/v1/worker/me/job-preferences",
+     *     tags={"Worker Profiles"},
+     *     summary="Update job preferences",
+     *     description="Update job preferences section of the authenticated worker's profile",
+     *     security={{"bearerAuth": {}}},
+     *     @OA\RequestBody(
+     *         required=true,
+     *         @OA\JsonContent(
+     *             required={"desired_professional_level", "desired_job_titles", "desired_countries"},
+     *             @OA\Property(property="desired_professional_level", type="string", enum={"entry", "junior", "mid_level", "senior", "lead", "executive"}, example="mid_level"),
+     *             @OA\Property(property="desired_job_titles", type="array", @OA\Items(type="string"), example={"Software Engineer", "Full Stack Developer"}),
+     *             @OA\Property(property="desired_countries", type="array", @OA\Items(type="string"), example={"United States", "Canada"})
+     *         )
+     *     ),
+     *     @OA\Response(
+     *         response=200,
+     *         description="Job preferences updated successfully",
+     *         @OA\JsonContent(
+     *             @OA\Property(property="message", type="string", example="Job preferences updated successfully"),
+     *             @OA\Property(property="data", ref="#/components/schemas/WorkerProfile")
+     *         )
+     *     )
+     * )
+     */
+    public function updateJobPreferences(UpdateJobPreferencesRequest $request): JsonResponse
+    {
+        try {
+            $user = $request->user();
+            $profile = $user->workerProfile;
+
+            if (!$profile) {
+                return $this->notFound('Worker profile');
+            }
+
+            $data = $request->validated();
+            $profile->update([
+                'desired_professional_level' => $data['desired_professional_level'],
+                'desired_job_titles' => $data['desired_job_titles'],
+                'desired_countries' => $data['desired_countries'],
+            ]);
+            $profile->refresh();
+
+            return $this->success(
+                new WorkerProfileResource($profile),
+                'Job preferences updated successfully'
+            );
+
+        } catch (\Exception $e) {
+            return $this->serverError('Failed to update job preferences', $e->getMessage());
+        }
+    }
+
+    /**
+     * Show the authenticated user's worker profile.
+     *
+     * @OA\Get(
+     *     path="/api/v1/worker/me",
+     *     tags={"User Profile"},
+     *     summary="Get my worker profile",
+     *     description="Retrieve the authenticated user's worker profile",
+     *     security={{"bearerAuth": {}}},
+     *     @OA\Response(
+     *         response=200,
+     *         description="Worker profile retrieved successfully",
+     *         @OA\JsonContent(
+     *             @OA\Property(property="message", type="string", example="Worker profile retrieved successfully"),
+     *             @OA\Property(property="data", ref="#/components/schemas/WorkerProfile")
+     *         )
+     *     ),
+     *     @OA\Response(
+     *         response=404,
+     *         description="Worker profile not found",
+     *         @OA\JsonContent(@OA\Property(property="message", type="string", example="Worker profile not found"))
+     *     )
+     * )
+     */
+    public function showMyProfile(Request $request): JsonResponse
+    {
+        try {
+            $user = $request->user();
+            $profile = $user->workerProfile;
+
+            if (!$profile) {
+                return $this->notFound('Worker profile');
+            }
+
+            return $this->success(
+                new WorkerProfileResource($profile),
+                'Worker profile retrieved successfully'
+            );
+
+        } catch (\Exception $e) {
+            return $this->serverError('Failed to retrieve worker profile', $e->getMessage());
+        }
+    }
+
+    /**
+     * Update the authenticated user's worker profile.
+     *
+     * @OA\Put(
+     *     path="/api/v1/worker/me",
+     *     tags={"User Profile"},
+     *     summary="Update my worker profile",
+     *     description="Update the authenticated user's worker profile",
+     *     security={{"bearerAuth": {}}},
+     *     @OA\RequestBody(
+     *         required=true,
+     *         @OA\JsonContent(
+     *             @OA\Property(property="nationality", type="string", example="Canadian"),
+     *             @OA\Property(property="education", type="string", example="Master's Degree in Software Engineering"),
+     *             @OA\Property(property="experience", type="integer", example=7, description="Years of experience"),
+     *             @OA\Property(property="skills", type="array", @OA\Items(type="string"), example={"PHP", "Laravel", "Vue.js", "PostgreSQL", "Docker"}),
+     *             @OA\Property(property="interests", type="array", @OA\Items(type="string"), example={"Full Stack Development", "DevOps", "Open Source"})
+     *         )
+     *     ),
+     *     @OA\Response(
+     *         response=200,
+     *         description="Worker profile updated successfully",
+     *         @OA\JsonContent(
+     *             @OA\Property(property="message", type="string", example="Worker profile updated successfully"),
+     *             @OA\Property(property="data", ref="#/components/schemas/WorkerProfile")
+     *         )
+     *     )
+     * )
+     */
+    public function updateMyProfile(UpdateWorkerProfileRequest $request): JsonResponse
+    {
+        try {
+            $user = $request->user();
+            $profile = $user->workerProfile;
+
+            if (!$profile) {
+                return $this->notFound('Worker profile');
+            }
+
+            $dto = UpdateWorkerProfileDTO::fromArray($request->validated());
+            $updatedProfile = $this->workerProfileService->updateProfile($profile->id, $dto);
+
+            return $this->success(
+                new WorkerProfileResource($updatedProfile),
+                'Worker profile updated successfully'
+            );
+
+        } catch (\Exception $e) {
+            return $this->serverError('Failed to update worker profile', $e->getMessage());
+        }
+    }
+
+    /**
+     * Delete the authenticated user's worker profile.
+     *
+     * @OA\Delete(
+     *     path="/api/v1/worker/me",
+     *     tags={"User Profile"},
+     *     summary="Delete my worker profile",
+     *     description="Delete the authenticated user's worker profile",
+     *     security={{"bearerAuth": {}}},
+     *     @OA\Response(
+     *         response=200,
+     *         description="Worker profile deleted successfully",
+     *         @OA\JsonContent(@OA\Property(property="message", type="string", example="Worker profile deleted successfully"))
+     *     ),
+     *     @OA\Response(
+     *         response=404,
+     *         description="Worker profile not found",
+     *         @OA\JsonContent(@OA\Property(property="message", type="string", example="Worker profile not found"))
+     *     )
+     * )
+     */
+    public function destroyMyProfile(Request $request): JsonResponse
+    {
+        try {
+            $user = $request->user();
+            $profile = $user->workerProfile;
+
+            if (!$profile) {
+                return $this->notFound('Worker profile');
+            }
+
+            $deleted = $this->workerProfileService->deleteProfile($profile->id);
+
+            if (!$deleted) {
+                return $this->notFound('Worker profile');
+            }
+
+            return $this->noContent('Worker profile deleted successfully');
+
+        } catch (\Exception $e) {
+            return $this->serverError('Failed to delete worker profile', $e->getMessage());
+        }
+    }
+}

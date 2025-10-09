@@ -1,0 +1,71 @@
+<?php
+
+namespace App\Http\Resources;
+
+use Illuminate\Http\Request;
+use Illuminate\Http\Resources\Json\JsonResource;
+
+/**
+ * @OA\Schema(
+ *     schema="User",
+ *     type="object",
+ *     title="User",
+ *     description="User model with comprehensive personal information",
+ *     @OA\Property(property="id", type="integer", example=1),
+ *     @OA\Property(property="name", type="string", example="John Doe"),
+ *     @OA\Property(property="email", type="string", format="email", example="john@example.com"),
+ *     @OA\Property(property="role", type="string", enum={"worker", "company_admin", "hr_company", "super_admin"}, example="worker"),
+ *     @OA\Property(property="first_name", type="string", example="John"),
+ *     @OA\Property(property="last_name", type="string", example="Doe"),
+ *     @OA\Property(property="birth_date", type="string", format="date", example="1990-05-15"),
+ *     @OA\Property(property="country_of_residence", type="string", example="United States"),
+ *     @OA\Property(property="gender", type="string", enum={"male", "female"}, example="male"),
+ *     @OA\Property(property="phone_number", type="string", example="1234567890"),
+ *     @OA\Property(property="phone_country_code", type="string", example="+1"),
+ *     @OA\Property(property="formatted_phone", type="string", example="+1 1234567890"),
+ *     @OA\Property(property="created_at", type="string", format="date-time", example="2024-01-01T12:00:00Z"),
+ *     @OA\Property(property="updated_at", type="string", format="date-time", example="2024-01-01T12:00:00Z")
+ * )
+ */
+class UserResource extends JsonResource
+{
+    /**
+     * Transform the resource into an array.
+     *
+     * @return array<string, mixed>
+     */
+    public function toArray(Request $request): array
+    {
+        return [
+            'id' => $this->id,
+            'name' => $this->name,
+            'email' => $this->email,
+            'role' => $this->getRoleNames()->first(),
+            
+            // Personal Information
+            'first_name' => $this->first_name,
+            'last_name' => $this->last_name,
+            'birth_date' => $this->birth_date?->format('Y-m-d'),
+            'country_of_residence' => $this->country_of_residence,
+            'gender' => $this->gender,
+            'phone_number' => $this->phone_number,
+            'phone_country_code' => $this->phone_country_code,
+            'formatted_phone' => $this->getFormattedPhoneAttribute(),
+            
+            'created_at' => $this->created_at,
+            'updated_at' => $this->updated_at,
+        ];
+    }
+
+    /**
+     * Get the formatted phone number.
+     */
+    private function getFormattedPhoneAttribute(): ?string
+    {
+        if (!$this->phone_number || !$this->phone_country_code) {
+            return null;
+        }
+        
+        return $this->phone_country_code . ' ' . $this->phone_number;
+    }
+}

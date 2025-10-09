@@ -1,0 +1,226 @@
+<?php
+
+namespace App\Application\Services;
+
+use App\Application\Interfaces\AuthServiceInterface;
+use App\Application\DTOs\RegisterUserDTO;
+use App\Application\DTOs\LoginUserDTO;
+use App\Application\DTOs\CreateHRUserDTO;
+use App\Application\DTOs\UpdateHRUserDTO;
+use App\Models\User;
+use App\Enums\UserRole;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Auth;
+use Tymon\JWTAuth\Facades\JWTAuth;
+
+/**
+ * Authentication Service
+ * 
+ * Handles user authentication business logic.
+ */
+class AuthService implements AuthServiceInterface
+{
+    /**
+     * Register a new user.
+     */
+    public function register(RegisterUserDTO $dto): array
+    {
+        $user = User::create([
+            'name' => $dto->name,
+            'email' => $dto->email,
+            'password' => Hash::make($dto->password),
+            'role' => $dto->role,
+        ]);
+
+        // Assign role to user
+        $user->assignRole($dto->role);
+
+        $token = JWTAuth::fromUser($user);
+
+        return [
+            'user' => $user,
+            'token' => $token,
+        ];
+    }
+
+    /**
+     * Login a user.
+     */
+    public function login(LoginUserDTO $dto): array
+    {
+        $user = Auth::user();
+        $token = JWTAuth::fromUser($user);
+
+        return [
+            'user' => $user,
+            'token' => $token,
+        ];
+    }
+
+    /**
+     * Logout a user.
+     */
+    public function logout(User $user): bool
+    {
+        JWTAuth::invalidate(JWTAuth::getToken());
+        return true;
+    }
+
+    /**
+     * Refresh user token.
+     */
+    public function refreshToken(User $user): string
+    {
+        return JWTAuth::refresh(JWTAuth::getToken());
+    }
+
+    /**
+     * Create HR user for a company.
+     */
+    public function createHRUser(CreateHRUserDTO $dto): User
+    {
+        $user = User::create([
+            'name' => $dto->name,
+            'email' => $dto->email,
+            'password' => Hash::make($dto->password),
+            'role' => $dto->role,
+            'company_id' => $dto->companyId,
+        ]);
+
+        // Assign HR Company role to user
+        $user->assignRole($dto->role);
+
+        return $user;
+    }
+
+    /**
+     * Update HR user.
+     */
+    public function updateHRUser(int $hrUserId, UpdateHRUserDTO $dto): User
+    {
+        $hrUser = User::findOrFail($hrUserId);
+
+        $updateData = [];
+        
+        if ($dto->name !== null) {
+            $updateData['name'] = $dto->name;
+        }
+        
+        if ($dto->email !== null) {
+            $updateData['email'] = $dto->email;
+        }
+        
+        if ($dto->password !== null) {
+            $updateData['password'] = Hash::make($dto->password);
+        }
+
+        $hrUser->update($updateData);
+
+        return $hrUser->fresh();
+    }
+
+    /**
+     * Delete HR user.
+     */
+    public function deleteHRUser(int $hrUserId): bool
+    {
+        $hrUser = User::findOrFail($hrUserId);
+        
+        // Remove the role before deleting
+        $hrUser->syncRoles([]);
+        
+        return $hrUser->delete();
+    }
+
+    /**
+     * Get authenticated user with profile.
+     */
+    public function getAuthenticatedUser(User $user): array
+    {
+        $profileType = $user->role;
+        $profileCompleteness = null;
+        $profile = null;
+
+        // Load user with all necessary relationships
+        $user->load(['workerProfile', 'company', 'permissions']);
+
+        if ($user->role === 'worker' && $user->workerProfile) {
+            $profile = $user->workerProfile;
+            $profileCompleteness = $this->calculateWorkerProfileCompleteness($profile);
+        } elseif ($user->role === 'company_admin' && $user->company) {
+            $profile = $user->company;
+            $profileCompleteness = $this->calculateCompanyProfileCompleteness($profile);
+        }
+
+        // Get user permissions as array of strings in resource:action format
+        $permissions = $user->getAllPermissions()->map(function ($permission) {
+            return $permission->resource . ':' . $permission->action;
+        })->toArray();
+
+        return [
+            'user' => $user,
+            'profile_type' => $profileType,
+            'profile_completeness' => $profileCompleteness,
+            'profile' => $profile,
+            'permissions' => $permissions,
+        ];
+    }
+
+    /**
+     * Calculate worker profile completeness.
+     */
+    private function calculateWorkerProfileCompleteness($profile): int
+    {
+        $fields = [
+            // Personal Information (from User model)
+            'first_name' => !empty($profile->user?->first_name),
+            'last_name' => !empty($profile->user?->last_name),
+            'birth_date' => !empty($profile->user?->birth_date),
+            'country_of_residence' => !empty($profile->user?->country_of_residence),
+            'gender' => !empty($profile->user?->gender),
+            'phone_number' => !empty($profile->user?->phone_number),
+            'nationality' => !empty($profile->nationality),
+            
+            // Education
+            'education_records' => !empty($profile->education_records),
+            'education' => !empty($profile->education), // Legacy field
+            
+            // Work Experience
+            'work_experiences' => !empty($profile->work_experiences),
+            'experience' => $profile->experience !== null, // Legacy field
+            
+            // Job Preferences
+            'desired_professional_level' => !empty($profile->desired_professional_level),
+            'desired_job_titles' => !empty($profile->desired_job_titles),
+            'desired_countries' => !empty($profile->desired_countries),
+            
+            // Skills and Additional Info
+            'skills' => !empty($profile->skills),
+            'interests' => !empty($profile->interests),
+            'cv' => !empty($profile->cv_path),
+            'profile_photo' => !empty($profile->profile_photo_path),
+        ];
+
+        $completedFields = array_filter($fields);
+        return round((count($completedFields) / count($fields)) * 100);
+    }
+
+    /**
+     * Calculate company profile completeness.
+     */
+    private function calculateCompanyProfileCompleteness($profile): int
+    {
+        $fields = [
+            'name' => !empty($profile->name),
+            'industry' => !empty($profile->industry),
+            'size' => !empty($profile->size),
+            'location' => !empty($profile->location),
+            'description' => !empty($profile->description),
+            'logo' => !empty($profile->logo_path),
+            'cover_photo' => !empty($profile->cover_photo_path),
+        ];
+
+        $completedFields = array_filter($fields);
+        return round((count($completedFields) / count($fields)) * 100);
+    }
+}
