@@ -47,7 +47,6 @@ import { Job, Application, WorkerProfile } from '../../../core/models';
     TabViewModule,
     HeaderComponent,
     FooterComponent,
-    JobCardComponent,
     JobSearchBannerComponent,
     CompanyGridComponent,
     CareerTipsComponent

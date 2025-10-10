@@ -4,134 +4,176 @@
 
 <main class="min-h-screen bg-gray-50">
   @if (isLoading()) {
-    <div class="container mx-auto px-4 py-8">
-      <p-skeleton width="100%" height="400px"></p-skeleton>
-      <p-skeleton width="80%" height="30px" styleClass="mt-4"></p-skeleton>
-      <p-skeleton width="60%" height="20px" styleClass="mt-2"></p-skeleton>
+    <div class="container mx-auto px-4 py-12">
+      <div class="max-w-6xl mx-auto">
+        <div class="bg-white rounded-lg shadow-sm border border-gray-200 p-8">
+          <p-skeleton width="100%" height="400px" styleClass="rounded"></p-skeleton>
+          <p-skeleton width="80%" height="30px" styleClass="mt-6 rounded"></p-skeleton>
+          <p-skeleton width="60%" height="20px" styleClass="mt-3 rounded"></p-skeleton>
+        </div>
+      </div>
     </div>
   } @else if (job()) {
-    <!-- Job Header -->
+    <!-- Professional Header Section -->
     <section class="bg-white border-b border-gray-200">
       <div class="container mx-auto px-4 py-8">
-        <button 
-          pButton 
-          label="Back to Jobs" 
-          icon="pi pi-arrow-left"
-          [text]="true"
-          (click)="goBack()"
-          class="mb-4">
-        </button>
+        <div class="max-w-6xl mx-auto">
+          <!-- Back Button -->
+          <button 
+            pButton 
+            label="Back to Jobs" 
+            icon="pi pi-arrow-left"
+            [text]="true"
+            (click)="goBack()"
+            class="mb-6 text-gray-600 hover:text-gray-900 transition-colors duration-200">
+          </button>
 
-        <div class="flex flex-col md:flex-row gap-6">
-          <!-- Company Logo -->
-          @if (job()?.company) {
-            <div class="w-24 h-24 bg-gray-200 rounded-lg flex items-center justify-center overflow-hidden flex-shrink-0">
-              @if (job()?.company?.logo_path) {
-                <img [src]="job()!.company!.logo_path" [alt]="job()!.company!.name" class="w-full h-full object-cover">
-              } @else {
-                <i class="pi pi-building text-4xl text-gray-400"></i>
+          <!-- Job Header -->
+          <div class="flex flex-col lg:flex-row gap-8 items-start">
+            <!-- Company Logo -->
+            <div class="flex-shrink-0">
+              @if (job()?.company) {
+                <div class="w-16 h-16 bg-gray-100 rounded-lg flex items-center justify-center overflow-hidden border border-gray-200">
+                  @if (job()?.company?.logo_url) {
+                    <img [src]="job()!.company!.logo_url" [alt]="job()!.company!.name" class="w-full h-full object-cover">
+                  } @else {
+                    <i class="pi pi-building text-2xl text-gray-400"></i>
+                  }
+                </div>
               }
             </div>
-          }
 
-          <!-- Job Info -->
-          <div class="flex-1">
-            <h1 class="text-3xl font-bold text-gray-900 mb-2">{{ job()?.title }}</h1>
-            
-            @if (job()?.company) {
-              <a 
-                [routerLink]="['/companies', job()?.company?.id]"
-                class="text-lg text-primary-600 hover:text-primary-700 mb-4 inline-block">
-                {{ job()?.company?.name }}
-              </a>
-            }
-
-            <div class="flex flex-wrap gap-4 items-center mt-4">
-              <div class="flex items-center text-gray-600">
-                <i class="pi pi-map-marker mr-2"></i>
-                <span>{{ job()?.location }}</span>
+            <!-- Job Info -->
+            <div class="flex-1 min-w-0">
+              <div class="flex flex-wrap items-center gap-3 mb-4">
+                <p-tag 
+                  [value]="formatJobType(job()!.type)" 
+                  [severity]="getJobTypeColor(job()!.type)"
+                  styleClass="text-xs font-medium">
+                </p-tag>
+                @if (job()?.is_recent) {
+                  <p-tag 
+                    value="New" 
+                    severity="success"
+                    styleClass="text-xs font-medium">
+                  </p-tag>
+                }
               </div>
               
-              <div class="flex items-center text-gray-600">
-                <i class="pi pi-money-bill mr-2"></i>
-                <span class="font-medium">{{ formatSalary(job()?.salary_min, job()?.salary_max) }}</span>
+              <h1 class="text-3xl font-bold text-gray-900 mb-3 leading-tight">{{ job()?.title }}</h1>
+              
+              @if (job()?.company) {
+                <a 
+                  [routerLink]="['/companies', job()?.company?.id]"
+                  class="text-lg text-blue-600 hover:text-blue-700 mb-4 inline-flex items-center font-medium transition-colors duration-200">
+                  {{ job()?.company?.name }}
+                  <i class="pi pi-external-link ml-2 text-sm"></i>
+                </a>
+              }
+
+              <!-- Job Meta Info -->
+              <div class="flex flex-wrap gap-6 text-sm text-gray-600 mb-6">
+                <div class="flex items-center">
+                  <i class="pi pi-map-marker mr-2 text-gray-400"></i>
+                  <span class="font-medium">{{ job()?.location }}</span>
+                </div>
+                
+                <div class="flex items-center">
+                  <i class="pi pi-money-bill mr-2 text-gray-400"></i>
+                  <span class="font-medium">{{ formatSalary(job()?.salary_min, job()?.salary_max) }}</span>
+                </div>
+
+                <div class="flex items-center">
+                  <i class="pi pi-clock mr-2 text-gray-400"></i>
+                  <span class="font-medium">{{ job()?.posted_ago }}</span>
+                </div>
               </div>
-
-              <p-tag 
-                [value]="formatJobType(job()!.type)" 
-                [severity]="getJobTypeColor(job()!.type)">
-              </p-tag>
             </div>
-          </div>
 
-          <!-- Apply Button -->
-          <div class="flex-shrink-0">
-            <button 
-              pButton 
-              label="Apply Now" 
-              icon="pi pi-send"
-              size="large"
-              (click)="onApplyClick()"
-              class="w-full md:w-auto">
-            </button>
+            <!-- Apply Button -->
+            <div class="flex-shrink-0">
+              <button 
+                pButton 
+                [label]="job()?.user_has_applied ? 'Applied' : 'Apply Now'" 
+                [icon]="job()?.user_has_applied ? 'pi pi-check' : 'pi pi-send'"
+                size="large"
+                [disabled]="job()?.user_has_applied"
+                (click)="onApplyClick()"
+                [class]="job()?.user_has_applied 
+                  ? 'w-full lg:w-auto bg-green-600 border-0 text-white font-semibold px-8 py-3 rounded-lg shadow-sm cursor-not-allowed opacity-75'
+                  : 'w-full lg:w-auto bg-blue-600 hover:bg-blue-700 border-0 text-white font-semibold px-8 py-3 rounded-lg shadow-sm hover:shadow-md transition-all duration-200'">
+              </button>
+            </div>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- Job Details -->
-    <div class="container mx-auto px-4 py-8">
-      <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
-        <!-- Main Content -->
-        <div class="lg:col-span-2 space-y-6">
-          <!-- Description -->
-          <p-card header="Job Description">
-            <div class="prose max-w-none">
-              <p class="text-gray-700 whitespace-pre-wrap">{{ job()?.description }}</p>
-            </div>
-          </p-card>
-
-          <!-- Requirements -->
-          @if (job()?.requirements) {
-            <p-card header="Requirements">
-              <div class="prose max-w-none">
-                <p class="text-gray-700 whitespace-pre-wrap">{{ job()?.requirements }}</p>
+    <!-- Main Content -->
+    <div class="container mx-auto px-4 py-12">
+      <div class="max-w-6xl mx-auto">
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+          <!-- Main Content -->
+          <div class="lg:col-span-2 space-y-6">
+            <!-- Job Description -->
+            <div class="bg-white rounded-lg shadow-sm border border-gray-200">
+              <div class="px-6 py-4 border-b border-gray-200">
+                <h2 class="text-xl font-semibold text-gray-900">Job Description</h2>
               </div>
-            </p-card>
-          }
-        </div>
+              <div class="px-6 py-6">
+                <div class="prose max-w-none">
+                  <div class="text-gray-700 whitespace-pre-wrap leading-relaxed text-sm">{{ job()?.description }}</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Requirements -->
+            @if (job()?.requirements) {
+              <div class="bg-white rounded-lg shadow-sm border border-gray-200">
+                <div class="px-6 py-4 border-b border-gray-200">
+                  <h2 class="text-xl font-semibold text-gray-900">Requirements</h2>
+                </div>
+                <div class="px-6 py-6">
+                  <div class="prose max-w-none">
+                    <div class="text-gray-700 whitespace-pre-wrap leading-relaxed text-sm">{{ job()?.requirements }}</div>
+                  </div>
+                </div>
+              </div>
+            }
+          </div>
 
         <!-- Sidebar -->
         <div class="space-y-6">
-          <!-- Company Info -->
+          <!-- Company Info Card -->
           @if (job()?.company) {
-            <p-card header="About Company">
-              <div class="space-y-4">
-                <div>
-                  <h4 class="font-medium text-gray-900 mb-1">{{ job()?.company?.name }}</h4>
+            <div class="bg-white rounded-lg shadow-sm border border-gray-200">
+              <div class="px-6 py-4 border-b border-gray-200">
+                <h3 class="text-lg font-semibold text-gray-900">About Company</h3>
+              </div>
+              <div class="p-6">
+                <div class="mb-4">
+                  <h4 class="text-lg font-semibold text-gray-900 mb-1">{{ job()?.company?.name }}</h4>
                   @if (job()?.company?.industry) {
                     <p class="text-sm text-gray-600">{{ job()?.company?.industry }}</p>
                   }
                 </div>
 
                 @if (job()?.company?.description) {
-                  <p class="text-sm text-gray-700">{{ job()?.company?.description }}</p>
+                  <p class="text-sm text-gray-600 leading-relaxed mb-4">{{ job()?.company?.description }}</p>
                 }
 
-                <p-divider></p-divider>
-
-                <div class="space-y-2">
+                <div class="space-y-3 mb-6">
                   @if (job()?.company?.location) {
                     <div class="flex items-center text-sm text-gray-600">
-                      <i class="pi pi-map-marker mr-2 text-primary-500"></i>
+                      <i class="pi pi-map-marker mr-2 text-gray-400"></i>
                       <span>{{ job()?.company?.location }}</span>
                     </div>
                   }
                   
-                  @if (job()?.company?.size) {
+                  @if (job()?.company?.formatted_size) {
                     <div class="flex items-center text-sm text-gray-600">
-                      <i class="pi pi-users mr-2 text-primary-500"></i>
-                      <span>{{ job()?.company?.size }}</span>
+                      <i class="pi pi-users mr-2 text-gray-400"></i>
+                      <span>{{ job()?.company?.formatted_size }}</span>
                     </div>
                   }
                 </div>
@@ -143,74 +185,109 @@
                   iconPos="right"
                   [outlined]="true"
                   [routerLink]="['/companies', job()?.company?.id]"
-                  class="w-full mt-4">
+                  class="w-full text-blue-600 border-blue-600 hover:bg-blue-50 font-medium py-2 rounded-lg transition-all duration-200">
                 </button>
               </div>
-            </p-card>
+            </div>
           }
 
-          <!-- Job Overview -->
-          <p-card header="Job Overview">
-            <div class="space-y-3">
-              <div class="flex justify-between items-center">
+          <!-- Job Overview Card -->
+          <div class="bg-white rounded-lg shadow-sm border border-gray-200">
+            <div class="px-6 py-4 border-b border-gray-200">
+              <h3 class="text-lg font-semibold text-gray-900">Job Overview</h3>
+            </div>
+            <div class="p-6 space-y-4">
+              <div class="flex justify-between items-center py-2">
                 <span class="text-sm text-gray-600">Job Type</span>
                 <p-tag 
                   [value]="formatJobType(job()!.type)" 
-                  [severity]="getJobTypeColor(job()!.type)">
+                  [severity]="getJobTypeColor(job()!.type)"
+                  styleClass="text-xs font-medium">
                 </p-tag>
               </div>
 
-              <p-divider></p-divider>
-
-              <div class="flex justify-between items-center">
-                <span class="text-sm text-gray-600">Salary</span>
-                <span class="text-sm font-medium text-gray-900">
-                  {{ formatSalary(job()?.salary_min, job()?.salary_max) }}
-                </span>
+              <div class="flex justify-between items-center py-2">
+                <span class="text-sm text-gray-600">Experience</span>
+                <span class="text-sm font-medium text-gray-900">{{ job()?.experience_required || 'Not specified' }}</span>
               </div>
 
-              <p-divider></p-divider>
+              <div class="flex justify-between items-center py-2">
+                <span class="text-sm text-gray-600">Applications</span>
+                <span class="text-sm font-medium text-gray-900">{{ job()?.applications_count || 0 }} applicants</span>
+              </div>
 
-              <div class="flex justify-between items-center">
+              <div class="flex justify-between items-center py-2">
                 <span class="text-sm text-gray-600">Posted</span>
-                <span class="text-sm text-gray-900">
-                  {{ job()?.created_at | date:'mediumDate' }}
-                </span>
+                <span class="text-sm font-medium text-gray-900">{{ job()?.posted_ago }}</span>
               </div>
             </div>
-          </p-card>
+          </div>
 
           <!-- CTA Card -->
-          <p-card styleClass="bg-primary-50">
-            <div class="text-center">
-              <i class="pi pi-briefcase text-4xl text-primary-600 mb-3"></i>
-              <h3 class="font-bold text-gray-900 mb-2">Ready to Apply?</h3>
-              <p class="text-sm text-gray-600 mb-4">
-                Don't miss this opportunity to grow your career
+          <div class="bg-white rounded-lg shadow-sm border border-gray-200">
+            <div class="p-6 text-center">
+              <div [class]="job()?.user_has_applied 
+                ? 'w-12 h-12 bg-green-100 rounded-lg flex items-center justify-center mx-auto mb-4'
+                : 'w-12 h-12 bg-blue-100 rounded-lg flex items-center justify-center mx-auto mb-4'">
+                <i [class]="job()?.user_has_applied 
+                  ? 'pi pi-check text-xl text-green-600'
+                  : 'pi pi-send text-xl text-blue-600'"></i>
+              </div>
+              <h3 class="text-lg font-semibold text-gray-900 mb-2">
+                {{ job()?.user_has_applied ? 'Application Submitted' : 'Ready to Apply?' }}
+              </h3>
+              <p class="text-sm text-gray-600 mb-6">
+                {{ job()?.user_has_applied 
+                  ? 'You have already applied to this job' 
+                  : 'Submit your application and take the next step in your career' }}
               </p>
               <button 
                 pButton 
-                label="Apply Now" 
-                icon="pi pi-send"
+                [label]="job()?.user_has_applied ? 'Applied' : 'Apply Now'" 
+                [icon]="job()?.user_has_applied ? 'pi pi-check' : 'pi pi-send'"
+                [disabled]="job()?.user_has_applied"
                 (click)="onApplyClick()"
-                class="w-full">
+                [class]="job()?.user_has_applied
+                  ? 'w-full bg-green-600 text-white font-semibold py-3 rounded-lg shadow-sm cursor-not-allowed opacity-75'
+                  : 'w-full bg-blue-600 hover:bg-blue-700 text-white font-semibold py-3 rounded-lg shadow-sm hover:shadow-md transition-all duration-200'">
               </button>
             </div>
-          </p-card>
+          </div>
         </div>
       </div>
     </div>
+    </div>
   } @else {
-    <div class="container mx-auto px-4 py-16 text-center">
-      <i class="pi pi-exclamation-triangle text-6xl text-gray-300 mb-4"></i>
-      <h2 class="text-2xl font-bold text-gray-900 mb-2">Job Not Found</h2>
-      <p class="text-gray-600 mb-6">The job you're looking for doesn't exist or has been removed.</p>
-      <button 
-        pButton 
-        label="Back to Jobs" 
-        icon="pi pi-arrow-left"
-        (click)="goBack()">
-      </button>
+    <div class="container mx-auto px-4 py-16">
+      <div class="max-w-2xl mx-auto text-center">
+        <div class="bg-white rounded-lg shadow-sm border border-gray-200 p-12">
+          <div class="w-16 h-16 bg-red-100 rounded-lg flex items-center justify-center mx-auto mb-6">
+            <i class="pi pi-exclamation-triangle text-2xl text-red-500"></i>
+          </div>
+          <h2 class="text-2xl font-bold text-gray-900 mb-4">Job Not Found</h2>
+          <p class="text-gray-600 mb-8 leading-relaxed">
+            The job you're looking for doesn't exist or has been removed. 
+            Don't worry, there are plenty of other opportunities waiting for you!
+          </p>
+          <div class="flex flex-col sm:flex-row gap-4 justify-center">
+            <button 
+              pButton 
+              label="Back to Jobs" 
+              icon="pi pi-arrow-left"
+              (click)="goBack()"
+              class="bg-blue-600 hover:bg-blue-700 border-0 text-white font-semibold px-8 py-3 rounded-lg transition-all duration-200">
+            </button>
+            <button 
+              pButton 
+              label="Browse All Jobs" 
+              icon="pi pi-search"
+              [routerLink]="['/jobs']"
+              [outlined]="true"
+              class="border border-blue-600 text-blue-600 hover:bg-blue-50 font-semibold px-8 py-3 rounded-lg transition-all duration-200">
+            </button>
+          </div>
+        </div>
+      </div>
     </div>
   }
 </main>
@@ -222,16 +299,36 @@
   [modal]="true"
   [style]="{width: '600px'}"
   [draggable]="false"
-  [resizable]="false">
+  [resizable]="false"
+  styleClass="apply-dialog">
   <form [formGroup]="applyForm" (ngSubmit)="onSubmitApplication()">
-    <div class="space-y-4">
-      <p class="text-gray-600">
-        You are applying for <strong>{{ job()?.title }}</strong> at <strong>{{ job()?.company?.name }}</strong>
-      </p>
+    <div class="space-y-6">
+      <!-- Job Summary -->
+      <div class="bg-gray-50 rounded-lg p-4 border border-gray-200">
+        <div class="flex items-center mb-3">
+          <div class="w-10 h-10 bg-blue-100 rounded-lg flex items-center justify-center mr-3">
+            <i class="pi pi-briefcase text-blue-600"></i>
+          </div>
+          <div>
+            <h3 class="text-lg font-semibold text-gray-900">{{ job()?.title }}</h3>
+            <p class="text-sm text-gray-600">{{ job()?.company?.name }}</p>
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-4 text-sm text-gray-600">
+          <div class="flex items-center">
+            <i class="pi pi-map-marker mr-2 text-gray-400"></i>
+            <span>{{ job()?.location }}</span>
+          </div>
+          <div class="flex items-center">
+            <i class="pi pi-money-bill mr-2 text-gray-400"></i>
+            <span>{{ formatSalary(job()?.salary_min, job()?.salary_max) }}</span>
+          </div>
+        </div>
+      </div>
 
       <!-- Cover Letter -->
       <div class="field">
-        <label for="cover_letter" class="block text-sm font-medium text-gray-700 mb-2">
+        <label for="cover_letter" class="block text-sm font-semibold text-gray-900 mb-2">
           Cover Letter <span class="text-red-500">*</span>
         </label>
         <textarea 
@@ -252,13 +349,14 @@
       <p-message severity="info" text="Make sure your profile is complete before applying." styleClass="w-full"></p-message>
     </div>
 
-    <div class="flex justify-end gap-2 mt-6">
+    <div class="flex justify-end gap-3 mt-6">
       <button 
         pButton 
         label="Cancel" 
         [text]="true"
         type="button"
-        (click)="showApplyDialog.set(false)">
+        (click)="showApplyDialog.set(false)"
+        class="text-gray-600 hover:text-gray-800 transition-colors duration-200">
       </button>
       <button 
         pButton 
@@ -266,7 +364,8 @@
         icon="pi pi-send"
         type="submit"
         [loading]="isApplying()"
-        [disabled]="isApplying()">
+        [disabled]="applyForm.invalid"
+        class="bg-blue-600 hover:bg-blue-700 border-0 text-white font-semibold px-6 py-3 rounded-lg transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed">
       </button>
     </div>
   </form>

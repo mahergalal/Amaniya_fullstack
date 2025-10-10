@@ -3,46 +3,56 @@
 <main class="min-h-screen bg-gray-50">
   <div class="container mx-auto px-4 py-8">
     <div class="flex flex-col lg:flex-row gap-8">
-      <!-- Sidebar Filters -->
+      <!-- Modern Sidebar Filters -->
       <aside class="lg:w-1/4">
-        <div class="filter-card">
-          <p-card header="Search Filters" styleClass="sticky top-24">
-            <form [formGroup]="filterForm" class="space-y-6">
+        <div class="modern-filter-panel">
+          <div class="filter-header">
+            <h3 class="filter-title">
+              <i class="pi pi-filter"></i>
+              Search Filters
+            </h3>
+            <p class="filter-subtitle">Refine your job search</p>
+          </div>
+          
+          <form [formGroup]="filterForm" class="filter-form">
             <!-- Search Keyword -->
-            <div class="field">
-              <label for="keyword" class="block text-sm font-medium text-gray-700 mb-2">
+            <div class="filter-group">
+              <label for="keyword" class="filter-label">
+                <i class="pi pi-search"></i>
                 Keywords
               </label>
-              <span class="p-input-icon-left w-full">
-                <i class="pi pi-search"></i>
+              <div class="input-wrapper">
                 <input 
                   pInputText 
                   id="keyword"
                   formControlName="keyword"
-                  placeholder="Job title, keywords..."
-                  class="w-full" />
-              </span>
+                  placeholder="Job title, skills, company..."
+                  class="modern-input" />
+                <div class="input-focus-border"></div>
+              </div>
             </div>
 
             <!-- Location -->
-            <div class="field">
-              <label for="location" class="block text-sm font-medium text-gray-700 mb-2">
+            <div class="filter-group">
+              <label for="location" class="filter-label">
+                <i class="pi pi-map-marker"></i>
                 Location
               </label>
-              <span class="p-input-icon-left w-full">
-                <i class="pi pi-map-marker"></i>
+              <div class="input-wrapper">
                 <input 
                   pInputText 
                   id="location"
                   formControlName="location"
-                  placeholder="City, country..."
-                  class="w-full" />
-              </span>
+                  placeholder="City, country, remote..."
+                  class="modern-input" />
+                <div class="input-focus-border"></div>
+              </div>
             </div>
 
             <!-- Job Type -->
-            <div class="field">
-              <label for="type" class="block text-sm font-medium text-gray-700 mb-2">
+            <div class="filter-group">
+              <label for="type" class="filter-label">
+                <i class="pi pi-briefcase"></i>
                 Job Type
               </label>
               <p-dropdown 
@@ -51,40 +61,48 @@
                 [options]="jobTypes"
                 optionLabel="label"
                 optionValue="value"
-                placeholder="Select type"
-                styleClass="w-full">
+                placeholder="All job types"
+                styleClass="modern-dropdown">
               </p-dropdown>
             </div>
 
             <!-- Salary Range -->
-            <div class="field">
-              <label class="block text-sm font-medium text-gray-700 mb-2">
+            <div class="filter-group">
+              <label class="filter-label">
+                <i class="pi pi-dollar"></i>
                 Salary Range
               </label>
-              <p-slider 
-                [(ngModel)]="salaryRange"
-                [ngModelOptions]="{standalone: true}"
-                (onChange)="onSalaryRangeChange($event)"
-                [range]="true"
-                [min]="0"
-                [max]="200000"
-                [step]="10000">
-              </p-slider>
-              <div class="flex justify-between mt-2 text-sm text-gray-600">
-                <span>{{ formatSalary(salaryRange()[0]) }}</span>
-                <span>{{ formatSalary(salaryRange()[1]) }}</span>
+              <div class="salary-container">
+                <p-slider 
+                  [(ngModel)]="salaryRange"
+                  [ngModelOptions]="{standalone: true}"
+                  (onChange)="onSalaryRangeChange($event)"
+                  [range]="true"
+                  [min]="0"
+                  [max]="200000"
+                  [step]="10000"
+                  styleClass="modern-slider">
+                </p-slider>
+                <div class="salary-display">
+                  <span class="salary-min">{{ formatSalary(salaryRange()[0]) }}</span>
+                  <span class="salary-separator">to</span>
+                  <span class="salary-max">{{ formatSalary(salaryRange()[1]) }}</span>
+                </div>
               </div>
             </div>
 
-            <!-- Quick Location Filters -->
-            <div class="quick-filters">
-              <div class="filter-section">
-                <div class="section-title">Popular Locations</div>
-                <div class="filter-buttons">
+            <!-- Quick Filters -->
+            <div class="quick-filters-section">
+              <div class="quick-filter-group">
+                <h4 class="quick-filter-title">
+                  <i class="pi pi-map"></i>
+                  Popular Locations
+                </h4>
+                <div class="tag-container">
                   @for (location of popularLocations; track location) {
                     <button 
                       type="button"
-                      class="filter-btn"
+                      class="filter-tag"
                       [class.active]="filterForm.get('location')?.value === location"
                       (click)="selectLocation(location)">
                       {{ location }}
@@ -93,14 +111,16 @@
                 </div>
               </div>
 
-              <!-- Quick Category Filters -->
-              <div class="filter-section">
-                <div class="section-title">Popular Categories</div>
-                <div class="filter-buttons">
+              <div class="quick-filter-group">
+                <h4 class="quick-filter-title">
+                  <i class="pi pi-tags"></i>
+                  Popular Categories
+                </h4>
+                <div class="tag-container">
                   @for (category of popularCategories; track category) {
                     <button 
                       type="button"
-                      class="filter-btn"
+                      class="filter-tag"
                       [class.active]="filterForm.get('keyword')?.value === category"
                       (click)="selectCategory(category)">
                       {{ category }}
@@ -111,27 +131,26 @@
             </div>
 
             <!-- Action Buttons -->
-            <div class="filter-buttons flex flex-col gap-2">
+            <div class="filter-actions">
               <button 
                 pButton 
-                label="Apply Filters" 
+                label="Search Jobs" 
                 icon="pi pi-search"
                 (click)="onSearch()"
-                class="w-full"
+                class="search-btn"
                 [disabled]="isLoading()">
               </button>
               <button 
                 pButton 
                 label="Clear All" 
-                icon="pi pi-times"
+                icon="pi pi-refresh"
                 [outlined]="true"
                 severity="secondary"
                 (click)="onClearFilters()"
-                class="w-full">
+                class="clear-btn">
               </button>
             </div>
           </form>
-        </p-card>
         </div>
       </aside>
 

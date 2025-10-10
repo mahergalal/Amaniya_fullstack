@@ -56,6 +56,7 @@ export class JobDetailComponent implements OnInit {
   job = signal<Job | null>(null);
   isLoading = signal<boolean>(false);
   isApplying = signal<boolean>(false);
+  hasApplied = signal<boolean>(false);
   
   showApplyDialog = signal<boolean>(false);
   applyForm: FormGroup;
@@ -81,13 +82,17 @@ export class JobDetailComponent implements OnInit {
   loadJobDetail(id: number): void {
     this.isLoading.set(true);
     this.jobService.getJob(id).subscribe({
-      next: (response) => {
-        if (response.success && response.data) {
+      next: (response: any) => {
+        console.log('Job Detail API Response:', response); // Debug log
+        if (response && response.data) {
           this.job.set(response.data);
+          // Check if user has applied by fetching their applications
+          this.checkIfUserApplied(id);
         }
         this.isLoading.set(false);
       },
-      error: () => {
+      error: (error) => {
+        console.error('Error loading job details:', error); // Debug log
         this.isLoading.set(false);
         this.messageService.add({
           severity: 'error',
@@ -98,7 +103,52 @@ export class JobDetailComponent implements OnInit {
     });
   }
 
+  checkIfUserApplied(jobId: number): void {
+    // Only check if user is authenticated
+    if (!this.isAuthenticated()) {
+      this.hasApplied.set(false);
+      return;
+    }
+
+    // Fetch user's applications and check if they've applied to this job
+    this.applicationService.getMyApplications().subscribe({
+      next: (response: any) => {
+        console.log('My Applications Response:', response); // Debug log
+        if (response && response.data) {
+          // Check if any application matches the current job ID
+          const applications = Array.isArray(response.data) ? response.data : [];
+          const hasAppliedToJob = applications.some((app: any) => app.job_id === jobId);
+          this.hasApplied.set(hasAppliedToJob);
+          
+          // Also update the job's user_has_applied field
+          const currentJob = this.job();
+          if (currentJob) {
+            this.job.set({
+              ...currentJob,
+              user_has_applied: hasAppliedToJob
+            });
+          }
+        }
+      },
+      error: (error) => {
+        console.error('Error checking applications:', error);
+        // Don't show error to user, just assume not applied
+        this.hasApplied.set(false);
+      }
+    });
+  }
+
   onApplyClick(): void {
+    // Check if user has already applied
+    if (this.job()?.user_has_applied) {
+      this.messageService.add({
+        severity: 'info',
+        summary: 'Already Applied',
+        detail: 'You have already applied to this job'
+      });
+      return;
+    }
+
     if (!this.isAuthenticated()) {
       this.messageService.add({
         severity: 'warning',
@@ -139,6 +189,15 @@ export class JobDetailComponent implements OnInit {
         this.isApplying.set(false);
         this.showApplyDialog.set(false);
         this.applyForm.reset();
+        
+        // Update both the hasApplied signal and job's user_has_applied flag
+        this.hasApplied.set(true);
+        if (currentJob) {
+          this.job.set({
+            ...currentJob,
+            user_has_applied: true
+          });
+        }
         
         this.messageService.add({
           severity: 'success',

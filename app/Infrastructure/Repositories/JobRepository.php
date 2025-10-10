@@ -71,7 +71,7 @@ class JobRepository implements JobRepositoryInterface
     public function getActive(): Collection
     {
         return Job::active()
-            ->with('company')
+            ->with(['company', 'applications'])
             ->orderBy('created_at', 'desc')
             ->get();
     }
@@ -94,7 +94,7 @@ class JobRepository implements JobRepositoryInterface
     {
         return Job::byType($type)
             ->active()
-            ->with('company')
+            ->with(['company', 'applications'])
             ->get();
     }
 
@@ -105,7 +105,7 @@ class JobRepository implements JobRepositoryInterface
     {
         return Job::byLocation($location)
             ->active()
-            ->with('company')
+            ->with(['company', 'applications'])
             ->get();
     }
 
@@ -116,7 +116,7 @@ class JobRepository implements JobRepositoryInterface
     {
         return Job::bySalaryRange($minSalary, $maxSalary)
             ->active()
-            ->with('company')
+            ->with(['company', 'applications'])
             ->get();
     }
 
@@ -125,7 +125,7 @@ class JobRepository implements JobRepositoryInterface
      */
     public function search(array $criteria, int $perPage = 15): LengthAwarePaginator
     {
-        $query = Job::query()->with('company');
+        $query = Job::query()->with(['company', 'applications']);
 
         // Only show active jobs by default
         if (!isset($criteria['include_inactive'])) {
@@ -149,7 +149,11 @@ class JobRepository implements JobRepositoryInterface
         }
 
         if (isset($criteria['title'])) {
-            $query->where('title', 'like', '%' . $criteria['title'] . '%');
+            $query->where(function ($q) use ($criteria) {
+                $q->where('title', 'like', '%' . $criteria['title'] . '%')
+                  ->orWhere('description', 'like', '%' . $criteria['title'] . '%')
+                  ->orWhere('requirements', 'like', '%' . $criteria['title'] . '%');
+            });
         }
 
         if (isset($criteria['description'])) {
@@ -164,7 +168,7 @@ class JobRepository implements JobRepositoryInterface
      */
     public function getAllWithRelations(): Collection
     {
-        return Job::with('company')
+        return Job::with(['company', 'applications'])
             ->withCount('applications')
             ->orderBy('created_at', 'desc')
             ->get();
@@ -177,7 +181,7 @@ class JobRepository implements JobRepositoryInterface
     {
         return Job::where('created_at', '>=', now()->subDays($days))
             ->active()
-            ->with('company')
+            ->with(['company', 'applications'])
             ->orderBy('created_at', 'desc')
             ->get();
     }
@@ -187,7 +191,7 @@ class JobRepository implements JobRepositoryInterface
      */
     public function getMatchingJobs(array $skills): Collection
     {
-        $query = Job::active()->with('company');
+        $query = Job::active()->with(['company', 'applications']);
 
         foreach ($skills as $skill) {
             $query->orWhere('requirements', 'like', '%' . $skill . '%')

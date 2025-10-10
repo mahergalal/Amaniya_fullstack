@@ -2,254 +2,475 @@
   display: block;
 }
 
-// Clean NaukriGulf-style filter design
-.filter-card {
-  .p-card {
-    border: 1px solid #e1e5e9;
-    border-radius: 8px;
-    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.08);
-    background: white;
+// Modern Professional Filter Panel
+.modern-filter-panel {
+  background: linear-gradient(135deg, #ffffff 0%, #f8fafc 100%);
+  border: 1px solid #e2e8f0;
+  border-radius: 16px;
+  box-shadow: 
+    0 4px 6px -1px rgba(0, 0, 0, 0.1),
+    0 2px 4px -1px rgba(0, 0, 0, 0.06);
+  backdrop-filter: blur(10px);
+  position: sticky;
+  top: 24px;
+  overflow: hidden;
+  
+  &::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 4px;
+    background: linear-gradient(90deg, #3b82f6, #8b5cf6, #06b6d4);
+  }
+}
+
+// Filter Header
+.filter-header {
+  padding: 2rem 2rem 1rem;
+  border-bottom: 1px solid #f1f5f9;
+  
+  .filter-title {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: #1e293b;
+    margin: 0 0 0.5rem 0;
     
-    .p-card-header {
-      background: white;
-      color: #333;
-      border-bottom: 1px solid #e1e5e9;
-      border-radius: 8px 8px 0 0;
-      padding: 1.25rem 1.5rem;
-      font-weight: 600;
-      font-size: 1rem;
+    i {
+      color: #3b82f6;
+      font-size: 1.1rem;
     }
+  }
+  
+  .filter-subtitle {
+    color: #64748b;
+    font-size: 0.875rem;
+    margin: 0;
+    font-weight: 500;
+  }
+}
+
+// Filter Form
+.filter-form {
+  padding: 1.5rem 2rem 2rem;
+}
+
+// Filter Groups
+.filter-group {
+  margin-bottom: 2rem;
+  
+  .filter-label {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: #374151;
+    margin-bottom: 0.75rem;
     
-    .p-card-body {
-      padding: 1.5rem;
+    i {
+      color: #6b7280;
+      font-size: 0.875rem;
     }
   }
 }
 
-// Clean form field styling
-.field {
-  margin-bottom: 1.25rem;
+// Modern Input Styling
+.input-wrapper {
+  position: relative;
   
-  label {
-    font-weight: 600;
-    color: #333;
-    margin-bottom: 0.5rem;
-    display: block;
+  .modern-input {
+    width: 100%;
+    padding: 0.875rem 1rem;
+    border: 2px solid #e5e7eb;
+    border-radius: 12px;
     font-size: 0.875rem;
-  }
-  
-  // Simple input field styling
-  .p-inputtext, .p-dropdown {
-    border: 1px solid #d1d5db;
-    border-radius: 6px;
-    padding: 0.75rem 1rem;
-    transition: border-color 0.2s ease;
-    font-size: 0.875rem;
-    background: white;
+    background: #ffffff;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    outline: none;
     
     &:hover {
-      border-color: #9ca3af;
+      border-color: #d1d5db;
+      transform: translateY(-1px);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
     }
     
     &:focus {
-      border-color: #2563eb;
-      box-shadow: none;
-      outline: none;
+      border-color: #3b82f6;
+      transform: translateY(-1px);
+      box-shadow: 
+        0 4px 12px rgba(59, 130, 246, 0.15),
+        0 0 0 3px rgba(59, 130, 246, 0.1);
     }
-  }
-  
-  // Icon input styling
-  .p-input-icon-left {
-    position: relative;
-    width: 100%;
     
-    i {
-      position: absolute;
-      left: 0.75rem;
-      top: 50%;
-      transform: translateY(-50%);
+    &::placeholder {
       color: #9ca3af;
-      z-index: 1;
-    }
-    
-    input {
-      padding-left: 2.5rem;
+      font-weight: 400;
     }
   }
   
-  // Dropdown styling
+  .input-focus-border {
+    position: absolute;
+    bottom: -2px;
+    left: 0;
+    right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, #3b82f6, #8b5cf6);
+    border-radius: 0 0 12px 12px;
+    transform: scaleX(0);
+    transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+  
+  .modern-input:focus + .input-focus-border {
+    transform: scaleX(1);
+  }
+}
+
+// Modern Dropdown
+:host ::ng-deep .modern-dropdown {
+  width: 100%;
+  
   .p-dropdown {
-    width: 100%;
+    border: 2px solid #e5e7eb;
+    border-radius: 12px;
+    background: #ffffff;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    
+    &:not(.p-disabled):hover {
+      border-color: #d1d5db;
+      transform: translateY(-1px);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+    }
+    
+    &.p-focus {
+      border-color: #3b82f6;
+      transform: translateY(-1px);
+      box-shadow: 
+        0 4px 12px rgba(59, 130, 246, 0.15),
+        0 0 0 3px rgba(59, 130, 246, 0.1);
+    }
     
     .p-dropdown-label {
-      padding: 0.75rem 1rem;
+      padding: 0.875rem 1rem;
+      color: #374151;
+      font-weight: 500;
     }
     
     .p-dropdown-trigger {
-      padding: 0.75rem;
-    }
-  }
-}
-
-// Clean slider styling
-.p-slider {
-  margin: 1rem 0;
-  
-  .p-slider-range {
-    background: #2563eb;
-    border: none;
-  }
-  
-  .p-slider-handle {
-    border: 2px solid #2563eb;
-    background: white;
-    width: 18px;
-    height: 18px;
-    
-    &:hover {
-      border-color: #1d4ed8;
-    }
-  }
-}
-
-// Clean button styling
-.filter-buttons {
-  margin-top: 1.5rem;
-  
-  .p-button {
-    border-radius: 6px;
-    font-weight: 500;
-    padding: 0.75rem 1.25rem;
-    transition: all 0.2s ease;
-    font-size: 0.875rem;
-    
-    &.p-button-primary {
-      background: #2563eb;
-      border: 1px solid #2563eb;
-      color: white;
-      
-      &:hover {
-        background: #1d4ed8;
-        border-color: #1d4ed8;
-      }
-    }
-    
-    &.p-button-outlined {
-      border: 1px solid #d1d5db;
+      padding: 0.875rem;
       color: #6b7280;
-      background: white;
-      
-      &:hover {
-        border-color: #9ca3af;
-        background-color: #f9fafb;
-      }
     }
   }
-}
-
-// Clean active filter tags (NaukriGulf style)
-.active-filters {
-  margin-bottom: 1rem;
   
-  .filter-tag {
-    display: inline-flex;
-    align-items: center;
-    background: #f3f4f6;
-    color: #374151;
-    padding: 0.375rem 0.75rem;
-    border-radius: 6px;
-    font-size: 0.75rem;
-    font-weight: 500;
-    margin-right: 0.5rem;
-    margin-bottom: 0.5rem;
+  .p-dropdown-panel {
     border: 1px solid #e5e7eb;
+    border-radius: 12px;
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+    margin-top: 0.5rem;
     
-    .remove-filter {
-      margin-left: 0.5rem;
-      cursor: pointer;
-      opacity: 0.6;
-      font-size: 0.875rem;
-      
-      &:hover {
-        opacity: 1;
-        color: #dc2626;
-      }
-    }
-  }
-}
-
-// Quick filter buttons (NaukriGulf style)
-.quick-filters {
-  margin-bottom: 1.5rem;
-  
-  .filter-section {
-    margin-bottom: 1.5rem;
-    
-    .section-title {
-      font-weight: 600;
-      color: #333;
-      margin-bottom: 0.75rem;
-      font-size: 0.875rem;
-    }
-    
-    .filter-buttons {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 0.5rem;
-      
-      .filter-btn {
-        background: #f3f4f6;
+    .p-dropdown-items {
+      .p-dropdown-item {
+        padding: 0.75rem 1rem;
         color: #374151;
-        border: 1px solid #e5e7eb;
-        border-radius: 6px;
-        padding: 0.375rem 0.75rem;
-        font-size: 0.75rem;
         font-weight: 500;
-        cursor: pointer;
         transition: all 0.2s ease;
         
         &:hover {
-          background: #e5e7eb;
-          border-color: #d1d5db;
+          background: #f8fafc;
+          color: #3b82f6;
         }
         
-        &.active {
-          background: #2563eb;
-          color: white;
-          border-color: #2563eb;
+        &.p-highlight {
+          background: #eff6ff;
+          color: #3b82f6;
         }
       }
     }
   }
 }
 
-// Responsive design
-@media (max-width: 1024px) {
-  .filter-card {
-    margin-bottom: 2rem;
+// Modern Slider
+:host ::ng-deep .modern-slider {
+  margin: 1.5rem 0;
+  
+  .p-slider {
+    .p-slider-range {
+      background: linear-gradient(90deg, #3b82f6, #8b5cf6);
+      border: none;
+      border-radius: 6px;
+      height: 6px;
+    }
     
-    .p-card {
-      .p-card-body {
-        padding: 1rem;
+    .p-slider-handle {
+      border: 3px solid #ffffff;
+      background: linear-gradient(135deg, #3b82f6, #8b5cf6);
+      width: 24px;
+      height: 24px;
+      box-shadow: 
+        0 4px 12px rgba(59, 130, 246, 0.3),
+        0 0 0 1px rgba(59, 130, 246, 0.2);
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      
+      &:hover {
+        transform: scale(1.1);
+        box-shadow: 
+          0 6px 16px rgba(59, 130, 246, 0.4),
+          0 0 0 2px rgba(59, 130, 246, 0.3);
+      }
+      
+      &:focus {
+        outline: none;
+        box-shadow: 
+          0 4px 12px rgba(59, 130, 246, 0.3),
+          0 0 0 3px rgba(59, 130, 246, 0.2);
       }
     }
   }
+}
+
+// Salary Display
+.salary-container {
+  .salary-display {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 1rem;
+    padding: 0.75rem 1rem;
+    background: linear-gradient(135deg, #f8fafc, #f1f5f9);
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    
+    .salary-min,
+    .salary-max {
+      font-weight: 700;
+      color: #1e293b;
+      font-size: 0.875rem;
+    }
+    
+    .salary-separator {
+      color: #64748b;
+      font-weight: 500;
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+  }
+}
+
+// Quick Filters Section
+.quick-filters-section {
+  margin: 2rem 0;
+  padding: 1.5rem 0;
+  border-top: 1px solid #f1f5f9;
+  border-bottom: 1px solid #f1f5f9;
   
-  .field {
-    margin-bottom: 1rem;
+  .quick-filter-group {
+    margin-bottom: 1.5rem;
+    
+    &:last-child {
+      margin-bottom: 0;
+    }
+    
+    .quick-filter-title {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-size: 0.875rem;
+      font-weight: 600;
+      color: #374151;
+      margin: 0 0 1rem 0;
+      
+      i {
+        color: #6b7280;
+        font-size: 0.875rem;
+      }
+    }
+  }
+}
+
+// Filter Tags
+.tag-container {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  
+  .filter-tag {
+    background: linear-gradient(135deg, #ffffff, #f8fafc);
+    border: 1px solid #e2e8f0;
+    border-radius: 20px;
+    padding: 0.5rem 1rem;
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: #64748b;
+    cursor: pointer;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    position: relative;
+    overflow: hidden;
+    
+    &::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.4), transparent);
+      transition: left 0.5s ease;
+    }
+    
+    &:hover {
+      border-color: #3b82f6;
+      color: #3b82f6;
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(59, 130, 246, 0.2);
+      
+      &::before {
+        left: 100%;
+      }
+    }
+    
+    &.active {
+      background: linear-gradient(135deg, #3b82f6, #8b5cf6);
+      border-color: #3b82f6;
+      color: #ffffff;
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(59, 130, 246, 0.3);
+      
+      &:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 6px 16px rgba(59, 130, 246, 0.4);
+      }
+    }
+  }
+}
+
+// Filter Actions
+.filter-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  margin-top: 2rem;
+  padding-top: 1.5rem;
+  border-top: 1px solid #f1f5f9;
+  
+  :host ::ng-deep .p-button {
+    border-radius: 12px;
+    font-weight: 600;
+    font-size: 0.875rem;
+    padding: 0.875rem 1.5rem;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    position: relative;
+    overflow: hidden;
+    
+    &::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+      transition: left 0.5s ease;
+    }
+    
+    &:hover::before {
+      left: 100%;
+    }
+    
+    &.search-btn {
+      background: linear-gradient(135deg, #3b82f6, #8b5cf6);
+      border: none;
+      color: #ffffff;
+      
+      &:hover:not(:disabled) {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 20px rgba(59, 130, 246, 0.3);
+      }
+      
+      &:active:not(:disabled) {
+        transform: translateY(0);
+      }
+      
+      &:disabled {
+        opacity: 0.6;
+        cursor: not-allowed;
+      }
+    }
+    
+    &.clear-btn {
+      background: #ffffff;
+      border: 2px solid #e5e7eb;
+      color: #6b7280;
+      
+      &:hover {
+        border-color: #d1d5db;
+        color: #374151;
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+      }
+    }
+  }
+}
+
+// Responsive Design
+@media (max-width: 1024px) {
+  .modern-filter-panel {
+    margin-bottom: 2rem;
+    position: static;
+    
+    .filter-header {
+      padding: 1.5rem 1.5rem 1rem;
+    }
+    
+    .filter-form {
+      padding: 1rem 1.5rem 1.5rem;
+    }
+  }
+  
+  .filter-group {
+    margin-bottom: 1.5rem;
   }
 }
 
 @media (max-width: 768px) {
-  .filter-buttons {
-    .p-button {
-      padding: 0.875rem 1rem;
-      font-size: 0.875rem;
+  .modern-filter-panel {
+    border-radius: 12px;
+    
+    .filter-header {
+      padding: 1rem;
+      
+      .filter-title {
+        font-size: 1.125rem;
+      }
+    }
+    
+    .filter-form {
+      padding: 1rem;
+    }
+    
+    .filter-actions {
+      :host ::ng-deep .p-button {
+        padding: 1rem 1.25rem;
+        font-size: 0.875rem;
+      }
+    }
+  }
+  
+  .tag-container {
+    gap: 0.375rem;
+    
+    .filter-tag {
+      padding: 0.375rem 0.75rem;
+      font-size: 0.6875rem;
     }
   }
 }
 
-// Loading state
+// Loading State
 .loading-overlay {
   position: relative;
   
@@ -260,11 +481,32 @@
     left: 0;
     right: 0;
     bottom: 0;
-    background: rgba(255, 255, 255, 0.8);
-    border-radius: 12px;
+    background: rgba(255, 255, 255, 0.9);
+    border-radius: 16px;
     display: flex;
     align-items: center;
     justify-content: center;
+    backdrop-filter: blur(2px);
   }
 }
 
+// Animation for filter panel entrance
+@keyframes slideInUp {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.modern-filter-panel {
+  animation: slideInUp 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+// Smooth transitions for all interactive elements
+* {
+  transition: color 0.3s ease, background-color 0.3s ease, border-color 0.3s ease, transform 0.3s ease, box-shadow 0.3s ease;
+}

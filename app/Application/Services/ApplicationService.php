@@ -227,7 +227,7 @@ class ApplicationService implements ApplicationServiceInterface
     public function hasUserAppliedToJob(int $jobId, int $workerId): bool
     {
         try {
-            return $this->applicationRepository->hasUserAppliedToJob($jobId, $workerId);
+            return $this->applicationRepository->hasUserApplied($jobId, $workerId);
         } catch (\Exception $e) {
             Log::error('Failed to check if user applied to job', [
                 'job_id' => $jobId,

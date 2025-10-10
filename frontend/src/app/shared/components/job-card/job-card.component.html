@@ -88,9 +88,11 @@
         </button>
         <button 
           pButton 
-          label="Apply" 
-          icon="pi pi-send" 
+          [label]="job.user_has_applied ? 'Applied' : 'Apply'" 
+          [icon]="job.user_has_applied ? 'pi pi-check' : 'pi pi-send'" 
           size="small"
+          [disabled]="job.user_has_applied"
+          [severity]="job.user_has_applied ? 'success' : 'primary'"
           (click)="onApply()">
         </button>
       </div>

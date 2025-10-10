@@ -30,7 +30,6 @@ import { Job, Company, JobType } from '../../core/models';
     SkeletonModule,
     HeaderComponent,
     FooterComponent,
-    JobCardComponent
   ],
   templateUrl: './home.component.html',
   styleUrl: './home.component.scss'

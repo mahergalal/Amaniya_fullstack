@@ -20,6 +20,7 @@ export interface Company {
   updated_at: string;
   logo_url?: string;
   active_jobs_count?: number;
+  formatted_size?: string;
 }
 
 export interface CompaniesResponse {

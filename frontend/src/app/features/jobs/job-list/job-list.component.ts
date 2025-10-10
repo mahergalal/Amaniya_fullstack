@@ -14,6 +14,8 @@ import { HeaderComponent } from '../../../shared/components/header/header.compon
 import { FooterComponent } from '../../../shared/components/footer/footer.component';
 import { JobCardComponent } from '../../../shared/components/job-card/job-card.component';
 import { JobService } from '../../../core/services/job.service';
+import { ApplicationService } from '../../../core/services/application.service';
+import { AuthService } from '../../../core/services/auth.service';
 import { Job, JobType, JobsApiResponse } from '../../../core/models';
 
 @Component({
@@ -42,16 +44,21 @@ import { Job, JobType, JobsApiResponse } from '../../../core/models';
 export class JobListComponent implements OnInit {
   private fb = inject(FormBuilder);
   private jobService = inject(JobService);
+  private applicationService = inject(ApplicationService);
+  private authService = inject(AuthService);
   private route = inject(ActivatedRoute);
   private router = inject(Router);
 
   filterForm: FormGroup;
   jobs = signal<Job[]>([]);
   isLoading = signal<boolean>(false);
+  appliedJobIds = signal<Set<number>>(new Set());
   
   totalRecords = signal<number>(0);
   currentPage = signal<number>(1);
   perPage = signal<number>(12);
+  
+  isAuthenticated = this.authService.isAuthenticated;
 
   jobTypes = [
     { label: 'All Types', value: null },
@@ -88,6 +95,11 @@ export class JobListComponent implements OnInit {
   }
 
   ngOnInit(): void {
+    // Fetch user's applications first if authenticated
+    if (this.isAuthenticated()) {
+      this.fetchUserApplications();
+    }
+
     // Get query params and apply filters
     this.route.queryParams.subscribe(params => {
       if (params['keyword']) {
@@ -112,33 +124,87 @@ export class JobListComponent implements OnInit {
     });
   }
 
+  fetchUserApplications(): void {
+    this.applicationService.getMyApplications().subscribe({
+      next: (response: any) => {
+        console.log('User Applications:', response); // Debug log
+        if (response && response.data) {
+          const applications = Array.isArray(response.data) ? response.data : [];
+          const jobIds = new Set<number>(applications.map((app: any) => app.job_id as number));
+          this.appliedJobIds.set(jobIds);
+          
+          // Update jobs list to mark applied jobs
+          this.updateJobsAppliedStatus();
+        }
+      },
+      error: (error) => {
+        console.error('Error fetching applications:', error);
+        // Silently fail - user just won't see applied status
+      }
+    });
+  }
+
+  updateJobsAppliedStatus(): void {
+    const currentJobs = this.jobs();
+    const appliedIds = this.appliedJobIds();
+    
+    const updatedJobs = currentJobs.map(job => ({
+      ...job,
+      user_has_applied: appliedIds.has(job.id)
+    }));
+    
+    this.jobs.set(updatedJobs);
+  }
+
   loadJobs(): void {
     this.isLoading.set(true);
     
+    const formValue = this.filterForm.value;
     const params = {
-      ...this.filterForm.value,
+      // Map keyword to search parameter (API expects 'search', not 'keyword')
+      // Convert to title case for better backend search compatibility
+      search: formValue.keyword ? this.toTitleCase(formValue.keyword.trim()) : undefined,
+      location: formValue.location ? formValue.location.trim() : undefined,
+      type: formValue.type,
+      salary_min: formValue.salary_min,
+      salary_max: formValue.salary_max,
       page: this.currentPage(),
       per_page: this.perPage()
     };
 
     // Remove empty values
     Object.keys(params).forEach(key => {
-      if (params[key] === null || params[key] === '' || params[key] === undefined) {
-        delete params[key];
+      const typedKey = key as keyof typeof params;
+      if (params[typedKey] === null || params[typedKey] === '' || params[typedKey] === undefined) {
+        delete params[typedKey];
       }
     });
+
+    console.log('Loading jobs with params:', params); // Debug log
+    console.log('Original form values:', formValue); // Debug log
 
     this.jobService.searchJobs(params).subscribe({
       next: (response: any) => {
         console.log('API Response:', response); // Debug log
+        console.log('Response data:', response?.data); // Debug log
         if (response && response.data) {
           // Handle nested data structure from API
           const jobsData = response.data.data || response.data;
           this.jobs.set(jobsData);
           
+          // Update applied status for the loaded jobs
+          this.updateJobsAppliedStatus();
+          
           // Handle pagination metadata - check multiple possible locations
-          const meta = response.data.meta || response.meta || response.pagination;
-          if (meta) {
+          const meta = response.data.meta || response.meta;
+          const pagination = response.pagination;
+          
+          // Prioritize pagination.total as it contains the actual total record count
+          if (pagination && pagination.total) {
+            this.totalRecords.set(pagination.total);
+            console.log('Setting total records from pagination:', pagination.total); // Debug log
+          } else if (meta) {
+            // Fallback to meta-based pagination
             this.totalRecords.set(meta.total || meta.total_jobs || 0);
             this.currentPage.set(meta.current_page || 1);
           }
@@ -272,6 +338,12 @@ export class JobListComponent implements OnInit {
   selectCategory(category: string): void {
     this.filterForm.patchValue({ keyword: category });
     this.onSearch();
+  }
+
+  private toTitleCase(str: string): string {
+    return str.replace(/\w\S*/g, (txt) => {
+      return txt.charAt(0).toUpperCase() + txt.substr(1).toLowerCase();
+    });
   }
 }
 

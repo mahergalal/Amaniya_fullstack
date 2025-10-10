@@ -29,7 +29,9 @@ export class JobCardComponent {
   @Output() view = new EventEmitter<Job>();
 
   onApply(): void {
-    this.apply.emit(this.job);
+    if (!this.job.user_has_applied) {
+      this.apply.emit(this.job);
+    }
   }
 
   onView(): void {

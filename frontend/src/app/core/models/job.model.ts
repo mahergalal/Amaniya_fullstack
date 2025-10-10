@@ -33,10 +33,17 @@ export interface Job {
   applications_count?: number;
   salary_range?: string;
   formatted_type?: string;
+  posted_ago?: string;
+  is_recent?: boolean;
+  days_since_posted?: number;
+  slug?: string;
+  share_url?: string;
+  is_accepting_applications?: boolean;
+  user_has_applied?: boolean;
 }
 
 export interface JobSearchParams {
-  keyword?: string;
+  search?: string;  // API expects 'search', not 'keyword'
   location?: string;
   type?: JobType;
   salary_min?: number;
