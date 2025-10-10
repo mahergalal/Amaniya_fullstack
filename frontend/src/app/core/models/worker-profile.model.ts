@@ -68,6 +68,8 @@ export interface WorkerProfile {
   profile_photo_path?: string;
   profile_photo_url?: string;
   cover_photo_path?: string;
+  has_cv?: boolean;
+  email?: string;
   personal_information?: {
     first_name?: string;
     last_name?: string;
@@ -85,5 +87,18 @@ export interface WorkerProfile {
   updated_at: string;
   full_name?: string;
   experience_level?: string;
+  // User relationship (when loaded)
+  user?: {
+    id: number;
+    name: string;
+    email: string;
+    first_name?: string;
+    last_name?: string;
+    phone_number?: string;
+    phone_country_code?: string;
+    birth_date?: string;
+    gender?: string;
+    country_of_residence?: string;
+  };
 }
 

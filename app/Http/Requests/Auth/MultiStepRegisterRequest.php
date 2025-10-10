@@ -29,7 +29,13 @@ class MultiStepRegisterRequest extends FormRequest
     {
         return [
             // Basic user information
-            'name' => [
+            'first_name' => [
+                'required',
+                'string',
+                'max:255',
+                'min:2'
+            ],
+            'last_name' => [
                 'required',
                 'string',
                 'max:255',
@@ -60,6 +66,16 @@ class MultiStepRegisterRequest extends FormRequest
                 'max:20',
                 'regex:/^\+[0-9]+$/'
             ],
+            'birth_date' => [
+                'nullable',
+                'date',
+                'before:today'
+            ],
+            'gender' => [
+                'nullable',
+                'string',
+                'in:male,female,other'
+            ],
             
             // Education information
             'highestEducation' => [
@@ -82,6 +98,84 @@ class MultiStepRegisterRequest extends FormRequest
                 'string',
                 'max:255'
             ],
+            'education_records' => [
+                'nullable',
+                'array'
+            ],
+            'education_records.*.institution' => [
+                'required',
+                'string',
+                'max:255'
+            ],
+            'education_records.*.degree' => [
+                'required',
+                'string',
+                'max:255'
+            ],
+            'education_records.*.field_of_study' => [
+                'required',
+                'string',
+                'max:255'
+            ],
+            'education_records.*.start_date' => [
+                'required',
+                'date'
+            ],
+            'education_records.*.end_date' => [
+                'nullable',
+                'date',
+                'after:education_records.*.start_date'
+            ],
+            'education_records.*.description' => [
+                'nullable',
+                'string',
+                'max:1000'
+            ],
+            
+            // Work experience
+            'experience' => [
+                'nullable',
+                'integer',
+                'min:0',
+                'max:50'
+            ],
+            'work_experience' => [
+                'nullable',
+                'array'
+            ],
+            'work_experience.*.company' => [
+                'required',
+                'string',
+                'max:255'
+            ],
+            'work_experience.*.position' => [
+                'required',
+                'string',
+                'max:255'
+            ],
+            'work_experience.*.location' => [
+                'required',
+                'string',
+                'max:255'
+            ],
+            'work_experience.*.start_date' => [
+                'required',
+                'date'
+            ],
+            'work_experience.*.end_date' => [
+                'nullable',
+                'date',
+                'after:work_experience.*.start_date'
+            ],
+            'work_experience.*.current' => [
+                'nullable',
+                'boolean'
+            ],
+            'work_experience.*.description' => [
+                'required',
+                'string',
+                'max:1000'
+            ],
             
             // Personal information
             'nationality' => [
@@ -103,6 +197,37 @@ class MultiStepRegisterRequest extends FormRequest
                 'required',
                 'string',
                 'max:100'
+            ],
+            'interests' => [
+                'nullable',
+                'array'
+            ],
+            'interests.*' => [
+                'string',
+                'max:100'
+            ],
+            'bio' => [
+                'nullable',
+                'string',
+                'max:500'
+            ],
+            
+            // Job preferences
+            'desired_job_titles' => [
+                'nullable',
+                'array'
+            ],
+            'desired_job_titles.*' => [
+                'string',
+                'max:255'
+            ],
+            'desired_countries' => [
+                'nullable',
+                'array'
+            ],
+            'desired_countries.*' => [
+                'string',
+                'max:255'
             ],
             
             // Profile photo (optional - not implemented yet)

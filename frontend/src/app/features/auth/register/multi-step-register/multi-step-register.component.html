@@ -8,30 +8,32 @@
 
     <!-- Progress Indicator -->
     <div class="flex justify-center mb-8">
-      <div class="flex items-center space-x-4 lg:space-x-8">
-        @for (step of [1,2,3,4]; track step) {
+      <div class="flex items-center space-x-2 lg:space-x-4">
+        @for (step of [1,2,3,4,5,6]; track step) {
           <div class="flex items-center">
             <div class="flex flex-col items-center">
-              <div class="w-12 h-12 rounded-full flex items-center justify-center text-base font-bold transition-all duration-300 shadow-md"
+              <div class="w-10 h-10 lg:w-12 lg:h-12 rounded-full flex items-center justify-center text-sm lg:text-base font-bold transition-all duration-300 shadow-md"
                    [class]="step <= currentStep() ? 'bg-blue-600 text-white shadow-blue-200' : 'bg-gray-200 text-gray-500'">
                 @if (step < currentStep()) {
-                  <i class="pi pi-check text-lg"></i>
+                  <i class="pi pi-check text-sm lg:text-lg"></i>
                 } @else {
                   {{ step }}
                 }
               </div>
-              <span class="text-sm mt-3 text-center max-w-24 font-medium"
+              <span class="text-xs mt-2 text-center max-w-20 font-medium hidden lg:block"
                     [class]="step <= currentStep() ? 'text-blue-600 font-semibold' : 'text-gray-500'">
                 @switch (step) {
-                  @case (1) { Create Account }
+                  @case (1) { Basic Info }
                   @case (2) { Education }
-                  @case (3) { Personal Info }
-                  @case (4) { Profile Photo }
+                  @case (3) { Experience }
+                  @case (4) { Personal }
+                  @case (5) { Preferences }
+                  @case (6) { Photo }
                 }
               </span>
             </div>
-            @if (step < 4) {
-              <div class="w-12 lg:w-20 h-1 mx-3 lg:mx-4 rounded-full"
+            @if (step < 6) {
+              <div class="w-8 lg:w-12 h-1 mx-1 lg:mx-2 rounded-full"
                    [class]="step < currentStep() ? 'bg-blue-600' : 'bg-gray-300'"></div>
             }
           </div>
@@ -62,10 +64,18 @@
               <p class="text-blue-100">Tell us about your educational background</p>
             }
             @case (3) {
+              <h2 class="text-2xl font-bold mb-2">Work Experience</h2>
+              <p class="text-blue-100">Share your professional experience</p>
+            }
+            @case (4) {
               <h2 class="text-2xl font-bold mb-2">Personal Information</h2>
               <p class="text-blue-100">Complete your profile with personal details</p>
             }
-            @case (4) {
+            @case (5) {
+              <h2 class="text-2xl font-bold mb-2">Job Preferences</h2>
+              <p class="text-blue-100">Tell us what you're looking for</p>
+            }
+            @case (6) {
               <h2 class="text-2xl font-bold mb-2">Profile Photo</h2>
               <p class="text-blue-100">Add a professional photo to your profile</p>
             }
@@ -81,22 +91,41 @@
           <!-- Step 1: Basic Account Creation -->
           @if (currentStep() === 1) {
             <form [formGroup]="step1Form" class="space-y-6">
-              <!-- Full Name -->
-              <div class="field">
-                <label for="name" class="block text-sm font-medium text-gray-700 mb-2">
-                  Full Name <span class="text-red-500">*</span>
-                </label>
-                <input 
-                  pInputText 
-                  id="name" 
-                  type="text" 
-                  formControlName="name"
-                  placeholder="Enter your full name"
-                  [class.ng-invalid]="isFieldInvalid(step1Form, 'name')"
-                  class="w-full" />
-                @if (isFieldInvalid(step1Form, 'name')) {
-                  <small class="text-red-500 mt-1 block">{{ getFieldError(step1Form, 'name') }}</small>
-                }
+              <!-- First Name & Last Name -->
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div class="field">
+                  <label for="first_name" class="block text-sm font-medium text-gray-700 mb-2">
+                    First Name <span class="text-red-500">*</span>
+                  </label>
+                  <input 
+                    pInputText 
+                    id="first_name" 
+                    type="text" 
+                    formControlName="first_name"
+                    placeholder="Enter your first name"
+                    [class.ng-invalid]="isFieldInvalid(step1Form, 'first_name')"
+                    class="w-full" />
+                  @if (isFieldInvalid(step1Form, 'first_name')) {
+                    <small class="text-red-500 mt-1 block">{{ getFieldError(step1Form, 'first_name') }}</small>
+                  }
+                </div>
+
+                <div class="field">
+                  <label for="last_name" class="block text-sm font-medium text-gray-700 mb-2">
+                    Last Name <span class="text-red-500">*</span>
+                  </label>
+                  <input 
+                    pInputText 
+                    id="last_name" 
+                    type="text" 
+                    formControlName="last_name"
+                    placeholder="Enter your last name"
+                    [class.ng-invalid]="isFieldInvalid(step1Form, 'last_name')"
+                    class="w-full" />
+                  @if (isFieldInvalid(step1Form, 'last_name')) {
+                    <small class="text-red-500 mt-1 block">{{ getFieldError(step1Form, 'last_name') }}</small>
+                  }
+                </div>
               </div>
 
               <!-- Email with Domain Suggestions -->
@@ -155,6 +184,40 @@
                 @if (isFieldInvalid(step1Form, 'phoneNumber')) {
                   <small class="text-red-500 mt-1 block">{{ getFieldError(step1Form, 'phoneNumber') }}</small>
                 }
+              </div>
+
+              <!-- Birth Date & Gender (Optional) -->
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div class="field">
+                  <label for="birth_date" class="block text-sm font-medium text-gray-700 mb-2">
+                    Birth Date <span class="text-gray-400">(Optional)</span>
+                  </label>
+                  <p-calendar 
+                    id="birth_date"
+                    formControlName="birth_date"
+                    placeholder="Select your birth date"
+                    [showIcon]="true"
+                    dateFormat="yy-mm-dd"
+                    [maxDate]="maxDate"
+                    styleClass="w-full">
+                  </p-calendar>
+                </div>
+
+                <div class="field">
+                  <label for="gender" class="block text-sm font-medium text-gray-700 mb-2">
+                    Gender <span class="text-gray-400">(Optional)</span>
+                  </label>
+                  <p-dropdown 
+                    id="gender"
+                    formControlName="gender"
+                    [options]="genders"
+                    placeholder="Select your gender"
+                    optionLabel="label"
+                    optionValue="value"
+                    [showClear]="true"
+                    styleClass="w-full">
+                  </p-dropdown>
+                </div>
               </div>
 
               <!-- Password -->
@@ -326,27 +389,76 @@
             </form>
           }
 
-          <!-- Step 3: Personal Details -->
+          <!-- Step 3: Work Experience -->
           @if (currentStep() === 3) {
             <form [formGroup]="step3Form" class="space-y-6">
+              <div class="bg-blue-50 border-l-4 border-blue-500 p-4 mb-6">
+                <p class="text-sm text-blue-800">
+                  <i class="pi pi-info-circle mr-2"></i>
+                  This information is optional but helps employers understand your background better.
+                </p>
+              </div>
+
+              <!-- Years of Experience -->
+              <div class="field">
+                <label for="experience" class="block text-sm font-medium text-gray-700 mb-2">
+                  Years of Professional Experience <span class="text-gray-400">(Optional)</span>
+                </label>
+                <p-inputNumber 
+                  id="experience"
+                  formControlName="experience"
+                  placeholder="Enter years of experience"
+                  [min]="0"
+                  [max]="50"
+                  [showButtons]="true"
+                  styleClass="w-full">
+                </p-inputNumber>
+                <small class="text-gray-500 mt-1 block">Total years of professional work experience</small>
+              </div>
+
+              <div class="text-center text-gray-500 py-4">
+                <p class="text-sm">Detailed work experience can be added after registration</p>
+                <p class="text-xs mt-1">You can skip this step if you prefer</p>
+              </div>
+            </form>
+          }
+
+          <!-- Step 4: Personal Details -->
+          @if (currentStep() === 4) {
+            <form [formGroup]="step4Form" class="space-y-6">
               <div class="field">
                 <label for="keyskills" class="block text-sm font-medium text-gray-700 mb-2">
-                  Keyskills <span class="text-red-500">*</span>
+                  Key Skills <span class="text-red-500">*</span>
                 </label>
                 <p class="text-sm text-gray-600 mb-3">Talk about your professional strengths, skills you will apply to work</p>
                 <p-chips 
                   id="keyskills"
                   formControlName="keyskills"
                   placeholder="Enter skills you use at work. Eg: java, SQL..."
-                  [class.ng-invalid]="isFieldInvalid(step3Form, 'keyskills')"
+                  [class.ng-invalid]="isFieldInvalid(step4Form, 'keyskills')"
                   styleClass="w-full"
                   [allowDuplicate]="false"
                   [separator]="','"
                   (onChange)="onKeyskillsChange($event)">
                 </p-chips>
-                @if (isFieldInvalid(step3Form, 'keyskills')) {
-                  <small class="text-red-500 mt-1 block">{{ getFieldError(step3Form, 'keyskills') }}</small>
+                @if (isFieldInvalid(step4Form, 'keyskills')) {
+                  <small class="text-red-500 mt-1 block">{{ getFieldError(step4Form, 'keyskills') }}</small>
                 }
+              </div>
+
+              <div class="field">
+                <label for="interests" class="block text-sm font-medium text-gray-700 mb-2">
+                  Interests <span class="text-gray-400">(Optional)</span>
+                </label>
+                <p class="text-sm text-gray-600 mb-3">Share your professional interests and areas of passion</p>
+                <p-chips 
+                  id="interests"
+                  formControlName="interests"
+                  placeholder="E.g: AI, Cloud Computing, Mobile Development..."
+                  styleClass="w-full"
+                  [allowDuplicate]="false"
+                  [separator]="','">
+                </p-chips>
               </div>
 
               <div class="field">
@@ -362,8 +474,8 @@
                   [showClear]="true"
                   styleClass="w-full">
                 </p-dropdown>
-                @if (isFieldInvalid(step3Form, 'nationality')) {
-                  <small class="text-red-500 mt-1 block">{{ getFieldError(step3Form, 'nationality') }}</small>
+                @if (isFieldInvalid(step4Form, 'nationality')) {
+                  <small class="text-red-500 mt-1 block">{{ getFieldError(step4Form, 'nationality') }}</small>
                 }
               </div>
 
@@ -380,15 +492,80 @@
                   [showClear]="true"
                   styleClass="w-full">
                 </p-dropdown>
-                @if (isFieldInvalid(step3Form, 'currentCountry')) {
-                  <small class="text-red-500 mt-1 block">{{ getFieldError(step3Form, 'currentCountry') }}</small>
+                @if (isFieldInvalid(step4Form, 'currentCountry')) {
+                  <small class="text-red-500 mt-1 block">{{ getFieldError(step4Form, 'currentCountry') }}</small>
                 }
+              </div>
+
+              <div class="field">
+                <label for="bio" class="block text-sm font-medium text-gray-700 mb-2">
+                  Professional Bio <span class="text-gray-400">(Optional)</span>
+                </label>
+                <textarea 
+                  pInputTextarea
+                  id="bio"
+                  formControlName="bio"
+                  placeholder="Tell us about yourself, your experience, and what makes you unique..."
+                  rows="4"
+                  maxlength="500"
+                  class="w-full">
+                </textarea>
+                <small class="text-gray-500 mt-1 block">{{ step4Form.get('bio')?.value?.length || 0 }} / 500 characters</small>
               </div>
             </form>
           }
 
-          <!-- Step 4: Profile Photo -->
-          @if (currentStep() === 4) {
+          <!-- Step 5: Job Preferences -->
+          @if (currentStep() === 5) {
+            <form [formGroup]="step5Form" class="space-y-6">
+              <div class="bg-blue-50 border-l-4 border-blue-500 p-4 mb-6">
+                <p class="text-sm text-blue-800">
+                  <i class="pi pi-info-circle mr-2"></i>
+                  Help us match you with the right opportunities by sharing your preferences.
+                </p>
+              </div>
+
+              <div class="field">
+                <label for="desired_job_titles" class="block text-sm font-medium text-gray-700 mb-2">
+                  Desired Job Titles <span class="text-gray-400">(Optional)</span>
+                </label>
+                <p class="text-sm text-gray-600 mb-3">What job titles are you interested in?</p>
+                <p-chips 
+                  id="desired_job_titles"
+                  formControlName="desired_job_titles"
+                  placeholder="E.g: Software Engineer, Senior Developer, Tech Lead..."
+                  styleClass="w-full"
+                  [allowDuplicate]="false"
+                  [separator]="','">
+                </p-chips>
+                <small class="text-gray-500 mt-1 block">Press Enter after each job title</small>
+              </div>
+
+              <div class="field">
+                <label for="desired_countries" class="block text-sm font-medium text-gray-700 mb-2">
+                  Preferred Work Countries <span class="text-gray-400">(Optional)</span>
+                </label>
+                <p class="text-sm text-gray-600 mb-3">Where would you like to work?</p>
+                <p-chips 
+                  id="desired_countries"
+                  formControlName="desired_countries"
+                  placeholder="E.g: Saudi Arabia, UAE, Qatar..."
+                  styleClass="w-full"
+                  [allowDuplicate]="false"
+                  [separator]="','">
+                </p-chips>
+                <small class="text-gray-500 mt-1 block">You can select multiple countries</small>
+              </div>
+
+              <div class="text-center text-gray-500 py-4">
+                <p class="text-sm">These preferences help us recommend better job matches</p>
+                <p class="text-xs mt-1">You can update these anytime from your profile</p>
+              </div>
+            </form>
+          }
+
+          <!-- Step 6: Profile Photo -->
+          @if (currentStep() === 6) {
             <div class="space-y-6">
               <div class="text-center">
                 <div class="w-32 h-32 mx-auto mb-4 bg-gray-100 rounded-full flex items-center justify-center">
@@ -436,8 +613,9 @@
               <button 
                 pButton 
                 type="button"
-                [label]="currentStep() === 4 ? 'Complete Profile' : 'Next Step'" 
-                [icon]="currentStep() === 4 ? 'pi pi-check' : 'pi pi-arrow-right'"
+                label="Next Step" 
+                icon="pi pi-arrow-right"
+                iconPos="right"
                 (click)="nextStep()"
                 [loading]="isLoading()"
                 class="px-8 py-3 bg-blue-600 hover:bg-blue-700 text-white font-semibold rounded-lg shadow-lg hover:shadow-xl transition-all duration-200">
@@ -446,11 +624,11 @@
               <button 
                 pButton 
                 type="button"
-                label="Complete Profile" 
+                label="Complete Registration" 
                 icon="pi pi-check"
                 (click)="completeRegistration()"
                 [loading]="isLoading()"
-                class="px-8 py-3 bg-blue-600 hover:bg-blue-700 text-white font-semibold rounded-lg shadow-lg hover:shadow-xl transition-all duration-200">
+                class="px-8 py-3 bg-green-600 hover:bg-green-700 text-white font-semibold rounded-lg shadow-lg hover:shadow-xl transition-all duration-200">
               </button>
             }
           </div>

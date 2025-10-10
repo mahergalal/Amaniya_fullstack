@@ -14,17 +14,42 @@ import { ChipsModule } from 'primeng/chips';
 import { FileUploadModule } from 'primeng/fileupload';
 import { DialogModule } from 'primeng/dialog';
 import { ProgressBarModule } from 'primeng/progressbar';
+import { CalendarModule } from 'primeng/calendar';
+import { InputTextareaModule } from 'primeng/inputtextarea';
+import { InputNumberModule } from 'primeng/inputnumber';
 import { AuthService } from '../../../../core/services/auth.service';
 import { UserRole } from '../../../../core/models';
 
+export interface EducationRecord {
+  institution: string;
+  degree: string;
+  field_of_study: string;
+  start_date: string;
+  end_date?: string;
+  description?: string;
+}
+
+export interface WorkExperience {
+  company: string;
+  position: string;
+  location: string;
+  start_date: string;
+  end_date?: string;
+  current: boolean;
+  description: string;
+}
+
 export interface RegistrationData {
   // Step 1: Basic Info
-  name: string;
+  first_name: string;
+  last_name: string;
   email: string;
   phoneCountryCode: string;
   phoneNumber: string;
   password: string;
   password_confirmation: string;
+  birth_date?: Date;
+  gender?: string;
   agreeToTerms: boolean;
   
   // Step 2: Education
@@ -32,13 +57,24 @@ export interface RegistrationData {
   course: string;
   specialization: string;
   instituteLocation: string;
+  education_records?: EducationRecord[];
   
-  // Step 3: Personal Details
+  // Step 3: Work Experience
+  experience?: number;
+  work_experience?: WorkExperience[];
+  
+  // Step 4: Personal Details
   nationality: string;
   currentCountry: string;
   keyskills: string[];
+  interests?: string[];
+  bio?: string;
   
-  // Step 4: Profile Photo
+  // Step 5: Job Preferences
+  desired_job_titles?: string[];
+  desired_countries?: string[];
+  
+  // Step 6: Profile Photo
   profilePhoto?: File;
 }
 
@@ -60,7 +96,10 @@ export interface RegistrationData {
     ChipsModule,
     FileUploadModule,
     DialogModule,
-    ProgressBarModule
+    ProgressBarModule,
+    CalendarModule,
+    InputTextareaModule,
+    InputNumberModule
   ],
   templateUrl: './multi-step-register.component.html',
   styleUrl: './multi-step-register.component.scss'
@@ -71,16 +110,19 @@ export class MultiStepRegisterComponent implements OnDestroy {
   private router = inject(Router);
 
   currentStep = signal(1);
-  totalSteps = 4;
+  totalSteps = 6;
   isLoading = this.authService.isLoading;
   errorMessage: string = '';
   showPhotoAdjustment = signal(false);
   imagePreviewUrl: string | null = null;
+  maxDate = new Date(); // Current date for birth date validation
   
   // Form groups for each step
   step1Form!: FormGroup;
   step2Form!: FormGroup;
   step3Form!: FormGroup;
+  step4Form!: FormGroup;
+  step5Form!: FormGroup;
   
   // Data storage
   registrationData: Partial<RegistrationData> = {};
@@ -122,6 +164,12 @@ export class MultiStepRegisterComponent implements OnDestroy {
     '+33'   // France
   ];
   
+  genders = [
+    { label: 'Male', value: 'male' },
+    { label: 'Female', value: 'female' },
+    { label: 'Other', value: 'other' }
+  ];
+
   educationLevels = [
     { label: 'Basic (Bachelors/Diploma/School)', value: 'basic' },
     { label: 'Masters', value: 'masters' },
@@ -255,10 +303,13 @@ export class MultiStepRegisterComponent implements OnDestroy {
   private initializeForms(): void {
     // Step 1: Basic Information
     this.step1Form = this.fb.group({
-      name: ['', [Validators.required, Validators.minLength(2), Validators.pattern(/^[a-zA-Z\s]+$/)]],
+      first_name: ['', [Validators.required, Validators.minLength(2), Validators.pattern(/^[a-zA-Z\s]+$/)]],
+      last_name: ['', [Validators.required, Validators.minLength(2), Validators.pattern(/^[a-zA-Z\s]+$/)]],
       email: ['', [Validators.required, Validators.email]],
       phoneCountryCode: ['+966', [Validators.required]],
       phoneNumber: ['', [Validators.required, Validators.pattern(/^[0-9]+$/)]],
+      birth_date: [''],
+      gender: [''],
       password: ['', [
         Validators.required, 
         Validators.minLength(8),
@@ -278,11 +329,25 @@ export class MultiStepRegisterComponent implements OnDestroy {
       instituteLocation: ['', [Validators.required]]
     });
 
-    // Step 3: Personal Details
+    // Step 3: Work Experience
     this.step3Form = this.fb.group({
+      experience: [0],
+      work_experience: [[]]
+    });
+
+    // Step 4: Personal Details
+    this.step4Form = this.fb.group({
       nationality: ['', [Validators.required]],
       currentCountry: ['', [Validators.required]],
-      keyskills: [[], this.keyskillsValidator.bind(this)]
+      keyskills: [[], this.keyskillsValidator.bind(this)],
+      interests: [[]],
+      bio: ['', [Validators.maxLength(500)]]
+    });
+
+    // Step 5: Job Preferences
+    this.step5Form = this.fb.group({
+      desired_job_titles: [[]],
+      desired_countries: [[]]
     });
   }
 
@@ -337,6 +402,12 @@ export class MultiStepRegisterComponent implements OnDestroy {
       case 3:
         form = this.step3Form;
         break;
+      case 4:
+        form = this.step4Form;
+        break;
+      case 5:
+        form = this.step5Form;
+        break;
       default:
         return true;
     }
@@ -366,6 +437,12 @@ export class MultiStepRegisterComponent implements OnDestroy {
       case 3:
         form = this.step3Form;
         break;
+      case 4:
+        form = this.step4Form;
+        break;
+      case 5:
+        form = this.step5Form;
+        break;
       default:
         return;
     }
@@ -386,6 +463,12 @@ export class MultiStepRegisterComponent implements OnDestroy {
         break;
       case 3:
         this.registrationData = { ...this.registrationData, ...this.step3Form.value };
+        break;
+      case 4:
+        this.registrationData = { ...this.registrationData, ...this.step4Form.value };
+        break;
+      case 5:
+        this.registrationData = { ...this.registrationData, ...this.step5Form.value };
         break;
     }
   }
@@ -428,51 +511,65 @@ export class MultiStepRegisterComponent implements OnDestroy {
       return;
     }
     
-    if (!this.step3Form.valid) {
-      this.errorMessage = 'Please fix all errors in Step 3 before completing registration.';
+    if (!this.step4Form.valid) {
+      this.errorMessage = 'Please fix all errors in Step 4 before completing registration.';
       this.markAllFieldsAsTouched();
-      this.currentStep.set(3);
+      this.currentStep.set(4);
       return;
     }
     
-    // Prepare FormData for file upload
-    const formData = new FormData();
-    
-    // Add all form data
-    formData.append('name', this.registrationData.name!);
-    formData.append('email', this.registrationData.email!);
-    formData.append('phoneNumber', this.registrationData.phoneCountryCode! + this.registrationData.phoneNumber!);
-    formData.append('password', this.registrationData.password!);
-    formData.append('password_confirmation', this.registrationData.password_confirmation!);
-    formData.append('role', UserRole.WORKER);
-    
-    // Education information
-    formData.append('highestEducation', this.registrationData.highestEducation || '');
-    formData.append('course', this.registrationData.course || '');
-    formData.append('specialization', this.registrationData.specialization || '');
-    formData.append('instituteLocation', this.registrationData.instituteLocation || '');
-    
-    // Personal information
-    formData.append('nationality', this.registrationData.nationality || '');
-    formData.append('currentCountry', this.registrationData.currentCountry || '');
-    
-    // Handle keyskills array
-    if (this.registrationData.keyskills && this.registrationData.keyskills.length > 0) {
-      formData.append('keyskills', JSON.stringify(this.registrationData.keyskills));
+    // Format birth_date if provided
+    let birthDateFormatted = null;
+    if (this.registrationData.birth_date) {
+      const date = new Date(this.registrationData.birth_date);
+      birthDateFormatted = date.toISOString().split('T')[0]; // YYYY-MM-DD format
     }
     
-    // Handle profile photo file (optional for now)
-    // if (this.registrationData.profilePhoto) {
-    //   formData.append('profilePhoto', this.registrationData.profilePhoto);
-    // }
+    // Prepare registration data as JSON
+    const registrationPayload = {
+      // Basic info
+      first_name: this.registrationData.first_name!,
+      last_name: this.registrationData.last_name!,
+      email: this.registrationData.email!,
+      phoneNumber: (this.registrationData.phoneCountryCode || '') + (this.registrationData.phoneNumber || ''),
+      password: this.registrationData.password!,
+      password_confirmation: this.registrationData.password_confirmation!,
+      birth_date: birthDateFormatted,
+      gender: this.registrationData.gender || null,
+      role: UserRole.WORKER,
+      
+      // Education information
+      highestEducation: this.registrationData.highestEducation!,
+      course: this.registrationData.course!,
+      specialization: this.registrationData.specialization!,
+      instituteLocation: this.registrationData.instituteLocation!,
+      education_records: this.registrationData.education_records || [],
+      
+      // Work experience
+      experience: this.registrationData.experience || 0,
+      work_experience: this.registrationData.work_experience || [],
+      
+      // Personal information
+      nationality: this.registrationData.nationality!,
+      currentCountry: this.registrationData.currentCountry!,
+      keyskills: this.registrationData.keyskills || [],
+      interests: this.registrationData.interests || [],
+      bio: this.registrationData.bio || null,
+      
+      // Job preferences
+      desired_job_titles: this.registrationData.desired_job_titles || [],
+      desired_countries: this.registrationData.desired_countries || [],
+    };
 
-    this.authService.multiStepRegister(formData).subscribe({
+    this.authService.multiStepRegister(registrationPayload).subscribe({
       next: (response) => {
-        // Handle successful registration
+        // Registration successful - user and worker profile created
+        // Navigate to worker dashboard
         this.router.navigate(['/worker/dashboard']);
       },
       error: (error) => {
-        this.errorMessage = error.message || 'Registration failed. Please try again.';
+        this.errorMessage = error.error?.message || error.message || 'Registration failed. Please try again.';
+        console.error('Registration error:', error);
       }
     });
   }
@@ -483,7 +580,7 @@ export class MultiStepRegisterComponent implements OnDestroy {
   }
 
   getProgressPercentage(): number {
-    return (this.currentStep() / this.totalSteps) * 100;
+    return Math.round((this.currentStep() / this.totalSteps) * 100);
   }
 
   isFieldInvalid(form: FormGroup, fieldName: string): boolean {

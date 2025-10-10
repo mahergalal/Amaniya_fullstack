@@ -113,10 +113,20 @@ export class AuthService {
    * Logout user
    */
   logout(): Observable<any> {
+    // Clear auth data immediately (don't wait for API response)
+    // This ensures user is logged out on frontend even if API fails
+    this.clearAuth();
+    
+    // Call backend to invalidate token (best effort - don't block on failure)
     return this.apiService.post('/auth/logout', {}).pipe(
-      tap(() => {
-        this.clearAuth();
-        this.router.navigate(['/auth/login']);
+      tap({
+        next: () => {
+          console.log('AuthService: Logout successful - token invalidated on backend');
+        },
+        error: (error) => {
+          // Even if backend logout fails, user is already logged out on frontend
+          console.warn('AuthService: Backend logout failed, but user is logged out on frontend:', error);
+        }
       })
     );
   }

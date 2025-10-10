@@ -10,19 +10,29 @@ namespace App\Application\DTOs;
 class MultiStepRegisterUserDTO
 {
     public function __construct(
-        public readonly string $name,
+        public readonly string $first_name,
+        public readonly string $last_name,
         public readonly string $email,
         public readonly string $password,
         public readonly string $role = 'worker',
         public readonly ?string $phoneNumber = null,
         public readonly ?string $phoneCountryCode = null,
+        public readonly ?string $birth_date = null,
+        public readonly ?string $gender = null,
         public readonly ?string $highestEducation = null,
         public readonly ?string $course = null,
         public readonly ?string $specialization = null,
         public readonly ?string $instituteLocation = null,
+        public readonly ?array $education_records = null,
+        public readonly ?int $experience = null,
+        public readonly ?array $work_experience = null,
         public readonly ?string $nationality = null,
         public readonly ?string $currentCountry = null,
         public readonly ?array $keyskills = null,
+        public readonly ?array $interests = null,
+        public readonly ?string $bio = null,
+        public readonly ?array $desired_job_titles = null,
+        public readonly ?array $desired_countries = null,
         public readonly ?string $profilePhoto = null
     ) {}
 
@@ -70,19 +80,29 @@ class MultiStepRegisterUserDTO
         }
         
         return new self(
-            name: $data['name'],
+            first_name: $data['first_name'],
+            last_name: $data['last_name'],
             email: $data['email'],
             password: $data['password'],
             role: $data['role'] ?? 'worker',
             phoneNumber: $phoneNumber,
             phoneCountryCode: $phoneCountryCode,
+            birth_date: $data['birth_date'] ?? null,
+            gender: $data['gender'] ?? null,
             highestEducation: $data['highestEducation'] ?? null,
             course: $data['course'] ?? null,
             specialization: $data['specialization'] ?? null,
             instituteLocation: $data['instituteLocation'] ?? null,
+            education_records: $data['education_records'] ?? null,
+            experience: $data['experience'] ?? null,
+            work_experience: $data['work_experience'] ?? null,
             nationality: $data['nationality'] ?? null,
             currentCountry: $data['currentCountry'] ?? null,
             keyskills: $data['keyskills'] ?? null,
+            interests: $data['interests'] ?? null,
+            bio: $data['bio'] ?? null,
+            desired_job_titles: $data['desired_job_titles'] ?? null,
+            desired_countries: $data['desired_countries'] ?? null,
             profilePhoto: $data['profilePhoto'] ?? null
         );
     }
@@ -92,8 +112,9 @@ class MultiStepRegisterUserDTO
      */
     public function toUserArray(): array
     {
+        $name = trim($this->first_name . ' ' . $this->last_name);
         return [
-            'name' => $this->name,
+            'name' => $name,
             'email' => $this->email,
             'password' => $this->password,
             'role' => $this->role,
@@ -108,6 +129,12 @@ class MultiStepRegisterUserDTO
     public function toWorkerProfileArray(): array
     {
         return [
+            'first_name' => $this->first_name,
+            'last_name' => $this->last_name,
+            'birth_date' => $this->birth_date,
+            'gender' => $this->gender,
+            'phone_number' => $this->phoneNumber,
+            'phone_country_code' => $this->phoneCountryCode,
             'nationality' => $this->nationality,
             'current_country' => $this->currentCountry,
             'education' => $this->course,
@@ -115,8 +142,15 @@ class MultiStepRegisterUserDTO
             'course' => $this->course,
             'specialization' => $this->specialization,
             'institute_location' => $this->instituteLocation,
+            'education_records' => $this->education_records,
+            'experience' => $this->experience,
+            'work_experiences' => $this->work_experience,
             'keyskills' => $this->keyskills,
             'skills' => $this->keyskills, // Also populate skills for compatibility
+            'interests' => $this->interests,
+            'bio' => $this->bio,
+            'desired_job_titles' => $this->desired_job_titles,
+            'desired_countries' => $this->desired_countries,
         ];
     }
 

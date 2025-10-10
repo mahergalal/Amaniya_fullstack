@@ -152,6 +152,12 @@ export class HeaderComponent {
   logout(): void {
     this.authService.logout().subscribe({
       next: () => {
+        // User is logged out, navigate to login page
+        this.router.navigate(['/auth/login']);
+      },
+      error: () => {
+        // Even if API fails, user is already logged out on frontend
+        // So we still navigate to login page
         this.router.navigate(['/auth/login']);
       }
     });

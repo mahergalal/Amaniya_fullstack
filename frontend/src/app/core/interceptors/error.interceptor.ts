@@ -19,9 +19,12 @@ export const errorInterceptor: HttpInterceptorFn = (req, next) => {
         // Server-side error
         if (error.status === 401) {
           // Unauthorized - clear auth and redirect to login
-          authService.logout().subscribe();
-          router.navigate(['/auth/login']);
-          errorMessage = 'Session expired. Please login again.';
+          // Skip if this is already a logout request to avoid infinite loop
+          if (!req.url.includes('/auth/logout')) {
+            authService.logout().subscribe();
+            router.navigate(['/auth/login']);
+            errorMessage = 'Session expired. Please login again.';
+          }
         } else if (error.status === 403) {
           // Forbidden
           errorMessage = 'You do not have permission to access this resource.';

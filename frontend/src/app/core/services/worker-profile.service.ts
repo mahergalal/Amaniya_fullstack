@@ -1,5 +1,5 @@
 import { Injectable, inject, signal } from '@angular/core';
-import { Observable } from 'rxjs';
+import { Observable, tap } from 'rxjs';
 import { ApiService } from './api.service';
 import { WorkerProfile, ApiResponse } from '../models';
 
@@ -32,7 +32,91 @@ export class WorkerProfileService {
    */
   getMyProfile(): Observable<ApiResponse<WorkerProfile>> {
     this.isLoading.set(true);
-    return this.apiService.get<WorkerProfile>('/worker/me');
+    console.log('WorkerProfileService: Loading profile from /worker/me');
+    return this.apiService.get<WorkerProfile>('/worker/me').pipe(
+      tap((response: any) => {
+        console.log('WorkerProfileService: Response from /worker/me:', response);
+        if (response.data) {
+          console.log('WorkerProfileService: Setting profile data:', response.data);
+          this.profile.set(response.data);
+        } else {
+          console.log('WorkerProfileService: No profile data, loading user data instead');
+          // If no worker profile exists, try to get user data and create a basic profile
+          this.loadUserDataAndCreateProfile();
+        }
+        this.isLoading.set(false);
+      })
+    );
+  }
+
+  /**
+   * Load user data from /auth/me and create basic profile if worker profile doesn't exist
+   */
+  private loadUserDataAndCreateProfile(): void {
+    console.log('WorkerProfileService: Loading user data from /auth/me');
+    this.apiService.get<any>('/auth/me').subscribe({
+      next: (response: any) => {
+        console.log('WorkerProfileService: Response from /auth/me:', response);
+        if (response.success && response.data) {
+          // Create a basic profile from user data
+          const basicProfile: WorkerProfile = {
+            id: 0,
+            user_id: response.data.id,
+            first_name: response.data.first_name || response.data.name?.split(' ')[0] || '',
+            last_name: response.data.last_name || response.data.name?.split(' ').slice(1).join(' ') || '',
+            birth_date: response.data.birth_date,
+            gender: response.data.gender,
+            phone_number: response.data.phone_number,
+            phone_country_code: response.data.phone_country_code,
+            nationality: response.data.nationality,
+            current_country: response.data.current_country || response.data.country_of_residence,
+            education: response.data.education,
+            highest_education: response.data.highest_education,
+            course: response.data.course,
+            specialization: response.data.specialization,
+            institute_location: response.data.institute_location,
+            education_records: response.data.education_records || [],
+            experience: response.data.experience || 0,
+            work_experiences: response.data.work_experiences || [],
+            work_experience: response.data.work_experience || [],
+            skills: response.data.skills || [],
+            keyskills: response.data.keyskills || [],
+            interests: response.data.interests || [],
+            desired_professional_level: response.data.desired_professional_level,
+            desired_job_titles: response.data.desired_job_titles || [],
+            desired_countries: response.data.desired_countries || [],
+            bio: response.data.bio,
+            cv_path: response.data.cv_path,
+            cv_url: response.data.cv_url,
+            profile_photo_path: response.data.profile_photo_path,
+            profile_photo_url: response.data.profile_photo_url,
+            cover_photo_path: response.data.cover_photo_path,
+            created_at: response.data.created_at || new Date().toISOString(),
+            updated_at: response.data.updated_at || new Date().toISOString(),
+            full_name: response.data.full_name || response.data.name,
+            experience_level: response.data.experience_level,
+            user: {
+              id: response.data.id,
+              name: response.data.name,
+              email: response.data.email,
+              first_name: response.data.first_name,
+              last_name: response.data.last_name,
+              phone_number: response.data.phone_number,
+              phone_country_code: response.data.phone_country_code,
+              birth_date: response.data.birth_date,
+              gender: response.data.gender,
+              country_of_residence: response.data.country_of_residence
+            }
+          };
+          console.log('WorkerProfileService: Created basic profile from user data:', basicProfile);
+          this.profile.set(basicProfile);
+        }
+      },
+      error: (error) => {
+        console.error('WorkerProfileService: Error loading user data:', error);
+        this.isLoading.set(false);
+      }
+    });
   }
 
   /**
