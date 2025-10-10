@@ -318,7 +318,7 @@ export class WorkerDashboardComponent implements OnInit {
     
     if (profile?.education_records && profile.education_records.length > 0) {
       const latestEducation = profile.education_records[0];
-      return `${latestEducation.degree} in ${latestEducation.field_of_study}`;
+      return `${latestEducation.education_level.replace('_', ' ')} in ${latestEducation.major}`;
     }
     
     if (profile?.highest_education && profile?.specialization) {

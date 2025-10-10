@@ -300,90 +300,99 @@
           <!-- Step 2: Education Details -->
           @if (currentStep() === 2) {
             <form [formGroup]="step2Form" class="space-y-6">
-              <div class="field">
-                <label class="block text-sm font-medium text-gray-700 mb-4">Highest Education</label>
-                <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-                  <button 
-                    type="button"
-                    class="education-level-button"
-                    [class.selected]="step2Form.get('highestEducation')?.value === 'basic'"
-                    (click)="step2Form.patchValue({highestEducation: 'basic'})">
-                    <i class="pi pi-graduation-cap"></i>
-                    <div class="font-medium">Basic</div>
-                    <div class="text-sm text-gray-500">Bachelors/Diploma/School</div>
-                  </button>
-                  <button 
-                    type="button"
-                    class="education-level-button"
-                    [class.selected]="step2Form.get('highestEducation')?.value === 'masters'"
-                    (click)="step2Form.patchValue({highestEducation: 'masters'})">
-                    <i class="pi pi-book"></i>
-                    <div class="font-medium">Masters</div>
-                    <div class="text-sm text-gray-500">Graduate Degree</div>
-                  </button>
-                  <button 
-                    type="button"
-                    class="education-level-button"
-                    [class.selected]="step2Form.get('highestEducation')?.value === 'doctorate'"
-                    (click)="step2Form.patchValue({highestEducation: 'doctorate'})">
-                    <i class="pi pi-certificate"></i>
-                    <div class="font-medium">Doctorate</div>
-                    <div class="text-sm text-gray-500">PhD/Doctorate</div>
-                  </button>
-                </div>
+              <div class="flex justify-between items-center mb-4">
+                <h3 class="text-lg font-semibold">Education Records</h3>
+                <button 
+                  pButton 
+                  type="button"
+                  label="Add Education" 
+                  icon="pi pi-plus"
+                  size="small"
+                  class="p-button-outlined"
+                  (click)="addEducationRecord()">
+                </button>
               </div>
-
-              <div class="field">
-                <label for="course" class="block text-sm font-medium text-gray-700 mb-2">
-                  Course <span class="text-red-500">*</span>
-                </label>
-                <p-dropdown 
-                  id="course"
-                  formControlName="course"
-                  [options]="courses"
-                  placeholder="Select / type your course"
-                  [filter]="true"
-                  [showClear]="true"
-                  styleClass="w-full">
-                </p-dropdown>
-                @if (isFieldInvalid(step2Form, 'course')) {
-                  <small class="text-red-500 mt-1 block">{{ getFieldError(step2Form, 'course') }}</small>
-                }
-              </div>
-
-              <div class="field">
-                <label for="specialization" class="block text-sm font-medium text-gray-700 mb-2">
-                  Specialization <span class="text-red-500">*</span>
-                </label>
-                <p-dropdown 
-                  id="specialization"
-                  formControlName="specialization"
-                  [options]="specializations"
-                  placeholder="Select / type your specialization"
-                  [filter]="true"
-                  [showClear]="true"
-                  styleClass="w-full">
-                </p-dropdown>
-                @if (isFieldInvalid(step2Form, 'specialization')) {
-                  <small class="text-red-500 mt-1 block">{{ getFieldError(step2Form, 'specialization') }}</small>
-                }
-              </div>
-
-              <div class="field">
-                <label for="instituteLocation" class="block text-sm font-medium text-gray-700 mb-2">
-                  Institute Location <span class="text-red-500">*</span>
-                </label>
-                <p-dropdown 
-                  id="instituteLocation"
-                  formControlName="instituteLocation"
-                  [options]="countries"
-                  placeholder="Select / type your institute location"
-                  [filter]="true"
-                  [showClear]="true"
-                  styleClass="w-full">
-                </p-dropdown>
-                @if (isFieldInvalid(step2Form, 'instituteLocation')) {
-                  <small class="text-red-500 mt-1 block">{{ getFieldError(step2Form, 'instituteLocation') }}</small>
+              
+              <div formArrayName="education_records" class="space-y-4">
+                @for (record of educationRecordsArray.controls; track $index; let i = $index) {
+                  <div class="border border-gray-200 rounded-lg p-4 bg-gray-50" [formGroupName]="i">
+                    <div class="flex justify-between items-center mb-4">
+                      <h4 class="font-medium text-gray-700">Education Record {{ i + 1 }}</h4>
+                      @if (educationRecordsArray.length > 1) {
+                        <button 
+                          pButton 
+                          type="button"
+                          icon="pi pi-trash"
+                          size="small"
+                          class="p-button-outlined p-button-danger"
+                          (click)="removeEducationRecord(i)">
+                        </button>
+                      }
+                    </div>
+                    
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                      <div class="field">
+                        <label [for]="'education_level_' + i">Education Level</label>
+                        <p-dropdown 
+                          [id]="'education_level_' + i"
+                          formControlName="education_level" 
+                          [options]="educationLevels" 
+                          placeholder="Select education level"
+                          optionLabel="label"
+                          optionValue="value">
+                        </p-dropdown>
+                        @if (isFieldInvalid(record, 'education_level')) {
+                          <small class="text-red-500 mt-1 block">{{ getFieldError(record, 'education_level') }}</small>
+                        }
+                      </div>
+                      
+                      <div class="field">
+                        <label [for]="'university_' + i">University</label>
+                        <input pInputText [id]="'university_' + i" formControlName="university" placeholder="University name" />
+                        @if (isFieldInvalid(record, 'university')) {
+                          <small class="text-red-500 mt-1 block">{{ getFieldError(record, 'university') }}</small>
+                        }
+                      </div>
+                      
+                      <div class="field">
+                        <label [for]="'major_' + i">Major</label>
+                        <p-dropdown 
+                          [id]="'major_' + i"
+                          formControlName="major" 
+                          [options]="specializations" 
+                          placeholder="Select / type your major"
+                          [filter]="true"
+                          [showClear]="true">
+                        </p-dropdown>
+                        @if (isFieldInvalid(record, 'major')) {
+                          <small class="text-red-500 mt-1 block">{{ getFieldError(record, 'major') }}</small>
+                        }
+                      </div>
+                      
+                      <div class="field">
+                        <label [for]="'education_country_' + i">Country</label>
+                        <p-dropdown 
+                          [id]="'education_country_' + i"
+                          formControlName="education_country" 
+                          [options]="countries" 
+                          placeholder="Select country"
+                          [filter]="true"
+                          [showClear]="true">
+                        </p-dropdown>
+                        @if (isFieldInvalid(record, 'education_country')) {
+                          <small class="text-red-500 mt-1 block">{{ getFieldError(record, 'education_country') }}</small>
+                        }
+                      </div>
+                      
+                      <div class="field md:col-span-2">
+                        <label [for]="'graduation_date_' + i">Graduation Date</label>
+                        <p-calendar [id]="'graduation_date_' + i" formControlName="graduation_date" dateFormat="yy-mm-dd" placeholder="Select graduation date"></p-calendar>
+                        @if (isFieldInvalid(record, 'graduation_date')) {
+                          <small class="text-red-500 mt-1 block">{{ getFieldError(record, 'graduation_date') }}</small>
+                        }
+                      </div>
+                    </div>
+                  </div>
                 }
               </div>
             </form>
@@ -399,26 +408,91 @@
                 </p>
               </div>
 
-              <!-- Years of Experience -->
-              <div class="field">
-                <label for="experience" class="block text-sm font-medium text-gray-700 mb-2">
-                  Years of Professional Experience <span class="text-gray-400">(Optional)</span>
-                </label>
-                <p-inputNumber 
-                  id="experience"
-                  formControlName="experience"
-                  placeholder="Enter years of experience"
-                  [min]="0"
-                  [max]="50"
-                  [showButtons]="true"
-                  styleClass="w-full">
-                </p-inputNumber>
-                <small class="text-gray-500 mt-1 block">Total years of professional work experience</small>
+              <div class="flex justify-between items-center mb-4">
+                <h3 class="text-lg font-semibold">Work Experience Records</h3>
+                <button 
+                  pButton 
+                  type="button"
+                  label="Add Experience" 
+                  icon="pi pi-plus"
+                  size="small"
+                  class="p-button-outlined"
+                  (click)="addWorkExperienceRecord()">
+                </button>
+              </div>
+              
+              <div formArrayName="work_experiences" class="space-y-4">
+                @for (record of workExperienceArray.controls; track $index; let i = $index) {
+                  <div class="border border-gray-200 rounded-lg p-4 bg-gray-50" [formGroupName]="i">
+                    <div class="flex justify-between items-center mb-4">
+                      <h4 class="font-medium text-gray-700">Work Experience {{ i + 1 }}</h4>
+                      @if (workExperienceArray.length > 1) {
+                        <button 
+                          pButton 
+                          type="button"
+                          icon="pi pi-trash"
+                          size="small"
+                          class="p-button-outlined p-button-danger"
+                          (click)="removeWorkExperienceRecord(i)">
+                        </button>
+                      }
+                    </div>
+                    
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                      <div class="field">
+                        <label [for]="'job_title_' + i">Job Title</label>
+                        <input pInputText [id]="'job_title_' + i" formControlName="job_title" placeholder="e.g. Software Engineer" />
+                      </div>
+                      
+                      <div class="field">
+                        <label [for]="'company_name_' + i">Company Name</label>
+                        <input pInputText [id]="'company_name_' + i" formControlName="company_name" placeholder="Company name" />
+                      </div>
+                      
+                      <div class="field">
+                        <label [for]="'company_industry_' + i">Industry</label>
+                        <input pInputText [id]="'company_industry_' + i" formControlName="company_industry" placeholder="e.g. Technology, Finance" />
+                      </div>
+                      
+                      <div class="field">
+                        <label [for]="'city_' + i">City</label>
+                        <input pInputText [id]="'city_' + i" formControlName="city" placeholder="City" />
+                      </div>
+                      
+                      <div class="field">
+                        <label [for]="'job_location_' + i">Country/State</label>
+                        <input pInputText [id]="'job_location_' + i" formControlName="job_location" placeholder="Country or State" />
+                      </div>
+                      
+                      <div class="field">
+                        <label [for]="'start_date_' + i">Start Date</label>
+                        <p-calendar [id]="'start_date_' + i" formControlName="start_date" dateFormat="yy-mm-dd" placeholder="Select start date"></p-calendar>
+                      </div>
+                      
+                      <div class="field">
+                        <label [for]="'end_date_' + i">End Date</label>
+                        <p-calendar [id]="'end_date_' + i" formControlName="end_date" dateFormat="yy-mm-dd" placeholder="Select end date"></p-calendar>
+                      </div>
+                      
+                      <div class="field">
+                        <div class="flex items-center space-x-2">
+                          <p-checkbox formControlName="is_current_job" [binary]="true" [inputId]="'is_current_job_' + i"></p-checkbox>
+                          <label [for]="'is_current_job_' + i" class="text-sm text-gray-700">Currently working here</label>
+                        </div>
+                      </div>
+                      
+                      <div class="field md:col-span-2">
+                        <label [for]="'description_' + i">Job Description</label>
+                        <textarea pInputTextarea [id]="'description_' + i" formControlName="description" rows="3" placeholder="Describe your role and responsibilities..."></textarea>
+                      </div>
+                    </div>
+                  </div>
+                }
               </div>
 
               <div class="text-center text-gray-500 py-4">
-                <p class="text-sm">Detailed work experience can be added after registration</p>
-                <p class="text-xs mt-1">You can skip this step if you prefer</p>
+                <p class="text-sm">You can add multiple work experiences</p>
+                <p class="text-xs mt-1">This step is optional - you can skip if you prefer</p>
               </div>
             </form>
           }

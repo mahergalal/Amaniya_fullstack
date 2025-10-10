@@ -14,25 +14,23 @@ export enum ProfessionalLevel {
 }
 
 export interface EducationRecord {
-  institution: string;
-  degree: string;
-  field_of_study: string;
-  start_date: string;
-  end_date?: string;
-  description?: string;
+  education_level: string;
+  university: string;
+  major: string;
+  education_country: string;
+  graduation_date: string;
 }
 
 export interface WorkExperience {
-  company: string;
-  company_name?: string; // Alias for compatibility
-  position: string;
-  job_title?: string; // Alias for compatibility
-  location: string;
+  job_title: string;
+  company_name: string;
+  company_industry: string;
+  job_location: string;
+  city: string;
   start_date: string;
   end_date?: string;
+  is_current_job: boolean;
   description: string;
-  current?: boolean;
-  duration?: string;
 }
 
 export interface WorkerProfile {

@@ -14,7 +14,7 @@ import { HeaderComponent } from '../../../shared/components/header/header.compon
 import { FooterComponent } from '../../../shared/components/footer/footer.component';
 import { JobCardComponent } from '../../../shared/components/job-card/job-card.component';
 import { JobService } from '../../../core/services/job.service';
-import { Job, JobType } from '../../../core/models';
+import { Job, JobType, JobsApiResponse } from '../../../core/models';
 
 @Component({
   selector: 'app-job-list',
@@ -103,6 +103,9 @@ export class JobListComponent implements OnInit {
       this.loadJobs();
     });
 
+    // Load jobs initially (without filters)
+    this.loadJobs();
+
     // Watch for filter changes
     this.filterForm.valueChanges.subscribe(() => {
       // Don't auto-search, wait for button click
@@ -126,17 +129,24 @@ export class JobListComponent implements OnInit {
     });
 
     this.jobService.searchJobs(params).subscribe({
-      next: (response) => {
-        if (response.success && response.data) {
-          this.jobs.set(response.data);
-          if (response.meta) {
-            this.totalRecords.set(response.meta.total || 0);
-            this.currentPage.set(response.meta.current_page || 1);
+      next: (response: any) => {
+        console.log('API Response:', response); // Debug log
+        if (response && response.data) {
+          // Handle nested data structure from API
+          const jobsData = response.data.data || response.data;
+          this.jobs.set(jobsData);
+          
+          // Handle pagination metadata - check multiple possible locations
+          const meta = response.data.meta || response.meta || response.pagination;
+          if (meta) {
+            this.totalRecords.set(meta.total || meta.total_jobs || 0);
+            this.currentPage.set(meta.current_page || 1);
           }
         }
         this.isLoading.set(false);
       },
-      error: () => {
+      error: (error) => {
+        console.error('Error loading jobs:', error); // Debug log
         this.isLoading.set(false);
       }
     });

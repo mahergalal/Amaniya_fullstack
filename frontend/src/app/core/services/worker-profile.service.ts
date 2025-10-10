@@ -178,7 +178,7 @@ export class WorkerProfileService {
    * Remove skill from profile
    */
   removeSkill(skill: string): Observable<ApiResponse<any>> {
-    return this.apiService.post<any>('/worker/me/skills/remove', { skill });
+    return this.apiService.delete<any>('/worker/me/skills', { skill });
   }
 
   /**

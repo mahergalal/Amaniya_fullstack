@@ -51,6 +51,7 @@ class RolesAndPermissionsSeeder extends Seeder
             ['resource' => 'worker-profiles', 'action' => 'edit-any', 'description' => 'Edit any worker profile'],
             ['resource' => 'worker-profiles', 'action' => 'delete', 'description' => 'Delete worker profiles'],
             ['resource' => 'worker-profiles', 'action' => 'upload-cv', 'description' => 'Upload CV to worker profile'],
+            ['resource' => 'worker-profiles', 'action' => 'upload-photo', 'description' => 'Upload profile and cover photos'],
             ['resource' => 'worker-profiles', 'action' => 'manage-skills', 'description' => 'Manage skills in worker profile'],
             
             // Company Management
@@ -158,6 +159,7 @@ class RolesAndPermissionsSeeder extends Seeder
             'worker-profiles:create',
             'worker-profiles:edit-own',
             'worker-profiles:upload-cv',
+            'worker-profiles:upload-photo',
             'worker-profiles:manage-skills',
             'jobs:view',
             'applications:apply',

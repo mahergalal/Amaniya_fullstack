@@ -26,7 +26,7 @@ export class JobService {
    */
   searchJobs(params: JobSearchParams): Observable<ApiResponse<Job[]>> {
     this.isLoading.set(true);
-    return this.apiService.get<Job[]>('/jobs/search', params);
+    return this.apiService.get<Job[]>('/jobs', params);
   }
 
   /**

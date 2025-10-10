@@ -51,8 +51,9 @@ export class ApiService {
     return this.http.patch<ApiResponse<T>>(`${this.baseUrl}${endpoint}`, data);
   }
 
-  delete<T>(endpoint: string): Observable<ApiResponse<T>> {
-    return this.http.delete<ApiResponse<T>>(`${this.baseUrl}${endpoint}`);
+  delete<T>(endpoint: string, data?: any): Observable<ApiResponse<T>> {
+    const options = data ? { body: data } : {};
+    return this.http.delete<ApiResponse<T>>(`${this.baseUrl}${endpoint}`, options);
   }
 }
 

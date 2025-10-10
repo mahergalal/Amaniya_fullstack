@@ -1,6 +1,6 @@
 import { Component, inject, signal, OnDestroy } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { FormBuilder, FormGroup, Validators, ReactiveFormsModule } from '@angular/forms';
+import { FormBuilder, FormGroup, Validators, ReactiveFormsModule, FormArray } from '@angular/forms';
 import { Router, RouterModule } from '@angular/router';
 import { CardModule } from 'primeng/card';
 import { InputTextModule } from 'primeng/inputtext';
@@ -21,21 +21,22 @@ import { AuthService } from '../../../../core/services/auth.service';
 import { UserRole } from '../../../../core/models';
 
 export interface EducationRecord {
-  institution: string;
-  degree: string;
-  field_of_study: string;
-  start_date: string;
-  end_date?: string;
-  description?: string;
+  education_level: string;
+  university: string;
+  major: string;
+  education_country: string;
+  graduation_date: string;
 }
 
 export interface WorkExperience {
-  company: string;
-  position: string;
-  location: string;
+  job_title: string;
+  company_name: string;
+  company_industry: string;
+  job_location: string;
+  city: string;
   start_date: string;
   end_date?: string;
-  current: boolean;
+  is_current_job: boolean;
   description: string;
 }
 
@@ -53,15 +54,10 @@ export interface RegistrationData {
   agreeToTerms: boolean;
   
   // Step 2: Education
-  highestEducation: string;
-  course: string;
-  specialization: string;
-  instituteLocation: string;
-  education_records?: EducationRecord[];
+  education_records: EducationRecord[];
   
   // Step 3: Work Experience
-  experience?: number;
-  work_experience?: WorkExperience[];
+  work_experiences: WorkExperience[];
   
   // Step 4: Personal Details
   nationality: string;
@@ -171,8 +167,10 @@ export class MultiStepRegisterComponent implements OnDestroy {
   ];
 
   educationLevels = [
-    { label: 'Basic (Bachelors/Diploma/School)', value: 'basic' },
-    { label: 'Masters', value: 'masters' },
+    { label: 'High School', value: 'high_school' },
+    { label: 'Diploma', value: 'diploma' },
+    { label: 'Bachelor\'s Degree', value: 'bachelor' },
+    { label: 'Master\'s Degree', value: 'masters' },
     { label: 'Doctorate', value: 'doctorate' }
   ];
   
@@ -323,16 +321,12 @@ export class MultiStepRegisterComponent implements OnDestroy {
 
     // Step 2: Education
     this.step2Form = this.fb.group({
-      highestEducation: ['', [Validators.required]],
-      course: ['', [Validators.required]],
-      specialization: ['', [Validators.required]],
-      instituteLocation: ['', [Validators.required]]
+      education_records: this.fb.array([this.createEducationRecordForm()])
     });
 
     // Step 3: Work Experience
     this.step3Form = this.fb.group({
-      experience: [0],
-      work_experience: [[]]
+      work_experiences: this.fb.array([this.createWorkExperienceForm()])
     });
 
     // Step 4: Personal Details
@@ -539,15 +533,26 @@ export class MultiStepRegisterComponent implements OnDestroy {
       role: UserRole.WORKER,
       
       // Education information
-      highestEducation: this.registrationData.highestEducation!,
-      course: this.registrationData.course!,
-      specialization: this.registrationData.specialization!,
-      instituteLocation: this.registrationData.instituteLocation!,
-      education_records: this.registrationData.education_records || [],
+      education_records: this.registrationData.education_records?.map((record: any) => ({
+        education_level: record.education_level,
+        university: record.university,
+        major: record.major,
+        education_country: record.education_country,
+        graduation_date: record.graduation_date ? record.graduation_date.toISOString().split('T')[0] : null
+      })) || [],
       
       // Work experience
-      experience: this.registrationData.experience || 0,
-      work_experience: this.registrationData.work_experience || [],
+      work_experiences: this.registrationData.work_experiences?.map((record: any) => ({
+        job_title: record.job_title,
+        company_name: record.company_name,
+        company_industry: record.company_industry,
+        job_location: record.job_location,
+        city: record.city,
+        start_date: record.start_date ? record.start_date.toISOString().split('T')[0] : null,
+        end_date: record.end_date ? record.end_date.toISOString().split('T')[0] : null,
+        is_current_job: record.is_current_job,
+        description: record.description
+      })) || [],
       
       // Personal information
       nationality: this.registrationData.nationality!,
@@ -583,13 +588,13 @@ export class MultiStepRegisterComponent implements OnDestroy {
     return Math.round((this.currentStep() / this.totalSteps) * 100);
   }
 
-  isFieldInvalid(form: FormGroup, fieldName: string): boolean {
-    const field = form.get(fieldName);
+  isFieldInvalid(form: FormGroup | any, fieldName: string): boolean {
+    const field = form.get ? form.get(fieldName) : form[fieldName];
     return !!(field && field.invalid && (field.dirty || field.touched));
   }
 
-  getFieldError(form: FormGroup, fieldName: string): string {
-    const field = form.get(fieldName);
+  getFieldError(form: FormGroup | any, fieldName: string): string {
+    const field = form.get ? form.get(fieldName) : form[fieldName];
     if (field?.hasError('required')) {
       return `${this.capitalize(fieldName)} is required`;
     }
@@ -681,6 +686,64 @@ export class MultiStepRegisterComponent implements OnDestroy {
     // Clean up blob URL when component is destroyed
     if (this.imagePreviewUrl) {
       URL.revokeObjectURL(this.imagePreviewUrl);
+    }
+  }
+
+  // Education Records Management
+  get educationRecordsArray(): FormArray {
+    return this.step2Form.get('education_records') as FormArray;
+  }
+
+  private createEducationRecordForm(record: any = {}): FormGroup {
+    return this.fb.group({
+      education_level: [record.education_level || '', Validators.required],
+      university: [record.university || '', Validators.required],
+      major: [record.major || '', Validators.required],
+      education_country: [record.education_country || '', Validators.required],
+      graduation_date: [record.graduation_date ? new Date(record.graduation_date) : null, Validators.required]
+    });
+  }
+
+  addEducationRecord(): void {
+    const educationArray = this.step2Form.get('education_records') as FormArray;
+    educationArray.push(this.createEducationRecordForm());
+  }
+
+  removeEducationRecord(index: number): void {
+    const educationArray = this.step2Form.get('education_records') as FormArray;
+    if (educationArray.length > 1) {
+      educationArray.removeAt(index);
+    }
+  }
+
+  // Work Experience Records Management
+  get workExperienceArray(): FormArray {
+    return this.step3Form.get('work_experiences') as FormArray;
+  }
+
+  private createWorkExperienceForm(record: any = {}): FormGroup {
+    return this.fb.group({
+      job_title: [record.job_title || '', Validators.required],
+      company_name: [record.company_name || '', Validators.required],
+      company_industry: [record.company_industry || '', Validators.required],
+      job_location: [record.job_location || '', Validators.required],
+      city: [record.city || '', Validators.required],
+      start_date: [record.start_date ? new Date(record.start_date) : null, Validators.required],
+      end_date: [record.end_date ? new Date(record.end_date) : null],
+      is_current_job: [record.is_current_job || false],
+      description: [record.description || '']
+    });
+  }
+
+  addWorkExperienceRecord(): void {
+    const workArray = this.step3Form.get('work_experiences') as FormArray;
+    workArray.push(this.createWorkExperienceForm());
+  }
+
+  removeWorkExperienceRecord(index: number): void {
+    const workArray = this.step3Form.get('work_experiences') as FormArray;
+    if (workArray.length > 1) {
+      workArray.removeAt(index);
     }
   }
 }

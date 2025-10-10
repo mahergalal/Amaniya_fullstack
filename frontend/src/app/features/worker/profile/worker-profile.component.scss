@@ -302,3 +302,409 @@
   border-radius: 4px;
   height: 20px;
 }
+
+// Modern Dialog Styles
+:host ::ng-deep .modern-dialog {
+  .p-dialog {
+    border-radius: 16px;
+    box-shadow: 0 25px 50px rgba(0, 0, 0, 0.15);
+    border: none;
+    overflow: hidden;
+  }
+
+  .p-dialog-header {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    padding: 0;
+    border-bottom: none;
+    
+    .dialog-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 24px;
+      
+      .dialog-title {
+        font-size: 1.5rem;
+        font-weight: 600;
+        margin: 0;
+        color: white;
+      }
+      
+      .close-button {
+        background: rgba(255, 255, 255, 0.1);
+        border: none;
+        color: white;
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: all 0.3s ease;
+        cursor: pointer;
+        
+        &:hover {
+          background: rgba(255, 255, 255, 0.2);
+          transform: scale(1.1);
+        }
+        
+        &:focus {
+          outline: none;
+          box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.3);
+        }
+      }
+    }
+  }
+
+  .p-dialog-content {
+    padding: 0;
+    background: #fafafa;
+    max-height: 70vh;
+    overflow-y: auto;
+  }
+
+  .p-dialog-footer {
+    background: white;
+    padding: 20px 24px;
+    border-top: 1px solid #e5e7eb;
+    border-radius: 0 0 16px 16px;
+  }
+}
+
+.dialog-content {
+  padding: 24px;
+}
+
+.modern-form {
+  .form-section {
+    background: white;
+    border-radius: 12px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+    overflow: hidden;
+    
+    .section-header {
+      background: linear-gradient(135deg, #f8fafc 0%, #ffffff 100%);
+      padding: 20px 24px;
+      border-bottom: 1px solid #e5e7eb;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      
+      .section-title {
+        font-size: 1.25rem;
+        font-weight: 600;
+        color: #1f2937;
+        margin: 0;
+        display: flex;
+        align-items: center;
+      }
+      
+      .add-button {
+        background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+        border: none;
+        color: white;
+        padding: 8px 16px;
+        border-radius: 8px;
+        font-weight: 500;
+        transition: all 0.3s ease;
+        box-shadow: 0 2px 4px rgba(16, 185, 129, 0.3);
+        
+        &:hover {
+          transform: translateY(-2px);
+          box-shadow: 0 8px 20px rgba(16, 185, 129, 0.4);
+        }
+      }
+    }
+  }
+}
+
+.form-records {
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.record-card {
+  background: #f8fafc;
+  border: 1px solid #e5e7eb;
+  border-radius: 12px;
+  padding: 20px;
+  transition: all 0.3s ease;
+  
+  &:hover {
+    border-color: #d1d5db;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+  }
+  
+  .record-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid #e5e7eb;
+    
+    .record-title {
+      font-size: 1rem;
+      font-weight: 600;
+      color: #374151;
+      margin: 0;
+      display: flex;
+      align-items: center;
+    }
+    
+    .delete-button {
+      background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+      border: none;
+      color: white;
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      transition: all 0.3s ease;
+      box-shadow: 0 2px 4px rgba(239, 68, 68, 0.3);
+      
+      &:hover {
+        transform: scale(1.1);
+        box-shadow: 0 4px 8px rgba(239, 68, 68, 0.4);
+      }
+    }
+  }
+}
+
+.form-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  gap: 20px;
+  
+  .form-field {
+    &.full-width {
+      grid-column: 1 / -1;
+    }
+  }
+}
+
+.form-field {
+  display: flex;
+  flex-direction: column;
+  
+  .field-label {
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: #374151;
+    margin-bottom: 8px;
+    display: flex;
+    align-items: center;
+    
+    .required {
+      color: #ef4444;
+      margin-left: 4px;
+    }
+  }
+  
+  .field-help {
+    font-size: 0.75rem;
+    color: #6b7280;
+    margin-top: 4px;
+    font-style: italic;
+  }
+}
+
+.modern-input,
+.modern-textarea {
+  border: 2px solid #e5e7eb;
+  border-radius: 8px;
+  padding: 12px 16px;
+  font-size: 0.875rem;
+  transition: all 0.3s ease;
+  background: white;
+  
+  &:focus {
+    outline: none;
+    border-color: #667eea;
+    box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+  }
+  
+  &::placeholder {
+    color: #9ca3af;
+  }
+}
+
+.modern-textarea {
+  resize: vertical;
+  min-height: 80px;
+}
+
+.checkbox-field {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 8px;
+  
+  .checkbox-label {
+    font-size: 0.875rem;
+    color: #374151;
+    margin: 0;
+    cursor: pointer;
+  }
+}
+
+// PrimeNG Component Customizations
+:host ::ng-deep {
+  .modern-dropdown {
+    .p-dropdown {
+      border: 2px solid #e5e7eb;
+      border-radius: 8px;
+      transition: all 0.3s ease;
+      
+      &:not(.p-disabled):hover {
+        border-color: #d1d5db;
+      }
+      
+      &:not(.p-disabled).p-focus {
+        border-color: #667eea;
+        box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+      }
+    }
+  }
+  
+  .modern-calendar {
+    .p-inputtext {
+      border: 2px solid #e5e7eb;
+      border-radius: 8px;
+      padding: 12px 16px;
+      transition: all 0.3s ease;
+      
+      &:focus {
+        border-color: #667eea;
+        box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+      }
+    }
+  }
+  
+  .modern-chips {
+    .p-chips {
+      border: 2px solid #e5e7eb;
+      border-radius: 8px;
+      transition: all 0.3s ease;
+      
+      &:hover {
+        border-color: #d1d5db;
+      }
+      
+      &.p-focus {
+        border-color: #667eea;
+        box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+      }
+      
+      .p-chips-input-token {
+        padding: 8px 12px;
+      }
+      
+      .p-chips-token {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        border: none;
+        border-radius: 16px;
+        padding: 4px 12px;
+        margin: 2px;
+        
+        .p-chips-token-icon {
+          color: white;
+        }
+      }
+    }
+  }
+}
+
+.dialog-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  
+  .footer-info {
+    .unsaved-changes {
+      display: flex;
+      align-items: center;
+      font-size: 0.875rem;
+      color: #f59e0b;
+      font-weight: 500;
+    }
+  }
+  
+  .footer-actions {
+    display: flex;
+    gap: 12px;
+    
+    .cancel-button {
+      background: transparent;
+      border: 2px solid #d1d5db;
+      color: #6b7280;
+      padding: 10px 20px;
+      border-radius: 8px;
+      font-weight: 500;
+      transition: all 0.3s ease;
+      
+      &:hover {
+        background: #f9fafb;
+        border-color: #9ca3af;
+        color: #374151;
+      }
+    }
+    
+    .save-button {
+      background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+      border: none;
+      color: white;
+      padding: 10px 20px;
+      border-radius: 8px;
+      font-weight: 500;
+      transition: all 0.3s ease;
+      box-shadow: 0 2px 4px rgba(16, 185, 129, 0.3);
+      
+      &:hover:not(:disabled) {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 20px rgba(16, 185, 129, 0.4);
+      }
+      
+      &:disabled {
+        background: #d1d5db;
+        color: #9ca3af;
+        cursor: not-allowed;
+        transform: none;
+        box-shadow: none;
+      }
+    }
+  }
+}
+
+// Responsive Dialog
+@media (max-width: 768px) {
+  :host ::ng-deep .modern-dialog {
+    .p-dialog {
+      margin: 1rem;
+      width: calc(100vw - 2rem) !important;
+      max-width: none !important;
+    }
+  }
+  
+  .form-grid {
+    grid-template-columns: 1fr;
+  }
+  
+  .dialog-footer {
+    flex-direction: column;
+    gap: 16px;
+    align-items: stretch;
+    
+    .footer-actions {
+      justify-content: stretch;
+      
+      .cancel-button,
+      .save-button {
+        flex: 1;
+      }
+    }
+  }
+}
