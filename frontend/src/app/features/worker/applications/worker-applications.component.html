@@ -1,0 +1,293 @@
+<app-header></app-header>
+
+<main class="min-h-screen bg-gray-50 py-8">
+  <div class="container mx-auto px-4 max-w-7xl">
+    <!-- Page Header -->
+    <div class="mb-8">
+      <h1 class="text-3xl font-bold text-gray-900 mb-2">My Applications</h1>
+      <p class="text-gray-600">Track and manage your job applications</p>
+    </div>
+
+    <!-- Filters and Stats -->
+    <div class="bg-white rounded-lg shadow-sm border border-gray-200 p-6 mb-6">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+        <!-- Status Filter -->
+        <div class="flex flex-wrap gap-2">
+          <button
+            (click)="filterByStatus(null)"
+            [class]="getFilterButtonClass(null)"
+            class="px-4 py-2 rounded-lg text-sm font-medium transition-colors"
+          >
+            All Applications
+            <span class="ml-1.5 bg-white bg-opacity-30 px-2 py-0.5 rounded-full text-xs">
+              {{ totalApplications }}
+            </span>
+          </button>
+          <button
+            (click)="filterByStatus('applied')"
+            [class]="getFilterButtonClass('applied')"
+            class="px-4 py-2 rounded-lg text-sm font-medium transition-colors"
+          >
+            Applied
+          </button>
+          <button
+            (click)="filterByStatus('under_review')"
+            [class]="getFilterButtonClass('under_review')"
+            class="px-4 py-2 rounded-lg text-sm font-medium transition-colors"
+          >
+            Under Review
+          </button>
+          <button
+            (click)="filterByStatus('accepted')"
+            [class]="getFilterButtonClass('accepted')"
+            class="px-4 py-2 rounded-lg text-sm font-medium transition-colors"
+          >
+            Accepted
+          </button>
+          <button
+            (click)="filterByStatus('rejected')"
+            [class]="getFilterButtonClass('rejected')"
+            class="px-4 py-2 rounded-lg text-sm font-medium transition-colors"
+          >
+            Rejected
+          </button>
+        </div>
+
+        <!-- Per Page Selector -->
+        <div class="flex items-center gap-2">
+          <label for="perPage" class="text-sm text-gray-600">Show:</label>
+          <select
+            id="perPage"
+            [(ngModel)]="perPage"
+            (change)="onPerPageChange()"
+            class="border border-gray-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+          >
+            <option [value]="10">10</option>
+            <option [value]="15">15</option>
+            <option [value]="25">25</option>
+            <option [value]="50">50</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <!-- Loading State -->
+    <div *ngIf="isLoading" class="space-y-4">
+      <div *ngFor="let i of [1,2,3]" class="bg-white rounded-lg shadow-sm border border-gray-200 p-6 animate-pulse">
+        <div class="flex justify-between items-start mb-4">
+          <div class="flex-1">
+            <div class="h-6 bg-gray-200 rounded w-3/4 mb-2"></div>
+            <div class="h-4 bg-gray-200 rounded w-1/2"></div>
+          </div>
+          <div class="h-8 bg-gray-200 rounded w-24"></div>
+        </div>
+        <div class="h-4 bg-gray-200 rounded w-full mb-2"></div>
+        <div class="h-4 bg-gray-200 rounded w-2/3"></div>
+      </div>
+    </div>
+
+    <!-- Empty State -->
+    <div *ngIf="!isLoading && applications.length === 0" class="bg-white rounded-lg shadow-sm border border-gray-200 p-12 text-center">
+      <div class="max-w-md mx-auto">
+        <svg class="mx-auto h-24 w-24 text-gray-400 mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" 
+                d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+        </svg>
+        <h3 class="text-xl font-semibold text-gray-900 mb-2">No applications found</h3>
+        <p class="text-gray-600 mb-6">
+          {{ selectedStatus ? 'No applications with this status.' : 'You haven\'t applied to any jobs yet.' }}
+        </p>
+        <a 
+          routerLink="/jobs"
+          class="inline-flex items-center px-6 py-3 bg-blue-600 text-white font-medium rounded-lg hover:bg-blue-700 transition-colors"
+        >
+          <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+          </svg>
+          Browse Jobs
+        </a>
+      </div>
+    </div>
+
+    <!-- Applications List -->
+    <div *ngIf="!isLoading && applications.length > 0" class="space-y-4">
+      <div 
+        *ngFor="let application of applications"
+        class="bg-white rounded-lg shadow-sm border border-gray-200 hover:shadow-md transition-shadow"
+      >
+        <div class="p-6">
+          <!-- Header -->
+          <div class="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4 mb-4">
+            <div class="flex-1">
+              <h3 class="text-xl font-semibold text-gray-900 mb-1">
+                {{ application.job?.title }}
+              </h3>
+              <div class="flex flex-wrap items-center gap-2 text-sm text-gray-600">
+                <span class="font-medium">{{ application.job?.company?.name }}</span>
+                <span class="text-gray-400">•</span>
+                <span class="flex items-center">
+                  <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
+                  </svg>
+                  {{ application.job?.location }}
+                </span>
+                <span class="text-gray-400">•</span>
+                <span class="capitalize">{{ formatJobType(application.job?.type) }}</span>
+              </div>
+            </div>
+            <span [class]="getStatusClass(application.status)" class="px-4 py-2 rounded-full text-sm font-medium whitespace-nowrap">
+              {{ formatStatus(application.status) }}
+            </span>
+          </div>
+
+          <!-- Salary Range -->
+          <div *ngIf="application.job?.salary_min || application.job?.salary_max" class="flex items-center text-gray-700 mb-3">
+            <svg class="w-5 h-5 mr-2 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" 
+                    d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+            <span class="font-semibold">
+              {{ formatSalaryRange(application.job) }}
+            </span>
+          </div>
+
+          <!-- Cover Letter Preview -->
+          <div *ngIf="application.cover_letter" class="bg-gray-50 rounded-lg p-4 mb-4">
+            <p class="text-sm text-gray-600 font-medium mb-2">Your Cover Letter:</p>
+            <p class="text-sm text-gray-700 line-clamp-3">{{ application.cover_letter }}</p>
+            <button 
+              (click)="toggleCoverLetter(application.id)"
+              class="text-blue-600 hover:text-blue-700 text-sm font-medium mt-2"
+            >
+              {{ expandedCoverLetters.has(application.id) ? 'Show less' : 'Read more' }}
+            </button>
+            <div *ngIf="expandedCoverLetters.has(application.id)" class="mt-2 text-sm text-gray-700 whitespace-pre-wrap">
+              {{ application.cover_letter }}
+            </div>
+          </div>
+
+          <!-- Application Info & Actions -->
+          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pt-4 border-t border-gray-200">
+            <div class="flex items-center text-sm text-gray-600">
+              <svg class="w-4 h-4 mr-1.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" 
+                      d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+              </svg>
+              Applied {{ formatDate(application.created_at) }}
+              <span *ngIf="application.created_at !== application.updated_at" class="ml-3">
+                <span class="text-gray-400">•</span>
+                <span class="ml-3">Updated {{ formatDate(application.updated_at) }}</span>
+              </span>
+            </div>
+            
+            <div class="flex gap-2">
+              <a
+                [routerLink]="['/jobs', application.job_id]"
+                class="inline-flex items-center px-4 py-2 border border-gray-300 rounded-lg text-sm font-medium text-gray-700 bg-white hover:bg-gray-50 transition-colors"
+              >
+                <svg class="w-4 h-4 mr-1.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                </svg>
+                View Job
+              </a>
+              
+              <button
+                *ngIf="canWithdraw(application.status)"
+                (click)="confirmWithdraw(application)"
+                [disabled]="withdrawingId === application.id"
+                class="inline-flex items-center px-4 py-2 border border-red-300 rounded-lg text-sm font-medium text-red-700 bg-white hover:bg-red-50 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+              >
+                <svg *ngIf="withdrawingId !== application.id" class="w-4 h-4 mr-1.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+                </svg>
+                <svg *ngIf="withdrawingId === application.id" class="animate-spin w-4 h-4 mr-1.5" fill="none" viewBox="0 0 24 24">
+                  <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                  <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                </svg>
+                {{ withdrawingId === application.id ? 'Withdrawing...' : 'Withdraw' }}
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Pagination -->
+    <div *ngIf="!isLoading && totalPages > 1" class="mt-8 flex flex-col sm:flex-row items-center justify-between gap-4">
+      <div class="text-sm text-gray-600">
+        Showing {{ (currentPage - 1) * perPage + 1 }} to {{ Math.min(currentPage * perPage, totalApplications) }} of {{ totalApplications }} applications
+      </div>
+      
+      <div class="flex gap-2">
+        <button
+          (click)="goToPage(currentPage - 1)"
+          [disabled]="currentPage === 1"
+          class="px-4 py-2 border border-gray-300 rounded-lg text-sm font-medium text-gray-700 bg-white hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+        >
+          Previous
+        </button>
+        
+        <div class="flex gap-1">
+          <button
+            *ngFor="let page of getPageNumbers()"
+            (click)="page !== '...' && goToPage(+page)"
+            [class.bg-blue-600]="page === currentPage"
+            [class.text-white]="page === currentPage"
+            [class.text-gray-700]="page !== currentPage"
+            [class.hover:bg-gray-50]="page !== currentPage && page !== '...'"
+            [disabled]="page === '...'"
+            class="px-4 py-2 border border-gray-300 rounded-lg text-sm font-medium bg-white transition-colors disabled:cursor-default"
+          >
+            {{ page }}
+          </button>
+        </div>
+        
+        <button
+          (click)="goToPage(currentPage + 1)"
+          [disabled]="currentPage === totalPages"
+          class="px-4 py-2 border border-gray-300 rounded-lg text-sm font-medium text-gray-700 bg-white hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+        >
+          Next
+        </button>
+      </div>
+    </div>
+  </div>
+</main>
+
+<!-- Withdraw Confirmation Modal -->
+<div *ngIf="showWithdrawModal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
+  <div class="bg-white rounded-lg shadow-xl max-w-md w-full p-6 animate-fade-in">
+    <div class="flex items-center mb-4">
+      <div class="flex-shrink-0 w-12 h-12 rounded-full bg-red-100 flex items-center justify-center mr-4">
+        <svg class="w-6 h-6 text-red-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+        </svg>
+      </div>
+      <h3 class="text-lg font-semibold text-gray-900">Withdraw Application</h3>
+    </div>
+    
+    <p class="text-gray-600 mb-6">
+      Are you sure you want to withdraw your application for <strong>{{ applicationToWithdraw?.job?.title }}</strong>? This action cannot be undone.
+    </p>
+    
+    <div class="flex gap-3 justify-end">
+      <button
+        (click)="cancelWithdraw()"
+        class="px-4 py-2 border border-gray-300 rounded-lg text-sm font-medium text-gray-700 bg-white hover:bg-gray-50 transition-colors"
+      >
+        Cancel
+      </button>
+      <button
+        (click)="withdrawApplication()"
+        class="px-4 py-2 bg-red-600 text-white rounded-lg text-sm font-medium hover:bg-red-700 transition-colors"
+      >
+        Yes, Withdraw
+      </button>
+    </div>
+  </div>
+</div>
+
+<app-footer></app-footer>
+

@@ -1,22 +1,364 @@
-import { Component } from '@angular/core';
+import { Component, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { RouterLink } from '@angular/router';
+import { FormsModule } from '@angular/forms';
 import { HeaderComponent } from '../../../shared/components/header/header.component';
 import { FooterComponent } from '../../../shared/components/footer/footer.component';
+import { ApplicationService } from '../../../core/services/application.service';
+import { AuthService } from '../../../core/services/auth.service';
+import { Application, ApplicationStatus } from '../../../core/models/application.model';
+import { Job, JobType } from '../../../core/models/job.model';
 
 @Component({
   selector: 'app-worker-applications',
   standalone: true,
-  imports: [CommonModule, HeaderComponent, FooterComponent],
-  template: `
-    <app-header></app-header>
-    <main class="min-h-screen bg-gray-50">
-      <div class="container mx-auto px-4 py-8">
-        <h1 class="text-3xl font-bold mb-4">My Applications</h1>
-        <p>Track and manage your job applications here.</p>
-      </div>
-    </main>
-    <app-footer></app-footer>
-  `
+  imports: [
+    CommonModule, 
+    RouterLink, 
+    FormsModule,
+    HeaderComponent, 
+    FooterComponent
+  ],
+  templateUrl: './worker-applications.component.html',
+  styleUrls: ['./worker-applications.component.scss']
 })
-export class WorkerApplicationsComponent {}
+export class WorkerApplicationsComponent implements OnInit {
+  private applicationService = inject(ApplicationService);
+  private authService = inject(AuthService);
 
+  // Data
+  applications: Application[] = [];
+  isLoading = false;
+  
+  // Pagination
+  currentPage = 1;
+  perPage = 15;
+  totalApplications = 0;
+  totalPages = 0;
+  
+  // Filters
+  selectedStatus: string | null = null;
+  
+  // UI State
+  expandedCoverLetters = new Set<number>();
+  showWithdrawModal = false;
+  applicationToWithdraw: Application | null = null;
+  withdrawingId: number | null = null;
+
+  // For template
+  Math = Math;
+
+  ngOnInit(): void {
+    this.loadApplications();
+  }
+
+  /**
+   * Load applications from API
+   */
+  loadApplications(): void {
+    this.isLoading = true;
+
+    const params: any = {
+      page: this.currentPage,
+      per_page: this.perPage
+    };
+
+    if (this.selectedStatus) {
+      params.status = this.selectedStatus;
+    }
+
+    this.applicationService.getMyApplications(params).subscribe({
+      next: (response) => {
+        this.applications = response.data ?? [];
+        
+        if (response.meta) {
+          this.currentPage = response.meta.current_page ?? 1;
+          this.perPage = response.meta.per_page ?? 15;
+          this.totalApplications = response.meta.total ?? 0;
+          this.totalPages = response.meta.last_page ?? 1;
+        }
+        
+        this.isLoading = false;
+      },
+      error: (error) => {
+        console.error('Error loading applications:', error);
+        this.isLoading = false;
+      }
+    });
+  }
+
+  /**
+   * Filter applications by status
+   */
+  filterByStatus(status: string | null): void {
+    this.selectedStatus = status;
+    this.currentPage = 1; // Reset to first page
+    this.loadApplications();
+  }
+
+  /**
+   * Handle per page change
+   */
+  onPerPageChange(): void {
+    this.currentPage = 1; // Reset to first page
+    this.loadApplications();
+  }
+
+  /**
+   * Go to specific page
+   */
+  goToPage(page: number): void {
+    if (page >= 1 && page <= this.totalPages && page !== this.currentPage) {
+      this.currentPage = page;
+      this.loadApplications();
+      // Scroll to top
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+  }
+
+  /**
+   * Get page numbers for pagination
+   */
+  getPageNumbers(): (number | string)[] {
+    const pages: (number | string)[] = [];
+    const maxVisible = 5;
+
+    if (this.totalPages <= maxVisible) {
+      // Show all pages if total is less than max visible
+      for (let i = 1; i <= this.totalPages; i++) {
+        pages.push(i);
+      }
+    } else {
+      // Show first page
+      pages.push(1);
+
+      let start = Math.max(2, this.currentPage - 1);
+      let end = Math.min(this.totalPages - 1, this.currentPage + 1);
+
+      if (this.currentPage <= 3) {
+        end = 4;
+      } else if (this.currentPage >= this.totalPages - 2) {
+        start = this.totalPages - 3;
+      }
+
+      if (start > 2) {
+        pages.push('...');
+      }
+
+      for (let i = start; i <= end; i++) {
+        pages.push(i);
+      }
+
+      if (end < this.totalPages - 1) {
+        pages.push('...');
+      }
+
+      // Show last page
+      pages.push(this.totalPages);
+    }
+
+    return pages;
+  }
+
+  /**
+   * Get CSS class for filter buttons
+   */
+  getFilterButtonClass(status: string | null): string {
+    if (this.selectedStatus === status) {
+      return 'bg-blue-600 text-white';
+    }
+    return 'bg-gray-100 text-gray-700 hover:bg-gray-200';
+  }
+
+  /**
+   * Get CSS class for status badge
+   */
+  getStatusClass(status: ApplicationStatus): string {
+    switch (status) {
+      case ApplicationStatus.APPLIED:
+        return 'bg-blue-100 text-blue-800';
+      case ApplicationStatus.UNDER_REVIEW:
+        return 'bg-yellow-100 text-yellow-800';
+      case ApplicationStatus.ACCEPTED:
+        return 'bg-green-100 text-green-800';
+      case ApplicationStatus.REJECTED:
+        return 'bg-red-100 text-red-800';
+      default:
+        return 'bg-gray-100 text-gray-800';
+    }
+  }
+
+  /**
+   * Format status text
+   */
+  formatStatus(status: ApplicationStatus): string {
+    switch (status) {
+      case ApplicationStatus.APPLIED:
+        return 'Applied';
+      case ApplicationStatus.UNDER_REVIEW:
+        return 'Under Review';
+      case ApplicationStatus.ACCEPTED:
+        return 'Accepted';
+      case ApplicationStatus.REJECTED:
+        return 'Rejected';
+      default:
+        return status;
+    }
+  }
+
+  /**
+   * Format job type
+   */
+  formatJobType(type?: JobType): string {
+    if (!type) return '';
+    
+    switch (type) {
+      case JobType.FULL_TIME:
+        return 'Full Time';
+      case JobType.PART_TIME:
+        return 'Part Time';
+      case JobType.CONTRACT:
+        return 'Contract';
+      case JobType.FREELANCE:
+        return 'Freelance';
+      case JobType.INTERNSHIP:
+        return 'Internship';
+      default:
+        return type;
+    }
+  }
+
+  /**
+   * Format salary range
+   */
+  formatSalaryRange(job?: Job): string {
+    if (!job) return '';
+    
+    const min = job.salary_min;
+    const max = job.salary_max;
+
+    if (min && max) {
+      return `$${this.formatNumber(min)} - $${this.formatNumber(max)}`;
+    } else if (min) {
+      return `From $${this.formatNumber(min)}`;
+    } else if (max) {
+      return `Up to $${this.formatNumber(max)}`;
+    }
+    
+    return 'Salary not specified';
+  }
+
+  /**
+   * Format number with commas
+   */
+  formatNumber(num: number): string {
+    return num.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+  }
+
+  /**
+   * Format date to relative time
+   */
+  formatDate(dateString: string): string {
+    const date = new Date(dateString);
+    const now = new Date();
+    const diffInMs = now.getTime() - date.getTime();
+    const diffInDays = Math.floor(diffInMs / (1000 * 60 * 60 * 24));
+
+    if (diffInDays === 0) {
+      const diffInHours = Math.floor(diffInMs / (1000 * 60 * 60));
+      if (diffInHours === 0) {
+        const diffInMinutes = Math.floor(diffInMs / (1000 * 60));
+        return diffInMinutes <= 1 ? 'just now' : `${diffInMinutes} minutes ago`;
+      }
+      return diffInHours === 1 ? '1 hour ago' : `${diffInHours} hours ago`;
+    } else if (diffInDays === 1) {
+      return 'yesterday';
+    } else if (diffInDays < 7) {
+      return `${diffInDays} days ago`;
+    } else if (diffInDays < 30) {
+      const weeks = Math.floor(diffInDays / 7);
+      return weeks === 1 ? '1 week ago' : `${weeks} weeks ago`;
+    } else if (diffInDays < 365) {
+      const months = Math.floor(diffInDays / 30);
+      return months === 1 ? '1 month ago' : `${months} months ago`;
+    } else {
+      return date.toLocaleDateString('en-US', { 
+        year: 'numeric', 
+        month: 'short', 
+        day: 'numeric' 
+      });
+    }
+  }
+
+  /**
+   * Toggle cover letter expansion
+   */
+  toggleCoverLetter(applicationId: number): void {
+    if (this.expandedCoverLetters.has(applicationId)) {
+      this.expandedCoverLetters.delete(applicationId);
+    } else {
+      this.expandedCoverLetters.add(applicationId);
+    }
+  }
+
+  /**
+   * Check if application can be withdrawn
+   */
+  canWithdraw(status: ApplicationStatus): boolean {
+    return status === ApplicationStatus.APPLIED || status === ApplicationStatus.UNDER_REVIEW;
+  }
+
+  /**
+   * Show withdraw confirmation modal
+   */
+  confirmWithdraw(application: Application): void {
+    this.applicationToWithdraw = application;
+    this.showWithdrawModal = true;
+  }
+
+  /**
+   * Cancel withdraw
+   */
+  cancelWithdraw(): void {
+    this.applicationToWithdraw = null;
+    this.showWithdrawModal = false;
+  }
+
+  /**
+   * Withdraw application
+   */
+  withdrawApplication(): void {
+    if (!this.applicationToWithdraw) return;
+
+    this.withdrawingId = this.applicationToWithdraw.id;
+    this.showWithdrawModal = false;
+
+    this.applicationService.withdrawApplication(this.applicationToWithdraw.id).subscribe({
+      next: () => {
+        // Remove from list or reload
+        this.applications = this.applications.filter(
+          app => app.id !== this.applicationToWithdraw!.id
+        );
+        
+        this.totalApplications--;
+        
+        // Show success message (you can add a toast/notification service)
+        console.log('Application withdrawn successfully');
+        
+        this.withdrawingId = null;
+        this.applicationToWithdraw = null;
+        
+        // Reload if current page is empty and not first page
+        if (this.applications.length === 0 && this.currentPage > 1) {
+          this.currentPage--;
+          this.loadApplications();
+        }
+      },
+      error: (error) => {
+        console.error('Error withdrawing application:', error);
+        this.withdrawingId = null;
+        // Show error message
+      }
+    });
+  }
+}
