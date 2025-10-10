@@ -28,6 +28,7 @@ use App\Http\Controllers\Api\V1\EnumController;
 Route::prefix('auth')->group(function () {
     // Traditional authentication routes
     Route::post('register', [AuthController::class, 'register'])->name('auth.register');
+    Route::post('register/multi-step', [AuthController::class, 'multiStepRegister'])->name('auth.multi-step-register');
     Route::post('login', [AuthController::class, 'login'])->name('auth.login');
     
     // Google OAuth routes (with session middleware for OAuth flow)

@@ -1,0 +1,630 @@
+// Multi-step registration component styles
+:host {
+  display: block;
+}
+
+// Clean, modern styling
+.max-w-3xl {
+  .bg-white {
+    box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+  }
+}
+
+// Progress indicator styles
+.progress-step {
+  transition: all 0.3s ease;
+  
+  &.active {
+    transform: scale(1.05);
+  }
+  
+  &.completed {
+    background: #2563eb;
+    color: white;
+  }
+}
+
+// Progress bar styling
+::ng-deep .p-progressbar {
+  background-color: #e5e7eb !important;
+  border-radius: 0.5rem;
+  height: 4px !important;
+  overflow: hidden;
+  
+  .p-progressbar-value {
+    background: #2563eb !important;
+    border-radius: 0.5rem;
+  }
+}
+
+// Form field styles
+.field {
+  margin-bottom: 1.5rem;
+  
+  label {
+    display: block;
+    margin-bottom: 0.5rem;
+    font-weight: 500;
+    color: #374151;
+  }
+  
+  .p-inputtext,
+  .p-dropdown,
+  .p-chips {
+    width: 100%;
+    border-radius: 0.5rem;
+    border: 1px solid #d1d5db;
+    transition: all 0.2s ease;
+    padding: 0.75rem 1rem;
+    font-size: 0.875rem;
+    background: white;
+    min-height: 2.75rem;
+    
+    &:focus {
+      border-color: #2563eb;
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+      outline: none;
+    }
+    
+    &:hover {
+      border-color: #9ca3af;
+    }
+    
+    &.ng-invalid.ng-touched {
+      border-color: #ef4444;
+      box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.1);
+    }
+  }
+
+  // Clean dropdown styling to match input fields
+  .p-dropdown {
+    height: 2.75rem;
+    border-radius: 0.5rem;
+    border: 1px solid #d1d5db;
+    background: white;
+    
+    .p-dropdown-label {
+      padding: 0.75rem 1rem;
+      line-height: 1.25rem;
+      font-size: 0.875rem;
+      color: #374151;
+    }
+    
+    .p-dropdown-trigger {
+      height: 2.75rem;
+      width: 2.75rem;
+      color: #6b7280;
+      
+      .p-dropdown-trigger-icon {
+        color: #6b7280;
+      }
+    }
+    
+    &:not(.p-disabled):hover {
+      border-color: #9ca3af;
+    }
+    
+    &:not(.p-disabled).p-focus {
+      border-color: #2563eb;
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+    }
+    
+    &.ng-invalid.ng-touched {
+      border-color: #ef4444;
+      box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.1);
+    }
+  }
+
+  // Clean dropdown panel styling
+  ::ng-deep .p-dropdown-panel {
+    border: 1px solid #e5e7eb;
+    border-radius: 0.5rem;
+    box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+    
+    .p-dropdown-items {
+      padding: 0.5rem;
+      
+      .p-dropdown-item {
+        padding: 0.75rem 1rem;
+        border-radius: 0.375rem;
+        font-size: 0.875rem;
+        color: #374151;
+        
+        &:hover {
+          background: #f3f4f6;
+          color: #1f2937;
+        }
+        
+        &.p-highlight {
+          background: #2563eb;
+          color: white;
+        }
+      }
+    }
+    
+    .p-dropdown-filter-container {
+      padding: 0.75rem;
+      
+      .p-dropdown-filter {
+        padding: 0.5rem 0.75rem;
+        border: 1px solid #d1d5db;
+        border-radius: 0.375rem;
+        font-size: 0.875rem;
+        
+        &:focus {
+          border-color: #2563eb;
+          box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+          outline: none;
+        }
+      }
+    }
+  }
+  
+  .p-password {
+    .p-inputtext {
+      border: none;
+      box-shadow: none;
+    }
+    
+    .p-password-panel {
+      border-radius: 0.5rem;
+      border: 1px solid #d1d5db;
+      box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+    }
+  }
+  
+  .p-chips {
+    min-height: 2.75rem;
+    border: 1px solid #d1d5db;
+    border-radius: 0.5rem;
+    background: white;
+    padding: 0.75rem;
+    
+    .p-chips-multiple-container {
+      padding: 0;
+      gap: 0;
+      min-height: auto;
+      flex-wrap: wrap;
+      display: flex;
+      align-items: center;
+    }
+    
+    .p-chips-token {
+      background: #dbeafe;
+      color: #1e40af;
+      border-radius: 0.75rem;
+      padding: 0.5rem 0.75rem;
+      margin: 0.25rem 0.25rem 0.25rem 0;
+      font-size: 0.875rem;
+      font-weight: 500;
+      border: 1px solid #bfdbfe;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.375rem;
+      
+      .p-chips-token-icon {
+        color: #1e40af;
+        font-size: 0.875rem;
+        cursor: pointer;
+        padding: 0.125rem;
+        border-radius: 0.25rem;
+        transition: all 0.2s ease;
+        
+        &:hover {
+          background: #93c5fd;
+          color: #1e3a8a;
+        }
+      }
+    }
+    
+    .p-chips-input-token {
+      flex: 1;
+      
+      input {
+        border: none;
+        outline: none;
+        background: transparent;
+        padding: 0.5rem;
+        font-size: 0.875rem;
+        color: #374151;
+        width: 100%;
+        
+        &::placeholder {
+          color: #9ca3af;
+        }
+      }
+    }
+    
+    &:not(.p-disabled):hover {
+      border-color: #9ca3af;
+    }
+    
+    &:not(.p-disabled).p-focus {
+      border-color: #2563eb;
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+    }
+    
+    &.ng-invalid.ng-touched {
+      border-color: #ef4444;
+      box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.1);
+    }
+  }
+}
+
+// Button styles
+.p-button {
+  border-radius: 0.5rem;
+  font-weight: 600;
+  transition: all 0.2s ease;
+  
+  &.p-button-primary {
+    background: #2563eb;
+    border: none;
+    color: white;
+    
+    &:hover {
+      background: #1d4ed8;
+    }
+  }
+  
+  &.p-button-outlined {
+    border: 1px solid #d1d5db;
+    background: white;
+    color: #6b7280;
+    
+    &:hover {
+      border-color: #9ca3af;
+      background: #f9fafb;
+      color: #374151;
+    }
+  }
+}
+
+// Education level selection buttons
+.education-level-button {
+  transition: all 0.2s ease;
+  border: 2px solid #e5e7eb;
+  border-radius: 0.5rem;
+  padding: 1.5rem;
+  text-align: center;
+  background: white;
+  cursor: pointer;
+  
+  &:hover {
+    border-color: #2563eb;
+    background: #f8fafc;
+  }
+  
+  &.selected {
+    border-color: #2563eb;
+    background: #eff6ff;
+    
+    i {
+      color: #2563eb;
+    }
+  }
+  
+  i {
+    font-size: 2rem;
+    margin-bottom: 0.5rem;
+    display: block;
+    color: #6b7280;
+  }
+  
+  .font-medium {
+    font-weight: 600;
+    color: #374151;
+    margin-bottom: 0.25rem;
+  }
+  
+  .text-sm {
+    color: #6b7280;
+  }
+}
+
+// File upload styles
+.p-fileupload {
+  .p-fileupload-buttonbar {
+    background: transparent;
+    border: none;
+    padding: 0;
+    
+    .p-button {
+      width: 100%;
+      background: #f9fafb;
+      border: 2px dashed #d1d5db;
+      color: #6b7280;
+      
+      &:hover {
+        background: #f3f4f6;
+        border-color: #9ca3af;
+      }
+    }
+  }
+  
+  .p-fileupload-content {
+    display: none;
+  }
+}
+
+// Profile photo preview
+.profile-photo-preview {
+  width: 8rem;
+  height: 8rem;
+  border-radius: 50%;
+  background: #f3f4f6;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto 1rem;
+  border: 2px solid #e5e7eb;
+  overflow: hidden;
+  
+  img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  
+  i {
+    font-size: 2.5rem;
+    color: #9ca3af;
+  }
+}
+
+// Photo adjustment modal
+.p-dialog {
+  .p-dialog-header {
+    background: white;
+    border-bottom: 1px solid #e5e7eb;
+    
+    .p-dialog-title {
+      font-weight: 600;
+      color: #374151;
+    }
+  }
+  
+  .p-dialog-content {
+    padding: 2rem;
+    background: white;
+  }
+  
+  .photo-adjustment-container {
+    position: relative;
+    display: inline-block;
+    
+    .adjustment-overlay {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      border: 2px dashed #4f46e5;
+      border-radius: 0.5rem;
+      pointer-events: none;
+      
+      .adjustment-handle {
+        position: absolute;
+        width: 0.75rem;
+        height: 0.75rem;
+        background: #4f46e5;
+        border: 2px solid white;
+        border-radius: 50%;
+        
+        &.top-left {
+          top: -0.375rem;
+          left: -0.375rem;
+        }
+        
+        &.top-right {
+          top: -0.375rem;
+          right: -0.375rem;
+        }
+        
+        &.bottom-left {
+          bottom: -0.375rem;
+          left: -0.375rem;
+        }
+        
+        &.bottom-right {
+          bottom: -0.375rem;
+          right: -0.375rem;
+        }
+      }
+    }
+  }
+}
+
+// Email domain suggestions
+.email-domain-suggestions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 0.5rem;
+  
+  button {
+    padding: 0.25rem 0.75rem;
+    font-size: 0.75rem;
+    background: #f3f4f6;
+    border: 1px solid #e5e7eb;
+    border-radius: 1rem;
+    color: #6b7280;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    
+    &:hover {
+      background: #e5e7eb;
+      border-color: #d1d5db;
+      color: #374151;
+    }
+  }
+}
+
+// Social login buttons
+.social-login-button {
+  width: 100%;
+  padding: 0.75rem;
+  border: 2px solid #e5e7eb;
+  border-radius: 0.5rem;
+  background: white;
+  color: #6b7280;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  
+  &:hover {
+    border-color: #d1d5db;
+    background: #f9fafb;
+    color: #374151;
+  }
+  
+  &.google {
+    &:hover {
+      border-color: #ea4335;
+      color: #ea4335;
+    }
+  }
+  
+  &.facebook {
+    &:hover {
+      border-color: #1877f2;
+      color: #1877f2;
+    }
+  }
+}
+
+// Responsive design
+@media (max-width: 1024px) {
+  .grid.lg\\:grid-cols-3 {
+    grid-template-columns: 1fr;
+    gap: 1.5rem;
+  }
+  
+  .progress-indicator {
+    .flex.items-center.space-x-8 {
+      gap: 1rem;
+      
+      .w-16.h-0\.5 {
+        width: 2rem;
+      }
+    }
+  }
+}
+
+@media (max-width: 640px) {
+  .progress-indicator {
+    .flex.items-center.space-x-4 {
+      flex-direction: column;
+      gap: 0.5rem;
+      
+      .w-12.h-1 {
+        display: none;
+      }
+    }
+  }
+  
+  .education-level-button {
+    padding: 1rem;
+    
+    i {
+      font-size: 1.5rem;
+    }
+  }
+}
+
+// Improved layout spacing
+.max-w-5xl {
+  padding: 0 1rem;
+}
+
+// Better card proportions
+.lg\\:col-span-1 {
+  min-width: 280px;
+}
+
+// Sticky positioning improvements
+.sticky {
+  position: -webkit-sticky;
+  position: sticky;
+  top: 2rem;
+}
+
+// Enhanced social login buttons
+.social-login-button {
+  min-height: 3rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  
+  .pi {
+    font-size: 1.125rem;
+  }
+}
+
+// Animation classes
+.fade-in {
+  animation: fadeIn 0.3s ease-in-out;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.slide-in-right {
+  animation: slideInRight 0.3s ease-out;
+}
+
+@keyframes slideInRight {
+  from {
+    opacity: 0;
+    transform: translateX(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+// Loading states
+.loading-overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(255, 255, 255, 0.8);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 0.5rem;
+  z-index: 10;
+}
+
+// Error states
+.error-message {
+  color: #ef4444;
+  font-size: 0.875rem;
+  margin-top: 0.25rem;
+  display: block;
+}
+
+.field-error {
+  .p-inputtext,
+  .p-dropdown,
+  .p-chips {
+    border-color: #ef4444 !important;
+    box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.1) !important;
+  }
+}

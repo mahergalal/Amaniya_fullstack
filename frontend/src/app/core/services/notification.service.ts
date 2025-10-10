@@ -1,7 +1,17 @@
 import { Injectable, inject, signal } from '@angular/core';
 import { Observable } from 'rxjs';
 import { ApiService } from './api.service';
-import { Notification, NotificationsResponse, ApiResponse } from '../models';
+import { ApiResponse } from '../models';
+
+export interface Notification {
+  id: number;
+  type: string;
+  title: string;
+  message: string;
+  is_read: boolean;
+  created_at: string;
+  data?: any;
+}
 
 @Injectable({
   providedIn: 'root'
@@ -15,7 +25,7 @@ export class NotificationService {
   isLoading = signal<boolean>(false);
 
   /**
-   * Get all notifications
+   * Get all notifications for current user
    */
   getNotifications(params?: any): Observable<ApiResponse<Notification[]>> {
     this.isLoading.set(true);
@@ -23,30 +33,9 @@ export class NotificationService {
   }
 
   /**
-   * Get unread notifications
-   */
-  getUnreadNotifications(): Observable<ApiResponse<Notification[]>> {
-    return this.apiService.get<Notification[]>('/notifications/unread');
-  }
-
-  /**
-   * Get notification statistics
-   */
-  getStatistics(): Observable<ApiResponse<any>> {
-    return this.apiService.get<any>('/notifications/statistics');
-  }
-
-  /**
-   * Get single notification
-   */
-  getNotification(id: string): Observable<ApiResponse<Notification>> {
-    return this.apiService.get<Notification>(`/notifications/${id}`);
-  }
-
-  /**
    * Mark notification as read
    */
-  markAsRead(id: string): Observable<ApiResponse<void>> {
+  markAsRead(id: number): Observable<ApiResponse<void>> {
     return this.apiService.patch<void>(`/notifications/${id}/read`, {});
   }
 
@@ -58,28 +47,23 @@ export class NotificationService {
   }
 
   /**
-   * Bulk mark notifications as read
-   */
-  bulkMarkAsRead(notificationIds: string[]): Observable<ApiResponse<void>> {
-    return this.apiService.patch<void>('/notifications/bulk/mark-read', {
-      notification_ids: notificationIds
-    });
-  }
-
-  /**
    * Delete notification
    */
-  deleteNotification(id: string): Observable<ApiResponse<void>> {
+  deleteNotification(id: number): Observable<ApiResponse<void>> {
     return this.apiService.delete<void>(`/notifications/${id}`);
   }
 
   /**
-   * Bulk delete notifications
+   * Get notification statistics
    */
-  bulkDelete(notificationIds: string[]): Observable<ApiResponse<void>> {
-    return this.apiService.post<void>('/notifications/bulk/delete', {
-      notification_ids: notificationIds
-    });
+  getNotificationStats(): Observable<ApiResponse<any>> {
+    return this.apiService.get<any>('/notifications/stats');
+  }
+
+  /**
+   * Update notification settings
+   */
+  updateSettings(settings: any): Observable<ApiResponse<any>> {
+    return this.apiService.put<any>('/notifications/settings', settings);
   }
 }
-

@@ -26,6 +26,7 @@ export interface Job {
   location: string;
   type: JobType;
   status: JobStatus;
+  experience_required?: string;
   created_at: string;
   updated_at: string;
   company?: Company;

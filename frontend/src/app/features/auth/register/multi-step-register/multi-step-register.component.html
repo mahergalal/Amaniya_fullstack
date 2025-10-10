@@ -1,0 +1,547 @@
+<div class="min-h-screen bg-gray-50 py-12 px-4">
+  <div class="max-w-4xl mx-auto">
+    <!-- Header -->
+    <div class="text-center mb-12">
+      <h1 class="text-4xl font-bold text-gray-900 mb-3">Create your account!</h1>
+      <p class="text-lg text-gray-600">Get explored by employers & apply to jobs in one click</p>
+    </div>
+
+    <!-- Progress Indicator -->
+    <div class="flex justify-center mb-8">
+      <div class="flex items-center space-x-4 lg:space-x-8">
+        @for (step of [1,2,3,4]; track step) {
+          <div class="flex items-center">
+            <div class="flex flex-col items-center">
+              <div class="w-12 h-12 rounded-full flex items-center justify-center text-base font-bold transition-all duration-300 shadow-md"
+                   [class]="step <= currentStep() ? 'bg-blue-600 text-white shadow-blue-200' : 'bg-gray-200 text-gray-500'">
+                @if (step < currentStep()) {
+                  <i class="pi pi-check text-lg"></i>
+                } @else {
+                  {{ step }}
+                }
+              </div>
+              <span class="text-sm mt-3 text-center max-w-24 font-medium"
+                    [class]="step <= currentStep() ? 'text-blue-600 font-semibold' : 'text-gray-500'">
+                @switch (step) {
+                  @case (1) { Create Account }
+                  @case (2) { Education }
+                  @case (3) { Personal Info }
+                  @case (4) { Profile Photo }
+                }
+              </span>
+            </div>
+            @if (step < 4) {
+              <div class="w-12 lg:w-20 h-1 mx-3 lg:mx-4 rounded-full"
+                   [class]="step < currentStep() ? 'bg-blue-600' : 'bg-gray-300'"></div>
+            }
+          </div>
+        }
+      </div>
+    </div>
+
+    <!-- Progress Bar -->
+    <div class="mb-8 max-w-2xl mx-auto">
+      <div class="flex justify-center mb-2">
+        <span class="text-sm text-blue-600 font-medium">{{ getProgressPercentage() }}% Profile Completed</span>
+      </div>
+      <p-progressBar [value]="getProgressPercentage()" styleClass="h-1 bg-gray-200"></p-progressBar>
+    </div>
+
+    <!-- Main Content -->
+    <div class="max-w-3xl mx-auto">
+      <div class="bg-white rounded-2xl shadow-xl border border-gray-100 overflow-hidden">
+        <!-- Step Header -->
+        <div class="bg-gradient-to-r from-blue-600 to-blue-700 px-8 py-6 text-white">
+          @switch (currentStep()) {
+            @case (1) {
+              <h2 class="text-2xl font-bold mb-2">Create Your Account</h2>
+              <p class="text-blue-100">Get started with your job search journey</p>
+            }
+            @case (2) {
+              <h2 class="text-2xl font-bold mb-2">Education Details</h2>
+              <p class="text-blue-100">Tell us about your educational background</p>
+            }
+            @case (3) {
+              <h2 class="text-2xl font-bold mb-2">Personal Information</h2>
+              <p class="text-blue-100">Complete your profile with personal details</p>
+            }
+            @case (4) {
+              <h2 class="text-2xl font-bold mb-2">Profile Photo</h2>
+              <p class="text-blue-100">Add a professional photo to your profile</p>
+            }
+          }
+        </div>
+
+        <!-- Form Content -->
+        <div class="p-8">
+          @if (errorMessage) {
+            <p-message severity="error" [text]="errorMessage" styleClass="mb-6 w-full"></p-message>
+          }
+
+          <!-- Step 1: Basic Account Creation -->
+          @if (currentStep() === 1) {
+            <form [formGroup]="step1Form" class="space-y-6">
+              <!-- Full Name -->
+              <div class="field">
+                <label for="name" class="block text-sm font-medium text-gray-700 mb-2">
+                  Full Name <span class="text-red-500">*</span>
+                </label>
+                <input 
+                  pInputText 
+                  id="name" 
+                  type="text" 
+                  formControlName="name"
+                  placeholder="Enter your full name"
+                  [class.ng-invalid]="isFieldInvalid(step1Form, 'name')"
+                  class="w-full" />
+                @if (isFieldInvalid(step1Form, 'name')) {
+                  <small class="text-red-500 mt-1 block">{{ getFieldError(step1Form, 'name') }}</small>
+                }
+              </div>
+
+              <!-- Email with Domain Suggestions -->
+              <div class="field">
+                <label for="email" class="block text-sm font-medium text-gray-700 mb-2">
+                  Email ID <span class="text-red-500">*</span>
+                </label>
+                <input 
+                  pInputText 
+                  id="email" 
+                  type="email" 
+                  formControlName="email"
+                  placeholder="Enter your personal Email ID"
+                  [class.ng-invalid]="isFieldInvalid(step1Form, 'email')"
+                  class="w-full" />
+                
+                <!-- Email Domain Suggestions -->
+                <div class="mt-2 flex flex-wrap gap-2">
+                  @for (domain of emailDomains; track domain) {
+                    <button 
+                      type="button"
+                      class="px-3 py-1 text-xs bg-gray-100 hover:bg-gray-200 rounded-full transition-colors border border-gray-200"
+                      (click)="updateEmailDomain(domain)">
+                      {{ domain }}
+                    </button>
+                  }
+                </div>
+                
+                @if (isFieldInvalid(step1Form, 'email')) {
+                  <small class="text-red-500 mt-1 block">{{ getFieldError(step1Form, 'email') }}</small>
+                }
+              </div>
+
+              <!-- Mobile Number -->
+              <div class="field">
+                <label for="phoneNumber" class="block text-sm font-medium text-gray-700 mb-2">
+                  Mobile Number <span class="text-red-500">*</span>
+                </label>
+                <div class="flex gap-2">
+                  <p-dropdown 
+                    id="phoneCountryCode"
+                    formControlName="phoneCountryCode"
+                    [options]="countryCodes"
+                    placeholder="Code"
+                    styleClass="w-24">
+                  </p-dropdown>
+                  <input 
+                    pInputText 
+                    id="phoneNumber" 
+                    type="tel" 
+                    formControlName="phoneNumber"
+                    placeholder="Enter your mobile number"
+                    [class.ng-invalid]="isFieldInvalid(step1Form, 'phoneNumber')"
+                    class="flex-1" />
+                </div>
+                @if (isFieldInvalid(step1Form, 'phoneNumber')) {
+                  <small class="text-red-500 mt-1 block">{{ getFieldError(step1Form, 'phoneNumber') }}</small>
+                }
+              </div>
+
+              <!-- Password -->
+              <div class="field">
+                <label for="password" class="block text-sm font-medium text-gray-700 mb-2">
+                  Create Password <span class="text-red-500">*</span>
+                </label>
+                <input 
+                  pInputText 
+                  id="password" 
+                  type="password"
+                  formControlName="password"
+                  placeholder="Create a password for your account"
+                  [class.ng-invalid]="isFieldInvalid(step1Form, 'password')"
+                  class="w-full" />
+                @if (isFieldInvalid(step1Form, 'password')) {
+                  <small class="text-red-500 mt-1 block">{{ getPasswordError(step1Form, 'password') }}</small>
+                }
+                <div class="mt-2 text-xs text-gray-600">
+                  <p class="mb-1">Password must contain:</p>
+                  <ul class="list-disc list-inside space-y-1">
+                    <li [class]="hasMinLength() ? 'text-green-600' : 'text-gray-500'">
+                      At least 8 characters
+                    </li>
+                    <li [class]="hasLowercase() ? 'text-green-600' : 'text-gray-500'">
+                      At least one lowercase letter
+                    </li>
+                    <li [class]="hasUppercase() ? 'text-green-600' : 'text-gray-500'">
+                      At least one uppercase letter
+                    </li>
+                    <li [class]="hasNumber() ? 'text-green-600' : 'text-gray-500'">
+                      At least one number
+                    </li>
+                    <li [class]="hasSpecialChar() ? 'text-green-600' : 'text-gray-500'">
+                      At least one special character (@$!%*?&)
+                    </li>
+                  </ul>
+                </div>
+              </div>
+
+              <!-- Confirm Password -->
+              <div class="field">
+                <label for="password_confirmation" class="block text-sm font-medium text-gray-700 mb-2">
+                  Confirm Password <span class="text-red-500">*</span>
+                </label>
+                <input 
+                  pInputText 
+                  id="password_confirmation" 
+                  type="password"
+                  formControlName="password_confirmation"
+                  placeholder="Re-enter your password"
+                  [class.ng-invalid]="isFieldInvalid(step1Form, 'password_confirmation')"
+                  class="w-full" />
+                @if (isFieldInvalid(step1Form, 'password_confirmation')) {
+                  <small class="text-red-500 mt-1 block">{{ getFieldError(step1Form, 'password_confirmation') }}</small>
+                }
+              </div>
+
+              <!-- Terms & Conditions -->
+              <div class="flex items-start">
+                <p-checkbox 
+                  formControlName="agreeToTerms" 
+                  [binary]="true" 
+                  inputId="agreeToTerms">
+                </p-checkbox>
+                <label for="agreeToTerms" class="ml-2 text-sm text-gray-700 cursor-pointer">
+                  I agree to 
+                  <a href="#" class="text-primary-600 hover:text-primary-700">Terms And Conditions</a> 
+                  & 
+                  <a href="#" class="text-primary-600 hover:text-primary-700">Privacy Policy</a> 
+                  governing the use of this platform.
+                </label>
+              </div>
+              @if (isFieldInvalid(step1Form, 'agreeToTerms')) {
+                <small class="text-red-500 block">You must agree to the terms and conditions</small>
+              }
+            </form>
+          }
+
+          <!-- Step 2: Education Details -->
+          @if (currentStep() === 2) {
+            <form [formGroup]="step2Form" class="space-y-6">
+              <div class="field">
+                <label class="block text-sm font-medium text-gray-700 mb-4">Highest Education</label>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                  <button 
+                    type="button"
+                    class="education-level-button"
+                    [class.selected]="step2Form.get('highestEducation')?.value === 'basic'"
+                    (click)="step2Form.patchValue({highestEducation: 'basic'})">
+                    <i class="pi pi-graduation-cap"></i>
+                    <div class="font-medium">Basic</div>
+                    <div class="text-sm text-gray-500">Bachelors/Diploma/School</div>
+                  </button>
+                  <button 
+                    type="button"
+                    class="education-level-button"
+                    [class.selected]="step2Form.get('highestEducation')?.value === 'masters'"
+                    (click)="step2Form.patchValue({highestEducation: 'masters'})">
+                    <i class="pi pi-book"></i>
+                    <div class="font-medium">Masters</div>
+                    <div class="text-sm text-gray-500">Graduate Degree</div>
+                  </button>
+                  <button 
+                    type="button"
+                    class="education-level-button"
+                    [class.selected]="step2Form.get('highestEducation')?.value === 'doctorate'"
+                    (click)="step2Form.patchValue({highestEducation: 'doctorate'})">
+                    <i class="pi pi-certificate"></i>
+                    <div class="font-medium">Doctorate</div>
+                    <div class="text-sm text-gray-500">PhD/Doctorate</div>
+                  </button>
+                </div>
+              </div>
+
+              <div class="field">
+                <label for="course" class="block text-sm font-medium text-gray-700 mb-2">
+                  Course <span class="text-red-500">*</span>
+                </label>
+                <p-dropdown 
+                  id="course"
+                  formControlName="course"
+                  [options]="courses"
+                  placeholder="Select / type your course"
+                  [filter]="true"
+                  [showClear]="true"
+                  styleClass="w-full">
+                </p-dropdown>
+                @if (isFieldInvalid(step2Form, 'course')) {
+                  <small class="text-red-500 mt-1 block">{{ getFieldError(step2Form, 'course') }}</small>
+                }
+              </div>
+
+              <div class="field">
+                <label for="specialization" class="block text-sm font-medium text-gray-700 mb-2">
+                  Specialization <span class="text-red-500">*</span>
+                </label>
+                <p-dropdown 
+                  id="specialization"
+                  formControlName="specialization"
+                  [options]="specializations"
+                  placeholder="Select / type your specialization"
+                  [filter]="true"
+                  [showClear]="true"
+                  styleClass="w-full">
+                </p-dropdown>
+                @if (isFieldInvalid(step2Form, 'specialization')) {
+                  <small class="text-red-500 mt-1 block">{{ getFieldError(step2Form, 'specialization') }}</small>
+                }
+              </div>
+
+              <div class="field">
+                <label for="instituteLocation" class="block text-sm font-medium text-gray-700 mb-2">
+                  Institute Location <span class="text-red-500">*</span>
+                </label>
+                <p-dropdown 
+                  id="instituteLocation"
+                  formControlName="instituteLocation"
+                  [options]="countries"
+                  placeholder="Select / type your institute location"
+                  [filter]="true"
+                  [showClear]="true"
+                  styleClass="w-full">
+                </p-dropdown>
+                @if (isFieldInvalid(step2Form, 'instituteLocation')) {
+                  <small class="text-red-500 mt-1 block">{{ getFieldError(step2Form, 'instituteLocation') }}</small>
+                }
+              </div>
+            </form>
+          }
+
+          <!-- Step 3: Personal Details -->
+          @if (currentStep() === 3) {
+            <form [formGroup]="step3Form" class="space-y-6">
+              <div class="field">
+                <label for="keyskills" class="block text-sm font-medium text-gray-700 mb-2">
+                  Keyskills <span class="text-red-500">*</span>
+                </label>
+                <p class="text-sm text-gray-600 mb-3">Talk about your professional strengths, skills you will apply to work</p>
+                <p-chips 
+                  id="keyskills"
+                  formControlName="keyskills"
+                  placeholder="Enter skills you use at work. Eg: java, SQL..."
+                  [class.ng-invalid]="isFieldInvalid(step3Form, 'keyskills')"
+                  styleClass="w-full"
+                  [allowDuplicate]="false"
+                  [separator]="','"
+                  (onChange)="onKeyskillsChange($event)">
+                </p-chips>
+                @if (isFieldInvalid(step3Form, 'keyskills')) {
+                  <small class="text-red-500 mt-1 block">{{ getFieldError(step3Form, 'keyskills') }}</small>
+                }
+              </div>
+
+              <div class="field">
+                <label for="nationality" class="block text-sm font-medium text-gray-700 mb-2">
+                  Nationality <span class="text-red-500">*</span>
+                </label>
+                <p-dropdown 
+                  id="nationality"
+                  formControlName="nationality"
+                  [options]="nationalities"
+                  placeholder="Select / type your passport issuing country"
+                  [filter]="true"
+                  [showClear]="true"
+                  styleClass="w-full">
+                </p-dropdown>
+                @if (isFieldInvalid(step3Form, 'nationality')) {
+                  <small class="text-red-500 mt-1 block">{{ getFieldError(step3Form, 'nationality') }}</small>
+                }
+              </div>
+
+              <div class="field">
+                <label for="currentCountry" class="block text-sm font-medium text-gray-700 mb-2">
+                  Current Country <span class="text-red-500">*</span>
+                </label>
+                <p-dropdown 
+                  id="currentCountry"
+                  formControlName="currentCountry"
+                  [options]="countries"
+                  placeholder="Select your current country"
+                  [filter]="true"
+                  [showClear]="true"
+                  styleClass="w-full">
+                </p-dropdown>
+                @if (isFieldInvalid(step3Form, 'currentCountry')) {
+                  <small class="text-red-500 mt-1 block">{{ getFieldError(step3Form, 'currentCountry') }}</small>
+                }
+              </div>
+            </form>
+          }
+
+          <!-- Step 4: Profile Photo -->
+          @if (currentStep() === 4) {
+            <div class="space-y-6">
+              <div class="text-center">
+                <div class="w-32 h-32 mx-auto mb-4 bg-gray-100 rounded-full flex items-center justify-center">
+                  @if (registrationData.profilePhoto) {
+                    <img [src]="getImagePreview()" alt="Profile Preview" class="w-full h-full rounded-full object-cover">
+                  } @else {
+                    <i class="pi pi-user text-4xl text-gray-400"></i>
+                  }
+                </div>
+                <h3 class="text-lg font-semibold mb-2">Upload Profile Photo</h3>
+                <p class="text-sm text-gray-600 mb-4">Supported file format png, jpg, jpeg, gif | upto 3 MB</p>
+              </div>
+
+              <p-fileUpload 
+                mode="basic" 
+                name="profilePhoto"
+                accept="image/*"
+                maxFileSize="3000000"
+                [customUpload]="true"
+                (onSelect)="onFileSelect($event)"
+                chooseLabel="Browse file to upload"
+                styleClass="w-full">
+              </p-fileUpload>
+            </div>
+          }
+
+          <!-- Navigation Buttons -->
+          <div class="flex justify-between items-center mt-8 pt-6 border-t border-gray-200">
+            @if (currentStep() > 1) {
+              <button 
+                pButton 
+                type="button"
+                label="Previous" 
+                icon="pi pi-arrow-left"
+                [outlined]="true"
+                severity="secondary"
+                (click)="previousStep()"
+                class="px-6 py-3">
+              </button>
+            } @else {
+              <div></div>
+            }
+
+            @if (currentStep() < totalSteps) {
+              <button 
+                pButton 
+                type="button"
+                [label]="currentStep() === 4 ? 'Complete Profile' : 'Next Step'" 
+                [icon]="currentStep() === 4 ? 'pi pi-check' : 'pi pi-arrow-right'"
+                (click)="nextStep()"
+                [loading]="isLoading()"
+                class="px-8 py-3 bg-blue-600 hover:bg-blue-700 text-white font-semibold rounded-lg shadow-lg hover:shadow-xl transition-all duration-200">
+              </button>
+            } @else {
+              <button 
+                pButton 
+                type="button"
+                label="Complete Profile" 
+                icon="pi pi-check"
+                (click)="completeRegistration()"
+                [loading]="isLoading()"
+                class="px-8 py-3 bg-blue-600 hover:bg-blue-700 text-white font-semibold rounded-lg shadow-lg hover:shadow-xl transition-all duration-200">
+              </button>
+            }
+          </div>
+        </div>
+
+        <!-- Social Login Section (Only for Step 1) -->
+        @if (currentStep() === 1) {
+          <div class="bg-gray-50 px-8 py-6 border-t border-gray-200">
+            <div class="text-center">
+              <p class="text-sm text-gray-600 mb-4">Or create account faster using</p>
+              <div class="flex gap-3 justify-center">
+                <button 
+                  pButton 
+                  label="Google" 
+                  icon="pi pi-google"
+                  [outlined]="true"
+                  severity="secondary"
+                  class="px-6 py-2 border border-gray-300 hover:border-gray-400 text-gray-700 hover:text-gray-900 bg-white rounded-lg">
+                </button>
+                
+                <button 
+                  pButton 
+                  label="Facebook" 
+                  icon="pi pi-facebook"
+                  [outlined]="true"
+                  severity="secondary"
+                  class="px-6 py-2 border border-gray-300 hover:border-gray-400 text-gray-700 hover:text-gray-900 bg-white rounded-lg">
+                </button>
+              </div>
+              <p class="text-xs text-gray-500 mt-3">All your activity will remain private.</p>
+            </div>
+          </div>
+        }
+      </div>
+    </div>
+
+    <!-- Login Link -->
+    <div class="text-center mt-8">
+      <p class="text-sm text-gray-600">
+        Already have an account? 
+        <a routerLink="/auth/login" class="text-primary-600 hover:text-primary-700 font-medium">
+          Sign in here
+        </a>
+      </p>
+    </div>
+  </div>
+</div>
+
+<!-- Photo Adjustment Modal -->
+<p-dialog 
+  header="Adjust your photo before we save it!" 
+  [visible]="showPhotoAdjustment()" 
+  [modal]="true" 
+  [closable]="false"
+  [draggable]="false"
+  [resizable]="false"
+  styleClass="p-fluid"
+  [style]="{width: '500px'}">
+  
+  <div class="text-center">
+    <div class="mb-4">
+      <p class="text-sm text-gray-600">Drag the blue circles to adjust the position</p>
+    </div>
+    
+    <div class="relative inline-block">
+      @if (registrationData.profilePhoto) {
+        <img [src]="getImagePreview()" alt="Profile Photo" class="w-48 h-48 object-cover rounded-lg border-2 border-primary-500">
+        <!-- Adjustment overlay would go here -->
+      }
+    </div>
+    
+    <div class="flex justify-center space-x-4 mt-6">
+      <button 
+        pButton 
+        type="button"
+        label="Change Photo" 
+        icon="pi pi-refresh"
+        [outlined]="true"
+        severity="secondary"
+        (click)="changePhoto()"
+        class="px-4 py-2">
+      </button>
+      
+      <button 
+        pButton 
+        type="button"
+        label="Save Photo" 
+        icon="pi pi-check"
+        (click)="savePhoto()"
+        class="px-4 py-2 bg-primary-600 hover:bg-primary-700">
+      </button>
+    </div>
+  </div>
+</p-dialog>

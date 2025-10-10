@@ -16,13 +16,13 @@ export interface User {
 }
 
 export interface AuthResponse {
-  success: boolean;
-  message: string;
   data: {
     user: User;
     token: string;
+    token_type: string;
     expires_in: number;
   };
+  message: string;
 }
 
 export interface LoginRequest {

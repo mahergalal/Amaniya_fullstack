@@ -24,12 +24,15 @@ export interface EducationRecord {
 
 export interface WorkExperience {
   company: string;
+  company_name?: string; // Alias for compatibility
   position: string;
+  job_title?: string; // Alias for compatibility
   location: string;
   start_date: string;
   end_date?: string;
   description: string;
   current?: boolean;
+  duration?: string;
 }
 
 export interface WorkerProfile {
@@ -44,18 +47,40 @@ export interface WorkerProfile {
   phone_country_code?: string;
   nationality?: string;
   education?: string;
+  highest_education?: string;
+  course?: string;
+  specialization?: string;
+  institute_location?: string;
+  current_country?: string;
   education_records?: EducationRecord[];
   experience?: number;
   work_experiences?: WorkExperience[];
+  work_experience?: WorkExperience[]; // Alias for compatibility
   skills?: string[];
+  keyskills?: string[];
   interests?: string[];
   desired_professional_level?: ProfessionalLevel;
   desired_job_titles?: string[];
   desired_countries?: string[];
   bio?: string;
   cv_path?: string;
+  cv_url?: string;
   profile_photo_path?: string;
+  profile_photo_url?: string;
   cover_photo_path?: string;
+  personal_information?: {
+    first_name?: string;
+    last_name?: string;
+    phone?: string;
+    date_of_birth?: string;
+    location?: string;
+    languages?: string[];
+    nationality?: string;
+    gender?: string;
+  };
+  job_preferences?: {
+    expected_salary?: string;
+  };
   created_at: string;
   updated_at: string;
   full_name?: string;

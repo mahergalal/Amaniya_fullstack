@@ -1,0 +1,185 @@
+<?php
+
+namespace App\Http\Requests\Auth;
+
+use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rules\Password;
+
+/**
+ * Multi-Step Register Request
+ * 
+ * Handles validation for multi-step user registration with profile information.
+ */
+class MultiStepRegisterRequest extends FormRequest
+{
+    /**
+     * Determine if the user is authorized to make this request.
+     */
+    public function authorize(): bool
+    {
+        return true; // Registration is open to everyone
+    }
+
+    /**
+     * Get the validation rules that apply to the request.
+     *
+     * @return array<string, \Illuminate\Contracts\Validation\ValidationRule|array<mixed>|string>
+     */
+    public function rules(): array
+    {
+        return [
+            // Basic user information
+            'name' => [
+                'required',
+                'string',
+                'max:255',
+                'min:2'
+            ],
+            'email' => [
+                'required',
+                'string',
+                'email:rfc',
+                'max:255',
+                'unique:users,email'
+            ],
+            'password' => [
+                'required',
+                'string',
+                'confirmed',
+                'min:8',
+                'regex:/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]/'
+            ],
+            'role' => [
+                'required',
+                'string',
+                'in:worker,company_admin,admin'
+            ],
+            'phoneNumber' => [
+                'required',
+                'string',
+                'max:20',
+                'regex:/^\+[0-9]+$/'
+            ],
+            
+            // Education information
+            'highestEducation' => [
+                'required',
+                'string',
+                'in:basic,masters,doctorate'
+            ],
+            'course' => [
+                'required',
+                'string',
+                'max:255'
+            ],
+            'specialization' => [
+                'required',
+                'string',
+                'max:255'
+            ],
+            'instituteLocation' => [
+                'required',
+                'string',
+                'max:255'
+            ],
+            
+            // Personal information
+            'nationality' => [
+                'required',
+                'string',
+                'max:255'
+            ],
+            'currentCountry' => [
+                'required',
+                'string',
+                'max:255'
+            ],
+            'keyskills' => [
+                'required',
+                'array',
+                'min:1'
+            ],
+            'keyskills.*' => [
+                'required',
+                'string',
+                'max:100'
+            ],
+            
+            // Profile photo (optional - not implemented yet)
+            // 'profilePhoto' => [
+            //     'nullable',
+            //     'file',
+            //     'image',
+            //     'mimes:jpeg,png,jpg,gif',
+            //     'max:3072' // 3MB
+            // ]
+        ];
+    }
+
+    /**
+     * Get custom error messages for validation rules.
+     */
+    public function messages(): array
+    {
+        return [
+            'name.required' => 'Full name is required',
+            'name.min' => 'Full name must be at least 2 characters',
+            
+            'email.required' => 'Email address is required',
+            'email.email' => 'Please enter a valid email address',
+            'email.unique' => 'This email address is already registered',
+            
+            'password.required' => 'Password is required',
+            'password.confirmed' => 'Password confirmation does not match',
+            'password.min' => 'Password must be at least 8 characters',
+            'password.regex' => 'Password must contain uppercase, lowercase, number, and special character (@$!%*?&)',
+            
+            'role.required' => 'User role is required',
+            'role.in' => 'Invalid user role selected',
+            
+            'phoneNumber.required' => 'Phone number is required',
+            'phoneNumber.regex' => 'Phone number must start with + and contain only digits',
+            
+            'highestEducation.required' => 'Please select your highest education level',
+            'highestEducation.in' => 'Invalid education level selected',
+            
+            'course.required' => 'Course/Program is required',
+            'specialization.required' => 'Specialization is required',
+            'instituteLocation.required' => 'Institute location is required',
+            
+            'nationality.required' => 'Nationality is required',
+            'currentCountry.required' => 'Current country is required',
+            
+            'keyskills.required' => 'At least one key skill is required',
+            'keyskills.array' => 'Skills must be provided as a list',
+            'keyskills.min' => 'At least one key skill is required',
+            'keyskills.*.required' => 'Each skill is required',
+            'keyskills.*.max' => 'Each skill must not exceed 100 characters',
+            
+            // Profile photo error messages (not implemented yet)
+            // 'profilePhoto.image' => 'Profile photo must be an image',
+            // 'profilePhoto.mimes' => 'Profile photo must be a JPEG, PNG, JPG, or GIF file',
+            // 'profilePhoto.max' => 'Profile photo must not exceed 3MB'
+        ];
+    }
+
+    /**
+     * Prepare the data for validation.
+     */
+    protected function prepareForValidation(): void
+    {
+        // Convert keyskills to array if it's a JSON string or comma-separated string
+        if ($this->has('keyskills') && is_string($this->keyskills)) {
+            // Try to decode as JSON first
+            $decoded = json_decode($this->keyskills, true);
+            if (json_last_error() === JSON_ERROR_NONE && is_array($decoded)) {
+                $this->merge(['keyskills' => $decoded]);
+            } else {
+                // Fallback to comma-separated string
+                $this->merge([
+                    'keyskills' => explode(',', $this->keyskills)
+                ]);
+            }
+        }
+    }
+}

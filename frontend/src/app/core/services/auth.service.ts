@@ -2,7 +2,7 @@ import { Injectable, inject, signal } from '@angular/core';
 import { Router } from '@angular/router';
 import { Observable, tap } from 'rxjs';
 import { ApiService } from './api.service';
-import { User, AuthResponse, LoginRequest, RegisterRequest } from '../models';
+import { User, AuthResponse, LoginRequest, RegisterRequest, UserRole } from '../models';
 
 @Injectable({
   providedIn: 'root'
@@ -30,12 +30,16 @@ export class AuthService {
     const token = this.getToken();
     const userStr = localStorage.getItem(this.USER_KEY);
     
+    console.log('AuthService: Loading user from storage. Token:', !!token, 'UserData:', !!userStr);
+    
     if (token && userStr) {
       try {
         const user = JSON.parse(userStr);
+        console.log('AuthService: Loaded user from storage:', user);
         this.currentUser.set(user);
         this.isAuthenticated.set(true);
       } catch (error) {
+        console.error('AuthService: Error parsing user data from storage:', error);
         this.clearAuth();
       }
     }
@@ -51,9 +55,13 @@ export class AuthService {
     return this.apiService.post<AuthResponse>('/auth/login', credentials).pipe(
       tap((response: any) => {
         console.log('AuthService: Login response received:', response);
-        if (response.success) {
+        if (response.data && response.data.user && response.data.token) {
+          console.log('AuthService: Setting auth for user:', response.data.user);
           this.setAuth(response.data.user, response.data.token);
+          console.log('AuthService: Current user after setAuth:', this.currentUser());
           this.navigateToDashboard(response.data.user);
+        } else {
+          console.error('AuthService: Login failed - invalid response structure:', response);
         }
         this.isLoading.set(false);
       }),
@@ -75,6 +83,24 @@ export class AuthService {
     return this.apiService.post<AuthResponse>('/auth/register', userData).pipe(
       tap((response: any) => {
         if (response.success) {
+          this.setAuth(response.data.user, response.data.token);
+          this.navigateToDashboard(response.data.user);
+        }
+        this.isLoading.set(false);
+      })
+    );
+  }
+
+  /**
+   * Multi-step registration for workers
+   */
+  multiStepRegister(userData: any): Observable<AuthResponse> {
+    this.isLoading.set(true);
+    
+    return this.apiService.post<AuthResponse>('/auth/register/multi-step', userData).pipe(
+      tap((response: any) => {
+        // Backend returns { data: { user, token, token_type, expires_in }, message }
+        if (response.data && response.data.user && response.data.token) {
           this.setAuth(response.data.user, response.data.token);
           this.navigateToDashboard(response.data.user);
         }
@@ -113,10 +139,12 @@ export class AuthService {
    * Set authentication data
    */
   private setAuth(user: User, token: string): void {
+    console.log('AuthService: setAuth called with user:', user, 'token:', token);
     this.currentUser.set(user);
     this.isAuthenticated.set(true);
     localStorage.setItem(this.TOKEN_KEY, token);
     localStorage.setItem(this.USER_KEY, JSON.stringify(user));
+    console.log('AuthService: Auth data set. Current user:', this.currentUser(), 'isAuthenticated:', this.isAuthenticated());
   }
 
   /**
@@ -148,18 +176,20 @@ export class AuthService {
    * Navigate to appropriate dashboard based on role
    */
   private navigateToDashboard(user: User): void {
+    console.log('Navigating to dashboard for user role:', user.role);
     switch (user.role) {
-      case 'super_admin':
+      case UserRole.SUPER_ADMIN:
         this.router.navigate(['/admin/dashboard']);
         break;
-      case 'company_admin':
-      case 'hr_company':
+      case UserRole.COMPANY_ADMIN:
+      case UserRole.HR_COMPANY:
         this.router.navigate(['/company/dashboard']);
         break;
-      case 'worker':
+      case UserRole.WORKER:
         this.router.navigate(['/worker/dashboard']);
         break;
       default:
+        console.warn('Unknown user role:', user.role);
         this.router.navigate(['/']);
     }
   }

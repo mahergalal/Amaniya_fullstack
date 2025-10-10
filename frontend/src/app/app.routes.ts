@@ -22,6 +22,10 @@ export const routes: Routes = [
       {
         path: 'register',
         loadComponent: () => import('./features/auth/register/register.component').then(m => m.RegisterComponent)
+      },
+      {
+        path: 'register/step-by-step',
+        loadComponent: () => import('./features/auth/register/multi-step-register/multi-step-register.component').then(m => m.MultiStepRegisterComponent)
       }
     ]
   },

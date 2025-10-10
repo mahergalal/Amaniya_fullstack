@@ -4,6 +4,7 @@ namespace App\Application\Interfaces;
 
 use App\Models\User;
 use App\Application\DTOs\RegisterUserDTO;
+use App\Application\DTOs\MultiStepRegisterUserDTO;
 use App\Application\DTOs\LoginUserDTO;
 use App\Application\DTOs\CreateHRUserDTO;
 use App\Application\DTOs\UpdateHRUserDTO;
@@ -19,6 +20,11 @@ interface AuthServiceInterface
      * Register a new user.
      */
     public function register(RegisterUserDTO $dto): array;
+
+    /**
+     * Multi-step registration for workers with complete profile.
+     */
+    public function multiStepRegister(MultiStepRegisterUserDTO $dto): array;
 
     /**
      * Login a user.

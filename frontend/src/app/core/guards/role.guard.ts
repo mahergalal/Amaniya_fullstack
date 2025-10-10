@@ -1,6 +1,7 @@
 import { inject } from '@angular/core';
 import { Router, CanActivateFn } from '@angular/router';
 import { AuthService } from '../services/auth.service';
+import { UserRole } from '../models';
 
 export const roleGuard = (allowedRoles: string[]): CanActivateFn => {
   return (route, state) => {
@@ -25,7 +26,7 @@ export const roleGuard = (allowedRoles: string[]): CanActivateFn => {
 };
 
 // Specific role guards for convenience
-export const workerGuard: CanActivateFn = roleGuard(['worker']);
-export const companyGuard: CanActivateFn = roleGuard(['company_admin', 'hr_company']);
-export const adminGuard: CanActivateFn = roleGuard(['super_admin']);
+export const workerGuard: CanActivateFn = roleGuard([UserRole.WORKER]);
+export const companyGuard: CanActivateFn = roleGuard([UserRole.COMPANY_ADMIN, UserRole.HR_COMPANY]);
+export const adminGuard: CanActivateFn = roleGuard([UserRole.SUPER_ADMIN]);
 

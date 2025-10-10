@@ -4,6 +4,7 @@ namespace App\Application\Services;
 
 use App\Application\Interfaces\AuthServiceInterface;
 use App\Application\DTOs\RegisterUserDTO;
+use App\Application\DTOs\MultiStepRegisterUserDTO;
 use App\Application\DTOs\LoginUserDTO;
 use App\Application\DTOs\CreateHRUserDTO;
 use App\Application\DTOs\UpdateHRUserDTO;
@@ -34,6 +35,38 @@ class AuthService implements AuthServiceInterface
 
         // Assign role to user
         $user->assignRole($dto->role);
+
+        $token = JWTAuth::fromUser($user);
+
+        return [
+            'user' => $user,
+            'token' => $token,
+        ];
+    }
+
+    /**
+     * Multi-step registration for workers with complete profile.
+     */
+    public function multiStepRegister(MultiStepRegisterUserDTO $dto): array
+    {
+        // Create user with phone number information
+        $userData = $dto->toUserArray();
+        $userData['password'] = Hash::make($userData['password']); // Hash the password
+        
+        $user = User::create($userData);
+
+        // Assign role to user
+        $user->assignRole($dto->role);
+
+        // Create worker profile with complete information
+        $profileData = $dto->toWorkerProfileArray();
+        $user->workerProfile()->create($profileData);
+
+        // Handle profile photo upload if provided
+        if ($dto->getProfilePhoto()) {
+            // TODO: Implement profile photo upload logic
+            // This would typically involve file storage and updating the profile_photo_path
+        }
 
         $token = JWTAuth::fromUser($user);
 

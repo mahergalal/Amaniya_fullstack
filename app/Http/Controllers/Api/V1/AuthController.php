@@ -4,11 +4,13 @@ namespace App\Http\Controllers\Api\V1;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Auth\RegisterRequest;
+use App\Http\Requests\Auth\MultiStepRegisterRequest;
 use App\Http\Requests\Auth\LoginRequest;
 use App\Http\Resources\UserResource;
 use App\Http\Traits\HasApiResponse;
 use App\Application\Interfaces\AuthServiceInterface;
 use App\Application\DTOs\RegisterUserDTO;
+use App\Application\DTOs\MultiStepRegisterUserDTO;
 use App\Application\DTOs\LoginUserDTO;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -89,6 +91,78 @@ class AuthController extends Controller
             ];
 
             return $this->created($data, 'User registered successfully');
+
+        } catch (\Exception $e) {
+            return $this->serverError('Registration failed', $e->getMessage());
+        }
+    }
+
+    /**
+     * Multi-step registration for workers.
+     * 
+     * @OA\Post(
+     *     path="/api/v1/auth/register/multi-step",
+     *     tags={"Authentication"},
+     *     summary="Multi-step worker registration",
+     *     description="Create a new worker account with complete profile information in one step",
+     *     @OA\RequestBody(
+     *         required=true,
+     *         @OA\JsonContent(
+     *             required={"name", "email", "password", "password_confirmation", "highestEducation", "course", "specialization", "instituteLocation", "nationality", "currentCountry", "keyskills"},
+     *             @OA\Property(property="name", type="string", example="John Doe"),
+     *             @OA\Property(property="email", type="string", format="email", example="john@example.com"),
+     *             @OA\Property(property="password", type="string", format="password", example="password123"),
+     *             @OA\Property(property="password_confirmation", type="string", format="password", example="password123"),
+     *             @OA\Property(property="highestEducation", type="string", enum={"basic", "masters", "doctorate"}, example="basic"),
+     *             @OA\Property(property="course", type="string", example="Bachelor of Computer Science"),
+     *             @OA\Property(property="specialization", type="string", example="Software Engineering"),
+     *             @OA\Property(property="instituteLocation", type="string", example="United States"),
+     *             @OA\Property(property="nationality", type="string", example="American"),
+     *             @OA\Property(property="currentCountry", type="string", example="United States"),
+     *             @OA\Property(property="keyskills", type="array", @OA\Items(type="string"), example={"PHP", "Laravel", "JavaScript"})
+     *         )
+     *     ),
+     *     @OA\Response(
+     *         response=201,
+     *         description="User registered successfully",
+     *         @OA\JsonContent(
+     *             @OA\Property(property="success", type="boolean", example=true),
+     *             @OA\Property(property="message", type="string", example="User registered successfully"),
+     *             @OA\Property(property="data", type="object",
+     *                 @OA\Property(property="user", ref="#/components/schemas/UserResource"),
+     *                 @OA\Property(property="token", type="string", example="eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9..."),
+     *                 @OA\Property(property="token_type", type="string", example="Bearer"),
+     *                 @OA\Property(property="expires_in", type="integer", example=3600)
+     *             )
+     *         )
+     *     ),
+     *     @OA\Response(
+     *         response=422,
+     *         description="Validation error",
+     *         @OA\JsonContent(
+     *             @OA\Property(property="errors", type="array", @OA\Items(ref="#/components/schemas/response.Error")),
+     *             @OA\Property(property="message", type="string", example="Validation failed")
+     *         )
+     *     )
+     * )
+     * 
+     * @param MultiStepRegisterRequest $request
+     * @return JsonResponse
+     */
+    public function multiStepRegister(MultiStepRegisterRequest $request): JsonResponse
+    {
+        try {
+            $dto = MultiStepRegisterUserDTO::fromArray($request->validated());
+            $result = $this->authService->multiStepRegister($dto);
+
+            $data = [
+                'user' => new UserResource($result['user']),
+                'token' => $result['token'],
+                'token_type' => 'Bearer',
+                'expires_in' => config('jwt.ttl') * 60, // Convert to seconds
+            ];
+
+            return $this->created($data, 'User registered successfully with complete profile');
 
         } catch (\Exception $e) {
             return $this->serverError('Registration failed', $e->getMessage());

@@ -1,174 +1,546 @@
 <app-header></app-header>
 
 <main class="min-h-screen bg-gray-50">
+  <!-- Welcome Banner with Search -->
+  <app-job-search-banner
+    title="Welcome Back!"
+    subtitle="Find your next career opportunity"
+    placeholder="Enter skills, designations or company names"
+    buttonText="Search Jobs"
+    (search)="onSearchJobs($event)">
+  </app-job-search-banner>
+
   <div class="container mx-auto px-4 py-8">
-    <!-- Welcome Section -->
-    <div class="mb-8">
-      <h1 class="text-3xl font-bold text-gray-900 mb-2">
-        Welcome back, {{ user()?.name }}!
-      </h1>
-      <p class="text-gray-600">Here's an overview of your job search progress</p>
-    </div>
-
-    <!-- Statistics Cards -->
-    <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
-      <p-card styleClass="bg-gradient-to-br from-blue-500 to-blue-600 text-white">
-        <div class="flex justify-between items-start">
-          <div>
-            <p class="text-sm opacity-90 mb-1">Total Applications</p>
-            <h3 class="text-3xl font-bold">{{ statistics()?.total || 0 }}</h3>
-          </div>
-          <i class="pi pi-file text-3xl opacity-80"></i>
-        </div>
-      </p-card>
-
-      <p-card styleClass="bg-gradient-to-br from-yellow-500 to-yellow-600 text-white">
-        <div class="flex justify-between items-start">
-          <div>
-            <p class="text-sm opacity-90 mb-1">Under Review</p>
-            <h3 class="text-3xl font-bold">{{ statistics()?.under_review || 0 }}</h3>
-          </div>
-          <i class="pi pi-clock text-3xl opacity-80"></i>
-        </div>
-      </p-card>
-
-      <p-card styleClass="bg-gradient-to-br from-green-500 to-green-600 text-white">
-        <div class="flex justify-between items-start">
-          <div>
-            <p class="text-sm opacity-90 mb-1">Accepted</p>
-            <h3 class="text-3xl font-bold">{{ statistics()?.accepted || 0 }}</h3>
-          </div>
-          <i class="pi pi-check-circle text-3xl opacity-80"></i>
-        </div>
-      </p-card>
-
-      <p-card styleClass="bg-gradient-to-br from-purple-500 to-purple-600 text-white">
-        <div class="flex justify-between items-start">
-          <div>
-            <p class="text-sm opacity-90 mb-1">Profile Views</p>
-            <h3 class="text-3xl font-bold">{{ statistics()?.profile_views || 0 }}</h3>
-          </div>
-          <i class="pi pi-eye text-3xl opacity-80"></i>
-        </div>
-      </p-card>
-    </div>
-
     <!-- Main Content Grid -->
-    <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
-      <!-- Left Column - Recent Applications -->
-      <div class="lg:col-span-2">
+    <div class="grid grid-cols-1 lg:grid-cols-4 gap-8">
+      
+      <!-- Left Column (3/4 width) -->
+      <div class="lg:col-span-3 space-y-8">
+        
+        <!-- Jobs Based On Section -->
         <p-card>
           <ng-template pTemplate="header">
-            <div class="flex justify-between items-center p-4">
-              <h2 class="text-xl font-bold text-gray-900">Recent Applications</h2>
+            <div class="flex justify-between items-center p-6 border-b">
+              <h2 class="text-2xl font-bold text-gray-900">Jobs based on</h2>
               <button 
                 pButton 
                 label="View All" 
                 icon="pi pi-arrow-right"
                 iconPos="right"
                 [text]="true"
-                routerLink="/worker/applications">
-              </button>
-            </div>
-          </ng-template>
-
-          @if (recentApplications().length > 0) {
-            <p-table [value]="recentApplications()" [tableStyle]="{'min-width': '100%'}">
-              <ng-template pTemplate="header">
-                <tr>
-                  <th>Job Title</th>
-                  <th>Company</th>
-                  <th>Status</th>
-                  <th>Applied Date</th>
-                </tr>
-              </ng-template>
-              <ng-template pTemplate="body" let-application>
-                <tr>
-                  <td>
-                    <a 
-                      [routerLink]="['/jobs', application.job?.id]"
-                      class="text-primary-600 hover:text-primary-700 font-medium">
-                      {{ application.job?.title }}
-                    </a>
-                  </td>
-                  <td>{{ application.job?.company?.name }}</td>
-                  <td>
-                    <p-tag 
-                      [value]="getStatusLabel(application.status)" 
-                      [severity]="getStatusSeverity(application.status)">
-                    </p-tag>
-                  </td>
-                  <td>{{ application.created_at | date:'mediumDate' }}</td>
-                </tr>
-              </ng-template>
-            </p-table>
-          } @else {
-            <div class="text-center py-8">
-              <i class="pi pi-inbox text-6xl text-gray-300 mb-4"></i>
-              <p class="text-gray-500 mb-4">No applications yet</p>
-              <button 
-                pButton 
-                label="Browse Jobs" 
-                icon="pi pi-search"
                 routerLink="/jobs">
               </button>
             </div>
-          }
-        </p-card>
-      </div>
-
-      <!-- Right Column - Quick Actions & Recommended Jobs -->
-      <div class="space-y-6">
-        <!-- Quick Actions -->
-        <p-card header="Quick Actions">
-          <div class="space-y-3">
-            <button 
-              pButton 
-              label="Browse Jobs" 
-              icon="pi pi-search"
-              routerLink="/jobs"
-              class="w-full">
-            </button>
-            <button 
-              pButton 
-              label="Update Profile" 
-              icon="pi pi-user"
-              [outlined]="true"
-              routerLink="/worker/profile"
-              class="w-full">
-            </button>
-            <button 
-              pButton 
-              label="View Applications" 
-              icon="pi pi-file"
-              [outlined]="true"
-              routerLink="/worker/applications"
-              class="w-full">
-            </button>
+          </ng-template>
+          
+          <div class="p-6">
+            <p-tabView>
+              <p-tabPanel header="Profile ({{ profileBasedJobs().length }})">
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                  @for (job of profileBasedJobs(); track job.id) {
+                    <div class="border rounded-lg p-4 hover:shadow-md transition-shadow cursor-pointer">
+                      <h3 class="font-semibold text-lg mb-2">{{ job.title }}</h3>
+                      <p class="text-gray-600 mb-2">{{ job.company?.name }}</p>
+                      <p class="text-sm text-gray-500 mb-2">{{ job.experience_required }}</p>
+                      <p class="text-sm text-gray-500">{{ job.location }}</p>
+                      <p class="text-xs text-gray-400 mt-2">{{ job.created_at | date:'dd MMM' }}</p>
+                    </div>
+                  }
+                </div>
+              </p-tabPanel>
+              
+              <p-tabPanel header="Applied ({{ appliedJobs().length }})">
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                  @for (job of appliedJobs(); track job.id) {
+                    <div class="border rounded-lg p-4 hover:shadow-md transition-shadow cursor-pointer">
+                      <h3 class="font-semibold text-lg mb-2">{{ job.title }}</h3>
+                      <p class="text-gray-600 mb-2">{{ job.company?.name }}</p>
+                      <p class="text-sm text-gray-500 mb-2">{{ job.experience_required }}</p>
+                      <p class="text-sm text-gray-500">{{ job.location }}</p>
+                      <p class="text-xs text-gray-400 mt-2">{{ job.created_at | date:'dd MMM' }}</p>
+                    </div>
+                  }
+                </div>
+              </p-tabPanel>
+              
+              <p-tabPanel header="Alerts (0)">
+                <div class="text-center py-8">
+                  <i class="pi pi-bell text-4xl text-gray-300 mb-4"></i>
+                  <p class="text-gray-500">No job alerts set up yet</p>
+                  <button 
+                    pButton 
+                    label="Create Job Alert" 
+                    icon="pi pi-plus"
+                    [outlined]="true"
+                    class="mt-4">
+                  </button>
+                </div>
+              </p-tabPanel>
+            </p-tabView>
           </div>
         </p-card>
 
-        <!-- Profile Completion -->
-        <p-card header="Profile Completion">
-          <div class="space-y-3">
-            <div class="flex justify-between items-center mb-2">
-              <span class="text-sm text-gray-600">Complete your profile</span>
-              <span class="text-sm font-bold text-primary-600">75%</span>
+        <!-- Quick Actions -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+          <p-card class="text-center">
+            <div class="p-6">
+              <i class="pi pi-lightbulb text-4xl text-yellow-500 mb-4"></i>
+              <h3 class="text-lg font-semibold mb-2">Looking for a specific job?</h3>
+              <button 
+                pButton 
+                label="Create Job Alert" 
+                icon="pi pi-plus"
+                [outlined]="true"
+                class="w-full">
+              </button>
             </div>
-            <div class="w-full bg-gray-200 rounded-full h-2.5">
-              <div class="bg-primary-600 h-2.5 rounded-full" style="width: 75%"></div>
+          </p-card>
+          
+          <p-card class="text-center">
+            <div class="p-6">
+              <i class="pi pi-envelope text-4xl text-blue-500 mb-4"></i>
+              <h3 class="text-lg font-semibold mb-2">00 Messages from Employers</h3>
+              <p class="text-sm text-gray-500">No new messages</p>
             </div>
-            <p class="text-xs text-gray-500">
-              Complete your profile to increase your visibility to employers
-            </p>
+          </p-card>
+          
+          <p-card class="text-center">
+            <div class="p-6">
+              <i class="pi pi-send text-4xl text-green-500 mb-4"></i>
+              <h3 class="text-lg font-semibold mb-2">{{ statistics()?.total || 0 }} Applied Jobs</h3>
+              <p class="text-sm text-gray-500">Track your applications</p>
+            </div>
+          </p-card>
+        </div>
+
+        <!-- Top Employers -->
+        <p-card>
+          <ng-template pTemplate="header">
+            <div class="p-6 border-b">
+              <h2 class="text-2xl font-bold text-gray-900">Jobs By Top Employers</h2>
+            </div>
+          </ng-template>
+          
+          <div class="p-6">
+            <app-company-grid [companies]="topEmployers"></app-company-grid>
+          </div>
+        </p-card>
+
+        <!-- Career Tips -->
+        <p-card>
+          <ng-template pTemplate="header">
+            <div class="flex justify-between items-center p-6 border-b">
+              <h2 class="text-2xl font-bold text-gray-900">Career Tips</h2>
+              <button 
+                pButton 
+                label="View All" 
+                icon="pi pi-arrow-right"
+                iconPos="right"
+                [text]="true">
+              </button>
+            </div>
+          </ng-template>
+          
+          <div class="p-6">
+            <app-career-tips [tips]="careerTips"></app-career-tips>
+          </div>
+        </p-card>
+
+        <!-- CV Builder -->
+        <p-card>
+          <div class="p-6">
+            <div class="flex items-center justify-between">
+              <div class="flex-1">
+                <h2 class="text-2xl font-bold text-gray-900 mb-2">Create your CV with us</h2>
+                <p class="text-gray-600 mb-4">It is AI enabled & faster!</p>
+                <ul class="space-y-2 mb-6">
+                  <li class="flex items-center text-sm text-gray-600">
+                    <i class="pi pi-check text-green-500 mr-2"></i>
+                    Choose from multiple templates
+                  </li>
+                  <li class="flex items-center text-sm text-gray-600">
+                    <i class="pi pi-check text-green-500 mr-2"></i>
+                    Fill in your details & let AI assist you
+                  </li>
+                  <li class="flex items-center text-sm text-gray-600">
+                    <i class="pi pi-check text-green-500 mr-2"></i>
+                    Download in PDF format
+                  </li>
+                </ul>
+                <button 
+                  pButton 
+                  label="Create CV +" 
+                  icon="pi pi-plus"
+                  class="bg-green-600 hover:bg-green-700">
+                </button>
+              </div>
+              <div class="ml-8">
+                <div class="w-48 h-32 bg-gradient-to-br from-gray-100 to-gray-200 rounded-lg flex items-center justify-center">
+                  <i class="pi pi-file-pdf text-4xl text-gray-400"></i>
+                </div>
+              </div>
+            </div>
+          </div>
+        </p-card>
+
+        <!-- Companies Hiring -->
+        <p-card>
+          <ng-template pTemplate="header">
+            <div class="flex justify-between items-center p-6 border-b">
+              <h2 class="text-2xl font-bold text-gray-900">Companies hiring for</h2>
+              <p-dropdown 
+                [options]="['Full Stack Developer', 'Frontend Developer', 'Backend Developer', 'DevOps Engineer']"
+                placeholder="Full Stack Developer"
+                styleClass="w-48">
+              </p-dropdown>
+            </div>
+          </ng-template>
+          
+          <div class="p-6">
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+              @for (company of companiesHiring; track company.name) {
+                <div class="border rounded-lg p-4 hover:shadow-md transition-shadow cursor-pointer">
+                  <div class="flex items-center mb-3">
+                    <div class="w-12 h-12 bg-gray-200 rounded-lg flex items-center justify-center mr-3">
+                      <span class="text-xs font-semibold text-gray-600">{{ company.name.split(' ')[0] }}</span>
+                    </div>
+                    <div>
+                      <h3 class="font-semibold text-sm">{{ company.name }}</h3>
+                      <p class="text-xs text-gray-500">{{ company.industry }}</p>
+                    </div>
+                  </div>
+                  <p class="text-xs text-gray-500 mb-3">{{ company.location }}</p>
+                  <button 
+                    pButton 
+                    label="View Jobs" 
+                    size="small"
+                    [outlined]="true"
+                    class="w-full">
+                  </button>
+                </div>
+              }
+            </div>
+          </div>
+        </p-card>
+
+        <!-- Featured Employers & Consultants -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <p-card>
+            <ng-template pTemplate="header">
+              <div class="flex justify-between items-center p-4 border-b">
+                <h3 class="text-lg font-bold text-gray-900">Featured Employers</h3>
+                <button 
+                  pButton 
+                  label="View All" 
+                  [text]="true"
+                  size="small">
+                </button>
+              </div>
+            </ng-template>
+            
+            <div class="p-4">
+              <div class="space-y-2">
+                @for (employer of featuredEmployers; track employer) {
+                  <div class="flex items-center justify-between py-2 hover:bg-gray-50 cursor-pointer">
+                    <span class="text-sm text-gray-700">{{ employer }}</span>
+                    <i class="pi pi-arrow-right text-xs text-gray-400"></i>
+                  </div>
+                }
+              </div>
+            </div>
+          </p-card>
+          
+          <p-card>
+            <ng-template pTemplate="header">
+              <div class="flex justify-between items-center p-4 border-b">
+                <h3 class="text-lg font-bold text-gray-900">Featured Consultants</h3>
+                <button 
+                  pButton 
+                  label="View All" 
+                  [text]="true"
+                  size="small">
+                </button>
+              </div>
+            </ng-template>
+            
+            <div class="p-4">
+              <div class="space-y-2">
+                @for (consultant of featuredConsultants; track consultant) {
+                  <div class="flex items-center justify-between py-2 hover:bg-gray-50 cursor-pointer">
+                    <span class="text-sm text-gray-700">{{ consultant }}</span>
+                    <i class="pi pi-arrow-right text-xs text-gray-400"></i>
+                  </div>
+                }
+              </div>
+            </div>
+          </p-card>
+        </div>
+
+        <!-- Employer's View of Profile -->
+        <p-card>
+          <ng-template pTemplate="header">
+            <div class="flex justify-between items-center p-6 border-b">
+              <h2 class="text-2xl font-bold text-gray-900">Employer's View Of My Profile</h2>
+              <button 
+                pButton 
+                label="See Full View" 
+                [text]="true">
+              </button>
+            </div>
+          </ng-template>
+          
+          <div class="p-6">
+            <div class="flex items-start justify-between">
+              <div class="flex-1">
+                <h3 class="text-lg font-semibold mb-2">
+                  {{ user()?.name }} - 
+                  @if (hasWorkExperience() && getFirstWorkExperience()) {
+                    Former {{ getFirstWorkExperience().job_title || getFirstWorkExperience().position }} 
+                    ({{ getFirstWorkExperience().duration || 'N/A' }})
+                  } @else {
+                    Professional
+                  }
+                </h3>
+                <div class="space-y-1 text-sm text-gray-600 mb-4">
+                  @if (hasWorkExperience() && getFirstWorkExperience()) {
+                    <p>Previous Employer: {{ getFirstWorkExperience().company_name || getFirstWorkExperience().company }}</p>
+                  }
+                  <p>Location: {{ profile()?.personal_information?.location || 'Not specified' }}</p>
+                  <p>Monthly salary: {{ profile()?.job_preferences?.expected_salary || 'Not specified' }}</p>
+                </div>
+                <div class="space-y-1 text-sm text-gray-600 mb-4">
+                  <p>Languages known: {{ profile()?.personal_information?.languages?.join(', ') || 'Not specified' }}</p>
+                  <p>Nationality: {{ profile()?.personal_information?.nationality || 'Not specified' }}</p>
+                  <p>Gender: {{ profile()?.personal_information?.gender || 'Not specified' }}</p>
+                </div>
+                <div class="mb-4">
+                  <p class="text-sm font-semibold mb-2">Keywords:</p>
+                  <div class="flex flex-wrap gap-2">
+                    @if (hasSkills()) {
+                      @for (skill of getSkills().slice(0, 8); track skill) {
+                        <p-tag [value]="skill" severity="secondary" styleClass="text-xs"></p-tag>
+                      }
+                    } @else {
+                      <span class="text-sm text-gray-500">No skills added yet</span>
+                    }
+                  </div>
+                </div>
+                <div class="text-xs text-gray-500">
+                  <p>Last Active: {{ user()?.updated_at | date:'dd MMM yy' }}</p>
+                  <p>Last Modified: {{ profile()?.updated_at | date:'dd MMM yy' }}</p>
+                </div>
+              </div>
+              <div class="ml-6">
+                <p-avatar 
+                  [image]="profile()?.profile_photo_url" 
+                  [label]="user()?.name?.charAt(0)"
+                  size="large"
+                  shape="circle">
+                </p-avatar>
+              </div>
+            </div>
+            
+            <div class="mt-6 p-4 bg-green-50 border border-green-200 rounded-lg">
+              <p class="text-sm text-green-800">
+                <i class="pi pi-check-circle mr-2"></i>
+                Ensure that you have filled all your details correctly and the employer sees updated information.
+              </p>
+              <button 
+                pButton 
+                label="View & Update Profile" 
+                [text]="true"
+                class="mt-2 text-green-700">
+              </button>
+            </div>
+          </div>
+        </p-card>
+
+        <!-- Job Hunt Tools -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+          @for (tool of jobHuntTools; track tool.title) {
+            <p-card>
+              <div class="p-6 text-center">
+                <i [class]="tool.icon + ' text-4xl text-blue-500 mb-4'"></i>
+                <h3 class="text-lg font-semibold mb-2">{{ tool.title }}</h3>
+                <p class="text-sm text-gray-600 mb-4">{{ tool.description }}</p>
+                <button 
+                  pButton 
+                  [label]="tool.action" 
+                  [outlined]="true"
+                  class="w-full">
+                </button>
+              </div>
+            </p-card>
+          }
+        </div>
+      </div>
+
+      <!-- Right Column (1/4 width) -->
+      <div class="space-y-6">
+        
+        <!-- Profile Summary Card - Naukrigulf Style -->
+        <p-card class="profile-summary-card">
+          <div class="p-6">
+            <!-- User Avatar and Name -->
+            <div class="text-center mb-6">
+              <p-avatar 
+                [image]="profile()?.profile_photo_url" 
+                [label]="getUserInitials()"
+                size="xlarge"
+                shape="circle"
+                class="mb-4 profile-avatar">
+              </p-avatar>
+              <h3 class="text-lg font-semibold text-gray-900 mb-1">{{ getFullName() }}</h3>
+              <p class="text-sm text-gray-600 mb-4">{{ getEducationInfo() }}</p>
+            </div>
+            
+            <!-- Profile Completion Progress -->
+            <div class="mb-6">
+              <div class="flex justify-between items-center mb-2">
+                <span class="text-sm font-medium text-gray-700">{{ getProfileCompletionPercentage() }}% Profile Completed</span>
+                <span class="text-xs text-gray-500">Updated Today</span>
+              </div>
+              <p-progressBar 
+                [value]="getProfileCompletionPercentage()" 
+                styleClass="profile-progress-bar">
+              </p-progressBar>
+            </div>
+            
+            <!-- Email Verification -->
+            <div class="mb-4">
+              <div class="flex items-center justify-between">
+                <span class="text-sm text-gray-700">
+                  <i class="pi pi-envelope mr-2 text-gray-500"></i>
+                  Email: {{ user()?.email }}
+                </span>
+                <button 
+                  pButton 
+                  label="Verify" 
+                  [text]="true"
+                  size="small"
+                  class="text-blue-600 text-xs px-2 py-1">
+                </button>
+              </div>
+            </div>
+            
+            <!-- CV Upload Section -->
+            <div class="mb-6">
+              <div class="flex items-center justify-between">
+                <span class="text-sm text-gray-700">
+                  <i class="pi pi-file mr-2 text-gray-500"></i>
+                  CV
+                </span>
+                <div class="flex items-center gap-2">
+                  <span class="text-xs text-red-500 font-medium">ADD {{ getCVCompletionPercentage() }}%</span>
+                  <button 
+                    pButton 
+                    label="Upload" 
+                    [text]="true"
+                    size="small"
+                    class="text-blue-600 text-xs px-2 py-1"
+                    (click)="onUploadCV()">
+                  </button>
+                </div>
+              </div>
+            </div>
+            
+            <!-- View & Edit Profile Button -->
             <button 
               pButton 
-              label="Complete Profile" 
-              icon="pi pi-arrow-right"
-              iconPos="right"
+              label="View & Edit Profile" 
+              class="w-full mb-6 profile-edit-button">
+            </button>
+            
+            <!-- Visibility to Employers Section -->
+            <div class="border-t pt-6">
+              <h4 class="text-sm font-semibold text-gray-900 mb-2">Visibility to employers</h4>
+              <p class="text-xs text-gray-600 mb-4">Your profile performance on Amaniya CV database</p>
+              
+              <!-- Metrics -->
+              <div class="grid grid-cols-2 gap-4 mb-4">
+                <div class="text-center">
+                  <div class="text-lg font-bold text-gray-900">{{ getSearchAppearances() }}</div>
+                  <div class="text-xs text-gray-600">Search Appearances</div>
+                </div>
+                <div class="text-center">
+                  <div class="text-lg font-bold text-gray-900">{{ getEmployerActions() }}</div>
+                  <div class="text-xs text-gray-600">Employer Actions</div>
+                </div>
+              </div>
+              
+              <!-- Mini Chart -->
+              <div class="chart-container">
+                <div class="chart-header">
+                  <span class="text-xs font-medium text-gray-700">Search Appearances</span>
+                </div>
+                <div class="chart-wrapper">
+                  <div class="chart-bars">
+                    <div class="chart-bar" style="height: 20%"></div>
+                    <div class="chart-bar" style="height: 15%"></div>
+                    <div class="chart-bar" style="height: 25%"></div>
+                  </div>
+                  <div class="chart-labels">
+                    <span class="text-xs text-gray-500">Jul - 10 Aug</span>
+                    <span class="text-xs text-gray-500">10 Aug - 09 Sep</span>
+                    <span class="text-xs text-gray-500">09 Sep - 9 Oct</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </p-card>
+
+        <!-- FAQ -->
+        <p-card>
+          <ng-template pTemplate="header">
+            <div class="p-4 border-b">
+              <h3 class="text-lg font-bold text-gray-900">Frequently Asked Questions</h3>
+            </div>
+          </ng-template>
+          
+          <div class="p-4">
+            <div class="space-y-3">
+              @for (faq of faqs; track faq.question) {
+                <div class="flex items-center justify-between py-2 hover:bg-gray-50 cursor-pointer">
+                  <div class="flex items-center">
+                    <i [class]="faq.icon + ' text-gray-400 mr-3'"></i>
+                    <span class="text-sm text-gray-700">{{ faq.question }}</span>
+                  </div>
+                  <i class="pi pi-chevron-down text-xs text-gray-400"></i>
+                </div>
+              }
+            </div>
+          </div>
+        </p-card>
+
+        <!-- Poll -->
+        <p-card>
+          <div class="p-6">
+            <h3 class="text-lg font-bold text-gray-900 mb-4">YOUR OPINION MATTERS!</h3>
+            <p class="text-sm text-gray-600 mb-4">
+              Which element of salary negotiation is the most uncomfortable for you?
+            </p>
+            
+            <div class="space-y-3 mb-4">
+              @for (option of pollOptions; track option) {
+                <div class="flex items-center">
+                  <input 
+                    type="radio" 
+                    [id]="'poll-' + $index"
+                    name="poll"
+                    class="mr-3">
+                  <label [for]="'poll-' + $index" class="text-sm text-gray-700 cursor-pointer">
+                    {{ option }}
+                  </label>
+                </div>
+              }
+            </div>
+            
+            <div class="text-xs text-gray-500 mb-4">Total votes: 347</div>
+            <button 
+              pButton 
+              label="Submit your vote" 
               size="small"
-              [outlined]="true"
-              routerLink="/worker/profile"
               class="w-full">
             </button>
           </div>
@@ -176,30 +548,59 @@
       </div>
     </div>
 
-    <!-- Recommended Jobs -->
-    @if (recommendedJobs().length > 0) {
-      <div class="mt-8">
-        <div class="flex justify-between items-center mb-6">
-          <h2 class="text-2xl font-bold text-gray-900">Recommended for You</h2>
-          <button 
-            pButton 
-            label="View More" 
-            icon="pi pi-arrow-right"
-            iconPos="right"
-            [text]="true"
-            routerLink="/jobs">
-          </button>
+    <!-- Mobile App Promotion -->
+    <div class="mt-8">
+      <p-card class="bg-gradient-to-r from-blue-600 to-blue-700 text-white">
+        <div class="p-8">
+          <div class="flex flex-col lg:flex-row items-center justify-between">
+            <div class="flex-1 text-center lg:text-left mb-6 lg:mb-0">
+              <h2 class="text-3xl font-bold mb-4">Get access to 90k+ jobs on the Amaniya app</h2>
+              <p class="text-blue-100 text-lg mb-6">Get real-time job updates & new job notifications!</p>
+              
+              <div class="flex flex-col sm:flex-row gap-4 justify-center lg:justify-start">
+                <div class="flex items-center gap-3">
+                  <div class="w-12 h-12 bg-white rounded-lg flex items-center justify-center">
+                    <i class="pi pi-qrcode text-2xl text-blue-600"></i>
+                  </div>
+                  <div>
+                    <p class="text-sm font-semibold">Scan QR Code</p>
+                    <p class="text-xs text-blue-200">Download the app</p>
+                  </div>
+                </div>
+                
+                <div class="flex gap-3">
+                  <button class="flex items-center gap-2 bg-white text-blue-600 px-4 py-2 rounded-lg hover:bg-gray-100 transition-colors">
+                    <i class="pi pi-google-play text-xl"></i>
+                    <div class="text-left">
+                      <p class="text-xs text-gray-500">GET IT ON</p>
+                      <p class="text-sm font-semibold">Google Play</p>
+                    </div>
+                  </button>
+                  
+                  <button class="flex items-center gap-2 bg-white text-blue-600 px-4 py-2 rounded-lg hover:bg-gray-100 transition-colors">
+                    <i class="pi pi-apple text-xl"></i>
+                    <div class="text-left">
+                      <p class="text-xs text-gray-500">Download on the</p>
+                      <p class="text-sm font-semibold">App Store</p>
+                    </div>
+                  </button>
+                </div>
+              </div>
+            </div>
+            
+            <div class="flex gap-4">
+              <div class="w-32 h-48 bg-white rounded-lg shadow-lg flex items-center justify-center">
+                <i class="pi pi-mobile text-4xl text-gray-400"></i>
+              </div>
+              <div class="w-32 h-48 bg-white rounded-lg shadow-lg flex items-center justify-center">
+                <i class="pi pi-mobile text-4xl text-gray-400"></i>
+              </div>
+            </div>
+          </div>
         </div>
-
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
-          @for (job of recommendedJobs(); track job.id) {
-            <app-job-card [job]="job"></app-job-card>
-          }
-        </div>
-      </div>
-    }
+      </p-card>
+    </div>
   </div>
 </main>
 
 <app-footer></app-footer>
-

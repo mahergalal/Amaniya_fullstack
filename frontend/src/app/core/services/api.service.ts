@@ -31,7 +31,16 @@ export class ApiService {
       data: data
     });
     
-    return this.http.post<ApiResponse<T>>(`${this.baseUrl}${endpoint}`, data);
+    // Handle FormData differently to allow file uploads
+    if (data instanceof FormData) {
+      return this.http.post<ApiResponse<T>>(`${this.baseUrl}${endpoint}`, data);
+    } else {
+      return this.http.post<ApiResponse<T>>(`${this.baseUrl}${endpoint}`, data, {
+        headers: {
+          'Content-Type': 'application/json'
+        }
+      });
+    }
   }
 
   put<T>(endpoint: string, data: any): Observable<ApiResponse<T>> {

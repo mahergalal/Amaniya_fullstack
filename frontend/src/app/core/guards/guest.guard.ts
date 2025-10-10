@@ -1,6 +1,7 @@
 import { inject } from '@angular/core';
 import { Router, CanActivateFn } from '@angular/router';
 import { AuthService } from '../services/auth.service';
+import { UserRole } from '../models';
 
 export const guestGuard: CanActivateFn = (route, state) => {
   const authService = inject(AuthService);
@@ -14,14 +15,14 @@ export const guestGuard: CanActivateFn = (route, state) => {
   const user = authService.currentUser();
   if (user) {
     switch (user.role) {
-      case 'super_admin':
+      case UserRole.SUPER_ADMIN:
         router.navigate(['/admin/dashboard']);
         break;
-      case 'company_admin':
-      case 'hr_company':
+      case UserRole.COMPANY_ADMIN:
+      case UserRole.HR_COMPANY:
         router.navigate(['/company/dashboard']);
         break;
-      case 'worker':
+      case UserRole.WORKER:
         router.navigate(['/worker/dashboard']);
         break;
       default:
