@@ -34,12 +34,21 @@ export class HeaderComponent {
   isAuthenticated = this.authService.isAuthenticated;
   unreadNotifications = this.notificationService.unreadCount;
 
+  // Dynamic home route based on user role
+  homeRoute = computed<string>(() => {
+    const user = this.user();
+    if (user && user.role === 'worker') {
+      return '/worker/dashboard';
+    }
+    return '/';
+  });
+
   menuItems = computed<MenuItem[]>(() => {
     const baseItems: MenuItem[] = [
       {
         label: 'Home',
         icon: 'pi pi-home',
-        routerLink: '/'
+        routerLink: this.homeRoute()
       },
       {
         label: 'Jobs',

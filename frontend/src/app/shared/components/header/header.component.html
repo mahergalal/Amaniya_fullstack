@@ -1,55 +1,59 @@
-<header class="sticky top-0 z-50 bg-white border-b border-gray-200 shadow-sm">
-  <div class="container mx-auto px-4">
-    <div class="flex items-center justify-between h-16">
+<header class="modern-header">
+  <div class="header-container">
+    <div class="header-content">
       <!-- Logo -->
-      <div class="flex items-center space-x-4">
-        <a routerLink="/" class="flex items-center space-x-2">
-          <i class="pi pi-briefcase text-3xl text-primary-600"></i>
-          <span class="text-2xl font-bold text-gray-900">Amaniya</span>
+      <div class="logo-section">
+        <a [routerLink]="homeRoute()" class="logo-link">
+          <div class="logo-icon-wrapper">
+            <i class="pi pi-briefcase logo-icon"></i>
+          </div>
+          <span class="logo-text">Amaniya</span>
         </a>
       </div>
 
       <!-- Desktop Navigation -->
-      <nav class="hidden md:flex items-center space-x-6">
+      <nav class="nav-menu">
         @for (item of menuItems(); track item.label) {
           <a 
             [routerLink]="item.routerLink" 
-            routerLinkActive="text-primary-600"
-            [routerLinkActiveOptions]="{exact: item.routerLink === '/'}"
-            class="text-gray-700 hover:text-primary-600 transition-colors font-medium">
-            <i [class]="item.icon + ' mr-2'"></i>
-            {{ item.label }}
+            routerLinkActive="nav-link-active"
+            [routerLinkActiveOptions]="{exact: item.routerLink === '/' || item.routerLink === '/worker/dashboard'}"
+            class="nav-link">
+            <i [class]="item.icon + ' nav-link-icon'"></i>
+            <span>{{ item.label }}</span>
           </a>
         }
       </nav>
 
       <!-- Right Section -->
-      <div class="flex items-center space-x-4">
+      <div class="actions-section">
         @if (isAuthenticated()) {
           <!-- Notifications -->
-          <button 
-            pButton 
-            icon="pi pi-bell" 
-            [outlined]="true"
-            severity="secondary"
-            (click)="router.navigate(['/notifications'])"
-            class="relative">
-            @if (unreadNotifications() > 0) {
-              <span class="absolute -top-1 -right-1 bg-red-500 text-white text-xs rounded-full h-5 w-5 flex items-center justify-center">
-                {{ unreadNotifications() }}
-              </span>
-            }
-          </button>
+          <div class="notification-wrapper">
+            <button 
+              pButton 
+              icon="pi pi-bell" 
+              [outlined]="true"
+              severity="secondary"
+              (click)="router.navigate(['/notifications'])"
+              class="notification-btn">
+              @if (unreadNotifications() > 0) {
+                <span class="notification-badge">
+                  {{ unreadNotifications() }}
+                </span>
+              }
+            </button>
+          </div>
 
           <!-- User Menu -->
-          <div class="flex items-center space-x-3">
+          <div class="user-menu-wrapper">
             <p-avatar 
               [label]="(user()?.name || 'U').charAt(0).toUpperCase()" 
-              styleClass="bg-primary-600 text-white cursor-pointer"
+              styleClass="user-avatar"
               shape="circle"
               (click)="op.toggle($event)">
             </p-avatar>
-            <p-menu #op [model]="userMenuItems()" [popup]="true"></p-menu>
+            <p-menu #op [model]="userMenuItems()" [popup]="true" styleClass="user-dropdown-menu"></p-menu>
           </div>
         } @else {
           <!-- Guest Buttons -->
@@ -59,13 +63,15 @@
             icon="pi pi-sign-in" 
             [outlined]="true"
             severity="secondary"
-            routerLink="/auth/login">
+            routerLink="/auth/login"
+            class="auth-btn login-btn">
           </button>
           <button 
             pButton 
             label="Register" 
             icon="pi pi-user-plus"
-            routerLink="/auth/register/step-by-step">
+            routerLink="/auth/register/step-by-step"
+            class="auth-btn register-btn">
           </button>
         }
       </div>
