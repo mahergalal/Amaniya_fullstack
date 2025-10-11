@@ -131,6 +131,7 @@ Route::prefix('companies')->group(function () {
     // Public routes
     Route::get('/', [CompanyController::class, 'index'])->name('companies.index');
     Route::get('{id}', [CompanyController::class, 'show'])->name('companies.show');
+    Route::get('{id}/jobs', [CompanyController::class, 'getCompanyJobs'])->name('companies.jobs');
     
     // Protected routes
     Route::middleware('auth:api')->group(function () {

@@ -1,0 +1,196 @@
+<app-header></app-header>
+
+<main class="min-h-screen companies-page">
+  <div class="container mx-auto px-4 py-8">
+    <div class="flex flex-col lg:flex-row gap-8">
+      <!-- Modern Sidebar Filters -->
+      <aside class="lg:w-1/4">
+        <div class="premium-filter-panel">
+          <div class="filter-header">
+            <h3 class="filter-title">
+              <i class="pi pi-filter"></i>
+              Search Companies
+            </h3>
+            <p class="filter-subtitle">Find your next employer</p>
+          </div>
+          
+          <form [formGroup]="filterForm" class="filter-form">
+            <!-- Search Input -->
+            <div class="filter-group">
+              <label for="search" class="filter-label">
+                <i class="pi pi-search"></i>
+                Company Name or Industry
+              </label>
+              <div class="input-wrapper">
+                <input 
+                  pInputText 
+                  id="search"
+                  formControlName="search"
+                  placeholder="Search companies..."
+                  class="modern-input" />
+                <div class="input-focus-border"></div>
+              </div>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="filter-actions">
+              <button 
+                pButton 
+                label="Search Companies" 
+                icon="pi pi-search"
+                (click)="onSearch()"
+                class="search-btn"
+                [disabled]="isLoading()">
+              </button>
+              <button 
+                pButton 
+                label="Clear All" 
+                icon="pi pi-refresh"
+                [outlined]="true"
+                severity="secondary"
+                (click)="onClearFilters()"
+                class="clear-btn">
+              </button>
+            </div>
+          </form>
+        </div>
+      </aside>
+
+      <!-- Main Content -->
+      <div class="flex-1">
+        <!-- Modern Results Header -->
+        <div class="premium-results-header">
+          <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+            <div>
+              <h1 class="text-2xl font-bold text-gray-900 mb-1">Browse Companies</h1>
+              @if (!isLoading()) {
+                <p class="text-gray-600">
+                  Showing {{ companies().length }} of {{ totalRecords() }} companies
+                </p>
+              }
+            </div>
+          </div>
+        </div>
+
+        <!-- Companies Grid -->
+        @if (isLoading()) {
+          <div class="companies-loading-grid">
+            @for (item of [1,2,3,4,5,6]; track item) {
+              <div class="company-skeleton">
+                <p-skeleton width="100%" height="150px"></p-skeleton>
+                <p-skeleton width="80%" height="20px" styleClass="mt-4"></p-skeleton>
+                <p-skeleton width="60%" height="15px" styleClass="mt-2"></p-skeleton>
+              </div>
+            }
+          </div>
+        } @else if (companies().length > 0) {
+          <div class="companies-grid">
+            @for (company of companies(); track company.id) {
+              <div class="company-card" (click)="onViewCompany(company)">
+                <div class="company-header">
+                  @if (company.logo_url) {
+                    <img [src]="company.logo_url" [alt]="company.name" class="company-logo" />
+                  } @else {
+                    <div class="company-logo-placeholder">
+                      <i class="pi pi-building"></i>
+                    </div>
+                  }
+                </div>
+                
+                <div class="company-body">
+                  <h3 class="company-name">{{ company.name }}</h3>
+                  
+                  <div class="company-meta">
+                    <div class="meta-item">
+                      <i class="pi pi-map-marker"></i>
+                      <span>{{ company.location }}</span>
+                    </div>
+                    <div class="meta-item">
+                      <i class="pi pi-tag"></i>
+                      <span>{{ company.industry }}</span>
+                    </div>
+                  </div>
+                  
+                  @if (company.description) {
+                    <p class="company-description">
+                      {{ company.description.length > 120 ? company.description.substring(0, 120) + '...' : company.description }}
+                    </p>
+                  }
+                  
+                  <div class="company-footer">
+                    <p-tag 
+                      [value]="getCompanySizeLabel(company.size)" 
+                      [severity]="getCompanySizeColor(company.size)"
+                      styleClass="text-xs">
+                    </p-tag>
+                    
+                    @if (company.active_jobs_count !== undefined) {
+                      <span class="jobs-count">
+                        <i class="pi pi-briefcase"></i>
+                        {{ company.active_jobs_count }} {{ company.active_jobs_count === 1 ? 'Job' : 'Jobs' }}
+                      </span>
+                    }
+                  </div>
+                </div>
+                
+                <button pButton label="View Company" icon="pi pi-arrow-right" class="view-btn" iconPos="right"></button>
+              </div>
+            }
+          </div>
+
+          <!-- Pagination -->
+          @if (totalRecords() > perPage()) {
+            <div class="flex justify-center">
+              <p-paginator 
+                [first]="(currentPage() - 1) * perPage()"
+                [rows]="perPage()"
+                [totalRecords]="totalRecords()"
+                [rowsPerPageOptions]="[12, 24, 48]"
+                (onPageChange)="onPageChange($event)">
+              </p-paginator>
+            </div>
+          }
+        } @else {
+          <div class="empty-state-modern">
+            <div class="max-w-md mx-auto">
+              <i class="pi pi-building text-6xl text-gray-300 mb-4"></i>
+              <h3 class="text-xl font-semibold text-gray-900 mb-2">No companies found</h3>
+              <p class="text-gray-600 mb-6">
+                @if (hasActiveFilters()) {
+                  We couldn't find any companies matching your search.
+                } @else {
+                  There are no companies available at the moment.
+                }
+              </p>
+              @if (hasActiveFilters()) {
+                <div class="space-y-3">
+                  <button 
+                    pButton 
+                    label="Clear Search" 
+                    icon="pi pi-times"
+                    (click)="onClearFilters()"
+                    class="w-full sm:w-auto">
+                  </button>
+                  <p class="text-sm text-gray-500">
+                    Try removing your search to see more results
+                  </p>
+                </div>
+              } @else {
+                <button 
+                  pButton 
+                  label="Refresh" 
+                  icon="pi pi-refresh"
+                  (click)="loadCompanies()"
+                  class="w-full sm:w-auto">
+                </button>
+              }
+            </div>
+          </div>
+        }
+      </div>
+    </div>
+  </div>
+</main>
+
+<app-footer></app-footer>
+

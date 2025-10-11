@@ -9,6 +9,7 @@ use App\Http\Requests\Company\CreateHRUserRequest;
 use App\Http\Requests\Company\UpdateHRUserRequest;
 use App\Http\Resources\CompanyResource;
 use App\Http\Resources\UserResource;
+use App\Http\Resources\JobResource;
 use App\Http\Traits\HasApiResponse;
 use App\Http\Traits\HasPagination;
 use App\Http\Traits\HasFiltering;
@@ -20,6 +21,7 @@ use App\Application\DTOs\CreateHRUserDTO;
 use App\Application\DTOs\UpdateHRUserDTO;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use App\Domain\Repositories\JobRepositoryInterface;
 
 /**
  * Company Controller
@@ -33,7 +35,8 @@ class CompanyController extends Controller
 
     public function __construct(
         private readonly CompanyServiceInterface $companyService,
-        private readonly AuthServiceInterface $authService
+        private readonly AuthServiceInterface $authService,
+        private readonly JobRepositoryInterface $jobRepository
     ) {
         // Middleware is applied in routes/api_v1.php
     }
@@ -1039,6 +1042,80 @@ class CompanyController extends Controller
 
         } catch (\Exception $e) {
             return $this->serverError('Failed to delete HR user', $e->getMessage());
+        }
+    }
+
+    /**
+     * Get jobs for a specific company.
+     *
+     * @OA\Get(
+     *     path="/api/v1/companies/{id}/jobs",
+     *     tags={"Companies"},
+     *     summary="Get company jobs",
+     *     description="Retrieve paginated list of jobs for a specific company",
+     *     @OA\Parameter(
+     *         name="id",
+     *         in="path",
+     *         description="Company ID",
+     *         required=true,
+     *         @OA\Schema(type="integer", example=1)
+     *     ),
+     *     @OA\Parameter(
+     *         name="page",
+     *         in="query",
+     *         description="Page number",
+     *         required=false,
+     *         @OA\Schema(type="integer", example=1)
+     *     ),
+     *     @OA\Parameter(
+     *         name="per_page",
+     *         in="query",
+     *         description="Items per page",
+     *         required=false,
+     *         @OA\Schema(type="integer", example=12)
+     *     ),
+     *     @OA\Response(
+     *         response=200,
+     *         description="Company jobs retrieved successfully",
+     *         @OA\JsonContent(
+     *             @OA\Property(property="message", type="string", example="Company jobs retrieved successfully"),
+     *             @OA\Property(property="data", type="array", @OA\Items(ref="#/components/schemas/Job"))
+     *         )
+     *     ),
+     *     @OA\Response(
+     *         response=404,
+     *         description="Company not found",
+     *         @OA\JsonContent(@OA\Property(property="message", type="string", example="Company not found"))
+     *     )
+     * )
+     */
+    public function getCompanyJobs(Request $request, int $id): JsonResponse
+    {
+        try {
+            // Verify company exists
+            $company = $this->companyService->getCompanyById($id);
+
+            if (!$company) {
+                return $this->notFound('Company');
+            }
+
+            // Get pagination parameters
+            $perPage = $request->get('per_page', 12);
+            $perPage = min(max(1, $perPage), 100); // Limit to 100 items per page
+
+            // Get jobs for the company
+            $filters = ['company_id' => $id, 'status' => 'active'];
+            $jobs = $this->jobRepository->getPaginatedJobs($filters, $perPage);
+
+            return $this->success(
+                JobResource::collection($jobs->items()),
+                'Company jobs retrieved successfully',
+                200,
+                $this->createPaginationMetadata($jobs)
+            );
+
+        } catch (\Exception $e) {
+            return $this->serverError('Failed to retrieve company jobs', $e->getMessage());
         }
     }
 }

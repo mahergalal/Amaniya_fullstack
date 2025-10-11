@@ -41,6 +41,40 @@ class JobRepository implements JobRepositoryInterface
     }
 
     /**
+     * Get paginated jobs with filters.
+     */
+    public function getPaginatedJobs(array $filters = [], int $perPage = 15): LengthAwarePaginator
+    {
+        $query = Job::with(['company', 'applications']);
+
+        // Apply filters
+        if (isset($filters['company_id'])) {
+            $query->where('company_id', $filters['company_id']);
+        }
+
+        if (isset($filters['status'])) {
+            $query->where('status', $filters['status']);
+        }
+
+        if (isset($filters['type'])) {
+            $query->where('type', $filters['type']);
+        }
+
+        if (isset($filters['location'])) {
+            $query->where('location', 'like', '%' . $filters['location'] . '%');
+        }
+
+        if (isset($filters['search'])) {
+            $query->where(function($q) use ($filters) {
+                $q->where('title', 'like', '%' . $filters['search'] . '%')
+                  ->orWhere('description', 'like', '%' . $filters['search'] . '%');
+            });
+        }
+
+        return $query->orderBy('created_at', 'desc')->paginate($perPage);
+    }
+
+    /**
      * Create a new job.
      */
     public function create(array $data): Job

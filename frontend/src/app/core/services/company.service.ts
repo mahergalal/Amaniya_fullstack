@@ -80,5 +80,12 @@ export class CompanyService {
   getCompanyStatistics(): Observable<ApiResponse<any>> {
     return this.apiService.get<any>('/me/company/statistics');
   }
+
+  /**
+   * Get jobs for a specific company
+   */
+  getCompanyJobs(companyId: number, params?: any): Observable<ApiResponse<any[]>> {
+    return this.apiService.get<any[]>(`/companies/${companyId}/jobs`, params);
+  }
 }
 

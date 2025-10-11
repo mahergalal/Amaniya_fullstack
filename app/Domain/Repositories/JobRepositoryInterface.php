@@ -29,6 +29,11 @@ interface JobRepositoryInterface
     public function getPaginated(int $perPage = 15): LengthAwarePaginator;
 
     /**
+     * Get paginated jobs with filters.
+     */
+    public function getPaginatedJobs(array $filters = [], int $perPage = 15): LengthAwarePaginator;
+
+    /**
      * Create a new job.
      */
     public function create(array $data): Job;

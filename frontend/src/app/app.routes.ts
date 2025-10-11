@@ -68,6 +68,21 @@ export const routes: Routes = [
     ]
   },
 
+  // Companies Routes (Public)
+  {
+    path: 'companies',
+    children: [
+      {
+        path: '',
+        loadComponent: () => import('./features/companies/company-list/company-list.component').then(m => m.CompanyListComponent)
+      },
+      {
+        path: ':id',
+        loadComponent: () => import('./features/companies/company-detail/company-detail.component').then(m => m.CompanyDetailComponent)
+      }
+    ]
+  },
+
   // Worker Routes
   {
     path: 'worker',

@@ -1,0 +1,317 @@
+<app-header></app-header>
+
+<main class="min-h-screen company-detail-page">
+  @if (isLoadingCompany()) {
+    <div class="container mx-auto px-4 py-8">
+      <div class="premium-loading-state">
+        <div class="loading-header">
+          <p-skeleton width="100%" height="200px" styleClass="loading-card"></p-skeleton>
+        </div>
+        <div class="loading-content">
+          <div class="loading-main">
+            <p-skeleton width="100%" height="400px" styleClass="loading-card"></p-skeleton>
+          </div>
+          <div class="loading-sidebar">
+            <p-skeleton width="100%" height="300px" styleClass="loading-card"></p-skeleton>
+          </div>
+        </div>
+      </div>
+    </div>
+  } @else if (company()) {
+    <!-- Hero Section with Modern Design -->
+    <div class="hero-section">
+      <!-- Background Pattern -->
+      <div class="hero-background">
+        <div class="hero-pattern"></div>
+        <div class="hero-gradient"></div>
+      </div>
+      
+      <!-- Cover Photo -->
+      @if (company() && company()!.cover_photo_path) {
+        <div class="hero-cover">
+          <img [src]="company()!.cover_photo_path" alt="Company cover" class="cover-image" />
+          <div class="cover-overlay"></div>
+        </div>
+      }
+      
+      <!-- Hero Content -->
+      <div class="hero-content">
+        <div class="container mx-auto px-4">
+          <!-- Navigation -->
+          <div class="hero-navigation">
+            <button 
+              class="back-btn"
+              (click)="goBack()">
+              <i class="pi pi-arrow-left"></i>
+              <span>Back to Companies</span>
+            </button>
+          </div>
+          
+          <!-- Company Header Card -->
+          <div class="hero-card">
+            <div class="company-showcase">
+              <div class="company-branding">
+                <div class="logo-container">
+                  @if (company() && company()!.logo_url) {
+                    <img [src]="company()!.logo_url" [alt]="company()!.name" class="company-logo" />
+                  } @else {
+                    <div class="logo-placeholder">
+                      <i class="pi pi-building"></i>
+                    </div>
+                  }
+                </div>
+                
+                <div class="brand-info">
+                  <h1 class="company-title">{{ company()?.name }}</h1>
+                  
+                  <div class="company-tags">
+                    <div class="tag-item">
+                      <i class="pi pi-map-marker"></i>
+                      <span>{{ company()?.location }}</span>
+                    </div>
+                    <div class="tag-item">
+                      <i class="pi pi-tag"></i>
+                      <span>{{ company()?.industry }}</span>
+                    </div>
+                    <div class="tag-item">
+                      <i class="pi pi-users"></i>
+                      <span>{{ getCompanySizeLabel(company()?.size) }}</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              
+              @if (hasActiveJobs()) {
+                <div class="jobs-indicator">
+                  <div class="indicator-icon">
+                    <i class="pi pi-briefcase"></i>
+                  </div>
+                  <div class="indicator-content">
+                    <span class="jobs-count">{{ company()?.active_jobs_count }}</span>
+                    <span class="jobs-label">{{ company()?.active_jobs_count === 1 ? 'Active Job' : 'Active Jobs' }}</span>
+                  </div>
+                </div>
+              }
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Main Content Section -->
+    <div class="content-section">
+      <div class="container mx-auto px-4 py-12">
+        <div class="content-grid">
+          <!-- Main Content Column -->
+          <div class="main-content">
+            <!-- About Company Card -->
+            <div class="modern-card about-card">
+              <div class="card-header-modern">
+                <div class="header-icon">
+                  <i class="pi pi-info-circle"></i>
+                </div>
+                <h2 class="card-title">About {{ company()?.name }}</h2>
+              </div>
+              
+              <div class="card-content">
+                @if (company()?.description) {
+                  <p class="company-description">{{ company()?.description }}</p>
+                } @else {
+                  <div class="empty-state">
+                    <i class="pi pi-info-circle"></i>
+                    <p>No description available</p>
+                  </div>
+                }
+              </div>
+            </div>
+
+            <!-- Jobs Section -->
+            <div class="modern-card jobs-card">
+              <div class="card-header-modern">
+                <div class="header-icon">
+                  <i class="pi pi-briefcase"></i>
+                </div>
+                <div class="header-content">
+                  <h2 class="card-title">Open Positions</h2>
+                  @if (!isLoadingJobs()) {
+                    <div class="header-badge">
+                      <span class="badge-count">{{ totalRecords() }}</span>
+                      <span class="badge-text">{{ totalRecords() === 1 ? 'Job' : 'Jobs' }}</span>
+                    </div>
+                  }
+                </div>
+              </div>
+
+              <div class="card-content">
+                @if (isLoadingJobs()) {
+                  <div class="jobs-loading">
+                    @for (item of [1,2,3]; track item) {
+                      <div class="job-skeleton">
+                        <p-skeleton width="100%" height="120px"></p-skeleton>
+                      </div>
+                    }
+                  </div>
+                } @else if (jobs().length > 0) {
+                  <div class="jobs-grid">
+                    @for (job of jobs(); track job.id) {
+                      <div class="job-card-modern">
+                        <app-job-card 
+                          [job]="job"
+                          (apply)="onApplyJob($event)"
+                          (view)="onViewJob($event)">
+                        </app-job-card>
+                      </div>
+                    }
+                  </div>
+
+                  <!-- Modern Pagination -->
+                  @if (totalRecords() > perPage()) {
+                    <div class="pagination-container">
+                      <p-paginator 
+                        [first]="(currentPage() - 1) * perPage()"
+                        [rows]="perPage()"
+                        [totalRecords]="totalRecords()"
+                        [rowsPerPageOptions]="[12, 24, 48]"
+                        (onPageChange)="onPageChange($event)">
+                      </p-paginator>
+                    </div>
+                  }
+                } @else {
+                  <div class="no-jobs-state">
+                    <div class="empty-icon">
+                      <i class="pi pi-briefcase"></i>
+                    </div>
+                    <h3 class="empty-title">No Open Positions</h3>
+                    <p class="empty-description">
+                      {{ company()?.name }} doesn't have any active job postings at the moment.
+                    </p>
+                    <div class="empty-actions">
+                      <button 
+                        class="action-btn secondary"
+                        (click)="goBack()">
+                        <i class="pi pi-arrow-left"></i>
+                        Browse Other Companies
+                      </button>
+                    </div>
+                  </div>
+                }
+              </div>
+            </div>
+          </div>
+
+          <!-- Sidebar -->
+          <div class="sidebar">
+            <!-- Company Info Card -->
+            <div class="modern-card info-card">
+              <div class="card-header-modern">
+                <div class="header-icon">
+                  <i class="pi pi-building"></i>
+                </div>
+                <h3 class="card-title">Company Information</h3>
+              </div>
+              
+              <div class="card-content">
+                <div class="info-grid">
+                  <div class="info-item-modern">
+                    <div class="info-icon">
+                      <i class="pi pi-map-marker"></i>
+                    </div>
+                    <div class="info-content">
+                      <span class="info-label">Location</span>
+                      <span class="info-value">{{ company()?.location }}</span>
+                    </div>
+                  </div>
+                  
+                  <div class="info-item-modern">
+                    <div class="info-icon">
+                      <i class="pi pi-tag"></i>
+                    </div>
+                    <div class="info-content">
+                      <span class="info-label">Industry</span>
+                      <span class="info-value">{{ company()?.industry }}</span>
+                    </div>
+                  </div>
+                  
+                  <div class="info-item-modern">
+                    <div class="info-icon">
+                      <i class="pi pi-users"></i>
+                    </div>
+                    <div class="info-content">
+                      <span class="info-label">Company Size</span>
+                      <span class="info-value">
+                        <span class="size-tag" [class]="'size-' + company()?.size">
+                          {{ getCompanySizeLabel(company()?.size) }}
+                        </span>
+                      </span>
+                    </div>
+                  </div>
+                  
+                  @if (company()?.active_jobs_count !== undefined) {
+                    <div class="info-item-modern">
+                      <div class="info-icon">
+                        <i class="pi pi-briefcase"></i>
+                      </div>
+                      <div class="info-content">
+                        <span class="info-label">Active Jobs</span>
+                        <span class="info-value jobs-count-highlight">
+                          {{ company()?.active_jobs_count }}
+                        </span>
+                      </div>
+                    </div>
+                  }
+                </div>
+              </div>
+            </div>
+
+            <!-- Quick Actions Card -->
+            <div class="modern-card actions-card">
+              <div class="card-header-modern">
+                <div class="header-icon">
+                  <i class="pi pi-bolt"></i>
+                </div>
+                <h3 class="card-title">Quick Actions</h3>
+              </div>
+              
+              <div class="card-content">
+                <div class="actions-grid">
+                  <button 
+                    class="action-btn primary"
+                    [routerLink]="['/jobs']"
+                    [queryParams]="{search: company()?.name}">
+                    <i class="pi pi-briefcase"></i>
+                    <span>View All Jobs</span>
+                  </button>
+                  
+                  <button 
+                    class="action-btn secondary"
+                    (click)="goBack()">
+                    <i class="pi pi-building"></i>
+                    <span>Browse Companies</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  } @else {
+    <div class="container mx-auto px-4 py-12">
+      <div class="text-center">
+        <i class="pi pi-exclamation-triangle text-6xl text-gray-300 mb-4"></i>
+        <h2 class="text-2xl font-bold text-gray-900 mb-2">Company Not Found</h2>
+        <p class="text-gray-600 mb-6">The company you're looking for doesn't exist.</p>
+        <button 
+          pButton 
+          label="Back to Companies" 
+          icon="pi pi-arrow-left"
+          (click)="goBack()">
+        </button>
+      </div>
+    </div>
+  }
+</main>
+
+<p-toast></p-toast>
+<app-footer></app-footer>
+
