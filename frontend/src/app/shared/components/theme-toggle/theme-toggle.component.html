@@ -1,0 +1,107 @@
+<!-- Theme Toggle Button -->
+<div class="theme-toggle-container">
+  <!-- Main toggle button -->
+  <button 
+    type="button"
+    class="theme-toggle-btn"
+    (click)="toggleTheme()"
+    [attr.aria-label]="'Switch to ' + (themeMode() === 'light' ? 'dark' : themeMode() === 'dark' ? 'system' : 'light') + ' theme'"
+    title="Toggle theme">
+    <i [class]="getThemeModeIcon(themeMode())"></i>
+  </button>
+
+  <!-- Color picker panel -->
+  <div 
+    class="color-picker-panel"
+    [class.show]="showColorPicker()"
+    [attr.aria-hidden]="!showColorPicker()">
+    
+    <!-- Header with theme mode selector -->
+    <div class="panel-header">
+      <h3>Theme Settings</h3>
+      <button 
+        type="button"
+        class="close-btn"
+        (click)="toggleColorPicker()"
+        aria-label="Close theme settings">
+        <i class="pi pi-times"></i>
+      </button>
+    </div>
+
+    <!-- Theme mode selector -->
+    <div class="theme-mode-section">
+      <label class="section-label">Theme Mode</label>
+      <div class="theme-mode-buttons">
+        <button
+          *ngFor="let mode of themeModes"
+          type="button"
+          class="mode-btn"
+          [class.active]="themeMode() === mode"
+          (click)="setThemeMode(mode)"
+          [attr.aria-pressed]="themeMode() === mode">
+          <i [class]="getThemeModeIcon(mode)"></i>
+          <span>{{ getThemeModeLabel(mode) }}</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Primary Colors Section -->
+    <div class="color-section">
+      <label class="section-label">Primary</label>
+      <div class="color-grid primary-colors">
+        <button
+          *ngFor="let color of colorPalettes.primary; let i = index"
+          type="button"
+          class="color-btn primary-color-btn"
+          [class.selected]="selectedPrimaryIndex() === i"
+          [style.background-color]="color.value"
+          (click)="selectPrimaryColor(color, i)"
+          [attr.aria-label]="'Select ' + color.name + ' as primary color'"
+          [title]="color.name">
+          <i *ngIf="selectedPrimaryIndex() === i" class="pi pi-check"></i>
+        </button>
+      </div>
+    </div>
+
+    <!-- Surface Colors Section -->
+    <div class="color-section">
+      <label class="section-label">Surface</label>
+      <div class="color-grid surface-colors">
+        <button
+          *ngFor="let color of colorPalettes.surface; let i = index"
+          type="button"
+          class="color-btn surface-color-btn"
+          [class.selected]="selectedSurfaceIndex() === i"
+          [style.background-color]="color.value"
+          (click)="selectSurfaceColor(color, i)"
+          [attr.aria-label]="'Select ' + color.name + ' as surface color'"
+          [title]="color.name">
+          <i *ngIf="selectedSurfaceIndex() === i" class="pi pi-check"></i>
+        </button>
+      </div>
+    </div>
+
+    <!-- Reset button -->
+    <div class="panel-footer">
+      <button
+        type="button"
+        class="reset-btn"
+        (click)="resetTheme()"
+        title="Reset to default theme">
+        <i class="pi pi-refresh"></i>
+        Reset to Defaults
+      </button>
+    </div>
+  </div>
+
+  <!-- Color picker trigger button -->
+  <button
+    type="button"
+    class="color-picker-trigger"
+    (click)="toggleColorPicker()"
+    [style.background-color]="primaryColor()"
+    aria-label="Open color picker"
+    title="Customize colors">
+    <i class="pi pi-palette"></i>
+  </button>
+</div>

@@ -5,12 +5,37 @@
 
 .job-card {
   height: 100%;
+  background-color: var(--bg-elevated);
+  border: 1px solid var(--border-primary);
+  color: var(--text-primary);
+  border-radius: 12px;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  
+  .dark-theme & {
+    background: linear-gradient(135deg, #1e293b 0%, #1a2332 100%);
+    border-color: #334155;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+  }
+  
+  &:hover {
+    box-shadow: 0 4px 12px var(--shadow-medium);
+    transform: translateY(-3px);
+    border-color: var(--border-secondary);
+    
+    .dark-theme & {
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3), 0 0 30px rgba(96, 165, 250, 0.08);
+      border-color: #475569;
+    }
+  }
   
   ::ng-deep {
     .p-card {
       height: 100%;
       display: flex;
       flex-direction: column;
+      background-color: transparent;
+      border: none;
+      color: var(--text-primary);
     }
 
     .p-card-body {
@@ -18,6 +43,7 @@
       display: flex;
       flex-direction: column;
       padding: 1.25rem;
+      background-color: transparent;
     }
 
     .p-card-content {
@@ -25,6 +51,18 @@
       display: flex;
       flex-direction: column;
       padding: 0;
+      background-color: transparent;
+      color: var(--text-primary);
+    }
+    
+    .p-card-header {
+      background-color: transparent;
+      color: var(--text-primary);
+    }
+    
+    .p-card-footer {
+      background-color: transparent;
+      color: var(--text-primary);
     }
   }
 }
@@ -34,5 +72,28 @@
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
   overflow: hidden;
+  color: var(--text-primary);
+}
+
+/* Job card specific styling */
+.job-title {
+  color: var(--text-primary);
+  font-weight: 600;
+}
+
+.job-company {
+  color: var(--text-secondary);
+}
+
+.job-location {
+  color: var(--text-tertiary);
+}
+
+.job-description {
+  color: var(--text-secondary);
+}
+
+.job-meta {
+  color: var(--text-tertiary);
 }
 

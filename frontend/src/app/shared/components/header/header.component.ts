@@ -9,6 +9,7 @@ import { MenuModule } from 'primeng/menu';
 import { MenuItem } from 'primeng/api';
 import { AuthService } from '../../../core/services/auth.service';
 import { NotificationService } from '../../../core/services/notification.service';
+import { ThemeToggleComponent } from '../theme-toggle/theme-toggle.component';
 
 @Component({
   selector: 'app-header',
@@ -20,7 +21,8 @@ import { NotificationService } from '../../../core/services/notification.service
     MenubarModule,
     BadgeModule,
     AvatarModule,
-    MenuModule
+    MenuModule,
+    ThemeToggleComponent
   ],
   templateUrl: './header.component.html',
   styleUrl: './header.component.scss'
