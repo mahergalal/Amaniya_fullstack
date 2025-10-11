@@ -1,62 +1,106 @@
-// Professional styles for the job detail component
+// Professional styles for the job detail component with Dark Theme Support
 :host {
   display: block;
+  min-height: 100vh;
+  background-color: var(--bg-primary);
+  color: var(--text-primary);
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
-// Clean dialog styles
+// Main content with theme support
+main {
+  background-color: var(--bg-primary);
+  min-height: 100vh;
+  
+  .dark-theme & {
+    background: linear-gradient(180deg, #0f172a 0%, #1e293b 100%);
+  }
+}
+
+// Enhanced dialog styles with dark theme
 ::ng-deep .apply-dialog {
   .p-dialog {
-    border-radius: 0.5rem !important;
-    box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05) !important;
-    border: 1px solid #e5e7eb !important;
+    border-radius: 12px !important;
+    box-shadow: 0 10px 25px var(--shadow-medium) !important;
+    border: 1px solid var(--border-primary) !important;
     overflow: hidden;
+    background: var(--bg-elevated);
+    
+    .dark-theme & {
+      background: #1e293b;
+      border-color: #334155;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.4) !important;
+    }
   }
 
   .p-dialog-header {
-    background: white !important;
-    color: #111827 !important;
+    background: var(--bg-elevated) !important;
+    color: var(--text-primary) !important;
     padding: 1.5rem !important;
-    border-bottom: 1px solid #e5e7eb !important;
+    border-bottom: 1px solid var(--border-primary) !important;
+    
+    .dark-theme & {
+      background: linear-gradient(135deg, #1e293b 0%, #1a2332 100%) !important;
+      border-bottom-color: #334155 !important;
+    }
   }
 
   .p-dialog-header .p-dialog-title {
     font-weight: 600 !important;
     font-size: 1.125rem !important;
-    color: #111827 !important;
+    color: var(--text-primary) !important;
   }
 
   .p-dialog-header .p-dialog-header-icon {
-    color: #6b7280 !important;
+    color: var(--text-secondary) !important;
+    transition: all 0.2s ease;
     
     &:hover {
-      color: #374151 !important;
+      color: var(--text-primary) !important;
+      transform: scale(1.1);
+      
+      .dark-theme & {
+        color: #60a5fa !important;
+      }
     }
   }
 
   .p-dialog-content {
     padding: 1.5rem !important;
-    background: white !important;
+    background: var(--bg-elevated) !important;
+    color: var(--text-primary);
+    
+    .dark-theme & {
+      background: #1e293b !important;
+    }
   }
 
   .p-dialog-footer {
-    background: white !important;
+    background: var(--bg-elevated) !important;
     padding: 1.5rem !important;
-    border-top: 1px solid #e5e7eb !important;
+    border-top: 1px solid var(--border-primary) !important;
+    
+    .dark-theme & {
+      background: #1e293b !important;
+      border-top-color: #334155 !important;
+    }
   }
 }
 
-// Clean prose styles for job descriptions
+// Enhanced prose styles with dark theme
 .prose {
   h1, h2, h3, h4, h5, h6 {
-    color: #111827 !important;
+    color: var(--text-primary) !important;
     font-weight: 600 !important;
     margin-bottom: 0.75rem;
+    transition: color 0.3s ease;
   }
   
   p {
     line-height: 1.6 !important;
-    color: #374151 !important;
+    color: var(--text-secondary) !important;
     margin-bottom: 1rem;
+    transition: color 0.3s ease;
   }
   
   ul, ol {
@@ -65,106 +109,386 @@
     li {
       margin-bottom: 0.5rem !important;
       line-height: 1.6 !important;
-      color: #374151 !important;
+      color: var(--text-secondary) !important;
+      transition: color 0.3s ease;
     }
   }
   
   strong {
-    color: #111827 !important;
+    color: var(--text-primary) !important;
     font-weight: 600;
   }
   
   em {
-    color: #6b7280 !important;
+    color: var(--text-secondary) !important;
     font-style: italic;
   }
-}
-
-// Professional textarea styling
-::ng-deep .p-inputtextarea {
-  border: 1px solid #d1d5db !important;
-  border-radius: 0.375rem !important;
-  padding: 0.75rem !important;
-  font-size: 0.875rem !important;
-  line-height: 1.5 !important;
-  transition: all 0.2s ease-in-out !important;
-  background: white !important;
-  resize: vertical !important;
   
-  &:focus {
-    border-color: #3b82f6 !important;
-    box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1) !important;
-    outline: none !important;
-  }
-  
-  &::placeholder {
-    color: #9ca3af !important;
-  }
-  
-  // Custom scrollbar
-  &::-webkit-scrollbar {
-    width: 6px;
-  }
-  
-  &::-webkit-scrollbar-track {
-    background: #f9fafb;
-    border-radius: 3px;
-  }
-  
-  &::-webkit-scrollbar-thumb {
-    background: #d1d5db;
-    border-radius: 3px;
+  a {
+    color: var(--primary-color) !important;
+    transition: color 0.2s ease;
     
     &:hover {
-      background: #9ca3af;
+      color: var(--primary-600) !important;
+      
+      .dark-theme & {
+        color: #3b82f6 !important;
+      }
     }
   }
 }
 
-// Subtle hover effects
-.job-card {
-  transition: all 0.2s ease;
+// Enhanced textarea styling with dark theme
+::ng-deep .p-inputtextarea {
+  border: 2px solid var(--border-primary) !important;
+  border-radius: 12px !important;
+  padding: 0.875rem !important;
+  font-size: 0.875rem !important;
+  line-height: 1.5 !important;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1) !important;
+  background: var(--bg-primary) !important;
+  color: var(--text-primary) !important;
+  resize: vertical !important;
   
-  &:hover {
-    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+  .dark-theme & {
+    background: #334155 !important;
+    border-color: #475569 !important;
+  }
+  
+  &:focus {
+    border-color: var(--primary-color) !important;
+    box-shadow: 0 0 0 3px var(--shadow-colored) !important;
+    outline: none !important;
+    
+    .dark-theme & {
+      background: #3b4a5e !important;
+      box-shadow: 0 0 0 3px rgba(96, 165, 250, 0.15) !important;
+    }
+  }
+  
+  &:hover:not(:focus) {
+    border-color: var(--border-secondary) !important;
+  }
+  
+  &::placeholder {
+    color: var(--text-tertiary) !important;
+  }
+  
+  // Enhanced custom scrollbar
+  &::-webkit-scrollbar {
+    width: 8px;
+  }
+  
+  &::-webkit-scrollbar-track {
+    background: var(--bg-secondary);
+    border-radius: 4px;
+    
+    .dark-theme & {
+      background: rgba(30, 41, 59, 0.5);
+    }
+  }
+  
+  &::-webkit-scrollbar-thumb {
+    background: var(--border-secondary);
+    border-radius: 4px;
+    transition: background 0.2s ease;
+    
+    .dark-theme & {
+      background: rgba(71, 85, 105, 0.7);
+    }
+    
+    &:hover {
+      background: var(--text-tertiary);
+      
+      .dark-theme & {
+        background: rgba(96, 165, 250, 0.8);
+      }
+    }
   }
 }
 
-// Professional tag styling
+// Enhanced job card hover effects
+.job-card {
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-primary);
+  border-radius: 12px;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  
+  .dark-theme & {
+    background: linear-gradient(135deg, #1e293b 0%, #1a2332 100%);
+    border-color: #334155;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+  }
+  
+  &:hover {
+    box-shadow: 0 4px 12px var(--shadow-medium);
+    transform: translateY(-2px);
+    border-color: var(--border-secondary);
+    
+    .dark-theme & {
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3), 0 0 30px rgba(96, 165, 250, 0.08);
+      border-color: #475569;
+    }
+  }
+}
+
+// Enhanced tag styling with dark theme
 ::ng-deep .p-tag {
-  border-radius: 0.375rem !important;
+  border-radius: 8px !important;
   font-weight: 500 !important;
   font-size: 0.75rem !important;
-}
-
-// Clean skeleton loading
-::ng-deep .p-skeleton {
-  border-radius: 0.375rem !important;
-}
-
-// Professional button styling
-.custom-button {
+  padding: 0.375rem 0.75rem !important;
   transition: all 0.2s ease;
   
-  &:hover {
-    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+  &.p-tag-success {
+    background-color: var(--success-color) !important;
+    color: white !important;
+  }
+  
+  &.p-tag-info {
+    background-color: var(--info-color) !important;
+    color: white !important;
+  }
+  
+  &.p-tag-warning {
+    background-color: var(--warning-color) !important;
+    color: white !important;
+  }
+  
+  &.p-tag-danger {
+    background-color: var(--error-color) !important;
+    color: white !important;
   }
 }
 
-// Clean message styling
+// Enhanced skeleton loading with dark theme
+::ng-deep .p-skeleton {
+  border-radius: 8px !important;
+  background: var(--bg-tertiary) !important;
+  
+  .dark-theme & {
+    background: #334155 !important;
+  }
+}
+
+// Enhanced button styling
+.custom-button {
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  border-radius: 10px;
+  font-weight: 600;
+  
+  &.p-button:not(.p-button-outlined):not(.p-button-text) {
+    background: linear-gradient(135deg, var(--primary-color) 0%, var(--primary-600) 100%);
+    border: none;
+    color: white;
+    box-shadow: 0 4px 12px var(--shadow-colored);
+    
+    .dark-theme & {
+      background: linear-gradient(135deg, #60a5fa 0%, #3b82f6 100%);
+      box-shadow: 0 4px 12px rgba(96, 165, 250, 0.3);
+    }
+  }
+  
+  &:hover {
+    box-shadow: 0 6px 20px var(--shadow-colored);
+    transform: translateY(-2px);
+    
+    .dark-theme & {
+      box-shadow: 0 6px 20px rgba(96, 165, 250, 0.4);
+      filter: brightness(1.1);
+    }
+  }
+  
+  &:active {
+    transform: translateY(0);
+  }
+  
+  &.p-button-outlined {
+    background-color: transparent;
+    border: 2px solid var(--border-primary);
+    color: var(--text-primary);
+    
+    .dark-theme & {
+      background-color: rgba(51, 65, 85, 0.5);
+      border-color: #475569;
+      color: #cbd5e1;
+    }
+    
+    &:hover {
+      background-color: var(--bg-secondary);
+      border-color: var(--primary-color);
+      color: var(--primary-color);
+      
+      .dark-theme & {
+        background-color: rgba(71, 85, 105, 0.6);
+        border-color: #60a5fa;
+        color: #60a5fa;
+        box-shadow: 0 4px 12px rgba(96, 165, 250, 0.15);
+      }
+    }
+  }
+}
+
+// Enhanced message styling with dark theme
 ::ng-deep .p-message {
-  border-radius: 0.375rem !important;
-  border: 1px solid #e5e7eb !important;
+  border-radius: 12px !important;
+  border: 1px solid var(--border-primary) !important;
+  backdrop-filter: blur(8px);
   
   &.p-message-info {
-    background: #eff6ff !important;
-    color: #1e40af !important;
-    border-color: #bfdbfe !important;
+    background: var(--primary-50) !important;
+    color: var(--primary-700) !important;
+    border-left: 4px solid var(--info-color) !important;
+    
+    .dark-theme & {
+      background: rgba(8, 47, 73, 0.3) !important;
+      color: #67e8f9 !important;
+      border-left-color: #06b6d4 !important;
+    }
+  }
+  
+  &.p-message-success {
+    background: #f0fdf4 !important;
+    color: #16a34a !important;
+    border-left: 4px solid var(--success-color) !important;
+    
+    .dark-theme & {
+      background: rgba(6, 95, 70, 0.3) !important;
+      color: #86efac !important;
+      border-left-color: #10b981 !important;
+    }
   }
   
   &.p-message-error {
     background: #fef2f2 !important;
     color: #dc2626 !important;
-    border-color: #fecaca !important;
+    border-left: 4px solid var(--error-color) !important;
+    
+    .dark-theme & {
+      background: rgba(127, 29, 29, 0.3) !important;
+      color: #fca5a5 !important;
+      border-left-color: #ef4444 !important;
+    }
   }
+  
+  &.p-message-warn {
+    background: #fffbeb !important;
+    color: #d97706 !important;
+    border-left: 4px solid var(--warning-color) !important;
+    
+    .dark-theme & {
+      background: rgba(120, 53, 15, 0.3) !important;
+      color: #fcd34d !important;
+      border-left-color: #f59e0b !important;
+    }
+  }
+}
+
+// Override Tailwind classes for dark theme
+.bg-gray-50 {
+  background-color: var(--bg-secondary) !important;
+  
+  .dark-theme & {
+    background-color: #1e293b !important;
+  }
+}
+
+.bg-white {
+  background-color: var(--bg-elevated) !important;
+  color: var(--text-primary);
+  border: 1px solid var(--border-primary);
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  
+  .dark-theme & {
+    background: linear-gradient(135deg, #1e293b 0%, #1a2332 100%) !important;
+    border-color: #334155 !important;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+  }
+  
+  &:hover {
+    box-shadow: 0 4px 12px var(--shadow-medium);
+    
+    .dark-theme & {
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3), 0 0 30px rgba(96, 165, 250, 0.08);
+      border-color: #475569;
+    }
+  }
+}
+
+.text-gray-900 {
+  color: var(--text-primary) !important;
+}
+
+.text-gray-800 {
+  color: var(--text-primary) !important;
+}
+
+.text-gray-700 {
+  color: var(--text-secondary) !important;
+}
+
+.text-gray-600 {
+  color: var(--text-secondary) !important;
+}
+
+.text-gray-500 {
+  color: var(--text-tertiary) !important;
+}
+
+.border-gray-200 {
+  border-color: var(--border-primary) !important;
+}
+
+.border-gray-300 {
+  border-color: var(--border-secondary) !important;
+}
+
+// Card sections
+.info-section {
+  background: var(--bg-secondary);
+  border: 1px solid var(--border-primary);
+  border-radius: 12px;
+  padding: 1.5rem;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  
+  .dark-theme & {
+    background: linear-gradient(135deg, #334155 0%, #3b4a5e 100%);
+    border-color: #475569;
+  }
+  
+  &:hover {
+    box-shadow: 0 4px 12px var(--shadow-light);
+    
+    .dark-theme & {
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+    }
+  }
+}
+
+// Stats and badges
+.stat-badge {
+  background: linear-gradient(135deg, var(--bg-secondary), var(--bg-tertiary));
+  border: 1px solid var(--border-primary);
+  border-radius: 10px;
+  padding: 0.75rem 1rem;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  
+  .dark-theme & {
+    background: linear-gradient(135deg, #334155, #3b4a5e);
+    border-color: #475569;
+  }
+  
+  &:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px var(--shadow-light);
+    
+    .dark-theme & {
+      box-shadow: 0 4px 12px rgba(96, 165, 250, 0.1);
+    }
+  }
+}
+
+// Smooth transitions
+* {
+  transition: color 0.3s ease, background-color 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
 }

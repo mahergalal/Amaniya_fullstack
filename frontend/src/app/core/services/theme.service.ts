@@ -24,7 +24,7 @@ export interface ThemeConfig {
 export class ThemeService {
   // Signals for reactive state management
   private readonly _themeMode = signal<ThemeMode>('system');
-  private readonly _primaryColor = signal<string>('#3b82f6'); // Default blue for better aesthetics
+  private readonly _primaryColor = signal<string>('#8b5cf6'); // Premium purple for enhanced aesthetics
   private readonly _surfaceColor = signal<string>('#6b7280'); // Default grey from image
   private readonly _isDarkMode = signal<boolean>(false);
 
@@ -34,23 +34,23 @@ export class ThemeService {
   readonly surfaceColor = this._surfaceColor.asReadonly();
   readonly isDarkMode = this._isDarkMode.asReadonly();
 
-  // Color palettes with modern options
+  // Color palettes with premium options
   readonly colorPalettes: ThemeColors = {
     primary: [
-      { name: 'Blue', value: '#3b82f6' }, // Default - modern and professional
-      { name: 'Indigo', value: '#6366f1' },
-      { name: 'Purple', value: '#8b5cf6' },
+      { name: 'Purple', value: '#8b5cf6' }, // Default - premium and sophisticated
       { name: 'Violet', value: '#a855f7' },
-      { name: 'Pink', value: '#ec4899' },
-      { name: 'Rose', value: '#f43f5e' },
-      { name: 'Red', value: '#ef4444' },
-      { name: 'Orange', value: '#f97316' },
-      { name: 'Amber', value: '#f59e0b' },
-      { name: 'Lime', value: '#84cc16' },
-      { name: 'Green', value: '#22c55e' },
-      { name: 'Emerald', value: '#10b981' },
-      { name: 'Teal', value: '#14b8a6' },
+      { name: 'Indigo', value: '#6366f1' },
+      { name: 'Blue', value: '#3b82f6' },
       { name: 'Cyan', value: '#06b6d4' },
+      { name: 'Teal', value: '#14b8a6' },
+      { name: 'Emerald', value: '#10b981' },
+      { name: 'Green', value: '#22c55e' },
+      { name: 'Lime', value: '#84cc16' },
+      { name: 'Amber', value: '#f59e0b' },
+      { name: 'Orange', value: '#f97316' },
+      { name: 'Rose', value: '#f43f5e' },
+      { name: 'Pink', value: '#ec4899' },
+      { name: 'Red', value: '#ef4444' },
       { name: 'Sky', value: '#0ea5e9' }
     ],
     surface: [
@@ -189,7 +189,7 @@ export class ThemeService {
 
   resetToDefaults(): void {
     this._themeMode.set('system');
-    this._primaryColor.set('#3b82f6');
+    this._primaryColor.set('#8b5cf6');
     this._surfaceColor.set('#6b7280');
   }
 
