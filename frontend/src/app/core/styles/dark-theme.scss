@@ -343,6 +343,53 @@
     backdrop-filter: blur(16px);
   }
   
+  /* Premium Pagination Styling */
+  .p-paginator {
+    background: transparent !important;
+    border: none !important;
+    padding: 0 !important;
+    
+    .p-paginator-pages {
+      background: linear-gradient(135deg, #1e2433 0%, #252b3d 100%) !important;
+      border: 1px solid rgba(139, 92, 246, 0.2) !important;
+      box-shadow: 
+        0 4px 6px rgba(0, 0, 0, 0.3),
+        0 0 20px rgba(139, 92, 246, 0.1) !important;
+    }
+    
+    .p-paginator-page,
+    .p-paginator-first,
+    .p-paginator-prev,
+    .p-paginator-next,
+    .p-paginator-last {
+      color: #cbd5e1 !important;
+      
+      &:hover {
+        background: rgba(139, 92, 246, 0.1) !important;
+        color: #a78bfa !important;
+      }
+      
+      &.p-highlight {
+        background: linear-gradient(135deg, #8b5cf6 0%, #7c3aed 100%) !important;
+        color: #ffffff !important;
+        box-shadow: 0 2px 8px rgba(139, 92, 246, 0.3) !important;
+      }
+    }
+    
+    .p-dropdown {
+      background: linear-gradient(135deg, #1e2433 0%, #252b3d 100%) !important;
+      border: 1px solid rgba(139, 92, 246, 0.2) !important;
+      
+      .p-dropdown-label {
+        color: #f8fafc !important;
+      }
+      
+      .p-dropdown-trigger {
+        color: #cbd5e1 !important;
+      }
+    }
+  }
+  
   /* Enhanced search sections */
   .search-section {
     background: linear-gradient(135deg, #1a1f2e 0%, #0a0e1a 100%) !important;
