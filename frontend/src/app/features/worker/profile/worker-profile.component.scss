@@ -1,5 +1,75 @@
 // Worker Profile Component Styles - Modern Professional Design
 
+// Profile Card Styling
+:host ::ng-deep {
+  .profile-card {
+    .p-card {
+      border-radius: 16px;
+      border: 1px solid #e5e7eb;
+      box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      overflow: hidden;
+      
+      &:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 12px 24px rgba(0, 0, 0, 0.1);
+        border-color: #d1d5db;
+      }
+      
+      .p-card-header {
+        padding: 0;
+        border-bottom: none;
+        background: linear-gradient(135deg, #f8fafc 0%, #ffffff 100%);
+      }
+      
+      .p-card-body {
+        padding: 24px;
+      }
+      
+      .p-card-content {
+        padding: 0;
+      }
+    }
+  }
+}
+
+.card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  padding: 24px;
+  border-bottom: 2px solid #f3f4f6;
+  background: linear-gradient(135deg, #f8fafc 0%, #ffffff 100%);
+  
+  h3 {
+    margin: 0;
+    font-size: 1.25rem;
+    font-weight: 600;
+    color: #1f2937;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    
+    i {
+      font-size: 1.5rem;
+    }
+  }
+  
+  p {
+    margin: 4px 0 0 0;
+    font-size: 0.875rem;
+    color: #6b7280;
+  }
+  
+  button {
+    transition: all 0.3s ease;
+    
+    &:hover {
+      transform: scale(1.05);
+    }
+  }
+}
+
 .profile-header {
   background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
   position: relative;

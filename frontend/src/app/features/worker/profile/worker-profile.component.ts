@@ -100,6 +100,9 @@ export class WorkerProfileComponent implements OnInit, AfterViewInit {
   // Cache profile completion percentage to prevent change detection errors
   private _profileCompletionPercentage = signal<number>(0);
   private _isInitialized = signal<boolean>(false);
+  
+  // Cache summary views to prevent change detection errors
+  private _summaryViews = signal<number>(0);
 
   // File upload
   cvFile: File | null = null;
@@ -643,6 +646,8 @@ export class WorkerProfileComponent implements OnInit, AfterViewInit {
   ngAfterViewInit(): void {
     // Mark as initialized after view is ready
     this._isInitialized.set(true);
+    // Initialize summary views (in real app, this would come from API)
+    this._summaryViews.set(Math.floor(Math.random() * 100) + 10);
     // Update profile completion percentage after view is initialized
     this.updateProfileCompletionPercentage();
   }
@@ -705,11 +710,10 @@ export class WorkerProfileComponent implements OnInit, AfterViewInit {
           
           this.populateForms(response.data);
           
-          // Update completion percentage after change detection cycle
-          this.cdr.detectChanges();
-          setTimeout(() => {
-            this.safeUpdateProfileCompletionPercentage();
-          }, 0);
+          // Update completion percentage immediately after populating forms
+          if (this._isInitialized()) {
+            this.updateProfileCompletionPercentage();
+          }
         }
       },
       error: (error: any) => {
@@ -1013,10 +1017,8 @@ export class WorkerProfileComponent implements OnInit, AfterViewInit {
             // Update the profile signal directly
             this.workerProfileService.profile.set(updatedProfile);
             
-            // Update completion percentage in next tick
-            setTimeout(() => {
-              this.safeUpdateProfileCompletionPercentage();
-            }, 0);
+            // Update completion percentage immediately
+            this.safeUpdateProfileCompletionPercentage();
             
             console.log('Skills updated:', updatedProfile.skills);
           }
@@ -1063,10 +1065,8 @@ export class WorkerProfileComponent implements OnInit, AfterViewInit {
             // Update the profile signal directly
             this.workerProfileService.profile.set(updatedProfile);
             
-            // Update completion percentage in next tick
-            setTimeout(() => {
-              this.safeUpdateProfileCompletionPercentage();
-            }, 0);
+            // Update completion percentage immediately
+            this.safeUpdateProfileCompletionPercentage();
             
             console.log('Skills updated:', updatedProfile.skills);
           }
@@ -1465,6 +1465,31 @@ export class WorkerProfileComponent implements OnInit, AfterViewInit {
     return parts.length > 0 ? parts.join(' in ') : 'Not specified';
   }
 
+  getProfessionDisplay(): string {
+    const profile = this.profile();
+    if (!profile) return 'Not specified';
+    
+    // Return profession if available
+    if (profile.profession) {
+      // Format the profession enum value to be human-readable
+      return this.formatProfessionLabel(profile.profession);
+    }
+    
+    // Fallback to education display if profession is not set
+    return this.getEducationDisplay();
+  }
+
+  /**
+   * Format profession enum value to human-readable label
+   */
+  private formatProfessionLabel(profession: string): string {
+    // Convert snake_case to Title Case
+    return profession
+      .split('_')
+      .map(word => word.charAt(0).toUpperCase() + word.slice(1).toLowerCase())
+      .join(' ');
+  }
+
   hasEducationRecords(): boolean {
     const profile = this.profile();
     return !!(profile?.education_records && profile.education_records.length > 0);
@@ -1593,8 +1618,8 @@ export class WorkerProfileComponent implements OnInit, AfterViewInit {
   }
 
   getSummaryViews(): number {
-    // This would come from analytics data
-    return Math.floor(Math.random() * 100) + 10;
+    // Return cached value to prevent change detection errors
+    return this._summaryViews();
   }
 
   // Personal Information Management

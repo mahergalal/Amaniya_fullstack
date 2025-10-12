@@ -194,6 +194,11 @@ class MultiStepRegisterRequest extends FormRequest
                 'string',
                 'max:255'
             ],
+            'profession' => [
+                'required',
+                'string',
+                'max:255'
+            ],
             'keyskills' => [
                 'required',
                 'array',

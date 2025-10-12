@@ -1642,7 +1642,7 @@ export class MultiStepRegisterComponent implements OnDestroy {
           this.uploadProfilePhotoAfterRegistration();
         } else {
           // No photo to upload, navigate directly
-          this.router.navigate(['/worker/dashboard']);
+        this.router.navigate(['/worker/dashboard']);
         }
       },
       error: (error) => {

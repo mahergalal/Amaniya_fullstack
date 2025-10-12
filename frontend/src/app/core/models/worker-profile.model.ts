@@ -44,6 +44,7 @@ export interface WorkerProfile {
   phone_number?: string;
   phone_country_code?: string;
   nationality?: string;
+  profession?: string;
   education?: string;
   highest_education?: string;
   course?: string;
@@ -57,6 +58,7 @@ export interface WorkerProfile {
   skills?: string[];
   keyskills?: string[];
   interests?: string[];
+  languages?: string[];
   desired_professional_level?: ProfessionalLevel;
   desired_job_titles?: string[];
   desired_countries?: string[];

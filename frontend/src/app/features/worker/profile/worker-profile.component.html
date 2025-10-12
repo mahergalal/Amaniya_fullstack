@@ -56,7 +56,7 @@
               <!-- Profile Info -->
               <div>
                 <h1 class="text-3xl font-bold mb-2">{{ getFullName() }}</h1>
-                <p class="text-blue-100 text-lg mb-1">{{ getEducationDisplay() }}</p>
+                <p class="text-blue-100 text-lg mb-1">{{ getProfessionDisplay() }}</p>
                 <p class="text-blue-100 mb-2">{{ getLocationDisplay() }}</p>
                 @if (profile()?.phone_number) {
                   <p class="text-blue-100 text-sm mb-1">
@@ -259,7 +259,7 @@
       <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
         
         <!-- Main Content -->
-        <div class="lg:col-span-2 space-y-6">
+        <div class="lg:col-span-2 space-y-12">
           
           <!-- CV Headline -->
           <div class="profile-section">
@@ -345,11 +345,19 @@
             </div>
           </div>
 
+          <!-- Spacing between Key Skills and Work Experience -->
+          <div class="mb-16"></div>
+
           <!-- Work Experience -->
-          <p-card styleClass="shadow-md">
-            <ng-template pTemplate="header">
-              <div class="flex justify-between items-center p-4 border-b">
-                <h3 class="text-lg font-semibold text-gray-900">Work Experience</h3>
+          <div class="profile-section">
+            <div class="section-header">
+              <div class="flex justify-between items-start">
+                <div>
+                  <h3 class="text-lg font-semibold text-gray-900 flex items-center">
+                    <i class="pi pi-briefcase mr-2 text-purple-600"></i>Work Experience
+                  </h3>
+                  <p class="text-sm text-gray-600 mt-1">Your professional work history</p>
+                </div>
                 <button 
                   pButton 
                   label="Edit" 
@@ -359,8 +367,9 @@
                   (click)="startEditing('work-experience')">
                 </button>
               </div>
-            </ng-template>
-            <div class="space-y-4">
+            </div>
+            <div class="section-content">
+              <div class="space-y-4">
               @if (hasWorkExperienceRecords()) {
                 @for (record of getWorkExperienceRecords(); track $index) {
                   <div class="border border-gray-200 rounded-lg p-4 bg-gray-50">
@@ -399,14 +408,22 @@
                   <p class="text-sm mt-2">Add your professional experience to improve your profile</p>
                 </div>
               }
+              </div>
             </div>
-          </p-card>
+          </div>
+
+          <div class="mb-16"></div>
 
           <!-- Education -->
-          <p-card styleClass="shadow-md">
-            <ng-template pTemplate="header">
-              <div class="flex justify-between items-center p-4 border-b">
-                <h3 class="text-lg font-semibold text-gray-900">Education</h3>
+          <div class="profile-section">
+            <div class="section-header">
+              <div class="flex justify-between items-start">
+                <div>
+                  <h3 class="text-lg font-semibold text-gray-900 flex items-center">
+                    <i class="pi pi-graduation-cap mr-2 text-green-600"></i>Education
+                  </h3>
+                  <p class="text-sm text-gray-600 mt-1">Your academic qualifications</p>
+                </div>
                 <button 
                   pButton 
                   label="Edit" 
@@ -416,8 +433,9 @@
                   (click)="startEditing('education')">
                 </button>
               </div>
-            </ng-template>
-            <div class="space-y-4">
+            </div>
+            <div class="section-content">
+              <div class="space-y-4">
               @if (hasEducationRecords()) {
                 @for (record of getEducationRecords(); track $index) {
                   <div class="border border-gray-200 rounded-lg p-4 bg-gray-50">
@@ -452,14 +470,22 @@
                   <p class="text-sm mt-2">Add your educational background to improve your profile</p>
                 </div>
               }
+              </div>
             </div>
-          </p-card>
+          </div>
+
+          <div class="mb-16"></div>
 
           <!-- Profile Summary -->
-          <p-card styleClass="shadow-md">
-            <ng-template pTemplate="header">
-              <div class="flex justify-between items-center p-4 border-b">
-                <h3 class="text-lg font-semibold text-gray-900">Profile Summary</h3>
+          <div class="profile-section">
+            <div class="section-header">
+              <div class="flex justify-between items-start">
+                <div>
+                  <h3 class="text-lg font-semibold text-gray-900 flex items-center">
+                    <i class="pi pi-file-edit mr-2 text-orange-600"></i>Profile Summary
+                  </h3>
+                  <p class="text-sm text-gray-600 mt-1">Your professional overview</p>
+                </div>
                 <button 
                   pButton 
                   label="Edit" 
@@ -469,8 +495,9 @@
                   (click)="startEditing('profile-summary')">
                 </button>
               </div>
-            </ng-template>
-            <div class="space-y-4">
+            </div>
+            <div class="section-content">
+              <div class="space-y-4">
               @if (hasProfileSummary()) {
                 <div class="border border-gray-200 rounded-lg p-4 bg-gray-50">
                   <div class="flex justify-between items-start mb-3">
@@ -495,14 +522,22 @@
                   <p class="text-sm mt-2">Add a compelling summary to showcase your professional background</p>
                 </div>
               }
+              </div>
             </div>
-          </p-card>
+          </div>
+
+          <div class="mb-16"></div>
 
           <!-- Personal Information -->
-          <p-card styleClass="shadow-md">
-            <ng-template pTemplate="header">
-              <div class="flex justify-between items-center p-4 border-b">
-                <h3 class="text-lg font-semibold text-gray-900">Personal Information</h3>
+          <div class="profile-section">
+            <div class="section-header">
+              <div class="flex justify-between items-start">
+                <div>
+                  <h3 class="text-lg font-semibold text-gray-900 flex items-center">
+                    <i class="pi pi-user mr-2 text-indigo-600"></i>Personal Information
+                  </h3>
+                  <p class="text-sm text-gray-600 mt-1">Your personal details</p>
+                </div>
                 <button 
                   pButton 
                   label="Edit" 
@@ -512,8 +547,9 @@
                   (click)="startEditing('personal-information')">
                 </button>
               </div>
-            </ng-template>
-            <div class="space-y-4">
+            </div>
+            <div class="section-content">
+              <div class="space-y-4">
               @if (hasPersonalInformation()) {
                 @for (info of getPersonalInformationRecords(); track $index) {
                   <div class="border border-gray-200 rounded-lg p-4 bg-gray-50">
@@ -558,14 +594,22 @@
                   <p class="text-sm mt-2">Add your personal details to complete your profile</p>
                 </div>
               }
+              </div>
             </div>
-          </p-card>
+          </div>
+
+          <div class="mb-16"></div>
 
           <!-- Desired Job -->
-          <p-card styleClass="shadow-md">
-            <ng-template pTemplate="header">
-              <div class="flex justify-between items-center p-4 border-b">
-                <h3 class="text-lg font-semibold text-gray-900">Desired Job</h3>
+          <div class="profile-section">
+            <div class="section-header">
+              <div class="flex justify-between items-start">
+                <div>
+                  <h3 class="text-lg font-semibold text-gray-900 flex items-center">
+                    <i class="pi pi-heart mr-2 text-red-600"></i>Desired Job
+                  </h3>
+                  <p class="text-sm text-gray-600 mt-1">Your job preferences</p>
+                </div>
                 <button 
                   pButton 
                   label="Edit" 
@@ -575,8 +619,9 @@
                   (click)="startEditing('job-preferences')">
                 </button>
               </div>
-            </ng-template>
-            <div class="space-y-4">
+            </div>
+            <div class="section-content">
+              <div class="space-y-4">
               @if (hasJobPreferences()) {
                 @for (preference of getJobPreferencesRecords(); track $index) {
                   <div class="border border-gray-200 rounded-lg p-4 bg-gray-50">
@@ -638,8 +683,9 @@
                   <p class="text-sm mt-2">Add your job preferences to help employers find you</p>
                 </div>
               }
+              </div>
             </div>
-          </p-card>
+          </div>
 
         </div>
 
