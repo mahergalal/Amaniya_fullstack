@@ -504,17 +504,22 @@
                 <label for="keyskills" class="block text-sm font-medium text-gray-700 mb-2">
                   Key Skills <span class="text-red-500">*</span>
                 </label>
-                <p class="text-sm text-gray-600 mb-3">Talk about your professional strengths, skills you will apply to work</p>
-                <p-chips 
+                <p class="text-sm text-gray-600 mb-3">Select your professional strengths and skills</p>
+                <p-multiSelect 
                   id="keyskills"
                   formControlName="keyskills"
-                  placeholder="Enter skills you use at work. Eg: java, SQL..."
+                  [options]="skills"
+                  optionLabel="label"
+                  optionValue="value"
+                  placeholder="Select your skills"
+                  [filter]="true"
+                  [showClear]="true"
+                  [showHeader]="true"
+                  [maxSelectedLabels]="3"
+                  selectedItemsLabel="{0} skills selected"
                   [class.ng-invalid]="isFieldInvalid(step4Form, 'keyskills')"
-                  styleClass="w-full"
-                  [allowDuplicate]="false"
-                  [separator]="','"
-                  (onChange)="onKeyskillsChange($event)">
-                </p-chips>
+                  styleClass="w-full">
+                </p-multiSelect>
                 @if (isFieldInvalid(step4Form, 'keyskills')) {
                   <small class="text-red-500 mt-1 block">{{ getFieldError(step4Form, 'keyskills') }}</small>
                 }
@@ -524,15 +529,21 @@
                 <label for="interests" class="block text-sm font-medium text-gray-700 mb-2">
                   Interests <span class="text-gray-400">(Optional)</span>
                 </label>
-                <p class="text-sm text-gray-600 mb-3">Share your professional interests and areas of passion</p>
-                <p-chips 
+                <p class="text-sm text-gray-600 mb-3">Select your professional interests and areas of passion</p>
+                <p-multiSelect 
                   id="interests"
                   formControlName="interests"
-                  placeholder="E.g: AI, Cloud Computing, Mobile Development..."
-                  styleClass="w-full"
-                  [allowDuplicate]="false"
-                  [separator]="','">
-                </p-chips>
+                  [options]="interests"
+                  optionLabel="label"
+                  optionValue="value"
+                  placeholder="Select your interests"
+                  [filter]="true"
+                  [showClear]="true"
+                  [showHeader]="true"
+                  [maxSelectedLabels]="3"
+                  selectedItemsLabel="{0} interests selected"
+                  styleClass="w-full">
+                </p-multiSelect>
               </div>
 
               <div class="field">
@@ -572,6 +583,28 @@
               </div>
 
               <div class="field">
+                <label for="profession" class="block text-sm font-medium text-gray-700 mb-2">
+                  Profession (المهنة) <span class="text-red-500">*</span>
+                </label>
+                <p class="text-sm text-gray-600 mb-3">Select your current profession or field of work</p>
+                <p-dropdown 
+                  id="profession"
+                  formControlName="profession"
+                  [options]="professions"
+                  optionLabel="label"
+                  optionValue="value"
+                  placeholder="Select your profession"
+                  [filter]="true"
+                  [showClear]="true"
+                  [class.ng-invalid]="isFieldInvalid(step4Form, 'profession')"
+                  styleClass="w-full">
+                </p-dropdown>
+                @if (isFieldInvalid(step4Form, 'profession')) {
+                  <small class="text-red-500 mt-1 block">{{ getFieldError(step4Form, 'profession') }}</small>
+                }
+              </div>
+
+              <div class="field">
                 <label for="bio" class="block text-sm font-medium text-gray-700 mb-2">
                   Professional Bio <span class="text-gray-400">(Optional)</span>
                 </label>
@@ -604,15 +637,21 @@
                   Desired Job Titles <span class="text-gray-400">(Optional)</span>
                 </label>
                 <p class="text-sm text-gray-600 mb-3">What job titles are you interested in?</p>
-                <p-chips 
+                <p-multiSelect 
                   id="desired_job_titles"
                   formControlName="desired_job_titles"
-                  placeholder="E.g: Software Engineer, Senior Developer, Tech Lead..."
-                  styleClass="w-full"
-                  [allowDuplicate]="false"
-                  [separator]="','">
-                </p-chips>
-                <small class="text-gray-500 mt-1 block">Press Enter after each job title</small>
+                  [options]="jobTitles"
+                  optionLabel="label"
+                  optionValue="value"
+                  placeholder="Select desired job titles"
+                  [filter]="true"
+                  [showClear]="true"
+                  [showHeader]="true"
+                  [maxSelectedLabels]="3"
+                  selectedItemsLabel="{0} job titles selected"
+                  styleClass="w-full">
+                </p-multiSelect>
+                <small class="text-gray-500 mt-1 block">Start typing to search for job titles</small>
               </div>
 
               <div class="field">
@@ -620,15 +659,21 @@
                   Preferred Work Countries <span class="text-gray-400">(Optional)</span>
                 </label>
                 <p class="text-sm text-gray-600 mb-3">Where would you like to work?</p>
-                <p-chips 
+                <p-multiSelect 
                   id="desired_countries"
                   formControlName="desired_countries"
-                  placeholder="E.g: Saudi Arabia, UAE, Qatar..."
-                  styleClass="w-full"
-                  [allowDuplicate]="false"
-                  [separator]="','">
-                </p-chips>
-                <small class="text-gray-500 mt-1 block">You can select multiple countries</small>
+                  [options]="countriesForPreferences"
+                  optionLabel="label"
+                  optionValue="value"
+                  placeholder="Select preferred work countries"
+                  [filter]="true"
+                  [showClear]="true"
+                  [showHeader]="true"
+                  [maxSelectedLabels]="3"
+                  selectedItemsLabel="{0} countries selected"
+                  styleClass="w-full">
+                </p-multiSelect>
+                <small class="text-gray-500 mt-1 block">Start typing to search for countries</small>
               </div>
 
               <div class="text-center text-gray-500 py-4">
@@ -698,10 +743,11 @@
               <button 
                 pButton 
                 type="button"
-                label="Complete Registration" 
-                icon="pi pi-check"
+                [label]="isUploadingPhoto() ? 'Uploading Photo...' : 'Complete Registration'" 
+                [icon]="isUploadingPhoto() ? 'pi pi-spin pi-spinner' : 'pi pi-check'"
                 (click)="completeRegistration()"
-                [loading]="isLoading()"
+                [loading]="isLoading() || isUploadingPhoto()"
+                [disabled]="isUploadingPhoto()"
                 class="px-8 py-3 bg-green-600 hover:bg-green-700 text-white font-semibold rounded-lg shadow-lg hover:shadow-xl transition-all duration-200">
               </button>
             }

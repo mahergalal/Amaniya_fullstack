@@ -12,6 +12,7 @@ use App\Models\User;
 use App\Enums\UserRole;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Storage;
 use Tymon\JWTAuth\Facades\JWTAuth;
 
 /**
@@ -64,8 +65,14 @@ class AuthService implements AuthServiceInterface
 
         // Handle profile photo upload if provided
         if ($dto->getProfilePhoto()) {
-            // TODO: Implement profile photo upload logic
-            // This would typically involve file storage and updating the profile_photo_path
+            $profilePhoto = $dto->getProfilePhoto();
+            $filename = 'profile_photos/' . $user->id . '_' . time() . '.' . $profilePhoto->getClientOriginalExtension();
+            $path = $profilePhoto->storeAs('public', $filename);
+            
+            // Update the worker profile with the photo path
+            $user->workerProfile()->update([
+                'profile_photo_path' => $filename
+            ]);
         }
 
         $token = JWTAuth::fromUser($user);

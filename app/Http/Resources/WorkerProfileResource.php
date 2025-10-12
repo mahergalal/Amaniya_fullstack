@@ -4,6 +4,7 @@ namespace App\Http\Resources;
 
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
+use Illuminate\Support\Facades\Storage;
 
 /**
  * Worker Profile Resource
@@ -83,14 +84,15 @@ class WorkerProfileResource extends JsonResource
             'user_id' => $this->user_id,
             
             // Personal Information
-            'first_name' => $this->user?->first_name,
-            'last_name' => $this->user?->last_name,
+            'first_name' => $this->first_name,
+            'last_name' => $this->last_name,
             'full_name' => $this->full_name,
-            'birth_date' => $this->user?->birth_date?->format('Y-m-d'),
-            'country_of_residence' => $this->user?->country_of_residence,
-            'gender' => $this->user?->gender,
-            'phone_number' => $this->user?->phone_number,
-            'phone_country_code' => $this->user?->phone_country_code,
+            'birth_date' => $this->birth_date?->format('Y-m-d'),
+            'country_of_residence' => $this->country_of_residence,
+            'current_country' => $this->current_country,
+            'gender' => $this->gender,
+            'phone_number' => $this->phone_number,
+            'phone_country_code' => $this->phone_country_code,
             'formatted_phone' => $this->formatted_phone,
             'nationality' => $this->nationality,
             
@@ -125,13 +127,11 @@ class WorkerProfileResource extends JsonResource
                 asset('storage/' . $this->cv_path)
             ),
             
-            // Photo URLs
-            'profile_photo_url' => $this->when(
-                $this->profile_photo_path,
-                asset('storage/' . $this->profile_photo_path)
-            ),
+            // Photo URLs - always return if path exists, Laravel asset() will handle 404s
+            'profile_photo_url' => $this->profile_photo_path ? asset('storage/' . $this->profile_photo_path) : null,
+            'profile_photo_path' => $this->profile_photo_path,
             'cover_photo_url' => $this->when(
-                $this->cover_photo_path,
+                $this->cover_photo_path && \Storage::disk('public')->exists($this->cover_photo_path),
                 asset('storage/' . $this->cover_photo_path)
             ),
             
@@ -232,10 +232,10 @@ class WorkerProfileResource extends JsonResource
             // Personal Information
             'first_name' => !empty($this->user?->first_name),
             'last_name' => !empty($this->user?->last_name),
-            'birth_date' => !empty($this->user?->birth_date),
-            'country_of_residence' => !empty($this->user?->country_of_residence),
-            'gender' => !empty($this->user?->gender),
-            'phone_number' => !empty($this->user?->phone_number),
+            'birth_date' => !empty($this->birth_date),
+            'country_of_residence' => !empty($this->country_of_residence),
+            'gender' => !empty($this->gender),
+            'phone_number' => !empty($this->phone_number),
             'nationality' => !empty($this->nationality),
             
             // Education

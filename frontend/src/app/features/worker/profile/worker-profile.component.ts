@@ -10,6 +10,7 @@ import { InputTextModule } from 'primeng/inputtext';
 import { InputTextareaModule } from 'primeng/inputtextarea';
 import { DropdownModule } from 'primeng/dropdown';
 import { ChipsModule } from 'primeng/chips';
+import { MultiSelectModule } from 'primeng/multiselect';
 import { CalendarModule } from 'primeng/calendar';
 import { InputNumberModule } from 'primeng/inputnumber';
 import { CheckboxModule } from 'primeng/checkbox';
@@ -46,6 +47,7 @@ import { MessageService } from 'primeng/api';
     InputTextareaModule,
     DropdownModule,
     ChipsModule,
+    MultiSelectModule,
     CalendarModule,
     InputNumberModule,
     CheckboxModule,
@@ -135,9 +137,506 @@ export class WorkerProfileComponent implements OnInit, AfterViewInit {
     { label: 'Prefer not to say', value: 'prefer_not_to_say' }
   ];
 
+  // Job titles options based on backend enum
+  jobTitles = [
+    // Information Technology & Software Development
+    { label: 'Software Engineer', value: 'software_engineer' },
+    { label: 'Senior Software Engineer', value: 'senior_software_engineer' },
+    { label: 'Lead Software Engineer', value: 'lead_software_engineer' },
+    { label: 'Principal Software Engineer', value: 'principal_software_engineer' },
+    { label: 'Software Architect', value: 'software_architect' },
+    { label: 'Full Stack Developer', value: 'full_stack_developer' },
+    { label: 'Frontend Developer', value: 'frontend_developer' },
+    { label: 'Backend Developer', value: 'backend_developer' },
+    { label: 'Mobile Developer', value: 'mobile_developer' },
+    { label: 'iOS Developer', value: 'ios_developer' },
+    { label: 'Android Developer', value: 'android_developer' },
+    { label: 'React Developer', value: 'react_developer' },
+    { label: 'Angular Developer', value: 'angular_developer' },
+    { label: 'Vue Developer', value: 'vue_developer' },
+    { label: 'Node Developer', value: 'node_developer' },
+    { label: 'Python Developer', value: 'python_developer' },
+    { label: 'Java Developer', value: 'java_developer' },
+    { label: 'PHP Developer', value: 'php_developer' },
+    { label: '.NET Developer', value: 'dotnet_developer' },
+    { label: 'Ruby Developer', value: 'ruby_developer' },
+    { label: 'Go Developer', value: 'go_developer' },
+    { label: 'Rust Developer', value: 'rust_developer' },
+
+    // DevOps & Cloud
+    { label: 'DevOps Engineer', value: 'devops_engineer' },
+    { label: 'Senior DevOps Engineer', value: 'senior_devops_engineer' },
+    { label: 'Cloud Engineer', value: 'cloud_engineer' },
+    { label: 'AWS Engineer', value: 'aws_engineer' },
+    { label: 'Azure Engineer', value: 'azure_engineer' },
+    { label: 'GCP Engineer', value: 'gcp_engineer' },
+    { label: 'Kubernetes Engineer', value: 'kubernetes_engineer' },
+    { label: 'Docker Engineer', value: 'docker_engineer' },
+    { label: 'Infrastructure Engineer', value: 'infrastructure_engineer' },
+    { label: 'Site Reliability Engineer', value: 'site_reliability_engineer' },
+    { label: 'Platform Engineer', value: 'platform_engineer' },
+
+    // Data & AI
+    { label: 'Data Scientist', value: 'data_scientist' },
+    { label: 'Senior Data Scientist', value: 'senior_data_scientist' },
+    { label: 'Lead Data Scientist', value: 'lead_data_scientist' },
+    { label: 'Data Analyst', value: 'data_analyst' },
+    { label: 'Senior Data Analyst', value: 'senior_data_analyst' },
+    { label: 'Machine Learning Engineer', value: 'machine_learning_engineer' },
+    { label: 'AI Engineer', value: 'ai_engineer' },
+    { label: 'ML Engineer', value: 'ml_engineer' },
+    { label: 'Data Engineer', value: 'data_engineer' },
+    { label: 'Big Data Engineer', value: 'big_data_engineer' },
+    { label: 'BI Analyst', value: 'bi_analyst' },
+    { label: 'Data Architect', value: 'data_architect' },
+
+    // Product & Project Management
+    { label: 'Product Manager', value: 'product_manager' },
+    { label: 'Senior Product Manager', value: 'senior_product_manager' },
+    { label: 'Lead Product Manager', value: 'lead_product_manager' },
+    { label: 'Product Owner', value: 'product_owner' },
+    { label: 'Project Manager', value: 'project_manager' },
+    { label: 'Senior Project Manager', value: 'senior_project_manager' },
+    { label: 'Program Manager', value: 'program_manager' },
+    { label: 'Scrum Master', value: 'scrum_master' },
+    { label: 'Agile Coach', value: 'agile_coach' },
+    { label: 'Technical Product Manager', value: 'technical_product_manager' },
+
+    // Sales & Marketing
+    { label: 'Sales Manager', value: 'sales_manager' },
+    { label: 'Senior Sales Manager', value: 'senior_sales_manager' },
+    { label: 'Sales Director', value: 'sales_director' },
+    { label: 'Account Manager', value: 'account_manager' },
+    { label: 'Business Development Manager', value: 'business_development_manager' },
+    { label: 'Sales Representative', value: 'sales_representative' },
+    { label: 'Key Account Manager', value: 'key_account_manager' },
+    { label: 'Channel Manager', value: 'channel_manager' },
+    { label: 'Marketing Manager', value: 'marketing_manager' },
+    { label: 'Digital Marketing Manager', value: 'digital_marketing_manager' },
+    { label: 'Content Marketing Manager', value: 'content_marketing_manager' },
+    { label: 'Brand Manager', value: 'brand_manager' },
+    { label: 'SEO Specialist', value: 'seo_specialist' },
+    { label: 'PPC Specialist', value: 'ppc_specialist' },
+
+    // Finance & Accounting
+    { label: 'Financial Analyst', value: 'financial_analyst' },
+    { label: 'Senior Financial Analyst', value: 'senior_financial_analyst' },
+    { label: 'Finance Manager', value: 'finance_manager' },
+    { label: 'Senior Finance Manager', value: 'senior_finance_manager' },
+    { label: 'CFO', value: 'cfo' },
+    { label: 'Accountant', value: 'accountant' },
+    { label: 'Senior Accountant', value: 'senior_accountant' },
+    { label: 'Tax Specialist', value: 'tax_specialist' },
+    { label: 'Auditor', value: 'auditor' },
+    { label: 'Senior Auditor', value: 'senior_auditor' },
+    { label: 'Treasury Analyst', value: 'treasury_analyst' },
+    { label: 'Investment Analyst', value: 'investment_analyst' },
+
+    // Human Resources
+    { label: 'HR Manager', value: 'hr_manager' },
+    { label: 'Senior HR Manager', value: 'senior_hr_manager' },
+    { label: 'HR Director', value: 'hr_director' },
+    { label: 'HR Specialist', value: 'hr_specialist' },
+    { label: 'Recruiter', value: 'recruiter' },
+    { label: 'Senior Recruiter', value: 'senior_recruiter' },
+    { label: 'Talent Acquisition Specialist', value: 'talent_acquisition_specialist' },
+    { label: 'Compensation Specialist', value: 'compensation_specialist' },
+    { label: 'Learning and Development Specialist', value: 'learning_and_development_specialist' },
+
+    // Operations & Management
+    { label: 'Operations Manager', value: 'operations_manager' },
+    { label: 'Senior Operations Manager', value: 'senior_operations_manager' },
+    { label: 'Operations Director', value: 'operations_director' },
+    { label: 'General Manager', value: 'general_manager' },
+    { label: 'CEO', value: 'ceo' },
+    { label: 'COO', value: 'coo' },
+    { label: 'CTO', value: 'cto' },
+    { label: 'CMO', value: 'cmo' },
+    { label: 'VP Engineering', value: 'vp_engineering' },
+    { label: 'VP Sales', value: 'vp_sales' },
+    { label: 'VP Marketing', value: 'vp_marketing' },
+
+    // Engineering
+    { label: 'Civil Engineer', value: 'civil_engineer' },
+    { label: 'Senior Civil Engineer', value: 'senior_civil_engineer' },
+    { label: 'Mechanical Engineer', value: 'mechanical_engineer' },
+    { label: 'Senior Mechanical Engineer', value: 'senior_mechanical_engineer' },
+    { label: 'Electrical Engineer', value: 'electrical_engineer' },
+    { label: 'Senior Electrical Engineer', value: 'senior_electrical_engineer' },
+    { label: 'Chemical Engineer', value: 'chemical_engineer' },
+    { label: 'Senior Chemical Engineer', value: 'senior_chemical_engineer' },
+    { label: 'Aerospace Engineer', value: 'aerospace_engineer' },
+    { label: 'Biomedical Engineer', value: 'biomedical_engineer' },
+    { label: 'Environmental Engineer', value: 'environmental_engineer' },
+    { label: 'Industrial Engineer', value: 'industrial_engineer' },
+    { label: 'Petroleum Engineer', value: 'petroleum_engineer' },
+
+    // Healthcare & Medical
+    { label: 'Doctor', value: 'doctor' },
+    { label: 'Nurse', value: 'nurse' },
+    { label: 'Senior Nurse', value: 'senior_nurse' },
+    { label: 'Nurse Manager', value: 'nurse_manager' },
+    { label: 'Pharmacist', value: 'pharmacist' },
+    { label: 'Dentist', value: 'dentist' },
+    { label: 'Physiotherapist', value: 'physiotherapist' },
+    { label: 'Psychologist', value: 'psychologist' },
+    { label: 'Medical Technician', value: 'medical_technician' },
+    { label: 'Radiologist', value: 'radiologist' },
+    { label: 'Surgeon', value: 'surgeon' },
+    { label: 'Pediatrician', value: 'pediatrician' },
+    { label: 'Cardiologist', value: 'cardiologist' },
+    { label: 'Neurologist', value: 'neurologist' },
+
+    // Education & Training
+    { label: 'Teacher', value: 'teacher' },
+    { label: 'Senior Teacher', value: 'senior_teacher' },
+    { label: 'Head Teacher', value: 'head_teacher' },
+    { label: 'Professor', value: 'professor' },
+    { label: 'Associate Professor', value: 'associate_professor' },
+    { label: 'Assistant Professor', value: 'assistant_professor' },
+    { label: 'Principal', value: 'principal' },
+    { label: 'Vice Principal', value: 'vice_principal' },
+    { label: 'Education Coordinator', value: 'education_coordinator' },
+    { label: 'Curriculum Developer', value: 'curriculum_developer' },
+    { label: 'Trainer', value: 'trainer' },
+    { label: 'Senior Trainer', value: 'senior_trainer' },
+    { label: 'Instructor', value: 'instructor' },
+
+    // Legal & Compliance
+    { label: 'Lawyer', value: 'lawyer' },
+    { label: 'Senior Lawyer', value: 'senior_lawyer' },
+    { label: 'Partner', value: 'partner' },
+    { label: 'Paralegal', value: 'paralegal' },
+    { label: 'Judge', value: 'judge' },
+    { label: 'Prosecutor', value: 'prosecutor' },
+    { label: 'Legal Advisor', value: 'legal_advisor' },
+    { label: 'Compliance Officer', value: 'compliance_officer' },
+    { label: 'Compliance Manager', value: 'compliance_manager' },
+
+    // Design & Creative
+    { label: 'Graphic Designer', value: 'graphic_designer' },
+    { label: 'Senior Graphic Designer', value: 'senior_graphic_designer' },
+    { label: 'UI/UX Designer', value: 'ui_ux_designer' },
+    { label: 'Senior UI/UX Designer', value: 'senior_ui_ux_designer' },
+    { label: 'Web Designer', value: 'web_designer' },
+    { label: 'Visual Designer', value: 'visual_designer' },
+    { label: 'Creative Director', value: 'creative_director' },
+    { label: 'Art Director', value: 'art_director' },
+    { label: 'Brand Designer', value: 'brand_designer' },
+    { label: 'Motion Graphics Designer', value: 'motion_graphics_designer' },
+    { label: 'Illustrator', value: 'illustrator' },
+
+    // Customer Service & Support
+    { label: 'Customer Service Manager', value: 'customer_service_manager' },
+    { label: 'Customer Service Representative', value: 'customer_service_representative' },
+    { label: 'Senior Customer Service Representative', value: 'senior_customer_service_representative' },
+    { label: 'Customer Success Manager', value: 'customer_success_manager' },
+    { label: 'Technical Support Specialist', value: 'technical_support_specialist' },
+    { label: 'Senior Technical Support Specialist', value: 'senior_technical_support_specialist' },
+    { label: 'Help Desk Analyst', value: 'help_desk_analyst' },
+
+    // Supply Chain & Logistics
+    { label: 'Logistics Manager', value: 'logistics_manager' },
+    { label: 'Senior Logistics Manager', value: 'senior_logistics_manager' },
+    { label: 'Supply Chain Manager', value: 'supply_chain_manager' },
+    { label: 'Procurement Manager', value: 'procurement_manager' },
+    { label: 'Inventory Manager', value: 'inventory_manager' },
+    { label: 'Warehouse Manager', value: 'warehouse_manager' },
+    { label: 'Purchasing Manager', value: 'purchasing_manager' },
+
+    // Hospitality & Tourism
+    { label: 'Hotel Manager', value: 'hotel_manager' },
+    { label: 'Restaurant Manager', value: 'restaurant_manager' },
+    { label: 'Senior Restaurant Manager', value: 'senior_restaurant_manager' },
+    { label: 'Chef', value: 'chef' },
+    { label: 'Sous Chef', value: 'sous_chef' },
+    { label: 'Event Coordinator', value: 'event_coordinator' },
+    { label: 'Travel Agent', value: 'travel_agent' },
+    { label: 'Tour Guide', value: 'tour_guide' },
+
+    // Real Estate & Construction
+    { label: 'Real Estate Agent', value: 'real_estate_agent' },
+    { label: 'Real Estate Broker', value: 'real_estate_broker' },
+    { label: 'Property Manager', value: 'property_manager' },
+    { label: 'Architect', value: 'architect' },
+    { label: 'Senior Architect', value: 'senior_architect' },
+    { label: 'Construction Manager', value: 'construction_manager' },
+    { label: 'Project Coordinator', value: 'project_coordinator' },
+    { label: 'Site Engineer', value: 'site_engineer' },
+
+    // Retail & Sales
+    { label: 'Retail Manager', value: 'retail_manager' },
+    { label: 'Store Supervisor', value: 'store_supervisor' },
+    { label: 'Sales Associate', value: 'sales_associate' },
+    { label: 'Merchandiser', value: 'merchandiser' },
+    { label: 'Buyer', value: 'buyer' },
+    { label: 'Visual Merchandiser', value: 'visual_merchandiser' },
+
+    // Manufacturing & Production
+    { label: 'Production Manager', value: 'production_manager' },
+    { label: 'Senior Production Manager', value: 'senior_production_manager' },
+    { label: 'Quality Control Manager', value: 'quality_control_manager' },
+    { label: 'Manufacturing Engineer', value: 'manufacturing_engineer' },
+    { label: 'Maintenance Manager', value: 'maintenance_manager' },
+    { label: 'Plant Manager', value: 'plant_manager' },
+
+    // Transportation & Logistics
+    { label: 'Pilot', value: 'pilot' },
+    { label: 'Flight Attendant', value: 'flight_attendant' },
+    { label: 'Truck Driver', value: 'truck_driver' },
+    { label: 'Delivery Driver', value: 'delivery_driver' },
+    { label: 'Ship Captain', value: 'ship_captain' },
+    { label: 'Marine Engineer', value: 'marine_engineer' },
+
+    // Government & Public Service
+    { label: 'Government Official', value: 'government_official' },
+    { label: 'Policy Analyst', value: 'policy_analyst' },
+    { label: 'Public Administrator', value: 'public_administrator' },
+    { label: 'Diplomat', value: 'diplomat' },
+    { label: 'Police Officer', value: 'police_officer' },
+    { label: 'Firefighter', value: 'firefighter' },
+    { label: 'Emergency Medical Technician', value: 'emergency_medical_technician' },
+
+    // Other Professional Services
+    { label: 'Consultant', value: 'consultant' },
+    { label: 'Senior Consultant', value: 'senior_consultant' },
+    { label: 'Managing Consultant', value: 'managing_consultant' },
+    { label: 'Freelancer', value: 'freelancer' },
+    { label: 'Entrepreneur', value: 'entrepreneur' },
+    { label: 'Investor', value: 'investor' },
+    { label: 'Insurance Agent', value: 'insurance_agent' },
+    { label: 'Bank Teller', value: 'bank_teller' },
+    { label: 'Financial Planner', value: 'financial_planner' },
+    { label: 'Social Worker', value: 'social_worker' },
+    { label: 'Counselor', value: 'counselor' },
+    { label: 'Therapist', value: 'therapist' }
+  ];
+
+  // Countries options based on backend enum
+  countriesForPreferences = [
+    // Middle East & Gulf Countries
+    { label: 'Saudi Arabia', value: 'saudi_arabia' },
+    { label: 'United Arab Emirates', value: 'uae' },
+    { label: 'Qatar', value: 'qatar' },
+    { label: 'Kuwait', value: 'kuwait' },
+    { label: 'Bahrain', value: 'bahrain' },
+    { label: 'Oman', value: 'oman' },
+    { label: 'Yemen', value: 'yemen' },
+    { label: 'Lebanon', value: 'lebanon' },
+    { label: 'Jordan', value: 'jordan' },
+    { label: 'Syria', value: 'syria' },
+    { label: 'Iraq', value: 'iraq' },
+    { label: 'Iran', value: 'iran' },
+    { label: 'Turkey', value: 'turkey' },
+    { label: 'Israel', value: 'israel' },
+    { label: 'Palestine', value: 'palestine' },
+
+    // North Africa
+    { label: 'Egypt', value: 'egypt' },
+    { label: 'Libya', value: 'libya' },
+    { label: 'Tunisia', value: 'tunisia' },
+    { label: 'Algeria', value: 'algeria' },
+    { label: 'Morocco', value: 'morocco' },
+    { label: 'Sudan', value: 'sudan' },
+    { label: 'South Sudan', value: 'south_sudan' },
+
+    // South Asia
+    { label: 'India', value: 'india' },
+    { label: 'Pakistan', value: 'pakistan' },
+    { label: 'Bangladesh', value: 'bangladesh' },
+    { label: 'Sri Lanka', value: 'sri_lanka' },
+    { label: 'Nepal', value: 'nepal' },
+    { label: 'Bhutan', value: 'bhutan' },
+    { label: 'Maldives', value: 'maldives' },
+    { label: 'Afghanistan', value: 'afghanistan' },
+
+    // Southeast Asia
+    { label: 'Thailand', value: 'thailand' },
+    { label: 'Vietnam', value: 'vietnam' },
+    { label: 'Indonesia', value: 'indonesia' },
+    { label: 'Malaysia', value: 'malaysia' },
+    { label: 'Singapore', value: 'singapore' },
+    { label: 'Philippines', value: 'philippines' },
+    { label: 'Cambodia', value: 'cambodia' },
+    { label: 'Laos', value: 'laos' },
+    { label: 'Myanmar', value: 'myanmar' },
+    { label: 'Brunei', value: 'brunei' },
+
+    // East Asia
+    { label: 'China', value: 'china' },
+    { label: 'Japan', value: 'japan' },
+    { label: 'South Korea', value: 'south_korea' },
+    { label: 'North Korea', value: 'north_korea' },
+    { label: 'Mongolia', value: 'mongolia' },
+    { label: 'Taiwan', value: 'taiwan' },
+    { label: 'Hong Kong', value: 'hong_kong' },
+    { label: 'Macau', value: 'macau' },
+
+    // Europe - Western
+    { label: 'United Kingdom', value: 'united_kingdom' },
+    { label: 'Ireland', value: 'ireland' },
+    { label: 'France', value: 'france' },
+    { label: 'Germany', value: 'germany' },
+    { label: 'Italy', value: 'italy' },
+    { label: 'Spain', value: 'spain' },
+    { label: 'Portugal', value: 'portugal' },
+    { label: 'Netherlands', value: 'netherlands' },
+    { label: 'Belgium', value: 'belgium' },
+    { label: 'Switzerland', value: 'switzerland' },
+    { label: 'Austria', value: 'austria' },
+    { label: 'Luxembourg', value: 'luxembourg' },
+    { label: 'Monaco', value: 'monaco' },
+    { label: 'Liechtenstein', value: 'liechtenstein' },
+    { label: 'Andorra', value: 'andorra' },
+    { label: 'San Marino', value: 'san_marino' },
+    { label: 'Vatican City', value: 'vatican_city' },
+
+    // Europe - Northern
+    { label: 'Norway', value: 'norway' },
+    { label: 'Sweden', value: 'sweden' },
+    { label: 'Denmark', value: 'denmark' },
+    { label: 'Finland', value: 'finland' },
+    { label: 'Iceland', value: 'iceland' },
+
+    // Europe - Eastern
+    { label: 'Russia', value: 'russia' },
+    { label: 'Poland', value: 'poland' },
+    { label: 'Czech Republic', value: 'czech_republic' },
+    { label: 'Slovakia', value: 'slovakia' },
+    { label: 'Hungary', value: 'hungary' },
+    { label: 'Romania', value: 'romania' },
+    { label: 'Bulgaria', value: 'bulgaria' },
+    { label: 'Croatia', value: 'croatia' },
+    { label: 'Slovenia', value: 'slovenia' },
+    { label: 'Serbia', value: 'serbia' },
+    { label: 'Bosnia and Herzegovina', value: 'bosnia_and_herzegovina' },
+    { label: 'Montenegro', value: 'montenegro' },
+    { label: 'North Macedonia', value: 'north_macedonia' },
+    { label: 'Albania', value: 'albania' },
+    { label: 'Kosovo', value: 'kosovo' },
+    { label: 'Estonia', value: 'estonia' },
+    { label: 'Latvia', value: 'latvia' },
+    { label: 'Lithuania', value: 'lithuania' },
+    { label: 'Belarus', value: 'belarus' },
+    { label: 'Moldova', value: 'moldova' },
+    { label: 'Ukraine', value: 'ukraine' },
+
+    // Europe - Southern
+    { label: 'Greece', value: 'greece' },
+    { label: 'Cyprus', value: 'cyprus' },
+    { label: 'Malta', value: 'malta' },
+
+    // North America
+    { label: 'United States', value: 'united_states' },
+    { label: 'Canada', value: 'canada' },
+    { label: 'Mexico', value: 'mexico' },
+    { label: 'Guatemala', value: 'guatemala' },
+    { label: 'Belize', value: 'belize' },
+    { label: 'El Salvador', value: 'el_salvador' },
+    { label: 'Honduras', value: 'honduras' },
+    { label: 'Nicaragua', value: 'nicaragua' },
+    { label: 'Costa Rica', value: 'costa_rica' },
+    { label: 'Panama', value: 'panama' },
+
+    // Caribbean
+    { label: 'Cuba', value: 'cuba' },
+    { label: 'Jamaica', value: 'jamaica' },
+    { label: 'Haiti', value: 'haiti' },
+    { label: 'Dominican Republic', value: 'dominican_republic' },
+    { label: 'Puerto Rico', value: 'puerto_rico' },
+    { label: 'Trinidad and Tobago', value: 'trinidad_and_tobago' },
+    { label: 'Barbados', value: 'barbados' },
+
+    // South America
+    { label: 'Brazil', value: 'brazil' },
+    { label: 'Argentina', value: 'argentina' },
+    { label: 'Chile', value: 'chile' },
+    { label: 'Colombia', value: 'colombia' },
+    { label: 'Peru', value: 'peru' },
+    { label: 'Venezuela', value: 'venezuela' },
+    { label: 'Ecuador', value: 'ecuador' },
+    { label: 'Bolivia', value: 'bolivia' },
+    { label: 'Paraguay', value: 'paraguay' },
+    { label: 'Uruguay', value: 'uruguay' },
+    { label: 'Guyana', value: 'guyana' },
+    { label: 'Suriname', value: 'suriname' },
+
+    // Africa - West
+    { label: 'Nigeria', value: 'nigeria' },
+    { label: 'Ghana', value: 'ghana' },
+    { label: 'Senegal', value: 'senegal' },
+    { label: 'Mali', value: 'mali' },
+    { label: 'Burkina Faso', value: 'burkina_faso' },
+    { label: 'Niger', value: 'niger' },
+    { label: 'Chad', value: 'chad' },
+    { label: 'Cameroon', value: 'cameroon' },
+    { label: 'Côte d\'Ivoire', value: 'cote_divoire' },
+    { label: 'Liberia', value: 'liberia' },
+    { label: 'Sierra Leone', value: 'sierra_leone' },
+    { label: 'Guinea', value: 'guinea' },
+    { label: 'Guinea-Bissau', value: 'guinea_bissau' },
+    { label: 'Gambia', value: 'gambia' },
+    { label: 'Cape Verde', value: 'cape_verde' },
+    { label: 'São Tomé and Príncipe', value: 'sao_tome_and_principe' },
+    { label: 'Equatorial Guinea', value: 'equatorial_guinea' },
+    { label: 'Gabon', value: 'gabon' },
+    { label: 'Congo', value: 'congo' },
+    { label: 'Central African Republic', value: 'central_african_republic' },
+
+    // Africa - East
+    { label: 'Ethiopia', value: 'ethiopia' },
+    { label: 'Kenya', value: 'kenya' },
+    { label: 'Tanzania', value: 'tanzania' },
+    { label: 'Uganda', value: 'uganda' },
+    { label: 'Rwanda', value: 'rwanda' },
+    { label: 'Burundi', value: 'burundi' },
+    { label: 'Somalia', value: 'somalia' },
+    { label: 'Djibouti', value: 'djibouti' },
+    { label: 'Eritrea', value: 'eritrea' },
+    { label: 'Madagascar', value: 'madagascar' },
+    { label: 'Mauritius', value: 'mauritius' },
+    { label: 'Seychelles', value: 'seychelles' },
+    { label: 'Comoros', value: 'comoros' },
+    { label: 'Malawi', value: 'malawi' },
+    { label: 'Zambia', value: 'zambia' },
+    { label: 'Zimbabwe', value: 'zimbabwe' },
+    { label: 'Botswana', value: 'botswana' },
+    { label: 'Namibia', value: 'namibia' },
+    { label: 'South Africa', value: 'south_africa' },
+    { label: 'Lesotho', value: 'lesotho' },
+    { label: 'Eswatini', value: 'swaziland' },
+    { label: 'Mozambique', value: 'mozambique' },
+    { label: 'Angola', value: 'angola' },
+
+    // Oceania
+    { label: 'Australia', value: 'australia' },
+    { label: 'New Zealand', value: 'new_zealand' },
+    { label: 'Fiji', value: 'fiji' },
+    { label: 'Papua New Guinea', value: 'papua_new_guinea' },
+    { label: 'Solomon Islands', value: 'solomon_islands' },
+    { label: 'Vanuatu', value: 'vanuatu' },
+    { label: 'Samoa', value: 'samoa' },
+    { label: 'Tonga', value: 'tonga' },
+    { label: 'Kiribati', value: 'kiribati' },
+    { label: 'Tuvalu', value: 'tuvalu' },
+    { label: 'Nauru', value: 'nauru' },
+    { label: 'Palau', value: 'palau' },
+    { label: 'Marshall Islands', value: 'marshall_islands' },
+    { label: 'Micronesia', value: 'micronesia' }
+  ];
+
   ngOnInit(): void {
     console.log('WorkerProfileComponent: Initializing...');
     this.initializeForms();
+    this.loadProfile();
+  }
+
+  // Method to force refresh profile data
+  forceRefreshProfile(): void {
+    console.log('WorkerProfileComponent: Force refreshing profile...');
+    // Clear any cached data
+    this.workerProfileService.profile.set(null);
+    // Reload profile
     this.loadProfile();
   }
 
@@ -191,16 +690,25 @@ export class WorkerProfileComponent implements OnInit, AfterViewInit {
 
   private loadProfile(): void {
     console.log('WorkerProfileComponent: Loading profile...');
+    // Add cache-busting parameter to force fresh data
+    const cacheBuster = `?t=${Date.now()}`;
+    
     this.workerProfileService.getMyProfile().subscribe({
       next: (response: any) => {
         console.log('WorkerProfileComponent: Profile loaded:', response);
         if (response.data) {
+          // Handle profile photo URL with cache busting
+          if (response.data.profile_photo_path && !response.data.profile_photo_url) {
+            response.data.profile_photo_url = `http://localhost:8000/storage/${response.data.profile_photo_path}${cacheBuster}`;
+            console.log('WorkerProfileComponent: Generated profile photo URL:', response.data.profile_photo_url);
+          }
+          
           this.populateForms(response.data);
           
-          // Update completion percentage after a delay to avoid change detection errors
+          // Update completion percentage after change detection cycle
+          this.cdr.detectChanges();
           setTimeout(() => {
             this.safeUpdateProfileCompletionPercentage();
-            this.cdr.detectChanges();
           }, 0);
         }
       },
@@ -618,14 +1126,23 @@ export class WorkerProfileComponent implements OnInit, AfterViewInit {
             console.log('Photo upload response:', response);
             
             // Update the profile immediately with the new photo data
+            // Add cache-busting parameter to force browser to reload image
             const currentProfile = this.workerProfileService.profile();
             if (currentProfile) {
+              const photoUrl = response.data.profile_photo_url;
+              const cacheBustedUrl = photoUrl ? `${photoUrl}?t=${Date.now()}` : null;
+              
               const updatedProfile = {
                 ...currentProfile,
                 profile_photo_path: response.data.profile_photo_path,
-                profile_photo_url: response.data.profile_photo_url
+                profile_photo_url: cacheBustedUrl || response.data.profile_photo_url
               };
               this.workerProfileService.profile.set(updatedProfile);
+              
+              console.log('Updated profile with photo:', {
+                path: response.data.profile_photo_path,
+                url: cacheBustedUrl
+              });
             }
             
             // Update completion percentage
@@ -640,10 +1157,17 @@ export class WorkerProfileComponent implements OnInit, AfterViewInit {
         },
         error: (error) => {
           console.error('Error uploading profile photo:', error);
+          console.error('Error details:', {
+            status: error?.status,
+            statusText: error?.statusText,
+            message: error?.error?.message,
+            errors: error?.error?.errors,
+            fullError: error
+          });
           this.messageService.add({
             severity: 'error',
             summary: 'Error',
-            detail: 'Failed to upload profile photo'
+            detail: error?.error?.message || 'Failed to upload profile photo'
           });
         }
       });
@@ -688,18 +1212,22 @@ export class WorkerProfileComponent implements OnInit, AfterViewInit {
             console.log('Photo upload response:', response);
             
             // Update the profile immediately with the new photo data
+            // Add cache-busting parameter to force browser to reload image
             const currentProfile = this.workerProfileService.profile();
             if (currentProfile) {
+              const photoUrl = response.data.profile_photo_url;
+              const cacheBustedUrl = photoUrl ? `${photoUrl}?t=${Date.now()}` : null;
+              
               const updatedProfile = {
                 ...currentProfile,
                 profile_photo_path: response.data.profile_photo_path,
-                profile_photo_url: response.data.profile_photo_url
+                profile_photo_url: cacheBustedUrl || response.data.profile_photo_url
               };
               this.workerProfileService.profile.set(updatedProfile);
               
               console.log('Updated profile with photo:', {
                 path: response.data.profile_photo_path,
-                url: response.data.profile_photo_url
+                url: cacheBustedUrl
               });
             }
             
@@ -720,10 +1248,17 @@ export class WorkerProfileComponent implements OnInit, AfterViewInit {
         },
         error: (error) => {
           console.error('Error uploading profile photo:', error);
+          console.error('Error details:', {
+            status: error?.status,
+            statusText: error?.statusText,
+            message: error?.error?.message,
+            errors: error?.error?.errors,
+            fullError: error
+          });
           this.messageService.add({
             severity: 'error',
             summary: 'Error',
-            detail: 'Failed to upload profile photo'
+            detail: error?.error?.message || 'Failed to upload profile photo'
           });
         }
       });
@@ -735,9 +1270,34 @@ export class WorkerProfileComponent implements OnInit, AfterViewInit {
 
   // Handle image loading errors
   onImageError(event: any): void {
-    console.error('Failed to load profile image:', event);
-    // The template will automatically fall back to the placeholder
-    // since the condition checks for the presence of profile_photo_url/path
+    const profile = this.profile();
+    console.warn('Failed to load profile image. URL:', event.target?.src);
+    console.warn('Current profile data:', profile);
+    console.warn('Profile photo path:', profile?.profile_photo_path);
+    console.warn('Profile photo URL:', profile?.profile_photo_url);
+    
+    // Try to generate a new URL from the path
+    if (profile?.profile_photo_path && !profile?.profile_photo_url) {
+      const newUrl = `http://localhost:8000/storage/${profile.profile_photo_path}?t=${Date.now()}`;
+      console.warn('Attempting to use generated URL:', newUrl);
+      
+      // Update the profile with the new URL
+      const updatedProfile = {
+        ...profile,
+        profile_photo_url: newUrl
+      };
+      this.workerProfileService.profile.set(updatedProfile);
+      
+      // Try to reload the image
+      if (event.target) {
+        event.target.src = newUrl;
+      }
+    } else {
+      // Hide the broken image element
+      if (event.target) {
+        event.target.style.display = 'none';
+      }
+    }
   }
 
   // Helper methods
@@ -1057,12 +1617,12 @@ export class WorkerProfileComponent implements OnInit, AfterViewInit {
       date_of_birth: profile?.birth_date,
       gender: profile?.gender,
       nationality: profile?.nationality,
-      location: profile?.current_country,
-      languages: profile?.interests || [] // Using interests as languages for now
+      current_country: profile?.current_country || profile?.country_of_residence,
+      languages: profile?.personal_information?.languages || [] // Use the languages field from personal_information
     };
     
     // Only return if we have at least one field
-    if (record.date_of_birth || record.gender || record.nationality || record.location) {
+    if (record.date_of_birth || record.gender || record.nationality || record.current_country) {
       return [record];
     }
     

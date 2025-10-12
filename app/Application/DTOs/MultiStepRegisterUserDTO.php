@@ -30,10 +30,11 @@ class MultiStepRegisterUserDTO
         public readonly ?string $currentCountry = null,
         public readonly ?array $keyskills = null,
         public readonly ?array $interests = null,
+        public readonly ?array $languages = null,
         public readonly ?string $bio = null,
         public readonly ?array $desired_job_titles = null,
         public readonly ?array $desired_countries = null,
-        public readonly ?string $profilePhoto = null
+        public readonly mixed $profilePhoto = null
     ) {}
 
     /**
@@ -100,6 +101,7 @@ class MultiStepRegisterUserDTO
             currentCountry: $data['currentCountry'] ?? null,
             keyskills: $data['keyskills'] ?? null,
             interests: $data['interests'] ?? null,
+            languages: $data['languages'] ?? null,
             bio: $data['bio'] ?? null,
             desired_job_titles: $data['desired_job_titles'] ?? null,
             desired_countries: $data['desired_countries'] ?? null,
@@ -148,6 +150,7 @@ class MultiStepRegisterUserDTO
             'keyskills' => $this->keyskills,
             'skills' => $this->keyskills, // Also populate skills for compatibility
             'interests' => $this->interests,
+            'languages' => $this->languages,
             'bio' => $this->bio,
             'desired_job_titles' => $this->desired_job_titles,
             'desired_countries' => $this->desired_countries,
@@ -157,7 +160,7 @@ class MultiStepRegisterUserDTO
     /**
      * Get profile photo data.
      */
-    public function getProfilePhoto(): ?string
+    public function getProfilePhoto(): mixed
     {
         return $this->profilePhoto;
     }

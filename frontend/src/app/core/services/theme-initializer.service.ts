@@ -1,4 +1,4 @@
-import { Injectable, inject, effect } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import { ThemeService } from './theme.service';
 
 @Injectable({
@@ -24,17 +24,6 @@ export class ThemeInitializerService {
       body.classList.add('light-theme');
     }
     
-    // Use effect to listen for theme changes and update body class
-    effect(() => {
-      const isDark = this.themeService.isDarkMode();
-      body.classList.remove('light-theme', 'dark-theme');
-      if (isDark) {
-        body.classList.add('dark-theme');
-      } else {
-        body.classList.add('light-theme');
-      }
-    });
-    
     // Apply theme to document root
     this.applyThemeToDocument();
   }
@@ -49,14 +38,5 @@ export class ThemeInitializerService {
     // Apply CSS custom properties
     root.style.setProperty('--primary-color', this.themeService.primaryColor());
     root.style.setProperty('--surface-color', this.themeService.surfaceColor());
-    
-    // Use effect to listen for theme changes and update document
-    effect(() => {
-      const theme = this.themeService.currentTheme();
-      root.setAttribute('data-theme', theme.mode);
-      root.setAttribute('data-dark-mode', theme.isDark.toString());
-      root.style.setProperty('--primary-color', theme.primaryColor);
-      root.style.setProperty('--surface-color', theme.surfaceColor);
-    });
   }
 }

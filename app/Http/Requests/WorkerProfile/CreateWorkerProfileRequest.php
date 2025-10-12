@@ -3,6 +3,11 @@
 namespace App\Http\Requests\WorkerProfile;
 
 use Illuminate\Foundation\Http\FormRequest;
+use App\Enums\Skill;
+use App\Enums\Interest;
+use App\Enums\Profession;
+use App\Enums\JobTitle;
+use App\Enums\Country;
 
 /**
  * Create Worker Profile Request
@@ -35,6 +40,18 @@ class CreateWorkerProfileRequest extends FormRequest
                 'max:100',
                 'regex:/^[a-zA-Z\s]+$/'
             ],
+        'profession' => [
+            'sometimes',
+            Profession::getValidationRule()
+        ],
+        'desired_job_titles.*' => [
+            'sometimes',
+            JobTitle::getValidationRule()
+        ],
+        'desired_countries.*' => [
+            'sometimes',
+            Country::getValidationRule()
+        ],
             'education' => [
                 'sometimes',
                 'string',
@@ -52,9 +69,15 @@ class CreateWorkerProfileRequest extends FormRequest
                 'max:20' // Maximum 20 skills
             ],
             'skills.*' => [
-                'string',
-                'max:50',
-                'distinct'
+                Skill::getValidationRule()
+            ],
+            'keyskills' => [
+                'sometimes',
+                'array',
+                'max:20' // Maximum 20 skills
+            ],
+            'keyskills.*' => [
+                Skill::getValidationRule()
             ],
             'interests' => [
                 'sometimes',
@@ -62,9 +85,7 @@ class CreateWorkerProfileRequest extends FormRequest
                 'max:10' // Maximum 10 interests
             ],
             'interests.*' => [
-                'string',
-                'max:50',
-                'distinct'
+                Interest::getValidationRule()
             ],
             'cv' => [
                 'sometimes',
@@ -101,11 +122,16 @@ class CreateWorkerProfileRequest extends FormRequest
     {
         return [
             'nationality.regex' => 'Nationality must only contain letters and spaces.',
+            'profession.in' => 'Invalid profession selected. Please choose from the available options.',
+        'desired_job_titles.*.in' => 'Invalid job title selected. Please choose from the available options.',
+        'desired_countries.*.in' => 'Invalid country selected. Please choose from the available options.',
             'experience.max' => 'Experience cannot exceed 50 years.',
             'skills.max' => 'You can add a maximum of 20 skills.',
-            'skills.*.distinct' => 'Skills must be unique.',
+            'skills.*.in' => 'Invalid skill selected. Please choose from the available options.',
+            'keyskills.max' => 'You can add a maximum of 20 key skills.',
+            'keyskills.*.in' => 'Invalid skill selected. Please choose from the available options.',
             'interests.max' => 'You can add a maximum of 10 interests.',
-            'interests.*.distinct' => 'Interests must be unique.',
+            'interests.*.in' => 'Invalid interest selected. Please choose from the available options.',
             'cv.mimes' => 'CV must be a PDF, DOC, or DOCX file.',
             'cv.max' => 'CV file size cannot exceed 5MB.',
         ];

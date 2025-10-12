@@ -4,6 +4,7 @@ namespace App\Http\Requests\Auth;
 
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rules\Password;
+use App\Enums\EducationLevel;
 
 /**
  * Multi-Step Register Request
@@ -81,7 +82,7 @@ class MultiStepRegisterRequest extends FormRequest
             'highestEducation' => [
                 'required',
                 'string',
-                'in:basic,masters,doctorate'
+                'in:' . implode(',', EducationLevel::values())
             ],
             'course' => [
                 'required',
@@ -102,34 +103,29 @@ class MultiStepRegisterRequest extends FormRequest
                 'nullable',
                 'array'
             ],
-            'education_records.*.institution' => [
+            'education_records.*.education_level' => [
+                'required',
+                'string',
+                'in:' . implode(',', EducationLevel::values())
+            ],
+            'education_records.*.university' => [
                 'required',
                 'string',
                 'max:255'
             ],
-            'education_records.*.degree' => [
+            'education_records.*.major' => [
                 'required',
                 'string',
                 'max:255'
             ],
-            'education_records.*.field_of_study' => [
+            'education_records.*.education_country' => [
                 'required',
                 'string',
                 'max:255'
             ],
-            'education_records.*.start_date' => [
-                'required',
+            'education_records.*.graduation_date' => [
+                'nullable',
                 'date'
-            ],
-            'education_records.*.end_date' => [
-                'nullable',
-                'date',
-                'after:education_records.*.start_date'
-            ],
-            'education_records.*.description' => [
-                'nullable',
-                'string',
-                'max:1000'
             ],
             
             // Work experience
@@ -143,18 +139,28 @@ class MultiStepRegisterRequest extends FormRequest
                 'nullable',
                 'array'
             ],
-            'work_experience.*.company' => [
+            'work_experience.*.job_title' => [
                 'required',
                 'string',
                 'max:255'
             ],
-            'work_experience.*.position' => [
+            'work_experience.*.company_name' => [
                 'required',
                 'string',
                 'max:255'
             ],
-            'work_experience.*.location' => [
+            'work_experience.*.company_industry' => [
+                'nullable',
+                'string',
+                'max:255'
+            ],
+            'work_experience.*.job_location' => [
                 'required',
+                'string',
+                'max:255'
+            ],
+            'work_experience.*.city' => [
+                'nullable',
                 'string',
                 'max:255'
             ],
@@ -167,12 +173,12 @@ class MultiStepRegisterRequest extends FormRequest
                 'date',
                 'after:work_experience.*.start_date'
             ],
-            'work_experience.*.current' => [
+            'work_experience.*.is_current_job' => [
                 'nullable',
                 'boolean'
             ],
             'work_experience.*.description' => [
-                'required',
+                'nullable',
                 'string',
                 'max:1000'
             ],
@@ -206,6 +212,14 @@ class MultiStepRegisterRequest extends FormRequest
                 'string',
                 'max:100'
             ],
+            'languages' => [
+                'nullable',
+                'array'
+            ],
+            'languages.*' => [
+                'string',
+                'max:50'
+            ],
             'bio' => [
                 'nullable',
                 'string',
@@ -230,14 +244,14 @@ class MultiStepRegisterRequest extends FormRequest
                 'max:255'
             ],
             
-            // Profile photo (optional - not implemented yet)
-            // 'profilePhoto' => [
-            //     'nullable',
-            //     'file',
-            //     'image',
-            //     'mimes:jpeg,png,jpg,gif',
-            //     'max:3072' // 3MB
-            // ]
+            // Profile photo (optional)
+            'profilePhoto' => [
+                'nullable',
+                'file',
+                'image',
+                'mimes:jpeg,png,jpg,gif',
+                'max:3072' // 3MB
+            ]
         ];
     }
 
@@ -281,10 +295,10 @@ class MultiStepRegisterRequest extends FormRequest
             'keyskills.*.required' => 'Each skill is required',
             'keyskills.*.max' => 'Each skill must not exceed 100 characters',
             
-            // Profile photo error messages (not implemented yet)
-            // 'profilePhoto.image' => 'Profile photo must be an image',
-            // 'profilePhoto.mimes' => 'Profile photo must be a JPEG, PNG, JPG, or GIF file',
-            // 'profilePhoto.max' => 'Profile photo must not exceed 3MB'
+            // Profile photo error messages
+            'profilePhoto.image' => 'Profile photo must be an image',
+            'profilePhoto.mimes' => 'Profile photo must be a JPEG, PNG, JPG, or GIF file',
+            'profilePhoto.max' => 'Profile photo must not exceed 3MB'
         ];
     }
 

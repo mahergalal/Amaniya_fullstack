@@ -9,6 +9,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use App\Models\User;
 use App\Enums\Gender;
 use App\Enums\ProfessionalLevel;
+use App\Enums\Profession;
 
 /**
  * WorkerProfile Entity
@@ -46,6 +47,7 @@ class WorkerProfile extends Model
         'phone_number',
         'phone_country_code',
         'nationality',
+        'profession',
         'education',
         'highest_education',
         'course',
@@ -58,6 +60,7 @@ class WorkerProfile extends Model
         'skills',
         'keyskills',
         'interests',
+        'languages',
         'desired_professional_level',
         'desired_job_titles',
         'desired_countries',
@@ -73,9 +76,11 @@ class WorkerProfile extends Model
     protected $casts = [
         'birth_date' => 'date',
         'gender' => Gender::class,
+        'profession' => Profession::class,
         'skills' => 'array',
         'keyskills' => 'array',
         'interests' => 'array',
+        'languages' => 'array',
         'education_records' => 'array',
         'work_experiences' => 'array',
         'desired_job_titles' => 'array',

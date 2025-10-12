@@ -11,7 +11,7 @@ namespace App\Enums;
  * @OA\Schema(
  *     schema="Gender",
  *     type="string",
- *     enum={"male", "female"},
+ *     enum={"male", "female", "other"},
  *     description="Gender options for user profiles",
  *     example="male"
  * )
@@ -20,6 +20,7 @@ enum Gender: string
 {
     case MALE = 'male';
     case FEMALE = 'female';
+    case OTHER = 'other';
 
     /**
      * Get all gender values as an array.
@@ -37,6 +38,7 @@ enum Gender: string
         return match ($this) {
             self::MALE => 'Male',
             self::FEMALE => 'Female',
+            self::OTHER => 'Other',
         };
     }
 
@@ -48,6 +50,7 @@ enum Gender: string
         return match ($this) {
             self::MALE => 'Male gender',
             self::FEMALE => 'Female gender',
+            self::OTHER => 'Other gender',
         };
     }
 

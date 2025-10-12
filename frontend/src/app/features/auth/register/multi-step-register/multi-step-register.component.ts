@@ -11,6 +11,7 @@ import { DividerModule } from 'primeng/divider';
 import { CheckboxModule } from 'primeng/checkbox';
 import { DropdownModule } from 'primeng/dropdown';
 import { ChipsModule } from 'primeng/chips';
+import { MultiSelectModule } from 'primeng/multiselect';
 import { FileUploadModule } from 'primeng/fileupload';
 import { DialogModule } from 'primeng/dialog';
 import { ProgressBarModule } from 'primeng/progressbar';
@@ -18,6 +19,7 @@ import { CalendarModule } from 'primeng/calendar';
 import { InputTextareaModule } from 'primeng/inputtextarea';
 import { InputNumberModule } from 'primeng/inputnumber';
 import { AuthService } from '../../../../core/services/auth.service';
+import { WorkerProfileService } from '../../../../core/services/worker-profile.service';
 import { UserRole } from '../../../../core/models';
 
 export interface EducationRecord {
@@ -62,8 +64,10 @@ export interface RegistrationData {
   // Step 4: Personal Details
   nationality: string;
   currentCountry: string;
+  profession: string;
   keyskills: string[];
   interests?: string[];
+  languages?: string[];
   bio?: string;
   
   // Step 5: Job Preferences
@@ -90,6 +94,7 @@ export interface RegistrationData {
     CheckboxModule,
     DropdownModule,
     ChipsModule,
+    MultiSelectModule,
     FileUploadModule,
     DialogModule,
     ProgressBarModule,
@@ -103,11 +108,13 @@ export interface RegistrationData {
 export class MultiStepRegisterComponent implements OnDestroy {
   private fb = inject(FormBuilder);
   private authService = inject(AuthService);
+  private workerProfileService = inject(WorkerProfileService);
   private router = inject(Router);
 
   currentStep = signal(1);
   totalSteps = 6;
   isLoading = this.authService.isLoading;
+  isUploadingPhoto = signal(false);
   errorMessage: string = '';
   showPhotoAdjustment = signal(false);
   imagePreviewUrl: string | null = null;
@@ -169,9 +176,13 @@ export class MultiStepRegisterComponent implements OnDestroy {
   educationLevels = [
     { label: 'High School', value: 'high_school' },
     { label: 'Diploma', value: 'diploma' },
+    { label: 'Associate Degree', value: 'associate' },
     { label: 'Bachelor\'s Degree', value: 'bachelor' },
-    { label: 'Master\'s Degree', value: 'masters' },
-    { label: 'Doctorate', value: 'doctorate' }
+    { label: 'Master\'s Degree', value: 'master' },
+    { label: 'PhD', value: 'phd' },
+    { label: 'Professional Certification', value: 'certification' },
+    { label: 'Bootcamp', value: 'bootcamp' },
+    { label: 'Self-Taught', value: 'self_taught' }
   ];
   
   courses = [
@@ -294,6 +305,1051 @@ export class MultiStepRegisterComponent implements OnDestroy {
     'French'
   ];
 
+  // Skills options based on backend enum
+  skills = [
+    // Programming Languages
+    { label: 'PHP', value: 'php' },
+    { label: 'JavaScript', value: 'javascript' },
+    { label: 'TypeScript', value: 'typescript' },
+    { label: 'Python', value: 'python' },
+    { label: 'Java', value: 'java' },
+    { label: 'C#', value: 'c_sharp' },
+    { label: 'C++', value: 'cpp' },
+    { label: 'Ruby', value: 'ruby' },
+    { label: 'Go', value: 'go' },
+    { label: 'Rust', value: 'rust' },
+    { label: 'Swift', value: 'swift' },
+    { label: 'Kotlin', value: 'kotlin' },
+    { label: 'Scala', value: 'scala' },
+    { label: 'Perl', value: 'perl' },
+    
+    // Web Technologies
+    { label: 'HTML', value: 'html' },
+    { label: 'CSS', value: 'css' },
+    { label: 'React', value: 'react' },
+    { label: 'Vue.js', value: 'vue' },
+    { label: 'Angular', value: 'angular' },
+    { label: 'Svelte', value: 'svelte' },
+    { label: 'Node.js', value: 'node_js' },
+    { label: 'Express.js', value: 'express' },
+    { label: 'Laravel', value: 'laravel' },
+    { label: 'Django', value: 'django' },
+    { label: 'Flask', value: 'flask' },
+    { label: 'Ruby on Rails', value: 'rails' },
+    { label: 'ASP.NET', value: 'asp_net' },
+    { label: 'Spring Framework', value: 'spring' },
+    
+    // Databases
+    { label: 'MySQL', value: 'mysql' },
+    { label: 'PostgreSQL', value: 'postgresql' },
+    { label: 'MongoDB', value: 'mongodb' },
+    { label: 'Redis', value: 'redis' },
+    { label: 'Elasticsearch', value: 'elasticsearch' },
+    { label: 'Oracle', value: 'oracle' },
+    { label: 'SQL Server', value: 'sql_server' },
+    { label: 'SQLite', value: 'sqlite' },
+    { label: 'Cassandra', value: 'cassandra' },
+    
+    // Cloud & DevOps
+    { label: 'Amazon Web Services (AWS)', value: 'aws' },
+    { label: 'Microsoft Azure', value: 'azure' },
+    { label: 'Google Cloud Platform (GCP)', value: 'gcp' },
+    { label: 'Docker', value: 'docker' },
+    { label: 'Kubernetes', value: 'kubernetes' },
+    { label: 'Jenkins', value: 'jenkins' },
+    { label: 'GitLab CI/CD', value: 'gitlab_ci' },
+    { label: 'GitHub Actions', value: 'github_actions' },
+    { label: 'Terraform', value: 'terraform' },
+    { label: 'Ansible', value: 'ansible' },
+    { label: 'Chef', value: 'chef' },
+    { label: 'Puppet', value: 'puppet' },
+    
+    // Mobile Development
+    { label: 'React Native', value: 'react_native' },
+    { label: 'Flutter', value: 'flutter' },
+    { label: 'Xamarin', value: 'xamarin' },
+    { label: 'Ionic', value: 'ionic' },
+    { label: 'Cordova', value: 'cordova' },
+    
+    // Data Science & AI
+    { label: 'Machine Learning', value: 'machine_learning' },
+    { label: 'Deep Learning', value: 'deep_learning' },
+    { label: 'TensorFlow', value: 'tensorflow' },
+    { label: 'PyTorch', value: 'pytorch' },
+    { label: 'Pandas', value: 'pandas' },
+    { label: 'NumPy', value: 'numpy' },
+    { label: 'SciPy', value: 'scipy' },
+    { label: 'R', value: 'r' },
+    { label: 'MATLAB', value: 'matlab' },
+    
+    // Design & UI/UX
+    { label: 'Adobe Photoshop', value: 'photoshop' },
+    { label: 'Adobe Illustrator', value: 'illustrator' },
+    { label: 'Figma', value: 'figma' },
+    { label: 'Sketch', value: 'sketch' },
+    { label: 'Adobe XD', value: 'adobe_xd' },
+    { label: 'UI Design', value: 'ui_design' },
+    { label: 'UX Design', value: 'ux_design' },
+    { label: 'Web Design', value: 'web_design' },
+    { label: 'Graphic Design', value: 'graphic_design' },
+    
+    // Project Management & Tools
+    { label: 'Agile Methodology', value: 'agile' },
+    { label: 'Scrum', value: 'scrum' },
+    { label: 'Kanban', value: 'kanban' },
+    { label: 'Jira', value: 'jira' },
+    { label: 'Confluence', value: 'confluence' },
+    { label: 'Trello', value: 'trello' },
+    { label: 'Asana', value: 'asana' },
+    { label: 'Slack', value: 'slack' },
+    { label: 'Microsoft Teams', value: 'microsoft_teams' },
+    
+    // Business & Soft Skills
+    { label: 'Project Management', value: 'project_management' },
+    { label: 'Leadership', value: 'leadership' },
+    { label: 'Communication', value: 'communication' },
+    { label: 'Problem Solving', value: 'problem_solving' },
+    { label: 'Team Collaboration', value: 'team_collaboration' },
+    { label: 'Time Management', value: 'time_management' },
+    { label: 'Critical Thinking', value: 'critical_thinking' },
+    { label: 'Adaptability', value: 'adaptability' },
+    
+    // Marketing & Sales
+    { label: 'Digital Marketing', value: 'digital_marketing' },
+    { label: 'SEO (Search Engine Optimization)', value: 'seo' },
+    { label: 'SEM (Search Engine Marketing)', value: 'sem' },
+    { label: 'Social Media Marketing', value: 'social_media_marketing' },
+    { label: 'Content Marketing', value: 'content_marketing' },
+    { label: 'Email Marketing', value: 'email_marketing' },
+    { label: 'Analytics', value: 'analytics' },
+    { label: 'Sales', value: 'sales' },
+    
+    // Finance & Accounting
+    { label: 'Financial Analysis', value: 'financial_analysis' },
+    { label: 'Accounting', value: 'accounting' },
+    { label: 'Bookkeeping', value: 'bookkeeping' },
+    { label: 'Tax Preparation', value: 'tax_preparation' },
+    { label: 'Auditing', value: 'auditing' },
+    { label: 'Financial Modeling', value: 'financial_modeling' },
+    
+    // Other Technical Skills
+    { label: 'Linux', value: 'linux' },
+    { label: 'Bash Scripting', value: 'bash' },
+    { label: 'PowerShell', value: 'powershell' },
+    { label: 'API Development', value: 'api_development' },
+    { label: 'Microservices', value: 'microservices' },
+    { label: 'REST API', value: 'rest_api' },
+    { label: 'GraphQL', value: 'graphql' },
+    { label: 'SOAP', value: 'soap' },
+    { label: 'Web Services', value: 'web_services' }
+  ];
+
+  // Interests options based on backend enum
+  interests = [
+    // Technology & Development
+    { label: 'Web Development', value: 'web_development' },
+    { label: 'Mobile Development', value: 'mobile_development' },
+    { label: 'Game Development', value: 'game_development' },
+    { label: 'Artificial Intelligence', value: 'artificial_intelligence' },
+    { label: 'Machine Learning', value: 'machine_learning' },
+    { label: 'Data Science', value: 'data_science' },
+    { label: 'Blockchain', value: 'blockchain' },
+    { label: 'Cybersecurity', value: 'cybersecurity' },
+    { label: 'Cloud Computing', value: 'cloud_computing' },
+    { label: 'DevOps', value: 'devops' },
+    { label: 'Internet of Things (IoT)', value: 'iot' },
+    { label: 'Augmented & Virtual Reality (AR/VR)', value: 'ar_vr' },
+    { label: 'Quantum Computing', value: 'quantum_computing' },
+    
+    // Business & Entrepreneurship
+    { label: 'Startups', value: 'startups' },
+    { label: 'Entrepreneurship', value: 'entrepreneurship' },
+    { label: 'Business Development', value: 'business_development' },
+    { label: 'Product Management', value: 'product_management' },
+    { label: 'Strategy', value: 'strategy' },
+    { label: 'Consulting', value: 'consulting' },
+    { label: 'Investment', value: 'investment' },
+    { label: 'Venture Capital', value: 'venture_capital' },
+    { label: 'E-commerce', value: 'e_commerce' },
+    { label: 'Software as a Service (SaaS)', value: 'saas' },
+    
+    // Design & Creative
+    { label: 'UI/UX Design', value: 'ui_ux_design' },
+    { label: 'Graphic Design', value: 'graphic_design' },
+    { label: 'Branding', value: 'branding' },
+    { label: 'Digital Art', value: 'digital_art' },
+    { label: 'Photography', value: 'photography' },
+    { label: 'Video Production', value: 'video_production' },
+    { label: 'Animation', value: 'animation' },
+    { label: 'Game Design', value: 'game_design' },
+    { label: 'Interior Design', value: 'interior_design' },
+    { label: 'Fashion Design', value: 'fashion_design' },
+    
+    // Marketing & Communication
+    { label: 'Digital Marketing', value: 'digital_marketing' },
+    { label: 'Content Creation', value: 'content_creation' },
+    { label: 'Social Media', value: 'social_media' },
+    { label: 'Brand Marketing', value: 'brand_marketing' },
+    { label: 'Influencer Marketing', value: 'influencer_marketing' },
+    { label: 'Public Relations (PR)', value: 'pr' },
+    { label: 'Communication', value: 'communication' },
+    { label: 'Journalism', value: 'journalism' },
+    { label: 'Copywriting', value: 'copywriting' },
+    { label: 'SEO Marketing', value: 'seo_marketing' },
+    
+    // Finance & Economics
+    { label: 'Financial Technology (FinTech)', value: 'financial_technology' },
+    { label: 'Investment Banking', value: 'investment_banking' },
+    { label: 'Personal Finance', value: 'personal_finance' },
+    { label: 'Cryptocurrency', value: 'cryptocurrency' },
+    { label: 'Trading', value: 'trading' },
+    { label: 'Economics', value: 'economics' },
+    { label: 'Risk Management', value: 'risk_management' },
+    { label: 'Insurance', value: 'insurance' },
+    { label: 'Real Estate', value: 'real_estate' },
+    { label: 'Wealth Management', value: 'wealth_management' },
+    
+    // Healthcare & Life Sciences
+    { label: 'Healthcare Technology', value: 'healthcare_tech' },
+    { label: 'Biotechnology', value: 'biotechnology' },
+    { label: 'Pharmaceuticals', value: 'pharmaceuticals' },
+    { label: 'Medical Research', value: 'medical_research' },
+    { label: 'Public Health', value: 'public_health' },
+    { label: 'Mental Health', value: 'mental_health' },
+    { label: 'Fitness', value: 'fitness' },
+    { label: 'Nutrition', value: 'nutrition' },
+    { label: 'Wellness', value: 'wellness' },
+    
+    // Education & Learning
+    { label: 'Education Technology (EdTech)', value: 'education_technology' },
+    { label: 'Online Learning', value: 'online_learning' },
+    { label: 'Training', value: 'training' },
+    { label: 'Curriculum Development', value: 'curriculum_development' },
+    { label: 'Language Learning', value: 'language_learning' },
+    { label: 'Teaching', value: 'teaching' },
+    { label: 'Research', value: 'research' },
+    { label: 'Academia', value: 'academia' },
+    
+    // Sustainability & Environment
+    { label: 'Sustainability', value: 'sustainability' },
+    { label: 'Clean Energy', value: 'clean_energy' },
+    { label: 'Environmental Science', value: 'environmental_science' },
+    { label: 'Climate Change', value: 'climate_change' },
+    { label: 'Green Technology', value: 'green_technology' },
+    { label: 'Recycling', value: 'recycling' },
+    { label: 'Conservation', value: 'conservation' },
+    
+    // Entertainment & Media
+    { label: 'Gaming', value: 'gaming' },
+    { label: 'Streaming', value: 'streaming' },
+    { label: 'Podcasting', value: 'podcasting' },
+    { label: 'Music Production', value: 'music_production' },
+    { label: 'Film Production', value: 'film_production' },
+    { label: 'Entertainment Technology', value: 'entertainment_tech' },
+    { label: 'Sports Technology', value: 'sports_tech' },
+    
+    // Travel & Hospitality
+    { label: 'Travel Technology', value: 'travel_tech' },
+    { label: 'Hospitality', value: 'hospitality' },
+    { label: 'Tourism', value: 'tourism' },
+    { label: 'Hotel Management', value: 'hotel_management' },
+    { label: 'Event Management', value: 'event_management' },
+    
+    // Transportation & Logistics
+    { label: 'Automotive Technology', value: 'automotive_tech' },
+    { label: 'Autonomous Vehicles', value: 'autonomous_vehicles' },
+    { label: 'Logistics', value: 'logistics' },
+    { label: 'Supply Chain', value: 'supply_chain' },
+    { label: 'Shipping', value: 'shipping' },
+    
+    // Agriculture & Food Tech
+    { label: 'Agriculture Technology', value: 'agriculture_tech' },
+    { label: 'Food Technology', value: 'food_technology' },
+    { label: 'Sustainable Farming', value: 'sustainable_farming' },
+    { label: 'Food Safety', value: 'food_safety' },
+    
+    // Manufacturing & Industrial
+    { label: 'Industrial Automation', value: 'industrial_automation' },
+    { label: 'Robotics', value: 'robotics' },
+    { label: 'Manufacturing', value: 'manufacturing' },
+    { label: 'Quality Control', value: 'quality_control' },
+    { label: 'Procurement', value: 'procurement' },
+    
+    // Government & Public Sector
+    { label: 'Government Technology', value: 'government_tech' },
+    { label: 'Public Policy', value: 'public_policy' },
+    { label: 'Civic Technology', value: 'civic_tech' },
+    { label: 'Urban Planning', value: 'urban_planning' },
+    { label: 'Law Enforcement Technology', value: 'law_enforcement_tech' },
+    
+    // Non-Profit & Social Impact
+    { label: 'Social Impact', value: 'social_impact' },
+    { label: 'Non-Profit', value: 'non_profit' },
+    { label: 'Charity Work', value: 'charity_work' },
+    { label: 'Community Development', value: 'community_development' },
+    { label: 'Humanitarian Work', value: 'humanitarian_work' }
+  ];
+
+  // Professions options based on backend enum
+  professions = [
+    // Information Technology & Software Development
+    { label: 'Software Engineer', value: 'software_engineer' },
+    { label: 'Web Developer', value: 'web_developer' },
+    { label: 'Mobile Developer', value: 'mobile_developer' },
+    { label: 'Full Stack Developer', value: 'full_stack_developer' },
+    { label: 'Frontend Developer', value: 'frontend_developer' },
+    { label: 'Backend Developer', value: 'backend_developer' },
+    { label: 'DevOps Engineer', value: 'devops_engineer' },
+    { label: 'Data Scientist', value: 'data_scientist' },
+    { label: 'Data Analyst', value: 'data_analyst' },
+    { label: 'Machine Learning Engineer', value: 'machine_learning_engineer' },
+    { label: 'AI Engineer', value: 'ai_engineer' },
+    { label: 'Cybersecurity Analyst', value: 'cybersecurity_analyst' },
+    { label: 'Network Administrator', value: 'network_administrator' },
+    { label: 'System Administrator', value: 'system_administrator' },
+    { label: 'Database Administrator', value: 'database_administrator' },
+    { label: 'QA Engineer', value: 'qa_engineer' },
+    { label: 'Testing Engineer', value: 'testing_engineer' },
+    { label: 'Technical Architect', value: 'technical_architect' },
+    { label: 'Solutions Architect', value: 'solutions_architect' },
+    { label: 'Cloud Architect', value: 'cloud_architect' },
+
+    // Business & Management
+    { label: 'Business Analyst', value: 'business_analyst' },
+    { label: 'Project Manager', value: 'project_manager' },
+    { label: 'Product Manager', value: 'product_manager' },
+    { label: 'Program Manager', value: 'program_manager' },
+    { label: 'Scrum Master', value: 'scrum_master' },
+    { label: 'Business Development Manager', value: 'business_development_manager' },
+    { label: 'Operations Manager', value: 'operations_manager' },
+    { label: 'General Manager', value: 'general_manager' },
+    { label: 'Chief Executive Officer', value: 'chief_executive_officer' },
+    { label: 'Chief Technology Officer', value: 'chief_technology_officer' },
+    { label: 'Chief Operating Officer', value: 'chief_operating_officer' },
+    { label: 'Chief Marketing Officer', value: 'chief_marketing_officer' },
+    { label: 'Chief Financial Officer', value: 'chief_financial_officer' },
+
+    // Sales & Marketing
+    { label: 'Sales Representative', value: 'sales_representative' },
+    { label: 'Sales Manager', value: 'sales_manager' },
+    { label: 'Account Manager', value: 'account_manager' },
+    { label: 'Business Development Representative', value: 'business_development_representative' },
+    { label: 'Marketing Specialist', value: 'marketing_specialist' },
+    { label: 'Digital Marketing Specialist', value: 'digital_marketing_specialist' },
+    { label: 'Social Media Manager', value: 'social_media_manager' },
+    { label: 'Content Marketer', value: 'content_marketer' },
+    { label: 'Brand Manager', value: 'brand_manager' },
+    { label: 'Marketing Manager', value: 'marketing_manager' },
+    { label: 'SEO Specialist', value: 'seo_specialist' },
+    { label: 'PPC Specialist', value: 'ppc_specialist' },
+
+    // Finance & Accounting
+    { label: 'Accountant', value: 'accountant' },
+    { label: 'Financial Analyst', value: 'financial_analyst' },
+    { label: 'Financial Advisor', value: 'financial_advisor' },
+    { label: 'Investment Banker', value: 'investment_banker' },
+    { label: 'Risk Analyst', value: 'risk_analyst' },
+    { label: 'Auditor', value: 'auditor' },
+    { label: 'Tax Advisor', value: 'tax_advisor' },
+    { label: 'Treasury Analyst', value: 'treasury_analyst' },
+    { label: 'Budget Analyst', value: 'budget_analyst' },
+    { label: 'Credit Analyst', value: 'credit_analyst' },
+    { label: 'Finance Manager', value: 'finance_manager' },
+    { label: 'Controller', value: 'controller' },
+
+    // Human Resources
+    { label: 'HR Specialist', value: 'hr_specialist' },
+    { label: 'HR Manager', value: 'hr_manager' },
+    { label: 'Recruiter', value: 'recruiter' },
+    { label: 'Talent Acquisition Specialist', value: 'talent_acquisition_specialist' },
+    { label: 'Compensation Analyst', value: 'compensation_analyst' },
+    { label: 'Training Specialist', value: 'training_specialist' },
+    { label: 'Organizational Development Specialist', value: 'organizational_development_specialist' },
+
+    // Healthcare & Medical
+    { label: 'Doctor', value: 'doctor' },
+    { label: 'Nurse', value: 'nurse' },
+    { label: 'Pharmacist', value: 'pharmacist' },
+    { label: 'Dentist', value: 'dentist' },
+    { label: 'Physiotherapist', value: 'physiotherapist' },
+    { label: 'Psychologist', value: 'psychologist' },
+    { label: 'Medical Technician', value: 'medical_technician' },
+    { label: 'Radiologist', value: 'radiologist' },
+    { label: 'Surgeon', value: 'surgeon' },
+    { label: 'Pediatrician', value: 'pediatrician' },
+    { label: 'Cardiologist', value: 'cardiologist' },
+    { label: 'Neurologist', value: 'neurologist' },
+    { label: 'Dermatologist', value: 'dermatologist' },
+
+    // Engineering
+    { label: 'Civil Engineer', value: 'civil_engineer' },
+    { label: 'Mechanical Engineer', value: 'mechanical_engineer' },
+    { label: 'Electrical Engineer', value: 'electrical_engineer' },
+    { label: 'Chemical Engineer', value: 'chemical_engineer' },
+    { label: 'Aerospace Engineer', value: 'aerospace_engineer' },
+    { label: 'Biomedical Engineer', value: 'biomedical_engineer' },
+    { label: 'Environmental Engineer', value: 'environmental_engineer' },
+    { label: 'Industrial Engineer', value: 'industrial_engineer' },
+    { label: 'Petroleum Engineer', value: 'petroleum_engineer' },
+    { label: 'Nuclear Engineer', value: 'nuclear_engineer' },
+
+    // Education & Training
+    { label: 'Teacher', value: 'teacher' },
+    { label: 'Professor', value: 'professor' },
+    { label: 'Principal', value: 'principal' },
+    { label: 'Education Coordinator', value: 'education_coordinator' },
+    { label: 'Curriculum Developer', value: 'curriculum_developer' },
+    { label: 'Trainer', value: 'trainer' },
+    { label: 'Instructor', value: 'instructor' },
+    { label: 'Tutor', value: 'tutor' },
+    { label: 'Librarian', value: 'librarian' },
+    { label: 'Researcher', value: 'researcher' },
+
+    // Legal & Compliance
+    { label: 'Lawyer', value: 'lawyer' },
+    { label: 'Paralegal', value: 'paralegal' },
+    { label: 'Judge', value: 'judge' },
+    { label: 'Prosecutor', value: 'prosecutor' },
+    { label: 'Legal Advisor', value: 'legal_advisor' },
+    { label: 'Compliance Officer', value: 'compliance_officer' },
+    { label: 'Contract Manager', value: 'contract_manager' },
+
+    // Media & Communications
+    { label: 'Journalist', value: 'journalist' },
+    { label: 'Editor', value: 'editor' },
+    { label: 'Writer', value: 'writer' },
+    { label: 'Copywriter', value: 'copywriter' },
+    { label: 'Graphic Designer', value: 'graphic_designer' },
+    { label: 'UI/UX Designer', value: 'ui_ux_designer' },
+    { label: 'Web Designer', value: 'web_designer' },
+    { label: 'Video Editor', value: 'video_editor' },
+    { label: 'Photographer', value: 'photographer' },
+    { label: 'Producer', value: 'producer' },
+    { label: 'Director', value: 'director' },
+    { label: 'Visual Designer', value: 'visual_designer' },
+    { label: 'Data Visualization Specialist', value: 'data_visualization_specialist' },
+    { label: 'Brand Designer', value: 'brand_designer' },
+    { label: 'Creative Director', value: 'creative_director' },
+    { label: 'Motion Graphics Designer', value: 'motion_graphics_designer' },
+    { label: 'Print Designer', value: 'print_designer' },
+    { label: 'Packaging Designer', value: 'packaging_designer' },
+    { label: 'Illustrator', value: 'illustrator' },
+    { label: 'Infographics Designer', value: 'infographics_designer' },
+
+    // Customer Service & Support
+    { label: 'Customer Service Representative', value: 'customer_service_representative' },
+    { label: 'Customer Success Manager', value: 'customer_success_manager' },
+    { label: 'Technical Support Specialist', value: 'technical_support_specialist' },
+    { label: 'Help Desk Analyst', value: 'help_desk_analyst' },
+    { label: 'Call Center Agent', value: 'call_center_agent' },
+
+    // Supply Chain & Logistics
+    { label: 'Logistics Coordinator', value: 'logistics_coordinator' },
+    { label: 'Supply Chain Manager', value: 'supply_chain_manager' },
+    { label: 'Procurement Specialist', value: 'procurement_specialist' },
+    { label: 'Inventory Manager', value: 'inventory_manager' },
+    { label: 'Warehouse Manager', value: 'warehouse_manager' },
+    { label: 'Purchasing Manager', value: 'purchasing_manager' },
+
+    // Hospitality & Tourism
+    { label: 'Hotel Manager', value: 'hotel_manager' },
+    { label: 'Restaurant Manager', value: 'restaurant_manager' },
+    { label: 'Chef', value: 'chef' },
+    { label: 'Event Coordinator', value: 'event_coordinator' },
+    { label: 'Travel Agent', value: 'travel_agent' },
+    { label: 'Tour Guide', value: 'tour_guide' },
+
+    // Real Estate & Construction
+    { label: 'Real Estate Agent', value: 'real_estate_agent' },
+    { label: 'Real Estate Broker', value: 'real_estate_broker' },
+    { label: 'Property Manager', value: 'property_manager' },
+    { label: 'Architect', value: 'architect' },
+    { label: 'Construction Manager', value: 'construction_manager' },
+    { label: 'Project Coordinator', value: 'project_coordinator' },
+    { label: 'Site Engineer', value: 'site_engineer' },
+
+    // Retail & Sales
+    { label: 'Retail Manager', value: 'retail_manager' },
+    { label: 'Store Supervisor', value: 'store_supervisor' },
+    { label: 'Sales Associate', value: 'sales_associate' },
+    { label: 'Merchandiser', value: 'merchandiser' },
+    { label: 'Buyer', value: 'buyer' },
+    { label: 'Visual Merchandiser', value: 'visual_merchandiser' },
+
+    // Manufacturing & Production
+    { label: 'Production Manager', value: 'production_manager' },
+    { label: 'Quality Control Inspector', value: 'quality_control_inspector' },
+    { label: 'Manufacturing Engineer', value: 'manufacturing_engineer' },
+    { label: 'Maintenance Technician', value: 'maintenance_technician' },
+    { label: 'Operator', value: 'operator' },
+
+    // Transportation & Logistics
+    { label: 'Pilot', value: 'pilot' },
+    { label: 'Flight Attendant', value: 'flight_attendant' },
+    { label: 'Truck Driver', value: 'truck_driver' },
+    { label: 'Delivery Driver', value: 'delivery_driver' },
+    { label: 'Ship Captain', value: 'ship_captain' },
+    { label: 'Marine Engineer', value: 'marine_engineer' },
+
+    // Government & Public Service
+    { label: 'Government Official', value: 'government_official' },
+    { label: 'Policy Analyst', value: 'policy_analyst' },
+    { label: 'Public Administrator', value: 'public_administrator' },
+    { label: 'Diplomat', value: 'diplomat' },
+    { label: 'Police Officer', value: 'police_officer' },
+    { label: 'Firefighter', value: 'firefighter' },
+    { label: 'Emergency Medical Technician', value: 'emergency_medical_technician' },
+
+    // Arts & Entertainment
+    { label: 'Artist', value: 'artist' },
+    { label: 'Musician', value: 'musician' },
+    { label: 'Actor', value: 'actor' },
+    { label: 'Dancer', value: 'dancer' },
+    { label: 'Comedian', value: 'comedian' },
+    { label: 'Animator', value: 'animator' },
+    { label: 'Game Designer', value: 'game_designer' },
+    { label: 'Sound Engineer', value: 'sound_engineer' },
+    { label: 'Digital Artist', value: 'digital_artist' },
+    { label: 'Concept Artist', value: 'concept_artist' },
+    { label: 'Pattern Designer', value: 'pattern_designer' },
+    { label: 'Textile Designer', value: 'textile_designer' },
+    { label: 'Surface Designer', value: 'surface_designer' },
+    { label: 'Color Specialist', value: 'color_specialist' },
+    { label: 'Typography Designer', value: 'typography_designer' },
+
+    // Agriculture & Environment
+    { label: 'Agricultural Engineer', value: 'agricultural_engineer' },
+    { label: 'Environmental Scientist', value: 'environmental_scientist' },
+    { label: 'Conservationist', value: 'conservationist' },
+    { label: 'Veterinarian', value: 'veterinarian' },
+    { label: 'Animal Trainer', value: 'animal_trainer' },
+
+    // Other Professional Services
+    { label: 'Consultant', value: 'consultant' },
+    { label: 'Freelancer', value: 'freelancer' },
+    { label: 'Entrepreneur', value: 'entrepreneur' },
+    { label: 'Investor', value: 'investor' },
+    { label: 'Insurance Agent', value: 'insurance_agent' },
+    { label: 'Bank Teller', value: 'bank_teller' },
+    { label: 'Financial Planner', value: 'financial_planner' },
+    { label: 'Social Worker', value: 'social_worker' },
+    { label: 'Counselor', value: 'counselor' },
+    { label: 'Therapist', value: 'therapist' }
+  ];
+
+  // Job titles options based on backend enum
+  jobTitles = [
+    // Information Technology & Software Development
+    { label: 'Software Engineer', value: 'software_engineer' },
+    { label: 'Senior Software Engineer', value: 'senior_software_engineer' },
+    { label: 'Lead Software Engineer', value: 'lead_software_engineer' },
+    { label: 'Principal Software Engineer', value: 'principal_software_engineer' },
+    { label: 'Software Architect', value: 'software_architect' },
+    { label: 'Full Stack Developer', value: 'full_stack_developer' },
+    { label: 'Frontend Developer', value: 'frontend_developer' },
+    { label: 'Backend Developer', value: 'backend_developer' },
+    { label: 'Mobile Developer', value: 'mobile_developer' },
+    { label: 'iOS Developer', value: 'ios_developer' },
+    { label: 'Android Developer', value: 'android_developer' },
+    { label: 'React Developer', value: 'react_developer' },
+    { label: 'Angular Developer', value: 'angular_developer' },
+    { label: 'Vue Developer', value: 'vue_developer' },
+    { label: 'Node Developer', value: 'node_developer' },
+    { label: 'Python Developer', value: 'python_developer' },
+    { label: 'Java Developer', value: 'java_developer' },
+    { label: 'PHP Developer', value: 'php_developer' },
+    { label: '.NET Developer', value: 'dotnet_developer' },
+    { label: 'Ruby Developer', value: 'ruby_developer' },
+    { label: 'Go Developer', value: 'go_developer' },
+    { label: 'Rust Developer', value: 'rust_developer' },
+
+    // DevOps & Cloud
+    { label: 'DevOps Engineer', value: 'devops_engineer' },
+    { label: 'Senior DevOps Engineer', value: 'senior_devops_engineer' },
+    { label: 'Cloud Engineer', value: 'cloud_engineer' },
+    { label: 'AWS Engineer', value: 'aws_engineer' },
+    { label: 'Azure Engineer', value: 'azure_engineer' },
+    { label: 'GCP Engineer', value: 'gcp_engineer' },
+    { label: 'Kubernetes Engineer', value: 'kubernetes_engineer' },
+    { label: 'Docker Engineer', value: 'docker_engineer' },
+    { label: 'Infrastructure Engineer', value: 'infrastructure_engineer' },
+    { label: 'Site Reliability Engineer', value: 'site_reliability_engineer' },
+    { label: 'Platform Engineer', value: 'platform_engineer' },
+
+    // Data & AI
+    { label: 'Data Scientist', value: 'data_scientist' },
+    { label: 'Senior Data Scientist', value: 'senior_data_scientist' },
+    { label: 'Lead Data Scientist', value: 'lead_data_scientist' },
+    { label: 'Data Analyst', value: 'data_analyst' },
+    { label: 'Senior Data Analyst', value: 'senior_data_analyst' },
+    { label: 'Machine Learning Engineer', value: 'machine_learning_engineer' },
+    { label: 'AI Engineer', value: 'ai_engineer' },
+    { label: 'ML Engineer', value: 'ml_engineer' },
+    { label: 'Data Engineer', value: 'data_engineer' },
+    { label: 'Big Data Engineer', value: 'big_data_engineer' },
+    { label: 'BI Analyst', value: 'bi_analyst' },
+    { label: 'Data Architect', value: 'data_architect' },
+
+    // Quality Assurance & Testing
+    { label: 'QA Engineer', value: 'qa_engineer' },
+    { label: 'Senior QA Engineer', value: 'senior_qa_engineer' },
+    { label: 'Test Automation Engineer', value: 'test_automation_engineer' },
+    { label: 'Performance Engineer', value: 'performance_engineer' },
+    { label: 'Security Engineer', value: 'security_engineer' },
+    { label: 'Penetration Tester', value: 'penetration_tester' },
+    { label: 'Cybersecurity Analyst', value: 'cybersecurity_analyst' },
+
+    // System Administration
+    { label: 'System Administrator', value: 'system_administrator' },
+    { label: 'Senior System Administrator', value: 'senior_system_administrator' },
+    { label: 'Network Administrator', value: 'network_administrator' },
+    { label: 'Database Administrator', value: 'database_administrator' },
+    { label: 'Linux Administrator', value: 'linux_administrator' },
+    { label: 'Windows Administrator', value: 'windows_administrator' },
+
+    // Product & Project Management
+    { label: 'Product Manager', value: 'product_manager' },
+    { label: 'Senior Product Manager', value: 'senior_product_manager' },
+    { label: 'Lead Product Manager', value: 'lead_product_manager' },
+    { label: 'Product Owner', value: 'product_owner' },
+    { label: 'Project Manager', value: 'project_manager' },
+    { label: 'Senior Project Manager', value: 'senior_project_manager' },
+    { label: 'Program Manager', value: 'program_manager' },
+    { label: 'Scrum Master', value: 'scrum_master' },
+    { label: 'Agile Coach', value: 'agile_coach' },
+    { label: 'Technical Product Manager', value: 'technical_product_manager' },
+
+    // Business Analysis & Strategy
+    { label: 'Business Analyst', value: 'business_analyst' },
+    { label: 'Senior Business Analyst', value: 'senior_business_analyst' },
+    { label: 'Technical Business Analyst', value: 'technical_business_analyst' },
+    { label: 'Solutions Architect', value: 'solutions_architect' },
+    { label: 'Enterprise Architect', value: 'enterprise_architect' },
+    { label: 'Strategy Consultant', value: 'strategy_consultant' },
+
+    // Sales & Marketing
+    { label: 'Sales Manager', value: 'sales_manager' },
+    { label: 'Senior Sales Manager', value: 'senior_sales_manager' },
+    { label: 'Sales Director', value: 'sales_director' },
+    { label: 'Account Manager', value: 'account_manager' },
+    { label: 'Business Development Manager', value: 'business_development_manager' },
+    { label: 'Sales Representative', value: 'sales_representative' },
+    { label: 'Key Account Manager', value: 'key_account_manager' },
+    { label: 'Channel Manager', value: 'channel_manager' },
+    { label: 'Marketing Manager', value: 'marketing_manager' },
+    { label: 'Digital Marketing Manager', value: 'digital_marketing_manager' },
+    { label: 'Content Marketing Manager', value: 'content_marketing_manager' },
+    { label: 'Brand Manager', value: 'brand_manager' },
+    { label: 'SEO Specialist', value: 'seo_specialist' },
+    { label: 'PPC Specialist', value: 'ppc_specialist' },
+
+    // Finance & Accounting
+    { label: 'Financial Analyst', value: 'financial_analyst' },
+    { label: 'Senior Financial Analyst', value: 'senior_financial_analyst' },
+    { label: 'Finance Manager', value: 'finance_manager' },
+    { label: 'Senior Finance Manager', value: 'senior_finance_manager' },
+    { label: 'CFO', value: 'cfo' },
+    { label: 'Accountant', value: 'accountant' },
+    { label: 'Senior Accountant', value: 'senior_accountant' },
+    { label: 'Tax Specialist', value: 'tax_specialist' },
+    { label: 'Auditor', value: 'auditor' },
+    { label: 'Senior Auditor', value: 'senior_auditor' },
+    { label: 'Treasury Analyst', value: 'treasury_analyst' },
+    { label: 'Investment Analyst', value: 'investment_analyst' },
+
+    // Human Resources
+    { label: 'HR Manager', value: 'hr_manager' },
+    { label: 'Senior HR Manager', value: 'senior_hr_manager' },
+    { label: 'HR Director', value: 'hr_director' },
+    { label: 'HR Specialist', value: 'hr_specialist' },
+    { label: 'Recruiter', value: 'recruiter' },
+    { label: 'Senior Recruiter', value: 'senior_recruiter' },
+    { label: 'Talent Acquisition Specialist', value: 'talent_acquisition_specialist' },
+    { label: 'Compensation Specialist', value: 'compensation_specialist' },
+    { label: 'Learning and Development Specialist', value: 'learning_and_development_specialist' },
+
+    // Operations & Management
+    { label: 'Operations Manager', value: 'operations_manager' },
+    { label: 'Senior Operations Manager', value: 'senior_operations_manager' },
+    { label: 'Operations Director', value: 'operations_director' },
+    { label: 'General Manager', value: 'general_manager' },
+    { label: 'CEO', value: 'ceo' },
+    { label: 'COO', value: 'coo' },
+    { label: 'CTO', value: 'cto' },
+    { label: 'CMO', value: 'cmo' },
+    { label: 'VP Engineering', value: 'vp_engineering' },
+    { label: 'VP Sales', value: 'vp_sales' },
+    { label: 'VP Marketing', value: 'vp_marketing' },
+
+    // Engineering
+    { label: 'Civil Engineer', value: 'civil_engineer' },
+    { label: 'Senior Civil Engineer', value: 'senior_civil_engineer' },
+    { label: 'Mechanical Engineer', value: 'mechanical_engineer' },
+    { label: 'Senior Mechanical Engineer', value: 'senior_mechanical_engineer' },
+    { label: 'Electrical Engineer', value: 'electrical_engineer' },
+    { label: 'Senior Electrical Engineer', value: 'senior_electrical_engineer' },
+    { label: 'Chemical Engineer', value: 'chemical_engineer' },
+    { label: 'Senior Chemical Engineer', value: 'senior_chemical_engineer' },
+    { label: 'Aerospace Engineer', value: 'aerospace_engineer' },
+    { label: 'Biomedical Engineer', value: 'biomedical_engineer' },
+    { label: 'Environmental Engineer', value: 'environmental_engineer' },
+    { label: 'Industrial Engineer', value: 'industrial_engineer' },
+    { label: 'Petroleum Engineer', value: 'petroleum_engineer' },
+
+    // Healthcare & Medical
+    { label: 'Doctor', value: 'doctor' },
+    { label: 'Nurse', value: 'nurse' },
+    { label: 'Senior Nurse', value: 'senior_nurse' },
+    { label: 'Nurse Manager', value: 'nurse_manager' },
+    { label: 'Pharmacist', value: 'pharmacist' },
+    { label: 'Dentist', value: 'dentist' },
+    { label: 'Physiotherapist', value: 'physiotherapist' },
+    { label: 'Psychologist', value: 'psychologist' },
+    { label: 'Medical Technician', value: 'medical_technician' },
+    { label: 'Radiologist', value: 'radiologist' },
+    { label: 'Surgeon', value: 'surgeon' },
+    { label: 'Pediatrician', value: 'pediatrician' },
+    { label: 'Cardiologist', value: 'cardiologist' },
+    { label: 'Neurologist', value: 'neurologist' },
+
+    // Education & Training
+    { label: 'Teacher', value: 'teacher' },
+    { label: 'Senior Teacher', value: 'senior_teacher' },
+    { label: 'Head Teacher', value: 'head_teacher' },
+    { label: 'Professor', value: 'professor' },
+    { label: 'Associate Professor', value: 'associate_professor' },
+    { label: 'Assistant Professor', value: 'assistant_professor' },
+    { label: 'Principal', value: 'principal' },
+    { label: 'Vice Principal', value: 'vice_principal' },
+    { label: 'Education Coordinator', value: 'education_coordinator' },
+    { label: 'Curriculum Developer', value: 'curriculum_developer' },
+    { label: 'Trainer', value: 'trainer' },
+    { label: 'Senior Trainer', value: 'senior_trainer' },
+    { label: 'Instructor', value: 'instructor' },
+
+    // Legal & Compliance
+    { label: 'Lawyer', value: 'lawyer' },
+    { label: 'Senior Lawyer', value: 'senior_lawyer' },
+    { label: 'Partner', value: 'partner' },
+    { label: 'Paralegal', value: 'paralegal' },
+    { label: 'Judge', value: 'judge' },
+    { label: 'Prosecutor', value: 'prosecutor' },
+    { label: 'Legal Advisor', value: 'legal_advisor' },
+    { label: 'Compliance Officer', value: 'compliance_officer' },
+    { label: 'Compliance Manager', value: 'compliance_manager' },
+
+    // Design & Creative
+    { label: 'Graphic Designer', value: 'graphic_designer' },
+    { label: 'Senior Graphic Designer', value: 'senior_graphic_designer' },
+    { label: 'UI/UX Designer', value: 'ui_ux_designer' },
+    { label: 'Senior UI/UX Designer', value: 'senior_ui_ux_designer' },
+    { label: 'Web Designer', value: 'web_designer' },
+    { label: 'Visual Designer', value: 'visual_designer' },
+    { label: 'Creative Director', value: 'creative_director' },
+    { label: 'Art Director', value: 'art_director' },
+    { label: 'Brand Designer', value: 'brand_designer' },
+    { label: 'Motion Graphics Designer', value: 'motion_graphics_designer' },
+    { label: 'Illustrator', value: 'illustrator' },
+
+    // Customer Service & Support
+    { label: 'Customer Service Manager', value: 'customer_service_manager' },
+    { label: 'Customer Service Representative', value: 'customer_service_representative' },
+    { label: 'Senior Customer Service Representative', value: 'senior_customer_service_representative' },
+    { label: 'Customer Success Manager', value: 'customer_success_manager' },
+    { label: 'Technical Support Specialist', value: 'technical_support_specialist' },
+    { label: 'Senior Technical Support Specialist', value: 'senior_technical_support_specialist' },
+    { label: 'Help Desk Analyst', value: 'help_desk_analyst' },
+
+    // Supply Chain & Logistics
+    { label: 'Logistics Manager', value: 'logistics_manager' },
+    { label: 'Senior Logistics Manager', value: 'senior_logistics_manager' },
+    { label: 'Supply Chain Manager', value: 'supply_chain_manager' },
+    { label: 'Procurement Manager', value: 'procurement_manager' },
+    { label: 'Inventory Manager', value: 'inventory_manager' },
+    { label: 'Warehouse Manager', value: 'warehouse_manager' },
+    { label: 'Purchasing Manager', value: 'purchasing_manager' },
+
+    // Hospitality & Tourism
+    { label: 'Hotel Manager', value: 'hotel_manager' },
+    { label: 'Restaurant Manager', value: 'restaurant_manager' },
+    { label: 'Senior Restaurant Manager', value: 'senior_restaurant_manager' },
+    { label: 'Chef', value: 'chef' },
+    { label: 'Sous Chef', value: 'sous_chef' },
+    { label: 'Event Coordinator', value: 'event_coordinator' },
+    { label: 'Travel Agent', value: 'travel_agent' },
+    { label: 'Tour Guide', value: 'tour_guide' },
+
+    // Real Estate & Construction
+    { label: 'Real Estate Agent', value: 'real_estate_agent' },
+    { label: 'Real Estate Broker', value: 'real_estate_broker' },
+    { label: 'Property Manager', value: 'property_manager' },
+    { label: 'Architect', value: 'architect' },
+    { label: 'Senior Architect', value: 'senior_architect' },
+    { label: 'Construction Manager', value: 'construction_manager' },
+    { label: 'Project Coordinator', value: 'project_coordinator' },
+    { label: 'Site Engineer', value: 'site_engineer' },
+
+    // Retail & Sales
+    { label: 'Retail Manager', value: 'retail_manager' },
+    { label: 'Store Supervisor', value: 'store_supervisor' },
+    { label: 'Sales Associate', value: 'sales_associate' },
+    { label: 'Merchandiser', value: 'merchandiser' },
+    { label: 'Buyer', value: 'buyer' },
+    { label: 'Visual Merchandiser', value: 'visual_merchandiser' },
+
+    // Manufacturing & Production
+    { label: 'Production Manager', value: 'production_manager' },
+    { label: 'Senior Production Manager', value: 'senior_production_manager' },
+    { label: 'Quality Control Manager', value: 'quality_control_manager' },
+    { label: 'Manufacturing Engineer', value: 'manufacturing_engineer' },
+    { label: 'Maintenance Manager', value: 'maintenance_manager' },
+    { label: 'Plant Manager', value: 'plant_manager' },
+
+    // Transportation & Logistics
+    { label: 'Pilot', value: 'pilot' },
+    { label: 'Flight Attendant', value: 'flight_attendant' },
+    { label: 'Truck Driver', value: 'truck_driver' },
+    { label: 'Delivery Driver', value: 'delivery_driver' },
+    { label: 'Ship Captain', value: 'ship_captain' },
+    { label: 'Marine Engineer', value: 'marine_engineer' },
+
+    // Government & Public Service
+    { label: 'Government Official', value: 'government_official' },
+    { label: 'Policy Analyst', value: 'policy_analyst' },
+    { label: 'Public Administrator', value: 'public_administrator' },
+    { label: 'Diplomat', value: 'diplomat' },
+    { label: 'Police Officer', value: 'police_officer' },
+    { label: 'Firefighter', value: 'firefighter' },
+    { label: 'Emergency Medical Technician', value: 'emergency_medical_technician' },
+
+    // Other Professional Services
+    { label: 'Consultant', value: 'consultant' },
+    { label: 'Senior Consultant', value: 'senior_consultant' },
+    { label: 'Managing Consultant', value: 'managing_consultant' },
+    { label: 'Freelancer', value: 'freelancer' },
+    { label: 'Entrepreneur', value: 'entrepreneur' },
+    { label: 'Investor', value: 'investor' },
+    { label: 'Insurance Agent', value: 'insurance_agent' },
+    { label: 'Bank Teller', value: 'bank_teller' },
+    { label: 'Financial Planner', value: 'financial_planner' },
+    { label: 'Social Worker', value: 'social_worker' },
+    { label: 'Counselor', value: 'counselor' },
+    { label: 'Therapist', value: 'therapist' }
+  ];
+
+  // Countries options based on backend enum
+  countriesForPreferences = [
+    // Middle East & Gulf Countries
+    { label: 'Saudi Arabia', value: 'saudi_arabia' },
+    { label: 'United Arab Emirates', value: 'uae' },
+    { label: 'Qatar', value: 'qatar' },
+    { label: 'Kuwait', value: 'kuwait' },
+    { label: 'Bahrain', value: 'bahrain' },
+    { label: 'Oman', value: 'oman' },
+    { label: 'Yemen', value: 'yemen' },
+    { label: 'Lebanon', value: 'lebanon' },
+    { label: 'Jordan', value: 'jordan' },
+    { label: 'Syria', value: 'syria' },
+    { label: 'Iraq', value: 'iraq' },
+    { label: 'Iran', value: 'iran' },
+    { label: 'Turkey', value: 'turkey' },
+    { label: 'Israel', value: 'israel' },
+    { label: 'Palestine', value: 'palestine' },
+
+    // North Africa
+    { label: 'Egypt', value: 'egypt' },
+    { label: 'Libya', value: 'libya' },
+    { label: 'Tunisia', value: 'tunisia' },
+    { label: 'Algeria', value: 'algeria' },
+    { label: 'Morocco', value: 'morocco' },
+    { label: 'Sudan', value: 'sudan' },
+    { label: 'South Sudan', value: 'south_sudan' },
+
+    // South Asia
+    { label: 'India', value: 'india' },
+    { label: 'Pakistan', value: 'pakistan' },
+    { label: 'Bangladesh', value: 'bangladesh' },
+    { label: 'Sri Lanka', value: 'sri_lanka' },
+    { label: 'Nepal', value: 'nepal' },
+    { label: 'Bhutan', value: 'bhutan' },
+    { label: 'Maldives', value: 'maldives' },
+    { label: 'Afghanistan', value: 'afghanistan' },
+
+    // Southeast Asia
+    { label: 'Thailand', value: 'thailand' },
+    { label: 'Vietnam', value: 'vietnam' },
+    { label: 'Indonesia', value: 'indonesia' },
+    { label: 'Malaysia', value: 'malaysia' },
+    { label: 'Singapore', value: 'singapore' },
+    { label: 'Philippines', value: 'philippines' },
+    { label: 'Cambodia', value: 'cambodia' },
+    { label: 'Laos', value: 'laos' },
+    { label: 'Myanmar', value: 'myanmar' },
+    { label: 'Brunei', value: 'brunei' },
+
+    // East Asia
+    { label: 'China', value: 'china' },
+    { label: 'Japan', value: 'japan' },
+    { label: 'South Korea', value: 'south_korea' },
+    { label: 'North Korea', value: 'north_korea' },
+    { label: 'Mongolia', value: 'mongolia' },
+    { label: 'Taiwan', value: 'taiwan' },
+    { label: 'Hong Kong', value: 'hong_kong' },
+    { label: 'Macau', value: 'macau' },
+
+    // Europe - Western
+    { label: 'United Kingdom', value: 'united_kingdom' },
+    { label: 'Ireland', value: 'ireland' },
+    { label: 'France', value: 'france' },
+    { label: 'Germany', value: 'germany' },
+    { label: 'Italy', value: 'italy' },
+    { label: 'Spain', value: 'spain' },
+    { label: 'Portugal', value: 'portugal' },
+    { label: 'Netherlands', value: 'netherlands' },
+    { label: 'Belgium', value: 'belgium' },
+    { label: 'Switzerland', value: 'switzerland' },
+    { label: 'Austria', value: 'austria' },
+    { label: 'Luxembourg', value: 'luxembourg' },
+    { label: 'Monaco', value: 'monaco' },
+    { label: 'Liechtenstein', value: 'liechtenstein' },
+    { label: 'Andorra', value: 'andorra' },
+    { label: 'San Marino', value: 'san_marino' },
+    { label: 'Vatican City', value: 'vatican_city' },
+
+    // Europe - Northern
+    { label: 'Norway', value: 'norway' },
+    { label: 'Sweden', value: 'sweden' },
+    { label: 'Denmark', value: 'denmark' },
+    { label: 'Finland', value: 'finland' },
+    { label: 'Iceland', value: 'iceland' },
+
+    // Europe - Eastern
+    { label: 'Russia', value: 'russia' },
+    { label: 'Poland', value: 'poland' },
+    { label: 'Czech Republic', value: 'czech_republic' },
+    { label: 'Slovakia', value: 'slovakia' },
+    { label: 'Hungary', value: 'hungary' },
+    { label: 'Romania', value: 'romania' },
+    { label: 'Bulgaria', value: 'bulgaria' },
+    { label: 'Croatia', value: 'croatia' },
+    { label: 'Slovenia', value: 'slovenia' },
+    { label: 'Serbia', value: 'serbia' },
+    { label: 'Bosnia and Herzegovina', value: 'bosnia_and_herzegovina' },
+    { label: 'Montenegro', value: 'montenegro' },
+    { label: 'North Macedonia', value: 'north_macedonia' },
+    { label: 'Albania', value: 'albania' },
+    { label: 'Kosovo', value: 'kosovo' },
+    { label: 'Estonia', value: 'estonia' },
+    { label: 'Latvia', value: 'latvia' },
+    { label: 'Lithuania', value: 'lithuania' },
+    { label: 'Belarus', value: 'belarus' },
+    { label: 'Moldova', value: 'moldova' },
+    { label: 'Ukraine', value: 'ukraine' },
+
+    // Europe - Southern
+    { label: 'Greece', value: 'greece' },
+    { label: 'Cyprus', value: 'cyprus' },
+    { label: 'Malta', value: 'malta' },
+
+    // North America
+    { label: 'United States', value: 'united_states' },
+    { label: 'Canada', value: 'canada' },
+    { label: 'Mexico', value: 'mexico' },
+    { label: 'Guatemala', value: 'guatemala' },
+    { label: 'Belize', value: 'belize' },
+    { label: 'El Salvador', value: 'el_salvador' },
+    { label: 'Honduras', value: 'honduras' },
+    { label: 'Nicaragua', value: 'nicaragua' },
+    { label: 'Costa Rica', value: 'costa_rica' },
+    { label: 'Panama', value: 'panama' },
+
+    // Caribbean
+    { label: 'Cuba', value: 'cuba' },
+    { label: 'Jamaica', value: 'jamaica' },
+    { label: 'Haiti', value: 'haiti' },
+    { label: 'Dominican Republic', value: 'dominican_republic' },
+    { label: 'Puerto Rico', value: 'puerto_rico' },
+    { label: 'Trinidad and Tobago', value: 'trinidad_and_tobago' },
+    { label: 'Barbados', value: 'barbados' },
+
+    // South America
+    { label: 'Brazil', value: 'brazil' },
+    { label: 'Argentina', value: 'argentina' },
+    { label: 'Chile', value: 'chile' },
+    { label: 'Colombia', value: 'colombia' },
+    { label: 'Peru', value: 'peru' },
+    { label: 'Venezuela', value: 'venezuela' },
+    { label: 'Ecuador', value: 'ecuador' },
+    { label: 'Bolivia', value: 'bolivia' },
+    { label: 'Paraguay', value: 'paraguay' },
+    { label: 'Uruguay', value: 'uruguay' },
+    { label: 'Guyana', value: 'guyana' },
+    { label: 'Suriname', value: 'suriname' },
+
+    // Africa - West
+    { label: 'Nigeria', value: 'nigeria' },
+    { label: 'Ghana', value: 'ghana' },
+    { label: 'Senegal', value: 'senegal' },
+    { label: 'Mali', value: 'mali' },
+    { label: 'Burkina Faso', value: 'burkina_faso' },
+    { label: 'Niger', value: 'niger' },
+    { label: 'Chad', value: 'chad' },
+    { label: 'Cameroon', value: 'cameroon' },
+    { label: 'Côte d\'Ivoire', value: 'cote_divoire' },
+    { label: 'Liberia', value: 'liberia' },
+    { label: 'Sierra Leone', value: 'sierra_leone' },
+    { label: 'Guinea', value: 'guinea' },
+    { label: 'Guinea-Bissau', value: 'guinea_bissau' },
+    { label: 'Gambia', value: 'gambia' },
+    { label: 'Cape Verde', value: 'cape_verde' },
+    { label: 'São Tomé and Príncipe', value: 'sao_tome_and_principe' },
+    { label: 'Equatorial Guinea', value: 'equatorial_guinea' },
+    { label: 'Gabon', value: 'gabon' },
+    { label: 'Congo', value: 'congo' },
+    { label: 'Central African Republic', value: 'central_african_republic' },
+
+    // Africa - East
+    { label: 'Ethiopia', value: 'ethiopia' },
+    { label: 'Kenya', value: 'kenya' },
+    { label: 'Tanzania', value: 'tanzania' },
+    { label: 'Uganda', value: 'uganda' },
+    { label: 'Rwanda', value: 'rwanda' },
+    { label: 'Burundi', value: 'burundi' },
+    { label: 'Somalia', value: 'somalia' },
+    { label: 'Djibouti', value: 'djibouti' },
+    { label: 'Eritrea', value: 'eritrea' },
+    { label: 'Madagascar', value: 'madagascar' },
+    { label: 'Mauritius', value: 'mauritius' },
+    { label: 'Seychelles', value: 'seychelles' },
+    { label: 'Comoros', value: 'comoros' },
+    { label: 'Malawi', value: 'malawi' },
+    { label: 'Zambia', value: 'zambia' },
+    { label: 'Zimbabwe', value: 'zimbabwe' },
+    { label: 'Botswana', value: 'botswana' },
+    { label: 'Namibia', value: 'namibia' },
+    { label: 'South Africa', value: 'south_africa' },
+    { label: 'Lesotho', value: 'lesotho' },
+    { label: 'Eswatini', value: 'swaziland' },
+    { label: 'Mozambique', value: 'mozambique' },
+    { label: 'Angola', value: 'angola' },
+
+    // Oceania
+    { label: 'Australia', value: 'australia' },
+    { label: 'New Zealand', value: 'new_zealand' },
+    { label: 'Fiji', value: 'fiji' },
+    { label: 'Papua New Guinea', value: 'papua_new_guinea' },
+    { label: 'Solomon Islands', value: 'solomon_islands' },
+    { label: 'Vanuatu', value: 'vanuatu' },
+    { label: 'Samoa', value: 'samoa' },
+    { label: 'Tonga', value: 'tonga' },
+    { label: 'Kiribati', value: 'kiribati' },
+    { label: 'Tuvalu', value: 'tuvalu' },
+    { label: 'Nauru', value: 'nauru' },
+    { label: 'Palau', value: 'palau' },
+    { label: 'Marshall Islands', value: 'marshall_islands' },
+    { label: 'Micronesia', value: 'micronesia' }
+  ];
+
   constructor() {
     this.initializeForms();
   }
@@ -333,6 +1389,7 @@ export class MultiStepRegisterComponent implements OnDestroy {
     this.step4Form = this.fb.group({
       nationality: ['', [Validators.required]],
       currentCountry: ['', [Validators.required]],
+      profession: ['', [Validators.required]],
       keyskills: [[], this.keyskillsValidator.bind(this)],
       interests: [[]],
       bio: ['', [Validators.maxLength(500)]]
@@ -359,11 +1416,6 @@ export class MultiStepRegisterComponent implements OnDestroy {
     return null;
   }
 
-  onKeyskillsChange(event: any): void {
-    const value = event.value;
-    this.step3Form.get('keyskills')?.setValue(value);
-    this.step3Form.get('keyskills')?.markAsTouched();
-  }
 
   nextStep(): void {
     if (this.validateCurrentStep()) {
@@ -519,6 +1571,11 @@ export class MultiStepRegisterComponent implements OnDestroy {
       birthDateFormatted = date.toISOString().split('T')[0]; // YYYY-MM-DD format
     }
     
+    // Extract primary education record for required fields
+    const primaryEducation = this.registrationData.education_records && this.registrationData.education_records.length > 0
+      ? this.registrationData.education_records[0]
+      : null;
+    
     // Prepare registration data as JSON
     const registrationPayload = {
       // Basic info
@@ -532,7 +1589,13 @@ export class MultiStepRegisterComponent implements OnDestroy {
       gender: this.registrationData.gender || null,
       role: UserRole.WORKER,
       
-      // Education information
+      // Required education fields (from primary education record)
+      highestEducation: primaryEducation?.education_level || 'high_school',
+      course: primaryEducation?.major || 'Not Specified',
+      specialization: primaryEducation?.major || 'Not Specified',
+      instituteLocation: primaryEducation?.education_country || 'Not Specified',
+      
+      // Education information (full records)
       education_records: this.registrationData.education_records?.map((record: any) => ({
         education_level: record.education_level,
         university: record.university,
@@ -542,23 +1605,25 @@ export class MultiStepRegisterComponent implements OnDestroy {
       })) || [],
       
       // Work experience
-      work_experiences: this.registrationData.work_experiences?.map((record: any) => ({
+      work_experience: this.registrationData.work_experiences?.map((record: any) => ({
         job_title: record.job_title,
         company_name: record.company_name,
-        company_industry: record.company_industry,
+        company_industry: record.company_industry || null,
         job_location: record.job_location,
-        city: record.city,
+        city: record.city || null,
         start_date: record.start_date ? record.start_date.toISOString().split('T')[0] : null,
         end_date: record.end_date ? record.end_date.toISOString().split('T')[0] : null,
-        is_current_job: record.is_current_job,
-        description: record.description
+        is_current_job: record.is_current_job || false,
+        description: record.description || null
       })) || [],
       
       // Personal information
       nationality: this.registrationData.nationality!,
       currentCountry: this.registrationData.currentCountry!,
+      profession: this.registrationData.profession!,
       keyskills: this.registrationData.keyskills || [],
       interests: this.registrationData.interests || [],
+      languages: this.registrationData.languages || [],
       bio: this.registrationData.bio || null,
       
       // Job preferences
@@ -566,15 +1631,43 @@ export class MultiStepRegisterComponent implements OnDestroy {
       desired_countries: this.registrationData.desired_countries || [],
     };
 
+    console.log('Submitting registration payload:', registrationPayload);
+    
     this.authService.multiStepRegister(registrationPayload).subscribe({
       next: (response) => {
-        // Registration successful - user and worker profile created
-        // Navigate to worker dashboard
-        this.router.navigate(['/worker/dashboard']);
+        console.log('Registration successful:', response);
+        
+        // If profile photo was uploaded, upload it after registration
+        if (this.registrationData.profilePhoto) {
+          this.uploadProfilePhotoAfterRegistration();
+        } else {
+          // No photo to upload, navigate directly
+          this.router.navigate(['/worker/dashboard']);
+        }
       },
       error: (error) => {
-        this.errorMessage = error.error?.message || error.message || 'Registration failed. Please try again.';
         console.error('Registration error:', error);
+        
+        // Handle validation errors
+        if (error.status === 422 && error.error?.errors) {
+          const validationErrors = error.error.errors;
+          const errorMessages: string[] = [];
+          
+          // Format validation errors
+          Object.keys(validationErrors).forEach(field => {
+            const messages = validationErrors[field];
+            if (Array.isArray(messages)) {
+              errorMessages.push(...messages);
+            }
+          });
+          
+          this.errorMessage = errorMessages.join(' ') || 'Validation failed. Please check your input.';
+        } else {
+          this.errorMessage = error.error?.message || error.message || 'Registration failed. Please try again.';
+        }
+        
+        // Scroll to top to show error
+        window.scrollTo({ top: 0, behavior: 'smooth' });
       }
     });
   }
@@ -745,5 +1838,35 @@ export class MultiStepRegisterComponent implements OnDestroy {
     if (workArray.length > 1) {
       workArray.removeAt(index);
     }
+  }
+
+  /**
+   * Upload profile photo after successful registration
+   */
+  private uploadProfilePhotoAfterRegistration(): void {
+    if (!this.registrationData.profilePhoto) {
+      console.warn('No profile photo to upload');
+      this.router.navigate(['/worker/dashboard']);
+      return;
+    }
+
+    console.log('Uploading profile photo after registration...');
+    this.isUploadingPhoto.set(true);
+    
+    this.workerProfileService.uploadProfilePhoto(this.registrationData.profilePhoto).subscribe({
+      next: (response) => {
+        console.log('Profile photo uploaded successfully:', response);
+        this.isUploadingPhoto.set(false);
+        // Navigate to dashboard after successful photo upload
+        this.router.navigate(['/worker/dashboard']);
+      },
+      error: (error) => {
+        console.error('Failed to upload profile photo:', error);
+        this.isUploadingPhoto.set(false);
+        // Still navigate to dashboard even if photo upload fails
+        // User can upload photo later from profile page
+        this.router.navigate(['/worker/dashboard']);
+      }
+    });
   }
 }
