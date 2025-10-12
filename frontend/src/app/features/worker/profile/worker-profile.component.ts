@@ -1338,10 +1338,10 @@ export class WorkerProfileComponent implements OnInit, AfterViewInit {
     if (!profile) return 'Complete your profile to create a compelling headline';
     
     const experience = this.getExperienceDisplay();
-    const education = profile.education || profile.highest_education || 'Professional';
+    const profession = this.getProfessionDisplay();
     const location = profile.current_country || profile.country_of_residence || 'Available for remote work';
     
-    return `${experience} professional with ${education} in ${location}`;
+    return `${experience} professional with ${profession} in ${location}`;
   }
 
   toggleEmployerView(): void {

@@ -65,6 +65,7 @@ export interface RegistrationData {
   nationality: string;
   currentCountry: string;
   profession: string;
+  experience?: number;
   keyskills: string[];
   interests?: string[];
   languages?: string[];
@@ -1390,6 +1391,7 @@ export class MultiStepRegisterComponent implements OnDestroy {
       nationality: ['', [Validators.required]],
       currentCountry: ['', [Validators.required]],
       profession: ['', [Validators.required]],
+      experience: [null, [Validators.min(0), Validators.max(50)]],
       keyskills: [[], this.keyskillsValidator.bind(this)],
       interests: [[]],
       bio: ['', [Validators.maxLength(500)]]
@@ -1621,6 +1623,7 @@ export class MultiStepRegisterComponent implements OnDestroy {
       nationality: this.registrationData.nationality!,
       currentCountry: this.registrationData.currentCountry!,
       profession: this.registrationData.profession!,
+      experience: this.registrationData.experience || 0,
       keyskills: this.registrationData.keyskills || [],
       interests: this.registrationData.interests || [],
       languages: this.registrationData.languages || [],
