@@ -1003,39 +1003,60 @@ export class WorkerProfileComponent implements OnInit, AfterViewInit {
 
     this.workerProfileService.addSkill(skillToAdd).subscribe({
       next: (response) => {
-        console.log('Add skill response:', response);
-        if (response.success && response.data) {
-          // Update only the skills in the profile signal
-          const currentProfile = this.workerProfileService.profile();
-          if (currentProfile) {
-            const updatedProfile = {
-              ...currentProfile,
-              skills: response.data.skills || response.data.keyskills || [],
-              keyskills: response.data.keyskills || response.data.skills || []
-            };
-            
-            // Update the profile signal directly
-            this.workerProfileService.profile.set(updatedProfile);
-            
-            // Update completion percentage immediately
-            this.safeUpdateProfileCompletionPercentage();
-            
-            console.log('Skills updated:', updatedProfile.skills);
-          }
-          
+        console.log('Add skill response (full):', response);
+        console.log('Response success:', response?.success);
+        console.log('Response data:', response?.data);
+        console.log('Response message:', response?.message);
+        
+        // Check if response is successful (handle different response formats)
+        const isSuccess = response?.success === true;
+        
+        if (isSuccess) {
           this.messageService.add({
             severity: 'success',
             summary: 'Success',
             detail: 'Skill added successfully'
           });
+
+          // Update only the skills in the profile signal (refresh just the card)
+          this.updateSkillsInProfile(response);
+        } else {
+          console.warn('API call succeeded but response indicates failure:', response);
+          
+          // Check if response has any data at all (some APIs return data even without success flag)
+          if (response?.data || (response as any)?.skills || (response as any)?.keyskills) {
+            console.log('Response has data, treating as success');
+            this.messageService.add({
+              severity: 'success',
+              summary: 'Success',
+              detail: 'Skill added successfully'
+            });
+            
+            // Update only the skills in the profile signal (refresh just the card)
+            this.updateSkillsInProfile(response);
+          } else {
+            this.messageService.add({
+              severity: 'warn',
+              summary: 'Warning',
+              detail: 'Skill may not have been added. Please check your profile.'
+            });
+            
+            // Fallback to full reload if no data in response
+            console.log('Reloading profile after skill addition (fallback)...');
+            this.loadProfile();
+          }
         }
       },
       error: (error) => {
         console.error('Error adding skill:', error);
+        console.error('Error status:', error?.status);
+        console.error('Error message:', error?.message);
+        console.error('Error response:', error?.error);
+        
         this.messageService.add({
           severity: 'error',
           summary: 'Error',
-          detail: 'Failed to add skill'
+          detail: 'Failed to add skill: ' + (error?.error?.message || error?.message || 'Unknown error')
         });
       }
     });
@@ -1047,43 +1068,66 @@ export class WorkerProfileComponent implements OnInit, AfterViewInit {
       return;
     }
 
-    console.log('Removing skill:', skill);
+    // Convert the formatted skill name back to the original enum value
+    const originalSkill = this.getOriginalSkillName(skill);
+    console.log('Removing skill:', originalSkill, '(formatted:', skill, ')');
 
-    this.workerProfileService.removeSkill(skill).subscribe({
+    this.workerProfileService.removeSkill(originalSkill).subscribe({
       next: (response) => {
-        console.log('Remove skill response:', response);
-        if (response.success && response.data) {
-          // Update only the skills in the profile signal
-          const currentProfile = this.workerProfileService.profile();
-          if (currentProfile) {
-            const updatedProfile = {
-              ...currentProfile,
-              skills: response.data.skills || response.data.keyskills || [],
-              keyskills: response.data.keyskills || response.data.skills || []
-            };
-            
-            // Update the profile signal directly
-            this.workerProfileService.profile.set(updatedProfile);
-            
-            // Update completion percentage immediately
-            this.safeUpdateProfileCompletionPercentage();
-            
-            console.log('Skills updated:', updatedProfile.skills);
-          }
-          
+        console.log('Remove skill response (full):', response);
+        console.log('Response success:', response?.success);
+        console.log('Response data:', response?.data);
+        console.log('Response message:', response?.message);
+        
+        // Check if response is successful (handle different response formats)
+        const isSuccess = response?.success === true;
+        
+        if (isSuccess) {
           this.messageService.add({
             severity: 'success',
             summary: 'Success',
             detail: 'Skill removed successfully'
           });
+
+          // Update only the skills in the profile signal (refresh just the card)
+          this.updateSkillsInProfile(response);
+        } else {
+          console.warn('API call succeeded but response indicates failure:', response);
+          
+          // Check if response has any data at all (some APIs return data even without success flag)
+          if (response?.data || (response as any)?.skills || (response as any)?.keyskills) {
+            console.log('Response has data, treating as success');
+            this.messageService.add({
+              severity: 'success',
+              summary: 'Success',
+              detail: 'Skill removed successfully'
+            });
+            
+            // Update only the skills in the profile signal (refresh just the card)
+            this.updateSkillsInProfile(response);
+          } else {
+            this.messageService.add({
+              severity: 'warn',
+              summary: 'Warning',
+              detail: 'Skill may not have been removed. Please check your profile.'
+            });
+            
+            // Fallback to full reload if no data in response
+            console.log('Reloading profile after skill removal (fallback)...');
+            this.loadProfile();
+          }
         }
       },
       error: (error) => {
         console.error('Error removing skill:', error);
+        console.error('Error status:', error?.status);
+        console.error('Error message:', error?.message);
+        console.error('Error response:', error?.error);
+        
         this.messageService.add({
           severity: 'error',
           summary: 'Error',
-          detail: 'Failed to remove skill'
+          detail: 'Failed to remove skill: ' + (error?.error?.message || error?.message || 'Unknown error')
         });
       }
     });
@@ -1350,13 +1394,310 @@ export class WorkerProfileComponent implements OnInit, AfterViewInit {
 
   // Helper methods for template safety
   hasSkills(): boolean {
-    const profile = this.workerProfileService.profile();
+    const profile = this.profile();
     return !!(profile?.skills && profile.skills.length > 0) || !!(profile?.keyskills && profile.keyskills.length > 0);
   }
 
   getSkills(): string[] {
-    const profile = this.workerProfileService.profile();
-    return profile?.skills || profile?.keyskills || [];
+    const profile = this.profile();
+    const skills = profile?.skills || profile?.keyskills || [];
+    return skills.map(skill => this.formatSkillName(skill));
+  }
+
+  // Transform skill enum values to human-readable names
+  private formatSkillName(skill: string): string {
+    const skillNameMap: { [key: string]: string } = {
+      // Programming Languages
+      'c_sharp': 'C#',
+      'cpp': 'C++',
+      'c': 'C',
+      'javascript': 'JavaScript',
+      'typescript': 'TypeScript',
+      'python': 'Python',
+      'java': 'Java',
+      'php': 'PHP',
+      'ruby': 'Ruby',
+      'go': 'Go',
+      'rust': 'Rust',
+      'swift': 'Swift',
+      'kotlin': 'Kotlin',
+      'scala': 'Scala',
+      'r': 'R',
+      'matlab': 'MATLAB',
+      'perl': 'Perl',
+      'haskell': 'Haskell',
+      'clojure': 'Clojure',
+      'erlang': 'Erlang',
+      'elixir': 'Elixir',
+      'dart': 'Dart',
+      'lua': 'Lua',
+      'powershell': 'PowerShell',
+      'bash': 'Bash',
+      'sql': 'SQL',
+      
+      // Frameworks & Libraries
+      'laravel': 'Laravel',
+      'asp_net': 'ASP.NET',
+      'dotnet': '.NET',
+      'spring': 'Spring',
+      'django': 'Django',
+      'flask': 'Flask',
+      'rails': 'Ruby on Rails',
+      'express': 'Express.js',
+      'node_js': 'Node.js',
+      'react': 'React',
+      'angular': 'Angular',
+      'vue': 'Vue.js',
+      'ember': 'Ember.js',
+      'backbone': 'Backbone.js',
+      'jquery': 'jQuery',
+      'bootstrap': 'Bootstrap',
+      'tailwind': 'Tailwind CSS',
+      'sass': 'Sass',
+      'less': 'Less',
+      'webpack': 'Webpack',
+      'vite': 'Vite',
+      'next_js': 'Next.js',
+      'nuxt_js': 'Nuxt.js',
+      'gatsby': 'Gatsby',
+      
+      // Databases
+      'mysql': 'MySQL',
+      'postgresql': 'PostgreSQL',
+      'mongodb': 'MongoDB',
+      'redis': 'Redis',
+      'elasticsearch': 'Elasticsearch',
+      'oracle': 'Oracle',
+      'sqlite': 'SQLite',
+      'mariadb': 'MariaDB',
+      'cassandra': 'Cassandra',
+      'dynamodb': 'DynamoDB',
+      'firebase': 'Firebase',
+      
+      // Cloud & DevOps
+      'aws': 'AWS',
+      'azure': 'Azure',
+      'gcp': 'Google Cloud',
+      'docker': 'Docker',
+      'kubernetes': 'Kubernetes',
+      'jenkins': 'Jenkins',
+      'gitlab': 'GitLab',
+      'github': 'GitHub',
+      'terraform': 'Terraform',
+      'ansible': 'Ansible',
+      'chef': 'Chef',
+      'puppet': 'Puppet',
+      
+      // Mobile Development
+      'react_native': 'React Native',
+      'flutter': 'Flutter',
+      'xamarin': 'Xamarin',
+      'ionic': 'Ionic',
+      'cordova': 'Cordova',
+      'phonegap': 'PhoneGap',
+      
+      // Other Technologies
+      'git': 'Git',
+      'linux': 'Linux',
+      'windows': 'Windows',
+      'macos': 'macOS',
+      'android': 'Android',
+      'ios': 'iOS',
+      'html': 'HTML',
+      'css': 'CSS',
+      'xml': 'XML',
+      'json': 'JSON',
+      'yaml': 'YAML',
+      'rest': 'REST',
+      'graphql': 'GraphQL',
+      'soap': 'SOAP',
+      'microservices': 'Microservices',
+      'api': 'API Development',
+      'websockets': 'WebSockets',
+      'jwt': 'JWT',
+      'oauth': 'OAuth',
+      'ssl': 'SSL/TLS',
+      'tcp': 'TCP/IP',
+      'http': 'HTTP/HTTPS'
+    };
+
+    // Return formatted name if found, otherwise return the original with basic formatting
+    if (skillNameMap[skill.toLowerCase()]) {
+      return skillNameMap[skill.toLowerCase()];
+    }
+    
+    // Basic formatting for unknown skills (convert underscores to spaces and capitalize)
+    return skill
+      .split('_')
+      .map(word => word.charAt(0).toUpperCase() + word.slice(1).toLowerCase())
+      .join(' ');
+  }
+
+  // Convert formatted skill name back to original enum value
+  private getOriginalSkillName(formattedSkill: string): string {
+    const reverseSkillNameMap: { [key: string]: string } = {
+      // Programming Languages
+      'C#': 'c_sharp',
+      'C++': 'cpp',
+      'C': 'c',
+      'JavaScript': 'javascript',
+      'TypeScript': 'typescript',
+      'Python': 'python',
+      'Java': 'java',
+      'PHP': 'php',
+      'Ruby': 'ruby',
+      'Go': 'go',
+      'Rust': 'rust',
+      'Swift': 'swift',
+      'Kotlin': 'kotlin',
+      'Scala': 'scala',
+      'R': 'r',
+      'MATLAB': 'matlab',
+      'Perl': 'perl',
+      'Haskell': 'haskell',
+      'Clojure': 'clojure',
+      'Erlang': 'erlang',
+      'Elixir': 'elixir',
+      'Dart': 'dart',
+      'Lua': 'lua',
+      'PowerShell': 'powershell',
+      'Bash': 'bash',
+      'SQL': 'sql',
+      
+      // Frameworks & Libraries
+      'Laravel': 'laravel',
+      'ASP.NET': 'asp_net',
+      '.NET': 'dotnet',
+      'Spring': 'spring',
+      'Django': 'django',
+      'Flask': 'flask',
+      'Ruby on Rails': 'rails',
+      'Express.js': 'express',
+      'Node.js': 'node_js',
+      'React': 'react',
+      'Angular': 'angular',
+      'Vue.js': 'vue',
+      'Ember.js': 'ember',
+      'Backbone.js': 'backbone',
+      'jQuery': 'jquery',
+      'Bootstrap': 'bootstrap',
+      'Tailwind CSS': 'tailwind',
+      'Sass': 'sass',
+      'Less': 'less',
+      'Webpack': 'webpack',
+      'Vite': 'vite',
+      'Next.js': 'next_js',
+      'Nuxt.js': 'nuxt_js',
+      'Gatsby': 'gatsby',
+      
+      // Databases
+      'MySQL': 'mysql',
+      'PostgreSQL': 'postgresql',
+      'MongoDB': 'mongodb',
+      'Redis': 'redis',
+      'Elasticsearch': 'elasticsearch',
+      'Oracle': 'oracle',
+      'SQLite': 'sqlite',
+      'MariaDB': 'mariadb',
+      'Cassandra': 'cassandra',
+      'DynamoDB': 'dynamodb',
+      'Firebase': 'firebase',
+      
+      // Cloud & DevOps
+      'AWS': 'aws',
+      'Azure': 'azure',
+      'Google Cloud': 'gcp',
+      'Docker': 'docker',
+      'Kubernetes': 'kubernetes',
+      'Jenkins': 'jenkins',
+      'GitLab': 'gitlab',
+      'GitHub': 'github',
+      'Terraform': 'terraform',
+      'Ansible': 'ansible',
+      'Chef': 'chef',
+      'Puppet': 'puppet',
+      
+      // Mobile Development
+      'React Native': 'react_native',
+      'Flutter': 'flutter',
+      'Xamarin': 'xamarin',
+      'Ionic': 'ionic',
+      'Cordova': 'cordova',
+      'PhoneGap': 'phonegap',
+      
+      // Other Technologies
+      'Git': 'git',
+      'Linux': 'linux',
+      'Windows': 'windows',
+      'macOS': 'macos',
+      'Android': 'android',
+      'iOS': 'ios',
+      'HTML': 'html',
+      'CSS': 'css',
+      'XML': 'xml',
+      'JSON': 'json',
+      'YAML': 'yaml',
+      'REST': 'rest',
+      'GraphQL': 'graphql',
+      'SOAP': 'soap',
+      'Microservices': 'microservices',
+      'API Development': 'api',
+      'WebSockets': 'websockets',
+      'JWT': 'jwt',
+      'OAuth': 'oauth',
+      'SSL/TLS': 'ssl',
+      'TCP/IP': 'tcp',
+      'HTTP/HTTPS': 'http'
+    };
+
+    // Return original enum value if found, otherwise convert back to underscore format
+    if (reverseSkillNameMap[formattedSkill]) {
+      return reverseSkillNameMap[formattedSkill];
+    }
+    
+    // Convert back to underscore format for unknown skills
+    return formattedSkill
+      .split(' ')
+      .map(word => word.toLowerCase())
+      .join('_');
+  }
+
+  // Update only the skills in the profile signal (refresh just the card)
+  private updateSkillsInProfile(response: any): void {
+    console.log('Updating skills in profile signal...');
+    
+    const currentProfile = this.profile();
+    if (currentProfile) {
+      // Extract skills from response (handle different response formats)
+      const newSkills = response?.data?.skills || 
+                       response?.data?.keyskills || 
+                       (response as any)?.skills || 
+                       (response as any)?.keyskills || 
+                       [];
+      
+      console.log('New skills from response:', newSkills);
+      
+      // Update only the skills fields in the profile
+      const updatedProfile = {
+        ...currentProfile,
+        skills: newSkills,
+        keyskills: newSkills
+      };
+      
+      // Update the profile signal
+      this.workerProfileService.profile.set(updatedProfile);
+      
+      // Update completion percentage
+      this.safeUpdateProfileCompletionPercentage();
+      
+      console.log('Skills updated in profile signal:', newSkills);
+      
+      // Force change detection to ensure UI updates
+      this.refreshSkillsDisplay();
+    } else {
+      console.warn('No current profile found, falling back to full reload');
+      this.loadProfile();
+    }
   }
 
   // Force refresh skills display
@@ -1364,6 +1705,17 @@ export class WorkerProfileComponent implements OnInit, AfterViewInit {
     // Force immediate change detection
     this.cdr.markForCheck();
     this.cdr.detectChanges();
+    
+    // Additional force refresh using Angular's tick mechanism
+    setTimeout(() => {
+      this.cdr.detectChanges();
+    }, 0);
+    
+    // Force another refresh after a small delay to ensure all updates are processed
+    setTimeout(() => {
+      this.cdr.markForCheck();
+      this.cdr.detectChanges();
+    }, 100);
   }
 
   // Force complete component refresh
