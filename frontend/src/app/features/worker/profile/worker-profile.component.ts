@@ -665,6 +665,11 @@ export class WorkerProfileComponent implements OnInit, AfterViewInit {
       bio: ['', [Validators.maxLength(500)]]
     });
 
+    // Subscribe to personal info form changes
+    this.personalInfoForm.valueChanges.subscribe(() => {
+      setTimeout(() => this.checkFormChanges(), 0);
+    });
+
     // Education Form
     this.educationForm = this.fb.group({
       education_records: this.fb.array([])
@@ -682,9 +687,19 @@ export class WorkerProfileComponent implements OnInit, AfterViewInit {
       desired_countries: [[]]
     });
 
+    // Subscribe to job preferences form changes
+    this.jobPreferencesForm.valueChanges.subscribe(() => {
+      setTimeout(() => this.checkFormChanges(), 0);
+    });
+
     // Profile Summary Form
     this.profileSummaryForm = this.fb.group({
       bio: ['']
+    });
+
+    // Subscribe to profile summary form changes
+    this.profileSummaryForm.valueChanges.subscribe(() => {
+      setTimeout(() => this.checkFormChanges(), 0);
     });
 
     // Personal Information Form
@@ -834,10 +849,8 @@ export class WorkerProfileComponent implements OnInit, AfterViewInit {
   }
 
   cancelEditing(): void {
-    // Only reload if form was actually changed
-    if (this.hasFormChanged()) {
-      this.loadProfile(); // Reload to reset forms
-    }
+    // Simply close the dialog without reloading the page
+    // The form changes are not saved, so no need to reload
     this.editingSection.set(null);
     this.hasFormChanged.set(false);
     this.originalFormData = {};
@@ -964,23 +977,46 @@ export class WorkerProfileComponent implements OnInit, AfterViewInit {
 
     updateMethod.call(this.workerProfileService, formData).subscribe({
       next: (response: any) => {
-        if (response.success) {
-          this.workerProfileService.profile.set(response.data);
-          this.safeUpdateProfileCompletionPercentage(); // Update cached percentage
+        console.log('Save section response (full):', response);
+        console.log('Response success:', response?.success);
+        console.log('Response data:', response?.data);
+        console.log('Section being updated:', section);
+        
+        // Check if response is successful (either has success=true OR has data object)
+        const isSuccess = response?.success === true || (response?.data && typeof response.data === 'object');
+        
+        if (isSuccess) {
+          // Update only the relevant section in the profile signal (refresh just the card)
+          console.log('Calling updateSectionInProfile for section:', section);
+          this.updateSectionInProfile(section, response);
+          
+          // Show success toast
           this.messageService.add({
             severity: 'success',
             summary: 'Success',
-            detail: 'Profile updated successfully'
+            detail: response?.message || 'Profile updated successfully'
           });
-          this.editingSection.set(null);
+          
+          // Close dialog after a short delay to ensure toast is visible
+          setTimeout(() => {
+            this.editingSection.set(null);
+          }, 100);
+        } else {
+          console.warn('API call succeeded but response indicates failure:', response);
+          this.messageService.add({
+            severity: 'warn',
+            summary: 'Warning',
+            detail: 'Profile may not have been updated. Please check your profile.'
+          });
         }
       },
       error: (error: any) => {
         console.error('Error updating profile:', error);
+        const errorMessage = error?.error?.message || error?.message || 'Failed to update profile';
         this.messageService.add({
           severity: 'error',
           summary: 'Error',
-          detail: 'Failed to update profile'
+          detail: errorMessage
         });
       }
     });
@@ -1662,6 +1698,101 @@ export class WorkerProfileComponent implements OnInit, AfterViewInit {
       .join('_');
   }
 
+  // Update only the relevant section in the profile signal (refresh just the card)
+  private updateSectionInProfile(section: string, response: any): void {
+    console.log('Updating section in profile signal:', section);
+    console.log('Current profile before update:', this.profile());
+    console.log('Response data for section update:', response.data);
+    
+    const currentProfile = this.profile();
+    if (currentProfile) {
+      let updatedProfile = { ...currentProfile };
+      
+      // Update specific section based on the section type
+      switch (section) {
+        case 'personal':
+          updatedProfile = {
+            ...currentProfile,
+            first_name: response.data.first_name || currentProfile.first_name,
+            last_name: response.data.last_name || currentProfile.last_name,
+            birth_date: response.data.birth_date || currentProfile.birth_date,
+            gender: response.data.gender || currentProfile.gender,
+            phone_number: response.data.phone_number || currentProfile.phone_number,
+            nationality: response.data.nationality || currentProfile.nationality,
+            current_country: response.data.current_country || currentProfile.current_country,
+            bio: response.data.bio || currentProfile.bio
+          };
+          break;
+          
+        case 'work-experience':
+          console.log('Updating work experience with data:', response.data.work_experiences);
+          updatedProfile = {
+            ...currentProfile,
+            work_experiences: response.data.work_experiences || currentProfile.work_experiences
+          };
+          break;
+          
+        case 'education':
+          console.log('Updating education with data:', response.data.education_records);
+          updatedProfile = {
+            ...currentProfile,
+            education_records: response.data.education_records || currentProfile.education_records
+          };
+          break;
+          
+        case 'job-preferences':
+          updatedProfile = {
+            ...currentProfile,
+            desired_professional_level: response.data.desired_professional_level || currentProfile.desired_professional_level,
+            desired_job_titles: response.data.desired_job_titles || currentProfile.desired_job_titles,
+            desired_countries: response.data.desired_countries || currentProfile.desired_countries
+          };
+          break;
+          
+        case 'profile-summary':
+          updatedProfile = {
+            ...currentProfile,
+            bio: response.data.bio || currentProfile.bio
+          };
+          break;
+          
+        case 'personal-information':
+          updatedProfile = {
+            ...currentProfile,
+            personal_information: response.data.personal_information || currentProfile.personal_information,
+            birth_date: response.data.birth_date || currentProfile.birth_date,
+            gender: response.data.gender || currentProfile.gender,
+            nationality: response.data.nationality || currentProfile.nationality,
+            current_country: response.data.current_country || currentProfile.current_country
+          };
+          break;
+          
+        default:
+          console.warn('Unknown section for update:', section);
+          this.loadProfile(); // Fallback to full reload
+          return;
+      }
+      
+      console.log('Updated profile:', updatedProfile);
+      
+      // Update the profile signal
+      this.workerProfileService.profile.set(updatedProfile);
+      
+      // Update completion percentage
+      this.safeUpdateProfileCompletionPercentage();
+      
+      console.log('Section updated in profile signal:', section);
+      console.log('Profile after update:', this.profile());
+      
+      // Force change detection to ensure UI updates
+      this.cdr.markForCheck();
+      this.cdr.detectChanges();
+    } else {
+      console.warn('No current profile found, falling back to full reload');
+      this.loadProfile();
+    }
+  }
+
   // Update only the skills in the profile signal (refresh just the card)
   private updateSkillsInProfile(response: any): void {
     console.log('Updating skills in profile signal...');
@@ -1765,13 +1896,20 @@ export class WorkerProfileComponent implements OnInit, AfterViewInit {
   }
 
   private createEducationRecordForm(record: any = {}): FormGroup {
-    return this.fb.group({
+    const form = this.fb.group({
       education_level: [record.education_level || '', Validators.required],
       university: [record.university || '', Validators.required],
       major: [record.major || '', Validators.required],
       education_country: [record.education_country || '', Validators.required],
       graduation_date: [record.graduation_date ? new Date(record.graduation_date) : null, Validators.required]
     });
+
+    // Subscribe to all form value changes to detect modifications
+    form.valueChanges.subscribe(() => {
+      setTimeout(() => this.checkFormChanges(), 0);
+    });
+
+    return form;
   }
 
   addEducationRecord(): void {
@@ -1933,6 +2071,11 @@ export class WorkerProfileComponent implements OnInit, AfterViewInit {
       setTimeout(() => this.checkFormChanges(), 0);
     });
 
+    // Subscribe to all form value changes to detect modifications
+    form.valueChanges.subscribe(() => {
+      setTimeout(() => this.checkFormChanges(), 0);
+    });
+
     return form;
   }
 
@@ -2067,13 +2210,20 @@ export class WorkerProfileComponent implements OnInit, AfterViewInit {
   }
 
   private createPersonalInformationForm(record: any = {}): FormGroup {
-    return this.fb.group({
+    const form = this.fb.group({
       date_of_birth: [record.date_of_birth ? new Date(record.date_of_birth) : null],
       gender: [record.gender || ''],
       nationality: [record.nationality || ''],
       location: [record.location || ''],
       languages: [record.languages || []]
     });
+
+    // Subscribe to all form value changes to detect modifications
+    form.valueChanges.subscribe(() => {
+      setTimeout(() => this.checkFormChanges(), 0);
+    });
+
+    return form;
   }
 
   addPersonalInformationRecord(): void {

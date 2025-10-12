@@ -32,13 +32,13 @@ class UpdatePersonalInformationRequest extends FormRequest
                 'required',
                 'string',
                 'max:50',
-                'regex:/^[a-zA-Z\s\u0600-\u06FF]+$/u' // Supports Arabic and English
+                'regex:/^[a-zA-Z\s\x{0600}-\x{06FF}]+$/u' // Supports Arabic and English
             ],
             'last_name' => [
                 'required',
                 'string',
                 'max:50',
-                'regex:/^[a-zA-Z\s\u0600-\u06FF]+$/u'
+                'regex:/^[a-zA-Z\s\x{0600}-\x{06FF}]+$/u'
             ],
             'birth_date' => [
                 'required',

@@ -41,13 +41,13 @@ class UpdateEducationRequest extends FormRequest
                 'required',
                 'string',
                 'max:255',
-                'regex:/^[a-zA-Z\s\u0600-\u06FF]+$/u'
+                'regex:/^[a-zA-Z\s\x{0600}-\x{06FF}]+$/u'
             ],
             'education_records.*.major' => [
                 'required',
                 'string',
                 'max:255',
-                'regex:/^[a-zA-Z\s\u0600-\u06FF]+$/u'
+                'regex:/^[a-zA-Z\s\x{0600}-\x{06FF}]+$/u'
             ],
             'education_records.*.education_country' => [
                 'required',

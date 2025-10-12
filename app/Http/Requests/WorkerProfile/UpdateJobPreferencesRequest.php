@@ -42,7 +42,7 @@ class UpdateJobPreferencesRequest extends FormRequest
             'desired_job_titles.*' => [
                 'string',
                 'max:255',
-                'regex:/^[a-zA-Z\s\u0600-\u06FF]+$/u'
+                'regex:/^[a-zA-Z\s\x{0600}-\x{06FF}]+$/u'
             ],
             'desired_countries' => [
                 'required',
