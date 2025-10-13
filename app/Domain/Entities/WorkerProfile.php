@@ -64,6 +64,8 @@ class WorkerProfile extends Model
         'desired_professional_level',
         'desired_job_titles',
         'desired_countries',
+        'desired_work_type',
+        'expected_salary',
         'bio',
         'cv_path',
         'profile_photo_path',

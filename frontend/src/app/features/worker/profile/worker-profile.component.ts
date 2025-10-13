@@ -263,9 +263,20 @@ export class WorkerProfileComponent implements OnInit, AfterViewInit {
 
   professionalLevels = [
     { label: 'Entry Level', value: 'entry' },
-    { label: 'Mid Level', value: 'mid' },
-    { label: 'Senior Level', value: 'senior' },
+    { label: 'Junior', value: 'junior' },
+    { label: 'Mid Level', value: 'mid_level' },
+    { label: 'Senior', value: 'senior' },
+    { label: 'Lead', value: 'lead' },
     { label: 'Executive', value: 'executive' }
+  ];
+
+  workTypes = [
+    { label: 'Full Time', value: 'full_time' },
+    { label: 'Part Time', value: 'part_time' },
+    { label: 'Contract', value: 'contract' },
+    { label: 'Freelance', value: 'freelance' },
+    { label: 'Internship', value: 'internship' },
+    { label: 'Remote', value: 'remote' }
   ];
 
   genderOptions = [
@@ -548,6 +559,220 @@ export class WorkerProfileComponent implements OnInit, AfterViewInit {
     { label: 'Social Worker', value: 'social_worker' },
     { label: 'Counselor', value: 'counselor' },
     { label: 'Therapist', value: 'therapist' }
+  ];
+
+  // Industries options for work experience
+  industries = [
+    { label: 'Technology', value: 'technology' },
+    { label: 'Software Development', value: 'software_development' },
+    { label: 'Information Technology', value: 'information_technology' },
+    { label: 'Financial Services', value: 'financial_services' },
+    { label: 'Banking', value: 'banking' },
+    { label: 'Insurance', value: 'insurance' },
+    { label: 'Healthcare', value: 'healthcare' },
+    { label: 'Pharmaceuticals', value: 'pharmaceuticals' },
+    { label: 'Manufacturing', value: 'manufacturing' },
+    { label: 'Automotive', value: 'automotive' },
+    { label: 'Aerospace', value: 'aerospace' },
+    { label: 'Construction', value: 'construction' },
+    { label: 'Real Estate', value: 'real_estate' },
+    { label: 'Retail', value: 'retail' },
+    { label: 'E-commerce', value: 'ecommerce' },
+    { label: 'Telecommunications', value: 'telecommunications' },
+    { label: 'Media & Entertainment', value: 'media_entertainment' },
+    { label: 'Education', value: 'education' },
+    { label: 'Government', value: 'government' },
+    { label: 'Non-profit', value: 'nonprofit' },
+    { label: 'Consulting', value: 'consulting' },
+    { label: 'Legal Services', value: 'legal_services' },
+    { label: 'Marketing & Advertising', value: 'marketing_advertising' },
+    { label: 'Energy & Utilities', value: 'energy_utilities' },
+    { label: 'Oil & Gas', value: 'oil_gas' },
+    { label: 'Transportation & Logistics', value: 'transportation_logistics' },
+    { label: 'Hospitality & Tourism', value: 'hospitality_tourism' },
+    { label: 'Food & Beverage', value: 'food_beverage' },
+    { label: 'Agriculture', value: 'agriculture' },
+    { label: 'Mining', value: 'mining' },
+    { label: 'Textiles', value: 'textiles' },
+    { label: 'Fashion', value: 'fashion' },
+    { label: 'Sports & Recreation', value: 'sports_recreation' },
+    { label: 'Other', value: 'other' }
+  ];
+
+  // Cities options for work experience
+  cities = [
+    // UAE Cities
+    { label: 'Dubai', value: 'dubai' },
+    { label: 'Abu Dhabi', value: 'abu_dhabi' },
+    { label: 'Sharjah', value: 'sharjah' },
+    { label: 'Ajman', value: 'ajman' },
+    { label: 'Ras Al Khaimah', value: 'ras_al_khaimah' },
+    { label: 'Fujairah', value: 'fujairah' },
+    { label: 'Umm Al Quwain', value: 'umm_al_quwain' },
+    
+    // Saudi Arabia Cities
+    { label: 'Riyadh', value: 'riyadh' },
+    { label: 'Jeddah', value: 'jeddah' },
+    { label: 'Mecca', value: 'mecca' },
+    { label: 'Medina', value: 'medina' },
+    { label: 'Dammam', value: 'dammam' },
+    { label: 'Khobar', value: 'khobar' },
+    { label: 'Dhahran', value: 'dhahran' },
+    { label: 'Taif', value: 'taif' },
+    { label: 'Buraidah', value: 'buraidah' },
+    { label: 'Tabuk', value: 'tabuk' },
+    
+    // Qatar Cities
+    { label: 'Doha', value: 'doha' },
+    { label: 'Al Rayyan', value: 'al_rayyan' },
+    { label: 'Al Wakrah', value: 'al_wakrah' },
+    { label: 'Al Khor', value: 'al_khor' },
+    
+    // Kuwait Cities
+    { label: 'Kuwait City', value: 'kuwait_city' },
+    { label: 'Hawalli', value: 'hawalli' },
+    { label: 'Farwaniya', value: 'farwaniya' },
+    { label: 'Ahmadi', value: 'ahmadi' },
+    { label: 'Jahra', value: 'jahra' },
+    { label: 'Mubarak Al-Kabeer', value: 'mubarak_al_kabeer' },
+    
+    // Bahrain Cities
+    { label: 'Manama', value: 'manama' },
+    { label: 'Riffa', value: 'riffa' },
+    { label: 'Muharraq', value: 'muharraq' },
+    { label: 'Hamad Town', value: 'hamad_town' },
+    { label: 'A\'ali', value: 'aali' },
+    
+    // Oman Cities
+    { label: 'Muscat', value: 'muscat' },
+    { label: 'Salalah', value: 'salalah' },
+    { label: 'Sohar', value: 'sohar' },
+    { label: 'Nizwa', value: 'nizwa' },
+    { label: 'Sur', value: 'sur' },
+    { label: 'Ibri', value: 'ibri' },
+    
+    // Egypt Cities
+    { label: 'Cairo', value: 'cairo' },
+    { label: 'Alexandria', value: 'alexandria' },
+    { label: 'Giza', value: 'giza' },
+    { label: 'Shubra El Kheima', value: 'shubra_el_kheima' },
+    { label: 'Port Said', value: 'port_said' },
+    { label: 'Suez', value: 'suez' },
+    { label: 'Luxor', value: 'luxor' },
+    { label: 'Aswan', value: 'aswan' },
+    
+    // Jordan Cities
+    { label: 'Amman', value: 'amman' },
+    { label: 'Zarqa', value: 'zarqa' },
+    { label: 'Irbid', value: 'irbid' },
+    { label: 'Russeifa', value: 'russeifa' },
+    { label: 'Wadi as-Sir', value: 'wadi_as_sir' },
+    
+    // Lebanon Cities
+    { label: 'Beirut', value: 'beirut' },
+    { label: 'Tripoli', value: 'tripoli' },
+    { label: 'Sidon', value: 'sidon' },
+    { label: 'Tyre', value: 'tyre' },
+    { label: 'Zahle', value: 'zahle' },
+    
+    // Turkey Cities
+    { label: 'Istanbul', value: 'istanbul' },
+    { label: 'Ankara', value: 'ankara' },
+    { label: 'Izmir', value: 'izmir' },
+    { label: 'Bursa', value: 'bursa' },
+    { label: 'Antalya', value: 'antalya' },
+    { label: 'Adana', value: 'adana' },
+    { label: 'Konya', value: 'konya' },
+    { label: 'Gaziantep', value: 'gaziantep' },
+    
+    // India Cities
+    { label: 'Mumbai', value: 'mumbai' },
+    { label: 'Delhi', value: 'delhi' },
+    { label: 'Bangalore', value: 'bangalore' },
+    { label: 'Hyderabad', value: 'hyderabad' },
+    { label: 'Chennai', value: 'chennai' },
+    { label: 'Kolkata', value: 'kolkata' },
+    { label: 'Pune', value: 'pune' },
+    { label: 'Ahmedabad', value: 'ahmedabad' },
+    { label: 'Jaipur', value: 'jaipur' },
+    { label: 'Surat', value: 'surat' },
+    
+    // Pakistan Cities
+    { label: 'Karachi', value: 'karachi' },
+    { label: 'Lahore', value: 'lahore' },
+    { label: 'Islamabad', value: 'islamabad' },
+    { label: 'Rawalpindi', value: 'rawalpindi' },
+    { label: 'Faisalabad', value: 'faisalabad' },
+    { label: 'Multan', value: 'multan' },
+    { label: 'Peshawar', value: 'peshawar' },
+    { label: 'Quetta', value: 'quetta' },
+    
+    // Bangladesh Cities
+    { label: 'Dhaka', value: 'dhaka' },
+    { label: 'Chittagong', value: 'chittagong' },
+    { label: 'Sylhet', value: 'sylhet' },
+    { label: 'Rajshahi', value: 'rajshahi' },
+    { label: 'Khulna', value: 'khulna' },
+    { label: 'Barisal', value: 'barisal' },
+    
+    // Philippines Cities
+    { label: 'Manila', value: 'manila' },
+    { label: 'Quezon City', value: 'quezon_city' },
+    { label: 'Cebu City', value: 'cebu_city' },
+    { label: 'Davao City', value: 'davao_city' },
+    { label: 'Makati', value: 'makati' },
+    { label: 'Taguig', value: 'taguig' },
+    
+    // Singapore
+    { label: 'Singapore', value: 'singapore' },
+    
+    // Malaysia Cities
+    { label: 'Kuala Lumpur', value: 'kuala_lumpur' },
+    { label: 'George Town', value: 'george_town' },
+    { label: 'Ipoh', value: 'ipoh' },
+    { label: 'Shah Alam', value: 'shah_alam' },
+    { label: 'Petaling Jaya', value: 'petaling_jaya' },
+    { label: 'Klang', value: 'klang' },
+    
+    // Thailand Cities
+    { label: 'Bangkok', value: 'bangkok' },
+    { label: 'Chiang Mai', value: 'chiang_mai' },
+    { label: 'Pattaya', value: 'pattaya' },
+    { label: 'Phuket', value: 'phuket' },
+    { label: 'Hat Yai', value: 'hat_yai' },
+    
+    // Indonesia Cities
+    { label: 'Jakarta', value: 'jakarta' },
+    { label: 'Surabaya', value: 'surabaya' },
+    { label: 'Bandung', value: 'bandung' },
+    { label: 'Medan', value: 'medan' },
+    { label: 'Semarang', value: 'semarang' },
+    { label: 'Makassar', value: 'makassar' },
+    
+    // Vietnam Cities
+    { label: 'Ho Chi Minh City', value: 'ho_chi_minh_city' },
+    { label: 'Hanoi', value: 'hanoi' },
+    { label: 'Da Nang', value: 'da_nang' },
+    { label: 'Hai Phong', value: 'hai_phong' },
+    { label: 'Can Tho', value: 'can_tho' },
+    
+    // Other Major Cities
+    { label: 'London', value: 'london' },
+    { label: 'New York', value: 'new_york' },
+    { label: 'Los Angeles', value: 'los_angeles' },
+    { label: 'Toronto', value: 'toronto' },
+    { label: 'Sydney', value: 'sydney' },
+    { label: 'Melbourne', value: 'melbourne' },
+    { label: 'Paris', value: 'paris' },
+    { label: 'Berlin', value: 'berlin' },
+    { label: 'Amsterdam', value: 'amsterdam' },
+    { label: 'Zurich', value: 'zurich' },
+    { label: 'Tokyo', value: 'tokyo' },
+    { label: 'Seoul', value: 'seoul' },
+    { label: 'Hong Kong', value: 'hong_kong' },
+    { label: 'Shanghai', value: 'shanghai' },
+    { label: 'Beijing', value: 'beijing' },
+    { label: 'Other', value: 'other' }
   ];
 
   // Countries options based on backend enum
@@ -859,14 +1084,25 @@ export class WorkerProfileComponent implements OnInit, AfterViewInit {
 
     // Work Experience Form
     this.workExperienceForm = this.fb.group({
+      experience: [0],
       work_experiences: this.fb.array([])
+    });
+
+    // Ensure changes to years of experience and any child records enable Save
+    this.workExperienceForm.get('experience')?.valueChanges.subscribe(() => {
+      setTimeout(() => this.checkFormChanges(), 0);
+    });
+    this.workExperienceForm.valueChanges.subscribe(() => {
+      setTimeout(() => this.checkFormChanges(), 0);
     });
 
     // Job Preferences Form
     this.jobPreferencesForm = this.fb.group({
       desired_professional_level: [''],
       desired_job_titles: [[]],
-      desired_countries: [[]]
+      desired_countries: [[]],
+      desired_work_type: [''],
+      expected_salary: ['']
     });
 
     // Subscribe to job preferences form changes
@@ -954,12 +1190,19 @@ export class WorkerProfileComponent implements OnInit, AfterViewInit {
 
     // Populate work experience form
     this.populateWorkExperienceForm(profile.work_experiences || []);
+    // Set years of experience if available
+    const expControl = this.workExperienceForm.get('experience');
+    if (expControl) {
+      expControl.setValue(profile.experience ?? 0, { emitEvent: false });
+    }
 
     // Populate job preferences form
     this.jobPreferencesForm.patchValue({
       desired_professional_level: profile.desired_professional_level || '',
       desired_job_titles: profile.desired_job_titles || [],
-      desired_countries: profile.desired_countries || []
+      desired_countries: profile.desired_countries || [],
+      desired_work_type: profile.desired_work_type || '',
+      expected_salary: profile.expected_salary || ''
     });
 
     // Populate profile summary form
@@ -1071,6 +1314,28 @@ export class WorkerProfileComponent implements OnInit, AfterViewInit {
     }
     
     return option ? option.label : languageValue;
+  }
+
+  // Helper method to get display name for work type
+  getWorkTypeDisplayName(workTypeValue: string): string {
+    if (!workTypeValue) return 'Not specified';
+    
+    const option = this.workTypes.find(type => 
+      type.value === workTypeValue
+    );
+    
+    return option ? option.label : workTypeValue.replace(/_/g, ' ').replace(/\b\w/g, l => l.toUpperCase());
+  }
+
+  // Helper method to get display name for professional level
+  getProfessionalLevelDisplayName(levelValue: string): string {
+    if (!levelValue) return 'Not specified';
+    
+    const option = this.professionalLevels.find(level => 
+      level.value === levelValue
+    );
+    
+    return option ? option.label : levelValue.replace(/_/g, ' ').replace(/\b\w/g, l => l.toUpperCase());
   }
 
   // Profile completion calculation
@@ -1253,6 +1518,7 @@ export class WorkerProfileComponent implements OnInit, AfterViewInit {
       case 'work-experience':
         updateMethod = this.workerProfileService.updateWorkExperience;
         formData = {
+          experience: Number(this.workExperienceForm.value.experience ?? 0),
           work_experiences: this.workExperienceForm.value.work_experiences.map((record: any) => ({
             job_title: record.job_title,
             company_name: record.company_name,
@@ -1762,6 +2028,65 @@ export class WorkerProfileComponent implements OnInit, AfterViewInit {
     return parts.length > 0 ? parts.join(', ') : 'Not specified';
   }
 
+  getNationalityDisplay(): string {
+    const profile = this.profile();
+    return profile?.nationality || 'Not specified';
+  }
+
+  getCurrentCountryDisplay(): string {
+    const profile = this.profile();
+    return profile?.current_country || 'Not specified';
+  }
+
+  getLanguagesDisplay(): string {
+    const profile = this.profile();
+    if (!profile?.languages || profile.languages.length === 0) {
+      return 'Not specified';
+    }
+    return profile.languages
+      .map(language => language.charAt(0).toUpperCase() + language.slice(1).toLowerCase())
+      .join(', ');
+  }
+
+  // Display methods for work experience enum values
+  getJobTitleDisplay(jobTitle: string): string {
+    if (!jobTitle) return 'Not specified';
+    
+    const jobTitleOption = this.jobTitles.find(option => option.value === jobTitle);
+    return jobTitleOption ? jobTitleOption.label : this.formatEnumValue(jobTitle);
+  }
+
+  getIndustryDisplay(industry: string): string {
+    if (!industry) return 'Not specified';
+    
+    const industryOption = this.industries.find(option => option.value === industry);
+    return industryOption ? industryOption.label : this.formatEnumValue(industry);
+  }
+
+  getCityDisplay(city: string): string {
+    if (!city) return 'Not specified';
+    
+    const cityOption = this.cities.find(option => option.value === city);
+    return cityOption ? cityOption.label : this.formatEnumValue(city);
+  }
+
+  getCountryDisplay(country: string): string {
+    if (!country) return 'Not specified';
+    
+    const countryOption = this.countriesForPreferences.find(option => option.value === country);
+    return countryOption ? countryOption.label : this.formatEnumValue(country);
+  }
+
+  // Helper method to format enum values to human-readable format
+  private formatEnumValue(value: string): string {
+    if (!value) return '';
+    
+    return value
+      .split('_')
+      .map(word => word.charAt(0).toUpperCase() + word.slice(1).toLowerCase())
+      .join(' ');
+  }
+
   getExperienceDisplay(): string {
     const profile = this.profile();
     if (!profile || !profile.experience || profile.experience === 0) {
@@ -2087,7 +2412,8 @@ export class WorkerProfileComponent implements OnInit, AfterViewInit {
           console.log('Updating work experience with data:', response.data.work_experiences);
           updatedProfile = {
             ...currentProfile,
-            work_experiences: response.data.work_experiences || currentProfile.work_experiences
+            work_experiences: response.data.work_experiences || currentProfile.work_experiences,
+            experience: response.data.experience ?? currentProfile.experience
           };
           break;
           
@@ -2104,7 +2430,9 @@ export class WorkerProfileComponent implements OnInit, AfterViewInit {
             ...currentProfile,
             desired_professional_level: response.data.desired_professional_level || currentProfile.desired_professional_level,
             desired_job_titles: response.data.desired_job_titles || currentProfile.desired_job_titles,
-            desired_countries: response.data.desired_countries || currentProfile.desired_countries
+            desired_countries: response.data.desired_countries || currentProfile.desired_countries,
+            desired_work_type: response.data.desired_work_type || currentProfile.desired_work_type,
+            expected_salary: response.data.expected_salary || currentProfile.expected_salary
           };
           break;
           
@@ -2570,24 +2898,24 @@ export class WorkerProfileComponent implements OnInit, AfterViewInit {
       const records = Array.isArray(profile.job_preferences) ? profile.job_preferences : [profile.job_preferences];
       return records.map(pref => ({
         professional_level: pref.professional_level || profile?.desired_professional_level,
-        expected_salary: pref.expected_salary,
+        expected_salary: pref.expected_salary || profile?.expected_salary,
         job_titles: pref.job_titles || profile?.desired_job_titles || [],
         countries: pref.countries || profile?.desired_countries || [],
-        work_type: pref.work_type || 'Full-time'
+        work_type: pref.work_type || profile?.desired_work_type
       }));
     }
     
     // Otherwise, create a record from individual fields
     const record = {
       professional_level: profile?.desired_professional_level,
-      expected_salary: profile?.job_preferences?.expected_salary || 'Not specified',
+      expected_salary: profile?.expected_salary,
       job_titles: profile?.desired_job_titles || [],
       countries: profile?.desired_countries || [],
-      work_type: 'Full-time'
+      work_type: profile?.desired_work_type
     };
     
     // Only return if we have at least one field
-    if (record.professional_level || record.job_titles.length > 0 || record.countries.length > 0) {
+    if (record.professional_level || record.job_titles.length > 0 || record.countries.length > 0 || record.expected_salary || record.work_type) {
       return [record];
     }
     

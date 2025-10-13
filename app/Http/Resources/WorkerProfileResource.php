@@ -57,6 +57,8 @@ use Illuminate\Support\Facades\Storage;
  *     @OA\Property(property="desired_professional_level", type="string", enum={"entry", "junior", "mid_level", "senior", "lead", "executive"}, description="Desired professional level", example="mid_level"),
  *     @OA\Property(property="desired_job_titles", type="array", @OA\Items(type="string"), description="Desired job titles", example={"Software Engineer", "Full Stack Developer"}),
  *     @OA\Property(property="desired_countries", type="array", @OA\Items(type="string"), description="Desired countries", example={"United States", "Canada"}),
+ *     @OA\Property(property="desired_work_type", type="string", enum={"full_time", "part_time", "contract", "freelance", "internship", "remote"}, description="Desired work type", example="full_time"),
+ *     @OA\Property(property="expected_salary", type="string", description="Expected salary range", example="$80,000 - $100,000 per year"),
  *     
  *     @OA\Property(property="skills", type="array", @OA\Items(type="string"), description="List of skills", example={"PHP", "Laravel", "JavaScript", "MySQL"}),
  *     @OA\Property(property="interests", type="array", @OA\Items(type="string"), description="List of interests", example={"Web Development", "AI", "Startups"}),
@@ -105,7 +107,7 @@ class WorkerProfileResource extends JsonResource
             
             // Work Experience
             'work_experiences' => $this->work_experiences ?? [],
-            'experience' => $this->experience, // Legacy field for backward compatibility
+            'experience' => $this->experience,
             'experience_level' => $this->experience_level,
             
             // Skills and Interests
@@ -117,6 +119,8 @@ class WorkerProfileResource extends JsonResource
             'desired_professional_level' => $this->desired_professional_level,
             'desired_job_titles' => $this->desired_job_titles ?? [],
             'desired_countries' => $this->desired_countries ?? [],
+            'desired_work_type' => $this->desired_work_type,
+            'expected_salary' => $this->expected_salary,
             
             // Additional Information
             'bio' => $this->bio,
@@ -252,6 +256,8 @@ class WorkerProfileResource extends JsonResource
             'desired_professional_level' => !empty($this->desired_professional_level),
             'desired_job_titles' => !empty($this->desired_job_titles),
             'desired_countries' => !empty($this->desired_countries),
+            'desired_work_type' => !empty($this->desired_work_type),
+            'expected_salary' => !empty($this->expected_salary),
             
             // Skills and Additional Info
             'skills' => !empty($this->skills),

@@ -7,7 +7,7 @@ export enum Gender {
 export enum ProfessionalLevel {
   ENTRY = 'entry',
   JUNIOR = 'junior',
-  MID = 'mid',
+  MID_LEVEL = 'mid_level',
   SENIOR = 'senior',
   LEAD = 'lead',
   EXECUTIVE = 'executive'
@@ -62,6 +62,8 @@ export interface WorkerProfile {
   desired_professional_level?: ProfessionalLevel;
   desired_job_titles?: string[];
   desired_countries?: string[];
+  desired_work_type?: string;
+  expected_salary?: string;
   bio?: string;
   cv_path?: string;
   cv_url?: string;

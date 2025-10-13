@@ -28,6 +28,12 @@ class UpdateWorkExperienceRequest extends FormRequest
     public function rules(): array
     {
         return [
+            'experience' => [
+                'nullable',
+                'integer',
+                'min:0',
+                'max:50'
+            ],
             'work_experiences' => [
                 'required',
                 'array',
@@ -37,7 +43,7 @@ class UpdateWorkExperienceRequest extends FormRequest
                 'required',
                 'string',
                 'max:255',
-                'regex:/^[a-zA-Z0-9\s.\-\'\(\)&,+#\x{0600}-\x{06FF}]+$/u'
+                'regex:/^[a-zA-Z0-9\s._\-\'\(\)&,+#\x{0600}-\x{06FF}]+$/u'
             ],
             'work_experiences.*.company_name' => [
                 'required',
@@ -47,17 +53,20 @@ class UpdateWorkExperienceRequest extends FormRequest
             'work_experiences.*.company_industry' => [
                 'required',
                 'string',
-                'max:255'
+                'max:255',
+                'regex:/^[a-zA-Z0-9\s._\-\'\(\)&,+#\x{0600}-\x{06FF}]+$/u'
             ],
             'work_experiences.*.job_location' => [
                 'required',
                 'string',
-                'max:255'
+                'max:255',
+                'regex:/^[a-zA-Z0-9\s._\-\'\(\)&,+#\x{0600}-\x{06FF}]+$/u'
             ],
             'work_experiences.*.city' => [
                 'required',
                 'string',
-                'max:255'
+                'max:255',
+                'regex:/^[a-zA-Z0-9\s._\-\'\(\)&,+#\x{0600}-\x{06FF}]+$/u'
             ],
             'work_experiences.*.start_date' => [
                 'required',
@@ -91,6 +100,9 @@ class UpdateWorkExperienceRequest extends FormRequest
     {
         return [
             'work_experiences.*.job_title.regex' => 'Job title contains invalid characters.',
+            'work_experiences.*.company_industry.regex' => 'Industry contains invalid characters.',
+            'work_experiences.*.job_location.regex' => 'Job location contains invalid characters.',
+            'work_experiences.*.city.regex' => 'City contains invalid characters.',
             'work_experiences.*.start_date.before_or_equal' => 'Start date cannot be in the future.',
             'work_experiences.*.start_date.after' => 'Start date must be after 1950.',
             'work_experiences.*.end_date.required_if' => 'End date is required when not currently working.',

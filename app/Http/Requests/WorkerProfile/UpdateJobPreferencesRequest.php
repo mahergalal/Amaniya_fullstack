@@ -4,6 +4,7 @@ namespace App\Http\Requests\WorkerProfile;
 
 use Illuminate\Foundation\Http\FormRequest;
 use App\Enums\ProfessionalLevel;
+use App\Enums\JobType;
 
 /**
  * Update Job Preferences Request
@@ -30,11 +31,11 @@ class UpdateJobPreferencesRequest extends FormRequest
     {
         return [
             'desired_professional_level' => [
-                'required',
+                'nullable',
                 ProfessionalLevel::getValidationRule()
             ],
             'desired_job_titles' => [
-                'required',
+                'nullable',
                 'array',
                 'min:1',
                 'max:5'
@@ -42,10 +43,10 @@ class UpdateJobPreferencesRequest extends FormRequest
             'desired_job_titles.*' => [
                 'string',
                 'max:255',
-                'regex:/^[a-zA-Z0-9\s.\-\'\(\)&,+#\x{0600}-\x{06FF}]+$/u'
+                'regex:/^[a-zA-Z0-9\s._\-\'\(\)&,+#\x{0600}-\x{06FF}]+$/u'
             ],
             'desired_countries' => [
-                'required',
+                'nullable',
                 'array',
                 'min:1',
                 'max:5'
@@ -53,6 +54,15 @@ class UpdateJobPreferencesRequest extends FormRequest
             'desired_countries.*' => [
                 'string',
                 'max:100'
+            ],
+            'desired_work_type' => [
+                'nullable',
+                JobType::getValidationRule()
+            ],
+            'expected_salary' => [
+                'nullable',
+                'string',
+                'max:255'
             ]
         ];
     }
@@ -83,6 +93,8 @@ class UpdateJobPreferencesRequest extends FormRequest
             'desired_job_titles.*' => 'job title',
             'desired_countries' => 'desired countries',
             'desired_countries.*' => 'country',
+            'desired_work_type' => 'desired work type',
+            'expected_salary' => 'expected salary',
         ];
     }
 }

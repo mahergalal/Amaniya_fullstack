@@ -71,24 +71,6 @@
               </div>
             </div>
             
-            <!-- Employer View Button -->
-            <div class="text-right">
-              <div class="employer-view-card mb-4 max-w-xs">
-                <p class="text-amber-800 text-sm mb-2 font-medium">
-                  Curious how Employers see your profile?
-                </p>
-                <p class="text-amber-700 text-xs mb-3">
-                  Employers use our CV Database to search for candidates matching their requirements.
-                </p>
-                <button 
-                  pButton 
-                  label="Employer's View of My Profile"
-                  class="cta-button text-sm"
-                  size="small"
-                  (click)="toggleEmployerView()">
-                </button>
-              </div>
-            </div>
           </div>
         </div>
         </div>
@@ -221,6 +203,81 @@
                 </button>
               }
             </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Employer Preview Section -->
+      <div class="employer-preview-section">
+        <div class="preview-card">
+          <div class="card-header">
+            <div class="header-left">
+              <div class="icon-wrapper">
+                <i class="pi pi-eye"></i>
+              </div>
+              <div class="header-text">
+                <h3 class="card-title">Employer's View</h3>
+                <p class="card-subtitle">Preview your professional profile</p>
+              </div>
+            </div>
+            <div class="header-right">
+              <span class="badge">Preview</span>
+            </div>
+          </div>
+          
+          <div class="card-content">
+            <div class="profile-preview">
+              <div class="preview-avatar">
+                @if (profile()?.profile_photo_url) {
+                  <img 
+                    [src]="profile()?.profile_photo_url" 
+                    [alt]="getFullName()"
+                    class="avatar-image"
+                    (error)="onImageError($event)">
+                } @else {
+                  <div class="avatar-placeholder">
+                    <i class="pi pi-user"></i>
+                  </div>
+                }
+              </div>
+              
+              <div class="preview-info">
+                <h4 class="preview-name">{{ getFullName() }}</h4>
+                <p class="preview-profession">{{ getProfessionDisplay() }}</p>
+                <div class="preview-details">
+                  <div class="detail-item">
+                    <i class="pi pi-flag"></i>
+                    <span><strong>Nationality:</strong> {{ getNationalityDisplay() }}</span>
+                  </div>
+                  <div class="detail-item">
+                    <i class="pi pi-map-marker"></i>
+                    <span><strong>Current Country:</strong> {{ getCurrentCountryDisplay() }}</span>
+                  </div>
+                  <div class="detail-item">
+                    <i class="pi pi-globe"></i>
+                    <span><strong>Languages:</strong> {{ getLanguagesDisplay() }}</span>
+                  </div>
+                </div>
+                <div class="preview-experience">
+                  <i class="pi pi-briefcase"></i>
+                  <span>{{ getExperienceDisplay() }} Experience</span>
+                </div>
+              </div>
+            </div>
+            
+            <div class="preview-description">
+              <p>This is how employers see your profile when searching for candidates. Make sure your information is complete and professional.</p>
+            </div>
+          </div>
+          
+          <div class="card-footer">
+            <button 
+              pButton 
+              label="View Full Preview"
+              icon="pi pi-external-link"
+              class="preview-btn"
+              (click)="toggleEmployerView()">
+            </button>
           </div>
         </div>
       </div>
@@ -368,9 +425,9 @@
                   <div class="border border-gray-200 rounded-lg p-4 bg-gray-50">
                     <div class="flex justify-between items-start mb-3">
                       <div class="flex-1">
-                        <h4 class="font-semibold text-gray-900">{{ record.job_title }}</h4>
+                        <h4 class="font-semibold text-gray-900">{{ getJobTitleDisplay(record.job_title) }}</h4>
                         <p class="text-gray-700 font-medium">{{ record.company_name }}</p>
-                        <p class="text-gray-600 text-sm">{{ record.company_industry }}</p>
+                        <p class="text-gray-600 text-sm">{{ getIndustryDisplay(record.company_industry) }}</p>
                       </div>
                       <div class="text-right">
                         <p class="text-sm text-gray-600">{{ getWorkExperienceDuration(record) }}</p>
@@ -383,7 +440,7 @@
                     </div>
                     <div class="grid grid-cols-1 md:grid-cols-2 gap-2 text-sm text-gray-600 mb-3">
                       <div>
-                        <i class="pi pi-map-marker mr-2"></i>{{ record.city }}, {{ record.job_location }}
+                        <i class="pi pi-map-marker mr-2"></i>{{ getCityDisplay(record.city) }}, {{ getCountryDisplay(record.job_location) }}
                       </div>
                       <div>
                         <i class="pi pi-calendar mr-2"></i>{{ record.start_date | date:'MMM yyyy' }} - {{ record.is_current_job ? 'Present' : (record.end_date | date:'MMM yyyy') }}
@@ -625,7 +682,13 @@
                           <div>
                             <label class="block text-sm font-medium text-gray-700 mb-1">Professional Level</label>
                             <p class="text-gray-900">
-                              {{ preference.professional_level || 'Not specified' }}
+                              {{ getProfessionalLevelDisplayName(preference.professional_level) }}
+                            </p>
+                          </div>
+                          <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Work Type</label>
+                            <p class="text-gray-900">
+                              {{ getWorkTypeDisplayName(preference.work_type) }}
                             </p>
                           </div>
                           <div>
@@ -658,12 +721,6 @@
                               <p class="text-gray-500 italic text-sm">No desired countries specified</p>
                             }
                           </div>
-                          @if (preference.work_type) {
-                            <div>
-                              <label class="block text-sm font-medium text-gray-700 mb-1">Work Type</label>
-                              <p class="text-gray-900">{{ preference.work_type }}</p>
-                            </div>
-                          }
                         </div>
                       </div>
                     </div>
@@ -811,19 +868,22 @@
                 <div class="form-field">
                   <label for="gender" class="field-label">Gender</label>
                   <p-dropdown id="gender" formControlName="gender" [options]="genders" 
-                    placeholder="Select gender" styleClass="modern-dropdown"></p-dropdown>
+                    optionLabel="label" optionValue="value" placeholder="Select gender"
+                    [filter]="true" filterPlaceholder="Search gender" appendTo="body" styleClass="modern-dropdown"></p-dropdown>
                 </div>
                 <div class="form-field">
                   <label for="nationality" class="field-label">Nationality</label>
                   <p-dropdown id="nationality" formControlName="nationality" [options]="nationalityOptions"
-                    [filter]="true" filterBy="label" placeholder="Select nationality" 
-                    [showClear]="true" styleClass="modern-dropdown"></p-dropdown>
+                    optionLabel="label" optionValue="value" [filter]="true" 
+                    filterPlaceholder="Search nationality" placeholder="Select nationality" 
+                    appendTo="body" styleClass="modern-dropdown"></p-dropdown>
                 </div>
                 <div class="form-field">
                   <label for="current_country" class="field-label">Current Country</label>
                   <p-dropdown id="current_country" formControlName="current_country" [options]="countriesForPreferences"
-                    [filter]="true" filterBy="label" placeholder="Select current country" 
-                    [showClear]="true" styleClass="modern-dropdown"></p-dropdown>
+                    optionLabel="label" optionValue="value" [filter]="true" 
+                    filterPlaceholder="Search countries" placeholder="Select current country" 
+                    appendTo="body" styleClass="modern-dropdown"></p-dropdown>
                 </div>
                 <div class="form-field full-width">
                   <label for="phone_number" class="field-label">Phone Number</label>
@@ -887,7 +947,9 @@
                       <div class="form-field">
                         <label [for]="'education_level_' + i" class="field-label">Education Level <span class="required">*</span></label>
                         <p-dropdown [id]="'education_level_' + i" formControlName="education_level" [options]="educationLevels"
-                          placeholder="Select education level" styleClass="modern-dropdown"></p-dropdown>
+                          optionLabel="label" optionValue="value" placeholder="Select education level"
+                          [filter]="true" filterPlaceholder="Search education levels"
+                          appendTo="body" styleClass="modern-dropdown"></p-dropdown>
                       </div>
                       <div class="form-field">
                         <label [for]="'university_' + i" class="field-label">University <span class="required">*</span></label>
@@ -896,14 +958,16 @@
                       <div class="form-field">
                         <label [for]="'major_' + i" class="field-label">Major/Field of Study <span class="required">*</span></label>
                         <p-dropdown [id]="'major_' + i" formControlName="major" [options]="majorOptions"
-                          [filter]="true" filterBy="label" placeholder="Select your major" 
-                          [showClear]="true" styleClass="modern-dropdown"></p-dropdown>
+                          optionLabel="label" optionValue="value" [filter]="true" 
+                          filterPlaceholder="Search majors" placeholder="Select your major" 
+                          appendTo="body" styleClass="modern-dropdown"></p-dropdown>
                       </div>
                       <div class="form-field">
                         <label [for]="'education_country_' + i" class="field-label">Country <span class="required">*</span></label>
                         <p-dropdown [id]="'education_country_' + i" formControlName="education_country" 
-                          [options]="countriesForPreferences" [filter]="true" filterBy="label"
-                          placeholder="Select country" [showClear]="true" styleClass="modern-dropdown"></p-dropdown>
+                          [options]="countriesForPreferences" optionLabel="label" optionValue="value"
+                          [filter]="true" filterPlaceholder="Search countries"
+                          placeholder="Select country" appendTo="body" styleClass="modern-dropdown"></p-dropdown>
                       </div>
                       <div class="form-field full-width">
                         <label [for]="'graduation_date_' + i" class="field-label">Graduation Date <span class="required">*</span></label>
@@ -932,6 +996,13 @@
                   class="add-button" (click)="addWorkExperienceRecord()"></button>
               </div>
               
+              <div class="form-grid mb-4">
+                <div class="form-field">
+                  <label for="experience_years" class="field-label">Years of Experience</label>
+                  <input pInputText id="experience_years" formControlName="experience" class="modern-input" type="number" min="0" max="50" placeholder="e.g., 5" />
+                </div>
+              </div>
+
               <div formArrayName="work_experiences" class="form-records">
                 @for (record of workExperienceArray.controls; track $index; let i = $index) {
                   <div class="record-card" [formGroupName]="i">
@@ -949,7 +1020,18 @@
                     <div class="form-grid">
                       <div class="form-field">
                         <label [for]="'job_title_' + i" class="field-label">Job Title <span class="required">*</span></label>
-                        <input pInputText [id]="'job_title_' + i" formControlName="job_title" class="modern-input" placeholder="e.g. Software Engineer" />
+                        <p-dropdown 
+                          [id]="'job_title_' + i"
+                          formControlName="job_title"
+                          [options]="jobTitles"
+                          optionLabel="label"
+                          optionValue="value"
+                          placeholder="Select job title"
+                          [filter]="true"
+                          filterPlaceholder="Search job titles"
+                          appendTo="body"
+                          styleClass="modern-dropdown">
+                        </p-dropdown>
                       </div>
                       <div class="form-field">
                         <label [for]="'company_name_' + i" class="field-label">Company Name <span class="required">*</span></label>
@@ -957,15 +1039,48 @@
                       </div>
                       <div class="form-field">
                         <label [for]="'company_industry_' + i" class="field-label">Industry <span class="required">*</span></label>
-                        <input pInputText [id]="'company_industry_' + i" formControlName="company_industry" class="modern-input" placeholder="e.g. Technology, Finance" />
+                        <p-dropdown 
+                          [id]="'company_industry_' + i"
+                          formControlName="company_industry"
+                          [options]="industries"
+                          optionLabel="label"
+                          optionValue="value"
+                          placeholder="Select industry"
+                          [filter]="true"
+                          filterPlaceholder="Search industries"
+                          appendTo="body"
+                          styleClass="modern-dropdown">
+                        </p-dropdown>
                       </div>
                       <div class="form-field">
                         <label [for]="'city_' + i" class="field-label">City <span class="required">*</span></label>
-                        <input pInputText [id]="'city_' + i" formControlName="city" class="modern-input" placeholder="City" />
+                        <p-dropdown 
+                          [id]="'city_' + i"
+                          formControlName="city"
+                          [options]="cities"
+                          optionLabel="label"
+                          optionValue="value"
+                          placeholder="Select city"
+                          [filter]="true"
+                          filterPlaceholder="Search cities"
+                          appendTo="body"
+                          styleClass="modern-dropdown">
+                        </p-dropdown>
                       </div>
                       <div class="form-field">
                         <label [for]="'job_location_' + i" class="field-label">Country/State <span class="required">*</span></label>
-                        <input pInputText [id]="'job_location_' + i" formControlName="job_location" class="modern-input" placeholder="Country or State" />
+                        <p-dropdown 
+                          [id]="'job_location_' + i"
+                          formControlName="job_location"
+                          [options]="countriesForPreferences"
+                          optionLabel="label"
+                          optionValue="value"
+                          placeholder="Select country/state"
+                          [filter]="true"
+                          filterPlaceholder="Search countries"
+                          appendTo="body"
+                          styleClass="modern-dropdown">
+                        </p-dropdown>
                       </div>
                       <div class="form-field">
                         <label [for]="'start_date_' + i" class="field-label">Start Date <span class="required">*</span></label>
@@ -1007,24 +1122,40 @@
                 <div class="form-field">
                   <label for="desired_professional_level" class="field-label">Desired Professional Level</label>
                   <p-dropdown id="desired_professional_level" formControlName="desired_professional_level" [options]="professionalLevels"
-                    placeholder="Select professional level" styleClass="modern-dropdown"></p-dropdown>
+                    optionLabel="label" optionValue="value" placeholder="Select professional level"
+                    [filter]="true" filterPlaceholder="Search levels" appendTo="body" styleClass="modern-dropdown"></p-dropdown>
+                  <small class="field-help">Select your desired career level</small>
+                </div>
+                <div class="form-field">
+                  <label for="desired_work_type" class="field-label">Work Type</label>
+                  <p-dropdown id="desired_work_type" formControlName="desired_work_type" [options]="workTypes"
+                    optionLabel="label" optionValue="value" placeholder="Select work type"
+                    [filter]="true" filterPlaceholder="Search work types" appendTo="body" styleClass="modern-dropdown"></p-dropdown>
+                  <small class="field-help">Full-time, part-time, contract, etc.</small>
+                </div>
+                <div class="form-field full-width">
+                  <label for="expected_salary" class="field-label">Expected Salary</label>
+                  <input pInputText id="expected_salary" formControlName="expected_salary" class="modern-input" 
+                    placeholder="e.g., $80,000 - $100,000 per year" />
+                  <small class="field-help">Enter your expected salary range</small>
                 </div>
                 <div class="form-field full-width">
                   <label for="desired_job_titles" class="field-label">Desired Job Titles</label>
-                  <p-multiSelect 
-                    id="desired_job_titles"
-                    formControlName="desired_job_titles"
-                    [options]="jobTitles"
-                    optionLabel="label"
-                    optionValue="value"
-                    placeholder="Select desired job titles"
-                    [filter]="true"
-                    [showClear]="true"
-                    [showHeader]="true"
-                    [maxSelectedLabels]="3"
-                    selectedItemsLabel="{0} job titles selected"
-                    styleClass="modern-multiselect">
-                  </p-multiSelect>
+                   <p-multiSelect 
+                     id="desired_job_titles"
+                     formControlName="desired_job_titles"
+                     [options]="jobTitles"
+                     optionLabel="label"
+                     optionValue="value"
+                     placeholder="Select desired job titles"
+                     [filter]="true"
+                     [showClear]="true"
+                     [showHeader]="true"
+                     [maxSelectedLabels]="3"
+                     selectedItemsLabel="{0} job titles selected"
+                     appendTo="body"
+                     styleClass="modern-multiselect">
+                   </p-multiSelect>
                   <small class="field-help">Start typing to search for job titles</small>
                 </div>
                 <div class="form-field full-width">
@@ -1041,6 +1172,7 @@
                     [showHeader]="true"
                     [maxSelectedLabels]="3"
                     selectedItemsLabel="{0} countries selected"
+                    appendTo="body"
                     styleClass="modern-multiselect">
                   </p-multiSelect>
                   <small class="field-help">Start typing to search for countries</small>
@@ -1111,19 +1243,22 @@
                       <div class="form-field">
                         <label [for]="'gender_' + i" class="field-label">Gender</label>
                         <p-dropdown [id]="'gender_' + i" formControlName="gender" [options]="genderOptions"
-                          placeholder="Select gender" styleClass="modern-dropdown"></p-dropdown>
+                          optionLabel="label" optionValue="value" placeholder="Select gender"
+                          [filter]="true" filterPlaceholder="Search gender" appendTo="body" styleClass="modern-dropdown"></p-dropdown>
                       </div>
                       <div class="form-field">
                         <label [for]="'nationality_' + i" class="field-label">Nationality</label>
                         <p-dropdown [id]="'nationality_' + i" formControlName="nationality" [options]="nationalityOptions"
-                          [filter]="true" filterBy="label" placeholder="Select nationality" 
-                          [showClear]="true" styleClass="modern-dropdown"></p-dropdown>
+                          optionLabel="label" optionValue="value" [filter]="true" 
+                          filterPlaceholder="Search nationality" placeholder="Select nationality" 
+                          appendTo="body" styleClass="modern-dropdown"></p-dropdown>
                       </div>
                       <div class="form-field">
                         <label [for]="'location_' + i" class="field-label">Current Location</label>
                         <p-dropdown [id]="'location_' + i" formControlName="location" [options]="countriesForPreferences"
-                          [filter]="true" filterBy="label" placeholder="Select current country/location" 
-                          [showClear]="true" styleClass="modern-dropdown"></p-dropdown>
+                          optionLabel="label" optionValue="value" [filter]="true" 
+                          filterPlaceholder="Search countries" placeholder="Select current country/location" 
+                          appendTo="body" styleClass="modern-dropdown"></p-dropdown>
                       </div>
                       <div class="form-field">
                         <label [for]="'phone_number_' + i" class="field-label">Phone Number</label>
@@ -1183,56 +1318,152 @@
 
 <!-- Employer View Dialog -->
 <p-dialog 
-  header="Employer's View of Your Profile" 
   [modal]="true" 
   [visible]="showEmployerView()"
-  [style]="{width: '800px'}"
+  [style]="{width: '1000px', maxWidth: '95vw'}"
+  [closable]="true"
+  [draggable]="false"
+  [resizable]="false"
+  styleClass="modern-employer-dialog"
   (onHide)="showEmployerView.set(false)">
   
-  <div class="space-y-4">
-    <div class="bg-blue-50 p-4 rounded-lg">
-      <h4 class="font-semibold text-blue-900 mb-2">How employers see your profile:</h4>
-      <p class="text-blue-800 text-sm">
-        This is how your profile appears in employer searches and when they view your profile.
-      </p>
+  <!-- Custom Header -->
+  <ng-template pTemplate="header">
+    <div class="modern-dialog-header">
+      <div class="header-left">
+        <div class="header-icon">
+          <i class="pi pi-eye"></i>
+        </div>
+        <div class="header-text">
+          <h2 class="dialog-title">Employer's View</h2>
+          <p class="dialog-subtitle">Preview your professional profile</p>
+        </div>
+      </div>
+      <button 
+        pButton 
+        icon="pi pi-times" 
+        class="header-close-btn"
+        (click)="showEmployerView.set(false)"
+        pTooltip="Close">
+      </button>
     </div>
-    
-    <!-- Simplified employer view -->
-    <div class="border rounded-lg p-4">
-      <div class="flex items-center space-x-4 mb-4">
-        @if (profile()?.profile_photo_url) {
-          <img 
-            [src]="profile()?.profile_photo_url" 
-            [alt]="getFullName()"
-            class="w-16 h-16 rounded-full object-cover"
-            (error)="onImageError($event)">
-        } @else {
-          <div class="w-16 h-16 rounded-full bg-gray-300 flex items-center justify-center">
-            <i class="pi pi-user text-xl text-gray-600"></i>
+  </ng-template>
+  
+  <!-- Dialog Content -->
+  <div class="modern-dialog-content">
+    <!-- Profile Preview Card -->
+    <div class="profile-preview-card">
+      <!-- Profile Header -->
+      <div class="preview-header">
+        <div class="avatar-section">
+          @if (profile()?.profile_photo_url) {
+            <img 
+              [src]="profile()?.profile_photo_url" 
+              [alt]="getFullName()"
+              class="preview-avatar"
+              (error)="onImageError($event)">
+          } @else {
+            <div class="avatar-placeholder">
+              <i class="pi pi-user"></i>
+            </div>
+          }
+        </div>
+        
+        <div class="profile-summary">
+          <h1 class="candidate-name">{{ getFullName() }}</h1>
+          <p class="candidate-title">{{ getProfessionDisplay() }}</p>
+          <div class="candidate-details">
+            <div class="detail-row">
+              <i class="pi pi-flag"></i>
+              <span>{{ getNationalityDisplay() }}</span>
+            </div>
+            <div class="detail-row">
+              <i class="pi pi-map-marker"></i>
+              <span>{{ getCurrentCountryDisplay() }}</span>
+            </div>
+            <div class="detail-row">
+              <i class="pi pi-globe"></i>
+              <span>{{ getLanguagesDisplay() }}</span>
+            </div>
+            <div class="detail-row experience">
+              <i class="pi pi-briefcase"></i>
+              <span>{{ getExperienceDisplay() }} Experience</span>
+            </div>
           </div>
-        }
-        <div>
-          <h3 class="font-semibold text-lg">{{ getFullName() }}</h3>
-          <p class="text-gray-600">{{ getEducationDisplay() }}</p>
-          <p class="text-gray-600">{{ getLocationDisplay() }}</p>
+        </div>
+        
+        <div class="action-section">
+          <button class="contact-btn">
+            <i class="pi pi-envelope"></i>
+            <span>Contact</span>
+          </button>
+          <button class="download-btn">
+            <i class="pi pi-download"></i>
+            <span>Download CV</span>
+          </button>
         </div>
       </div>
       
-      <div class="space-y-2">
-        <p><strong>Experience:</strong> {{ getExperienceDisplay() }}</p>
-        <p><strong>Skills:</strong> {{ profile()?.keyskills?.join(', ') || 'Not specified' }}</p>
-        <p><strong>Bio:</strong> {{ profile()?.bio || 'No bio available' }}</p>
+      <!-- Skills Section -->
+      <div class="skills-section">
+        <h3 class="section-title">
+          <i class="pi pi-cog"></i>
+          Skills & Expertise
+        </h3>
+        @if (hasSkills()) {
+          <div class="skills-grid">
+            @for (skill of getSkills(); track skill; let i = $index) {
+              @if (i < 12) {
+                <div class="skill-item">{{ skill }}</div>
+              }
+            }
+            @if (getSkills().length > 12) {
+              <div class="skill-item more">+{{ getSkills().length - 12 }} more</div>
+            }
+          </div>
+        } @else {
+          <div class="no-skills">
+            <i class="pi pi-exclamation-triangle"></i>
+            <span>No skills specified</span>
+          </div>
+        }
+      </div>
+      
+      <!-- Bio Section -->
+      <div class="bio-section">
+        <h3 class="section-title">
+          <i class="pi pi-user"></i>
+          Professional Summary
+        </h3>
+        @if (profile()?.bio) {
+          <div class="bio-content">
+            <p class="bio-text">{{ profile()?.bio }}</p>
+          </div>
+        } @else {
+          <div class="no-bio">
+            <i class="pi pi-file-edit"></i>
+            <span>No professional summary available</span>
+          </div>
+        }
       </div>
     </div>
   </div>
   
+  <!-- Footer -->
   <ng-template pTemplate="footer">
-    <button 
-      pButton 
-      label="Close" 
-      class="p-button-outlined"
-      (click)="showEmployerView.set(false)">
-    </button>
+    <div class="modern-dialog-footer">
+      <div class="footer-info">
+        <i class="pi pi-info-circle"></i>
+        <span>This is how employers see your profile in search results</span>
+      </div>
+      <button 
+        pButton 
+        label="Close" 
+        icon="pi pi-times"
+        class="close-btn"
+        (click)="showEmployerView.set(false)">
+      </button>
+    </div>
   </ng-template>
 </p-dialog>
 

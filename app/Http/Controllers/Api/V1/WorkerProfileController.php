@@ -1047,7 +1047,15 @@ class WorkerProfileController extends Controller
             }
 
             $data = $request->validated();
-            $profile->update(['work_experiences' => $data['work_experiences']]);
+            $updatePayload = [
+                'work_experiences' => $data['work_experiences']
+            ];
+
+            if (array_key_exists('experience', $data)) {
+                $updatePayload['experience'] = $data['experience'];
+            }
+
+            $profile->update($updatePayload);
             $profile->refresh();
 
             return $this->success(
@@ -1072,10 +1080,11 @@ class WorkerProfileController extends Controller
      *     @OA\RequestBody(
      *         required=true,
      *         @OA\JsonContent(
-     *             required={"desired_professional_level", "desired_job_titles", "desired_countries"},
      *             @OA\Property(property="desired_professional_level", type="string", enum={"entry", "junior", "mid_level", "senior", "lead", "executive"}, example="mid_level"),
      *             @OA\Property(property="desired_job_titles", type="array", @OA\Items(type="string"), example={"Software Engineer", "Full Stack Developer"}),
-     *             @OA\Property(property="desired_countries", type="array", @OA\Items(type="string"), example={"United States", "Canada"})
+     *             @OA\Property(property="desired_countries", type="array", @OA\Items(type="string"), example={"United States", "Canada"}),
+     *             @OA\Property(property="desired_work_type", type="string", enum={"full_time", "part_time", "contract", "freelance", "internship", "remote"}, example="full_time"),
+     *             @OA\Property(property="expected_salary", type="string", example="$80,000 - $100,000 per year")
      *         )
      *     ),
      *     @OA\Response(
@@ -1100,9 +1109,11 @@ class WorkerProfileController extends Controller
 
             $data = $request->validated();
             $profile->update([
-                'desired_professional_level' => $data['desired_professional_level'],
-                'desired_job_titles' => $data['desired_job_titles'],
-                'desired_countries' => $data['desired_countries'],
+                'desired_professional_level' => $data['desired_professional_level'] ?? null,
+                'desired_job_titles' => $data['desired_job_titles'] ?? null,
+                'desired_countries' => $data['desired_countries'] ?? null,
+                'desired_work_type' => $data['desired_work_type'] ?? null,
+                'expected_salary' => $data['expected_salary'] ?? null,
             ]);
             $profile->refresh();
 

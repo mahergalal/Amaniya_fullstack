@@ -11,7 +11,7 @@ namespace App\Enums;
  * @OA\Schema(
  *     schema="JobType",
  *     type="string",
- *     enum={"full_time", "part_time", "contract", "freelance", "internship"},
+ *     enum={"full_time", "part_time", "contract", "freelance", "internship", "remote"},
  *     description="Types of employment available in job postings",
  *     example="full_time"
  * )
@@ -23,6 +23,7 @@ enum JobType: string
     case CONTRACT = 'contract';
     case FREELANCE = 'freelance';
     case INTERNSHIP = 'internship';
+    case REMOTE = 'remote';
 
     /**
      * Get all job type values as an array.
@@ -43,6 +44,7 @@ enum JobType: string
             self::CONTRACT => 'Contract',
             self::FREELANCE => 'Freelance',
             self::INTERNSHIP => 'Internship',
+            self::REMOTE => 'Remote',
         };
     }
 
@@ -57,6 +59,7 @@ enum JobType: string
             self::CONTRACT => 'Fixed-term contract employment',
             self::FREELANCE => 'Project-based freelance work',
             self::INTERNSHIP => 'Temporary internship position for learning',
+            self::REMOTE => 'Remote work from anywhere',
         };
     }
 
