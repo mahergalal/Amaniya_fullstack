@@ -2,13 +2,68 @@
   display: block;
 }
 
-// Custom styles for the enhanced dashboard
+// Modern Dashboard Styles
 .line-clamp-2 {
   display: -webkit-box;
   -webkit-line-clamp: 2;
   line-clamp: 2;
   -webkit-box-orient: vertical;
   overflow: hidden;
+}
+
+// Modern Tab Styling
+.modern-tabs {
+  .p-tabview-nav {
+    background: transparent;
+    border: none;
+    border-bottom: 2px solid #e5e7eb;
+    
+    .p-tabview-nav-link {
+      padding: 1rem 1.5rem;
+      font-weight: 600;
+      color: #6b7280;
+      border: none;
+      background: transparent;
+      border-radius: 0.5rem 0.5rem 0 0;
+      margin-right: 0.5rem;
+      transition: all 0.2s ease;
+      
+      &:hover {
+        color: #3b82f6;
+        background: rgba(59, 130, 246, 0.05);
+      }
+      
+      &.p-highlight {
+        color: #3b82f6;
+        border-bottom: 3px solid #3b82f6;
+        background: rgba(59, 130, 246, 0.05);
+      }
+    }
+  }
+  
+  .p-tabview-panels {
+    padding: 0;
+    background: transparent;
+  }
+}
+
+// Location Dropdown Styling
+.location-dropdown {
+  .p-dropdown {
+    height: 3.5rem;
+    border: 2px solid #e5e7eb;
+    border-radius: 0.75rem;
+    transition: all 0.2s ease;
+    
+    &:hover {
+      border-color: #3b82f6;
+    }
+    
+    &:focus-within {
+      border-color: #3b82f6;
+      box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+    }
+  }
 }
 
 // Enhanced card hover effects

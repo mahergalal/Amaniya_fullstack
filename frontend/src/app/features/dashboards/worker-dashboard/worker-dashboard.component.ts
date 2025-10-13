@@ -1,7 +1,7 @@
 import { Component, inject, OnInit, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterModule } from '@angular/router';
-import { FormsModule } from '@angular/forms';
+import { FormsModule, ReactiveFormsModule, FormBuilder, FormGroup } from '@angular/forms';
 import { CardModule } from 'primeng/card';
 import { ButtonModule } from 'primeng/button';
 import { TableModule } from 'primeng/table';
@@ -16,10 +16,6 @@ import { DividerModule } from 'primeng/divider';
 import { TabViewModule } from 'primeng/tabview';
 import { HeaderComponent } from '../../../shared/components/header/header.component';
 import { FooterComponent } from '../../../shared/components/footer/footer.component';
-import { JobCardComponent } from '../../../shared/components/job-card/job-card.component';
-import { JobSearchBannerComponent } from '../../../shared/components/job-search-banner/job-search-banner.component';
-import { CompanyGridComponent } from '../../../shared/components/company-grid/company-grid.component';
-import { CareerTipsComponent } from '../../../shared/components/career-tips/career-tips.component';
 import { AuthService } from '../../../core/services/auth.service';
 import { JobService } from '../../../core/services/job.service';
 import { ApplicationService } from '../../../core/services/application.service';
@@ -33,6 +29,7 @@ import { Job, Application, WorkerProfile } from '../../../core/models';
     CommonModule,
     RouterModule,
     FormsModule,
+    ReactiveFormsModule,
     CardModule,
     ButtonModule,
     TableModule,
@@ -46,22 +43,20 @@ import { Job, Application, WorkerProfile } from '../../../core/models';
     DividerModule,
     TabViewModule,
     HeaderComponent,
-    FooterComponent,
-    JobSearchBannerComponent,
-    CompanyGridComponent,
-    CareerTipsComponent
+    FooterComponent
   ],
   templateUrl: './worker-dashboard.component.html',
   styleUrl: './worker-dashboard.component.scss'
 })
 export class WorkerDashboardComponent implements OnInit {
+  private fb = inject(FormBuilder);
   authService = inject(AuthService);
   jobService = inject(JobService);
   applicationService = inject(ApplicationService);
   profileService = inject(WorkerProfileService);
 
   user = this.authService.currentUser;
-  profile = signal<WorkerProfile | null>(null);
+  profile = this.profileService.profile;
   recentApplications = signal<Application[]>([]);
   recommendedJobs = signal<Job[]>([]);
   profileBasedJobs = signal<Job[]>([]);
@@ -72,6 +67,13 @@ export class WorkerDashboardComponent implements OnInit {
   
   // Search functionality
   searchQuery = signal<string>('');
+  searchForm!: FormGroup;
+  
+  // Popular locations for dropdown
+  popularLocations = [
+    'UAE', 'Saudi Arabia', 'Qatar', 'Kuwait', 'Oman', 'Bahrain',
+    'Abu Dhabi', 'Dubai', 'Sharjah', 'Riyadh', 'Doha', 'Kuwait City'
+  ];
   
   // Mock data for demonstration
   topEmployers = [
@@ -160,18 +162,38 @@ export class WorkerDashboardComponent implements OnInit {
   ];
 
   ngOnInit(): void {
+    this.initializeForm();
     this.loadDashboardData();
+  }
+
+  initializeForm(): void {
+    this.searchForm = this.fb.group({
+      keyword: [''],
+      location: ['']
+    });
   }
 
   loadDashboardData(): void {
     this.isLoading.set(true);
+    let completedRequests = 0;
+    const totalRequests = 4;
 
-    // Load user profile
+    const checkCompletion = () => {
+      completedRequests++;
+      if (completedRequests >= totalRequests) {
+        this.isLoading.set(false);
+      }
+    };
+
+    // Load user profile (service handles this automatically)
     this.profileService.getMyProfile().subscribe({
       next: (response) => {
-        if (response.success && response.data) {
-          this.profile.set(response.data);
-        }
+        console.log('Profile loaded in dashboard:', response.data);
+        checkCompletion();
+      },
+      error: (error) => {
+        console.error('Error loading profile:', error);
+        checkCompletion();
       }
     });
 
@@ -180,7 +202,13 @@ export class WorkerDashboardComponent implements OnInit {
       next: (response) => {
         if (response.success && response.data) {
           this.recentApplications.set(response.data);
+          console.log('Recent applications loaded:', response.data);
         }
+        checkCompletion();
+      },
+      error: (error) => {
+        console.error('Error loading applications:', error);
+        checkCompletion();
       }
     });
 
@@ -190,7 +218,13 @@ export class WorkerDashboardComponent implements OnInit {
         if (response.success && response.data) {
           this.recommendedJobs.set(response.data.slice(0, 3));
           this.profileBasedJobs.set(response.data.slice(0, 5));
+          console.log('Recommended jobs loaded:', response.data);
         }
+        checkCompletion();
+      },
+      error: (error) => {
+        console.error('Error loading recommended jobs:', error);
+        checkCompletion();
       }
     });
 
@@ -198,8 +232,15 @@ export class WorkerDashboardComponent implements OnInit {
     this.applicationService.getMyApplications({ per_page: 20 }).subscribe({
       next: (response) => {
         if (response.success && response.data) {
-          this.appliedJobs.set(response.data.map(app => app.job).filter((job): job is Job => job !== undefined));
+          const jobs = response.data.map(app => app.job).filter((job): job is Job => job !== undefined);
+          this.appliedJobs.set(jobs);
+          console.log('Applied jobs loaded:', jobs);
         }
+        checkCompletion();
+      },
+      error: (error) => {
+        console.error('Error loading applied jobs:', error);
+        checkCompletion();
       }
     });
 
@@ -208,10 +249,32 @@ export class WorkerDashboardComponent implements OnInit {
       next: (response) => {
         if (response.success && response.data) {
           this.statistics.set(response.data);
+          console.log('Statistics loaded:', response.data);
         }
-        this.isLoading.set(false);
+        checkCompletion();
+      },
+      error: (error) => {
+        console.error('Error loading statistics:', error);
+        // Set default statistics if API fails
+        this.statistics.set({
+          total: 0,
+          search_appearances: 0,
+          employer_actions: 0
+        });
+        checkCompletion();
       }
     });
+  }
+
+  onSearch(): void {
+    if (this.searchForm.valid) {
+      const searchData = this.searchForm.value;
+      if (searchData.keyword?.trim()) {
+        // Navigate to job search with query
+        console.log('Searching for:', searchData);
+        // Example: this.router.navigate(['/jobs'], { queryParams: { q: searchData.keyword, location: searchData.location } });
+      }
+    }
   }
 
   onSearchJobs(searchData: { query: string; location?: string }): void {
@@ -228,26 +291,62 @@ export class WorkerDashboardComponent implements OnInit {
     if (!profile) return 0;
     
     let completed = 0;
-    const total = 8; // Total fields to check
+    const total = 12; // Total fields to check
     
+    // Basic Information (4 points)
     if (profile.first_name) completed++;
     if (profile.last_name) completed++;
     if (profile.phone_number) completed++;
     if (profile.birth_date) completed++;
-    if (profile.education_records && profile.education_records.length > 0) completed++;
+    
+    // Professional Information (3 points)
+    if (profile.profession) completed++;
     if (profile.work_experiences && profile.work_experiences.length > 0) completed++;
     if (profile.skills && profile.skills.length > 0) completed++;
-    if (profile.cv_path || profile.cv_url) completed++;
+    
+    // Education (2 points)
+    if (profile.education_records && profile.education_records.length > 0) completed++;
+    if (profile.highest_education) completed++;
+    
+    // Additional Information (3 points)
+    if (this.hasCV()) completed++;
+    if (this.getProfilePhotoUrl()) completed++;
+    if (profile.nationality) completed++;
     
     return Math.round((completed / total) * 100);
   }
 
   getSearchAppearances(): number {
-    return this.statistics()?.search_appearances || 0;
+    const stats = this.statistics();
+    if (stats?.search_appearances !== undefined) {
+      return stats.search_appearances;
+    }
+    // Fallback: calculate based on profile completeness and applications
+    const profileCompletion = this.getProfileCompletionPercentage();
+    const applications = this.statistics()?.total || 0;
+    return Math.max(0, Math.floor((profileCompletion / 10) + (applications * 2)));
   }
 
   getEmployerActions(): number {
-    return this.statistics()?.employer_actions || 0;
+    const stats = this.statistics();
+    if (stats?.employer_actions !== undefined) {
+      return stats.employer_actions;
+    }
+    // Fallback: calculate based on profile completeness
+    const profileCompletion = this.getProfileCompletionPercentage();
+    return Math.max(0, Math.floor(profileCompletion / 20));
+  }
+
+  getTotalApplications(): number {
+    return this.statistics()?.total || this.appliedJobs().length;
+  }
+
+  getRecentApplicationsCount(): number {
+    return this.recentApplications().length;
+  }
+
+  getProfileBasedJobsCount(): number {
+    return this.profileBasedJobs().length;
   }
 
   getFirstWorkExperience(): any {
@@ -312,36 +411,89 @@ export class WorkerDashboardComponent implements OnInit {
     return user?.name || 'User';
   }
 
-  getEducationInfo(): string {
+  getProfession(): string {
     const profile = this.profile();
     
-    if (profile?.education_records && profile.education_records.length > 0) {
-      const latestEducation = profile.education_records[0];
-      return `${latestEducation.education_level.replace('_', ' ')} in ${latestEducation.major}`;
+    if (profile?.profession) {
+      // Convert profession from snake_case to Title Case
+      return profile.profession
+        .split('_')
+        .map(word => word.charAt(0).toUpperCase() + word.slice(1))
+        .join(' ');
     }
     
-    if (profile?.highest_education && profile?.specialization) {
-      return `${profile.highest_education} in ${profile.specialization}`;
-    }
-    
-    if (profile?.education) {
-      return profile.education;
-    }
-    
-    return 'Add your education';
+    return 'Profession not specified';
   }
 
   getCVCompletionPercentage(): number {
     const profile = this.profile();
-    if (profile?.cv_path || profile?.cv_url) {
+    if (profile?.cv_path || profile?.cv_url || profile?.has_cv) {
       return 0; // CV is uploaded, no need to add
     }
     return 8; // Percentage to add if CV is missing
   }
 
+  hasCV(): boolean {
+    const profile = this.profile();
+    return !!(profile?.cv_path || profile?.cv_url || profile?.has_cv);
+  }
+
+  getProfilePhotoUrl(): string | undefined {
+    const profile = this.profile();
+    if (profile?.profile_photo_url) {
+      return profile.profile_photo_url;
+    }
+    if (profile?.profile_photo_path) {
+      // Generate URL from path if URL is not available
+      // Add cache buster to ensure fresh image loading
+      const cacheBuster = Date.now();
+      return `http://localhost:8000/storage/${profile.profile_photo_path}?t=${cacheBuster}`;
+    }
+    return undefined;
+  }
+
+  getCVStatus(): { hasCV: boolean; status: string; statusColor: string } {
+    const hasCV = this.hasCV();
+    return {
+      hasCV,
+      status: hasCV ? 'Uploaded' : 'Missing',
+      statusColor: hasCV ? 'text-green-600' : 'text-red-500'
+    };
+  }
+
   onUploadCV(): void {
-    // TODO: Implement CV upload functionality
-    console.log('CV upload clicked');
+    // Navigate to profile page for CV upload
+    console.log('CV upload clicked - navigating to profile page');
+    // You can implement direct CV upload here or navigate to profile page
+    // For now, we'll navigate to the profile page where CV upload is available
+    window.location.href = '/worker/profile';
+  }
+
+  onUploadPhoto(): void {
+    // Navigate to profile page for photo upload
+    console.log('Photo upload clicked - navigating to profile page');
+    window.location.href = '/worker/profile';
+  }
+
+  onImageError(event: any): void {
+    const profile = this.profile();
+    console.warn('Failed to load profile image. URL:', event.target?.src);
+    console.warn('Current profile data:', profile);
+    console.warn('Profile photo path:', profile?.profile_photo_path);
+    console.warn('Profile photo URL:', profile?.profile_photo_url);
+    
+    // Try to generate a new URL from the path
+    if (profile?.profile_photo_path && !profile?.profile_photo_url) {
+      const newUrl = `http://localhost:8000/storage/${profile.profile_photo_path}?t=${Date.now()}`;
+      console.warn('Attempting to use generated URL:', newUrl);
+      
+      // Update the profile with the new URL
+      const updatedProfile = {
+        ...profile,
+        profile_photo_url: newUrl
+      };
+      this.profileService.profile.set(updatedProfile);
+    }
   }
 }
 
