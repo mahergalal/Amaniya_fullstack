@@ -126,6 +126,141 @@ export class WorkerProfileComponent implements OnInit, AfterViewInit {
     { label: 'Doctorate', value: 'doctorate' }
   ];
 
+  // Today's date for calendar max date validation
+  today: Date = new Date();
+
+  // Nationality options (proper nationalities, not countries)
+  nationalityOptions = [
+    { label: 'Afghan', value: 'Afghan' },
+    { label: 'Algerian', value: 'Algerian' },
+    { label: 'American', value: 'American' },
+    { label: 'Argentine', value: 'Argentine' },
+    { label: 'Australian', value: 'Australian' },
+    { label: 'Bangladeshi', value: 'Bangladeshi' },
+    { label: 'Belgian', value: 'Belgian' },
+    { label: 'Brazilian', value: 'Brazilian' },
+    { label: 'British', value: 'British' },
+    { label: 'Canadian', value: 'Canadian' },
+    { label: 'Chinese', value: 'Chinese' },
+    { label: 'Colombian', value: 'Colombian' },
+    { label: 'Cuban', value: 'Cuban' },
+    { label: 'Danish', value: 'Danish' },
+    { label: 'Egyptian', value: 'Egyptian' },
+    { label: 'Ethiopian', value: 'Ethiopian' },
+    { label: 'Filipino', value: 'Filipino' },
+    { label: 'Finnish', value: 'Finnish' },
+    { label: 'French', value: 'French' },
+    { label: 'German', value: 'German' },
+    { label: 'Greek', value: 'Greek' },
+    { label: 'Indian', value: 'Indian' },
+    { label: 'Indonesian', value: 'Indonesian' },
+    { label: 'Iranian', value: 'Iranian' },
+    { label: 'Iraqi', value: 'Iraqi' },
+    { label: 'Irish', value: 'Irish' },
+    { label: 'Israeli', value: 'Israeli' },
+    { label: 'Italian', value: 'Italian' },
+    { label: 'Japanese', value: 'Japanese' },
+    { label: 'Jordanian', value: 'Jordanian' },
+    { label: 'Kenyan', value: 'Kenyan' },
+    { label: 'Korean', value: 'Korean' },
+    { label: 'Kuwaiti', value: 'Kuwaiti' },
+    { label: 'Lebanese', value: 'Lebanese' },
+    { label: 'Libyan', value: 'Libyan' },
+    { label: 'Malaysian', value: 'Malaysian' },
+    { label: 'Mexican', value: 'Mexican' },
+    { label: 'Moroccan', value: 'Moroccan' },
+    { label: 'Nepalese', value: 'Nepalese' },
+    { label: 'Nigerian', value: 'Nigerian' },
+    { label: 'Norwegian', value: 'Norwegian' },
+    { label: 'Pakistani', value: 'Pakistani' },
+    { label: 'Palestinian', value: 'Palestinian' },
+    { label: 'Peruvian', value: 'Peruvian' },
+    { label: 'Polish', value: 'Polish' },
+    { label: 'Portuguese', value: 'Portuguese' },
+    { label: 'Qatari', value: 'Qatari' },
+    { label: 'Romanian', value: 'Romanian' },
+    { label: 'Russian', value: 'Russian' },
+    { label: 'Saudi', value: 'Saudi' },
+    { label: 'Singaporean', value: 'Singaporean' },
+    { label: 'South African', value: 'South African' },
+    { label: 'Spanish', value: 'Spanish' },
+    { label: 'Sri Lankan', value: 'Sri Lankan' },
+    { label: 'Sudanese', value: 'Sudanese' },
+    { label: 'Swedish', value: 'Swedish' },
+    { label: 'Swiss', value: 'Swiss' },
+    { label: 'Syrian', value: 'Syrian' },
+    { label: 'Thai', value: 'Thai' },
+    { label: 'Tunisian', value: 'Tunisian' },
+    { label: 'Turkish', value: 'Turkish' },
+    { label: 'Ukrainian', value: 'Ukrainian' },
+    { label: 'Uruguayan', value: 'Uruguayan' },
+    { label: 'Venezuelan', value: 'Venezuelan' },
+    { label: 'Vietnamese', value: 'Vietnamese' },
+    { label: 'Yemeni', value: 'Yemeni' },
+    { label: 'Other', value: 'Other' }
+  ];
+
+  // Major/Field of Study options
+  majorOptions = [
+    // Computer Science & IT
+    { label: 'Computer Science', value: 'Computer Science' },
+    { label: 'Information Technology', value: 'Information Technology' },
+    { label: 'Software Engineering', value: 'Software Engineering' },
+    { label: 'Computer Engineering', value: 'Computer Engineering' },
+    { label: 'Information Systems', value: 'Information Systems' },
+    { label: 'Cybersecurity', value: 'Cybersecurity' },
+    { label: 'Data Science', value: 'Data Science' },
+    { label: 'Artificial Intelligence', value: 'Artificial Intelligence' },
+    
+    // Engineering
+    { label: 'Electrical Engineering', value: 'Electrical Engineering' },
+    { label: 'Mechanical Engineering', value: 'Mechanical Engineering' },
+    { label: 'Civil Engineering', value: 'Civil Engineering' },
+    { label: 'Chemical Engineering', value: 'Chemical Engineering' },
+    { label: 'Industrial Engineering', value: 'Industrial Engineering' },
+    { label: 'Aerospace Engineering', value: 'Aerospace Engineering' },
+    { label: 'Biomedical Engineering', value: 'Biomedical Engineering' },
+    
+    // Business & Management
+    { label: 'Business Administration', value: 'Business Administration' },
+    { label: 'Management', value: 'Management' },
+    { label: 'Marketing', value: 'Marketing' },
+    { label: 'Finance', value: 'Finance' },
+    { label: 'Accounting', value: 'Accounting' },
+    { label: 'Human Resources', value: 'Human Resources' },
+    { label: 'International Business', value: 'International Business' },
+    { label: 'Economics', value: 'Economics' },
+    
+    // Science
+    { label: 'Mathematics', value: 'Mathematics' },
+    { label: 'Physics', value: 'Physics' },
+    { label: 'Chemistry', value: 'Chemistry' },
+    { label: 'Biology', value: 'Biology' },
+    { label: 'Statistics', value: 'Statistics' },
+    
+    // Medicine & Healthcare
+    { label: 'Medicine', value: 'Medicine' },
+    { label: 'Nursing', value: 'Nursing' },
+    { label: 'Pharmacy', value: 'Pharmacy' },
+    { label: 'Dentistry', value: 'Dentistry' },
+    { label: 'Public Health', value: 'Public Health' },
+    
+    // Arts & Humanities
+    { label: 'English Literature', value: 'English Literature' },
+    { label: 'Psychology', value: 'Psychology' },
+    { label: 'Sociology', value: 'Sociology' },
+    { label: 'History', value: 'History' },
+    { label: 'Political Science', value: 'Political Science' },
+    { label: 'Communication', value: 'Communication' },
+    
+    // Other
+    { label: 'Architecture', value: 'Architecture' },
+    { label: 'Law', value: 'Law' },
+    { label: 'Education', value: 'Education' },
+    { label: 'Graphic Design', value: 'Graphic Design' },
+    { label: 'Other', value: 'Other' }
+  ];
+
   professionalLevels = [
     { label: 'Entry Level', value: 'entry' },
     { label: 'Mid Level', value: 'mid' },
@@ -628,6 +763,52 @@ export class WorkerProfileComponent implements OnInit, AfterViewInit {
     { label: 'Micronesia', value: 'micronesia' }
   ];
 
+  // Language options
+  languages = [
+    // Major International Languages
+    { label: 'English', value: 'english' },
+    { label: 'Arabic', value: 'arabic' },
+    { label: 'French', value: 'french' },
+    { label: 'German', value: 'german' },
+    { label: 'Spanish', value: 'spanish' },
+    { label: 'Italian', value: 'italian' },
+    { label: 'Portuguese', value: 'portuguese' },
+    { label: 'Russian', value: 'russian' },
+    { label: 'Chinese (Mandarin)', value: 'chinese' },
+    { label: 'Japanese', value: 'japanese' },
+    { label: 'Korean', value: 'korean' },
+    
+    // South Asian Languages
+    { label: 'Hindi', value: 'hindi' },
+    { label: 'Urdu', value: 'urdu' },
+    { label: 'Bengali', value: 'bengali' },
+    { label: 'Punjabi', value: 'punjabi' },
+    { label: 'Tamil', value: 'tamil' },
+    
+    // Other European Languages
+    { label: 'Turkish', value: 'turkish' },
+    { label: 'Dutch', value: 'dutch' },
+    { label: 'Swedish', value: 'swedish' },
+    { label: 'Norwegian', value: 'norwegian' },
+    { label: 'Danish', value: 'danish' },
+    { label: 'Finnish', value: 'finnish' },
+    { label: 'Polish', value: 'polish' },
+    { label: 'Czech', value: 'czech' },
+    { label: 'Greek', value: 'greek' },
+    { label: 'Hebrew', value: 'hebrew' },
+    
+    // Southeast Asian Languages
+    { label: 'Thai', value: 'thai' },
+    { label: 'Vietnamese', value: 'vietnamese' },
+    { label: 'Indonesian', value: 'indonesian' },
+    { label: 'Malay', value: 'malay' },
+    { label: 'Tagalog', value: 'tagalog' },
+    
+    // African Languages
+    { label: 'Swahili', value: 'swahili' },
+    { label: 'Afrikaans', value: 'afrikaans' }
+  ];
+
   ngOnInit(): void {
     console.log('WorkerProfileComponent: Initializing...');
     this.initializeForms();
@@ -662,6 +843,7 @@ export class WorkerProfileComponent implements OnInit, AfterViewInit {
       phone_number: [''],
       nationality: [''],
       current_country: [''],
+      languages: [[]],
       bio: ['', [Validators.maxLength(500)]]
     });
 
@@ -743,15 +925,27 @@ export class WorkerProfileComponent implements OnInit, AfterViewInit {
   }
 
   private populateForms(profile: WorkerProfile): void {
+    // Split full_name into first_name and last_name if they don't exist
+    let firstName = profile.first_name || '';
+    let lastName = profile.last_name || '';
+    
+    // If first_name and last_name are empty but full_name exists, split it
+    if (!firstName && !lastName && profile.full_name) {
+      const nameParts = profile.full_name.trim().split(' ');
+      firstName = nameParts[0] || '';
+      lastName = nameParts.slice(1).join(' ') || '';
+    }
+
     // Populate personal info form
     this.personalInfoForm.patchValue({
-      first_name: profile.first_name || '',
-      last_name: profile.last_name || '',
+      first_name: firstName,
+      last_name: lastName,
       birth_date: profile.birth_date ? new Date(profile.birth_date) : null,
       gender: profile.gender || '',
       phone_number: profile.phone_number || '',
       nationality: profile.nationality || '',
       current_country: profile.current_country || '',
+      languages: profile.languages || [],
       bio: profile.bio || ''
     });
 
@@ -773,13 +967,110 @@ export class WorkerProfileComponent implements OnInit, AfterViewInit {
       bio: profile.bio || ''
     });
 
-    // Populate personal information form
-    const personalInfo = profile.personal_information ? 
-      (Array.isArray(profile.personal_information) ? profile.personal_information : [profile.personal_information]) :
-      this.getPersonalInformationRecords();
+    // Populate personal information form with main profile data
+    console.log('Profile data for personal info:', {
+      current_country: profile.current_country,
+      country_of_residence: profile.country_of_residence,
+      nationality: profile.nationality,
+      languages: profile.languages
+    });
+    
+    const personalInfo = [{
+      first_name: profile.first_name,
+      last_name: profile.last_name,
+      full_name: profile.full_name,
+      date_of_birth: profile.birth_date,
+      gender: profile.gender,
+      nationality: profile.nationality,
+      location: this.getCountryDropdownValue(profile.current_country || profile.country_of_residence || ''),
+      phone_number: profile.phone_number,
+      phone_country_code: profile.phone_country_code || '+967',
+      languages: profile.languages || []
+    }];
     this.populatePersonalInformationForm(personalInfo);
 
     // Profile completion percentage will be updated in ngAfterViewInit
+  }
+
+  // Helper method to convert country name to dropdown value
+  private getCountryDropdownValue(countryName: string): string {
+    if (!countryName) return '';
+    
+    // Find the dropdown option that matches the country name
+    const option = this.countriesForPreferences.find(country => 
+      country.label.toLowerCase() === countryName.toLowerCase()
+    );
+    
+    return option ? option.value : countryName;
+  }
+
+  // Helper method to convert dropdown value to country name
+  private getCountryNameFromValue(value: string): string {
+    if (!value) return '';
+    
+    // Find the dropdown option with this value
+    const option = this.countriesForPreferences.find(country => 
+      country.value === value
+    );
+    
+    return option ? option.label : value;
+  }
+
+  // Helper method to get display name for country (handles both database values and dropdown values)
+  getCountryDisplayName(countryValue: string): string {
+    if (!countryValue) return 'Not specified';
+    
+    // First try to find by value (for dropdown values like 'saudi_arabia')
+    let option = this.countriesForPreferences.find(country => 
+      country.value === countryValue
+    );
+    
+    // If not found by value, try to find by label (for database values like 'Saudi Arabia')
+    if (!option) {
+      option = this.countriesForPreferences.find(country => 
+        country.label.toLowerCase() === countryValue.toLowerCase()
+      );
+    }
+    
+    return option ? option.label : countryValue;
+  }
+
+  // Helper method to get display name for job title
+  getJobTitleDisplayName(jobTitleValue: string): string {
+    if (!jobTitleValue) return 'Not specified';
+    
+    // First try to find by value (for dropdown values like 'software_engineer')
+    let option = this.jobTitles.find(title => 
+      title.value === jobTitleValue
+    );
+    
+    // If not found by value, try to find by label
+    if (!option) {
+      option = this.jobTitles.find(title => 
+        title.label.toLowerCase() === jobTitleValue.toLowerCase()
+      );
+    }
+    
+    return option ? option.label : jobTitleValue;
+  }
+
+  // Helper method to get display name for language
+  getLanguageDisplayName(languageValue: string): string {
+    if (!languageValue) return 'Not specified';
+    
+    // First try to find by value (for dropdown values like 'english')
+    let option = this.languages.find(lang => 
+      lang.value === languageValue
+    );
+    
+    // If not found by value, try to find by label
+    if (!option) {
+      option = this.languages.find(lang => 
+        lang.label.toLowerCase() === languageValue.toLowerCase()
+      );
+    }
+    
+    return option ? option.label : languageValue;
   }
 
   // Profile completion calculation
@@ -856,6 +1147,26 @@ export class WorkerProfileComponent implements OnInit, AfterViewInit {
     this.originalFormData = {};
   }
 
+  isCurrentSectionFormValid(): boolean {
+    const section = this.editingSection();
+    if (!section) return true;
+
+    switch (section) {
+      case 'work-experience':
+        return this.workExperienceForm.valid;
+      case 'education':
+        return this.educationForm.valid;
+      case 'job-preferences':
+        return this.jobPreferencesForm.valid;
+      case 'profile-summary':
+        return this.profileSummaryForm.valid;
+      case 'personal-information':
+        return this.personalInformationForm.valid;
+      default:
+        return true;
+    }
+  }
+
   private saveOriginalFormData(section: string): void {
     let formData: any;
     switch (section) {
@@ -921,7 +1232,11 @@ export class WorkerProfileComponent implements OnInit, AfterViewInit {
     switch (section) {
       case 'personal':
         updateMethod = this.workerProfileService.updatePersonalInformation;
-        formData = this.personalInfoForm.value;
+        const personalData = this.personalInfoForm.value;
+        formData = {
+          ...personalData,
+          full_name: `${personalData.first_name || ''} ${personalData.last_name || ''}`.trim()
+        };
         break;
       case 'education':
         updateMethod = this.workerProfileService.updateEducation;
@@ -930,7 +1245,7 @@ export class WorkerProfileComponent implements OnInit, AfterViewInit {
             education_level: record.education_level,
             university: record.university,
             major: record.major,
-            education_country: record.education_country,
+            education_country: this.getCountryNameFromValue(record.education_country || ''),
             graduation_date: record.graduation_date ? record.graduation_date.toISOString().split('T')[0] : null
           }))
         };
@@ -947,7 +1262,7 @@ export class WorkerProfileComponent implements OnInit, AfterViewInit {
             start_date: record.start_date ? record.start_date.toISOString().split('T')[0] : null,
             end_date: record.end_date ? record.end_date.toISOString().split('T')[0] : null,
             is_current_job: record.is_current_job,
-            description: record.description
+            description: record.description || ''
           }))
         };
         break;
@@ -956,20 +1271,48 @@ export class WorkerProfileComponent implements OnInit, AfterViewInit {
         formData = this.jobPreferencesForm.value;
         break;
       case 'profile-summary':
-        updateMethod = this.workerProfileService.updatePersonalInformation;
+        updateMethod = this.workerProfileService.updateProfileSummary;
         formData = { bio: this.profileSummaryForm.value.bio };
         break;
       case 'personal-information':
         updateMethod = this.workerProfileService.updatePersonalInformation;
+        // Get the first record from the personal information array
+        const personalRecord = this.personalInformationForm.value.personal_information[0];
+        
+        // Format birth_date properly (timezone-safe)
+        let birthDate = null;
+        console.log('Date of birth from form:', personalRecord?.date_of_birth);
+        console.log('Date of birth type:', typeof personalRecord?.date_of_birth);
+        console.log('Is Date instance:', personalRecord?.date_of_birth instanceof Date);
+        
+        if (personalRecord?.date_of_birth) {
+          if (personalRecord.date_of_birth instanceof Date) {
+            // Use timezone-safe formatting to avoid date shifting
+            const year = personalRecord.date_of_birth.getFullYear();
+            const month = String(personalRecord.date_of_birth.getMonth() + 1).padStart(2, '0');
+            const day = String(personalRecord.date_of_birth.getDate()).padStart(2, '0');
+            birthDate = `${year}-${month}-${day}`;
+          } else {
+            birthDate = personalRecord.date_of_birth;
+          }
+        }
+        
+        console.log('Formatted birth_date being sent:', birthDate);
+        
         formData = {
-          personal_information: this.personalInformationForm.value.personal_information.map((record: any) => ({
-            date_of_birth: record.date_of_birth ? record.date_of_birth.toISOString().split('T')[0] : null,
-            gender: record.gender,
-            nationality: record.nationality,
-            location: record.location,
-            languages: record.languages
-          }))
+          first_name: personalRecord?.first_name || '',
+          last_name: personalRecord?.last_name || '',
+          birth_date: birthDate,
+          gender: personalRecord?.gender || '',
+          nationality: personalRecord?.nationality || '',
+          country_of_residence: this.getCountryNameFromValue(personalRecord?.location || ''),
+          phone_number: personalRecord?.phone_number || '',
+          phone_country_code: personalRecord?.phone_country_code || '+967',
+          languages: personalRecord?.languages || []
         };
+        
+        console.log('Personal information form data being sent:', formData);
+        console.log('Languages being sent:', personalRecord?.languages);
         break;
       default:
         return;
@@ -999,7 +1342,7 @@ export class WorkerProfileComponent implements OnInit, AfterViewInit {
           
           // Close dialog after a short delay to ensure toast is visible
           setTimeout(() => {
-            this.editingSection.set(null);
+          this.editingSection.set(null);
           }, 100);
         } else {
           console.warn('API call succeeded but response indicates failure:', response);
@@ -1012,10 +1355,26 @@ export class WorkerProfileComponent implements OnInit, AfterViewInit {
       },
       error: (error: any) => {
         console.error('Error updating profile:', error);
-        const errorMessage = error?.error?.message || error?.message || 'Failed to update profile';
+        
+        // Extract the most specific error message available
+        let errorMessage = 'Failed to update profile';
+        
+        if (error?.error?.message) {
+          errorMessage = error.error.message;
+        } else if (error?.error?.errors) {
+          // Handle validation errors (Laravel returns errors object)
+          const errors = error.error.errors;
+          const firstErrorKey = Object.keys(errors)[0];
+          if (firstErrorKey && errors[firstErrorKey]?.[0]) {
+            errorMessage = errors[firstErrorKey][0];
+          }
+        } else if (error?.message) {
+          errorMessage = error.message;
+        }
+        
         this.messageService.add({
           severity: 'error',
-          summary: 'Error',
+          summary: 'Validation Error',
           detail: errorMessage
         });
       }
@@ -1062,11 +1421,11 @@ export class WorkerProfileComponent implements OnInit, AfterViewInit {
           // Check if response has any data at all (some APIs return data even without success flag)
           if (response?.data || (response as any)?.skills || (response as any)?.keyskills) {
             console.log('Response has data, treating as success');
-            this.messageService.add({
-              severity: 'success',
-              summary: 'Success',
-              detail: 'Skill added successfully'
-            });
+          this.messageService.add({
+            severity: 'success',
+            summary: 'Success',
+            detail: 'Skill added successfully'
+          });
             
             // Update only the skills in the profile signal (refresh just the card)
             this.updateSkillsInProfile(response);
@@ -1133,11 +1492,11 @@ export class WorkerProfileComponent implements OnInit, AfterViewInit {
           // Check if response has any data at all (some APIs return data even without success flag)
           if (response?.data || (response as any)?.skills || (response as any)?.keyskills) {
             console.log('Response has data, treating as success');
-            this.messageService.add({
-              severity: 'success',
-              summary: 'Success',
-              detail: 'Skill removed successfully'
-            });
+          this.messageService.add({
+            severity: 'success',
+            summary: 'Success',
+            detail: 'Skill removed successfully'
+          });
             
             // Update only the skills in the profile signal (refresh just the card)
             this.updateSkillsInProfile(response);
@@ -1757,14 +2116,39 @@ export class WorkerProfileComponent implements OnInit, AfterViewInit {
           break;
           
         case 'personal-information':
+        console.log('Personal information response data:', response.data);
+        console.log('Response country_of_residence:', response.data.country_of_residence);
+        console.log('Response current_country:', response.data.current_country);
+        console.log('Current profile before update:', {
+          first_name: currentProfile.first_name,
+          last_name: currentProfile.last_name,
+          country_of_residence: currentProfile.country_of_residence,
+          current_country: currentProfile.current_country,
+          languages: currentProfile.languages
+        });
+          
           updatedProfile = {
             ...currentProfile,
-            personal_information: response.data.personal_information || currentProfile.personal_information,
+            first_name: response.data.first_name || currentProfile.first_name,
+            last_name: response.data.last_name || currentProfile.last_name,
+            full_name: response.data.full_name || currentProfile.full_name,
             birth_date: response.data.birth_date || currentProfile.birth_date,
+            country_of_residence: response.data.country_of_residence || currentProfile.country_of_residence,
+            current_country: response.data.current_country || currentProfile.current_country,
             gender: response.data.gender || currentProfile.gender,
+            phone_number: response.data.phone_number || currentProfile.phone_number,
+            phone_country_code: response.data.phone_country_code || currentProfile.phone_country_code,
             nationality: response.data.nationality || currentProfile.nationality,
-            current_country: response.data.current_country || currentProfile.current_country
+            languages: response.data.languages || currentProfile.languages
           };
+          
+          console.log('Updated profile after merge:', {
+            first_name: updatedProfile.first_name,
+            last_name: updatedProfile.last_name,
+            country_of_residence: updatedProfile.country_of_residence,
+            current_country: updatedProfile.current_country,
+            languages: updatedProfile.languages
+          });
           break;
           
         default:
@@ -1900,8 +2284,11 @@ export class WorkerProfileComponent implements OnInit, AfterViewInit {
       education_level: [record.education_level || '', Validators.required],
       university: [record.university || '', Validators.required],
       major: [record.major || '', Validators.required],
-      education_country: [record.education_country || '', Validators.required],
-      graduation_date: [record.graduation_date ? new Date(record.graduation_date) : null, Validators.required]
+      education_country: [this.getCountryDropdownValue(record.education_country || ''), Validators.required],
+      graduation_date: [
+        record.graduation_date ? new Date(record.graduation_date) : null, 
+        [Validators.required, this.graduationDateValidator]
+      ]
     });
 
     // Subscribe to all form value changes to detect modifications
@@ -1910,6 +2297,23 @@ export class WorkerProfileComponent implements OnInit, AfterViewInit {
     });
 
     return form;
+  }
+
+  // Custom validator for graduation date
+  private graduationDateValidator(control: any): {[key: string]: any} | null {
+    if (!control.value) {
+      return null; // Let required validator handle empty values
+    }
+    
+    const selectedDate = new Date(control.value);
+    const today = new Date();
+    today.setHours(0, 0, 0, 0); // Reset time to compare only dates
+    
+    if (selectedDate > today) {
+      return { futureDate: { value: control.value } };
+    }
+    
+    return null;
   }
 
   addEducationRecord(): void {
@@ -2210,11 +2614,26 @@ export class WorkerProfileComponent implements OnInit, AfterViewInit {
   }
 
   private createPersonalInformationForm(record: any = {}): FormGroup {
+    // Split full_name into first_name and last_name if they don't exist
+    let firstName = record.first_name || '';
+    let lastName = record.last_name || '';
+    
+    // If first_name and last_name are empty but full_name exists, split it
+    if (!firstName && !lastName && record.full_name) {
+      const nameParts = record.full_name.trim().split(' ');
+      firstName = nameParts[0] || '';
+      lastName = nameParts.slice(1).join(' ') || '';
+    }
+
     const form = this.fb.group({
+      first_name: [firstName],
+      last_name: [lastName],
       date_of_birth: [record.date_of_birth ? new Date(record.date_of_birth) : null],
       gender: [record.gender || ''],
       nationality: [record.nationality || ''],
       location: [record.location || ''],
+      phone_number: [record.phone_number || ''],
+      phone_country_code: [record.phone_country_code || '+967'],
       languages: [record.languages || []]
     });
 

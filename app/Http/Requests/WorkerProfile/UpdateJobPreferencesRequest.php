@@ -42,7 +42,7 @@ class UpdateJobPreferencesRequest extends FormRequest
             'desired_job_titles.*' => [
                 'string',
                 'max:255',
-                'regex:/^[a-zA-Z\s\x{0600}-\x{06FF}]+$/u'
+                'regex:/^[a-zA-Z0-9\s.\-\'\(\)&,+#\x{0600}-\x{06FF}]+$/u'
             ],
             'desired_countries' => [
                 'required',
@@ -66,7 +66,7 @@ class UpdateJobPreferencesRequest extends FormRequest
             'desired_professional_level.in' => 'Professional level must be one of: entry, junior, mid_level, senior, lead, executive.',
             'desired_job_titles.min' => 'At least one desired job title is required.',
             'desired_job_titles.max' => 'Maximum 5 desired job titles allowed.',
-            'desired_job_titles.*.regex' => 'Job title must only contain letters and spaces.',
+            'desired_job_titles.*.regex' => 'Job title contains invalid characters.',
             'desired_countries.min' => 'At least one desired country is required.',
             'desired_countries.max' => 'Maximum 5 desired countries allowed.',
         ];

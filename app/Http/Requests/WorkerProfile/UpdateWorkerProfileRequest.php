@@ -22,7 +22,12 @@ class UpdateWorkerProfileRequest extends FormRequest
      */
     public function authorize(): bool
     {
-        // Only the profile owner can update their profile
+        // For /me endpoints, just check if user is authenticated and is a worker
+        if ($this->routeIs('worker.me.update')) {
+            return auth()->check() && auth()->user()->isWorker();
+        }
+        
+        // For routes with {id} parameter, check if user owns the profile
         return auth()->check() && 
                auth()->user()->isWorker() && 
                auth()->user()->workerProfile?->id === (int) $this->route('id');
@@ -94,6 +99,11 @@ class UpdateWorkerProfileRequest extends FormRequest
                 'file',
                 'mimes:pdf,doc,docx',
                 'max:5120'
+            ],
+            'bio' => [
+                'sometimes',
+                'string',
+                'max:1000'
             ]
         ];
     }

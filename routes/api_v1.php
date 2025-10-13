@@ -80,6 +80,7 @@ Route::prefix('worker')->group(function () {
         Route::put('education', [WorkerProfileController::class, 'updateEducation'])->middleware('permission:worker-profiles:edit-own')->name('worker.me.update-education');
         Route::put('work-experience', [WorkerProfileController::class, 'updateWorkExperience'])->middleware('permission:worker-profiles:edit-own')->name('worker.me.update-work-experience');
         Route::put('job-preferences', [WorkerProfileController::class, 'updateJobPreferences'])->middleware('permission:worker-profiles:edit-own')->name('worker.me.update-job-preferences');
+        Route::put('profile-summary', [WorkerProfileController::class, 'updateProfileSummary'])->middleware('permission:worker-profiles:edit-own')->name('worker.me.update-profile-summary');
     });
 });
 

@@ -37,7 +37,7 @@ class UpdateWorkExperienceRequest extends FormRequest
                 'required',
                 'string',
                 'max:255',
-                'regex:/^[a-zA-Z\s\x{0600}-\x{06FF}]+$/u'
+                'regex:/^[a-zA-Z0-9\s.\-\'\(\)&,+#\x{0600}-\x{06FF}]+$/u'
             ],
             'work_experiences.*.company_name' => [
                 'required',
@@ -77,7 +77,7 @@ class UpdateWorkExperienceRequest extends FormRequest
                 'before_or_equal:today'
             ],
             'work_experiences.*.description' => [
-                'sometimes',
+                'nullable',
                 'string',
                 'max:2000'
             ]
@@ -90,7 +90,7 @@ class UpdateWorkExperienceRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'work_experiences.*.job_title.regex' => 'Job title must only contain letters and spaces.',
+            'work_experiences.*.job_title.regex' => 'Job title contains invalid characters.',
             'work_experiences.*.start_date.before_or_equal' => 'Start date cannot be in the future.',
             'work_experiences.*.start_date.after' => 'Start date must be after 1950.',
             'work_experiences.*.end_date.required_if' => 'End date is required when not currently working.',

@@ -41,13 +41,13 @@ class UpdateEducationRequest extends FormRequest
                 'required',
                 'string',
                 'max:255',
-                'regex:/^[a-zA-Z\s\x{0600}-\x{06FF}]+$/u'
+                'regex:/^[a-zA-Z0-9\s.\-\'\(\)&,\x{0600}-\x{06FF}]+$/u'
             ],
             'education_records.*.major' => [
                 'required',
                 'string',
                 'max:255',
-                'regex:/^[a-zA-Z\s\x{0600}-\x{06FF}]+$/u'
+                'regex:/^[a-zA-Z0-9\s.\-\'\(\)&,\x{0600}-\x{06FF}]+$/u'
             ],
             'education_records.*.education_country' => [
                 'required',
@@ -70,8 +70,8 @@ class UpdateEducationRequest extends FormRequest
     {
         return [
             'education_records.*.education_level.in' => 'Education level must be one of: high school, diploma, bachelor, masters, doctorate.',
-            'education_records.*.university.regex' => 'University name must only contain letters and spaces.',
-            'education_records.*.major.regex' => 'Major must only contain letters and spaces.',
+            'education_records.*.university.regex' => 'University name contains invalid characters.',
+            'education_records.*.major.regex' => 'Major contains invalid characters.',
             'education_records.*.graduation_date.before_or_equal' => 'Graduation date cannot be in the future.',
             'education_records.*.graduation_date.after' => 'Graduation date must be after 1950.',
         ];

@@ -60,6 +60,7 @@ use Illuminate\Support\Facades\Storage;
  *     
  *     @OA\Property(property="skills", type="array", @OA\Items(type="string"), description="List of skills", example={"PHP", "Laravel", "JavaScript", "MySQL"}),
  *     @OA\Property(property="interests", type="array", @OA\Items(type="string"), description="List of interests", example={"Web Development", "AI", "Startups"}),
+ *     @OA\Property(property="languages", type="array", @OA\Items(type="string"), description="Languages spoken", example={"English", "Arabic", "French"}),
  *     
  *     @OA\Property(property="bio", type="string", description="Worker bio", example="Passionate software developer with 5 years of experience"),
  *     
@@ -85,15 +86,15 @@ class WorkerProfileResource extends JsonResource
             'user_id' => $this->user_id,
             
             // Personal Information
-            'first_name' => $this->first_name,
-            'last_name' => $this->last_name,
+            'first_name' => $this->first_name ?? $this->user?->first_name,
+            'last_name' => $this->last_name ?? $this->user?->last_name,
             'full_name' => $this->full_name,
-            'birth_date' => $this->birth_date?->format('Y-m-d'),
-            'country_of_residence' => $this->country_of_residence,
-            'current_country' => $this->current_country,
-            'gender' => $this->gender,
-            'phone_number' => $this->phone_number,
-            'phone_country_code' => $this->phone_country_code,
+            'birth_date' => $this->birth_date?->format('Y-m-d') ?? $this->user?->birth_date?->format('Y-m-d'),
+            'country_of_residence' => $this->country_of_residence ?? $this->user?->country_of_residence,
+            'current_country' => $this->current_country ?? $this->country_of_residence ?? $this->user?->country_of_residence,
+            'gender' => $this->gender ?? $this->user?->gender,
+            'phone_number' => $this->phone_number ?? $this->user?->phone_number,
+            'phone_country_code' => $this->phone_country_code ?? $this->user?->phone_country_code,
             'formatted_phone' => $this->formatted_phone,
             'nationality' => $this->nationality,
             'profession' => $this->profession,
@@ -110,6 +111,7 @@ class WorkerProfileResource extends JsonResource
             // Skills and Interests
             'skills' => $this->skills ?? [],
             'interests' => $this->interests ?? [],
+            'languages' => $this->languages ?? [],
             
             // Job Preferences
             'desired_professional_level' => $this->desired_professional_level,

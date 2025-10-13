@@ -210,6 +210,13 @@ export class WorkerProfileService {
   }
 
   /**
+   * Update profile summary (bio)
+   */
+  updateProfileSummary(data: any): Observable<ApiResponse<WorkerProfile>> {
+    return this.apiService.put<WorkerProfile>('/worker/me/profile-summary', data);
+  }
+
+  /**
    * Get matching jobs for my profile
    */
   getMatchingJobs(): Observable<ApiResponse<any>> {

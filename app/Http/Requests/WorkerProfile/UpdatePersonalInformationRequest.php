@@ -3,6 +3,7 @@
 namespace App\Http\Requests\WorkerProfile;
 
 use Illuminate\Foundation\Http\FormRequest;
+use App\Enums\Language;
 
 /**
  * Update Personal Information Request
@@ -41,36 +42,44 @@ class UpdatePersonalInformationRequest extends FormRequest
                 'regex:/^[a-zA-Z\s\x{0600}-\x{06FF}]+$/u'
             ],
             'birth_date' => [
-                'required',
+                'nullable',
                 'date',
                 'before:today',
                 'after:1900-01-01'
             ],
             'country_of_residence' => [
-                'required',
+                'nullable',
                 'string',
                 'max:100'
             ],
             'nationality' => [
-                'required',
+                'nullable',
                 'string',
                 'max:100'
             ],
             'gender' => [
-                'required',
+                'nullable',
                 'in:male,female'
             ],
             'phone_number' => [
-                'required',
+                'nullable',
                 'string',
                 'regex:/^[0-9\-\s]+$/',
                 'max:20'
             ],
             'phone_country_code' => [
-                'required',
+                'nullable',
                 'string',
                 'regex:/^\+[0-9]{1,4}$/',
                 'max:5'
+            ],
+            'languages' => [
+                'sometimes',
+                'array',
+                'max:10'
+            ],
+            'languages.*' => [
+                Language::getValidationRule()
             ]
         ];
     }
@@ -88,6 +97,8 @@ class UpdatePersonalInformationRequest extends FormRequest
             'gender.in' => 'Gender must be either male or female.',
             'phone_number.regex' => 'Phone number must only contain numbers, dashes, and spaces.',
             'phone_country_code.regex' => 'Country code must be in format +123.',
+            'languages.max' => 'Maximum 10 languages allowed.',
+            'languages.*.in' => 'Invalid language selected.',
         ];
     }
 
@@ -105,6 +116,8 @@ class UpdatePersonalInformationRequest extends FormRequest
             'gender' => 'gender',
             'phone_number' => 'phone number',
             'phone_country_code' => 'country code',
+            'languages' => 'languages',
+            'languages.*' => 'language',
         ];
     }
 }

@@ -9,6 +9,7 @@ use App\Http\Requests\WorkerProfile\UpdatePersonalInformationRequest;
 use App\Http\Requests\WorkerProfile\UpdateEducationRequest;
 use App\Http\Requests\WorkerProfile\UpdateWorkExperienceRequest;
 use App\Http\Requests\WorkerProfile\UpdateJobPreferencesRequest;
+use App\Http\Requests\WorkerProfile\UpdateProfileSummaryRequest;
 use App\Http\Resources\WorkerProfileResource;
 use App\Http\Traits\HasApiResponse;
 use App\Http\Traits\HasPagination;
@@ -840,7 +841,8 @@ class WorkerProfileController extends Controller
      *             @OA\Property(property="nationality", type="string", example="American"),
      *             @OA\Property(property="gender", type="string", enum={"male", "female"}, example="male"),
      *             @OA\Property(property="phone_number", type="string", example="1234567890"),
-     *             @OA\Property(property="phone_country_code", type="string", example="+1")
+     *             @OA\Property(property="phone_country_code", type="string", example="+1"),
+     *             @OA\Property(property="languages", type="array", @OA\Items(type="string"), example={"English", "Arabic", "French"})
      *         )
      *     ),
      *     @OA\Response(
@@ -865,6 +867,14 @@ class WorkerProfileController extends Controller
 
             $data = $request->validated();
             
+            // Debug: Log the received data
+            \Log::info('Personal information update data:', $data);
+            \Log::info('Birth date specifically:', [
+                'birth_date' => $data['birth_date'] ?? 'null',
+                'birth_date_type' => gettype($data['birth_date'] ?? null),
+                'birth_date_raw' => $data['birth_date'] ?? 'null'
+            ]);
+            
             // Update user table fields
             $user->update([
                 'first_name' => $data['first_name'],
@@ -877,11 +887,44 @@ class WorkerProfileController extends Controller
             ]);
 
             // Update worker profile fields
-            $profile->update([
+            $profileUpdateData = [
+                'first_name' => $data['first_name'],
+                'last_name' => $data['last_name'],
+                'birth_date' => $data['birth_date'],
+                'country_of_residence' => $data['country_of_residence'],
+                'current_country' => $data['country_of_residence'], // Keep both fields in sync
+                'gender' => $data['gender'],
+                'phone_number' => $data['phone_number'],
+                'phone_country_code' => $data['phone_country_code'],
                 'nationality' => $data['nationality'],
+                'languages' => $data['languages'] ?? [],
+            ];
+            
+            \Log::info('Updating worker profile with:', $profileUpdateData);
+            
+            $profile->update($profileUpdateData);
+
+            // Refresh both profile and user to get updated data
+            $profile->refresh();
+            $user->refresh();
+            $profile->load('user'); // Ensure user relationship is loaded with fresh data
+
+            // Debug: Log the updated data
+            \Log::info('After refresh - User data:', [
+                'user_first_name' => $user->first_name,
+                'user_last_name' => $user->last_name,
+                'user_birth_date' => $user->birth_date,
+                'user_country_of_residence' => $user->country_of_residence,
+                'profile_nationality' => $profile->nationality,
+                'profile_languages' => $profile->languages
             ]);
 
-            $profile->refresh();
+            \Log::info('After refresh - Profile user relationship:', [
+                'profile_user_first_name' => $profile->user->first_name,
+                'profile_user_last_name' => $profile->user->last_name,
+                'profile_user_birth_date' => $profile->user->birth_date,
+                'profile_user_country_of_residence' => $profile->user->country_of_residence
+            ]);
 
             return $this->success(
                 new WorkerProfileResource($profile),
@@ -1070,6 +1113,56 @@ class WorkerProfileController extends Controller
 
         } catch (\Exception $e) {
             return $this->serverError('Failed to update job preferences', $e->getMessage());
+        }
+    }
+
+    /**
+     * Update profile summary (bio) section.
+     *
+     * @OA\Put(
+     *     path="/api/v1/worker/me/profile-summary",
+     *     tags={"Worker Profiles"},
+     *     summary="Update profile summary",
+     *     description="Update the bio/professional summary section of the authenticated worker's profile",
+     *     security={{"bearerAuth": {}}},
+     *     @OA\RequestBody(
+     *         required=true,
+     *         @OA\JsonContent(
+     *             required={"bio"},
+     *             @OA\Property(property="bio", type="string", example="Experienced software engineer with 5+ years in web development...")
+     *         )
+     *     ),
+     *     @OA\Response(
+     *         response=200,
+     *         description="Profile summary updated successfully",
+     *         @OA\JsonContent(
+     *             @OA\Property(property="message", type="string", example="Profile summary updated successfully"),
+     *             @OA\Property(property="data", ref="#/components/schemas/WorkerProfile")
+     *         )
+     *     )
+     * )
+     */
+    public function updateProfileSummary(UpdateProfileSummaryRequest $request): JsonResponse
+    {
+        try {
+            $user = $request->user();
+            $profile = $user->workerProfile;
+
+            if (!$profile) {
+                return $this->notFound('Worker profile');
+            }
+
+            $data = $request->validated();
+            $profile->update(['bio' => $data['bio']]);
+            $profile->refresh();
+
+            return $this->success(
+                new WorkerProfileResource($profile),
+                'Profile summary updated successfully'
+            );
+
+        } catch (\Exception $e) {
+            return $this->serverError('Failed to update profile summary', $e->getMessage());
         }
     }
 
