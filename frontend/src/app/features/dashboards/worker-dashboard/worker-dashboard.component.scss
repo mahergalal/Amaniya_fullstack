@@ -2,6 +2,191 @@
   display: block;
 }
 
+// Amaniya Workers Color Palette
+:root {
+  // Primary Accent Color (Gold/Yellowish-Brown)
+  --primary-gold: #C7A76E;
+  --primary-gold-hover: #B8965A;
+  --primary-gold-light: #D4B882;
+  --primary-gold-dark: #A8955F;
+  
+  // Primary Background Color (Warm Off-White/Beige)
+  --primary-bg: #F5EFE9;
+  --primary-bg-light: #FBFBF9;
+  --primary-bg-warm: #F8F5ED;
+  
+  // Primary Text Color (Dark Gray/Black)
+  --text-primary: #2D2D2D;
+  --text-secondary: #4A4A4A;
+  --text-muted: #6B6B6B;
+  --text-light: #8A8A8A;
+  
+  // Secondary Accent Colors (Natural Neutrals)
+  --neutral-beige: #D4C4A8;
+  --neutral-khaki: #C7B896;
+  --neutral-taupe: #B8A899;
+  --neutral-light-gray: #E5DDD3;
+  --neutral-medium-gray: #D1C7B8;
+  
+  // Background Colors
+  --bg-white: #FFFFFF;
+  --bg-card: #FFFFFF;
+  --bg-section: #F5EFE9;
+  
+  // Border Colors
+  --border-light: #E5DDD3;
+  --border-medium: #D1C7B8;
+  --border-dark: #B8A899;
+  
+  // Status Colors (keeping for functionality)
+  --success: #10B981;
+  --info: #3B82F6;
+  --warning: #F59E0B;
+  --danger: #EF4444;
+}
+
+// Amaniya Workers Theme Base Styles
+.light-theme {
+  background-color: var(--primary-bg);
+  color: var(--text-primary);
+  
+  // Main background
+  main {
+    background: var(--primary-bg) !important;
+  }
+  
+  // Hero section
+  .hero-section {
+    background: linear-gradient(135deg, var(--primary-bg-light) 0%, var(--primary-bg) 100%) !important;
+    color: var(--text-primary) !important;
+  }
+  
+  // Cards
+  .p-card, .bg-white, .bg-gray-800 {
+    background: var(--bg-card) !important;
+    border: 1px solid var(--border-light) !important;
+    color: var(--text-primary) !important;
+  }
+  
+  // Text colors - Ensure proper contrast
+  .text-white {
+    // Only keep white text for elements that should actually be white (like text on colored backgrounds)
+    &:not(.bg-primary-gold):not(.bg-green-500):not(.bg-blue-500):not(.bg-gradient-to-br) {
+      color: var(--text-primary) !important;
+    }
+  }
+  
+  .text-gray-300, .text-gray-400 {
+    color: var(--text-secondary) !important;
+  }
+  
+  .text-gray-600 {
+    color: var(--text-muted) !important;
+  }
+  
+  .text-gray-900 {
+    color: var(--text-primary) !important;
+  }
+  
+  // Gold accent buttons and elements
+  .bg-gradient-to-r.from-yellow-500.to-yellow-600,
+  .bg-gradient-to-r.from-yellow-600.to-yellow-700,
+  .bg-yellow-500,
+  .bg-yellow-600,
+  .bg-yellow-700,
+  .bg-yellow-50,
+  .bg-yellow-100,
+  .bg-yellow-200 {
+    background: linear-gradient(135deg, var(--primary-gold) 0%, var(--primary-gold-hover) 100%) !important;
+    color: white !important;
+  }
+  
+  .bg-yellow-50 {
+    background: rgba(199, 167, 110, 0.1) !important;
+    color: var(--text-primary) !important;
+  }
+  
+  .bg-yellow-100 {
+    background: rgba(199, 167, 110, 0.15) !important;
+    color: var(--text-primary) !important;
+  }
+  
+  .bg-yellow-200 {
+    background: rgba(199, 167, 110, 0.2) !important;
+    color: var(--text-primary) !important;
+  }
+  
+  .border-yellow-500,
+  .border-yellow-600,
+  .border-yellow-200 {
+    border-color: var(--primary-gold) !important;
+  }
+  
+  .border-yellow-200 {
+    border-color: rgba(199, 167, 110, 0.3) !important;
+  }
+  
+  .text-yellow-600,
+  .text-yellow-700 {
+    color: var(--primary-gold) !important;
+  }
+  
+  .hover\:text-yellow-600:hover,
+  .hover\:text-yellow-700:hover {
+    color: var(--primary-gold-hover) !important;
+  }
+  
+  .hover\:bg-yellow-500:hover,
+  .hover\:bg-yellow-600:hover,
+  .hover\:bg-yellow-700:hover {
+    background: var(--primary-gold-hover) !important;
+  }
+  
+  .hover\:border-yellow-400:hover,
+  .hover\:border-yellow-500:hover {
+    border-color: var(--primary-gold-light) !important;
+  }
+  
+  // Borders
+  .border-gray-600, .border-gray-700, .border-gray-200 {
+    border-color: var(--border-medium) !important;
+  }
+  
+  // Input fields
+  .bg-gray-700, .bg-gray-800 {
+    background: var(--bg-card) !important;
+    border-color: var(--border-medium) !important;
+    color: var(--text-primary) !important;
+  }
+  
+  // Search input focus states
+  .focus\:border-yellow-500:focus {
+    border-color: var(--primary-gold) !important;
+    box-shadow: 0 0 0 3px rgba(199, 167, 110, 0.1) !important;
+  }
+  
+  .focus\:ring-yellow-100:focus {
+    box-shadow: 0 0 0 3px rgba(199, 167, 110, 0.1) !important;
+  }
+  
+  // Additional yellow utility classes
+  .from-yellow-500,
+  .to-yellow-500,
+  .from-yellow-600,
+  .to-yellow-600,
+  .from-yellow-700,
+  .to-yellow-700 {
+    background-color: var(--primary-gold) !important;
+  }
+  
+  // Ensure all headings and body text are dark
+  h1, h2, h3, h4, h5, h6, p, span, div {
+    &:not(.text-white):not(.bg-primary-gold):not(.bg-green-500):not(.bg-blue-500) {
+      color: var(--text-primary) !important;
+    }
+  }
+}
+
 // Modern Dashboard Styles
 .line-clamp-2 {
   display: -webkit-box;
@@ -11,17 +196,61 @@
   overflow: hidden;
 }
 
-// Modern Tab Styling
-.modern-tabs {
+// Theme helpers for gold/beige instead of bright yellow
+.bg-primary-gold {
+  background: linear-gradient(135deg, var(--primary-gold) 0%, var(--primary-gold-hover) 100%) !important;
+  color: #fff !important;
+}
+
+.text-primary-gold {
+  color: var(--primary-gold) !important;
+}
+
+.text-primary-gold-hover:hover {
+  color: var(--primary-gold-hover) !important;
+}
+
+.hover\:border-gold:hover {
+  border-color: var(--primary-gold) !important;
+}
+
+.recommendations-card {
+  background: linear-gradient(135deg, rgba(199, 167, 110, 0.06) 0%, rgba(199, 167, 110, 0.12) 100%);
+  border: 1px solid rgba(199, 167, 110, 0.28);
+}
+
+.recommendations-header {
+  background: linear-gradient(135deg, rgba(199, 167, 110, 0.12) 0%, rgba(199, 167, 110, 0.18) 100%);
+  border-color: rgba(199, 167, 110, 0.28) !important;
+}
+
+.btn-outline-gold {
+  border: 2px solid var(--primary-gold) !important;
+  color: var(--primary-gold) !important;
+  background: transparent !important;
+  
+  &:hover {
+    background: linear-gradient(135deg, var(--primary-gold) 0%, var(--primary-gold-hover) 100%) !important;
+    color: #fff !important;
+  }
+}
+
+.theme-card {
+  background: rgba(199, 167, 110, 0.06);
+  border: 1px solid rgba(199, 167, 110, 0.28);
+}
+
+// Modern Tab Styling - Amaniya Workers Theme
+::ng-deep .modern-tabs {
   .p-tabview-nav {
     background: transparent;
     border: none;
-    border-bottom: 2px solid #e5e7eb;
+    border-bottom: 2px solid var(--primary-gold);
     
     .p-tabview-nav-link {
       padding: 1rem 1.5rem;
       font-weight: 600;
-      color: #6b7280;
+      color: var(--text-muted);
       border: none;
       background: transparent;
       border-radius: 0.5rem 0.5rem 0 0;
@@ -29,50 +258,88 @@
       transition: all 0.2s ease;
       
       &:hover {
-        color: #3b82f6;
-        background: rgba(59, 130, 246, 0.05);
+        color: var(--primary-gold);
+        background: rgba(199, 167, 110, 0.1);
       }
       
       &.p-highlight {
-        color: #3b82f6;
-        border-bottom: 3px solid #3b82f6;
-        background: rgba(59, 130, 246, 0.05);
+        color: var(--primary-gold);
+        border-bottom: 3px solid var(--primary-gold);
+        background: rgba(199, 167, 110, 0.1);
       }
     }
   }
   
   .p-tabview-panels {
-    padding: 0;
-    background: transparent;
+    padding: 0 !important;
+    background: transparent !important;
+  }
+  
+  .p-tabview-panel {
+    padding: 1.5rem 0 0 0 !important;
+    background: transparent !important;
   }
 }
 
-// Location Dropdown Styling
+// Location Dropdown Styling - Amaniya Workers Theme
 .location-dropdown {
   .p-dropdown {
     height: 3.5rem;
-    border: 2px solid #e5e7eb;
+    border: 2px solid var(--border-medium);
     border-radius: 0.75rem;
+    background: var(--bg-white);
+    color: var(--text-primary);
     transition: all 0.2s ease;
     
     &:hover {
-      border-color: #3b82f6;
+      border-color: var(--primary-gold);
     }
     
     &:focus-within {
-      border-color: #3b82f6;
-      box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+      border-color: var(--primary-gold);
+      box-shadow: 0 0 0 3px rgba(199, 167, 110, 0.1);
+    }
+    
+    .p-dropdown-label {
+      color: var(--text-primary);
+    }
+    
+    .p-dropdown-trigger {
+      color: var(--text-muted);
     }
   }
 }
 
-// Enhanced card hover effects
+// Enhanced card hover effects - Amaniya Workers Theme
 .p-card {
   transition: all 0.3s ease;
+  background: var(--bg-card);
+  border: 1px solid var(--border-light);
+  color: var(--text-primary);
   
   &:hover {
     transform: translateY(-2px);
     box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+    border-color: var(--border-medium);
+  }
+  
+  .p-card-header {
+    background: var(--neutral-light-gray);
+    border-bottom: 1px solid var(--border-light);
+    color: var(--text-primary);
+  }
+  
+  .p-card-body {
+    background: var(--bg-card);
+    color: var(--text-primary);
+  }
+  
+  .p-card-title {
+    color: var(--text-primary);
+  }
+  
+  .p-card-subtitle {
+    color: var(--text-muted);
   }
 }
 
@@ -90,7 +357,7 @@
 }
 
 .bg-gradient-purple {
-  background: linear-gradient(135deg, #8b5cf6 0%, #7c3aed 100%);
+  background: linear-gradient(135deg, #C7A76E 0%, #B8965A 100%);
 }
 
 // Search bar enhancements
@@ -123,7 +390,7 @@
       &.p-highlight {
         color: #3b82f6;
         border-bottom: 2px solid #3b82f6;
-        background: transparent;
+       // background: transparent;
       }
     }
   }
@@ -146,7 +413,7 @@
   box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
 }
 
-// Button enhancements
+// Button enhancements - Amaniya Workers Theme
 .p-button {
   font-weight: 600;
   transition: all 0.2s ease;
@@ -158,6 +425,56 @@
       transform: translateY(-1px);
       box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
     }
+  }
+  
+  // Primary button with gold accent
+  &.p-button-primary {
+    background: linear-gradient(135deg, var(--primary-gold) 0%, var(--primary-gold-hover) 100%);
+    border-color: var(--primary-gold);
+    color: #ffffff;
+    
+    &:hover {
+      background: linear-gradient(135deg, var(--primary-gold-hover) 0%, var(--primary-gold-light) 100%);
+      border-color: var(--primary-gold-hover);
+      transform: translateY(-1px);
+      box-shadow: 0 4px 12px rgba(199, 167, 110, 0.3);
+    }
+  }
+  
+  // Secondary button
+  &.p-button-secondary {
+    background: var(--neutral-light-gray);
+    border-color: var(--border-medium);
+    color: var(--text-primary);
+    
+    &:hover {
+      background: var(--neutral-medium-gray);
+      border-color: var(--border-dark);
+      transform: translateY(-1px);
+    }
+  }
+  
+  // Text button
+  &.p-button-text {
+    color: var(--primary-gold);
+    
+    &:hover {
+      background: rgba(199, 167, 110, 0.1);
+      color: var(--primary-gold-hover);
+    }
+  }
+}
+
+// Compact icon spacing for buttons
+::ng-deep .compact-icon.p-button {
+  gap: 0 !important;
+  
+  .p-button-icon-left {
+    margin-right: -0.25rem !important;
+  }
+  
+  .p-button-label {
+    margin-left: -0.25rem !important;
   }
 }
 
@@ -402,6 +719,21 @@
   .border-t {
     border-top: 1px solid #e5e7eb;
   }
+}
+
+// Amaniya Workers specific component styles
+.amaniya-profile-banner {
+  background: linear-gradient(135deg, rgba(199, 167, 110, 0.1) 0%, rgba(199, 167, 110, 0.2) 100%) !important;
+  border-color: rgba(199, 167, 110, 0.3) !important;
+}
+
+.amaniya-profile-header {
+  background: linear-gradient(135deg, rgba(199, 167, 110, 0.1) 0%, rgba(199, 167, 110, 0.15) 100%) !important;
+}
+
+.amaniya-app-promotion {
+  background: linear-gradient(135deg, rgba(199, 167, 110, 0.1) 0%, rgba(199, 167, 110, 0.15) 100%) !important;
+  border-color: rgba(199, 167, 110, 0.3) !important;
 }
 
 // Responsive adjustments for profile card

@@ -23,7 +23,7 @@
   --shadow-dark: rgba(0, 0, 0, 0.45);
   --shadow-colored: rgba(99, 102, 241, 0.3);
   
-  /* Vibrant primary colors with purple-blue blend */
+  /* Vibrant primary colors with gold theme */
   --primary-color: #8b5cf6;
   --primary-500: #8b5cf6;
   --primary-600: #7c3aed;
@@ -65,7 +65,7 @@
     }
   }
   
-  /* Logo text with purple glow */
+  /* Logo text with gold glow */
   .logo-text {
     color: #f8fafc !important;
     text-shadow: 0 0 10px rgba(139, 92, 246, 0.3);
@@ -79,7 +79,7 @@
     }
   }
   
-  /* Navigation links with purple accents */
+  /* Navigation links with gold accents */
   .nav-link {
     color: #e2e8f0 !important;
     
@@ -136,7 +136,7 @@
     }
   }
   
-  /* Enhanced cards with purple accents */
+  /* Enhanced cards with gold accents */
   .card, .p-card {
     background: linear-gradient(135deg, #1e2433 0%, #252b3d 100%) !important;
     border: 1px solid rgba(139, 92, 246, 0.15) !important;
@@ -154,7 +154,7 @@
     }
   }
   
-  /* Premium buttons with purple gradient */
+  /* Premium buttons with gold gradient */
   .btn-primary, .p-button:not(.p-button-outlined):not(.p-button-text) {
     background: linear-gradient(135deg, #8b5cf6 0%, #7c3aed 100%) !important;
     border: none !important;
@@ -190,7 +190,7 @@
     }
   }
   
-  /* Enhanced input fields with purple glow */
+  /* Enhanced input fields with gold glow */
   .p-inputtext, input, textarea, select {
     background: linear-gradient(135deg, #252b3d 0%, #2a3142 100%) !important;
     border: 1px solid rgba(139, 92, 246, 0.2) !important;
@@ -558,7 +558,7 @@
     transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
-/* Add subtle purple glow to interactive elements */
+/* Add subtle gold glow to interactive elements */
 .dark-theme button:hover,
 .dark-theme .p-button:hover,
 .dark-theme input:focus,

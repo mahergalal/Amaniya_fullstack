@@ -1,274 +1,292 @@
-/* Home Component with Theme Support */
+/* Amaniya Workers Home Page - Light Theme */
 :host {
   display: block;
-  background-color: var(--bg-primary);
-  color: var(--text-primary);
-  min-height: 100vh;
 }
 
-/* Main content area */
-main {
-  background-color: var(--bg-primary);
+// Amaniya Workers Color Palette
+:root {
+  // Primary Accent Color (Gold/Yellowish-Brown)
+  --primary-gold: #C7A76E;
+  --primary-gold-hover: #B8965A;
+  --primary-gold-light: #D4B882;
+  --primary-gold-dark: #A8955F;
+  
+  // Primary Background Color (Warm Off-White/Beige)
+  --primary-bg: #F5EFE9;
+  --primary-bg-light: #FBFBF9;
+  --primary-bg-warm: #F8F5ED;
+  
+  // Primary Text Color (Dark Gray/Black)
+  --text-primary: #2D2D2D;
+  --text-secondary: #4A4A4A;
+  --text-muted: #6B6B6B;
+  --text-light: #8A8A8A;
+  
+  // Secondary Accent Colors (Natural Neutrals)
+  --neutral-beige: #D4C4A8;
+  --neutral-khaki: #C7B896;
+  --neutral-taupe: #B8A899;
+  --neutral-light-gray: #E5DDD3;
+  --neutral-medium-gray: #D1C7B8;
+  
+  // Background Colors
+  --bg-white: #FFFFFF;
+  --bg-card: #FFFFFF;
+  --bg-section: #F5EFE9;
+  
+  // Border Colors
+  --border-light: #E5DDD3;
+  --border-medium: #D1C7B8;
+  --border-dark: #B8A899;
+  
+  // Status Colors (keeping for functionality)
+  --success: #10B981;
+  --info: #3B82F6;
+  --warning: #F59E0B;
+  --danger: #EF4444;
+}
+
+// Amaniya Workers Theme Base Styles
+.light-theme {
+  background-color: var(--primary-bg);
   color: var(--text-primary);
   
-  /* Dark theme specific styling with gradient background */
-  .dark-theme & {
-    background: linear-gradient(180deg, #0f172a 0%, #1e293b 100%);
+  // Main background
+  main {
+    background: var(--primary-bg) !important;
   }
   
-  /* Override Tailwind classes with theme variables */
-  .bg-gray-50 {
-    background-color: var(--bg-secondary) !important;
-    
-    /* Dark theme specific styling */
-    .dark-theme & {
-      background-color: #1e293b !important;
-    }
+  // Hero section
+  .hero-section {
+    background: linear-gradient(135deg, var(--primary-bg-light) 0%, var(--primary-bg) 100%) !important;
+    color: var(--text-primary) !important;
   }
   
+  // Cards
   .bg-white {
-    background-color: var(--bg-elevated) !important;
-    color: var(--text-primary);
-    border: 1px solid var(--border-primary);
-    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-    
-    .dark-theme & {
-      background: linear-gradient(135deg, #1e293b 0%, #1a2332 100%) !important;
-      border-color: #334155 !important;
-      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+    background: var(--bg-card) !important;
+    border: 1px solid var(--border-light) !important;
+    color: var(--text-primary) !important;
+  }
+  
+  // Text colors - Ensure proper contrast
+  .text-white {
+    // Only keep white text for elements that should actually be white (like text on colored backgrounds)
+    &:not(.bg-primary-gold):not(.bg-green-500):not(.bg-blue-500):not(.bg-gradient-to-br) {
+      color: var(--text-primary) !important;
     }
-    
-    &:hover {
-      box-shadow: 0 4px 12px var(--shadow-medium);
-      transform: translateY(-2px);
-      
-      .dark-theme & {
-        box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3), 0 0 30px rgba(96, 165, 250, 0.08) !important;
-        border-color: #475569 !important;
-      }
-    }
+  }
+  
+  .text-gray-300, .text-gray-400 {
+    color: var(--text-secondary) !important;
+  }
+  
+  .text-gray-600 {
+    color: var(--text-muted) !important;
   }
   
   .text-gray-900 {
     color: var(--text-primary) !important;
   }
   
-  .text-gray-600 {
-    color: var(--text-secondary) !important;
-  }
-  
-  .text-gray-500 {
-    color: var(--text-tertiary) !important;
-  }
-  
-  .text-gray-700 {
-    color: var(--text-secondary) !important;
-  }
-  
-  .border-gray-200 {
-    border-color: var(--border-primary) !important;
-  }
-  
-  .bg-gray-200 {
-    background-color: var(--bg-tertiary) !important;
-  }
-  
-  .bg-gray-300 {
-    background-color: var(--bg-tertiary) !important;
-  }
-  
-  .bg-gray-100 {
-    background-color: var(--bg-secondary) !important;
-    color: var(--text-secondary);
-    
-    &:hover {
-      background-color: var(--bg-tertiary) !important;
-    }
-  }
-  
-  /* Primary color overrides */
-  .bg-blue-600, .bg-blue-500 {
-    background: linear-gradient(135deg, var(--primary-color) 0%, var(--primary-600) 100%) !important;
-    
-    .dark-theme & {
-      background: linear-gradient(135deg, #60a5fa 0%, #3b82f6 100%) !important;
-    }
-  }
-  
-  .bg-blue-700 {
-    background-color: var(--primary-600) !important;
-  }
-  
-  .bg-blue-800 {
-    background-color: var(--primary-700) !important;
-  }
-  
-  .text-blue-600 {
-    color: var(--primary-color) !important;
-    
-    &:hover {
-      color: var(--primary-600) !important;
-    }
-    
-    .dark-theme & {
-      color: #60a5fa !important;
-    }
-  }
-  
-  .bg-red-500 {
-    background-color: #ef4444 !important;
-  }
-  
-  .bg-red-600 {
-    background-color: #dc2626 !important;
-  }
-}
-
-/* PrimeNG button overrides */
-::ng-deep {
-  .p-button-outlined-white {
+  // Gold accent buttons and elements
+  .bg-gradient-to-r.from-yellow-500.to-yellow-600,
+  .bg-gradient-to-r.from-yellow-600.to-yellow-700,
+  .bg-yellow-500,
+  .bg-yellow-600,
+  .bg-yellow-700 {
+    background: linear-gradient(135deg, var(--primary-gold) 0%, var(--primary-gold-hover) 100%) !important;
     color: white !important;
-    border-color: white !important;
+  }
+  
+  .bg-yellow-50 {
+    background: rgba(199, 167, 110, 0.1) !important;
+    color: var(--text-primary) !important;
+  }
+  
+  .bg-yellow-100 {
+    background: rgba(199, 167, 110, 0.15) !important;
+    color: var(--text-primary) !important;
+  }
+  
+  .bg-yellow-200 {
+    background: rgba(199, 167, 110, 0.2) !important;
+    color: var(--text-primary) !important;
+  }
+  
+  .border-yellow-500,
+  .border-yellow-600,
+  .border-yellow-200 {
+    border-color: var(--primary-gold) !important;
+  }
+  
+  .border-yellow-200 {
+    border-color: rgba(199, 167, 110, 0.3) !important;
+  }
+  
+  .text-yellow-600,
+  .text-yellow-700 {
+    color: var(--primary-gold) !important;
+  }
+  
+  .hover\:text-yellow-600:hover,
+  .hover\:text-yellow-700:hover {
+    color: var(--primary-gold-hover) !important;
+  }
+  
+  .hover\:bg-yellow-500:hover,
+  .hover\:bg-yellow-600:hover,
+  .hover\:bg-yellow-700:hover {
+    background: var(--primary-gold-hover) !important;
+  }
+  
+  // Borders
+  .border-gray-600, .border-gray-700, .border-gray-200 {
+    border-color: var(--border-medium) !important;
+  }
+  
+  // Input fields
+  .bg-gray-700, .bg-gray-800 {
+    background: var(--bg-card) !important;
+    border-color: var(--border-medium) !important;
+    color: var(--text-primary) !important;
+  }
+  
+  // Search input focus states
+  .focus\:border-yellow-500:focus {
+    border-color: var(--primary-gold) !important;
+    box-shadow: 0 0 0 3px rgba(199, 167, 110, 0.1) !important;
+  }
+  
+  .focus\:ring-yellow-100:focus {
+    box-shadow: 0 0 0 3px rgba(199, 167, 110, 0.1) !important;
+  }
+  
+  // Ensure all headings and body text are dark
+  h1, h2, h3, h4, h5, h6, p, span, div {
+    &:not(.text-white):not(.bg-primary-gold):not(.bg-green-500):not(.bg-blue-500) {
+      color: var(--text-primary) !important;
+    }
+  }
+}
+
+// Enhanced card hover effects - Amaniya Workers Theme
+.bg-white {
+  transition: all 0.3s ease;
+  background: var(--bg-card);
+  border: 1px solid var(--border-light);
+  color: var(--text-primary);
+  
+  &:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+    border-color: var(--border-medium);
+  }
+}
+
+// Custom gradient backgrounds for gold
+.bg-gradient-to-r.from-yellow-600.to-yellow-500,
+.bg-gradient-to-r.from-yellow-500.to-yellow-600 {
+  background: linear-gradient(135deg, var(--primary-gold) 0%, var(--primary-gold-hover) 100%) !important;
+}
+
+// Button enhancements - Amaniya Workers Theme
+::ng-deep .p-button {
+  font-weight: 600;
+  transition: all 0.2s ease;
+  
+  &.p-button-outlined {
+    border-width: 2px;
     
     &:hover {
-      background: rgba(255, 255, 255, 0.1) !important;
+      transform: translateY(-1px);
+      box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
     }
   }
   
-  /* Ensure all PrimeNG components use theme variables */
-  .p-inputtext {
-    background-color: var(--bg-primary);
-    border-color: var(--border-primary);
-    color: var(--text-primary);
-    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  // Primary button with gold accent
+  &:not(.p-button-outlined):not(.p-button-text) {
+    background: linear-gradient(135deg, var(--primary-gold) 0%, var(--primary-gold-hover) 100%) !important;
+    border-color: var(--primary-gold) !important;
+    color: #C7A76E;
     
-    .dark-theme & {
-      background-color: #334155;
-      border-color: #475569;
-    }
-    
-    &::placeholder {
-      color: var(--text-tertiary);
-    }
-    
-    &:focus {
-      border-color: var(--primary-color);
-      box-shadow: 0 0 0 3px var(--shadow-colored);
-      
-      .dark-theme & {
-        background-color: #3b4a5e;
-        box-shadow: 0 0 0 3px rgba(96, 165, 250, 0.15);
-      }
-    }
-    
-    &:hover:not(:focus) {
-      border-color: var(--border-secondary);
+    &:hover {
+      background: linear-gradient(135deg, var(--primary-gold-hover) 0%, var(--primary-gold-light) 100%) !important;
+      border-color: var(--primary-gold-hover) !important;
+      transform: translateY(-1px);
+      box-shadow: 0 4px 12px rgba(199, 167, 110, 0.3);
     }
   }
   
-  .p-button {
-    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  // Text button
+  &.p-button-text {
+    color: var(--primary-gold);
     
-    &:not(.p-button-outlined):not(.p-button-text) {
-      background: linear-gradient(135deg, var(--primary-color) 0%, var(--primary-600) 100%);
-      border: none;
-      color: white;
-      box-shadow: 0 4px 12px var(--shadow-colored);
-      
-      .dark-theme & {
-        background: linear-gradient(135deg, #60a5fa 0%, #3b82f6 100%);
-        box-shadow: 0 4px 12px rgba(96, 165, 250, 0.3);
-      }
-      
-      &:hover {
-        transform: translateY(-2px);
-        box-shadow: 0 6px 20px var(--shadow-colored);
-        
-        .dark-theme & {
-          box-shadow: 0 6px 20px rgba(96, 165, 250, 0.4);
-          filter: brightness(1.1);
-        }
-      }
-    }
-    
-    &.p-button-outlined {
-      background-color: transparent;
-      border-color: var(--border-primary);
-      color: var(--text-primary);
-      
-      .dark-theme & {
-        background-color: rgba(51, 65, 85, 0.5);
-        border-color: #475569;
-        color: #cbd5e1;
-      }
-      
-      &:hover {
-        background-color: var(--bg-secondary);
-        border-color: var(--primary-color);
-        color: var(--primary-color);
-        
-        .dark-theme & {
-          background-color: rgba(71, 85, 105, 0.6);
-          border-color: #60a5fa;
-          color: #60a5fa;
-          box-shadow: 0 4px 12px rgba(96, 165, 250, 0.15);
-        }
-      }
+    &:hover {
+      background: rgba(199, 167, 110, 0.1);
+      color: var(--primary-gold-hover);
     }
   }
 }
 
-/* Filter button styling */
-.filter-btn, button[type="button"] {
-  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-  background-color: var(--bg-secondary);
-  color: var(--text-secondary);
-  border-color: var(--border-primary);
-  border-radius: 10px;
+// Input field styling
+::ng-deep .p-inputtext {
+  background-color: var(--bg-white);
+  border-color: var(--border-light);
+  color: var(--text-primary);
+  transition: all 0.3s ease;
   
-  .dark-theme & {
-    background-color: rgba(51, 65, 85, 0.5);
-    border-color: #475569;
-    color: #cbd5e1;
-    backdrop-filter: blur(8px);
+  &::placeholder {
+    color: var(--text-light);
   }
+  
+  &:focus {
+    border-color: var(--primary-gold);
+    box-shadow: 0 0 0 3px rgba(199, 167, 110, 0.1);
+  }
+  
+  &:hover:not(:focus) {
+    border-color: var(--border-medium);
+  }
+}
+
+// Filter button styling
+button[type="button"] {
+  transition: all 0.3s ease;
   
   &:hover {
     transform: translateY(-2px);
-    background-color: var(--bg-tertiary);
-    color: var(--text-primary);
-    box-shadow: 0 4px 12px var(--shadow-light);
-    
-    .dark-theme & {
-      background-color: #60a5fa;
-      border-color: #60a5fa;
-      color: white;
-      box-shadow: 0 4px 12px rgba(96, 165, 250, 0.3);
-    }
-  }
-  
-  &.active {
-    background: linear-gradient(135deg, var(--primary-color) 0%, var(--primary-600) 100%);
-    color: white;
-    border-color: transparent;
-    
-    .dark-theme & {
-      background: linear-gradient(135deg, #60a5fa 0%, #3b82f6 100%);
-      box-shadow: 0 4px 12px rgba(96, 165, 250, 0.3);
-    }
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
   }
 }
 
-/* Card hover effects */
-.bg-white {
-  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-  background-color: var(--bg-elevated) !important;
-  border: 1px solid var(--border-primary);
-  border-radius: 12px;
+// Responsive adjustments
+@media (max-width: 768px) {
+  .hero-section {
+    h1 {
+      font-size: 2rem !important;
+    }
+    
+    p {
+      font-size: 1rem !important;
+    }
+  }
   
-  &:hover {
-    box-shadow: 0 4px 12px var(--shadow-medium);
-    transform: translateY(-2px);
+  .flex-col.md\:flex-row {
+    gap: 1rem;
   }
 }
 
+// Animation for loading states
+@keyframes pulse {
+  0%, 100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.5;
+  }
+}
+
+.loading {
+  animation: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+}

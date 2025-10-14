@@ -102,8 +102,10 @@ export class JobListComponent implements OnInit {
 
     // Get query params and apply filters
     this.route.queryParams.subscribe(params => {
-      if (params['keyword']) {
-        this.filterForm.patchValue({ keyword: params['keyword'] });
+      // Handle both 'q' and 'keyword' query parameters for backward compatibility
+      const keyword = params['q'] || params['keyword'];
+      if (keyword) {
+        this.filterForm.patchValue({ keyword: keyword });
       }
       if (params['location']) {
         this.filterForm.patchValue({ location: params['location'] });

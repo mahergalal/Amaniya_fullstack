@@ -1,6 +1,6 @@
 import { Component, inject, OnInit, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { RouterModule } from '@angular/router';
+import { RouterModule, Router } from '@angular/router';
 import { FormsModule, ReactiveFormsModule, FormBuilder, FormGroup } from '@angular/forms';
 import { CardModule } from 'primeng/card';
 import { ButtonModule } from 'primeng/button';
@@ -50,6 +50,7 @@ import { Job, Application, WorkerProfile } from '../../../core/models';
 })
 export class WorkerDashboardComponent implements OnInit {
   private fb = inject(FormBuilder);
+  private router = inject(Router);
   authService = inject(AuthService);
   jobService = inject(JobService);
   applicationService = inject(ApplicationService);
@@ -270,9 +271,14 @@ export class WorkerDashboardComponent implements OnInit {
     if (this.searchForm.valid) {
       const searchData = this.searchForm.value;
       if (searchData.keyword?.trim()) {
-        // Navigate to job search with query
+        // Navigate to job search with query parameters
         console.log('Searching for:', searchData);
-        // Example: this.router.navigate(['/jobs'], { queryParams: { q: searchData.keyword, location: searchData.location } });
+        this.router.navigate(['/jobs'], { 
+          queryParams: { 
+            q: searchData.keyword, 
+            location: searchData.location || ''
+          } 
+        });
       }
     }
   }
@@ -366,7 +372,158 @@ export class WorkerDashboardComponent implements OnInit {
 
   getSkills(): string[] {
     const profile = this.profile();
-    return profile?.skills || [];
+    const skills = profile?.skills || profile?.keyskills || [];
+    return skills.map(skill => this.formatSkillName(skill));
+  }
+
+  // Transform skill enum values to human-readable names
+  private formatSkillName(skill: string): string {
+    const skillNameMap: { [key: string]: string } = {
+      // Programming Languages
+      'c_sharp': 'C#',
+      'cpp': 'C++',
+      'c': 'C',
+      'javascript': 'JavaScript',
+      'typescript': 'TypeScript',
+      'python': 'Python',
+      'java': 'Java',
+      'php': 'PHP',
+      'ruby': 'Ruby',
+      'go': 'Go',
+      'rust': 'Rust',
+      'swift': 'Swift',
+      'kotlin': 'Kotlin',
+      'scala': 'Scala',
+      'r': 'R',
+      'matlab': 'MATLAB',
+      'perl': 'Perl',
+      'haskell': 'Haskell',
+      'clojure': 'Clojure',
+      'erlang': 'Erlang',
+      'elixir': 'Elixir',
+      'dart': 'Dart',
+      'lua': 'Lua',
+      'powershell': 'PowerShell',
+      'bash': 'Bash',
+      'sql': 'SQL',
+      
+      // Frameworks & Libraries
+      'laravel': 'Laravel',
+      'asp_net': 'ASP.NET',
+      'dotnet': '.NET',
+      'spring': 'Spring',
+      'django': 'Django',
+      'flask': 'Flask',
+      'rails': 'Ruby on Rails',
+      'express': 'Express.js',
+      'node_js': 'Node.js',
+      'react': 'React',
+      'angular': 'Angular',
+      'vue': 'Vue.js',
+      'ember': 'Ember.js',
+      'backbone': 'Backbone.js',
+      'jquery': 'jQuery',
+      'bootstrap': 'Bootstrap',
+      'tailwind': 'Tailwind CSS',
+      'sass': 'Sass',
+      'less': 'Less',
+      'webpack': 'Webpack',
+      'vite': 'Vite',
+      'next_js': 'Next.js',
+      'nuxt_js': 'Nuxt.js',
+      'gatsby': 'Gatsby',
+      
+      // Databases
+      'mysql': 'MySQL',
+      'postgresql': 'PostgreSQL',
+      'mongodb': 'MongoDB',
+      'redis': 'Redis',
+      'elasticsearch': 'Elasticsearch',
+      'oracle': 'Oracle',
+      'sqlite': 'SQLite',
+      'mariadb': 'MariaDB',
+      'cassandra': 'Cassandra',
+      'dynamodb': 'DynamoDB',
+      'firebase': 'Firebase',
+      
+      // Cloud & DevOps
+      'aws': 'AWS',
+      'azure': 'Azure',
+      'gcp': 'Google Cloud',
+      'docker': 'Docker',
+      'kubernetes': 'Kubernetes',
+      'jenkins': 'Jenkins',
+      'gitlab': 'GitLab',
+      'github': 'GitHub',
+      'terraform': 'Terraform',
+      'ansible': 'Ansible',
+      'chef': 'Chef',
+      'puppet': 'Puppet',
+      
+      // Mobile Development
+      'react_native': 'React Native',
+      'flutter': 'Flutter',
+      'xamarin': 'Xamarin',
+      'ionic': 'Ionic',
+      'cordova': 'Cordova',
+      'phonegap': 'PhoneGap',
+      
+      // Other Technologies
+      'git': 'Git',
+      'linux': 'Linux',
+      'windows': 'Windows',
+      'macos': 'macOS',
+      'android': 'Android',
+      'ios': 'iOS',
+      'html': 'HTML',
+      'css': 'CSS',
+      'xml': 'XML',
+      'json': 'JSON',
+      'yaml': 'YAML',
+      'rest': 'REST',
+      'graphql': 'GraphQL',
+      'soap': 'SOAP',
+      'microservices': 'Microservices',
+      'api': 'API Development',
+      'websockets': 'WebSockets',
+      'jwt': 'JWT',
+      'oauth': 'OAuth',
+      'ssl': 'SSL/TLS',
+      'tcp': 'TCP/IP',
+      'http': 'HTTP/HTTPS'
+    };
+
+    // Return formatted name if found, otherwise return the original with basic formatting
+    if (skillNameMap[skill.toLowerCase()]) {
+      return skillNameMap[skill.toLowerCase()];
+    }
+    
+    // Basic formatting for unknown skills (convert underscores to spaces and capitalize)
+    return skill
+      .split('_')
+      .map(word => word.charAt(0).toUpperCase() + word.slice(1).toLowerCase())
+      .join(' ');
+  }
+
+  // Format job title to be human-readable
+  formatJobTitle(jobTitle: string): string {
+    return jobTitle
+      .split('_')
+      .map(word => word.charAt(0).toUpperCase() + word.slice(1).toLowerCase())
+      .join(' ');
+  }
+
+  // Format languages to be human-readable
+  formatLanguages(languages: string[] | undefined): string {
+    if (!languages || languages.length === 0) return 'Not specified';
+    return languages
+      .map(lang => lang.charAt(0).toUpperCase() + lang.slice(1).toLowerCase())
+      .join(', ');
+  }
+
+  // Public method to format individual skill names (used in template)
+  formatSkill(skill: string): string {
+    return this.formatSkillName(skill);
   }
 
   getStatusSeverity(status: string): 'success' | 'info' | 'warning' | 'danger' | 'secondary' | 'contrast' {

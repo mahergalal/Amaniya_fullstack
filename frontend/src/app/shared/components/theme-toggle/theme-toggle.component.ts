@@ -22,7 +22,7 @@ export class ThemeToggleComponent implements OnInit {
 
   // Component state
   readonly showColorPicker = signal<boolean>(false);
-  readonly selectedPrimaryIndex = signal<number>(1); // Default to green (index 1)
+  readonly selectedPrimaryIndex = signal<number>(0); // Default to Amaniya Gold (index 0)
   readonly selectedSurfaceIndex = signal<number>(0); // Default to medium grey (index 0)
   
   // Theme modes array for template iteration
@@ -56,8 +56,8 @@ export class ThemeToggleComponent implements OnInit {
   }
 
   resetTheme(): void {
-    this.themeService.resetToDefaults();
-    this.selectedPrimaryIndex.set(1);
+    this.themeService.forceResetTheme();
+    this.selectedPrimaryIndex.set(0);
     this.selectedSurfaceIndex.set(0);
   }
 

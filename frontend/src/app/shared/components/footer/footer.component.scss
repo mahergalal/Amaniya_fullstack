@@ -1,14 +1,15 @@
 :host {
   display: block;
-  background-color: var(--bg-secondary);
-  color: var(--text-secondary);
-  border-top: 1px solid var(--border-primary);
+  background-color: #F8F5ED;
+  color: #333333;
+  border-top: 1px solid #E0E0E0;
   transition: all 0.3s ease;
   
   .dark-theme & {
     background: linear-gradient(180deg, #1e293b 0%, #0f172a 100%);
     border-top: 1px solid rgba(51, 65, 85, 0.5);
     box-shadow: 0 -4px 6px rgba(0, 0, 0, 0.1);
+    color: #cbd5e1;
   }
 }
 

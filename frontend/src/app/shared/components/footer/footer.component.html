@@ -1,13 +1,13 @@
-<footer class="bg-gray-900 text-gray-300">
+<footer class="bg-gray-100 text-gray-700 border-t border-gray-200">
   <div class="container mx-auto px-4 py-12">
     <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
       <!-- Company Info -->
       <div>
         <div class="flex items-center space-x-2 mb-4">
-          <i class="pi pi-briefcase text-3xl text-primary-400"></i>
-          <span class="text-2xl font-bold text-white">Amaniya</span>
+          <i class="pi pi-briefcase text-3xl text-yellow-600"></i>
+          <span class="text-2xl font-bold text-gray-900">Amaniya</span>
         </div>
-        <p class="text-sm mb-4">
+        <p class="text-sm mb-4 text-gray-600">
           Connect talented professionals with their dream careers. Your trusted partner in job search and recruitment.
         </p>
         <div class="flex space-x-3">
@@ -16,7 +16,7 @@
               [href]="social.url" 
               target="_blank"
               [attr.aria-label]="social.label"
-              class="w-10 h-10 rounded-full bg-gray-800 hover:bg-primary-600 flex items-center justify-center transition-colors">
+              class="w-10 h-10 rounded-full bg-gray-200 hover:bg-yellow-500 flex items-center justify-center transition-colors text-gray-600 hover:text-white">
               <i [class]="'pi ' + social.icon"></i>
             </a>
           }
@@ -25,11 +25,11 @@
 
       <!-- Job Seekers -->
       <div>
-        <h3 class="text-white font-semibold text-lg mb-4">For Job Seekers</h3>
+        <h3 class="text-gray-900 font-semibold text-lg mb-4">For Job Seekers</h3>
         <ul class="space-y-2">
           @for (link of jobSeekerLinks; track link.label) {
             <li>
-              <a [routerLink]="link.route" class="hover:text-primary-400 transition-colors text-sm">
+              <a [routerLink]="link.route" class="hover:text-yellow-600 transition-colors text-sm text-gray-600">
                 {{ link.label }}
               </a>
             </li>
@@ -39,11 +39,11 @@
 
       <!-- Employers -->
       <div>
-        <h3 class="text-white font-semibold text-lg mb-4">For Employers</h3>
+        <h3 class="text-gray-900 font-semibold text-lg mb-4">For Employers</h3>
         <ul class="space-y-2">
           @for (link of employerLinks; track link.label) {
             <li>
-              <a [routerLink]="link.route" class="hover:text-primary-400 transition-colors text-sm">
+              <a [routerLink]="link.route" class="hover:text-yellow-600 transition-colors text-sm text-gray-600">
                 {{ link.label }}
               </a>
             </li>
@@ -53,11 +53,11 @@
 
       <!-- Quick Links -->
       <div>
-        <h3 class="text-white font-semibold text-lg mb-4">Company</h3>
+        <h3 class="text-gray-900 font-semibold text-lg mb-4">Company</h3>
         <ul class="space-y-2">
           @for (link of quickLinks; track link.label) {
             <li>
-              <a [routerLink]="link.route" class="hover:text-primary-400 transition-colors text-sm">
+              <a [routerLink]="link.route" class="hover:text-yellow-600 transition-colors text-sm text-gray-600">
                 {{ link.label }}
               </a>
             </li>
@@ -67,18 +67,18 @@
     </div>
 
     <!-- Bottom Bar -->
-    <div class="border-t border-gray-800 mt-8 pt-8 flex flex-col md:flex-row justify-between items-center">
-      <p class="text-sm text-gray-400">
+    <div class="border-t border-gray-300 mt-8 pt-8 flex flex-col md:flex-row justify-between items-center">
+      <p class="text-sm text-gray-500">
         © {{ currentYear }} Amaniya Job Portal. All rights reserved.
       </p>
       <div class="flex space-x-6 mt-4 md:mt-0">
-        <a routerLink="/terms" class="text-sm text-gray-400 hover:text-primary-400 transition-colors">
+        <a routerLink="/terms" class="text-sm text-gray-500 hover:text-yellow-600 transition-colors">
           Terms
         </a>
-        <a routerLink="/privacy" class="text-sm text-gray-400 hover:text-primary-400 transition-colors">
+        <a routerLink="/privacy" class="text-sm text-gray-500 hover:text-yellow-600 transition-colors">
           Privacy
         </a>
-        <a routerLink="/cookies" class="text-sm text-gray-400 hover:text-primary-400 transition-colors">
+        <a routerLink="/cookies" class="text-sm text-gray-500 hover:text-yellow-600 transition-colors">
           Cookies
         </a>
       </div>

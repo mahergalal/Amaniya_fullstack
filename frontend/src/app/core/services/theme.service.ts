@@ -24,7 +24,7 @@ export interface ThemeConfig {
 export class ThemeService {
   // Signals for reactive state management
   private readonly _themeMode = signal<ThemeMode>('system');
-  private readonly _primaryColor = signal<string>('#8b5cf6'); // Premium purple for enhanced aesthetics
+  private readonly _primaryColor = signal<string>('#C7A76E'); // Amaniya Workers gold for enhanced aesthetics
   private readonly _surfaceColor = signal<string>('#6b7280'); // Default grey from image
   private readonly _isDarkMode = signal<boolean>(false);
 
@@ -37,7 +37,7 @@ export class ThemeService {
   // Color palettes with premium options
   readonly colorPalettes: ThemeColors = {
     primary: [
-      { name: 'Purple', value: '#8b5cf6' }, // Default - premium and sophisticated
+      { name: 'Amaniya Gold', value: '#C7A76E' }, // Default - premium and sophisticated
       { name: 'Violet', value: '#a855f7' },
       { name: 'Indigo', value: '#6366f1' },
       { name: 'Blue', value: '#3b82f6' },
@@ -189,8 +189,21 @@ export class ThemeService {
 
   resetToDefaults(): void {
     this._themeMode.set('system');
-    this._primaryColor.set('#8b5cf6');
+    this._primaryColor.set('#C7A76E');
     this._surfaceColor.set('#6b7280');
+  }
+
+  forceResetTheme(): void {
+    // Clear localStorage
+    localStorage.removeItem('theme-config');
+    
+    // Reset to defaults
+    this.resetToDefaults();
+    
+    // Force immediate application
+    this.applyTheme();
+    
+    console.log('Theme forcefully reset to Amaniya Gold (#C7A76E)');
   }
 
   // Utility methods
