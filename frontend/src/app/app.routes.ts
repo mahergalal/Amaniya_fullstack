@@ -9,6 +9,11 @@ export const routes: Routes = [
     path: '',
     loadComponent: () => import('./features/home/home.component').then(m => m.HomeComponent)
   },
+  // Public Employer Landing
+  {
+    path: 'employer-home',
+    loadComponent: () => import('./features/employer/home/employer-home.component').then(m => m.EmployerHomeComponent)
+  },
   
   // Worker Authentication Routes (Guest only)
   {

@@ -1,0 +1,229 @@
+<div class="company-edit-dialog">
+  <form [formGroup]="companyForm" (ngSubmit)="onSave()">
+    <!-- Company Identity Section -->
+    <div class="dialog-section">
+      <h3 class="section-title">
+        <i class="pi pi-building"></i>
+        Company Identity
+      </h3>
+      
+      <div class="form-row">
+        <div class="form-field full-width">
+          <label for="name">Company Name <span class="required">*</span></label>
+          <input 
+            pInputText 
+            id="name"
+            formControlName="name"
+            placeholder="Enter company name"
+            class="form-control">
+          <small class="error-message" *ngIf="companyForm.get('name')?.invalid && companyForm.get('name')?.touched">
+            Company name is required (minimum 2 characters)
+          </small>
+        </div>
+      </div>
+
+      <div class="form-row two-columns">
+        <div class="form-field">
+          <label for="company_type">Company Type</label>
+          <p-dropdown
+            id="company_type"
+            formControlName="company_type"
+            [options]="companyTypes"
+            placeholder="Select company type"
+            styleClass="form-dropdown">
+          </p-dropdown>
+        </div>
+
+        <div class="form-field">
+          <label for="industry">Industry</label>
+          <p-dropdown
+            id="industry"
+            formControlName="industry"
+            [options]="industries"
+            placeholder="Select industry"
+            [filter]="true"
+            styleClass="form-dropdown">
+          </p-dropdown>
+        </div>
+      </div>
+
+      <div class="form-row two-columns">
+        <div class="form-field">
+          <label for="size">Company Size</label>
+          <p-dropdown
+            id="size"
+            formControlName="size"
+            [options]="companySizes"
+            placeholder="Select size"
+            styleClass="form-dropdown">
+          </p-dropdown>
+        </div>
+
+        <div class="form-field">
+          <label for="website_url">Website</label>
+          <input 
+            pInputText 
+            id="website_url"
+            formControlName="website_url"
+            placeholder="https://www.example.com"
+            class="form-control">
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-field full-width">
+          <label for="description">Description</label>
+          <textarea 
+            pInputTextarea
+            id="description"
+            formControlName="description"
+            rows="4"
+            placeholder="Tell us about your company..."
+            class="form-control">
+          </textarea>
+          <small class="error-message" *ngIf="companyForm.get('description')?.invalid && companyForm.get('description')?.touched">
+            Description should be at least 20 characters
+          </small>
+        </div>
+      </div>
+    </div>
+
+    <!-- Location Section -->
+    <div class="dialog-section">
+      <h3 class="section-title">
+        <i class="pi pi-map-marker"></i>
+        Location
+      </h3>
+
+      <div class="form-row two-columns">
+        <div class="form-field">
+          <label for="city">City</label>
+          <input 
+            pInputText 
+            id="city"
+            formControlName="city"
+            placeholder="Enter city"
+            class="form-control">
+        </div>
+
+        <div class="form-field">
+          <label for="country">Country</label>
+          <p-dropdown
+            id="country"
+            formControlName="country"
+            [options]="countries"
+            placeholder="Select country"
+            [filter]="true"
+            filterBy="label"
+            styleClass="form-dropdown">
+          </p-dropdown>
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-field full-width">
+          <label for="address">Address</label>
+          <input 
+            pInputText 
+            id="address"
+            formControlName="address"
+            placeholder="Street address"
+            class="form-control">
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-field">
+          <label for="postal_code">Postal/ZIP Code</label>
+          <input 
+            pInputText 
+            id="postal_code"
+            formControlName="postal_code"
+            placeholder="Enter postal code"
+            class="form-control">
+        </div>
+      </div>
+    </div>
+
+    <!-- Contact Information Section -->
+    <div class="dialog-section">
+      <h3 class="section-title">
+        <i class="pi pi-phone"></i>
+        Contact Information
+      </h3>
+
+      <div class="form-row">
+        <div class="form-field full-width">
+          <label for="contact_person_name">Contact Person Name</label>
+          <input 
+            pInputText 
+            id="contact_person_name"
+            formControlName="contact_person_name"
+            placeholder="Enter contact person name"
+            class="form-control">
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-field full-width">
+          <label for="contact_person_designation">Designation</label>
+          <input 
+            pInputText 
+            id="contact_person_designation"
+            formControlName="contact_person_designation"
+            placeholder="e.g., HR Manager"
+            class="form-control">
+        </div>
+      </div>
+
+      <div class="form-row two-columns">
+        <div class="form-field">
+          <label for="contact_phone">Phone Number</label>
+          <input 
+            pInputText 
+            id="contact_phone"
+            formControlName="contact_phone"
+            placeholder="+1234567890"
+            class="form-control">
+        </div>
+
+        <div class="form-field">
+          <label for="contact_email">Email</label>
+          <input 
+            pInputText 
+            id="contact_email"
+            type="email"
+            formControlName="contact_email"
+            placeholder="contact@company.com"
+            class="form-control">
+          <small class="error-message" *ngIf="companyForm.get('contact_email')?.invalid && companyForm.get('contact_email')?.touched">
+            Please enter a valid email address
+          </small>
+        </div>
+      </div>
+    </div>
+
+    <!-- Action Buttons -->
+    <div class="dialog-actions">
+      <button 
+        pButton 
+        type="button"
+        label="Cancel" 
+        icon="pi pi-times"
+        class="p-button-text cancel-btn"
+        (click)="onCancel()"
+        [disabled]="isSaving">
+      </button>
+      <button 
+        pButton 
+        type="submit"
+        label="Save Changes" 
+        icon="pi pi-check"
+        class="save-btn"
+        [disabled]="companyForm.invalid || isSaving"
+        [loading]="isSaving">
+      </button>
+    </div>
+  </form>
+</div>
+

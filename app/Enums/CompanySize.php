@@ -33,6 +33,14 @@ enum CompanySize: string
     }
 
     /**
+     * Get all company size values as an array (alias for values).
+     */
+    public static function getAllValues(): array
+    {
+        return self::values();
+    }
+
+    /**
      * Get the display name for the company size.
      */
     public function getDisplayName(): string

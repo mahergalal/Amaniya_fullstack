@@ -1,0 +1,36 @@
+<header class="company-header">
+  <div class="header-container">
+    <div class="header-content">
+      <!-- Logo -->
+      <div class="logo-section">
+        <a routerLink="/employer-home" class="logo-link">
+          <div class="logo-icon-wrapper">
+            <i class="pi pi-briefcase logo-icon"></i>
+          </div>
+          <span class="logo-text">Amaniya</span>
+        </a>
+      </div>
+
+      <!-- Navigation Menu -->
+      <nav class="nav-menu">
+        <a routerLink="/employer-home" routerLinkActive="nav-link-active" class="nav-link">HOME</a>
+        <a routerLink="/company/products" routerLinkActive="nav-link-active" class="nav-link">PRODUCTS</a>
+        <a routerLink="/company/employers-speak" routerLinkActive="nav-link-active" class="nav-link">EMPLOYERS SPEAK</a>
+        <a routerLink="/contact" routerLinkActive="nav-link-active" class="nav-link">CONTACT</a>
+      </nav>
+
+      <!-- Right Section -->
+      <div class="actions-section">
+        @if (isAuthenticated()) {
+          <!-- User Menu for authenticated company users -->
+          <button pButton label="Dashboard" routerLink="/company/dashboard" class="dashboard-btn"></button>
+          <button pButton label="Logout" (click)="logout()" [outlined]="true" class="logout-btn"></button>
+        } @else {
+          <!-- Guest buttons -->
+          <button pButton label="LOGIN" routerLink="/company/auth/login" [outlined]="true" class="login-btn"></button>
+          <button pButton label="REQUEST FOR DEMO" routerLink="/company/auth/register" class="demo-btn"></button>
+        }
+      </div>
+    </div>
+  </div>
+</header>

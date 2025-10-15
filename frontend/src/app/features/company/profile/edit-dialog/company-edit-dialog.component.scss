@@ -1,0 +1,304 @@
+.company-edit-dialog {
+  padding: 0;
+  max-height: 80vh;
+  overflow-y: auto;
+
+  // Custom scrollbar
+  &::-webkit-scrollbar {
+    width: 8px;
+  }
+
+  &::-webkit-scrollbar-track {
+    background: #f1f1f1;
+    border-radius: 4px;
+  }
+
+  &::-webkit-scrollbar-thumb {
+    background: linear-gradient(135deg, #dc2626 0%, #b91c1c 100%);
+    border-radius: 4px;
+
+    &:hover {
+      background: linear-gradient(135deg, #b91c1c 0%, #991b1b 100%);
+    }
+  }
+
+  form {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+  }
+
+  // Section Styling
+  .dialog-section {
+    background: white;
+    border-radius: 12px;
+    padding: 1.5rem;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+    border: 1px solid #f3f4f6;
+    transition: all 0.3s ease;
+
+    &:hover {
+      box-shadow: 0 4px 12px rgba(220, 38, 38, 0.1);
+      border-color: #fecaca;
+    }
+  }
+
+  .section-title {
+    font-size: 1.125rem;
+    font-weight: 600;
+    color: #1f2937;
+    margin: 0 0 1.25rem 0;
+    padding-bottom: 0.75rem;
+    border-bottom: 2px solid transparent;
+    border-image: linear-gradient(90deg, #dc2626 0%, #f59e0b 100%);
+    border-image-slice: 1;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+
+    i {
+      color: #dc2626;
+      font-size: 1.25rem;
+    }
+  }
+
+  // Form Rows
+  .form-row {
+    display: flex;
+    gap: 1rem;
+    margin-bottom: 1rem;
+
+    &:last-child {
+      margin-bottom: 0;
+    }
+
+    &.two-columns {
+      .form-field {
+        flex: 1;
+      }
+    }
+  }
+
+  // Form Fields
+  .form-field {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+
+    &.full-width {
+      width: 100%;
+    }
+
+    label {
+      font-size: 0.875rem;
+      font-weight: 500;
+      color: #374151;
+      display: flex;
+      align-items: center;
+      gap: 0.25rem;
+
+      .required {
+        color: #dc2626;
+        font-weight: 600;
+      }
+    }
+
+    .form-control {
+      width: 100%;
+      padding: 0.625rem 0.875rem;
+      border: 2px solid #e5e7eb;
+      border-radius: 8px;
+      font-size: 0.9375rem;
+      transition: all 0.3s ease;
+      background: white;
+
+      &:hover {
+        border-color: #fca5a5;
+      }
+
+      &:focus {
+        outline: none;
+        border-color: #dc2626;
+        box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.1);
+      }
+
+      &::placeholder {
+        color: #9ca3af;
+      }
+    }
+
+    textarea.form-control {
+      resize: vertical;
+      min-height: 100px;
+      font-family: inherit;
+    }
+
+    .error-message {
+      color: #dc2626;
+      font-size: 0.8125rem;
+      margin-top: -0.25rem;
+      display: block;
+    }
+  }
+
+  // PrimeNG Dropdown Custom Styling
+  ::ng-deep {
+    .form-dropdown {
+      width: 100%;
+
+      .p-dropdown {
+        border: 2px solid #e5e7eb;
+        border-radius: 8px;
+        transition: all 0.3s ease;
+        background: white;
+
+        &:hover {
+          border-color: #fca5a5;
+        }
+
+        &.p-focus {
+          border-color: #dc2626;
+          box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.1);
+        }
+
+        .p-dropdown-label {
+          padding: 0.625rem 0.875rem;
+          font-size: 0.9375rem;
+        }
+
+        .p-dropdown-trigger {
+          color: #dc2626;
+        }
+      }
+    }
+
+    // Dropdown panel
+    .p-dropdown-panel {
+      border-radius: 8px;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);
+      border: 1px solid #fecaca;
+
+      .p-dropdown-items {
+        .p-dropdown-item {
+          padding: 0.625rem 0.875rem;
+          transition: all 0.2s ease;
+
+          &:hover {
+            background: linear-gradient(135deg, #fef2f2 0%, #fff7ed 100%);
+            color: #dc2626;
+          }
+
+          &.p-highlight {
+            background: linear-gradient(135deg, #dc2626 0%, #f59e0b 100%);
+            color: white;
+          }
+        }
+      }
+    }
+  }
+
+  // Action Buttons
+  .dialog-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 0.75rem;
+    padding-top: 1rem;
+    border-top: 2px solid #f3f4f6;
+    margin-top: 0.5rem;
+
+    button {
+      font-weight: 500;
+      border-radius: 8px;
+      padding: 0.625rem 1.5rem;
+      transition: all 0.3s ease;
+      font-size: 0.9375rem;
+
+      &.cancel-btn {
+        color: #6b7280;
+
+        &:hover {
+          background: #f3f4f6;
+          color: #374151;
+        }
+      }
+
+      &.save-btn {
+        background: linear-gradient(135deg, #dc2626 0%, #f59e0b 100%);
+        border: none;
+        color: white;
+        box-shadow: 0 2px 8px rgba(220, 38, 38, 0.3);
+
+        &:hover:not(:disabled) {
+          background: linear-gradient(135deg, #b91c1c 0%, #d97706 100%);
+          box-shadow: 0 4px 12px rgba(220, 38, 38, 0.4);
+          transform: translateY(-1px);
+        }
+
+        &:active:not(:disabled) {
+          transform: translateY(0);
+          box-shadow: 0 2px 6px rgba(220, 38, 38, 0.3);
+        }
+
+        &:disabled {
+          opacity: 0.6;
+          cursor: not-allowed;
+        }
+      }
+    }
+  }
+
+  // Responsive Design
+  @media (max-width: 768px) {
+    .form-row {
+      &.two-columns {
+        flex-direction: column;
+      }
+    }
+
+    .dialog-section {
+      padding: 1rem;
+    }
+
+    .section-title {
+      font-size: 1rem;
+    }
+  }
+}
+
+// Dialog Container Styling
+::ng-deep {
+  .p-dialog {
+    .p-dialog-header {
+      background: linear-gradient(135deg, #dc2626 0%, #f59e0b 100%);
+      color: white;
+      border-radius: 12px 12px 0 0;
+      padding: 1.25rem 1.5rem;
+
+      .p-dialog-title {
+        font-size: 1.25rem;
+        font-weight: 600;
+      }
+
+      .p-dialog-header-icons {
+        .p-dialog-header-icon {
+          color: white;
+          width: 2rem;
+          height: 2rem;
+          border-radius: 6px;
+          transition: all 0.3s ease;
+
+          &:hover {
+            background: rgba(255, 255, 255, 0.2);
+          }
+        }
+      }
+    }
+
+    .p-dialog-content {
+      padding: 1.5rem;
+      background: #fafafa;
+      border-radius: 0 0 12px 12px;
+    }
+  }
+}
+

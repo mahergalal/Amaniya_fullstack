@@ -1,0 +1,247 @@
+<app-company-header></app-company-header>
+
+<main class="min-h-screen modern-employer-page">
+  <!-- Hero Section with Glassmorphism -->
+  <section class="hero-section">
+    <div class="hero-bg">
+      <div class="hero-overlay"></div>
+      <div class="hero-pattern"></div>
+    </div>
+
+    <div class="container mx-auto px-4 relative z-10">
+      <div class="hero-content">
+        <div class="hero-text">
+          <div class="hero-badge">
+            <i class="pi pi-star-fill"></i>
+            <span>Trusted by 10,000+ Companies</span>
+          </div>
+          <h1 class="hero-title">
+            Hire the Best <span class="gradient-text">Talent</span> for Your Business
+          </h1>
+          <p class="hero-subtitle">
+            Transform your recruitment with AI-powered matching, global talent access, and streamlined hiring processes. Join industry leaders who trust our platform.
+          </p>
+          <div class="hero-stats">
+            <div class="stat-item">
+              <div class="stat-number">6M+</div>
+              <div class="stat-label">Active Candidates</div>
+            </div>
+            <div class="stat-item">
+              <div class="stat-number">50K+</div>
+              <div class="stat-label">Jobs Posted</div>
+            </div>
+            <div class="stat-item">
+              <div class="stat-number">95%</div>
+              <div class="stat-label">Success Rate</div>
+            </div>
+          </div>
+          <div class="hero-actions">
+            <a routerLink="/company/jobs/create" class="cta-primary">
+              <i class="pi pi-plus"></i>
+              <span>Post Free Jobs</span>
+            </a>
+            <a routerLink="/company/auth/register" class="cta-secondary">
+              <i class="pi pi-shopping-cart"></i>
+              <span>Buy Products Online</span>
+            </a>
+          </div>
+        </div>
+
+        <!-- Modern Glassmorphism Form -->
+        <div class="demo-form-container">
+          <div class="demo-form-card">
+            <div class="form-header">
+              <div class="form-icon">
+                <i class="pi pi-calendar-plus"></i>
+              </div>
+              <h3 class="form-title">Request Free Demo</h3>
+              <p class="form-subtitle">See how we can transform your hiring</p>
+            </div>
+            <form [formGroup]="requestDemoForm" (ngSubmit)="submitRequest()" class="demo-form">
+              <div class="form-group">
+                <input pInputText formControlName="name" placeholder="Your Full Name" class="modern-input">
+                <i class="pi pi-user input-icon"></i>
+              </div>
+              <div class="form-group">
+                <input pInputText formControlName="phone" placeholder="Contact Number" class="modern-input">
+                <i class="pi pi-phone input-icon"></i>
+              </div>
+              <div class="form-group">
+                <input pInputText formControlName="email" type="email" placeholder="Email ID" class="modern-input">
+                <i class="pi pi-envelope input-icon"></i>
+              </div>
+              <div class="form-group">
+                <input pInputText formControlName="city" placeholder="City" class="modern-input">
+                <i class="pi pi-map-marker input-icon"></i>
+              </div>
+              <div class="form-group">
+                <input pInputText formControlName="company" placeholder="Organization Name" class="modern-input">
+                <i class="pi pi-building input-icon"></i>
+              </div>
+              <div class="form-group">
+                <select formControlName="interest" class="modern-select">
+                  <option *ngFor="let opt of industryOptions" [value]="opt.value">{{opt.label}}</option>
+                </select>
+                <i class="pi pi-briefcase input-icon"></i>
+              </div>
+              <button pButton type="submit" class="demo-submit-btn">
+                <i class="pi pi-rocket"></i>
+                <span>Request Free Demo</span>
+              </button>
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Features Section -->
+  <section class="features-section">
+    <div class="container mx-auto px-4">
+      <div class="section-header">
+        <h2 class="section-title">Why Choose Our Platform?</h2>
+        <p class="section-subtitle">Powerful tools designed for modern recruitment</p>
+      </div>
+      
+      <div class="features-grid">
+        <div class="feature-card">
+          <div class="feature-icon">
+            <i class="pi pi-briefcase"></i>
+          </div>
+          <h3 class="feature-title">Job Posting</h3>
+          <p class="feature-description">Reach 6 million+ professionals with our advanced job posting platform</p>
+          <ul class="feature-list">
+            <li><i class="pi pi-check"></i> Post in 3 minutes</li>
+            <li><i class="pi pi-check"></i> Smart candidate filtering</li>
+            <li><i class="pi pi-check"></i> 27+ selection criteria</li>
+            <li><i class="pi pi-check"></i> Excel export tools</li>
+          </ul>
+        </div>
+
+        <div class="feature-card">
+          <div class="feature-icon">
+            <i class="pi pi-search"></i>
+          </div>
+          <h3 class="feature-title">CV Search (Resdex)</h3>
+          <p class="feature-description">Access the largest database of qualified candidates in the region</p>
+          <ul class="feature-list">
+            <li><i class="pi pi-check"></i> 6M+ candidate profiles</li>
+            <li><i class="pi pi-check"></i> Advanced search filters</li>
+            <li><i class="pi pi-check"></i> Real-time updates</li>
+            <li><i class="pi pi-check"></i> Direct contact access</li>
+          </ul>
+        </div>
+
+        <div class="feature-card">
+          <div class="feature-icon">
+            <i class="pi pi-star"></i>
+          </div>
+          <h3 class="feature-title">Employer Branding</h3>
+          <p class="feature-description">Build your company's reputation and attract top talent</p>
+          <ul class="feature-list">
+            <li><i class="pi pi-check"></i> Company profile pages</li>
+            <li><i class="pi pi-check"></i> Employee testimonials</li>
+            <li><i class="pi pi-check"></i> Brand visibility tools</li>
+            <li><i class="pi pi-check"></i> Social media integration</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Pricing Section -->
+  <section class="pricing-section">
+    <div class="container mx-auto px-4">
+      <div class="section-header">
+        <h2 class="section-title">Choose Your Plan</h2>
+        <p class="section-subtitle">Flexible pricing for businesses of all sizes</p>
+      </div>
+      
+      <div class="pricing-grid">
+        <div class="pricing-card">
+          <div class="pricing-header">
+            <div class="pricing-badge">Most Popular</div>
+            <div class="pricing-price">
+              <span class="currency">$</span>
+              <span class="amount">300</span>
+            </div>
+            <div class="pricing-title">CV Search Package</div>
+          </div>
+          <div class="pricing-features">
+            <div class="feature-item">
+              <i class="pi pi-check"></i>
+              <span>7 Day CV Search Access</span>
+            </div>
+            <div class="feature-item">
+              <i class="pi pi-check"></i>
+              <span>250 CV Views</span>
+            </div>
+            <div class="feature-item">
+              <i class="pi pi-check"></i>
+              <span>750 Candidate Emails</span>
+            </div>
+            <div class="feature-item">
+              <i class="pi pi-check"></i>
+              <span>160+ Nationalities</span>
+            </div>
+          </div>
+          <a routerLink="/company/auth/register" class="pricing-btn">Get Started</a>
+        </div>
+
+        <div class="pricing-card featured">
+          <div class="pricing-header">
+            <div class="pricing-badge">Best Value</div>
+            <div class="pricing-price">
+              <span class="currency">$</span>
+              <span class="amount">450</span>
+            </div>
+            <div class="pricing-title">Complete Package</div>
+          </div>
+          <div class="pricing-features">
+            <div class="feature-item">
+              <i class="pi pi-check"></i>
+              <span>7 Day CV Search Access</span>
+            </div>
+            <div class="feature-item">
+              <i class="pi pi-check"></i>
+              <span>250 CV Views</span>
+            </div>
+            <div class="feature-item">
+              <i class="pi pi-check"></i>
+              <span>750 Candidate Emails</span>
+            </div>
+            <div class="feature-item">
+              <i class="pi pi-check"></i>
+              <span>5 Job Postings</span>
+            </div>
+          </div>
+          <a routerLink="/company/auth/register" class="pricing-btn">Get Started</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CTA Section -->
+  <section class="cta-section">
+    <div class="container mx-auto px-4">
+      <div class="cta-content">
+        <h2 class="cta-title">Ready to Transform Your Hiring?</h2>
+        <p class="cta-subtitle">Join thousands of companies already using our platform</p>
+        <div class="cta-actions">
+          <a routerLink="/company/auth/register" class="cta-primary large">
+            <i class="pi pi-rocket"></i>
+            <span>Start Free Trial</span>
+          </a>
+          <a routerLink="/company/auth/login" class="cta-secondary large">
+            <i class="pi pi-sign-in"></i>
+            <span>Login to Dashboard</span>
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<app-footer></app-footer>
+
+

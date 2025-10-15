@@ -1,0 +1,281 @@
+<app-header></app-header>
+
+<!-- Toast Messages -->
+<p-toast></p-toast>
+
+<main class="company-profile-page min-h-screen">
+  <!-- Hero Section -->
+  <section class="profile-hero-section">
+    <div class="hero-bg">
+      <div class="hero-overlay"></div>
+      <div class="hero-pattern"></div>
+    </div>
+    
+    <div class="container mx-auto px-4 relative z-10">
+      <div class="hero-content">
+        <div class="profile-header-card">
+          <!-- Company Logo and Basic Info -->
+          <div class="company-identity">
+            <div class="logo-section">
+              <div class="logo-container" *ngIf="!isEditingLogo()">
+                <img *ngIf="companyForm.get('logo_url')?.value" 
+                     [src]="companyForm.get('logo_url')?.value" 
+                     [alt]="companyForm.get('name')?.value + ' Logo'"
+                     class="company-logo">
+                <div *ngIf="!companyForm.get('logo_url')?.value" class="logo-placeholder">
+                  <i class="pi pi-building"></i>
+                  <span>Upload Logo</span>
+                </div>
+                <button type="button" class="edit-logo-btn" (click)="startLogoEdit()" *ngIf="!isEditingLogo()">
+                  <i class="pi pi-camera"></i>
+                </button>
+              </div>
+              
+              <div class="logo-upload-section" *ngIf="isEditingLogo()">
+                <p-fileUpload 
+                  mode="basic" 
+                  name="logo"
+                  accept="image/*"
+                  [maxFileSize]="5000000"
+                  (onSelect)="onLogoSelect($event)"
+                  chooseLabel="Choose Logo"
+                  chooseIcon="pi pi-upload"
+                  class="logo-upload">
+                </p-fileUpload>
+                <div class="upload-actions">
+                  <button type="button" class="save-logo-btn" (click)="saveLogo()" [disabled]="!selectedLogoFile">
+                    <i class="pi pi-check"></i> Save
+                  </button>
+                  <button type="button" class="cancel-logo-btn" (click)="cancelLogoEdit()">
+                    <i class="pi pi-times"></i> Cancel
+                  </button>
+                </div>
+              </div>
+            </div>
+            
+            <div class="company-info">
+              <div class="company-header-row">
+                <h1 class="company-name">
+                  <span>{{ companyForm.get('name')?.value || 'Your Company Name' }}</span>
+                </h1>
+                <button type="button" class="edit-identity-btn" (click)="openIdentityDialog()">
+                  <i class="pi pi-pencil"></i>
+                  Edit Identity
+                </button>
+              </div>
+              
+              <div class="company-meta">
+                <div class="meta-item">
+                  <span class="meta-label">Type:</span>
+                  <span class="meta-value">{{ getCompanyType() }}</span>
+                </div>
+                
+                <div class="meta-item">
+                  <span class="meta-label">Industry:</span>
+                  <span class="meta-value">{{ getIndustry() }}</span>
+                </div>
+                
+                <div class="meta-item">
+                  <span class="meta-label">Size:</span>
+                  <span class="meta-value">{{ getCompanySize() }}</span>
+                </div>
+                
+                <div class="meta-item">
+                  <span class="meta-label">Website:</span>
+                  <a *ngIf="companyForm.get('website_url')?.value" 
+                     [href]="companyForm.get('website_url')?.value" 
+                     target="_blank" 
+                     class="meta-link">
+                    {{ companyForm.get('website_url')?.value }}
+                    <i class="pi pi-external-link"></i>
+                  </a>
+                  <span *ngIf="!companyForm.get('website_url')?.value" class="meta-value">Not Mentioned</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Profile Content -->
+  <section class="profile-content-section">
+    <div class="container mx-auto px-4">
+      <div class="profile-grid">
+        <!-- Left Column -->
+        <div class="left-column">
+          <!-- About Company Card -->
+          <div class="profile-card">
+            <div class="card-header">
+              <h3 class="card-title">
+                <i class="pi pi-info-circle"></i>
+                About Company
+              </h3>
+              <button type="button" class="edit-btn" (click)="openAboutDialog()">
+                <i class="pi pi-pencil"></i>
+                Edit
+              </button>
+            </div>
+            <div class="card-content">
+              <div class="about-content">
+                <p class="about-text">{{ companyForm.get('description')?.value || 'No description provided yet.' }}</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Location Details Card -->
+          <div class="profile-card">
+            <div class="card-header">
+              <h3 class="card-title">
+                <i class="pi pi-map-marker"></i>
+                Location Details
+              </h3>
+              <button type="button" class="edit-btn" (click)="openLocationDialog()">
+                <i class="pi pi-pencil"></i>
+                Edit
+              </button>
+            </div>
+            <div class="card-content">
+              <div class="location-details">
+                <div class="detail-item">
+                  <span class="detail-label">City:</span>
+                  <span class="detail-value">{{ companyForm.get('city')?.value || 'Not specified' }}</span>
+                </div>
+                
+                <div class="detail-item">
+                  <span class="detail-label">Country:</span>
+                  <span class="detail-value">{{ getCountry() }}</span>
+                </div>
+                
+                <div class="detail-item">
+                  <span class="detail-label">Address Details:</span>
+                  <span class="detail-value">{{ companyForm.get('address')?.value || 'Not specified' }}</span>
+                </div>
+                
+                <div class="detail-item">
+                  <span class="detail-label">Postal / Zip Code:</span>
+                  <span class="detail-value">{{ companyForm.get('postal_code')?.value || 'Not specified' }}</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Column -->
+        <div class="right-column">
+          <!-- User Account Information Card -->
+          <div class="profile-card">
+            <div class="card-header">
+              <h3 class="card-title">
+                <i class="pi pi-user"></i>
+                User Account Information
+              </h3>
+            </div>
+            <div class="card-content">
+              <div class="account-details">
+                <div class="detail-item">
+                  <span class="detail-label">Company Name:</span>
+                  <span class="detail-value">{{ companyForm.get('name')?.value || 'Not available' }}</span>
+                </div>
+                
+                <div class="detail-item">
+                  <span class="detail-label">Master Email ID:</span>
+                  <input *ngIf="isEditing()" 
+                         pInputText 
+                         formControlName="contact_email"
+                         type="email"
+                         placeholder="Enter contact email"
+                         class="detail-input">
+                  <span *ngIf="!isEditing()" class="detail-value">{{ companyForm.get('contact_email')?.value || getCurrentUser()?.email || 'Not available' }}</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Contact Information Card -->
+          <div class="profile-card">
+            <div class="card-header">
+              <h3 class="card-title">
+                <i class="pi pi-phone"></i>
+                Contact Information
+              </h3>
+              <button type="button" class="edit-btn" (click)="openContactDialog()">
+                <i class="pi pi-pencil"></i>
+                Edit
+              </button>
+            </div>
+            <div class="card-content">
+              <div class="contact-details">
+                <div class="detail-item">
+                  <span class="detail-label">Contact Person:</span>
+                  <div class="contact-person">
+                    <div class="person-name">
+                      <span class="sub-label">Name:</span>
+                      <span class="detail-value">{{ companyForm.get('contact_person_name')?.value || 'Not specified' }}</span>
+                    </div>
+                    
+                    <div class="person-designation">
+                      <span class="sub-label">Designation:</span>
+                      <span class="detail-value">{{ companyForm.get('contact_person_designation')?.value || 'Not Mentioned' }}</span>
+                    </div>
+                  </div>
+                </div>
+                
+                <div class="detail-item">
+                  <span class="detail-label">Contact Number:</span>
+                  <span class="detail-value">{{ companyForm.get('contact_phone')?.value || 'Not specified' }}</span>
+                </div>
+                
+                <div class="detail-item">
+                  <span class="detail-label">Contact Email:</span>
+                  <span class="detail-value">{{ companyForm.get('contact_email')?.value || 'Not specified' }}</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Company Statistics Card -->
+          <div class="profile-card" *ngIf="companyStats">
+            <div class="card-header">
+              <h3 class="card-title">
+                <i class="pi pi-chart-bar"></i>
+                Company Statistics
+              </h3>
+            </div>
+            <div class="card-content">
+              <div class="stats-grid">
+                <div class="stat-item">
+                  <div class="stat-number">{{ companyStats.total_jobs || 0 }}</div>
+                  <div class="stat-label">Total Jobs</div>
+                </div>
+                <div class="stat-item">
+                  <div class="stat-number">{{ companyStats.active_jobs || 0 }}</div>
+                  <div class="stat-label">Active Jobs</div>
+                </div>
+                <div class="stat-item">
+                  <div class="stat-number">{{ companyStats.total_applications || 0 }}</div>
+                  <div class="stat-label">Applications</div>
+                </div>
+                <div class="stat-item">
+                  <div class="stat-number">{{ companyStats.views || 0 }}</div>
+                  <div class="stat-label">Profile Views</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<app-footer></app-footer>
+
+<!-- Loading Overlay -->
+<div class="loading-overlay" *ngIf="isLoading()">
+  <div class="loading-spinner">
+    <i class="pi pi-spin pi-spinner"></i>
+    <span>Loading...</span>
+  </div>
+</div>

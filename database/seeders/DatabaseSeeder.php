@@ -20,6 +20,9 @@ class DatabaseSeeder extends Seeder
         // Create HR Company user account
         $this->call(HRCompanySeeder::class);
 
+        // Update companies with new contact fields
+        $this->call(UpdateCompanyContactFieldsSeeder::class);
+
         // Then seed development data if in local environment
         if (app()->environment('local')) {
             $this->call(DevelopmentDataSeeder::class);

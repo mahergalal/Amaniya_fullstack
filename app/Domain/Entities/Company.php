@@ -8,6 +8,8 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use App\Models\User;
 use App\Enums\CompanySize;
+use App\Enums\CompanyType;
+use App\Enums\Country;
 use App\Enums\JobStatus;
 
 /**
@@ -45,6 +47,17 @@ class Company extends Model
         'description',
         'logo_path',
         'cover_photo_path',
+        // New contact and location fields
+        'city',
+        'country',
+        'address',
+        'postal_code',
+        'contact_person_name',
+        'contact_person_designation',
+        'contact_phone',
+        'contact_email',
+        'website_url',
+        'company_type',
     ];
 
     /**
@@ -52,6 +65,8 @@ class Company extends Model
      */
     protected $casts = [
         'size' => CompanySize::class,
+        'company_type' => CompanyType::class,
+        'country' => Country::class,
     ];
 
     /**
@@ -110,5 +125,59 @@ class Company extends Model
         return $this->logo_path 
             ? asset('storage/' . $this->logo_path)
             : asset('images/default-company-logo.png');
+    }
+
+    /**
+     * Get the company type label.
+     */
+    public function getCompanyTypeLabelAttribute(): string
+    {
+        return $this->company_type ? $this->company_type->getLabel() : 'Not specified';
+    }
+
+    /**
+     * Get the country label.
+     */
+    public function getCountryLabelAttribute(): string
+    {
+        return $this->country ? $this->country->getLabel() : 'Not specified';
+    }
+
+    /**
+     * Get formatted address.
+     */
+    public function getFormattedAddressAttribute(): string
+    {
+        $parts = array_filter([
+            $this->address,
+            $this->city,
+            $this->postal_code,
+            $this->country ? $this->country->getLabel() : null
+        ]);
+
+        return implode(', ', $parts) ?: 'No address provided';
+    }
+
+    /**
+     * Get contact information.
+     */
+    public function getContactInfoAttribute(): array
+    {
+        return [
+            'person' => $this->contact_person_name,
+            'designation' => $this->contact_person_designation,
+            'phone' => $this->contact_phone,
+            'email' => $this->contact_email,
+        ];
+    }
+
+    /**
+     * Check if company has complete contact information.
+     */
+    public function hasCompleteContactInfo(): bool
+    {
+        return !empty($this->contact_person_name) && 
+               !empty($this->contact_phone) && 
+               !empty($this->contact_email);
     }
 }

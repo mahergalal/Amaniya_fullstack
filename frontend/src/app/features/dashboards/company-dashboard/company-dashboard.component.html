@@ -1,0 +1,352 @@
+<app-header></app-header>
+
+<main class="company-dashboard min-h-screen bg-slate-50">
+  <!-- Welcome Section -->
+  <section class="welcome-section relative hero-section py-20 overflow-hidden">
+    <div class="welcome-container container mx-auto px-4 relative z-10">
+      <div class="welcome-content max-w-6xl mx-auto text-center">
+        <div class="greeting-section mb-8">
+          <div class="greeting-badge inline-flex items-center gap-2 text-white px-6 py-3 rounded-full font-semibold mb-6">
+            <i class="pi pi-star-fill"></i>
+            <span>Welcome back!</span>
+          </div>
+          <h1 class="welcome-title text-4xl md:text-5xl font-bold mb-4">
+            {{ getGreeting() }}, <span class="gradient-text">{{ getCurrentUser()?.name || 'Company' }}</span>!
+          </h1>
+          <p class="welcome-subtitle text-xl max-w-2xl mx-auto">
+            Here's your hiring dashboard overview. Manage your recruitment process efficiently with our powerful tools.
+          </p>
+        </div>
+        
+        <!-- Quick Stats -->
+        <div class="stats-grid grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 max-w-6xl mx-auto">
+          <div class="stat-card bg-white rounded-xl shadow-lg p-6 border border-gray-200 hover:shadow-xl hover:border-gray-300 transition-all duration-300">
+            <div class="stat-icon flex items-center justify-center w-12 h-12 rounded-xl mb-4">
+              <i class="pi pi-briefcase text-white text-xl"></i>
+            </div>
+            <div class="stat-content">
+              <div class="stat-number text-3xl font-bold text-gray-900 mb-1">{{ totalJobs() }}</div>
+              <div class="stat-label text-gray-600 mb-2">Total Jobs</div>
+              <div class="stat-change positive flex items-center text-sm text-green-600">
+                <i class="pi pi-arrow-up mr-1"></i>
+                <span>+12% this month</span>
+              </div>
+            </div>
+          </div>
+          
+          <div class="stat-card bg-white rounded-xl shadow-lg p-6 border border-gray-200 hover:shadow-xl hover:border-gray-300 transition-all duration-300">
+            <div class="stat-icon flex items-center justify-center w-12 h-12 rounded-xl mb-4">
+              <i class="pi pi-users text-white text-xl"></i>
+            </div>
+            <div class="stat-content">
+              <div class="stat-number text-3xl font-bold text-gray-900 mb-1">{{ totalApplications() }}</div>
+              <div class="stat-label text-gray-600 mb-2">Applications</div>
+              <div class="stat-change positive flex items-center text-sm text-green-600">
+                <i class="pi pi-arrow-up mr-1"></i>
+                <span>+8% this week</span>
+              </div>
+            </div>
+          </div>
+          
+          <div class="stat-card bg-white rounded-xl shadow-lg p-6 border border-gray-200 hover:shadow-xl hover:border-gray-300 transition-all duration-300">
+            <div class="stat-icon flex items-center justify-center w-12 h-12 rounded-xl mb-4">
+              <i class="pi pi-clock text-white text-xl"></i>
+            </div>
+            <div class="stat-content">
+              <div class="stat-number text-3xl font-bold text-gray-900 mb-1">{{ pendingApplications() }}</div>
+              <div class="stat-label text-gray-600 mb-2">Pending Review</div>
+              <div class="stat-change warning flex items-center text-sm text-yellow-600">
+                <i class="pi pi-exclamation-triangle mr-1"></i>
+                <span>Requires attention</span>
+              </div>
+            </div>
+          </div>
+          
+          <div class="stat-card bg-white rounded-xl shadow-lg p-6 border border-gray-200 hover:shadow-xl hover:border-gray-300 transition-all duration-300">
+            <div class="stat-icon flex items-center justify-center w-12 h-12 rounded-xl mb-4">
+              <i class="pi pi-chart-line text-white text-xl"></i>
+            </div>
+            <div class="stat-content">
+              <div class="stat-number text-3xl font-bold text-gray-900 mb-1">95%</div>
+              <div class="stat-label text-gray-600 mb-2">Success Rate</div>
+              <div class="stat-change positive flex items-center text-sm text-green-600">
+                <i class="pi pi-check-circle mr-1"></i>
+                <span>Excellent performance</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Quick Actions Section -->
+  <section class="quick-actions-section py-16">
+    <div class="container mx-auto px-4">
+      <div class="section-header text-center mb-12">
+        <h2 class="section-title text-4xl font-bold text-gray-900 mb-4">Quick Actions</h2>
+        <p class="section-subtitle text-xl text-gray-600 max-w-2xl mx-auto">Everything you need to manage your hiring process</p>
+      </div>
+      
+      <div class="quick-actions-grid grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 max-w-6xl mx-auto">
+        <div 
+          *ngFor="let action of quickActions" 
+          class="action-card bg-white rounded-xl shadow-lg p-6 border border-gray-200 hover:shadow-xl hover:border-gray-300 transition-all duration-300 cursor-pointer group"
+          (click)="navigateTo(action.route)">
+          <div class="action-content flex items-start gap-4">
+            <div class="action-icon flex items-center justify-center w-12 h-12 rounded-xl group-hover:scale-110 transition-transform duration-300">
+              <i [class]="action.icon + ' text-white text-xl'"></i>
+            </div>
+            <div class="action-info flex-1">
+              <h3 class="action-title text-lg font-semibold text-gray-900 mb-2 group-hover:text-red-600 transition-colors duration-300">{{ action.title }}</h3>
+              <p class="action-description text-gray-600 text-sm leading-relaxed">{{ action.description }}</p>
+              <div class="action-badge mt-3" *ngIf="action.badge">
+                <span class="badge inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-red-100 text-red-800">{{ action.badge }}</span>
+              </div>
+            </div>
+            <div class="action-arrow text-gray-400 group-hover:text-red-600 group-hover:translate-x-1 transition-all duration-300">
+              <i class="pi pi-arrow-right"></i>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Main Dashboard Content -->
+  <section class="dashboard-content py-16" class="bg-slate-50">
+    <div class="container mx-auto px-4">
+      <div class="dashboard-grid grid grid-cols-1 lg:grid-cols-3 gap-8 max-w-7xl mx-auto">
+        <!-- Left Column -->
+        <div class="left-column lg:col-span-2">
+          <!-- Recent Jobs Card -->
+          <div class="dashboard-card bg-white rounded-xl shadow-lg border border-gray-200 mb-8 hover:shadow-xl hover:border-gray-300 transition-all duration-300">
+            <div class="card-header flex items-center justify-between p-6 border-b border-gray-100">
+              <h3 class="card-title flex items-center gap-3 text-xl font-semibold text-gray-900">
+                <i class="pi pi-briefcase text-gray-600"></i>
+                Recent Job Postings
+              </h3>
+              <a routerLink="/company/jobs" class="view-all-link flex items-center gap-2 text-red-600 hover:text-red-700 font-medium transition-colors duration-300">
+                View All <i class="pi pi-arrow-right"></i>
+              </a>
+            </div>
+            <div class="card-content p-6">
+              <div *ngIf="isLoading()" class="loading-skeleton space-y-4">
+                <div class="skeleton-item h-20 bg-gray-200 rounded-lg animate-pulse" *ngFor="let item of [1,2,3]"></div>
+              </div>
+              <div *ngIf="!isLoading()" class="jobs-list space-y-4">
+                <div *ngFor="let job of recentJobs()" class="job-item bg-gray-50 rounded-lg p-4 border border-gray-200 hover:border-gray-300 hover:bg-gray-100 transition-all duration-300 shadow-sm hover:shadow-md">
+                  <div class="job-info flex-1">
+                    <h4 class="job-title text-lg font-semibold text-gray-900 mb-2">{{ job.title }}</h4>
+                    <p class="job-location flex items-center gap-2 text-gray-600 mb-3">
+                      <i class="pi pi-map-marker text-sm"></i>
+                      {{ job.location }}
+                    </p>
+                    <div class="job-meta flex items-center gap-3">
+                      <span class="job-type bg-blue-100 text-blue-800 px-3 py-1 rounded-full text-sm font-medium">{{ job.type }}</span>
+                      <span class="job-status px-3 py-1 rounded-full text-sm font-medium" 
+                            [class]="job.status === 'active' ? 'bg-green-100 text-green-800' : 'bg-gray-100 text-gray-800'">
+                        {{ job.status }}
+                      </span>
+                    </div>
+                  </div>
+                  <div class="job-stats flex items-center justify-center w-20">
+                    <div class="stat text-center">
+                      <span class="stat-number text-2xl font-bold text-gray-900 block">{{ job.applications_count || 0 }}</span>
+                      <span class="stat-label text-xs text-gray-600">Applications</span>
+                    </div>
+                  </div>
+                </div>
+                <div *ngIf="recentJobs().length === 0" class="text-center py-12 text-gray-500">
+                  <i class="pi pi-briefcase text-5xl text-gray-300 mb-4 block"></i>
+                  <p class="text-lg font-medium mb-4">No jobs posted yet</p>
+                  <button pButton type="button" class="text-white px-6 py-3 rounded-lg font-semibold transition-all duration-300" routerLink="/company/jobs/create">
+                    Post Your First Job
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Recent Applications Card -->
+          <div class="dashboard-card bg-white rounded-xl shadow-lg border border-gray-200 mb-8 hover:shadow-xl hover:border-gray-300 transition-all duration-300">
+            <div class="card-header flex items-center justify-between p-6 border-b border-gray-100">
+              <h3 class="card-title flex items-center gap-3 text-xl font-semibold text-gray-900">
+                <i class="pi pi-users text-gray-600"></i>
+                Recent Applications
+              </h3>
+              <a routerLink="/company/applications" class="view-all-link flex items-center gap-2 text-red-600 hover:text-red-700 font-medium transition-colors duration-300">
+                View All <i class="pi pi-arrow-right"></i>
+              </a>
+            </div>
+            <div class="card-content p-6">
+              <div *ngIf="isLoading()" class="loading-skeleton">
+                <div class="skeleton-item" *ngFor="let item of [1,2,3]"></div>
+              </div>
+              <div *ngIf="!isLoading()" class="applications-list space-y-4">
+                <div *ngFor="let application of recentApplications()" class="application-item bg-gray-50 rounded-lg p-4 border border-gray-200 hover:border-gray-300 hover:bg-gray-100 transition-all duration-300 shadow-sm hover:shadow-md flex items-center gap-4">
+                  <div class="applicant-avatar">
+                    <p-avatar 
+                      [image]="application.worker_profile?.profile_photo_url" 
+                      [label]="application.worker_profile?.first_name?.charAt(0) || 'A'"
+                      size="large">
+                    </p-avatar>
+                  </div>
+                  <div class="applicant-info">
+                    <h4 class="applicant-name">{{ application.worker_profile?.first_name }} {{ application.worker_profile?.last_name }}</h4>
+                    <p class="applicant-position">{{ application.job?.title }}</p>
+                    <p class="application-date">
+                      <i class="pi pi-calendar"></i>
+                      Applied {{ application.created_at | date:'MMM d' }}
+                    </p>
+                  </div>
+                  <div class="application-status">
+                    <p-tag 
+                      [value]="application.status" 
+                      [severity]="getStatusSeverity(application.status)">
+                    </p-tag>
+                  </div>
+                </div>
+                <div *ngIf="recentApplications().length === 0" class="text-center py-12 text-gray-500">
+                  <i class="pi pi-users text-5xl text-gray-300 mb-4 block"></i>
+                  <p class="text-lg font-medium">No applications yet</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Column -->
+        <div class="right-column lg:col-span-1">
+          <!-- Analytics Card -->
+          <div class="dashboard-card bg-white rounded-xl shadow-lg border border-gray-200 mb-8 hover:shadow-xl hover:border-gray-300 transition-all duration-300">
+            <div class="card-header flex items-center justify-between p-6 border-b border-gray-100">
+              <h3 class="card-title flex items-center gap-3 text-xl font-semibold text-gray-900">
+                <i class="pi pi-chart-line text-gray-600"></i>
+                Application Trends
+              </h3>
+            </div>
+            <div class="card-content p-6">
+              <div class="chart-container">
+                <p-chart 
+                  type="line" 
+                  [data]="applicationTrendData" 
+                  [options]="chartOptions"
+                  height="200">
+                </p-chart>
+              </div>
+            </div>
+          </div>
+
+          <!-- Performance Metrics -->
+          <div class="bg-white rounded-xl shadow-lg border border-gray-200 mb-8 hover:shadow-xl hover:border-gray-300 transition-all duration-300">
+            <div class="flex items-center justify-between p-6 border-b border-gray-100">
+              <h3 class="flex items-center gap-3 text-xl font-semibold text-gray-900">
+                <i class="pi pi-chart-pie text-gray-600"></i>
+                Hiring Funnel
+              </h3>
+            </div>
+            <div class="p-6">
+              <div class="space-y-6">
+                <div class="flex flex-col gap-2">
+                  <div class="flex justify-between items-center">
+                    <span class="text-sm font-semibold text-gray-600">Job Views</span>
+                    <span class="text-lg font-bold text-gray-900">2.5K</span>
+                  </div>
+                  <p-progressBar [value]="100" [showValue]="false" class="w-full"></p-progressBar>
+                </div>
+                <div class="flex flex-col gap-2">
+                  <div class="flex justify-between items-center">
+                    <span class="text-sm font-semibold text-gray-600">Applications</span>
+                    <span class="text-lg font-bold text-gray-900">150</span>
+                  </div>
+                  <p-progressBar [value]="60" [showValue]="false" class="w-full"></p-progressBar>
+                </div>
+                <div class="flex flex-col gap-2">
+                  <div class="flex justify-between items-center">
+                    <span class="text-sm font-semibold text-gray-600">Interviews</span>
+                    <span class="text-lg font-bold text-gray-900">45</span>
+                  </div>
+                  <p-progressBar [value]="18" [showValue]="false" class="w-full"></p-progressBar>
+                </div>
+                <div class="flex flex-col gap-2">
+                  <div class="flex justify-between items-center">
+                    <span class="text-sm font-semibold text-gray-600">Hires</span>
+                    <span class="text-lg font-bold text-gray-900">12</span>
+                  </div>
+                  <p-progressBar [value]="5" [showValue]="false" class="w-full"></p-progressBar>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Feature Highlights Section -->
+  <section class="py-16 bg-slate-50">
+    <div class="container mx-auto px-4">
+      <div class="text-center mb-12">
+        <h2 class="text-4xl font-bold text-gray-900 mb-4">Platform Features</h2>
+        <p class="text-xl text-gray-600 max-w-2xl mx-auto">Powerful tools to enhance your recruitment process</p>
+      </div>
+      
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 max-w-6xl mx-auto">
+        <div *ngFor="let feature of featureCards" class="feature-card">
+          <div class="w-16 h-16 rounded-xl flex items-center justify-center mb-4">
+            <i [class]="feature.icon + ' text-white text-2xl'"></i>
+          </div>
+          <div class="feature-content">
+            <h3 class="text-xl font-semibold text-gray-900 mb-3">{{ feature.title }}</h3>
+            <p class="text-gray-600 mb-4 leading-relaxed">{{ feature.description }}</p>
+            <ul class="space-y-2 mb-6">
+              <li *ngFor="let item of feature.features" class="flex items-center gap-3 text-sm text-gray-600">
+                <i class="pi pi-check text-green-500 text-sm"></i>
+                <span>{{ item }}</span>
+              </li>
+            </ul>
+            <button pButton type="button" class="w-full text-white px-4 py-2 rounded-lg font-semibold transition-all duration-300 flex items-center justify-center gap-2" [routerLink]="feature.actionRoute">
+              {{ feature.actionText }}
+              <i class="pi pi-arrow-right"></i>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Learning Resources Section -->
+  <section class="py-16 bg-slate-50">
+    <div class="container mx-auto px-4">
+      <div class="text-center mb-12">
+        <h2 class="text-4xl font-bold text-gray-900 mb-4">Learning & Training</h2>
+        <p class="text-xl text-gray-600 max-w-2xl mx-auto">Resources to help you maximize your hiring success</p>
+      </div>
+      
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 max-w-6xl mx-auto">
+        <div *ngFor="let resource of learningResources" class="bg-white rounded-xl shadow-lg p-6 border border-gray-200 hover:shadow-xl hover:border-red-400 transition-all duration-300 cursor-pointer flex items-center gap-4 hover:translate-y-[-4px]">
+          <div class="w-12 h-12 rounded-xl flex items-center justify-center flex-shrink-0" style="background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);">
+            <i [class]="resource.icon + ' text-white text-xl'"></i>
+          </div>
+          <div class="flex-1">
+            <h4 class="text-lg font-semibold text-gray-900 mb-1">{{ resource.title }}</h4>
+            <p class="text-gray-600 text-sm mb-2">{{ resource.description }}</p>
+            <div class="flex items-center gap-3">
+              <span class="flex items-center gap-1 text-xs text-gray-500">
+                <i class="pi pi-clock text-xs"></i>
+                {{ resource.duration }}
+              </span>
+              <span class="bg-gray-100 text-gray-700 px-2 py-1 rounded-full text-xs font-medium">{{ resource.type }}</span>
+            </div>
+          </div>
+          <div class="text-red-600 text-xl hover:text-red-700 transition-colors duration-300">
+            <i class="pi pi-play"></i>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<app-footer></app-footer>

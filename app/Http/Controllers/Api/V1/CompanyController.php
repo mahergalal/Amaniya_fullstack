@@ -471,6 +471,69 @@ class CompanyController extends Controller
     }
 
     /**
+     * Upload company logo.
+     *
+     * @OA\Post(
+     *     path="/api/v1/me/company/upload-logo",
+     *     tags={"Companies"},
+     *     summary="Upload company logo",
+     *     description="Upload logo for the authenticated company's profile",
+     *     security={{"bearerAuth": {}}},
+     *     @OA\RequestBody(
+     *         required=true,
+     *         @OA\MediaType(
+     *             mediaType="multipart/form-data",
+     *             @OA\Schema(
+     *                 @OA\Property(
+     *                     property="logo",
+     *                     type="string",
+     *                     format="binary",
+     *                     description="Logo file (JPG, PNG, SVG - max 2MB)"
+     *                 )
+     *             )
+     *         )
+     *     ),
+     *     @OA\Response(
+     *         response=200,
+     *         description="Logo uploaded successfully",
+     *         @OA\JsonContent(
+     *             @OA\Property(property="message", type="string", example="Logo uploaded successfully"),
+     *             @OA\Property(property="logo_path", type="string", example="logos/logo_123.jpg"),
+     *             @OA\Property(property="logo_url", type="string", format="url", example="https://example.com/storage/logos/logo_123.jpg")
+     *         )
+     *     )
+     * )
+     */
+    public function uploadLogo(Request $request): JsonResponse
+    {
+        $request->validate([
+            'logo' => 'required|file|mimes:jpeg,jpg,png,svg|max:2048'
+        ]);
+
+        try {
+            $user = $request->user();
+            $company = $user->company;
+
+            if (!$company) {
+                return $this->notFound('Company profile');
+            }
+
+            $logoPath = $this->companyService->uploadLogo($company->id, $request->file('logo'));
+
+            return $this->success(
+                [
+                    'logo_path' => $logoPath,
+                    'logo_url' => asset('storage/' . $logoPath),
+                ],
+                'Logo uploaded successfully'
+            );
+
+        } catch (\Exception $e) {
+            return $this->serverError('Failed to upload logo', $e->getMessage());
+        }
+    }
+
+    /**
      * Upload cover photo.
      *
      * @OA\Post(

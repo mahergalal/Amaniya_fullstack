@@ -14,14 +14,55 @@
       <!-- Desktop Navigation -->
       <nav class="nav-menu">
         @for (item of menuItems(); track item.label) {
-          <a 
-            [routerLink]="item.routerLink" 
-            routerLinkActive="nav-link-active"
-            [routerLinkActiveOptions]="{exact: item.routerLink === '/' || item.routerLink === '/worker/dashboard'}"
-            class="nav-link">
-            <i [class]="item.icon + ' nav-link-icon'"></i>
-            <span>{{ item.label }}</span>
-          </a>
+          @if (item.items) {
+            <!-- Employer Dropdown (company admin/HR) -->
+            <div class="nav-dropdown-wrapper" (click)="$event.stopPropagation()" [class.open]="isEmployerOpen">
+              <button 
+                class="nav-link nav-dropdown-trigger"
+                type="button"
+                (click)="toggleEmployer()">
+                <i [class]="item.icon + ' nav-link-icon'"></i>
+                <span>{{ item.label }}</span>
+                <i class="pi pi-chevron-down nav-dropdown-icon" [class.rotated]="isEmployerOpen"></i>
+              </button>
+              <ul class="nav-dropdown-menu-list">
+                <li>
+                  <a class="nav-dropdown-link" routerLink="/employer-home">
+                    <i class="pi pi-home"></i>
+                    <span>Home</span>
+                  </a>
+                </li>
+                <li>
+                  <a class="nav-dropdown-link" routerLink="/company/auth/login">
+                    <i class="pi pi-sign-in"></i>
+                    <span>Login</span>
+                  </a>
+                </li>
+                <li>
+                  <a class="nav-dropdown-link" routerLink="/company/auth/register">
+                    <i class="pi pi-user-plus"></i>
+                    <span>Register</span>
+                  </a>
+                </li>
+                <li>
+                  <a class="nav-dropdown-link" routerLink="/contact">
+                    <i class="pi pi-envelope"></i>
+                    <span>Contact Us</span>
+                  </a>
+                </li>
+              </ul>
+            </div>
+          } @else {
+            <!-- Regular Menu Item -->
+            <a 
+              [routerLink]="item.routerLink" 
+              routerLinkActive="nav-link-active"
+              [routerLinkActiveOptions]="{exact: item.routerLink === '/' || item.routerLink === '/worker/dashboard'}"
+              class="nav-link">
+              <i [class]="item.icon + ' nav-link-icon'"></i>
+              <span>{{ item.label }}</span>
+            </a>
+          }
         }
       </nav>
 

@@ -1,4 +1,4 @@
-import { Component, inject, computed } from '@angular/core';
+import { Component, inject, computed, HostListener } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterModule, Router } from '@angular/router';
 import { ButtonModule } from 'primeng/button';
@@ -39,8 +39,16 @@ export class HeaderComponent {
   // Dynamic home route based on user role
   homeRoute = computed<string>(() => {
     const user = this.user();
-    if (user && user.role === 'worker') {
-      return '/worker/dashboard';
+    if (user) {
+      switch (user.role) {
+        case 'worker':
+          return '/worker/dashboard';
+        case 'company_admin':
+        case 'hr_company':
+          return '/company/dashboard';
+        default:
+          return '/';
+      }
     }
     return '/';
   });
@@ -63,6 +71,22 @@ export class HeaderComponent {
         routerLink: '/companies'
       }
     ];
+
+    // Show Employer dropdown only for guest users (not logged in)
+    if (!this.isAuthenticated()) {
+      const employerItems: MenuItem[] = [
+        { label: 'Home', icon: 'pi pi-home', routerLink: '/employer-home' },
+        { label: 'Login', icon: 'pi pi-sign-in', routerLink: '/company/auth/login' },
+        { label: 'Register', icon: 'pi pi-user-plus', routerLink: '/company/auth/register' },
+        { label: 'Contact Us', icon: 'pi pi-envelope', routerLink: '/contact' }
+      ];
+
+      baseItems.push({
+        label: 'Employer',
+        icon: 'pi pi-briefcase',
+        items: employerItems
+      });
+    }
 
     if (this.isAuthenticated()) {
       const user = this.user();
@@ -91,6 +115,28 @@ export class HeaderComponent {
 
     return baseItems;
   });
+
+  // Inline dropdown state for Employer (guest users)
+  isEmployerOpen = false;
+
+  toggleEmployer(): void {
+    this.isEmployerOpen = !this.isEmployerOpen;
+  }
+
+  closeEmployer(): void {
+    if (this.isEmployerOpen) {
+      this.isEmployerOpen = false;
+    }
+  }
+
+  @HostListener('document:click', ['$event'])
+  onDocumentClick(event: Event): void {
+    // Close when clicking outside any dropdown trigger or menu
+    const target = event.target as HTMLElement;
+    if (!target.closest('.nav-dropdown-wrapper')) {
+      this.closeEmployer();
+    }
+  }
 
   userMenuItems = computed<MenuItem[]>(() => {
     const user = this.user();
@@ -145,17 +191,21 @@ export class HeaderComponent {
 
   navigateToProfile(): void {
     const user = this.user();
+    console.log('HeaderComponent: navigateToProfile called, user:', user);
     if (!user) return;
 
     switch (user.role) {
       case 'worker':
+        console.log('HeaderComponent: Navigating to worker profile');
         this.router.navigate(['/worker/profile']);
         break;
       case 'company_admin':
       case 'hr_company':
+        console.log('HeaderComponent: Navigating to company profile');
         this.router.navigate(['/company/profile']);
         break;
       default:
+        console.log('HeaderComponent: Navigating to default profile');
         this.router.navigate(['/profile']);
     }
   }

@@ -25,6 +25,18 @@ use Illuminate\Http\Resources\Json\JsonResource;
  *     @OA\Property(property="description", type="string", description="Company description", example="Leading technology company..."),
  *     @OA\Property(property="logo_url", type="string", format="url", description="Company logo URL", example="https://example.com/logo.png"),
  *     @OA\Property(property="cover_photo_url", type="string", format="url", description="Company cover photo URL", example="https://example.com/storage/cover-photos/company-cover.jpg"),
+ *     @OA\Property(property="city", type="string", description="Company city", example="Dubai"),
+ *     @OA\Property(property="country", type="string", description="Company country code", example="uae"),
+ *     @OA\Property(property="country_label", type="string", description="Company country name", example="United Arab Emirates"),
+ *     @OA\Property(property="address", type="string", description="Company address", example="Sheikh Zayed Road, Business Bay"),
+ *     @OA\Property(property="postal_code", type="string", description="Postal/ZIP code", example="12345"),
+ *     @OA\Property(property="contact_person_name", type="string", description="Contact person name", example="Ahmed Al-Rashid"),
+ *     @OA\Property(property="contact_person_designation", type="string", description="Contact person designation", example="HR Manager"),
+ *     @OA\Property(property="contact_phone", type="string", description="Contact phone number", example="+971501234567"),
+ *     @OA\Property(property="contact_email", type="string", format="email", description="Contact email", example="hr@company.ae"),
+ *     @OA\Property(property="website_url", type="string", format="url", description="Company website", example="https://www.company.ae"),
+ *     @OA\Property(property="company_type", type="string", enum={"corporate", "startup", "sme", "enterprise", "non_profit", "government", "educational"}, description="Company type", example="corporate"),
+ *     @OA\Property(property="company_type_label", type="string", description="Company type label", example="Corporate"),
  *     @OA\Property(property="created_at", type="string", format="date-time", description="Creation timestamp"),
  *     @OA\Property(property="updated_at", type="string", format="date-time", description="Last update timestamp"),
  *     @OA\Property(property="jobs_count", type="integer", description="Total number of jobs", example=25),
@@ -54,6 +66,21 @@ class CompanyResource extends JsonResource
                 $this->cover_photo_path,
                 asset('storage/' . $this->cover_photo_path)
             ),
+            
+            // New contact and location fields
+            'city' => $this->city,
+            'country' => $this->country?->value, // Enum value for frontend
+            'country_label' => $this->country?->getLabel(), // Human-readable label
+            'address' => $this->address,
+            'postal_code' => $this->postal_code,
+            'contact_person_name' => $this->contact_person_name,
+            'contact_person_designation' => $this->contact_person_designation,
+            'contact_phone' => $this->contact_phone,
+            'contact_email' => $this->contact_email,
+            'website_url' => $this->website_url,
+            'company_type' => $this->company_type?->value, // Enum value for frontend
+            'company_type_label' => $this->company_type?->getLabel(), // Human-readable label
+            
             'created_at' => $this->created_at->toISOString(),
             'updated_at' => $this->updated_at->toISOString(),
             

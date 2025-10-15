@@ -6,6 +6,7 @@ export * from './job.model';
 
 // Company Models
 export * from './company.model';
+export * from './company-enums';
 
 // Worker Profile Models
 export * from './worker-profile.model';

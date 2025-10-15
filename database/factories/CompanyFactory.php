@@ -4,6 +4,9 @@ namespace Database\Factories;
 
 use App\Domain\Entities\Company;
 use App\Models\User;
+use App\Enums\CompanySize;
+use App\Enums\CompanyType;
+use App\Enums\Country;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**
@@ -38,25 +41,22 @@ class CompanyFactory extends Factory
             'Non-profit'
         ];
 
-        $companySizes = [
-            'startup',
-            'small',
-            'medium',
-            'large',
-            'enterprise'
+        $cities = [
+            'Dubai', 'Abu Dhabi', 'Riyadh', 'Jeddah', 'Doha', 'Kuwait City',
+            'Manama', 'Muscat', 'Beirut', 'Amman', 'Cairo', 'Istanbul',
+            'New York', 'London', 'Singapore', 'Hong Kong', 'Tokyo'
         ];
 
-        $locations = [
-            'New York, NY',
-            'San Francisco, CA',
-            'Los Angeles, CA',
-            'Chicago, IL',
-            'Austin, TX',
-            'Seattle, WA',
-            'Boston, MA',
-            'Denver, CO',
-            'Atlanta, GA',
-            'Miami, FL'
+        $countries = [
+            Country::UAE, Country::SAUDI_ARABIA, Country::QATAR, Country::KUWAIT,
+            Country::BAHRAIN, Country::OMAN, Country::LEBANON, Country::JORDAN,
+            Country::EGYPT, Country::TURKEY, Country::UNITED_STATES,
+            Country::UNITED_KINGDOM, Country::SINGAPORE, Country::HONG_KONG, Country::JAPAN
+        ];
+
+        $designations = [
+            'HR Manager', 'Recruitment Specialist', 'Talent Acquisition Manager',
+            'HR Director', 'People Operations Manager', 'Head of HR'
         ];
 
         return [
@@ -64,9 +64,21 @@ class CompanyFactory extends Factory
             'name' => $this->faker->company(),
             'description' => $this->faker->paragraph(4),
             'industry' => $this->faker->randomElement($companyTypes),
-            'size' => $this->faker->randomElement($companySizes),
-            'location' => $this->faker->randomElement($locations),
+            'size' => $this->faker->randomElement(CompanySize::cases()),
+            'location' => $this->faker->city() . ', ' . $this->faker->country(),
             'logo_path' => null,
+            
+            // New contact and location fields
+            'city' => $this->faker->randomElement($cities),
+            'country' => $this->faker->randomElement($countries),
+            'address' => $this->faker->streetAddress(),
+            'postal_code' => $this->faker->postcode(),
+            'contact_person_name' => $this->faker->name(),
+            'contact_person_designation' => $this->faker->randomElement($designations),
+            'contact_phone' => $this->faker->phoneNumber(),
+            'contact_email' => $this->faker->companyEmail(),
+            'website_url' => $this->faker->url(),
+            'company_type' => $this->faker->randomElement(CompanyType::cases()),
         ];
     }
 
