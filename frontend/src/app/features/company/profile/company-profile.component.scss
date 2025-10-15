@@ -61,6 +61,20 @@
   }
 }
 
+// Mobile Edit Identity Button
+.mobile-edit-btn {
+  position: absolute;
+  top: 1rem;
+  right: 1rem;
+  display: none !important;
+  z-index: 10;
+}
+
+// Desktop Edit Identity Button
+.desktop-edit-btn {
+  display: flex !important;
+}
+
 .company-identity {
   display: flex;
   gap: 2rem;
@@ -237,6 +251,16 @@
 // Profile Content Section
 .profile-content-section {
   padding: 3rem 0;
+}
+
+// Stats Section (Last Card)
+.stats-section {
+  padding: 0 0 3rem 0;
+}
+
+.stats-container {
+  max-width: 1400px;
+  margin: 0 auto;
 }
 
 .profile-grid {
@@ -538,6 +562,19 @@
 }
 
 @media (max-width: 768px) {
+  // Show mobile edit button, hide desktop edit button
+  .mobile-edit-btn {
+    display: flex !important;
+  }
+  
+  .desktop-edit-btn {
+    display: none !important;
+  }
+  
+  .company-header-row .desktop-edit-btn {
+    display: none !important;
+  }
+  
   .company-identity {
     flex-direction: column;
     align-items: center;
@@ -587,6 +624,19 @@
 }
 
 @media (max-width: 480px) {
+  // Ensure mobile edit button is visible on small screens
+  .mobile-edit-btn {
+    display: flex !important;
+  }
+  
+  .desktop-edit-btn {
+    display: none !important;
+  }
+  
+  .company-header-row .desktop-edit-btn {
+    display: none !important;
+  }
+  
   .profile-hero-section {
     min-height: 40vh;
   }

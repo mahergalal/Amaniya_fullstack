@@ -260,7 +260,6 @@ export class CompanyProfileComponent implements OnInit, OnDestroy {
 
   openIdentityDialog(): void {
     const ref = this.dialogService.open(EditIdentityDialogComponent, {
-      header: 'Edit Company Identity',
       width: '700px',
       modal: true,
       breakpoints: { '960px': '90vw', '640px': '95vw' },
@@ -278,7 +277,6 @@ export class CompanyProfileComponent implements OnInit, OnDestroy {
 
   openAboutDialog(): void {
     const ref = this.dialogService.open(EditAboutDialogComponent, {
-      header: 'Edit About Company',
       width: '600px',
       modal: true,
       breakpoints: { '960px': '90vw', '640px': '95vw' },
@@ -295,7 +293,6 @@ export class CompanyProfileComponent implements OnInit, OnDestroy {
 
   openLocationDialog(): void {
     const ref = this.dialogService.open(EditLocationDialogComponent, {
-      header: 'Edit Location Details',
       width: '600px',
       modal: true,
       breakpoints: { '960px': '90vw', '640px': '95vw' },
@@ -312,7 +309,6 @@ export class CompanyProfileComponent implements OnInit, OnDestroy {
 
   openContactDialog(): void {
     const ref = this.dialogService.open(EditContactDialogComponent, {
-      header: 'Edit Contact Information',
       width: '600px',
       modal: true,
       breakpoints: { '960px': '90vw', '640px': '95vw' },

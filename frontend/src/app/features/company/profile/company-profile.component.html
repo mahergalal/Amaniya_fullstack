@@ -14,6 +14,12 @@
     <div class="container mx-auto px-4 relative z-10">
       <div class="hero-content">
         <div class="profile-header-card">
+          <!-- Mobile Edit Identity Button -->
+          <button type="button" class="edit-identity-btn mobile-edit-btn" (click)="openIdentityDialog()">
+            <i class="pi pi-pencil"></i>
+            Edit Identity
+          </button>
+          
           <!-- Company Logo and Basic Info -->
           <div class="company-identity">
             <div class="logo-section">
@@ -58,7 +64,7 @@
                 <h1 class="company-name">
                   <span>{{ companyForm.get('name')?.value || 'Your Company Name' }}</span>
                 </h1>
-                <button type="button" class="edit-identity-btn" (click)="openIdentityDialog()">
+                <button type="button" class="edit-identity-btn desktop-edit-btn" (click)="openIdentityDialog()">
                   <i class="pi pi-pencil"></i>
                   Edit Identity
                 </button>
@@ -235,32 +241,39 @@
             </div>
           </div>
 
-          <!-- Company Statistics Card -->
-          <div class="profile-card" *ngIf="companyStats">
-            <div class="card-header">
-              <h3 class="card-title">
-                <i class="pi pi-chart-bar"></i>
-                Company Statistics
-              </h3>
-            </div>
-            <div class="card-content">
-              <div class="stats-grid">
-                <div class="stat-item">
-                  <div class="stat-number">{{ companyStats.total_jobs || 0 }}</div>
-                  <div class="stat-label">Total Jobs</div>
-                </div>
-                <div class="stat-item">
-                  <div class="stat-number">{{ companyStats.active_jobs || 0 }}</div>
-                  <div class="stat-label">Active Jobs</div>
-                </div>
-                <div class="stat-item">
-                  <div class="stat-number">{{ companyStats.total_applications || 0 }}</div>
-                  <div class="stat-label">Applications</div>
-                </div>
-                <div class="stat-item">
-                  <div class="stat-number">{{ companyStats.views || 0 }}</div>
-                  <div class="stat-label">Profile Views</div>
-                </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Company Statistics Section (Last Card) -->
+  <section class="stats-section" *ngIf="companyStats">
+    <div class="container mx-auto px-4">
+      <div class="stats-container">
+        <div class="profile-card stats-card">
+          <div class="card-header">
+            <h3 class="card-title">
+              <i class="pi pi-chart-bar"></i>
+              Company Statistics
+            </h3>
+          </div>
+          <div class="card-content">
+            <div class="stats-grid">
+              <div class="stat-item">
+                <div class="stat-number">{{ companyStats.total_jobs || 0 }}</div>
+                <div class="stat-label">Total Jobs</div>
+              </div>
+              <div class="stat-item">
+                <div class="stat-number">{{ companyStats.active_jobs || 0 }}</div>
+                <div class="stat-label">Active Jobs</div>
+              </div>
+              <div class="stat-item">
+                <div class="stat-number">{{ companyStats.total_applications || 0 }}</div>
+                <div class="stat-label">Applications</div>
+              </div>
+              <div class="stat-item">
+                <div class="stat-number">{{ companyStats.views || 0 }}</div>
+                <div class="stat-label">Profile Views</div>
               </div>
             </div>
           </div>

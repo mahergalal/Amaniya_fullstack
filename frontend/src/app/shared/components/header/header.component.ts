@@ -66,6 +66,16 @@ export class HeaderComponent {
         routerLink: '/jobs'
       },
       {
+        label: 'Tawteen',
+        icon: 'pi pi-users',
+        routerLink: '/tawteen'
+      },
+      {
+        label: 'Workers',
+        icon: 'pi pi-user',
+        routerLink: '/workers'
+      },
+      {
         label: 'Companies',
         icon: 'pi pi-building',
         routerLink: '/companies'
