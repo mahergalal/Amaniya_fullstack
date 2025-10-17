@@ -131,6 +131,10 @@ export const routes: Routes = [
         loadComponent: () => import('./features/company/applications/company-applications.component').then(m => m.CompanyApplicationsComponent)
       },
       {
+        path: 'workers',
+        loadComponent: () => import('./features/company/workers/company-workers.component').then(m => m.CompanyWorkersComponent)
+      },
+      {
         path: 'jobs',
         children: [
           {

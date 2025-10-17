@@ -1,0 +1,365 @@
+<app-header></app-header>
+
+<main class="company-workers-page min-h-screen bg-slate-50">
+  <!-- Page Header -->
+  <div class="page-header bg-white border-b border-gray-200 py-6">
+    <div class="container mx-auto px-4">
+      <div class="flex items-center justify-between">
+        <div>
+          <h1 class="text-3xl font-bold text-gray-900 mb-2">Worker Profiles</h1>
+          <p class="text-gray-600">Discover and connect with qualified professionals</p>
+        </div>
+        <div class="text-right">
+          <div class="text-2xl font-bold text-gray-900">{{ totalWorkers() }}</div>
+          <div class="text-sm text-gray-600">Available Workers</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Content Section -->
+  <section class="main-content-section py-16 bg-white">
+    <div class="container mx-auto px-4">
+      <!-- Search Bar -->
+      <div class="search-bar max-w-4xl mx-auto mb-8">
+        <div class="search-input-group flex items-center gap-4">
+          <div class="flex-1 relative">
+            <i class="pi pi-search absolute left-4 top-1/2 transform -translate-y-1/2 text-gray-400"></i>
+            <input 
+              type="text" 
+              pInputText 
+              placeholder="Search by skills (e.g., PHP, Laravel, JavaScript, Angular)"
+              [ngModel]="searchForm.get('skills')?.value"
+              (ngModelChange)="searchForm.get('skills')?.setValue($event)"
+              (keyup.enter)="onSearch()"
+              class="w-full pl-12 pr-4 py-4 text-lg border-2 border-gray-200 rounded-xl focus:border-red-500 focus:ring-4 focus:ring-red-100 transition-all duration-300"
+            />
+          </div>
+          <button 
+            pButton 
+            label="Search" 
+            icon="pi pi-search" 
+            (onClick)="onSearch()"
+            class="px-8 py-4 text-lg font-semibold rounded-xl transition-all duration-300"
+          ></button>
+        </div>
+      </div>
+
+      <!-- Main Layout: Filters + Workers -->
+      <div class="main-layout grid grid-cols-1 lg:grid-cols-4 gap-8">
+        
+        <!-- Left Sidebar - Filters -->
+        <div class="filters-sidebar lg:col-span-1">
+          <div class="filters-panel bg-white rounded-2xl shadow-lg border border-gray-200 p-6 sticky top-24">
+            <div class="flex items-center justify-between mb-6">
+              <h3 class="text-xl font-bold text-gray-900">Filters</h3>
+              <button 
+                pButton 
+                [label]="showFilters() ? 'Hide' : 'Show'" 
+                [icon]="showFilters() ? 'pi pi-chevron-up' : 'pi pi-chevron-down'"
+                (onClick)="toggleFilters()"
+                severity="secondary"
+                [outlined]="true"
+                [text]="true"
+                class="text-sm"
+              ></button>
+            </div>
+            
+            <div class="filters-content" *ngIf="showFilters()">
+              <div class="space-y-6">
+                <!-- Nationality Filter -->
+                <div class="filter-group">
+                  <label class="block text-sm font-semibold text-gray-700 mb-3">Nationality</label>
+                  <p-dropdown 
+                    [options]="nationalities" 
+                    optionLabel="label" 
+                    optionValue="value"
+                    placeholder="Select nationality"
+                    [showClear]="true"
+                    formControlName="nationality"
+                    class="w-full"
+                    [style]="{'border-radius': '12px'}"
+                  ></p-dropdown>
+                </div>
+
+                <!-- Education Filter -->
+                <div class="filter-group">
+                  <label class="block text-sm font-semibold text-gray-700 mb-3">Education Level</label>
+                  <p-dropdown 
+                    [options]="educationLevels" 
+                    optionLabel="label" 
+                    optionValue="value"
+                    placeholder="Select education"
+                    [showClear]="true"
+                    formControlName="education"
+                    class="w-full"
+                    [style]="{'border-radius': '12px'}"
+                  ></p-dropdown>
+                </div>
+
+                <!-- Experience Range -->
+                <div class="filter-group">
+                  <label class="block text-sm font-semibold text-gray-700 mb-3">Experience Range</label>
+                  <div class="space-y-3">
+                    <div>
+                      <label class="block text-xs text-gray-600 mb-1">Minimum (years)</label>
+                      <p-inputNumber 
+                        placeholder="0"
+                        [min]="0"
+                        [max]="50"
+                        formControlName="min_experience"
+                        class="w-full"
+                        [style]="{'border-radius': '12px'}"
+                      ></p-inputNumber>
+                    </div>
+                    <div>
+                      <label class="block text-xs text-gray-600 mb-1">Maximum (years)</label>
+                      <p-inputNumber 
+                        placeholder="50"
+                        [min]="0"
+                        [max]="50"
+                        formControlName="max_experience"
+                        class="w-full"
+                        [style]="{'border-radius': '12px'}"
+                      ></p-inputNumber>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Filter Actions -->
+                <div class="filter-actions pt-4 border-t border-gray-200">
+                  <button 
+                    pButton 
+                    label="Apply Filters" 
+                    icon="pi pi-filter" 
+                    (onClick)="onSearch()"
+                    class="w-full mb-3 py-3 rounded-xl font-semibold transition-all duration-300"
+                  ></button>
+                  <button 
+                    pButton 
+                    label="Clear All" 
+                    icon="pi pi-times" 
+                    severity="secondary"
+                    [outlined]="true"
+                    (onClick)="onClearFilters()"
+                    class="w-full py-3 rounded-xl font-semibold transition-all duration-300"
+                  ></button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Content - Workers Grid -->
+        <div class="workers-content lg:col-span-3">
+          
+          <!-- Loading State -->
+          <div *ngIf="isLoading()" class="loading-container flex flex-col items-center justify-center py-20">
+            <p-progressSpinner 
+              [style]="{ width: '60px', height: '60px' }"
+              strokeWidth="4"
+              animationDuration=".5s"
+            ></p-progressSpinner>
+            <p class="loading-text text-xl text-gray-600 mt-6">Loading worker profiles...</p>
+          </div>
+
+          <!-- Error State -->
+          <div *ngIf="error() && !isLoading()" class="error-container flex flex-col items-center py-20">
+            <div class="bg-white rounded-2xl shadow-lg p-8 max-w-md mx-auto">
+              <p-message 
+                [text]="error()!"
+                severity="error"
+              ></p-message>
+              <div class="text-center mt-6">
+                <button 
+                  pButton 
+                  label="Retry" 
+                  icon="pi pi-refresh" 
+                  (onClick)="loadWorkers()"
+                  class="px-6 py-3 rounded-xl font-semibold transition-all duration-300"
+                ></button>
+              </div>
+            </div>
+          </div>
+
+          <!-- No Results -->
+          <div *ngIf="!isLoading() && !error() && workers().length === 0" class="no-results flex justify-center py-20">
+            <div class="no-results-content text-center max-w-md">
+              <div class="w-24 h-24 bg-gray-100 rounded-full flex items-center justify-center mx-auto mb-6">
+                <i class="pi pi-users text-4xl text-gray-400"></i>
+              </div>
+              <h3 class="text-2xl font-bold text-gray-900 mb-4">No Workers Found</h3>
+              <p class="text-gray-600 mb-8">No worker profiles match your search criteria. Try adjusting your filters to find more results.</p>
+              <button 
+                pButton 
+                label="Clear All Filters" 
+                icon="pi pi-times" 
+                severity="secondary"
+                [outlined]="true"
+                (onClick)="onClearFilters()"
+                class="px-6 py-3 rounded-xl font-semibold transition-all duration-300"
+              ></button>
+            </div>
+          </div>
+
+          <!-- Workers Grid -->
+          <div *ngIf="!isLoading() && !error() && workers().length > 0" class="workers-grid">
+            <div class="results-header mb-8">
+              <div class="flex items-center justify-between">
+                <div>
+                  <h3 class="text-2xl font-bold text-gray-900">Available Workers</h3>
+                  <p class="text-gray-600 mt-2">Showing {{ workers().length }} professional profiles</p>
+                </div>
+                <div class="flex items-center gap-2 text-sm text-gray-600">
+                  <i class="pi pi-info-circle"></i>
+                  <span>Click on any card to view full profile</span>
+                </div>
+              </div>
+            </div>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
+              <div 
+                *ngFor="let worker of workers()" 
+                class="worker-card bg-white rounded-xl shadow-lg border border-gray-200 hover:shadow-xl hover:border-red-300 transition-all duration-300 overflow-hidden group cursor-pointer"
+                [attr.data-theme]="themeService.currentTheme()"
+              >
+                <!-- Professional Card Layout -->
+                <div class="p-6">
+                  <!-- Profile Photo and Basic Info -->
+                  <div class="flex flex-col items-center text-center mb-6">
+                    <div class="worker-avatar relative mb-4">
+                      <p-avatar 
+                        [image]="getProfilePhotoUrl(worker)"
+                        size="xlarge"
+                        shape="circle"
+                        class="border-3 border-red-100 group-hover:border-red-300 transition-colors duration-300"
+                      ></p-avatar>
+                      <div class="absolute -bottom-1 -right-1 w-5 h-5 bg-green-500 rounded-full border-2 border-white flex items-center justify-center">
+                        <i class="pi pi-check text-white text-xs"></i>
+                      </div>
+                    </div>
+                    
+                    <!-- Name -->
+                    <h3 class="worker-name text-xl font-bold text-gray-900 mb-2 group-hover:text-red-600 transition-colors duration-300">
+                      {{ getWorkerDisplayName(worker) }}
+                    </h3>
+                  </div>
+
+                  <!-- Professional Info Grid -->
+                  <div class="space-y-4">
+                    <!-- Nationality -->
+                    <div class="info-row flex items-center gap-3" *ngIf="worker.nationality">
+                      <div class="info-icon w-8 h-8 bg-red-50 rounded-full flex items-center justify-center">
+                        <i class="pi pi-flag text-red-500 text-sm"></i>
+                      </div>
+                      <div class="info-content">
+                        <div class="info-label text-xs text-gray-500 uppercase tracking-wide">Nationality</div>
+                        <div class="info-value text-sm font-semibold text-gray-900">{{ worker.nationality }}</div>
+                      </div>
+                    </div>
+
+                    <!-- Current Location -->
+                    <div class="info-row flex items-center gap-3">
+                      <div class="info-icon w-8 h-8 bg-red-50 rounded-full flex items-center justify-center">
+                        <i class="pi pi-map-marker text-red-500 text-sm"></i>
+                      </div>
+                      <div class="info-content">
+                        <div class="info-label text-xs text-gray-500 uppercase tracking-wide">Location</div>
+                        <div class="info-value text-sm font-semibold text-gray-900">{{ getWorkerLocation(worker) }}</div>
+                      </div>
+                    </div>
+
+                    <!-- Years of Experience -->
+                    <div class="info-row flex items-center gap-3">
+                      <div class="info-icon w-8 h-8 bg-red-50 rounded-full flex items-center justify-center">
+                        <i class="pi pi-briefcase text-red-500 text-sm"></i>
+                      </div>
+                      <div class="info-content">
+                        <div class="info-label text-xs text-gray-500 uppercase tracking-wide">Experience</div>
+                        <div class="info-value text-sm font-semibold text-gray-900">
+                          {{ getWorkerExperience(worker) }} {{ getWorkerExperience(worker) === 1 ? 'year' : 'years' }}
+                        </div>
+                      </div>
+                    </div>
+
+                    <!-- Languages -->
+                    <div class="info-row flex items-start gap-3" *ngIf="getWorkerLanguages(worker).length > 0">
+                      <div class="info-icon w-8 h-8 bg-red-50 rounded-full flex items-center justify-center mt-1">
+                        <i class="pi pi-globe text-red-500 text-sm"></i>
+                      </div>
+                      <div class="info-content flex-1">
+                        <div class="info-label text-xs text-gray-500 uppercase tracking-wide mb-2">Languages</div>
+                        <div class="language-tags flex flex-wrap gap-1">
+                          <span 
+                            *ngFor="let language of getWorkerLanguages(worker)" 
+                            class="px-2 py-1 bg-blue-100 text-blue-800 text-xs rounded-full font-medium"
+                          >
+                            {{ language }}
+                          </span>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Card Footer -->
+                <div class="card-footer bg-gray-50 border-t border-gray-100 p-4">
+                  <div class="flex gap-2">
+                    <button 
+                      pButton 
+                      label="View Profile" 
+                      icon="pi pi-eye" 
+                      [outlined]="true"
+                      class="flex-1 py-2 text-sm font-semibold rounded-lg transition-all duration-300"
+                    ></button>
+                    <button 
+                      pButton 
+                      label="Contact" 
+                      icon="pi pi-envelope" 
+                      class="flex-1 py-2 text-sm font-semibold rounded-lg transition-all duration-300"
+                    ></button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Pagination Section -->
+            <div class="pagination-section mt-12" *ngIf="paginationInfo() && paginationInfo()!.total > pageSize()">
+              <div class="flex items-center justify-between mb-4">
+                <div class="text-sm text-gray-600">
+                  Showing {{ paginationInfo()?.from || 1 }} to {{ paginationInfo()?.to || workers().length }} of {{ paginationInfo()?.total || totalWorkers() }} workers
+                </div>
+                <div class="flex items-center gap-2">
+                  <span class="text-sm text-gray-600">Show:</span>
+                  <select 
+                    [(ngModel)]="pageSize" 
+                    (change)="onPageChange({page: 0, rows: pageSize()})"
+                    class="px-3 py-1 border border-gray-300 rounded-md text-sm focus:ring-2 focus:ring-red-500 focus:border-red-500"
+                  >
+                    <option [value]="6">6 per page</option>
+                    <option [value]="12">12 per page</option>
+                    <option [value]="24">24 per page</option>
+                    <option [value]="48">48 per page</option>
+                  </select>
+                </div>
+              </div>
+              
+              <p-paginator 
+                [rows]="pageSize()"
+                [totalRecords]="paginationInfo()?.total || totalWorkers()"
+                [first]="(currentPage() - 1) * pageSize()"
+                (onPageChange)="onPageChange($event)"
+                [showCurrentPageReport]="false"
+                [showPageLinks]="true"
+                [showJumpToPageDropdown]="true"
+                styleClass="custom-paginator"
+              ></p-paginator>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<app-footer></app-footer>

@@ -119,6 +119,11 @@ export class HeaderComponent {
             icon: 'pi pi-inbox',
             routerLink: '/company/applications'
           });
+          baseItems.push({
+            label: 'Find Workers',
+            icon: 'pi pi-users',
+            routerLink: '/company/workers'
+          });
         }
       }
     }

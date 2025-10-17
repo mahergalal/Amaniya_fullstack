@@ -77,11 +77,11 @@ export class CompanyDashboardComponent implements OnInit {
       badge: null
     },
     {
-      title: 'Search Candidates',
-      description: 'Browse through qualified candidates',
-      icon: 'pi pi-search',
+      title: 'Find Workers',
+      description: 'Browse through qualified worker profiles',
+      icon: 'pi pi-users',
       color: 'linear-gradient(135deg, #f093fb 0%, #f5576c 100%)',
-      route: '/company/candidates',
+      route: '/company/workers',
       badge: null
     },
     {
