@@ -30,7 +30,7 @@ import { HeaderComponent } from '../../../shared/components/header/header.compon
 import { FooterComponent } from '../../../shared/components/footer/footer.component';
 import { WorkerProfileService } from '../../../core/services/worker-profile.service';
 import { AuthService } from '../../../core/services/auth.service';
-import { WorkerProfile, EducationRecord, WorkExperience } from '../../../core/models';
+import { WorkerProfile, EducationRecord, WorkExperience, WorkerType } from '../../../core/models';
 import { MessageService } from 'primeng/api';
 
 @Component({
@@ -116,6 +116,15 @@ export class WorkerProfileComponent implements OnInit, AfterViewInit {
     { label: 'Male', value: 'male' },
     { label: 'Female', value: 'female' },
     { label: 'Other', value: 'other' }
+  ];
+
+  workerTypes = [
+    { label: 'Employee', value: 'employee' },
+    { label: 'Contractor', value: 'contractor' },
+    { label: 'Freelancer', value: 'freelancer' },
+    { label: 'Consultant', value: 'consultant' },
+    { label: 'Intern', value: 'intern' },
+    { label: 'Student', value: 'student' }
   ];
 
   educationLevels = [
@@ -1067,6 +1076,7 @@ export class WorkerProfileComponent implements OnInit, AfterViewInit {
       gender: [''],
       phone_number: [''],
       nationality: [''],
+      worker_type: [''],
       languages: [[]],
       bio: ['', [Validators.maxLength(500)]]
     });
@@ -1179,6 +1189,7 @@ export class WorkerProfileComponent implements OnInit, AfterViewInit {
       gender: profile.gender || '',
       phone_number: profile.phone_number || '',
       nationality: profile.nationality || '',
+      worker_type: profile.worker_type || '',
       languages: profile.languages || [],
       bio: profile.bio || ''
     });
@@ -1568,6 +1579,7 @@ export class WorkerProfileComponent implements OnInit, AfterViewInit {
           birth_date: birthDate,
           gender: personalRecord?.gender || '',
           nationality: personalRecord?.nationality || '',
+          worker_type: personalRecord?.worker_type || '',
           country_of_residence: this.getCountryNameFromValue(personalRecord?.location || ''),
           phone_number: personalRecord?.phone_number || '',
           phone_country_code: personalRecord?.phone_country_code || '+967',
@@ -2061,6 +2073,14 @@ export class WorkerProfileComponent implements OnInit, AfterViewInit {
     return 'Not specified';
   }
 
+  getWorkerTypeDisplay(): string {
+    const profile = this.profile();
+    if (!profile?.worker_type) return 'Not specified';
+    
+    const workerType = this.workerTypes.find(wt => wt.value === profile.worker_type);
+    return workerType ? workerType.label : profile.worker_type;
+  }
+
   // Display methods for work experience enum values
   getJobTitleDisplay(jobTitle: string): string {
     if (!jobTitle) return 'Not specified';
@@ -2476,6 +2496,7 @@ export class WorkerProfileComponent implements OnInit, AfterViewInit {
             phone_number: response.data.phone_number || currentProfile.phone_number,
             phone_country_code: response.data.phone_country_code || currentProfile.phone_country_code,
             nationality: response.data.nationality || currentProfile.nationality,
+            worker_type: response.data.worker_type || currentProfile.worker_type,
             languages: response.data.languages || currentProfile.languages
           };
           
@@ -2967,6 +2988,7 @@ export class WorkerProfileComponent implements OnInit, AfterViewInit {
       date_of_birth: [record.date_of_birth ? new Date(record.date_of_birth) : null],
       gender: [record.gender || ''],
       nationality: [record.nationality || ''],
+      worker_type: [record.worker_type || ''],
       location: [record.location || ''],
       phone_number: [record.phone_number || ''],
       phone_country_code: [record.phone_country_code || '+967'],

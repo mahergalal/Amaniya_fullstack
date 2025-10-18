@@ -36,6 +36,7 @@ interface WorkerSearchParams {
   nationality?: string;
   location?: string;
   profession?: string;
+  worker_type?: string;
   min_experience?: number;
   max_experience?: number;
   education?: string;
@@ -134,6 +135,17 @@ export class CompanyWorkersComponent implements OnInit, AfterViewInit {
     'Business Analyst', 'Marketing Manager', 'Sales Representative', 'Accountant'
   ];
 
+  // Worker type options
+  workerTypes = [
+    { label: 'All Types', value: '' },
+    { label: 'Employee', value: 'employee' },
+    { label: 'Contractor', value: 'contractor' },
+    { label: 'Freelancer', value: 'freelancer' },
+    { label: 'Consultant', value: 'consultant' },
+    { label: 'Intern', value: 'intern' },
+    { label: 'Student', value: 'student' }
+  ];
+
   // Active filters tracking
   activeFilters = signal<{key: string, label: string, value: any}[]>([]);
   
@@ -157,6 +169,7 @@ export class CompanyWorkersComponent implements OnInit, AfterViewInit {
       nationality: [''],
       location: [''],
       profession: [''],
+      worker_type: [''],
       min_experience: [null],
       max_experience: [null],
       education: [''],
@@ -185,6 +198,10 @@ export class CompanyWorkersComponent implements OnInit, AfterViewInit {
     }
     if (params['profession']) {
       this.searchForm.patchValue({ profession: params['profession'] });
+      hasInitialParams = true;
+    }
+    if (params['worker_type']) {
+      this.searchForm.patchValue({ worker_type: params['worker_type'] });
       hasInitialParams = true;
     }
     if (params['min_experience']) {
@@ -404,6 +421,9 @@ export class CompanyWorkersComponent implements OnInit, AfterViewInit {
     if (formValue.profession?.trim()) {
       params.profession = formValue.profession.trim();
     }
+    if (formValue.worker_type?.trim()) {
+      params.worker_type = formValue.worker_type.trim();
+    }
     if (formValue.min_experience !== null && formValue.min_experience !== '') {
       params.min_experience = formValue.min_experience;
     }
@@ -440,6 +460,7 @@ export class CompanyWorkersComponent implements OnInit, AfterViewInit {
       nationality: '',
       location: '',
       profession: '',
+      worker_type: '',
       min_experience: null,
       max_experience: null,
       education: '',
@@ -488,6 +509,9 @@ export class CompanyWorkersComponent implements OnInit, AfterViewInit {
   }
 
   getWorkerLanguages(worker: WorkerProfile): string {
+    // Debug logging to see what data we're receiving
+    console.log('getWorkerLanguages called for:', worker.first_name, 'languages:', worker.languages);
+    
     // Handle languages as object with proficiency levels - extract only language names
     if (worker.languages && typeof worker.languages === 'object') {
       const languageEntries = Object.entries(worker.languages);
@@ -879,6 +903,9 @@ export class CompanyWorkersComponent implements OnInit, AfterViewInit {
     if (formValue.profession?.trim()) {
       params.profession = formValue.profession.trim();
     }
+    if (formValue.worker_type?.trim()) {
+      params.worker_type = formValue.worker_type.trim();
+    }
     if (formValue.min_experience !== null && formValue.min_experience !== '') {
       params.min_experience = formValue.min_experience;
     }
@@ -919,6 +946,9 @@ export class CompanyWorkersComponent implements OnInit, AfterViewInit {
     }
     if (formValue.profession?.trim()) {
       params.profession = formValue.profession.trim();
+    }
+    if (formValue.worker_type?.trim()) {
+      params.worker_type = formValue.worker_type.trim();
     }
     if (formValue.min_experience !== null && formValue.min_experience !== '') {
       params.min_experience = formValue.min_experience;
@@ -1147,6 +1177,14 @@ export class CompanyWorkersComponent implements OnInit, AfterViewInit {
       });
     }
 
+    if (formValue.worker_type) {
+      filters.push({
+        key: 'worker_type',
+        label: 'Worker Type',
+        value: formValue.worker_type
+      });
+    }
+
     if (formValue.min_experience || formValue.max_experience) {
       const minExp = formValue.min_experience || 0;
       const maxExp = formValue.max_experience || '∞';
@@ -1178,7 +1216,7 @@ export class CompanyWorkersComponent implements OnInit, AfterViewInit {
   hasActiveFilters(): boolean {
     const formValue = this.searchForm.value;
     return !!(formValue.skills || formValue.location || formValue.nationality || 
-              formValue.profession || formValue.min_experience || formValue.max_experience || 
+              formValue.profession || formValue.worker_type || formValue.min_experience || formValue.max_experience || 
               formValue.education || formValue.category);
   }
 }

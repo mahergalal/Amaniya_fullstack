@@ -243,6 +243,23 @@ class WorkerProfileRepository implements WorkerProfileRepositoryInterface
             }
         }
 
+        // Apply worker_type filter - convert label to enum value
+        if (!empty($criteria['worker_type'])) {
+            $workerTypeValue = $this->getWorkerTypeEnumValue($criteria['worker_type']);
+            \Log::info('Worker type search', [
+                'original' => $criteria['worker_type'],
+                'converted' => $workerTypeValue
+            ]);
+            if ($workerTypeValue) {
+                $query->where('worker_type', $workerTypeValue);
+                \Log::info('Added worker_type where clause', [
+                    'value' => $workerTypeValue,
+                    'sql' => $query->toSql(),
+                    'bindings' => $query->getBindings()
+                ]);
+            }
+        }
+
         // Apply education filter
         if (!empty($criteria['education'])) {
             $query->where(function ($q) use ($criteria) {
@@ -272,6 +289,7 @@ class WorkerProfileRepository implements WorkerProfileRepositoryInterface
                   ->orWhere('education', 'LIKE', "%{$searchTerm}%")
                   ->orWhere('country_of_residence', 'LIKE', "%{$searchTerm}%")
                   ->orWhere('profession', 'LIKE', "%{$searchTerm}%")
+                  ->orWhere('worker_type', 'LIKE', "%{$searchTerm}%")
                   ->orWhere('specialization', 'LIKE', "%{$searchTerm}%")
                   ->orWhere('course', 'LIKE', "%{$searchTerm}%")
                   ->orWhere('highest_education', 'LIKE', "%{$searchTerm}%")
@@ -337,6 +355,20 @@ class WorkerProfileRepository implements WorkerProfileRepositoryInterface
         foreach ($professions as $profession) {
             if ($profession['label'] === $label) {
                 return $profession['value'];
+            }
+        }
+        return null;
+    }
+
+    /**
+     * Convert worker type label to enum value
+     */
+    private function getWorkerTypeEnumValue(string $label): ?string
+    {
+        $workerTypes = \App\Enums\WorkerType::getOptions();
+        foreach ($workerTypes as $workerType) {
+            if ($workerType['label'] === $label) {
+                return $workerType['value'];
             }
         }
         return null;

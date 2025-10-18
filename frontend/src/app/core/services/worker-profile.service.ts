@@ -84,6 +84,8 @@ export class WorkerProfileService {
             phone_number: response.data.phone_number,
             phone_country_code: response.data.phone_country_code,
             nationality: response.data.nationality,
+            profession: response.data.profession,
+            worker_type: response.data.worker_type,
             education: response.data.education,
             highest_education: response.data.highest_education,
             course: response.data.course,

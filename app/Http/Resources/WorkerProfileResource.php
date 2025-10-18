@@ -28,8 +28,9 @@ use Illuminate\Support\Facades\Storage;
  *     @OA\Property(property="phone_number", type="string", description="Phone number", example="1234567890"),
  *     @OA\Property(property="phone_country_code", type="string", description="Phone country code", example="+1"),
  *     @OA\Property(property="formatted_phone", type="string", description="Formatted phone number", example="+1 1234567890"),
- *     @OA\Property(property="nationality", type="string", description="Worker nationality", example="American"),
- *     @OA\Property(property="profession", type="string", description="Worker profession", example="Software Engineer"),
+     *     @OA\Property(property="nationality", type="string", description="Worker nationality", example="American"),
+     *     @OA\Property(property="profession", type="string", description="Worker profession", example="Software Engineer"),
+     *     @OA\Property(property="worker_type", type="string", enum={"employee", "contractor", "freelancer", "consultant", "intern", "student"}, description="Worker type", example="employee"),
  *     
  *     @OA\Property(property="education_records", type="array", @OA\Items(
  *         @OA\Property(property="education_level", type="string", enum={"high_school", "diploma", "bachelor", "masters", "doctorate"}),
@@ -100,6 +101,7 @@ class WorkerProfileResource extends JsonResource
             'formatted_phone' => $this->formatted_phone,
             'nationality' => $this->getCountryLabel($this->nationality),
             'profession' => $this->profession?->getLabel() ?? $this->profession,
+            'worker_type' => $this->worker_type?->getDisplayName() ?? $this->worker_type,
             
             // Education Records
             'education_records' => $this->education_records ?? [],
@@ -113,7 +115,7 @@ class WorkerProfileResource extends JsonResource
             // Skills and Interests
             'skills' => $this->skills ?? [],
             'interests' => $this->interests ?? [],
-            'languages' => $this->languages ?? [],
+            'languages' => $this->getLanguageLabels($this->languages ?? []),
             
             // Job Preferences
             'desired_professional_level' => $this->desired_professional_level,
@@ -215,6 +217,36 @@ class WorkerProfileResource extends JsonResource
     }
 
     /**
+     * Convert language indices/values to their display names.
+     */
+    private function getLanguageLabels(array $languages): array
+    {
+        if (empty($languages)) {
+            return [];
+        }
+
+        $languageOptions = \App\Enums\Language::getOptions();
+        $languageMap = array_column($languageOptions, 'label', 'value');
+        
+        $convertedLanguages = [];
+        foreach ($languages as $language) {
+            if (is_numeric($language)) {
+                // Handle numeric indices - convert to enum value
+                $languageValues = \App\Enums\Language::values();
+                if (isset($languageValues[$language])) {
+                    $enumValue = $languageValues[$language];
+                    $convertedLanguages[] = $languageMap[$enumValue] ?? $enumValue;
+                }
+            } else {
+                // Handle string values - convert to display name
+                $convertedLanguages[] = $languageMap[$language] ?? $language;
+            }
+        }
+        
+        return $convertedLanguages;
+    }
+
+    /**
      * Get additional data that should be returned with the resource array.
      *
      * @return array<string, mixed>
@@ -243,6 +275,7 @@ class WorkerProfileResource extends JsonResource
             'gender' => !empty($this->gender),
             'phone_number' => !empty($this->phone_number),
             'nationality' => !empty($this->nationality),
+            'worker_type' => !empty($this->worker_type),
             
             // Education
             'education_records' => !empty($this->education_records),

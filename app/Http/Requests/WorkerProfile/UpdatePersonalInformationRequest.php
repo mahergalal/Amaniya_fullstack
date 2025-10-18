@@ -4,6 +4,7 @@ namespace App\Http\Requests\WorkerProfile;
 
 use Illuminate\Foundation\Http\FormRequest;
 use App\Enums\Language;
+use App\Enums\WorkerType;
 
 /**
  * Update Personal Information Request
@@ -57,6 +58,10 @@ class UpdatePersonalInformationRequest extends FormRequest
                 'string',
                 'max:100'
             ],
+            'worker_type' => [
+                'nullable',
+                WorkerType::getValidationRule()
+            ],
             'gender' => [
                 'nullable',
                 'in:male,female'
@@ -99,6 +104,7 @@ class UpdatePersonalInformationRequest extends FormRequest
             'phone_country_code.regex' => 'Country code must be in format +123.',
             'languages.max' => 'Maximum 10 languages allowed.',
             'languages.*.in' => 'Invalid language selected.',
+            'worker_type.in' => 'Invalid worker type selected.',
         ];
     }
 

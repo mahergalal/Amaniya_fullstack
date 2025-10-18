@@ -88,6 +88,12 @@ export const routes: Routes = [
     ]
   },
 
+  // Tawteen Route (Public - UAE Nationals)
+  {
+    path: 'tawteen',
+    loadComponent: () => import('./features/tawteen/tawteen.component').then(m => m.TawteenComponent)
+  },
+
   // Worker Routes
   {
     path: 'worker',

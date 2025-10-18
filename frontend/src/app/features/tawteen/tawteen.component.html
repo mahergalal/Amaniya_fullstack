@@ -1,0 +1,589 @@
+<app-header></app-header>
+
+<main class="tawteen-page min-h-screen">
+  <!-- Tawteen Hero Section -->
+  <section class="hero-section relative overflow-hidden">
+    <div class="hero-background">
+      <div class="gradient-orb orb-1"></div>
+      <div class="gradient-orb orb-2"></div>
+      <div class="gradient-orb orb-3"></div>
+    </div>
+    
+    <!-- Hero Image -->
+    <div class="hero-image-container">
+      <img 
+        src="assets/images/uae-professionals-meeting.jpg" 
+        alt="UAE Nationals Professional Meeting"
+        class="hero-image"
+        onerror="this.style.display='none'"
+      />
+    </div>
+    
+    <div class="w-full relative z-10 h-full flex items-center justify-center">
+      <div class="text-center w-full">
+        <div class="hero-content">
+          <h1 class="hero-title">
+            <span class="title-line">Tawteen</span>
+            <span class="title-line gradient-text">UAE Nationals</span>
+            <span class="title-line">Workforce</span>
+          </h1>
+          <p class="hero-subtitle">Discover skilled United Arab Emirates nationals ready to contribute to your organization's success</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Tawteen Workers Section -->
+  <section class="workers-section relative">
+    <div class="container mx-auto px-4 py-20">
+      <!-- Section Header -->
+      <div class="section-header text-center mb-16">
+        <div class="section-badge">
+          <span class="badge-text">UAE National Talent</span>
+        </div>
+        <h2 class="section-title">
+          Meet Our <span class="gradient-text">UAE Nationals</span>
+        </h2>
+        <p class="section-subtitle">Skilled United Arab Emirates citizens ready to excel in your organization</p>
+      </div>
+
+      <!-- Professional Filter Card Layout -->
+      <div class="filter-layout">
+        <!-- Left Side Filter Card -->
+        <div class="filter-card-container">
+          <div class="filter-card">
+            <div class="filter-card-header">
+              <div class="filter-header-content">
+                <i class="pi pi-filter filter-icon"></i>
+                <h3 class="filter-title">Search UAE Nationals</h3>
+              </div>
+              <button 
+                type="button"
+                class="filter-toggle-btn"
+                (click)="toggleFilters()"
+                [class.active]="showFilters()"
+              >
+                <i class="pi pi-chevron-down" [class.rotated]="showFilters()"></i>
+              </button>
+            </div>
+            
+            <div class="filter-card-content" [class.expanded]="showFilters()">
+              <form [formGroup]="searchForm" class="filter-form">
+                <!-- General Search -->
+                <div class="filter-group">
+                  <label class="filter-label">
+                    <i class="pi pi-search"></i>
+                    General Search
+                  </label>
+                  <div class="input-wrapper">
+                    <input 
+                      type="text" 
+                      pInputText 
+                      placeholder="Search by name, skills, profession..."
+                      [value]="generalSearch()"
+                      (input)="generalSearch.set($event.target.value)"
+                      (keyup.enter)="onSearch()"
+                      class="filter-input"
+                    />
+                  </div>
+                </div>
+                
+                <!-- Skills Filter -->
+                <div class="filter-group">
+                  <label class="filter-label">
+                    <i class="pi pi-cog"></i>
+                    Skills
+                  </label>
+                  <div class="input-wrapper">
+                    <input 
+                      type="text" 
+                      pInputText 
+                      placeholder="Enter specific skills"
+                      formControlName="skills"
+                      (keyup.enter)="onSearch()"
+                      class="filter-input"
+                    />
+                  </div>
+                </div>
+                
+                <!-- Location Filter -->
+                <div class="filter-group">
+                  <label class="filter-label">
+                    <i class="pi pi-map-marker"></i>
+                    Location
+                  </label>
+                  <div class="dropdown-wrapper">
+                    <p-dropdown 
+                      [options]="locations" 
+                      placeholder="Select Location"
+                      [showClear]="true"
+                      [filter]="true"
+                      filterPlaceholder="Search locations..."
+                      formControlName="location"
+                      class="filter-dropdown modern-dropdown"
+                      [style]="{'width': '100%', 'border': '2px solid #E5E7EB', 'border-radius': '12px', 'background': 'linear-gradient(135deg, #FFFFFF 0%, #F8FAFC 100%)'}"
+                    >
+                      <ng-template pTemplate="selectedItem" let-selectedOption>
+                        <div class="selected-item" *ngIf="selectedOption">
+                          <i class="pi pi-map-marker"></i>
+                          <span>{{ selectedOption }}</span>
+                        </div>
+                      </ng-template>
+                      <ng-template pTemplate="item" let-option>
+                        <div class="dropdown-item">
+                          <i class="pi pi-map-marker"></i>
+                          <span>{{ option }}</span>
+                        </div>
+                      </ng-template>
+                    </p-dropdown>
+                  </div>
+                </div>
+                
+                <!-- Nationality Filter (Hidden - Fixed to United Arab Emirates) -->
+                <!-- This filter is hidden from the UI but always applies United Arab Emirates filter -->
+                
+                <!-- Profession Filter -->
+                <div class="filter-group">
+                  <label class="filter-label">
+                    <i class="pi pi-briefcase"></i>
+                    Profession
+                  </label>
+                  <div class="dropdown-wrapper">
+                    <p-dropdown 
+                      [options]="professions" 
+                      placeholder="Select Profession"
+                      [showClear]="true"
+                      [filter]="true"
+                      filterPlaceholder="Search professions..."
+                      formControlName="profession"
+                      class="filter-dropdown modern-dropdown"
+                      [style]="{'width': '100%', 'border': '2px solid #E5E7EB', 'border-radius': '12px', 'background': 'linear-gradient(135deg, #FFFFFF 0%, #F8FAFC 100%)'}"
+                    >
+                      <ng-template pTemplate="selectedItem" let-selectedOption>
+                        <div class="selected-item" *ngIf="selectedOption">
+                          <i class="pi pi-briefcase"></i>
+                          <span>{{ selectedOption }}</span>
+                        </div>
+                      </ng-template>
+                      <ng-template pTemplate="item" let-option>
+                        <div class="dropdown-item">
+                          <i class="pi pi-briefcase"></i>
+                          <span>{{ option }}</span>
+                        </div>
+                      </ng-template>
+                    </p-dropdown>
+                  </div>
+                </div>
+                
+                <!-- Experience Range -->
+                <div class="filter-group">
+                  <label class="filter-label">
+                    <i class="pi pi-clock"></i>
+                    Experience (Years)
+                  </label>
+                  <div class="experience-range-wrapper">
+                    <div class="experience-inputs">
+                      <input 
+                        type="number" 
+                        pInputText 
+                        placeholder="Min"
+                        formControlName="min_experience"
+                        (keyup.enter)="onSearch()"
+                        class="filter-input experience-input"
+                        min="0"
+                      />
+                      <span class="experience-separator">-</span>
+                      <input 
+                        type="number" 
+                        pInputText 
+                        placeholder="Max"
+                        formControlName="max_experience"
+                        (keyup.enter)="onSearch()"
+                        class="filter-input experience-input"
+                        min="0"
+                      />
+                    </div>
+                  </div>
+                </div>
+                
+                <!-- Category Filter -->
+                <div class="filter-group">
+                  <label class="filter-label">
+                    <i class="pi pi-tags"></i>
+                    Category
+                  </label>
+                  <div class="dropdown-wrapper">
+                    <p-dropdown 
+                      [options]="jobCategories" 
+                      optionLabel="label" 
+                      optionValue="value"
+                      placeholder="All Categories"
+                      [showClear]="true"
+                      formControlName="category"
+                      class="filter-dropdown modern-dropdown"
+                      [style]="{'width': '100%', 'border': '2px solid #E5E7EB', 'border-radius': '12px', 'background': 'linear-gradient(135deg, #FFFFFF 0%, #F8FAFC 100%)'}"
+                    >
+                      <ng-template pTemplate="selectedItem" let-selectedOption>
+                        <div class="selected-item" *ngIf="selectedOption">
+                          <i class="pi pi-tags"></i>
+                          <span>{{ getCategoryLabel(selectedOption) }}</span>
+                        </div>
+                      </ng-template>
+                      <ng-template pTemplate="item" let-option>
+                        <div class="dropdown-item">
+                          <i class="pi pi-tags"></i>
+                          <span>{{ option.label }}</span>
+                        </div>
+                      </ng-template>
+                    </p-dropdown>
+                  </div>
+                </div>
+                
+                <!-- Quick Filter Tags -->
+                <div class="quick-filters-section">
+                  <h4 class="quick-filters-title">
+                    <i class="pi pi-bolt"></i>
+                    Quick Filters
+                  </h4>
+                  
+                  <!-- Popular Locations -->
+                  <div class="quick-filter-group">
+                    <h5 class="quick-filter-subtitle">
+                      <i class="pi pi-map-marker"></i>
+                      Popular Locations
+                    </h5>
+                    <div class="filter-tags">
+                      @for (location of popularLocations; track location) {
+                        <button 
+                          type="button"
+                          class="filter-tag"
+                          [class.active]="searchForm.get('location')?.value === location"
+                          (click)="selectLocation(location)">
+                          {{ location }}
+                        </button>
+                      }
+                    </div>
+                  </div>
+                  
+                  <!-- Popular Professions -->
+                  <div class="quick-filter-group">
+                    <h5 class="quick-filter-subtitle">
+                      <i class="pi pi-briefcase"></i>
+                      Popular Professions
+                    </h5>
+                    <div class="filter-tags">
+                      @for (profession of popularProfessions; track profession) {
+                        <button 
+                          type="button"
+                          class="filter-tag"
+                          [class.active]="searchForm.get('profession')?.value === profession"
+                          (click)="selectProfession(profession)">
+                          {{ profession }}
+                        </button>
+                      }
+                    </div>
+                  </div>
+                </div>
+                
+                <!-- Filter Actions -->
+                <div class="filter-actions">
+                  <button 
+                    pButton 
+                    (click)="onSearch()"
+                    class="search-btn"
+                    type="button"
+                  >
+                    <i class="pi pi-search"></i>
+                    <span>Apply Filters</span>
+                  </button>
+                  
+                  <button 
+                    pButton 
+                    (click)="onClearFilters()"
+                    class="clear-btn"
+                    type="button"
+                    severity="secondary"
+                    [outlined]="true"
+                  >
+                    <i class="pi pi-times"></i>
+                    <span>Clear All</span>
+                  </button>
+                </div>
+              </form>
+            </div>
+          </div>
+        </div>
+        
+        <!-- Right Side Content -->
+        <div class="workers-content-wrapper">
+
+      <!-- Active Filters Display -->
+      @if (activeFilters().length > 0) {
+        <div class="active-filters-container mb-8">
+          <div class="bg-white rounded-xl shadow-sm p-6">
+            <div class="flex flex-wrap items-center gap-3">
+              <span class="text-sm font-medium text-gray-700">Active Filters:</span>
+              @for (filter of activeFilters(); track filter.key) {
+                <span class="active-filter-tag">
+                  <i class="pi pi-tag mr-1"></i>
+                  {{ filter.label }}: {{ filter.value }}
+                  <button 
+                    type="button"
+                    class="remove-filter-btn"
+                    (click)="removeFilter(filter.key)">
+                    <i class="pi pi-times"></i>
+                  </button>
+                </span>
+              }
+              <button 
+                pButton 
+                label="Clear All" 
+                icon="pi pi-times"
+                [outlined]="true"
+                severity="secondary"
+                size="small"
+                (click)="onClearFilters()"
+                class="ml-auto">
+              </button>
+            </div>
+          </div>
+        </div>
+      }
+
+      <!-- Tawteen Workers Grid -->
+      <div class="workers-content">
+          
+          <!-- Loading State -->
+          <div *ngIf="isLoading()" class="loading-container flex flex-col items-center justify-center py-20">
+            <p-progressSpinner 
+              [style]="{ width: '60px', height: '60px' }"
+              strokeWidth="4"
+              animationDuration=".5s"
+            ></p-progressSpinner>
+            <p class="loading-text text-xl text-gray-600 mt-6">Loading United Arab Emirates national profiles...</p>
+          </div>
+
+          <!-- Error State -->
+          <div *ngIf="error() && !isLoading()" class="error-container flex flex-col items-center py-20">
+            <div class="bg-white rounded-2xl shadow-lg p-8 max-w-md mx-auto">
+              <p-message 
+                [text]="error()!"
+                severity="error"
+              ></p-message>
+              <div class="text-center mt-6 space-y-3">
+                <button 
+                  pButton 
+                  label="Retry" 
+                  icon="pi pi-refresh" 
+                  (click)="loadWorkers()"
+                  class="px-6 py-3 rounded-xl font-semibold transition-all duration-300"
+                ></button>
+              </div>
+            </div>
+          </div>
+
+          <!-- No Results -->
+          <div *ngIf="!isLoading() && !error() && workers().length === 0" class="no-results flex justify-center py-20">
+            <div class="no-results-content text-center max-w-md">
+              <div class="w-24 h-24 bg-gray-100 rounded-full flex items-center justify-center mx-auto mb-6">
+                <i class="pi pi-users text-4xl text-gray-400"></i>
+              </div>
+              <h3 class="text-2xl font-bold text-gray-900 mb-4">No UAE Nationals Found</h3>
+              <p class="text-gray-600 mb-8">No United Arab Emirates national profiles match your search criteria. Try adjusting your filters to find more results.</p>
+              <button 
+                pButton 
+                label="Clear All Filters" 
+                icon="pi pi-times" 
+                severity="secondary"
+                [outlined]="true"
+                (onClick)="onClearFilters()"
+                class="px-6 py-3 rounded-xl font-semibold transition-all duration-300"
+              ></button>
+            </div>
+          </div>
+
+        <!-- Ultra-Modern Workers Grid -->
+          <div *ngIf="!isLoading() && !error() && workers().length > 0" class="workers-grid">
+          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            <div 
+              *ngFor="let worker of workers(); let i = index" 
+              class="worker-card-modern"
+              [style.animation-delay]="(i * 0.1) + 's'"
+                [attr.data-theme]="themeService.currentTheme()"
+              >
+              <!-- Card Background Glow -->
+              <div class="card-glow"></div>
+              
+              <!-- Card Content -->
+              <div class="card-content">
+                <!-- Profile Section -->
+                <div class="profile-section">
+                  <div class="avatar-container">
+                    <div class="avatar-ring">
+                      <div class="avatar-image">
+                        <img 
+                          [src]="getProfilePhotoUrl(worker)" 
+                          [alt]="getWorkerDisplayName(worker)"
+                          (error)="onImageError($event)"
+                        />
+                      </div>
+                    </div>
+                    
+                    <!-- UAE National Badge -->
+                    <div class="uae-badge">
+                      <i class="pi pi-flag"></i>
+                      <span>UAE</span>
+                    </div>
+                    
+                    <!-- Featured Badge -->
+                    <div *ngIf="isFeaturedWorker(worker)" class="featured-badge">
+                      <i class="pi pi-star-fill"></i>
+                    </div>
+                    
+                    <!-- Online Status -->
+                    <div class="online-status"></div>
+                  </div>
+
+                  <!-- Worker Name -->
+                  <div class="worker-info">
+                    <h3 class="worker-name">{{ getWorkerDisplayName(worker) }}</h3>
+                      </div>
+                    </div>
+
+                <!-- Worker Details -->
+                <div class="worker-details">
+                    <!-- Current Location -->
+                  <div class="detail-row" *ngIf="getWorkerLocation(worker)">
+                    <div class="detail-icon">
+                      <i class="pi pi-map-marker"></i>
+                    </div>
+                    <div class="detail-content">
+                      <span class="detail-label">Location</span>
+                      <span class="detail-value">{{ getWorkerLocation(worker) }}</span>
+                        </div>
+                      </div>
+                  
+                  <!-- Nationality -->
+                  <div class="detail-row" *ngIf="worker.nationality">
+                    <div class="detail-icon">
+                      <i class="pi pi-flag"></i>
+                    </div>
+                    <div class="detail-content">
+                      <span class="detail-label">Nationality</span>
+                      <span class="detail-value">{{ worker.nationality }}</span>
+                        </div>
+                      </div>
+                  
+                  <!-- Profession -->
+                  <div class="detail-row" *ngIf="getWorkerJobTitle(worker)">
+                    <div class="detail-icon">
+                      <i class="pi pi-briefcase"></i>
+                    </div>
+                    <div class="detail-content">
+                      <span class="detail-label">Profession</span>
+                      <span class="detail-value">{{ getWorkerJobTitle(worker) }}</span>
+                    </div>
+                  </div>
+                  
+                  <!-- Years of Experience -->
+                  <div class="detail-row" *ngIf="getWorkerExperience(worker) > 0">
+                    <div class="detail-icon">
+                      <i class="pi pi-clock"></i>
+                    </div>
+                    <div class="detail-content">
+                      <span class="detail-label">Experience</span>
+                      <span class="detail-value">{{ getWorkerExperience(worker) }} {{ getWorkerExperience(worker) === 1 ? 'year' : 'years' }}</span>
+                    </div>
+                  </div>
+                  
+                  <!-- Languages -->
+                  <div class="detail-row">
+                    <div class="detail-icon">
+                      <i class="pi pi-globe"></i>
+                    </div>
+                    <div class="detail-content">
+                      <span class="detail-label">Languages</span>
+                      <span class="detail-value">{{ getWorkerLanguages(worker) || 'Not specified' }}</span>
+                    </div>
+                  </div>
+              </div>
+            </div>
+
+              <!-- Action Buttons -->
+              <div class="card-actions">
+                <button 
+                  class="action-btn primary-btn whatsapp-btn"
+                  (click)="contactViaWhatsApp(worker, $event)"
+                  [title]="'Contact via WhatsApp'"
+                  type="button"
+                >
+                  <i class="pi pi-whatsapp"></i>
+                  <span class="btn-label">WhatsApp</span>
+                </button>
+                <button 
+                  class="action-btn secondary-btn"
+                  (click)="viewProfile(worker)"
+                  type="button"
+                >
+                  <i class="pi pi-eye"></i>
+                  <span>View Profile</span>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Numbered Pagination -->
+          <div class="pagination-container" *ngIf="!isLoading() && !error() && workers().length > 0">
+            <div class="pagination-info">
+              <p class="results-count">
+                Showing {{ workers().length }} of {{ totalWorkers() }} United Arab Emirates nationals
+              </p>
+              <p class="page-info">
+                Page {{ getCurrentPage() }} of {{ getLastPage() }}
+              </p>
+            </div>
+            
+            <div class="pagination-controls" *ngIf="getLastPage() > 1">
+              <!-- Previous Button -->
+              <button 
+                class="pagination-btn prev-btn"
+                (click)="goToPage(getCurrentPage() - 1)"
+                [disabled]="getCurrentPage() <= 1 || isLoading()"
+                title="Previous page"
+              >
+                <i class="pi pi-chevron-left"></i>
+              </button>
+              
+              <!-- Page Numbers -->
+              <div class="page-numbers">
+                <button 
+                  *ngFor="let page of getPageNumbers()"
+                  class="pagination-btn page-btn"
+                  [class.active]="page === getCurrentPage()"
+                  [disabled]="isLoading()"
+                  (click)="goToPage(page)"
+                >
+                  {{ page }}
+                </button>
+              </div>
+              
+              <!-- Next Button -->
+              <button 
+                class="pagination-btn next-btn"
+                (click)="goToPage(getCurrentPage() + 1)"
+                [disabled]="getCurrentPage() >= getLastPage() || isLoading()"
+                title="Next page"
+              >
+                <i class="pi pi-chevron-right"></i>
+              </button>
+            </div>
+          </div>
+        </div>
+        </div>
+      </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<app-footer></app-footer>

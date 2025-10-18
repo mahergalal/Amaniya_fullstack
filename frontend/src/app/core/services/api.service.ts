@@ -22,6 +22,9 @@ export class ApiService {
       });
     }
 
+    // Add cache-busting parameter to prevent caching issues
+    httpParams = httpParams.set('_t', Date.now().toString());
+
     return this.http.get<ApiResponse<T>>(`${this.baseUrl}${endpoint}`, { params: httpParams });
   }
 

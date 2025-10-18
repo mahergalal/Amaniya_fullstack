@@ -11,6 +11,8 @@ class UpdateWorkerProfileDTO
 {
     public function __construct(
         public readonly ?string $nationality = null,
+        public readonly ?string $profession = null,
+        public readonly ?string $workerType = null,
         public readonly ?string $education = null,
         public readonly ?int $experience = null,
         public readonly ?array $skills = null,
@@ -25,6 +27,8 @@ class UpdateWorkerProfileDTO
     {
         return new self(
             nationality: $data['nationality'] ?? null,
+            profession: $data['profession'] ?? null,
+            workerType: $data['worker_type'] ?? null,
             education: $data['education'] ?? null,
             experience: $data['experience'] ?? null,
             skills: $data['skills'] ?? null,
@@ -40,6 +44,8 @@ class UpdateWorkerProfileDTO
     {
         return array_filter([
             'nationality' => $this->nationality,
+            'profession' => $this->profession,
+            'worker_type' => $this->workerType,
             'education' => $this->education,
             'experience' => $this->experience,
             'skills' => $this->skills,

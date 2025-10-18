@@ -80,6 +80,13 @@ class WorkerProfileController extends Controller
      *         @OA\Schema(type="string", example="Bachelor's Degree")
      *     ),
      *     @OA\Parameter(
+     *         name="worker_type",
+     *         in="query",
+     *         description="Filter by worker type",
+     *         required=false,
+     *         @OA\Schema(type="string", enum={"employee", "contractor", "freelancer", "consultant", "intern", "student"}, example="employee")
+     *     ),
+     *     @OA\Parameter(
      *         name="location",
      *         in="query",
      *         description="Filter by location (country, residence, etc.)",
@@ -128,7 +135,7 @@ class WorkerProfileController extends Controller
             // Get all filter parameters including pagination and sorting
             $criteria = $request->only([
                 'id', 'skills', 'nationality', 'min_experience', 'max_experience', 'education',
-                'location', 'profession', 'category', 'availability', 'search', 'sort_by', 'sort_direction'
+                'location', 'profession', 'worker_type', 'category', 'availability', 'search', 'sort_by', 'sort_direction'
             ]);
             
             // Clean and validate criteria
@@ -1012,6 +1019,7 @@ class WorkerProfileController extends Controller
      *             @OA\Property(property="birth_date", type="string", format="date", example="1990-05-15"),
      *             @OA\Property(property="country_of_residence", type="string", example="United States"),
      *             @OA\Property(property="nationality", type="string", example="American"),
+     *             @OA\Property(property="worker_type", type="string", enum={"employee", "contractor", "freelancer", "consultant", "intern", "student"}, example="employee"),
      *             @OA\Property(property="gender", type="string", enum={"male", "female"}, example="male"),
      *             @OA\Property(property="phone_number", type="string", example="1234567890"),
      *             @OA\Property(property="phone_country_code", type="string", example="+1"),
@@ -1061,6 +1069,7 @@ class WorkerProfileController extends Controller
                 'phone_number' => $data['phone_number'],
                 'phone_country_code' => $data['phone_country_code'],
                 'nationality' => $data['nationality'],
+                'worker_type' => $data['worker_type'] ?? null,
                 'languages' => $data['languages'] ?? [],
             ];
             

@@ -11,6 +11,7 @@ use App\Enums\Country;
 use App\Enums\Gender;
 use App\Enums\ProfessionalLevel;
 use App\Enums\Profession;
+use App\Enums\WorkerType;
 
 /**
  * WorkerProfile Entity
@@ -49,6 +50,7 @@ class WorkerProfile extends Model
         'phone_country_code',
         'nationality',
         'profession',
+        'worker_type',
         'education',
         'highest_education',
         'course',
@@ -79,6 +81,7 @@ class WorkerProfile extends Model
         'birth_date' => 'date',
         'gender' => Gender::class,
         'profession' => Profession::class,
+        'worker_type' => WorkerType::class,
         'skills' => 'array',
         'keyskills' => 'array',
         'interests' => 'array',

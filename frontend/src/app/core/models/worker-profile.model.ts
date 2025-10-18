@@ -13,6 +13,15 @@ export enum ProfessionalLevel {
   EXECUTIVE = 'executive'
 }
 
+export enum WorkerType {
+  EMPLOYEE = 'employee',
+  CONTRACTOR = 'contractor',
+  FREELANCER = 'freelancer',
+  CONSULTANT = 'consultant',
+  INTERN = 'intern',
+  STUDENT = 'student'
+}
+
 export interface EducationRecord {
   education_level: string;
   university: string;
@@ -45,6 +54,7 @@ export interface WorkerProfile {
   phone_country_code?: string;
   nationality?: string;
   profession?: string;
+  worker_type?: WorkerType;
   education?: string;
   highest_education?: string;
   course?: string;

@@ -907,6 +907,13 @@
                   <small class="field-help">Select multiple languages from the dropdown</small>
                 </div>
                 <div class="form-field full-width">
+                  <label for="worker_type" class="field-label">Worker Type</label>
+                  <p-dropdown id="worker_type" formControlName="worker_type" [options]="workerTypes"
+                    optionLabel="label" optionValue="value" [filter]="true" 
+                    filterPlaceholder="Search worker type" placeholder="Select worker type" 
+                    appendTo="body" styleClass="modern-dropdown"></p-dropdown>
+                </div>
+                <div class="form-field full-width">
                   <label for="bio" class="field-label">Professional Bio</label>
                   <textarea pInputTextarea id="bio" formControlName="bio" rows="4" maxlength="500"
                     placeholder="Tell us about yourself, your professional background, and career goals..."
@@ -1254,6 +1261,13 @@
                           appendTo="body" styleClass="modern-dropdown"></p-dropdown>
                       </div>
                       <div class="form-field">
+                        <label [for]="'worker_type_' + i" class="field-label">Worker Type</label>
+                        <p-dropdown [id]="'worker_type_' + i" formControlName="worker_type" [options]="workerTypes"
+                          optionLabel="label" optionValue="value" [filter]="true" 
+                          filterPlaceholder="Search worker type" placeholder="Select worker type" 
+                          appendTo="body" styleClass="modern-dropdown"></p-dropdown>
+                      </div>
+                      <div class="form-field">
                         <label [for]="'location_' + i" class="field-label">Current Location</label>
                         <p-dropdown [id]="'location_' + i" formControlName="location" [options]="countriesForPreferences"
                           optionLabel="label" optionValue="value" [filter]="true" 
@@ -1388,6 +1402,10 @@
             <div class="detail-row experience">
               <i class="pi pi-briefcase"></i>
               <span>{{ getExperienceDisplay() }} Experience</span>
+            </div>
+            <div class="detail-row">
+              <i class="pi pi-users"></i>
+              <span>{{ getWorkerTypeDisplay() }}</span>
             </div>
           </div>
         </div>

@@ -101,6 +101,21 @@
                 ></p-dropdown>
               </div>
               
+              <div class="input-group">
+                <div class="input-icon">
+                  <i class="pi pi-users"></i>
+                </div>
+                <p-dropdown 
+                  [options]="workerTypes" 
+                  optionLabel="label" 
+                  optionValue="value"
+                  placeholder="All Worker Types"
+                  [showClear]="true"
+                  formControlName="worker_type"
+                  class="modern-dropdown"
+                ></p-dropdown>
+              </div>
+              
               <div class="input-group experience-range">
                 <div class="input-icon">
                   <i class="pi pi-clock"></i>
