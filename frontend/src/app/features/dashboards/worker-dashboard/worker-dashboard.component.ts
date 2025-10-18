@@ -514,11 +514,27 @@ export class WorkerDashboardComponent implements OnInit {
   }
 
   // Format languages to be human-readable
-  formatLanguages(languages: string[] | undefined): string {
-    if (!languages || languages.length === 0) return 'Not specified';
-    return languages
-      .map(lang => lang.charAt(0).toUpperCase() + lang.slice(1).toLowerCase())
-      .join(', ');
+  formatLanguages(languages: string[] | { [key: string]: string } | undefined): string {
+    if (!languages) return 'Not specified';
+    
+    // Handle object format with proficiency levels - extract only language names
+    if (typeof languages === 'object' && !Array.isArray(languages)) {
+      const languageEntries = Object.entries(languages);
+      if (languageEntries.length === 0) return 'Not specified';
+      
+      return languageEntries
+        .map(([language, proficiency]) => language.charAt(0).toUpperCase() + language.slice(1).toLowerCase()) // Only get language names, ignore proficiency
+        .join(', ');
+    }
+    
+    // Handle array format
+    if (Array.isArray(languages) && languages.length > 0) {
+      return languages
+        .map(lang => lang.charAt(0).toUpperCase() + lang.slice(1).toLowerCase())
+        .join(', ');
+    }
+    
+    return 'Not specified';
   }
 
   // Public method to format individual skill names (used in template)

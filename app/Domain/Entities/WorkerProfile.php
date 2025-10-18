@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use App\Models\User;
+use App\Enums\Country;
 use App\Enums\Gender;
 use App\Enums\ProfessionalLevel;
 use App\Enums\Profession;
@@ -53,7 +54,6 @@ class WorkerProfile extends Model
         'course',
         'specialization',
         'institute_location',
-        'current_country',
         'education_records',
         'experience',
         'work_experiences',

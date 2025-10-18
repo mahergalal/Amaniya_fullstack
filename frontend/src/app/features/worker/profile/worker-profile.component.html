@@ -622,7 +622,7 @@
                       </div>
                       <div>
                         <label class="block text-sm font-medium text-gray-700 mb-1">Current Country</label>
-                        <p class="text-gray-900">{{ info.current_country || 'Not specified' }}</p>
+                        <p class="text-gray-900">{{ info.country_of_residence || 'Not specified' }}</p>
                       </div>
                       @if (info.languages && info.languages.length > 0) {
                         <div class="md:col-span-2">
@@ -879,8 +879,8 @@
                     appendTo="body" styleClass="modern-dropdown"></p-dropdown>
                 </div>
                 <div class="form-field">
-                  <label for="current_country" class="field-label">Current Country</label>
-                  <p-dropdown id="current_country" formControlName="current_country" [options]="countriesForPreferences"
+                  <label for="country_of_residence" class="field-label">Country of Residence</label>
+                  <p-dropdown id="country_of_residence" formControlName="country_of_residence" [options]="countriesForPreferences"
                     optionLabel="label" optionValue="value" [filter]="true" 
                     filterPlaceholder="Search countries" placeholder="Select current country" 
                     appendTo="body" styleClass="modern-dropdown"></p-dropdown>

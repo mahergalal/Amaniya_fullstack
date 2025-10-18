@@ -42,14 +42,13 @@ class UserResource extends JsonResource
             'email' => $this->email,
             'role' => $this->getRoleNames()->first() ?: $this->role,
             
-            // Personal Information
-            'first_name' => $this->first_name,
-            'last_name' => $this->last_name,
-            'birth_date' => $this->birth_date?->format('Y-m-d'),
-            'country_of_residence' => $this->country_of_residence,
-            'gender' => $this->gender,
-            'phone_number' => $this->phone_number,
-            'phone_country_code' => $this->phone_country_code,
+            // Personal Information (now from worker profile)
+            'first_name' => $this->workerProfile?->first_name,
+            'last_name' => $this->workerProfile?->last_name,
+            'birth_date' => $this->workerProfile?->birth_date?->format('Y-m-d'),
+            'gender' => $this->workerProfile?->gender,
+            'phone_number' => $this->workerProfile?->phone_number,
+            'phone_country_code' => $this->workerProfile?->phone_country_code,
             'formatted_phone' => $this->getFormattedPhoneAttribute(),
             
             'created_at' => $this->created_at,
@@ -62,10 +61,13 @@ class UserResource extends JsonResource
      */
     private function getFormattedPhoneAttribute(): ?string
     {
-        if (!$this->phone_number || !$this->phone_country_code) {
+        $phoneNumber = $this->workerProfile?->phone_number;
+        $phoneCountryCode = $this->workerProfile?->phone_country_code;
+        
+        if (!$phoneNumber || !$phoneCountryCode) {
             return null;
         }
         
-        return $this->phone_country_code . ' ' . $this->phone_number;
+        return $phoneCountryCode . ' ' . $phoneNumber;
     }
 }

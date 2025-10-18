@@ -58,9 +58,15 @@ class WorkerProfileFactory extends Factory
             'Remote'
         ];
 
+        // Get enum values for countries and professions
+        $countryValues = array_column(\App\Enums\Country::getOptions(), 'value');
+        $professionValues = array_column(\App\Enums\Profession::getOptions(), 'value');
+        
         return [
             'user_id' => User::factory(),
-            'nationality' => $this->faker->country(),
+            'nationality' => $this->faker->randomElement($countryValues),
+            'country_of_residence' => $this->faker->randomElement($countryValues),
+            'profession' => $this->faker->randomElement($professionValues),
             'education' => $this->faker->randomElement([
                 'High School',
                 'Bachelor\'s Degree in Computer Science',

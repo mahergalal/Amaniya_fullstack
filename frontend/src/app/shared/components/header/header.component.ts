@@ -65,22 +65,37 @@ export class HeaderComponent {
         icon: 'pi pi-briefcase',
         routerLink: '/jobs'
       },
-      {
-        label: 'Tawteen',
-        icon: 'pi pi-users',
-        routerLink: '/tawteen'
-      },
-      {
-        label: 'Workers',
-        icon: 'pi pi-user',
-        routerLink: '/workers'
-      },
-      {
-        label: 'Companies',
-        icon: 'pi pi-building',
-        routerLink: '/companies'
-      }
+     
     ];
+
+    // Add Tawteen and Workers menu items only for company admin users
+    if (this.isAuthenticated()) {
+      const user = this.user();
+      if (user && (user.role === 'company_admin' || user.role === 'hr_company')) {
+        baseItems.splice(2, 0, 
+          {
+            label: 'Tawteen',
+            icon: 'pi pi-users',
+            routerLink: '/tawteen'
+          },
+          {
+            label: 'Workers',
+            icon: 'pi pi-user',
+            routerLink: '/company/workers'
+          },
+          {
+            label: 'Freelancer',
+            icon: 'pi pi-users',
+            routerLink: '/tawteen'
+          },
+          {
+            label: 'Professional',
+            icon: 'pi pi-users',
+            routerLink: '/tawteen'
+          },
+        );
+      }
+    }
 
     // Show Employer dropdown only for guest users (not logged in)
     if (!this.isAuthenticated()) {
@@ -104,11 +119,17 @@ export class HeaderComponent {
         // Add role-specific items
         if (user.role === 'worker') {
           baseItems.push({
+            label: 'Companies',
+            icon: 'pi pi-building',
+            routerLink: '/companies'
+          });
+          baseItems.push({
             label: 'My Applications',
             icon: 'pi pi-file',
             routerLink: '/worker/applications'
           });
-        } else if (user.role === 'company_admin' || user.role === 'hr_company') {
+        }
+         else if (user.role === 'company_admin' || user.role === 'hr_company') {
           baseItems.push({
             label: 'Post Job',
             icon: 'pi pi-plus-circle',
@@ -119,11 +140,7 @@ export class HeaderComponent {
             icon: 'pi pi-inbox',
             routerLink: '/company/applications'
           });
-          baseItems.push({
-            label: 'Find Workers',
-            icon: 'pi pi-users',
-            routerLink: '/company/workers'
-          });
+         
         }
       }
     }

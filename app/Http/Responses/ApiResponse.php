@@ -30,7 +30,9 @@ class ApiResponse
         int $statusCode = Response::HTTP_OK,
         ?array $pagination = null
     ): JsonResponse {
-        $response = [];
+        $response = [
+            'success' => true
+        ];
 
         if ($data !== null) {
             $response['data'] = $data;
@@ -207,6 +209,12 @@ class ApiResponse
     ): JsonResponse {
         $pagination = [
             'total' => $paginator->total(),
+            'per_page' => $paginator->perPage(),
+            'current_page' => $paginator->currentPage(),
+            'last_page' => $paginator->lastPage(),
+            'from' => $paginator->firstItem(),
+            'to' => $paginator->lastItem(),
+            'has_more_pages' => $paginator->hasMorePages(),
             'cursor' => $paginator->hasMorePages() ? $paginator->nextPageUrl() : null
         ];
 

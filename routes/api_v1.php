@@ -56,6 +56,8 @@ Route::prefix('auth')->group(function () {
 Route::prefix('worker-profiles')->group(function () {
     // Public routes (for company search/discovery)
     Route::get('/', [WorkerProfileController::class, 'index'])->name('worker-profiles.index');
+    Route::get('search-options', [WorkerProfileController::class, 'getSearchOptions'])->name('worker-profiles.search-options');
+    Route::get('debug-locations', [WorkerProfileController::class, 'debugLocations'])->name('worker-profiles.debug-locations');
     Route::get('{id}', [WorkerProfileController::class, 'show'])->name('worker-profiles.show');
 });
 

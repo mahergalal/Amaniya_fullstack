@@ -140,7 +140,6 @@ class MultiStepRegisterUserDTO
             'phone_number' => $this->phoneNumber,
             'phone_country_code' => $this->phoneCountryCode,
             'nationality' => $this->nationality,
-            'current_country' => $this->currentCountry,
             'profession' => $this->profession,
             'education' => $this->course,
             'highest_education' => $this->highestEducation,

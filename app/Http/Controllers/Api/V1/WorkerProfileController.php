@@ -79,6 +79,27 @@ class WorkerProfileController extends Controller
      *         required=false,
      *         @OA\Schema(type="string", example="Bachelor's Degree")
      *     ),
+     *     @OA\Parameter(
+     *         name="location",
+     *         in="query",
+     *         description="Filter by location (country, residence, etc.)",
+     *         required=false,
+     *         @OA\Schema(type="string", example="United States")
+     *     ),
+     *     @OA\Parameter(
+     *         name="profession",
+     *         in="query",
+     *         description="Filter by profession or specialization",
+     *         required=false,
+     *         @OA\Schema(type="string", example="Software Developer")
+     *     ),
+     *     @OA\Parameter(
+     *         name="category",
+     *         in="query",
+     *         description="Filter by job category",
+     *         required=false,
+     *         @OA\Schema(type="string", example="Technology")
+     *     ),
      *     @OA\Response(
      *         response=200,
      *         description="Worker profiles retrieved successfully",
@@ -106,9 +127,14 @@ class WorkerProfileController extends Controller
         try {
             // Get all filter parameters including pagination and sorting
             $criteria = $request->only([
-                'skills', 'nationality', 'min_experience', 'max_experience', 'education',
-                'location', 'availability', 'search', 'sort_by', 'sort_direction'
+                'id', 'skills', 'nationality', 'min_experience', 'max_experience', 'education',
+                'location', 'profession', 'category', 'availability', 'search', 'sort_by', 'sort_direction'
             ]);
+            
+            // Clean and validate criteria
+            $criteria = array_filter($criteria, function($value) {
+                return $value !== null && $value !== '';
+            });
             
             // Support both 'limit' and 'per_page' for backward compatibility
             $perPage = $request->get('limit', $request->get('per_page', 15));
@@ -119,15 +145,162 @@ class WorkerProfileController extends Controller
                 $criteria['sort_direction'] = $request->get('sort');
             }
             
+            // Log search criteria for debugging
+            \Log::info('Worker profile search', [
+                'criteria' => $criteria,
+                'per_page' => $perPage,
+                'raw_request' => $request->all()
+            ]);
+            
             $profiles = $this->workerProfileService->searchProfiles($criteria, $perPage);
 
-            return $this->success(
+            return \App\Http\Responses\ApiResponse::paginated(
+                $profiles,
                 WorkerProfileResource::collection($profiles),
                 'Worker profiles retrieved successfully'
             );
 
         } catch (\Exception $e) {
-            return $this->serverError('Failed to retrieve worker profiles', $e->getMessage());
+            \Log::error('Worker profile search error', [
+                'error' => $e->getMessage(),
+                'trace' => $e->getTraceAsString(),
+                'criteria' => $criteria ?? [],
+                'request_params' => $request->all()
+            ]);
+            
+            // Return more specific error information for debugging
+            return response()->json([
+                'success' => false,
+                'message' => 'Failed to retrieve worker profiles',
+                'error' => $e->getMessage(),
+                'debug' => [
+                    'criteria' => $criteria ?? [],
+                    'per_page' => $perPage ?? null
+                ]
+            ], 500);
+        }
+    }
+
+    /**
+     * Get unique values for search dropdowns.
+     *
+     * @OA\Get(
+     *     path="/api/v1/worker-profiles/search-options",
+     *     tags={"Worker Profiles"},
+     *     summary="Get search dropdown options",
+     *     description="Retrieve unique values for nationality, location, and profession dropdowns",
+     *     @OA\Response(
+     *         response=200,
+     *         description="Search options retrieved successfully",
+     *         @OA\JsonContent(
+     *             @OA\Property(property="message", type="string", example="Search options retrieved successfully"),
+     *             @OA\Property(property="data", type="object",
+     *                 @OA\Property(property="nationalities", type="array", @OA\Items(type="string")),
+     *                 @OA\Property(property="locations", type="array", @OA\Items(type="string")),
+     *                 @OA\Property(property="professions", type="array", @OA\Items(type="string"))
+     *             )
+     *         )
+     *     )
+     * )
+     *
+     * @return JsonResponse
+     */
+    public function getSearchOptions(): JsonResponse
+    {
+        try {
+            // Get countries from enum (for both nationality and location)
+            $countries = \App\Enums\Country::getOptions();
+            $enumNationalities = array_column($countries, 'label');
+            $enumLocations = array_column($countries, 'label');
+
+            // Get actual countries from worker profiles only
+            $actualCountries = \DB::table('worker_profiles')
+                ->select('country_of_residence')
+                ->whereNotNull('country_of_residence')
+                ->where('country_of_residence', '!=', '')
+                ->pluck('country_of_residence')
+                ->unique()
+                ->filter()
+                ->values()
+                ->toArray();
+
+            \Log::info('Search options data', [
+                'enum_locations_count' => count($enumLocations),
+                'actual_countries_count' => count($actualCountries),
+                'actual_countries' => $actualCountries
+            ]);
+
+            // Get actual nationalities from worker profiles
+            $actualNationalities = \DB::table('worker_profiles')
+                ->select('nationality')
+                ->whereNotNull('nationality')
+                ->where('nationality', '!=', '')
+                ->pluck('nationality')
+                ->unique()
+                ->filter()
+                ->values()
+                ->toArray();
+
+            // Combine enum values with actual database values
+            $nationalities = array_unique(array_merge($enumNationalities, $actualNationalities));
+            $locations = array_unique(array_merge($enumLocations, $actualCountries));
+            
+            // Sort alphabetically
+            sort($nationalities);
+            sort($locations);
+
+            // Get professions from enum
+            $professionOptions = \App\Enums\Profession::getOptions();
+            $professions = array_column($professionOptions, 'label');
+
+            return $this->success([
+                'nationalities' => $nationalities,
+                'locations' => $locations,
+                'professions' => $professions
+            ], 'Search options retrieved successfully');
+
+        } catch (\Exception $e) {
+            \Log::error('Failed to get search options', [
+                'error' => $e->getMessage()
+            ]);
+            return $this->serverError('Failed to retrieve search options', $e->getMessage());
+        }
+    }
+
+    /**
+     * Debug endpoint to check actual location data in database
+     */
+    public function debugLocations(): JsonResponse
+    {
+        try {
+            // Get all unique countries from worker profiles
+            $workerProfileCountries = \DB::table('worker_profiles')
+                ->select('country_of_residence')
+                ->whereNotNull('country_of_residence')
+                ->where('country_of_residence', '!=', '')
+                ->distinct()
+                ->pluck('country_of_residence')
+                ->toArray();
+
+            // Note: country_of_residence removed from users table
+            $userCountries = [];
+
+            // Get enum countries
+            $enumCountries = \App\Enums\Country::getOptions();
+
+            return $this->success([
+                'worker_profile_countries' => $workerProfileCountries,
+                'user_countries' => $userCountries,
+                'enum_countries' => $enumCountries,
+                'total_worker_profiles' => \DB::table('worker_profiles')->count(),
+                'total_users' => \DB::table('users')->count()
+            ], 'Location debug data retrieved successfully');
+
+        } catch (\Exception $e) {
+            \Log::error('Failed to get debug locations', [
+                'error' => $e->getMessage()
+            ]);
+            return $this->serverError('Failed to retrieve debug locations', $e->getMessage());
         }
     }
 
@@ -212,7 +385,7 @@ class WorkerProfileController extends Controller
      *     @OA\Parameter(
      *         name="id",
      *         in="path",
-     *         description="Worker User ID",
+     *         description="Worker Profile ID",
      *         required=true,
      *         @OA\Schema(type="integer", example=1)
      *     ),
@@ -245,7 +418,7 @@ class WorkerProfileController extends Controller
     public function show(int $id): JsonResponse
     {
         try {
-            $profile = $this->workerProfileService->getProfileByUserId($id);
+            $profile = $this->workerProfileService->getProfileById($id);
 
             if (!$profile) {
                 return $this->notFound('Worker profile');
@@ -876,15 +1049,7 @@ class WorkerProfileController extends Controller
             ]);
             
             // Update user table fields
-            $user->update([
-                'first_name' => $data['first_name'],
-                'last_name' => $data['last_name'],
-                'birth_date' => $data['birth_date'],
-                'country_of_residence' => $data['country_of_residence'],
-                'gender' => $data['gender'],
-                'phone_number' => $data['phone_number'],
-                'phone_country_code' => $data['phone_country_code'],
-            ]);
+            // Note: Personal fields now only exist in worker_profiles table
 
             // Update worker profile fields
             $profileUpdateData = [
@@ -892,7 +1057,6 @@ class WorkerProfileController extends Controller
                 'last_name' => $data['last_name'],
                 'birth_date' => $data['birth_date'],
                 'country_of_residence' => $data['country_of_residence'],
-                'current_country' => $data['country_of_residence'], // Keep both fields in sync
                 'gender' => $data['gender'],
                 'phone_number' => $data['phone_number'],
                 'phone_country_code' => $data['phone_country_code'],
@@ -910,20 +1074,18 @@ class WorkerProfileController extends Controller
             $profile->load('user'); // Ensure user relationship is loaded with fresh data
 
             // Debug: Log the updated data
-            \Log::info('After refresh - User data:', [
-                'user_first_name' => $user->first_name,
-                'user_last_name' => $user->last_name,
-                'user_birth_date' => $user->birth_date,
-                'user_country_of_residence' => $user->country_of_residence,
+            \Log::info('After refresh - Profile data:', [
+                'profile_first_name' => $profile->first_name,
+                'profile_last_name' => $profile->last_name,
+                'profile_birth_date' => $profile->birth_date,
                 'profile_nationality' => $profile->nationality,
                 'profile_languages' => $profile->languages
             ]);
 
             \Log::info('After refresh - Profile user relationship:', [
-                'profile_user_first_name' => $profile->user->first_name,
-                'profile_user_last_name' => $profile->user->last_name,
-                'profile_user_birth_date' => $profile->user->birth_date,
-                'profile_user_country_of_residence' => $profile->user->country_of_residence
+                'user_name' => $profile->user->name,
+                'user_email' => $profile->user->email,
+                'user_role' => $profile->user->role,
             ]);
 
             return $this->success(

@@ -30,6 +30,11 @@ interface WorkerProfileServiceInterface
     public function getProfileByUserId(int $userId): ?WorkerProfile;
 
     /**
+     * Get worker profile by profile ID.
+     */
+    public function getProfileById(int $profileId): ?WorkerProfile;
+
+    /**
      * Delete a worker profile.
      */
     public function deleteProfile(int $profileId): bool;
@@ -37,7 +42,7 @@ interface WorkerProfileServiceInterface
     /**
      * Search worker profiles by criteria.
      */
-    public function searchProfiles(array $criteria, int $perPage = 15): Collection;
+    public function searchProfiles(array $criteria, int $perPage = 15);
 
     /**
      * Get matching jobs for a worker based on their skills.

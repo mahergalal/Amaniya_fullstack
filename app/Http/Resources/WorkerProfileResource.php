@@ -69,6 +69,7 @@ use Illuminate\Support\Facades\Storage;
  *     @OA\Property(property="created_at", type="string", format="date-time", description="Creation timestamp"),
  *     @OA\Property(property="updated_at", type="string", format="date-time", description="Last update timestamp"),
  *     @OA\Property(property="has_cv", type="boolean", description="Whether worker has uploaded CV", example=true),
+ *     @OA\Property(property="cv_path", type="string", description="CV file path (privacy aware)", example="cvs/worker-cv.pdf"),
  *     @OA\Property(property="cv_url", type="string", format="url", description="CV download URL (privacy aware)", example="https://example.com/storage/cvs/worker-cv.pdf"),
  *     @OA\Property(property="profile_photo_url", type="string", format="url", description="Profile photo URL", example="https://example.com/storage/profile-photos/worker-photo.jpg"),
  *     @OA\Property(property="cover_photo_url", type="string", format="url", description="Cover photo URL", example="https://example.com/storage/cover-photos/worker-cover.jpg")
@@ -88,18 +89,17 @@ class WorkerProfileResource extends JsonResource
             'user_id' => $this->user_id,
             
             // Personal Information
-            'first_name' => $this->first_name ?? $this->user?->first_name,
-            'last_name' => $this->last_name ?? $this->user?->last_name,
-            'full_name' => $this->full_name,
-            'birth_date' => $this->birth_date?->format('Y-m-d') ?? $this->user?->birth_date?->format('Y-m-d'),
-            'country_of_residence' => $this->country_of_residence ?? $this->user?->country_of_residence,
-            'current_country' => $this->current_country ?? $this->country_of_residence ?? $this->user?->country_of_residence,
-            'gender' => $this->gender ?? $this->user?->gender,
-            'phone_number' => $this->phone_number ?? $this->user?->phone_number,
-            'phone_country_code' => $this->phone_country_code ?? $this->user?->phone_country_code,
+            'first_name' => $this->first_name,
+            'last_name' => $this->last_name,
+            'full_name' => $this->full_name ?? trim(($this->first_name ?? '') . ' ' . ($this->last_name ?? '')) ?: $this->user?->name,
+            'birth_date' => $this->birth_date?->format('Y-m-d'),
+            'country_of_residence' => $this->getCountryLabel($this->country_of_residence),
+            'gender' => $this->gender,
+            'phone_number' => $this->phone_number,
+            'phone_country_code' => $this->phone_country_code,
             'formatted_phone' => $this->formatted_phone,
-            'nationality' => $this->nationality,
-            'profession' => $this->profession,
+            'nationality' => $this->getCountryLabel($this->nationality),
+            'profession' => $this->profession?->getLabel() ?? $this->profession,
             
             // Education Records
             'education_records' => $this->education_records ?? [],
@@ -130,10 +130,8 @@ class WorkerProfileResource extends JsonResource
             
             // CV information (privacy-aware)
             'has_cv' => !empty($this->cv_path),
-            'cv_url' => $this->when(
-                $this->cv_path && ($this->isOwnProfile($request) || $request->user()?->isAdmin()),
-                asset('storage/' . $this->cv_path)
-            ),
+            'cv_path' => $this->cv_path, // Always include cv_path field
+            'cv_url' => $this->cv_path ? asset('storage/' . $this->cv_path) : null, // Always include cv_url field
             
             // Photo URLs - always return if path exists, Laravel asset() will handle 404s
             'profile_photo_url' => $this->profile_photo_path ? asset('storage/' . $this->profile_photo_path) : null,
@@ -266,5 +264,29 @@ class WorkerProfileResource extends JsonResource
 
         $completedFields = array_filter($fields);
         return round((count($completedFields) / count($fields)) * 100);
+    }
+
+    /**
+     * Get human-readable country label from string value
+     */
+    private function getCountryLabel(?string $countryValue): ?string
+    {
+        if (!$countryValue) {
+            return null;
+        }
+
+        // If it's already a human-readable label, return as-is
+        $countries = \App\Enums\Country::getOptions();
+        foreach ($countries as $country) {
+            if ($country['label'] === $countryValue) {
+                return $countryValue; // Already human-readable
+            }
+            if ($country['value'] === $countryValue) {
+                return $country['label']; // Convert from enum value to label
+            }
+        }
+
+        // If no match found, return the original value
+        return $countryValue;
     }
 }

@@ -111,6 +111,23 @@ class WorkerProfileService implements WorkerProfileServiceInterface
     }
 
     /**
+     * Get worker profile by profile ID.
+     */
+    public function getProfileById(int $profileId): ?WorkerProfile
+    {
+        try {
+            return $this->workerProfileRepository->findById($profileId);
+        } catch (\Exception $e) {
+            Log::error('Failed to get worker profile by ID', [
+                'profile_id' => $profileId,
+                'error' => $e->getMessage()
+            ]);
+            
+            throw $e;
+        }
+    }
+
+    /**
      * Delete a worker profile.
      */
     public function deleteProfile(int $profileId): bool
@@ -154,13 +171,12 @@ class WorkerProfileService implements WorkerProfileServiceInterface
     /**
      * Search worker profiles by criteria.
      */
-    public function searchProfiles(array $criteria, int $perPage = 15): Collection
+    public function searchProfiles(array $criteria, int $perPage = 15)
     {
         try {
             // If perPage is provided, use pagination
             if ($perPage > 0) {
-                $paginated = $this->workerProfileRepository->searchPaginated($criteria, $perPage);
-                return new Collection($paginated->items());
+                return $this->workerProfileRepository->searchPaginated($criteria, $perPage);
             }
             
             return $this->workerProfileRepository->search($criteria);

@@ -50,7 +50,6 @@ export interface WorkerProfile {
   course?: string;
   specialization?: string;
   institute_location?: string;
-  current_country?: string;
   education_records?: EducationRecord[];
   experience?: number;
   work_experiences?: WorkExperience[];
@@ -58,7 +57,7 @@ export interface WorkerProfile {
   skills?: string[];
   keyskills?: string[];
   interests?: string[];
-  languages?: string[];
+  languages?: string[] | { [key: string]: string };
   desired_professional_level?: ProfessionalLevel;
   desired_job_titles?: string[];
   desired_countries?: string[];
@@ -78,7 +77,7 @@ export interface WorkerProfile {
     phone?: string;
     date_of_birth?: string;
     location?: string;
-    languages?: string[];
+    languages?: string[] | { [key: string]: string };
     nationality?: string;
     gender?: string;
   };

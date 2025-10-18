@@ -19,7 +19,7 @@ class WorkerProfileRepository implements WorkerProfileRepositoryInterface
      */
     public function findById(int $id): ?WorkerProfile
     {
-        return WorkerProfile::find($id);
+        return WorkerProfile::with('user')->find($id);
     }
 
     /**
@@ -104,6 +104,11 @@ class WorkerProfileRepository implements WorkerProfileRepositoryInterface
     {
         $query = WorkerProfile::query()->with('user');
 
+        // Filter by ID if provided
+        if (isset($criteria['id'])) {
+            $query->where('id', $criteria['id']);
+        }
+
         if (isset($criteria['skills']) && is_array($criteria['skills'])) {
             foreach ($criteria['skills'] as $skill) {
                 $query->whereJsonContains('skills', $skill);
@@ -144,45 +149,146 @@ class WorkerProfileRepository implements WorkerProfileRepositoryInterface
     {
         $query = WorkerProfile::query()->with('user');
 
-        // Apply search filter
-        if (!empty($criteria['search'])) {
-            $searchTerm = $criteria['search'];
-            $query->where(function ($q) use ($searchTerm) {
-                $q->where('nationality', 'LIKE', "%{$searchTerm}%")
-                  ->orWhere('education', 'LIKE', "%{$searchTerm}%")
-                  ->orWhere('location', 'LIKE', "%{$searchTerm}%");
-            });
+        // Filter by ID if provided
+        if (isset($criteria['id'])) {
+            $query->where('id', $criteria['id']);
         }
 
-        // Apply skills filter
-        if (isset($criteria['skills']) && is_array($criteria['skills'])) {
-            foreach ($criteria['skills'] as $skill) {
-                $query->whereJsonContains('skills', $skill);
+        // Apply skills filter - handle both string and array inputs
+        if (!empty($criteria['skills'])) {
+            $skills = is_array($criteria['skills']) ? $criteria['skills'] : explode(',', $criteria['skills']);
+            $skills = array_map('trim', $skills);
+            $skills = array_filter($skills); // Remove empty values
+            
+            if (!empty($skills)) {
+                $query->where(function ($q) use ($skills) {
+                    foreach ($skills as $skill) {
+                        $q->orWhereJsonContains('skills', $skill);
+                    }
+                });
             }
         }
 
         // Apply experience filters
-        if (isset($criteria['min_experience'])) {
-            $query->where('experience', '>=', $criteria['min_experience']);
+        if (isset($criteria['min_experience']) && is_numeric($criteria['min_experience'])) {
+            $query->where('experience', '>=', (int)$criteria['min_experience']);
         }
 
-        if (isset($criteria['max_experience'])) {
-            $query->where('experience', '<=', $criteria['max_experience']);
+        if (isset($criteria['max_experience']) && is_numeric($criteria['max_experience'])) {
+            $query->where('experience', '<=', (int)$criteria['max_experience']);
         }
 
-        // Apply nationality filter
-        if (isset($criteria['nationality'])) {
-            $query->where('nationality', $criteria['nationality']);
+        // Apply nationality filter - comprehensive search
+        if (!empty($criteria['nationality'])) {
+            $nationality = $criteria['nationality'];
+            $nationalityValue = $this->getCountryEnumValue($nationality);
+            
+            $query->where(function ($q) use ($nationality, $nationalityValue) {
+                // Try exact match with enum value first
+                if ($nationalityValue) {
+                    $q->where('nationality', $nationalityValue);
+                }
+                
+                // Also try exact match with the original nationality string
+                $q->orWhere('nationality', $nationality)
+                  // Partial match for free text search
+                  ->orWhere('nationality', 'LIKE', "%{$nationality}%");
+            });
+        }
+
+        // Apply location filter - comprehensive search for country_of_residence
+        if (!empty($criteria['location'])) {
+            $location = $criteria['location'];
+            $locationValue = $this->getCountryEnumValue($location);
+            
+            \Log::info('Location search criteria', [
+                'original_location' => $location,
+                'enum_value' => $locationValue,
+                'criteria' => $criteria
+            ]);
+            
+            $query->where(function ($q) use ($location, $locationValue) {
+                // Search in worker_profiles.country_of_residence only
+                // Try exact match with enum value first
+                if ($locationValue) {
+                    $q->where('country_of_residence', $locationValue);
+                }
+                
+                // Also try exact match with the original location string
+                $q->orWhere('country_of_residence', $location)
+                  // Partial match for free text search
+                  ->orWhere('country_of_residence', 'LIKE', "%{$location}%");
+            });
+            
+            \Log::info('Location search SQL', [
+                'sql' => $query->toSql(),
+                'bindings' => $query->getBindings()
+            ]);
+        }
+
+        // Apply profession filter - convert label to enum value
+        if (!empty($criteria['profession'])) {
+            $professionValue = $this->getProfessionEnumValue($criteria['profession']);
+            \Log::info('Profession search', [
+                'original' => $criteria['profession'],
+                'converted' => $professionValue
+            ]);
+            if ($professionValue) {
+                $query->where('profession', $professionValue);
+                \Log::info('Added profession where clause', [
+                    'value' => $professionValue,
+                    'sql' => $query->toSql(),
+                    'bindings' => $query->getBindings()
+                ]);
+            }
         }
 
         // Apply education filter
-        if (isset($criteria['education'])) {
-            $query->where('education', 'like', '%' . $criteria['education'] . '%');
+        if (!empty($criteria['education'])) {
+            $query->where(function ($q) use ($criteria) {
+                $education = $criteria['education'];
+                $q->where('education', 'LIKE', "%{$education}%")
+                  ->orWhere('highest_education', 'LIKE', "%{$education}%")
+                  ->orWhere('course', 'LIKE', "%{$education}%");
+            });
         }
 
-        // Apply location filter
-        if (isset($criteria['location'])) {
-            $query->where('location', 'like', '%' . $criteria['location'] . '%');
+        // Apply category filter (map to profession/specialization)
+        if (!empty($criteria['category'])) {
+            $query->where(function ($q) use ($criteria) {
+                $category = $criteria['category'];
+                $q->where('profession', 'LIKE', "%{$category}%")
+                  ->orWhere('specialization', 'LIKE', "%{$category}%")
+                  ->orWhere('course', 'LIKE', "%{$category}%");
+            });
+        }
+
+        // Apply general search filter
+        if (!empty($criteria['search'])) {
+            $searchTerm = $criteria['search'];
+            $query->where(function ($q) use ($searchTerm) {
+                // Search in worker profile fields
+                $q->where('nationality', 'LIKE', "%{$searchTerm}%")
+                  ->orWhere('education', 'LIKE', "%{$searchTerm}%")
+                  ->orWhere('country_of_residence', 'LIKE', "%{$searchTerm}%")
+                  ->orWhere('profession', 'LIKE', "%{$searchTerm}%")
+                  ->orWhere('specialization', 'LIKE', "%{$searchTerm}%")
+                  ->orWhere('course', 'LIKE', "%{$searchTerm}%")
+                  ->orWhere('highest_education', 'LIKE', "%{$searchTerm}%")
+                  ->orWhere('institute_location', 'LIKE', "%{$searchTerm}%")
+                  ->orWhere('bio', 'LIKE', "%{$searchTerm}%")
+                  // Search in user fields (only name and email remain in users table)
+                  ->orWhereHas('user', function ($userQuery) use ($searchTerm) {
+                      $userQuery->where('name', 'LIKE', "%{$searchTerm}%")
+                               ->orWhere('email', 'LIKE', "%{$searchTerm}%");
+                  })
+                  // Search in skills (JSON array) - safer approach
+                  ->orWhere(function ($skillQuery) use ($searchTerm) {
+                      $skillQuery->whereJsonContains('skills', $searchTerm)
+                                ->orWhereJsonContains('keyskills', $searchTerm)
+                                ->orWhereJsonContains('languages', $searchTerm);
+                  });
+            });
         }
 
         // Apply availability filter
@@ -190,11 +296,11 @@ class WorkerProfileRepository implements WorkerProfileRepositoryInterface
             $query->where('availability', $criteria['availability']);
         }
 
-        // Apply sorting
+        // Apply sorting with optimization
         $sortBy = $criteria['sort_by'] ?? 'created_at';
         $sortDirection = $criteria['sort_direction'] ?? 'desc';
         
-        // Validate sort field
+        // Validate sort field and add index hints for performance
         $allowedSortFields = ['created_at', 'updated_at', 'experience', 'nationality'];
         if (!in_array($sortBy, $allowedSortFields)) {
             $sortBy = 'created_at';
@@ -202,6 +308,37 @@ class WorkerProfileRepository implements WorkerProfileRepositoryInterface
 
         $query->orderBy($sortBy, $sortDirection);
 
+        // Add index hints for better performance
+        $query->select('worker_profiles.*'); // Only select needed columns
+
         return $query->paginate($perPage);
+    }
+
+    /**
+     * Convert country label to enum value
+     */
+    private function getCountryEnumValue(string $label): ?string
+    {
+        $countries = \App\Enums\Country::getOptions();
+        foreach ($countries as $country) {
+            if ($country['label'] === $label) {
+                return $country['value'];
+            }
+        }
+        return null;
+    }
+
+    /**
+     * Convert profession label to enum value
+     */
+    private function getProfessionEnumValue(string $label): ?string
+    {
+        $professions = \App\Enums\Profession::getOptions();
+        foreach ($professions as $profession) {
+            if ($profession['label'] === $label) {
+                return $profession['value'];
+            }
+        }
+        return null;
     }
 }

@@ -37,13 +37,6 @@ class User extends Authenticatable implements JWTSubject
         'password',
         'role',
         'company_id',
-        'first_name',
-        'last_name',
-        'birth_date',
-        'country_of_residence',
-        'gender',
-        'phone_number',
-        'phone_country_code',
         'google_id',
         'avatar',
     ];
@@ -68,8 +61,6 @@ class User extends Authenticatable implements JWTSubject
         return [
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
-            'birth_date' => 'date',
-            'gender' => Gender::class,
         ];
     }
 

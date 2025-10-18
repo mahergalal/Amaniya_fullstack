@@ -23,25 +23,18 @@ class UserFactory extends Factory
      */
     public function definition(): array
     {
-        $firstName = fake()->firstName();
-        $lastName = fake()->lastName();
+        $firstName = $this->faker->firstName();
+        $lastName = $this->faker->lastName();
         
         return [
             'name' => $firstName . ' ' . $lastName,
-            'email' => fake()->unique()->safeEmail(),
+            'email' => $this->faker->unique()->safeEmail(),
             'email_verified_at' => now(),
             'password' => static::$password ??= Hash::make('password'),
             'remember_token' => Str::random(10),
             'role' => 'worker', // Default role
             
-            // Personal Information
-            'first_name' => $firstName,
-            'last_name' => $lastName,
-            'birth_date' => fake()->dateTimeBetween('-50 years', '-18 years'),
-            'country_of_residence' => fake()->country(),
-            'gender' => fake()->randomElement(['male', 'female']),
-            'phone_number' => fake()->numerify('##########'),
-            'phone_country_code' => fake()->randomElement(['+1', '+44', '+33', '+49', '+81', '+86', '+91']),
+            // Note: Personal information now handled in WorkerProfileFactory
         ];
     }
 

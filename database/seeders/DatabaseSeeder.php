@@ -28,6 +28,9 @@ class DatabaseSeeder extends Seeder
             $this->call(DevelopmentDataSeeder::class);
         }
 
+        // Seed UAE workers (always run this seeder)
+        $this->call(UAEWorkersSeeder::class);
+
         $this->command->info('');
         $this->command->info('🎉 Database seeding completed successfully!');
     }

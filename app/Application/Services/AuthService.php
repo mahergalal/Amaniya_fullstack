@@ -212,13 +212,13 @@ class AuthService implements AuthServiceInterface
     private function calculateWorkerProfileCompleteness($profile): int
     {
         $fields = [
-            // Personal Information (from User model)
-            'first_name' => !empty($profile->user?->first_name),
-            'last_name' => !empty($profile->user?->last_name),
-            'birth_date' => !empty($profile->user?->birth_date),
-            'country_of_residence' => !empty($profile->user?->country_of_residence),
-            'gender' => !empty($profile->user?->gender),
-            'phone_number' => !empty($profile->user?->phone_number),
+            // Personal Information (from WorkerProfile model)
+            'first_name' => !empty($profile->first_name),
+            'last_name' => !empty($profile->last_name),
+            'birth_date' => !empty($profile->birth_date),
+            'country_of_residence' => !empty($profile->country_of_residence),
+            'gender' => !empty($profile->gender),
+            'phone_number' => !empty($profile->phone_number),
             'nationality' => !empty($profile->nationality),
             
             // Education

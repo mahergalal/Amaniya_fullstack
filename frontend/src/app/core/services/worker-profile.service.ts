@@ -21,10 +21,25 @@ export class WorkerProfileService {
   }
 
   /**
+   * Get search options for dropdowns
+   */
+  getSearchOptions(): Observable<ApiResponse<{nationalities: string[], locations: string[], professions: string[]}>> {
+    return this.apiService.get<{nationalities: string[], locations: string[], professions: string[]}>('/worker-profiles/search-options');
+  }
+
+  /**
    * Get single worker profile by ID
    */
   getWorkerProfile(id: number): Observable<ApiResponse<WorkerProfile>> {
     return this.apiService.get<WorkerProfile>(`/worker-profiles/${id}`);
+  }
+
+  /**
+   * Get single worker profile by ID (string version for route params)
+   * Uses the list endpoint with ID filtering
+   */
+  getWorkerProfileById(id: string): Observable<ApiResponse<WorkerProfile[]>> {
+    return this.apiService.get<WorkerProfile[]>(`/worker-profiles`, { id: id });
   }
 
   /**
@@ -69,7 +84,6 @@ export class WorkerProfileService {
             phone_number: response.data.phone_number,
             phone_country_code: response.data.phone_country_code,
             nationality: response.data.nationality,
-            current_country: response.data.current_country || response.data.country_of_residence,
             education: response.data.education,
             highest_education: response.data.highest_education,
             course: response.data.course,

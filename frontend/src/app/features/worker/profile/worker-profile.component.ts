@@ -1067,7 +1067,6 @@ export class WorkerProfileComponent implements OnInit, AfterViewInit {
       gender: [''],
       phone_number: [''],
       nationality: [''],
-      current_country: [''],
       languages: [[]],
       bio: ['', [Validators.maxLength(500)]]
     });
@@ -1180,7 +1179,6 @@ export class WorkerProfileComponent implements OnInit, AfterViewInit {
       gender: profile.gender || '',
       phone_number: profile.phone_number || '',
       nationality: profile.nationality || '',
-      current_country: profile.current_country || '',
       languages: profile.languages || [],
       bio: profile.bio || ''
     });
@@ -1212,7 +1210,6 @@ export class WorkerProfileComponent implements OnInit, AfterViewInit {
 
     // Populate personal information form with main profile data
     console.log('Profile data for personal info:', {
-      current_country: profile.current_country,
       country_of_residence: profile.country_of_residence,
       nationality: profile.nationality,
       languages: profile.languages
@@ -1225,7 +1222,7 @@ export class WorkerProfileComponent implements OnInit, AfterViewInit {
       date_of_birth: profile.birth_date,
       gender: profile.gender,
       nationality: profile.nationality,
-      location: this.getCountryDropdownValue(profile.current_country || profile.country_of_residence || ''),
+      location: this.getCountryDropdownValue(profile.country_of_residence || ''),
       phone_number: profile.phone_number,
       phone_country_code: profile.phone_country_code || '+967',
       languages: profile.languages || []
@@ -1366,7 +1363,7 @@ export class WorkerProfileComponent implements OnInit, AfterViewInit {
 
     // Location info (2 fields)
     if (profile.nationality) completedFields++;
-    if (profile.current_country || profile.country_of_residence) completedFields++;
+    if (profile.country_of_residence) completedFields++;
 
     // Additional info (4 fields)
     if (profile.bio) completedFields++;
@@ -2022,7 +2019,7 @@ export class WorkerProfileComponent implements OnInit, AfterViewInit {
     if (!profile) return 'Not specified';
     
     const parts = [];
-    if (profile.current_country) parts.push(profile.current_country);
+    if (profile.country_of_residence) parts.push(profile.country_of_residence);
     if (profile.nationality) parts.push(profile.nationality);
     
     return parts.length > 0 ? parts.join(', ') : 'Not specified';
@@ -2035,17 +2032,33 @@ export class WorkerProfileComponent implements OnInit, AfterViewInit {
 
   getCurrentCountryDisplay(): string {
     const profile = this.profile();
-    return profile?.current_country || 'Not specified';
+    return profile?.country_of_residence || 'Not specified';
   }
 
   getLanguagesDisplay(): string {
     const profile = this.profile();
-    if (!profile?.languages || profile.languages.length === 0) {
+    if (!profile?.languages) {
       return 'Not specified';
     }
-    return profile.languages
-      .map(language => language.charAt(0).toUpperCase() + language.slice(1).toLowerCase())
-      .join(', ');
+    
+    // Handle object format with proficiency levels - extract only language names
+    if (typeof profile.languages === 'object' && !Array.isArray(profile.languages)) {
+      const languageEntries = Object.entries(profile.languages);
+      if (languageEntries.length === 0) return 'Not specified';
+      
+      return languageEntries
+        .map(([language, proficiency]) => language.charAt(0).toUpperCase() + language.slice(1).toLowerCase()) // Only get language names, ignore proficiency
+        .join(', ');
+    }
+    
+    // Handle array format
+    if (Array.isArray(profile.languages) && profile.languages.length > 0) {
+      return profile.languages
+        .map(language => language.charAt(0).toUpperCase() + language.slice(1).toLowerCase())
+        .join(', ');
+    }
+    
+    return 'Not specified';
   }
 
   // Display methods for work experience enum values
@@ -2103,7 +2116,7 @@ export class WorkerProfileComponent implements OnInit, AfterViewInit {
     
     const experience = this.getExperienceDisplay();
     const profession = this.getProfessionDisplay();
-    const location = profile.current_country || profile.country_of_residence || 'Available for remote work';
+    const location = profile.country_of_residence || 'Available for remote work';
     
     return `${experience} professional with ${profession} in ${location}`;
   }
@@ -2403,7 +2416,6 @@ export class WorkerProfileComponent implements OnInit, AfterViewInit {
             gender: response.data.gender || currentProfile.gender,
             phone_number: response.data.phone_number || currentProfile.phone_number,
             nationality: response.data.nationality || currentProfile.nationality,
-            current_country: response.data.current_country || currentProfile.current_country,
             bio: response.data.bio || currentProfile.bio
           };
           break;
@@ -2446,12 +2458,10 @@ export class WorkerProfileComponent implements OnInit, AfterViewInit {
         case 'personal-information':
         console.log('Personal information response data:', response.data);
         console.log('Response country_of_residence:', response.data.country_of_residence);
-        console.log('Response current_country:', response.data.current_country);
         console.log('Current profile before update:', {
           first_name: currentProfile.first_name,
           last_name: currentProfile.last_name,
           country_of_residence: currentProfile.country_of_residence,
-          current_country: currentProfile.current_country,
           languages: currentProfile.languages
         });
           
@@ -2462,7 +2472,6 @@ export class WorkerProfileComponent implements OnInit, AfterViewInit {
             full_name: response.data.full_name || currentProfile.full_name,
             birth_date: response.data.birth_date || currentProfile.birth_date,
             country_of_residence: response.data.country_of_residence || currentProfile.country_of_residence,
-            current_country: response.data.current_country || currentProfile.current_country,
             gender: response.data.gender || currentProfile.gender,
             phone_number: response.data.phone_number || currentProfile.phone_number,
             phone_country_code: response.data.phone_country_code || currentProfile.phone_country_code,
@@ -2474,7 +2483,6 @@ export class WorkerProfileComponent implements OnInit, AfterViewInit {
             first_name: updatedProfile.first_name,
             last_name: updatedProfile.last_name,
             country_of_residence: updatedProfile.country_of_residence,
-            current_country: updatedProfile.current_country,
             languages: updatedProfile.languages
           });
           break;
@@ -2853,7 +2861,7 @@ export class WorkerProfileComponent implements OnInit, AfterViewInit {
   hasPersonalInformation(): boolean {
     const profile = this.profile();
     return !!(profile?.personal_information || 
-             (profile?.birth_date || profile?.gender || profile?.nationality || profile?.current_country));
+             (profile?.birth_date || profile?.gender || profile?.nationality || profile?.country_of_residence));
   }
 
   getPersonalInformationRecords(): any[] {
@@ -2869,12 +2877,12 @@ export class WorkerProfileComponent implements OnInit, AfterViewInit {
       date_of_birth: profile?.birth_date,
       gender: profile?.gender,
       nationality: profile?.nationality,
-      current_country: profile?.current_country || profile?.country_of_residence,
+      country_of_residence: profile?.country_of_residence,
       languages: profile?.personal_information?.languages || [] // Use the languages field from personal_information
     };
     
     // Only return if we have at least one field
-    if (record.date_of_birth || record.gender || record.nationality || record.current_country) {
+    if (record.date_of_birth || record.gender || record.nationality || record.country_of_residence) {
       return [record];
     }
     

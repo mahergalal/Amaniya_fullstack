@@ -1,0 +1,448 @@
+<app-header></app-header>
+
+<main class="modern-worker-profile-page">
+  <div class="container mx-auto px-4 py-8 max-w-7xl">
+    
+    <!-- Loading State -->
+    @if (isLoading()) {
+      <div class="flex justify-center items-center py-20">
+        <p-progressSpinner 
+          [style]="{ width: '60px', height: '60px' }"
+          strokeWidth="4"
+          animationDuration=".5s">
+        </p-progressSpinner>
+      </div>
+    } @else if (error()) {
+      <!-- Error State -->
+      <div class="flex flex-col items-center py-20">
+        <div class="error-card">
+          <p-message 
+            [text]="error()!"
+            severity="error">
+          </p-message>
+          <div class="text-center mt-6">
+            <button 
+              pButton 
+              label="Go Back" 
+              icon="pi pi-arrow-left" 
+              (click)="goBack()"
+              class="modern-btn secondary">
+            </button>
+          </div>
+        </div>
+      </div>
+    } @else {
+      
+      <!-- Back Button -->
+      <div class="mb-6">
+        <button 
+          pButton 
+          label="Back to Workers" 
+          icon="pi pi-arrow-left"
+          severity="secondary"
+          [outlined]="true"
+          (click)="goBack()"
+          class="modern-btn secondary">
+        </button>
+      </div>
+
+      <!-- Professional Hero Section -->
+      <div class="profile-hero-section">
+        <div class="hero-content">
+          <div class="profile-header-card">
+            <div class="worker-identity">
+              <div class="avatar-section">
+                <div class="avatar-container">
+                  <img 
+                    [src]="getProfilePhotoUrl()" 
+                    [alt]="getWorkerDisplayName()"
+                    class="worker-avatar"
+                    (error)="onImageError($event)">
+                  <div class="online-indicator"></div>
+                </div>
+              </div>
+              
+              <div class="worker-details">
+                <div class="worker-badge">
+                  <i class="pi pi-user"></i>
+                  <span>Professional Profile</span>
+                </div>
+                <h1 class="worker-name">{{ getWorkerDisplayName() }}</h1>
+                <p class="worker-title">{{ getHumanReadableJobTitle() }}</p>
+                <div class="worker-meta">
+                  <div class="meta-item">
+                    <i class="pi pi-map-marker"></i>
+                    <span>{{ getHumanReadableLocation() }}</span>
+                  </div>
+                  <div class="meta-item">
+                    <i class="pi pi-flag"></i>
+                    <span>{{ getHumanReadableNationality(worker()?.nationality) }}</span>
+                  </div>
+                  <div class="meta-item">
+                    <i class="pi pi-clock"></i>
+                    <span>{{ getHumanReadableExperience() }}</span>
+                  </div>
+                  <div class="meta-item">
+                    <i class="pi pi-calendar"></i>
+                    <span>{{ getHumanReadableDate(worker()?.birth_date) }}</span>
+                  </div>
+                  <div class="meta-item">
+                    <i class="pi pi-user"></i>
+                    <span>{{ getHumanReadableGender(worker()?.gender) }}</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+            
+            <div class="action-buttons">
+              <button 
+                pButton 
+                label="Contact via WhatsApp" 
+                icon="pi pi-whatsapp"
+                class="modern-btn whatsapp"
+                (click)="contactViaWhatsApp()">
+              </button>
+              <button 
+                pButton 
+                label="Download CV" 
+                icon="pi pi-download"
+                severity="secondary"
+                [outlined]="true"
+                class="modern-btn secondary"
+                (click)="downloadCV()">
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Profile Content Grid -->
+      <div class="profile-content-grid">
+        
+        <!-- Main Content -->
+        <div class="main-content">
+          
+          <!-- Professional Summary -->
+          <div class="modern-card">
+            <div class="card-header">
+              <div class="header-icon">
+                <i class="pi pi-user"></i>
+              </div>
+              <h3 class="card-title">Professional Summary</h3>
+            </div>
+            <div class="card-content">
+              <p class="bio-text">{{ getHumanReadableBio() }}</p>
+            </div>
+          </div>
+
+          <!-- Skills & Expertise -->
+          <div class="modern-card">
+            <div class="card-header">
+              <div class="header-icon">
+                <i class="pi pi-cog"></i>
+              </div>
+              <h3 class="card-title">Skills & Expertise</h3>
+            </div>
+            <div class="card-content">
+              @if (getWorkerSkills().length > 0) {
+                <div class="skills-grid">
+                  @for (skill of getWorkerSkills(); track skill) {
+                    <div class="skill-badge">{{ getHumanReadableSkill(skill) }}</div>
+                  }
+                </div>
+              } @else {
+                <div class="no-content">
+                  <i class="pi pi-exclamation-triangle"></i>
+                  <span>No skills specified</span>
+                </div>
+              }
+            </div>
+          </div>
+
+          <!-- Work Experience -->
+          <div class="modern-card">
+            <div class="card-header">
+              <div class="header-icon">
+                <i class="pi pi-briefcase"></i>
+              </div>
+              <h3 class="card-title">Work Experience</h3>
+            </div>
+            <div class="card-content">
+              @if (getWorkExperienceRecords().length > 0) {
+                <div class="experience-timeline">
+                  @for (record of getWorkExperienceRecords(); track $index) {
+                    <div class="timeline-item">
+                      <div class="timeline-marker">
+                        <i class="pi pi-circle-fill"></i>
+                      </div>
+                      <div class="timeline-content">
+                        <div class="experience-header">
+                          <h4 class="job-title">{{ getHumanReadableJobTitle(record.job_title) }}</h4>
+                          <div class="company-info">
+                            <span class="company-name">{{ record.company_name }}</span>
+                            <span class="company-industry">{{ getHumanReadableIndustry(record.company_industry) }}</span>
+                          </div>
+                        </div>
+                        <div class="experience-details">
+                          <div class="experience-meta">
+                            <div class="meta-item">
+                              <i class="pi pi-map-marker"></i>
+                              <span>{{ getHumanReadableCity(record.city) }}, {{ getHumanReadableCountry(record.job_location) }}</span>
+                            </div>
+                            <div class="meta-item">
+                              <i class="pi pi-calendar"></i>
+                              <span>{{ getHumanReadableDuration(record) }}</span>
+                            </div>
+                            @if (record.is_current_job) {
+                              <div class="current-badge">
+                                <i class="pi pi-check-circle"></i>
+                                <span>Current Position</span>
+                              </div>
+                            }
+                          </div>
+                          @if (record.description) {
+                            <p class="experience-description">{{ record.description }}</p>
+                          }
+                        </div>
+                      </div>
+                    </div>
+                  }
+                </div>
+              } @else {
+                <div class="no-content">
+                  <i class="pi pi-briefcase"></i>
+                  <span>No work experience added</span>
+                </div>
+              }
+            </div>
+          </div>
+
+          <!-- Education -->
+          <div class="modern-card">
+            <div class="card-header">
+              <div class="header-icon">
+                <i class="pi pi-graduation-cap"></i>
+              </div>
+              <h3 class="card-title">Education</h3>
+            </div>
+            <div class="card-content">
+              @if (getEducationRecords().length > 0) {
+                <div class="education-grid">
+                  @for (record of getEducationRecords(); track $index) {
+                    <div class="education-item">
+                      <div class="education-icon">
+                        <i class="pi pi-book"></i>
+                      </div>
+                      <div class="education-details">
+                        <h4 class="education-level">{{ getHumanReadableEducationLevel(record.education_level) }}</h4>
+                        <p class="university">{{ record.university }}</p>
+                        <p class="major">{{ record.major }}</p>
+                        <div class="education-meta">
+                          <span class="location">{{ getHumanReadableCountry(record.education_country) }}</span>
+                          <span class="graduation-date">{{ getHumanReadableDate(record.graduation_date) }}</span>
+                        </div>
+                      </div>
+                    </div>
+                  }
+                </div>
+              } @else {
+                <div class="no-content">
+                  <i class="pi pi-graduation-cap"></i>
+                  <span>No education records added</span>
+                </div>
+              }
+            </div>
+          </div>
+
+          <!-- Job Preferences -->
+          <div class="modern-card">
+            <div class="card-header">
+              <div class="header-icon">
+                <i class="pi pi-heart"></i>
+              </div>
+              <h3 class="card-title">Job Preferences</h3>
+            </div>
+            <div class="card-content">
+              @if (getJobPreferences().length > 0) {
+                <div class="preferences-grid">
+                  @for (preference of getJobPreferences(); track $index) {
+                    <div class="preference-item">
+                      <div class="preference-section">
+                        <h4 class="section-title">Professional Level</h4>
+                        <p class="section-value">{{ getHumanReadableProfessionalLevel(preference.professional_level) }}</p>
+                      </div>
+                      <div class="preference-section">
+                        <h4 class="section-title">Work Type</h4>
+                        <p class="section-value">{{ getHumanReadableWorkType(preference.work_type) }}</p>
+                      </div>
+                      <div class="preference-section">
+                        <h4 class="section-title">Expected Salary</h4>
+                        <p class="section-value">{{ getHumanReadableSalary(preference.expected_salary) }}</p>
+                      </div>
+                      @if (preference.job_titles && preference.job_titles.length > 0) {
+                        <div class="preference-section">
+                          <h4 class="section-title">Desired Job Titles</h4>
+                          <div class="tags-list">
+                            @for (title of preference.job_titles; track title) {
+                              <span class="tag">{{ getHumanReadableJobTitle(title) }}</span>
+                            }
+                          </div>
+                        </div>
+                      }
+                      @if (preference.countries && preference.countries.length > 0) {
+                        <div class="preference-section">
+                          <h4 class="section-title">Desired Countries</h4>
+                          <div class="tags-list">
+                            @for (country of preference.countries; track country) {
+                              <span class="tag country">{{ getHumanReadableCountry(country) }}</span>
+                            }
+                          </div>
+                        </div>
+                      }
+                    </div>
+                  }
+                </div>
+              } @else {
+                <div class="no-content">
+                  <i class="pi pi-heart"></i>
+                  <span>No job preferences specified</span>
+                </div>
+              }
+            </div>
+          </div>
+
+        </div>
+
+        <!-- Sidebar -->
+        <div class="sidebar">
+          
+          <!-- Contact Information -->
+          <div class="modern-card">
+            <div class="card-header">
+              <div class="header-icon">
+                <i class="pi pi-phone"></i>
+              </div>
+              <h3 class="card-title">Contact Information</h3>
+            </div>
+            <div class="card-content">
+              <div class="contact-list">
+                <div class="contact-item">
+                  <i class="pi pi-envelope"></i>
+                  <div class="contact-details">
+                    <span class="contact-label">Email</span>
+                    <span class="contact-value">{{ getWorkerEmail() }}</span>
+                  </div>
+                </div>
+                <div class="contact-item">
+                  <i class="pi pi-phone"></i>
+                  <div class="contact-details">
+                    <span class="contact-label">Phone</span>
+                    <span class="contact-value">{{ getHumanReadablePhone() }}</span>
+                  </div>
+                </div>
+                <div class="contact-item">
+                  <i class="pi pi-globe"></i>
+                  <div class="contact-details">
+                    <span class="contact-label">Languages</span>
+                    <span class="contact-value">{{ getHumanReadableLanguages() }}</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Personal Information -->
+          <div class="modern-card">
+            <div class="card-header">
+              <div class="header-icon">
+                <i class="pi pi-info-circle"></i>
+              </div>
+              <h3 class="card-title">Personal Information</h3>
+            </div>
+            <div class="card-content">
+              @if (getPersonalInformation()) {
+                <div class="info-grid">
+                  <div class="info-item">
+                    <span class="info-label">Date of Birth</span>
+                    <span class="info-value">{{ getHumanReadableDate(getPersonalInformation().date_of_birth) }}</span>
+                  </div>
+                  <div class="info-item">
+                    <span class="info-label">Gender</span>
+                    <span class="info-value">{{ getHumanReadableGender(getPersonalInformation().gender) }}</span>
+                  </div>
+                  <div class="info-item">
+                    <span class="info-label">Nationality</span>
+                    <span class="info-value">{{ getHumanReadableNationality(getPersonalInformation().nationality) }}</span>
+                  </div>
+                  <div class="info-item">
+                    <span class="info-label">Current Location</span>
+                    <span class="info-value">{{ getHumanReadableCountry(getPersonalInformation().location) }}</span>
+                  </div>
+                </div>
+              } @else {
+                <div class="no-content">
+                  <i class="pi pi-info-circle"></i>
+                  <span>No personal information available</span>
+                </div>
+              }
+            </div>
+          </div>
+
+          <!-- Profile Statistics -->
+          <div class="modern-card">
+            <div class="card-header">
+              <div class="header-icon">
+                <i class="pi pi-chart-bar"></i>
+              </div>
+              <h3 class="card-title">Profile Statistics</h3>
+            </div>
+            <div class="card-content">
+              <div class="stats-grid">
+                <div class="stat-item">
+                  <div class="stat-icon">
+                    <i class="pi pi-clock"></i>
+                  </div>
+                  <div class="stat-details">
+                    <div class="stat-value">{{ getWorkerExperience() }}</div>
+                    <div class="stat-label">Years Experience</div>
+                  </div>
+                </div>
+                <div class="stat-item">
+                  <div class="stat-icon">
+                    <i class="pi pi-cog"></i>
+                  </div>
+                  <div class="stat-details">
+                    <div class="stat-value">{{ getWorkerSkills().length }}</div>
+                    <div class="stat-label">Skills Listed</div>
+                  </div>
+                </div>
+                <div class="stat-item">
+                  <div class="stat-icon">
+                    <i class="pi pi-briefcase"></i>
+                  </div>
+                  <div class="stat-details">
+                    <div class="stat-value">{{ getWorkExperienceRecords().length }}</div>
+                    <div class="stat-label">Work Records</div>
+                  </div>
+                </div>
+                <div class="stat-item">
+                  <div class="stat-icon">
+                    <i class="pi pi-graduation-cap"></i>
+                  </div>
+                  <div class="stat-details">
+                    <div class="stat-value">{{ getEducationRecords().length }}</div>
+                    <div class="stat-label">Education Records</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+    }
+  </div>
+</main>
+
+<app-footer></app-footer>
