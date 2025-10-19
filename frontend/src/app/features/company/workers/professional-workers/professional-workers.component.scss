@@ -61,6 +61,50 @@
   }
 }
 
+// Professional Statistics
+.professional-stats {
+  margin-top: 3rem;
+  
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 2rem;
+    max-width: 800px;
+    margin: 0 auto;
+    
+    .stat-item {
+      text-align: center;
+      padding: 1.5rem;
+      background: white;
+      border-radius: 1rem;
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+      border: 1px solid #e5e7eb;
+      transition: all 0.3s ease;
+      
+      &:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 25px rgba(0, 0, 0, 0.12);
+      }
+      
+      .stat-number {
+        font-size: 2.5rem;
+        font-weight: 800;
+        color: #C7A76E;
+        margin-bottom: 0.5rem;
+        line-height: 1;
+      }
+      
+      .stat-label {
+        font-size: 0.875rem;
+        color: #6b7280;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+      }
+    }
+  }
+}
+
 // Filter Layout
 .filter-layout {
   display: grid;
@@ -489,6 +533,30 @@
   font-size: 0.875rem;
             color: #1f2937;
   font-weight: 600;
+          }
+          
+          .skills-preview {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.25rem;
+            margin-top: 0.25rem;
+            
+            .skill-tag {
+              background: linear-gradient(135deg, #C7A76E 0%, #B8965A 100%);
+              color: white;
+              padding: 0.125rem 0.5rem;
+              border-radius: 0.75rem;
+              font-size: 0.75rem;
+              font-weight: 500;
+              white-space: nowrap;
+            }
+            
+            .more-skills {
+              color: #6b7280;
+              font-size: 0.75rem;
+              font-weight: 500;
+              font-style: italic;
+            }
           }
         }
       }

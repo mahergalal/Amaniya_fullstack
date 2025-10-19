@@ -135,7 +135,8 @@ class WorkerProfileController extends Controller
             // Get all filter parameters including pagination and sorting
             $criteria = $request->only([
                 'id', 'skills', 'nationality', 'min_experience', 'max_experience', 'education',
-                'location', 'profession', 'worker_type', 'category', 'availability', 'search', 'sort_by', 'sort_direction'
+                'location', 'profession', 'worker_type', 'category', 'availability', 'search', 'sort_by', 'sort_direction',
+                'profession_type', 'exclude_profession_types', 'exclude_work_types', 'exclude_categories'
             ]);
             
             // Clean and validate criteria

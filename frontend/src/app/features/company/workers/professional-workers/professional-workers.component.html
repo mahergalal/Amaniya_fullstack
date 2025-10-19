@@ -7,12 +7,34 @@
       <!-- Modern Section Header -->
       <div class="section-header text-center mb-16">
         <div class="section-badge">
-          <span class="badge-text">Professional Workers</span>
+          <span class="badge-text">Skilled Professionals</span>
         </div>
         <h2 class="section-title">
           Meet Our <span class="gradient-text">Skilled Professionals</span>
         </h2>
-        <p class="section-subtitle">Experienced professionals ready to bring their expertise to your organization</p>
+        <p class="section-subtitle">Discover highly qualified professionals with specialized expertise, ready to contribute their skills and experience to your organization's success</p>
+        
+        <!-- Professional Statistics -->
+        <div class="professional-stats" *ngIf="!isLoading() && !error()">
+          <div class="stats-grid">
+            <div class="stat-item">
+              <div class="stat-number">{{ totalWorkers() }}</div>
+              <div class="stat-label">Skilled Professionals</div>
+            </div>
+            <div class="stat-item">
+              <div class="stat-number">{{ getUniqueProfessions() }}</div>
+              <div class="stat-label">Specializations</div>
+            </div>
+            <div class="stat-item">
+              <div class="stat-number">{{ getAverageExperience() }}+</div>
+              <div class="stat-label">Avg. Experience (Years)</div>
+            </div>
+            <div class="stat-item">
+              <div class="stat-number">{{ getCountriesCount() }}</div>
+              <div class="stat-label">Countries Represented</div>
+            </div>
+          </div>
+        </div>
       </div>
 
       <!-- Professional Filter Card Layout -->
@@ -23,7 +45,7 @@
             <div class="filter-card-header">
               <div class="filter-header-content">
                 <i class="pi pi-filter filter-icon"></i>
-                <h3 class="filter-title">Search Professionals</h3>
+                <h3 class="filter-title">Search Skilled Professionals</h3>
               </div>
               <button 
                 type="button"
@@ -358,7 +380,7 @@
               strokeWidth="4"
               animationDuration=".5s"
             ></p-progressSpinner>
-            <p class="loading-text text-xl text-gray-600 mt-6">Loading professional profiles...</p>
+            <p class="loading-text text-xl text-gray-600 mt-6">Loading skilled professional profiles...</p>
           </div>
 
           <!-- Error State -->
@@ -386,8 +408,8 @@
               <div class="w-24 h-24 bg-gray-100 rounded-full flex items-center justify-center mx-auto mb-6">
                 <i class="pi pi-users text-4xl text-gray-400"></i>
               </div>
-              <h3 class="text-2xl font-bold text-gray-900 mb-4">No Professionals Found</h3>
-              <p class="text-gray-600 mb-8">No professional profiles match your search criteria. Try adjusting your filters to find more results.</p>
+              <h3 class="text-2xl font-bold text-gray-900 mb-4">No Skilled Professionals Found</h3>
+              <p class="text-gray-600 mb-8">No skilled professional profiles match your search criteria. Try adjusting your filters to find more results.</p>
               <button 
                 pButton 
                 label="Clear All Filters" 
@@ -498,6 +520,31 @@
                       <span class="detail-value">{{ getWorkerLanguages(worker) || 'Not specified' }}</span>
                     </div>
                   </div>
+
+                  <!-- Education Level -->
+                  <div class="detail-row" *ngIf="worker.education">
+                    <div class="detail-icon">
+                      <i class="pi pi-graduation-cap"></i>
+                    </div>
+                    <div class="detail-content">
+                      <span class="detail-label">Education</span>
+                      <span class="detail-value">{{ worker.education }}</span>
+                    </div>
+                  </div>
+
+                  <!-- Skills Preview -->
+                  <div class="detail-row" *ngIf="worker.skills && worker.skills.length > 0">
+                    <div class="detail-icon">
+                      <i class="pi pi-cog"></i>
+                    </div>
+                    <div class="detail-content">
+                      <span class="detail-label">Key Skills</span>
+                      <div class="skills-preview">
+                        <span class="skill-tag" *ngFor="let skill of worker.skills.slice(0, 3)">{{ skill }}</span>
+                        <span class="more-skills" *ngIf="worker.skills.length > 3">+{{ worker.skills.length - 3 }} more</span>
+                      </div>
+                    </div>
+                  </div>
               </div>
             </div>
 
@@ -528,7 +575,7 @@
           <div class="pagination-container" *ngIf="!isLoading() && !error() && workers().length > 0">
             <div class="pagination-info">
               <p class="results-count">
-                Showing {{ workers().length }} of {{ totalWorkers() }} professionals
+                Showing {{ workers().length }} of {{ totalWorkers() }} skilled professionals
               </p>
               <p class="page-info">
                 Page {{ getCurrentPage() }} of {{ getLastPage() }}

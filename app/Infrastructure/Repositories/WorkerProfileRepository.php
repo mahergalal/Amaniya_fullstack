@@ -243,6 +243,16 @@ class WorkerProfileRepository implements WorkerProfileRepositoryInterface
             }
         }
 
+        // Apply profession type filter (skilled vs unskilled)
+        if (!empty($criteria['profession_type'])) {
+            $this->applyProfessionTypeFilter($query, $criteria['profession_type']);
+        }
+
+        // Apply exclusion filters for unskilled workers
+        if (!empty($criteria['exclude_profession_types'])) {
+            $this->applyExclusionFilters($query, $criteria);
+        }
+
         // Apply worker_type filter - convert label to enum value
         if (!empty($criteria['worker_type'])) {
             $workerTypeValue = $this->getWorkerTypeEnumValue($criteria['worker_type']);
@@ -379,5 +389,104 @@ class WorkerProfileRepository implements WorkerProfileRepositoryInterface
             }
         }
         return null;
+    }
+
+    /**
+     * Apply profession type filter (skilled vs unskilled)
+     */
+    private function applyProfessionTypeFilter($query, string $professionType): void
+    {
+        if ($professionType === 'skilled') {
+            // Only include skilled professionals
+            $skilledProfessions = \App\Enums\SkilledProfessional::getOptions();
+            $skilledValues = array_column($skilledProfessions, 'value');
+            $query->whereIn('profession', $skilledValues);
+        } elseif ($professionType === 'unskilled') {
+            // Only include unskilled workers
+            $unskilledProfessions = \App\Enums\UnskilledWorker::getOptions();
+            $unskilledValues = array_column($unskilledProfessions, 'value');
+            $query->whereIn('profession', $unskilledValues);
+        }
+    }
+
+    /**
+     * Apply exclusion filters for unskilled workers
+     */
+    private function applyExclusionFilters($query, array $criteria): void
+    {
+        // Exclude unskilled profession types
+        if (!empty($criteria['exclude_profession_types'])) {
+            $excludeTypes = $criteria['exclude_profession_types'];
+            
+            // Handle both string and array inputs
+            if (is_string($excludeTypes)) {
+                $excludeTypes = [$excludeTypes];
+            }
+            
+            if (in_array('unskilled', $excludeTypes)) {
+                // Exclude all unskilled worker professions
+                $unskilledProfessions = \App\Enums\UnskilledWorker::getOptions();
+                $unskilledValues = array_column($unskilledProfessions, 'value');
+                $query->whereNotIn('profession', $unskilledValues);
+            }
+            
+            if (in_array('skilled', $excludeTypes)) {
+                // Exclude all skilled professional professions
+                $skilledProfessions = \App\Enums\SkilledProfessional::getOptions();
+                $skilledValues = array_column($skilledProfessions, 'value');
+                $query->whereNotIn('profession', $skilledValues);
+            }
+        }
+
+        // Exclude specific work types
+        if (!empty($criteria['exclude_work_types'])) {
+            $excludeWorkTypes = $criteria['exclude_work_types'];
+            
+            // Handle both string and array inputs
+            if (is_string($excludeWorkTypes)) {
+                $excludeWorkTypes = explode(',', $excludeWorkTypes);
+                $excludeWorkTypes = array_map('trim', $excludeWorkTypes);
+            }
+            
+            $excludeWorkTypeValues = [];
+            foreach ($excludeWorkTypes as $workType) {
+                $workTypeValue = $this->getWorkerTypeEnumValue($workType);
+                if ($workTypeValue) {
+                    $excludeWorkTypeValues[] = $workTypeValue;
+                }
+            }
+            
+            if (!empty($excludeWorkTypeValues)) {
+                $query->whereNotIn('worker_type', $excludeWorkTypeValues);
+            }
+        }
+
+        // Exclude specific categories (only if they actually exist in the database)
+        if (!empty($criteria['exclude_categories'])) {
+            $excludeCategories = $criteria['exclude_categories'];
+            
+            // Handle both string and array inputs
+            if (is_string($excludeCategories)) {
+                $excludeCategories = explode(',', $excludeCategories);
+                $excludeCategories = array_map('trim', $excludeCategories);
+            }
+            
+            // Only apply exclusions for categories that actually exist in the database
+            $existingCategories = [];
+            foreach ($excludeCategories as $category) {
+                $count = WorkerProfile::where('profession', 'LIKE', "%{$category}%")->count();
+                if ($count > 0) {
+                    $existingCategories[] = $category;
+                }
+            }
+            
+            if (!empty($existingCategories)) {
+                $query->where(function ($q) use ($existingCategories) {
+                    foreach ($existingCategories as $category) {
+                        $q->where('profession', 'NOT LIKE', "%{$category}%");
+                    }
+                });
+            }
+        }
     }
 }
