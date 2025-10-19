@@ -86,12 +86,12 @@ export class HeaderComponent {
           {
             label: 'Freelancer',
             icon: 'pi pi-users',
-            routerLink: '/company/tawteen'
+            routerLink: '/company/freelancers'
           },
           {
             label: 'Professional',
             icon: 'pi pi-users',
-            routerLink: '/company/tawteen'
+            routerLink: '/company/professionals'
           },
         );
       }

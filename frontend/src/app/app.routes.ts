@@ -144,6 +144,14 @@ export const routes: Routes = [
         loadComponent: () => import('./features/tawteen/tawteen.component').then(m => m.TawteenComponent)
       },
       {
+        path: 'freelancers',
+        loadComponent: () => import('./features/company/workers/freelancer-workers/freelancer-workers.component').then(m => m.FreelancerWorkersComponent)
+      },
+      {
+        path: 'professionals',
+        loadComponent: () => import('./features/company/workers/professional-workers/professional-workers.component').then(m => m.ProfessionalWorkersComponent)
+      },
+      {
         path: 'jobs',
         children: [
           {
