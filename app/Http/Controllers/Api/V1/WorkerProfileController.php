@@ -256,8 +256,16 @@ class WorkerProfileController extends Controller
             sort($nationalities);
             sort($locations);
 
-            // Get professions from enum
-            $professionOptions = \App\Enums\Profession::getOptions();
+            // Get professions from enums (combined and sorted)
+            $skilledProfessionals = \App\Enums\SkilledProfessional::getOptions();
+            $unskilledWorkers = \App\Enums\UnskilledWorker::getOptions();
+            $professionOptions = array_merge($skilledProfessionals, $unskilledWorkers);
+            
+            // Sort alphabetically by label
+            usort($professionOptions, function($a, $b) {
+                return strcmp($a['label'], $b['label']);
+            });
+            
             $professions = array_column($professionOptions, 'label');
 
             return $this->success([
@@ -1069,6 +1077,7 @@ class WorkerProfileController extends Controller
                 'phone_number' => $data['phone_number'],
                 'phone_country_code' => $data['phone_country_code'],
                 'nationality' => $data['nationality'],
+                'profession' => $data['profession'] ?? null,
                 'worker_type' => $data['worker_type'] ?? null,
                 'languages' => $data['languages'] ?? [],
             ];

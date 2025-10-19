@@ -10,7 +10,8 @@ use App\Models\User;
 use App\Enums\Country;
 use App\Enums\Gender;
 use App\Enums\ProfessionalLevel;
-use App\Enums\Profession;
+use App\Enums\SkilledProfessional;
+use App\Enums\UnskilledWorker;
 use App\Enums\WorkerType;
 
 /**
@@ -80,7 +81,7 @@ class WorkerProfile extends Model
     protected $casts = [
         'birth_date' => 'date',
         'gender' => Gender::class,
-        'profession' => Profession::class,
+        'profession' => 'string', // Will be either SkilledProfessional or UnskilledWorker
         'worker_type' => WorkerType::class,
         'skills' => 'array',
         'keyskills' => 'array',

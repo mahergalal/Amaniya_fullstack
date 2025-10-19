@@ -14,6 +14,9 @@ use App\Enums\EducationLevel;
 use App\Enums\ProfessionalLevel;
 use App\Enums\NotificationType;
 use App\Enums\Language;
+use App\Enums\SkilledProfessional;
+use App\Enums\UnskilledWorker;
+use App\Enums\Country;
 use Illuminate\Http\JsonResponse;
 
 /**
@@ -102,8 +105,12 @@ class EnumController extends Controller
             'genders' => $this->formatEnumOptions(Gender::cases()),
             'education_levels' => $this->formatEnumOptions(EducationLevel::cases()),
             'professional_levels' => $this->formatEnumOptions(ProfessionalLevel::cases()),
+            'professions' => $this->getCombinedProfessions(),
+            'skilled_professionals' => $this->formatEnumOptions(SkilledProfessional::cases()),
+            'unskilled_workers' => $this->formatEnumOptions(UnskilledWorker::cases()),
             'notification_types' => $this->formatEnumOptions(NotificationType::cases()),
             'languages' => $this->formatEnumOptions(Language::cases()),
+            'countries' => $this->formatEnumOptions(Country::cases()),
         ];
 
         return $this->success($enums, 'Enums retrieved successfully');
@@ -367,6 +374,132 @@ class EnumController extends Controller
     public function languages(): JsonResponse
     {
         return $this->success($this->formatEnumOptions(Language::cases()), 'Languages retrieved successfully');
+    }
+
+    /**
+     * @OA\Get(
+     *     path="/api/v1/enums/skilled-professionals",
+     *     summary="Get skilled professionals enum",
+     *     description="Retrieve all available skilled professional occupations",
+     *     tags={"Enums"},
+     *     @OA\Response(
+     *         response=200,
+     *         description="Successfully retrieved skilled professionals",
+     *         @OA\JsonContent(
+     *             @OA\Property(property="success", type="boolean", example=true),
+     *             @OA\Property(property="message", type="string", example="Skilled professionals retrieved successfully"),
+     *             @OA\Property(
+     *                 property="data",
+     *                 type="array",
+     *                 @OA\Items(ref="#/components/schemas/SkilledProfessionalOption")
+     *             )
+     *         )
+     *     )
+     * )
+     */
+    public function skilledProfessionals(): JsonResponse
+    {
+        return $this->success($this->formatEnumOptions(SkilledProfessional::cases()), 'Skilled professionals retrieved successfully');
+    }
+
+    /**
+     * @OA\Get(
+     *     path="/api/v1/enums/unskilled-workers",
+     *     summary="Get unskilled workers enum",
+     *     description="Retrieve all available unskilled worker occupations",
+     *     tags={"Enums"},
+     *     @OA\Response(
+     *         response=200,
+     *         description="Successfully retrieved unskilled workers",
+     *         @OA\JsonContent(
+     *             @OA\Property(property="success", type="boolean", example=true),
+     *             @OA\Property(property="message", type="string", example="Unskilled workers retrieved successfully"),
+     *             @OA\Property(
+     *                 property="data",
+     *                 type="array",
+     *                 @OA\Items(ref="#/components/schemas/UnskilledWorkerOption")
+     *             )
+     *         )
+     *     )
+     * )
+     */
+    public function unskilledWorkers(): JsonResponse
+    {
+        return $this->success($this->formatEnumOptions(UnskilledWorker::cases()), 'Unskilled workers retrieved successfully');
+    }
+
+    /**
+     * @OA\Get(
+     *     path="/api/v1/enums/countries",
+     *     summary="Get all countries enum",
+     *     description="Retrieve all available countries for nationality and residence",
+     *     tags={"Enums"},
+     *     @OA\Response(
+     *         response=200,
+     *         description="Successfully retrieved all countries",
+     *         @OA\JsonContent(
+     *             @OA\Property(property="success", type="boolean", example=true),
+     *             @OA\Property(property="message", type="string", example="All countries retrieved successfully"),
+     *             @OA\Property(
+     *                 property="data",
+     *                 type="array",
+     *                 @OA\Items(
+     *                     @OA\Property(property="value", type="string", example="uae"),
+     *                     @OA\Property(property="label", type="string", example="United Arab Emirates")
+     *                 )
+     *             )
+     *         )
+     *     )
+     * )
+     */
+    public function countries(): JsonResponse
+    {
+        return $this->success($this->formatEnumOptions(Country::cases()), 'All countries retrieved successfully');
+    }
+
+    /**
+     * @OA\Get(
+     *     path="/api/v1/enums/professions",
+     *     summary="Get all professions enum",
+     *     description="Retrieve all available professions (both skilled and unskilled) in a unified list",
+     *     tags={"Enums"},
+     *     @OA\Response(
+     *         response=200,
+     *         description="Successfully retrieved all professions",
+     *         @OA\JsonContent(
+     *             @OA\Property(property="success", type="boolean", example=true),
+     *             @OA\Property(property="message", type="string", example="All professions retrieved successfully"),
+     *             @OA\Property(
+     *                 property="data",
+     *                 type="array",
+     *                 @OA\Items(ref="#/components/schemas/ProfessionOption")
+     *             )
+     *         )
+     *     )
+     * )
+     */
+    public function professions(): JsonResponse
+    {
+        return $this->success($this->getCombinedProfessions(), 'All professions retrieved successfully');
+    }
+
+    /**
+     * Get combined professions from both skilled and unskilled workers.
+     */
+    private function getCombinedProfessions(): array
+    {
+        $skilledProfessionals = $this->formatEnumOptions(SkilledProfessional::cases());
+        $unskilledWorkers = $this->formatEnumOptions(UnskilledWorker::cases());
+        
+        // Combine both arrays
+        $allProfessions = array_merge($skilledProfessionals, $unskilledWorkers);
+        
+        // Sort alphabetically by label for better user experience
+        usort($allProfessions, function($a, $b) {
+            return strcmp($a['label'], $b['label']);
+        });
+        
+        return $allProfessions;
     }
 
     /**

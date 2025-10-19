@@ -100,7 +100,7 @@ class WorkerProfileResource extends JsonResource
             'phone_country_code' => $this->phone_country_code,
             'formatted_phone' => $this->formatted_phone,
             'nationality' => $this->getCountryLabel($this->nationality),
-            'profession' => $this->profession?->getLabel() ?? $this->profession,
+            'profession' => $this->getProfessionLabel($this->profession),
             'worker_type' => $this->worker_type?->getDisplayName() ?? $this->worker_type,
             
             // Education Records
@@ -321,5 +321,34 @@ class WorkerProfileResource extends JsonResource
 
         // If no match found, return the original value
         return $countryValue;
+    }
+
+    /**
+     * Get the human-readable label for a profession value.
+     */
+    private function getProfessionLabel(?string $professionValue): ?string
+    {
+        if (!$professionValue) {
+            return null;
+        }
+
+        // Check skilled professionals first
+        $skilledProfessions = \App\Enums\SkilledProfessional::getOptions();
+        foreach ($skilledProfessions as $profession) {
+            if ($profession['value'] === $professionValue) {
+                return $profession['label'];
+            }
+        }
+
+        // Check unskilled workers
+        $unskilledWorkers = \App\Enums\UnskilledWorker::getOptions();
+        foreach ($unskilledWorkers as $worker) {
+            if ($worker['value'] === $professionValue) {
+                return $worker['label'];
+            }
+        }
+
+        // If no match found, return the original value
+        return $professionValue;
     }
 }

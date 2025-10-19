@@ -351,7 +351,14 @@ class WorkerProfileRepository implements WorkerProfileRepositoryInterface
      */
     private function getProfessionEnumValue(string $label): ?string
     {
-        $professions = \App\Enums\Profession::getOptions();
+        $skilledProfessionals = \App\Enums\SkilledProfessional::getOptions();
+        $unskilledWorkers = \App\Enums\UnskilledWorker::getOptions();
+        $professions = array_merge($skilledProfessionals, $unskilledWorkers);
+        
+        // Sort alphabetically by label
+        usort($professions, function($a, $b) {
+            return strcmp($a['label'], $b['label']);
+        });
         foreach ($professions as $profession) {
             if ($profession['label'] === $label) {
                 return $profession['value'];

@@ -873,7 +873,7 @@
                 </div>
                 <div class="form-field">
                   <label for="nationality" class="field-label">Nationality</label>
-                  <p-dropdown id="nationality" formControlName="nationality" [options]="nationalityOptions"
+                  <p-dropdown id="nationality" formControlName="nationality" [options]="countries"
                     optionLabel="label" optionValue="value" [filter]="true" 
                     filterPlaceholder="Search nationality" placeholder="Select nationality" 
                     appendTo="body" styleClass="modern-dropdown"></p-dropdown>
@@ -888,6 +888,28 @@
                 <div class="form-field full-width">
                   <label for="phone_number" class="field-label">Phone Number</label>
                   <input pInputText id="phone_number" formControlName="phone_number" class="modern-input" placeholder="Enter your phone number" />
+                </div>
+                <div class="form-field full-width">
+                  <label for="profession" class="field-label">Profession</label>
+                  <p-dropdown 
+                    id="profession"
+                    formControlName="profession"
+                    [options]="professions"
+                    optionLabel="label"
+                    optionValue="value"
+                    placeholder="Select your profession..."
+                    [filter]="true"
+                    filterPlaceholder="Search professions"
+                    appendTo="body"
+                    styleClass="modern-dropdown">
+                    <ng-template pTemplate="item" let-option>
+                      <div class="flex items-center justify-between">
+                        <span>{{ option.label }}</span>
+                        <small class="text-gray-500 ml-2">{{ option.category }}</small>
+                      </div>
+                    </ng-template>
+                  </p-dropdown>
+                  <small class="field-help">Select your profession from the dropdown</small>
                 </div>
                 <div class="form-field full-width">
                   <label for="languages" class="field-label">Languages</label>
@@ -1255,7 +1277,7 @@
                       </div>
                       <div class="form-field">
                         <label [for]="'nationality_' + i" class="field-label">Nationality</label>
-                        <p-dropdown [id]="'nationality_' + i" formControlName="nationality" [options]="nationalityOptions"
+                        <p-dropdown [id]="'nationality_' + i" formControlName="nationality" [options]="countries"
                           optionLabel="label" optionValue="value" [filter]="true" 
                           filterPlaceholder="Search nationality" placeholder="Select nationality" 
                           appendTo="body" styleClass="modern-dropdown"></p-dropdown>
@@ -1281,6 +1303,27 @@
                       <div class="form-field">
                         <label [for]="'phone_country_code_' + i" class="field-label">Country Code</label>
                         <input pInputText [id]="'phone_country_code_' + i" formControlName="phone_country_code" class="modern-input" placeholder="+967" />
+                      </div>
+                      <div class="form-field full-width">
+                        <label [for]="'profession_' + i" class="field-label">Profession</label>
+                        <p-dropdown 
+                          [id]="'profession_' + i"
+                          formControlName="profession"
+                          [options]="professions"
+                          optionLabel="label"
+                          optionValue="value"
+                          placeholder="Select your profession..."
+                          [filter]="true"
+                          filterPlaceholder="Search professions"
+                          styleClass="modern-dropdown">
+                          <ng-template pTemplate="item" let-option>
+                            <div class="flex items-center justify-between">
+                              <span>{{ option.label }}</span>
+                              <small class="text-gray-500 ml-2">{{ option.category }}</small>
+                            </div>
+                          </ng-template>
+                        </p-dropdown>
+                        <small class="field-help">Select your profession from the dropdown</small>
                       </div>
                       <div class="form-field full-width">
                         <label [for]="'languages_' + i" class="field-label">Languages</label>

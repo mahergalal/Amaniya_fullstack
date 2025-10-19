@@ -60,36 +60,76 @@ class WorkerProfileFactory extends Factory
 
         // Get enum values for countries and professions
         $countryValues = array_column(\App\Enums\Country::getOptions(), 'value');
-        $professionValues = array_column(\App\Enums\Profession::getOptions(), 'value');
+        $skilledProfessions = \App\Enums\SkilledProfessional::values();
+        $unskilledProfessions = \App\Enums\UnskilledWorker::values();
+        $workerTypes = \App\Enums\WorkerType::values();
+        
+        // Determine if this should be a skilled or unskilled worker (50/50 split)
+        $isSkilled = rand(0, 1) === 1;
         
         return [
             'user_id' => User::factory(),
             'nationality' => $this->faker->randomElement($countryValues),
             'country_of_residence' => $this->faker->randomElement($countryValues),
-            'profession' => $this->faker->randomElement($professionValues),
-            'education' => $this->faker->randomElement([
-                'High School',
-                'Bachelor\'s Degree in Computer Science',
-                'Bachelor\'s Degree in Engineering',
-                'Master\'s Degree in Computer Science',
-                'Master\'s Degree in Software Engineering',
-                'PhD in Computer Science',
-                'Bootcamp Graduate',
-                'Self-taught'
-            ]),
-            'experience' => $this->faker->numberBetween(0, 15),
-            'skills' => $this->faker->randomElements($skills, $this->faker->numberBetween(3, 8)),
-            'interests' => $this->faker->randomElements([
-                'Web Development', 'Mobile Development', 'Machine Learning', 
-                'Data Science', 'DevOps', 'Cloud Computing', 'Cybersecurity',
-                'UI/UX Design', 'Game Development', 'Blockchain'
-            ], $this->faker->numberBetween(2, 5)),
+            'profession' => $isSkilled ? 
+                $this->faker->randomElement($skilledProfessions) : 
+                $this->faker->randomElement($unskilledProfessions),
+            'worker_type' => $this->faker->randomElement($workerTypes),
+            'education' => $isSkilled ? 
+                $this->faker->randomElement([
+                    'Bachelor\'s Degree in Computer Science',
+                    'Bachelor\'s Degree in Engineering',
+                    'Master\'s Degree in Computer Science',
+                    'Master\'s Degree in Software Engineering',
+                    'PhD in Computer Science',
+                    'Master\'s Degree in Business Administration',
+                    'Bachelor\'s Degree in Medicine',
+                    'Master\'s Degree in Finance'
+                ]) :
+                $this->faker->randomElement([
+                    'High School Diploma',
+                    'Technical Certificate',
+                    'Vocational Training',
+                    'Secondary Education',
+                    'Trade School Certificate',
+                    'On-the-job Training',
+                    'Apprenticeship Program',
+                    'Basic Education'
+                ]),
+            'experience' => $isSkilled ? 
+                $this->faker->numberBetween(2, 15) : 
+                $this->faker->numberBetween(1, 8),
+            'skills' => $isSkilled ? 
+                $this->faker->randomElements($skills, $this->faker->numberBetween(4, 8)) :
+                $this->faker->randomElements([
+                    'Manual Labor', 'Customer Service', 'Teamwork', 'Safety', 'Communication',
+                    'Problem Solving', 'Time Management', 'Physical Fitness', 'Attention to Detail',
+                    'Equipment Operation', 'Quality Control', 'Maintenance', 'Organization'
+                ], $this->faker->numberBetween(3, 6)),
+            'interests' => $isSkilled ? 
+                $this->faker->randomElements([
+                    'Web Development', 'Mobile Development', 'Machine Learning', 
+                    'Data Science', 'DevOps', 'Cloud Computing', 'Cybersecurity',
+                    'UI/UX Design', 'Game Development', 'Blockchain', 'Leadership',
+                    'Innovation', 'Strategic Planning', 'Team Management'
+                ], $this->faker->numberBetween(3, 6)) :
+                $this->faker->randomElements([
+                    'Physical Work', 'Team Collaboration', 'Safety', 'Reliability',
+                    'Customer Service', 'Communication', 'Problem Solving', 'Flexibility',
+                    'Hands-on Work', 'Quality Control', 'Efficiency', 'Attention to Detail',
+                    'Community Service', 'Helping Others', 'Practical Skills', 'Work-Life Balance'
+                ], $this->faker->numberBetween(3, 5)),
             'cv_path' => null,
             
             // Comprehensive Profile Fields
             'education_records' => $this->generateEducationRecords(),
             'work_experiences' => $this->generateWorkExperiences(),
-            'desired_professional_level' => $this->faker->randomElement(['entry', 'junior', 'mid_level', 'senior', 'lead', 'executive']),
+            'desired_professional_level' => $isSkilled ? 
+                $this->faker->randomElement(['mid_level', 'senior', 'lead', 'executive']) :
+                $this->faker->randomElement(['entry', 'junior']),
+            'expected_salary' => $isSkilled ? 
+                $this->faker->numberBetween(12000, 35000) : 
+                $this->faker->numberBetween(3000, 12000),
             'desired_job_titles' => $this->faker->randomElements($jobTitles, $this->faker->numberBetween(1, 3)),
             'desired_countries' => $this->faker->randomElements([
                 'United States', 'Canada', 'United Kingdom', 'Germany', 'France', 

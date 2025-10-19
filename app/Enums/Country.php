@@ -439,6 +439,22 @@ enum Country: string
         };
     }
 
+    /**
+     * Get the display name for the country (alias for getLabel).
+     */
+    public function getDisplayName(): string
+    {
+        return $this->getLabel();
+    }
+
+    /**
+     * Get the description for the country.
+     */
+    public function getDescription(): string
+    {
+        return "Country: " . $this->getLabel();
+    }
+
     public static function getOptions(): array
     {
         return array_map(function (self $country) {

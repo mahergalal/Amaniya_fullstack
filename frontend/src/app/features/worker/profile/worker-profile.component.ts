@@ -30,6 +30,7 @@ import { HeaderComponent } from '../../../shared/components/header/header.compon
 import { FooterComponent } from '../../../shared/components/footer/footer.component';
 import { WorkerProfileService } from '../../../core/services/worker-profile.service';
 import { AuthService } from '../../../core/services/auth.service';
+import { EnumService } from '../../../core/services/enum.service';
 import { WorkerProfile, EducationRecord, WorkExperience, WorkerType } from '../../../core/models';
 import { MessageService } from 'primeng/api';
 
@@ -72,6 +73,7 @@ import { MessageService } from 'primeng/api';
 export class WorkerProfileComponent implements OnInit, AfterViewInit {
   private workerProfileService = inject(WorkerProfileService);
   private authService = inject(AuthService);
+  private enumService = inject(EnumService);
   private fb = inject(FormBuilder);
   private messageService = inject(MessageService);
   private cdr = inject(ChangeDetectorRef);
@@ -997,6 +999,12 @@ export class WorkerProfileComponent implements OnInit, AfterViewInit {
     { label: 'Micronesia', value: 'micronesia' }
   ];
 
+  // Profession options
+  professions: any[] = [];
+
+  // Country options
+  countries: any[] = [];
+
   // Language options
   languages = [
     // Major International Languages
@@ -1046,6 +1054,8 @@ export class WorkerProfileComponent implements OnInit, AfterViewInit {
   ngOnInit(): void {
     console.log('WorkerProfileComponent: Initializing...');
     this.initializeForms();
+    this.loadProfessions();
+    this.loadCountries();
     this.loadProfile();
   }
 
@@ -1076,6 +1086,7 @@ export class WorkerProfileComponent implements OnInit, AfterViewInit {
       gender: [''],
       phone_number: [''],
       nationality: [''],
+      profession: [''],
       worker_type: [''],
       languages: [[]],
       bio: ['', [Validators.maxLength(500)]]
@@ -1135,6 +1146,80 @@ export class WorkerProfileComponent implements OnInit, AfterViewInit {
     });
   }
 
+  private loadProfessions(): void {
+    console.log('WorkerProfileComponent: Loading professions...');
+    this.enumService.getAllProfessions().subscribe({
+      next: (response) => {
+        if (response.success && response.data) {
+          this.professions = response.data;
+          console.log('Loaded professions:', this.professions.length);
+        }
+      },
+      error: (error) => {
+        console.error('Error loading professions:', error);
+        // Fallback to empty array
+        this.professions = [];
+      }
+    });
+  }
+
+  private loadCountries(): void {
+    console.log('WorkerProfileComponent: Loading countries...');
+    this.enumService.getCountries().subscribe({
+      next: (response) => {
+        if (response.success && response.data) {
+          this.countries = response.data;
+          console.log('Loaded countries:', this.countries.length);
+        }
+      },
+      error: (error) => {
+        console.error('Error loading countries:', error);
+        // Fallback to empty array
+        this.countries = [];
+      }
+    });
+  }
+
+  private convertLanguageDisplayNamesToValues(languages: string[] | { [key: string]: string; }): string[] {
+    if (!languages) {
+      return [];
+    }
+
+    let languageArray: string[] = [];
+
+    // Handle array format
+    if (Array.isArray(languages)) {
+      languageArray = languages;
+    }
+    // Handle object format (with proficiency levels)
+    else if (typeof languages === 'object') {
+      languageArray = Object.keys(languages);
+    }
+
+    const convertedLanguages = languageArray.map(lang => {
+      // Find the language option that matches the display name
+      const languageOption = this.languages.find(option => option.label === lang);
+      const convertedValue = languageOption ? languageOption.value : lang.toLowerCase();
+      console.log(`Converting language: "${lang}" -> "${convertedValue}"`);
+      return convertedValue;
+    }).filter(lang => lang); // Remove any empty values
+
+    console.log('Language conversion result:', convertedLanguages);
+    return convertedLanguages;
+  }
+
+  private convertNationalityDisplayNameToValue(nationality: string): string {
+    if (!nationality) {
+      return '';
+    }
+
+    // Find the country option that matches the display name
+    const countryOption = this.countries.find(option => option.label === nationality);
+    const convertedValue = countryOption ? countryOption.value : nationality.toLowerCase().replace(/\s+/g, '_');
+    console.log(`Converting nationality: "${nationality}" -> "${convertedValue}"`);
+    return convertedValue;
+  }
+
   private loadProfile(): void {
     console.log('WorkerProfileComponent: Loading profile...');
     // Add cache-busting parameter to force fresh data
@@ -1188,9 +1273,10 @@ export class WorkerProfileComponent implements OnInit, AfterViewInit {
       birth_date: profile.birth_date ? new Date(profile.birth_date) : null,
       gender: profile.gender || '',
       phone_number: profile.phone_number || '',
-      nationality: profile.nationality || '',
+      nationality: this.convertNationalityDisplayNameToValue(profile.nationality || ''),
+      profession: profile.profession || '',
       worker_type: profile.worker_type || '',
-      languages: profile.languages || [],
+      languages: this.convertLanguageDisplayNamesToValues(profile.languages || []),
       bio: profile.bio || ''
     });
 
@@ -1232,11 +1318,11 @@ export class WorkerProfileComponent implements OnInit, AfterViewInit {
       full_name: profile.full_name,
       date_of_birth: profile.birth_date,
       gender: profile.gender,
-      nationality: profile.nationality,
+      nationality: this.convertNationalityDisplayNameToValue(profile.nationality || ''),
       location: this.getCountryDropdownValue(profile.country_of_residence || ''),
       phone_number: profile.phone_number,
       phone_country_code: profile.phone_country_code || '+967',
-      languages: profile.languages || []
+      languages: this.convertLanguageDisplayNamesToValues(profile.languages || [])
     }];
     this.populatePersonalInformationForm(personalInfo);
 
@@ -1573,21 +1659,28 @@ export class WorkerProfileComponent implements OnInit, AfterViewInit {
         
         console.log('Formatted birth_date being sent:', birthDate);
         
+        // Filter out empty language values and ensure they're valid
+        const languages = (personalRecord?.languages || []).filter((lang: string) => lang && lang.trim() !== '');
+        
         formData = {
           first_name: personalRecord?.first_name || '',
           last_name: personalRecord?.last_name || '',
           birth_date: birthDate,
           gender: personalRecord?.gender || '',
           nationality: personalRecord?.nationality || '',
+          profession: personalRecord?.profession || '',
           worker_type: personalRecord?.worker_type || '',
           country_of_residence: this.getCountryNameFromValue(personalRecord?.location || ''),
           phone_number: personalRecord?.phone_number || '',
           phone_country_code: personalRecord?.phone_country_code || '+967',
-          languages: personalRecord?.languages || []
+          languages: languages
         };
         
         console.log('Personal information form data being sent:', formData);
-        console.log('Languages being sent:', personalRecord?.languages);
+        console.log('Original languages:', personalRecord?.languages);
+        console.log('Filtered languages:', languages);
+        console.log('Profession being sent:', personalRecord?.profession);
+        console.log('Full personal record:', personalRecord);
         break;
       default:
         return;
@@ -2988,6 +3081,7 @@ export class WorkerProfileComponent implements OnInit, AfterViewInit {
       date_of_birth: [record.date_of_birth ? new Date(record.date_of_birth) : null],
       gender: [record.gender || ''],
       nationality: [record.nationality || ''],
+      profession: [record.profession || ''],
       worker_type: [record.worker_type || ''],
       location: [record.location || ''],
       phone_number: [record.phone_number || ''],

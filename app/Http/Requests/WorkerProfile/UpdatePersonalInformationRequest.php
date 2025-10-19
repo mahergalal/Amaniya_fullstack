@@ -5,6 +5,9 @@ namespace App\Http\Requests\WorkerProfile;
 use Illuminate\Foundation\Http\FormRequest;
 use App\Enums\Language;
 use App\Enums\WorkerType;
+use App\Enums\SkilledProfessional;
+use App\Enums\UnskilledWorker;
+use App\Enums\Country;
 
 /**
  * Update Personal Information Request
@@ -56,7 +59,12 @@ class UpdatePersonalInformationRequest extends FormRequest
             'nationality' => [
                 'nullable',
                 'string',
-                'max:100'
+                Country::getValidationRule()
+            ],
+            'profession' => [
+                'nullable',
+                'string',
+                'in:' . implode(',', array_merge(SkilledProfessional::values(), UnskilledWorker::values()))
             ],
             'worker_type' => [
                 'nullable',
@@ -104,6 +112,8 @@ class UpdatePersonalInformationRequest extends FormRequest
             'phone_country_code.regex' => 'Country code must be in format +123.',
             'languages.max' => 'Maximum 10 languages allowed.',
             'languages.*.in' => 'Invalid language selected.',
+            'nationality.in' => 'Invalid nationality selected.',
+            'profession.in' => 'Invalid profession selected.',
             'worker_type.in' => 'Invalid worker type selected.',
         ];
     }
@@ -122,6 +132,7 @@ class UpdatePersonalInformationRequest extends FormRequest
             'gender' => 'gender',
             'phone_number' => 'phone number',
             'phone_country_code' => 'country code',
+            'profession' => 'profession',
             'languages' => 'languages',
             'languages.*' => 'language',
         ];

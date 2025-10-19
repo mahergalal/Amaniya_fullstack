@@ -5,7 +5,8 @@ namespace App\Http\Requests\WorkerProfile;
 use Illuminate\Foundation\Http\FormRequest;
 use App\Enums\Skill;
 use App\Enums\Interest;
-use App\Enums\Profession;
+use App\Enums\SkilledProfessional;
+use App\Enums\UnskilledWorker;
 use App\Enums\JobTitle;
 use App\Enums\Country;
 
@@ -49,7 +50,8 @@ class UpdateWorkerProfileRequest extends FormRequest
             ],
         'profession' => [
             'sometimes',
-            Profession::getValidationRule()
+            'string',
+            'in:' . implode(',', array_merge(SkilledProfessional::values(), UnskilledWorker::values()))
         ],
         'desired_job_titles.*' => [
             'sometimes',

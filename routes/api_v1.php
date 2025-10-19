@@ -303,6 +303,10 @@ Route::prefix('enums')->name('enums.')->group(function () {
     Route::get('genders', [EnumController::class, 'genders'])->name('genders');
     Route::get('education-levels', [EnumController::class, 'educationLevels'])->name('education-levels');
     Route::get('professional-levels', [EnumController::class, 'professionalLevels'])->name('professional-levels');
+    Route::get('professions', [EnumController::class, 'professions'])->name('professions');
+    Route::get('skilled-professionals', [EnumController::class, 'skilledProfessionals'])->name('skilled-professionals');
+    Route::get('unskilled-workers', [EnumController::class, 'unskilledWorkers'])->name('unskilled-workers');
+    Route::get('countries', [EnumController::class, 'countries'])->name('countries');
     Route::get('notification-types', [EnumController::class, 'notificationTypes'])->name('notification-types');
     Route::get('languages', [EnumController::class, 'languages'])->name('languages');
 });
