@@ -154,7 +154,7 @@ export class TawteenComponent implements OnInit, AfterViewInit {
   constructor() {
     this.searchForm = this.fb.group({
       skills: [''],
-      nationality: ['United Arab Emirates'], // Default to United Arab Emirates for Tawteen
+      nationality: ['uae'], // Default to 'uae' for Tawteen (matches database value)
       location: [''],
       profession: [''],
       min_experience: [null],
@@ -326,13 +326,13 @@ export class TawteenComponent implements OnInit, AfterViewInit {
       searchParams.search = this.generalSearch();
     }
 
-    // Always filter by United Arab Emirates nationality for Tawteen
+    // Always filter by UAE nationality for Tawteen
     const formValue = this.searchForm.value;
     if (formValue.nationality) {
       searchParams.nationality = formValue.nationality;
     } else {
-      // Default to United Arab Emirates if no nationality is set
-      searchParams.nationality = 'United Arab Emirates';
+      // Default to 'uae' if no nationality is set
+      searchParams.nationality = 'uae';
     }
 
     // Add other form filters
@@ -462,7 +462,7 @@ export class TawteenComponent implements OnInit, AfterViewInit {
   onClearFilters(): void {
     this.searchForm.reset({
       skills: '',
-      nationality: 'United Arab Emirates', // Keep United Arab Emirates as default for Tawteen
+      nationality: 'uae', // Keep 'uae' as default for Tawteen
       location: '',
       profession: '',
       min_experience: null,
@@ -1217,5 +1217,24 @@ export class TawteenComponent implements OnInit, AfterViewInit {
     return !!(formValue.skills || formValue.location || formValue.nationality || 
               formValue.profession || formValue.min_experience || formValue.max_experience || 
               formValue.education || formValue.category);
+  }
+
+  // UAE Nationals Statistics Methods
+  getUniqueProfessions(): number {
+    const professions = new Set(this.workers().map(worker => worker.profession));
+    return professions.size;
+  }
+
+  getAverageExperience(): number {
+    const workersWithExperience = this.workers().filter(worker => worker.experience && worker.experience > 0);
+    if (workersWithExperience.length === 0) return 0;
+    
+    const totalExperience = workersWithExperience.reduce((sum, worker) => sum + (worker.experience || 0), 0);
+    return Math.round(totalExperience / workersWithExperience.length);
+  }
+
+  getLocationsCount(): number {
+    const locations = new Set(this.workers().map(worker => worker.country_of_residence).filter(Boolean));
+    return locations.size;
   }
 }

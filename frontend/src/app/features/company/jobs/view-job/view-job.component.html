@@ -1,0 +1,346 @@
+<app-header></app-header>
+
+<p-toast></p-toast>
+
+<main class="company-profile-page min-h-screen">
+  <!-- Hero Section -->
+  <section class="profile-hero-section">
+    <div class="hero-bg">
+      <div class="hero-overlay"></div>
+      <div class="hero-pattern"></div>
+    </div>
+    
+    <div class="container mx-auto px-4 relative z-10">
+      <div class="hero-content">
+        <div class="profile-header-card">
+          <!-- Job Header -->
+          <div class="company-identity">
+            <div class="logo-section">
+              <div class="logo-container">
+                <div class="logo-placeholder">
+                  <i class="pi pi-briefcase"></i>
+                  <span>Job Details</span>
+                </div>
+              </div>
+            </div>
+            
+            <div class="company-info">
+              <div class="company-header-row">
+                <h1 class="company-name">
+                  <span>{{ job()?.title || 'Loading...' }}</span>
+                </h1>
+                <button 
+                  pButton 
+                  label="Back to Jobs" 
+                  icon="pi pi-arrow-left"
+                  (click)="onBack()"
+                  class="edit-identity-btn desktop-edit-btn">
+                </button>
+              </div>
+              
+              <div class="company-meta">
+                <div class="meta-item">
+                  <span class="meta-label">Status:</span>
+                  <p-tag 
+                    [value]="getJobStatusLabel(job()?.status || '')" 
+                    [severity]="getJobStatusSeverity(job()?.status || '')">
+                  </p-tag>
+                </div>
+                
+                <div class="meta-item">
+                  <span class="meta-label">Type:</span>
+                  <span class="meta-value">{{ getJobTypeLabel(job()?.type || '') }}</span>
+                </div>
+                
+                <div class="meta-item">
+                  <span class="meta-label">Location:</span>
+                  <span class="meta-value">{{ job()?.location }}</span>
+                </div>
+                
+                <div class="meta-item">
+                  <span class="meta-label">Salary:</span>
+                  <span class="meta-value">{{ formatSalary(job()?.salary_min, job()?.salary_max) }}</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Profile Content Section -->
+  <section class="profile-content-section">
+    <div class="container mx-auto px-4">
+      <div class="profile-grid">
+        
+        <!-- Main Content -->
+        <div class="main-column">
+          
+          <!-- Job Details Card -->
+          <div class="profile-card">
+            <div class="card-header">
+              <h2 class="card-title">
+                <i class="pi pi-file-text"></i>
+                Job Details
+              </h2>
+              @if (!isEditing()) {
+                <button 
+                  pButton 
+                  label="Edit Job" 
+                  icon="pi pi-pencil"
+                  (click)="onEdit()"
+                  class="edit-btn">
+                </button>
+              }
+            </div>
+            
+            <div class="card-content">
+              <form [formGroup]="jobForm" class="space-y-6">
+                
+                <!-- Title and Status Row -->
+                <div class="location-details">
+                  <div class="detail-item">
+                    <label class="detail-label">Job Title</label>
+                    @if (isEditing()) {
+                      <input 
+                        pInputText 
+                        formControlName="title"
+                        placeholder="Enter job title"
+                        class="detail-input">
+                    } @else {
+                      <div class="detail-value">{{ job()?.title }}</div>
+                    }
+                  </div>
+
+                  <div class="detail-item">
+                    <label class="detail-label">Status</label>
+                    @if (isEditing()) {
+                      <p-dropdown 
+                        formControlName="status"
+                        [options]="jobStatuses"
+                        placeholder="Select status"
+                        styleClass="detail-dropdown">
+                      </p-dropdown>
+                    } @else {
+                      <div class="detail-value">
+                        <p-tag 
+                          [value]="getJobStatusLabel(job()?.status || '')" 
+                          [severity]="getJobStatusSeverity(job()?.status || '')">
+                        </p-tag>
+                      </div>
+                    }
+                  </div>
+                </div>
+
+                <!-- Type and Location Row -->
+                <div class="location-details">
+                  <div class="detail-item">
+                    <label class="detail-label">Job Type</label>
+                    @if (isEditing()) {
+                      <p-dropdown 
+                        formControlName="type"
+                        [options]="jobTypes"
+                        placeholder="Select job type"
+                        styleClass="detail-dropdown">
+                      </p-dropdown>
+                    } @else {
+                      <div class="detail-value">{{ getJobTypeLabel(job()?.type || '') }}</div>
+                    }
+                  </div>
+
+                  <div class="detail-item">
+                    <label class="detail-label">Location</label>
+                    @if (isEditing()) {
+                      <input 
+                        pInputText 
+                        formControlName="location"
+                        placeholder="Enter job location"
+                        class="detail-input">
+                    } @else {
+                      <div class="detail-value">{{ job()?.location }}</div>
+                    }
+                  </div>
+                </div>
+
+                <!-- Salary Range Row -->
+                <div class="location-details">
+                  <div class="detail-item">
+                    <label class="detail-label">Minimum Salary</label>
+                    @if (isEditing()) {
+                      <p-inputNumber 
+                        formControlName="salary_min"
+                        mode="currency"
+                        currency="USD"
+                        locale="en-US"
+                        placeholder="Enter minimum salary"
+                        styleClass="detail-input">
+                      </p-inputNumber>
+                    } @else {
+                      <div class="detail-value">${{ job()?.salary_min?.toLocaleString() || 'Not specified' }}</div>
+                    }
+                  </div>
+
+                  <div class="detail-item">
+                    <label class="detail-label">Maximum Salary</label>
+                    @if (isEditing()) {
+                      <p-inputNumber 
+                        formControlName="salary_max"
+                        mode="currency"
+                        currency="USD"
+                        locale="en-US"
+                        placeholder="Enter maximum salary"
+                        styleClass="detail-input">
+                      </p-inputNumber>
+                    } @else {
+                      <div class="detail-value">${{ job()?.salary_max?.toLocaleString() || 'Not specified' }}</div>
+                    }
+                  </div>
+                </div>
+
+                <!-- Description -->
+                <div class="about-content">
+                  <div class="detail-item">
+                    <label class="detail-label">Job Description</label>
+                    @if (isEditing()) {
+                      <textarea 
+                        pInputTextarea 
+                        formControlName="description"
+                        placeholder="Enter detailed job description"
+                        rows="6"
+                        class="about-textarea">
+                      </textarea>
+                    } @else {
+                      <div class="about-text">{{ job()?.description }}</div>
+                    }
+                  </div>
+                </div>
+
+                <!-- Requirements -->
+                <div class="about-content">
+                  <div class="detail-item">
+                    <label class="detail-label">Requirements</label>
+                    @if (isEditing()) {
+                      <textarea 
+                        pInputTextarea 
+                        formControlName="requirements"
+                        placeholder="Enter job requirements"
+                        rows="4"
+                        class="about-textarea">
+                      </textarea>
+                    } @else {
+                      <div class="about-text">{{ job()?.requirements }}</div>
+                    }
+                  </div>
+                </div>
+
+                <!-- Form Actions -->
+                @if (isEditing()) {
+                  <div class="edit-actions">
+                    <button 
+                      pButton 
+                      label="Save Changes" 
+                      icon="pi pi-check"
+                      (click)="onSave()"
+                      class="save-btn">
+                    </button>
+                    <button 
+                      pButton 
+                      label="Cancel" 
+                      icon="pi pi-times"
+                      (click)="onCancel()"
+                      class="cancel-btn">
+                    </button>
+                  </div>
+                }
+              </form>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Column -->
+        <div class="right-column">
+          
+          <!-- Statistics Card -->
+          <div class="profile-card">
+            <div class="card-header">
+              <h3 class="card-title">
+                <i class="pi pi-chart-bar"></i>
+                Statistics
+              </h3>
+            </div>
+            <div class="card-content">
+              <div class="stats-grid">
+                <div class="stat-item">
+                  <div class="stat-number">{{ job()?.applications_count || 0 }}</div>
+                  <div class="stat-label">Applications</div>
+                </div>
+
+                <div class="stat-item">
+                  <div class="stat-number">{{ job()?.views_count || 0 }}</div>
+                  <div class="stat-label">Views</div>
+                </div>
+
+                <div class="stat-item">
+                  <div class="stat-number">{{ formatDate(job()?.created_at || '') }}</div>
+                  <div class="stat-label">Posted Date</div>
+                </div>
+
+                <div class="stat-item">
+                  <div class="stat-number">Active</div>
+                  <div class="stat-label">Status</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Quick Actions Card -->
+          <div class="profile-card">
+            <div class="card-header">
+              <h3 class="card-title">
+                <i class="pi pi-cog"></i>
+                Quick Actions
+              </h3>
+            </div>
+            <div class="card-content">
+              <div class="location-details">
+                <div class="detail-item">
+                  <button 
+                    pButton 
+                    label="View Applications" 
+                    icon="pi pi-users"
+                    class="edit-btn"
+                    style="width: 100%;">
+                  </button>
+                </div>
+                
+                <div class="detail-item">
+                  <button 
+                    pButton 
+                    label="Share Job" 
+                    icon="pi pi-share-alt"
+                    class="edit-btn"
+                    style="width: 100%;">
+                  </button>
+                </div>
+                
+                <div class="detail-item">
+                  <button 
+                    pButton 
+                    label="Delete Job" 
+                    icon="pi pi-trash"
+                    (click)="onDelete()"
+                    class="edit-btn"
+                    style="width: 100%; background: linear-gradient(135deg, #dc2626 0%, #b91c1c 100%);">
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<app-footer></app-footer>

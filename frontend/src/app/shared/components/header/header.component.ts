@@ -131,9 +131,9 @@ export class HeaderComponent {
         }
          else if (user.role === 'company_admin' || user.role === 'hr_company') {
           baseItems.push({
-            label: 'Post Job',
+            label: 'Posted Jobs',
             icon: 'pi pi-plus-circle',
-            routerLink: '/company/jobs/create'
+            routerLink: '/company/jobs'
           });
           baseItems.push({
             label: 'Applications',

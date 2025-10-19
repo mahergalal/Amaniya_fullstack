@@ -1,27 +1,291 @@
-import { Component } from '@angular/core';
+import { Component, inject, OnInit, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { RouterModule } from '@angular/router';
+import { RouterModule, Router } from '@angular/router';
+import { FormBuilder, FormGroup, ReactiveFormsModule, FormsModule } from '@angular/forms';
+import { InputTextModule } from 'primeng/inputtext';
+import { ButtonModule } from 'primeng/button';
+import { DropdownModule } from 'primeng/dropdown';
+import { PaginatorModule, PaginatorState } from 'primeng/paginator';
+import { SkeletonModule } from 'primeng/skeleton';
+import { CardModule } from 'primeng/card';
+import { TagModule } from 'primeng/tag';
+import { BadgeModule } from 'primeng/badge';
+import { TooltipModule } from 'primeng/tooltip';
+import { ConfirmDialogModule } from 'primeng/confirmdialog';
+import { ToastModule } from 'primeng/toast';
+import { ConfirmationService, MessageService } from 'primeng/api';
 import { HeaderComponent } from '../../../shared/components/header/header.component';
 import { FooterComponent } from '../../../shared/components/footer/footer.component';
-import { ButtonModule } from 'primeng/button';
+import { JobService } from '../../../core/services/job.service';
+import { AuthService } from '../../../core/services/auth.service';
+import { Job, JobType, JobStatus } from '../../../core/models';
 
 @Component({
   selector: 'app-company-jobs',
   standalone: true,
-  imports: [CommonModule, RouterModule, HeaderComponent, FooterComponent, ButtonModule],
-  template: `
-    <app-header></app-header>
-    <main class="min-h-screen bg-gray-50">
-      <div class="container mx-auto px-4 py-8">
-        <div class="flex justify-between items-center mb-6">
-          <h1 class="text-3xl font-bold">My Jobs</h1>
-          <button pButton label="Post New Job" icon="pi pi-plus" routerLink="create"></button>
-        </div>
-        <p>Manage your job postings here.</p>
-      </div>
-    </main>
-    <app-footer></app-footer>
-  `
+  imports: [
+    CommonModule,
+    RouterModule,
+    ReactiveFormsModule,
+    FormsModule,
+    InputTextModule,
+    ButtonModule,
+    DropdownModule,
+    PaginatorModule,
+    SkeletonModule,
+    CardModule,
+    TagModule,
+    BadgeModule,
+    TooltipModule,
+    ConfirmDialogModule,
+    ToastModule,
+    HeaderComponent,
+    FooterComponent
+  ],
+  providers: [ConfirmationService, MessageService],
+  templateUrl: './company-jobs.component.html',
+  styleUrl: './company-jobs.component.scss'
 })
-export class CompanyJobsComponent {}
+export class CompanyJobsComponent implements OnInit {
+  private fb = inject(FormBuilder);
+  private jobService = inject(JobService);
+  private authService = inject(AuthService);
+  private router = inject(Router);
+  private confirmationService = inject(ConfirmationService);
+  private messageService = inject(MessageService);
+
+  filterForm: FormGroup;
+  jobs = signal<Job[]>([]);
+  isLoading = signal<boolean>(false);
+  
+  totalRecords = signal<number>(0);
+  currentPage = signal<number>(1);
+  perPage = signal<number>(12);
+
+  // Company info
+  currentUser = this.authService.currentUser;
+  companyName = signal<string>('');
+
+  jobTypes = [
+    { label: 'All Types', value: null },
+    { label: 'Full Time', value: JobType.FULL_TIME },
+    { label: 'Part Time', value: JobType.PART_TIME },
+    { label: 'Contract', value: JobType.CONTRACT },
+    { label: 'Freelance', value: JobType.FREELANCE },
+    { label: 'Internship', value: JobType.INTERNSHIP }
+  ];
+
+  jobStatuses = [
+    { label: 'All Statuses', value: null },
+    { label: 'Active', value: JobStatus.ACTIVE },
+    { label: 'Draft', value: JobStatus.DRAFT },
+    { label: 'Paused', value: JobStatus.PAUSED },
+    { label: 'Closed', value: JobStatus.CLOSED }
+  ];
+
+  constructor() {
+    this.filterForm = this.fb.group({
+      search: [''],
+      type: [null],
+      status: [null]
+    });
+  }
+
+  ngOnInit(): void {
+    // Get company name from current user
+    const user = this.currentUser();
+    if (user?.company) {
+      this.companyName.set(user.company.name || 'Your Company');
+    }
+    
+    this.loadJobs();
+    
+    // Watch for filter changes
+    this.filterForm.valueChanges.subscribe(() => {
+      // Don't auto-search, wait for button click
+    });
+  }
+
+  loadJobs(): void {
+    this.isLoading.set(true);
+    
+    const formValue = this.filterForm.value;
+    
+    // Use the dedicated company jobs endpoint
+    const params = {
+      search: formValue.search ? formValue.search.trim() : undefined,
+      type: formValue.type,
+      status: formValue.status,
+      page: this.currentPage(),
+      per_page: this.perPage()
+    };
+
+    // Remove empty values
+    Object.keys(params).forEach(key => {
+      const typedKey = key as keyof typeof params;
+      if (params[typedKey] === null || params[typedKey] === '' || params[typedKey] === undefined) {
+        delete params[typedKey];
+      }
+    });
+
+    console.log('Loading company jobs with params:', params);
+
+    this.jobService.getCompanyJobs(params).subscribe({
+      next: (response: any) => {
+        console.log('Company Jobs API Response:', response);
+        if (response && response.data) {
+          // Handle nested data structure from API
+          const jobsData = response.data.data || response.data;
+          this.jobs.set(jobsData);
+          
+          // Handle pagination metadata
+          const meta = response.data.meta || response.meta;
+          const pagination = response.pagination;
+          
+          if (pagination && pagination.total) {
+            this.totalRecords.set(pagination.total);
+          } else if (meta) {
+            this.totalRecords.set(meta.total || meta.total_jobs || 0);
+            this.currentPage.set(meta.current_page || 1);
+          }
+        }
+        this.isLoading.set(false);
+      },
+      error: (error) => {
+        console.error('Error loading company jobs:', error);
+        this.isLoading.set(false);
+        this.messageService.add({
+          severity: 'error',
+          summary: 'Error',
+          detail: 'Failed to load jobs. Please try again.'
+        });
+      }
+    });
+  }
+
+  onSearch(): void {
+    this.currentPage.set(1); // Reset to first page
+    this.loadJobs();
+  }
+
+  onClearFilters(): void {
+    this.filterForm.reset({
+      search: '',
+      type: null,
+      status: null
+    });
+    this.onSearch();
+  }
+
+  onPageChange(event: PaginatorState): void {
+    this.currentPage.set((event.page || 0) + 1);
+    this.perPage.set(event.rows || 12);
+    this.loadJobs();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  onViewJob(job: Job): void {
+    this.router.navigate(['/company/jobs/view', job.id]);
+  }
+
+  onEditJob(job: Job): void {
+    this.router.navigate(['/company/jobs/edit', job.id]);
+  }
+
+  onDeleteJob(job: Job): void {
+    this.confirmationService.confirm({
+      message: `Are you sure you want to delete "${job.title}"? This action cannot be undone.`,
+      header: 'Confirm Delete',
+      icon: 'pi pi-exclamation-triangle',
+      acceptLabel: 'Delete',
+      rejectLabel: 'Cancel',
+      accept: () => {
+        this.jobService.deleteJob(job.id).subscribe({
+          next: () => {
+            this.messageService.add({
+              severity: 'success',
+              summary: 'Success',
+              detail: 'Job deleted successfully'
+            });
+            this.loadJobs(); // Reload the list
+          },
+          error: (error) => {
+            console.error('Error deleting job:', error);
+            this.messageService.add({
+              severity: 'error',
+              summary: 'Error',
+              detail: 'Failed to delete job. Please try again.'
+            });
+          }
+        });
+      }
+    });
+  }
+
+  onUpdateJobStatus(job: Job, status: JobStatus): void {
+    this.jobService.updateJobStatus(job.id, status).subscribe({
+      next: () => {
+        this.messageService.add({
+          severity: 'success',
+          summary: 'Success',
+          detail: `Job status updated to ${status}`
+        });
+        this.loadJobs();
+      },
+      error: (error) => {
+        console.error('Error updating job status:', error);
+        this.messageService.add({
+          severity: 'error',
+          summary: 'Error',
+          detail: 'Failed to update job status. Please try again.'
+        });
+      }
+    });
+  }
+
+  hasActiveFilters(): boolean {
+    const formValue = this.filterForm.value;
+    return !!(formValue.search || formValue.type || formValue.status);
+  }
+
+  getJobTypeLabel(value: any): string {
+    const jobType = this.jobTypes.find(t => t.value === value);
+    return jobType?.label || '';
+  }
+
+  getJobStatusLabel(value: any): string {
+    const status = this.jobStatuses.find(s => s.value === value);
+    return status?.label || '';
+  }
+
+  getJobStatusSeverity(status: JobStatus): 'success' | 'info' | 'warning' | 'danger' | 'secondary' {
+    switch (status) {
+      case JobStatus.ACTIVE:
+        return 'success';
+      case JobStatus.DRAFT:
+        return 'warning';
+      case JobStatus.PAUSED:
+        return 'info';
+      case JobStatus.CLOSED:
+        return 'danger';
+      default:
+        return 'secondary';
+    }
+  }
+
+  formatSalary(min?: number, max?: number): string {
+    if (!min && !max) return 'Salary not specified';
+    if (!min) return `Up to $${max?.toLocaleString()}`;
+    if (!max) return `From $${min?.toLocaleString()}`;
+    return `$${min?.toLocaleString()} - $${max?.toLocaleString()}`;
+  }
+
+  formatDate(date: string): string {
+    return new Date(date).toLocaleDateString('en-US', {
+      year: 'numeric',
+      month: 'short',
+      day: 'numeric'
+    });
+  }
+}
 

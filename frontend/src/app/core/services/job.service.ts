@@ -51,6 +51,14 @@ export class JobService {
   }
 
   /**
+   * Get jobs for the authenticated company
+   */
+  getCompanyJobs(params?: JobSearchParams): Observable<ApiResponse<Job[]>> {
+    this.isLoading.set(true);
+    return this.apiService.get<Job[]>('/me/company/jobs', params);
+  }
+
+  /**
    * Create new job (Company Admin/HR only)
    */
   createJob(jobData: Partial<Job>): Observable<ApiResponse<Job>> {

@@ -73,7 +73,7 @@ export class CompanyDashboardComponent implements OnInit {
       description: 'Create and publish a new job posting',
       icon: 'pi pi-plus',
       color: 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)',
-      route: '/company/jobs/create',
+      route: '/company/jobs',
       badge: null
     },
     {

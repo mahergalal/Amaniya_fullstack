@@ -253,13 +253,20 @@ class WorkerProfileRepository implements WorkerProfileRepositoryInterface
             $this->applyExclusionFilters($query, $criteria);
         }
 
-        // Apply worker_type filter - convert label to enum value
+        // Apply worker_type filter - handle both labels and values
         if (!empty($criteria['worker_type'])) {
             $workerTypeValue = $this->getWorkerTypeEnumValue($criteria['worker_type']);
+            
+            // If no enum conversion found, try using the value directly
+            if (!$workerTypeValue) {
+                $workerTypeValue = $criteria['worker_type'];
+            }
+            
             \Log::info('Worker type search', [
                 'original' => $criteria['worker_type'],
                 'converted' => $workerTypeValue
             ]);
+            
             if ($workerTypeValue) {
                 $query->where('worker_type', $workerTypeValue);
                 \Log::info('Added worker_type where clause', [

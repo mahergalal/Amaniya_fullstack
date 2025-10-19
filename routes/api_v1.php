@@ -107,6 +107,9 @@ Route::prefix('me')->middleware('auth:api')->group(function () {
         Route::post('upload-cover-photo', [CompanyController::class, 'uploadCoverPhoto'])->middleware('permission:companies:upload-photo')->name('me.company.upload-cover-photo');
         Route::get('statistics', [CompanyController::class, 'statistics'])->middleware('permission:analytics:view')->name('me.company.statistics');
         
+        // Company jobs management
+        Route::get('jobs', [JobController::class, 'myCompanyJobs'])->middleware('permission:jobs:view')->name('me.company.jobs');
+        
         // HR User management (company admin only)
         Route::post('hr-users', [CompanyController::class, 'createHRUser'])->middleware('permission:users:create')->name('me.company.create-hr-user');
         Route::get('hr-users/{hrUser}', [CompanyController::class, 'getHRUser'])->middleware('permission:users:view')->name('me.company.get-hr-user');

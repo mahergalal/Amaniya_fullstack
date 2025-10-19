@@ -44,7 +44,29 @@
         <h2 class="section-title">
           Meet Our <span class="gradient-text">UAE Nationals</span>
         </h2>
-        <p class="section-subtitle">Skilled United Arab Emirates citizens ready to excel in your organization</p>
+        <p class="section-subtitle">Discover skilled United Arab Emirates citizens with diverse expertise, ready to contribute their talents and drive your organization's success</p>
+        
+        <!-- UAE Nationals Statistics -->
+        <div class="uae-stats" *ngIf="!isLoading() && !error()">
+          <div class="stats-grid">
+            <div class="stat-item">
+              <div class="stat-number">{{ totalWorkers() }}</div>
+              <div class="stat-label">UAE Nationals Available</div>
+            </div>
+            <div class="stat-item">
+              <div class="stat-number">{{ getUniqueProfessions() }}</div>
+              <div class="stat-label">Specializations</div>
+            </div>
+            <div class="stat-item">
+              <div class="stat-number">{{ getAverageExperience() }}+</div>
+              <div class="stat-label">Avg. Experience (Years)</div>
+            </div>
+            <div class="stat-item">
+              <div class="stat-number">{{ getLocationsCount() }}</div>
+              <div class="stat-label">Locations in UAE</div>
+            </div>
+          </div>
+        </div>
       </div>
 
       <!-- Professional Filter Card Layout -->
@@ -506,6 +528,33 @@
                       <span class="detail-value">{{ getWorkerLanguages(worker) || 'Not specified' }}</span>
                     </div>
                   </div>
+
+                  <!-- Education Level -->
+                  <div class="detail-row" *ngIf="worker.education">
+                    <div class="detail-icon">
+                      <i class="pi pi-graduation-cap"></i>
+                    </div>
+                    <div class="detail-content">
+                      <span class="detail-label">Education</span>
+                      <span class="detail-value">{{ worker.education }}</span>
+                    </div>
+                  </div>
+
+                  <!-- Skills Preview -->
+                  <div class="detail-row" *ngIf="worker.skills && worker.skills.length > 0">
+                    <div class="detail-icon">
+                      <i class="pi pi-cog"></i>
+                    </div>
+                    <div class="detail-content">
+                      <span class="detail-label">Key Skills</span>
+                      <div class="skills-preview">
+                        <span class="skill-tag" *ngFor="let skill of worker.skills.slice(0, 3)">{{ skill }}</span>
+                        <span class="more-skills" *ngIf="worker.skills.length > 3">+{{ worker.skills.length - 3 }} more</span>
+                      </div>
+                    </div>
+                  </div>
+
+                 
               </div>
             </div>
 

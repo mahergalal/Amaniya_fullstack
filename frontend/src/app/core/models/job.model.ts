@@ -10,7 +10,8 @@ export enum JobType {
 
 export enum JobStatus {
   ACTIVE = 'active',
-  INACTIVE = 'inactive',
+  DRAFT = 'draft',
+  PAUSED = 'paused',
   CLOSED = 'closed'
 }
 
@@ -31,6 +32,7 @@ export interface Job {
   updated_at: string;
   company?: Company;
   applications_count?: number;
+  views_count?: number;
   salary_range?: string;
   formatted_type?: string;
   posted_ago?: string;

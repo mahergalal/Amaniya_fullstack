@@ -449,6 +449,125 @@ class JobController extends BaseController
     }
 
     /**
+     * Get jobs for the authenticated company with pagination and filtering.
+     * 
+     * @OA\Get(
+     *     path="/api/v1/me/company/jobs",
+     *     tags={"Company Jobs"},
+     *     summary="Get my company jobs",
+     *     description="Retrieve paginated list of jobs posted by the authenticated company with optional filtering",
+     *     security={{"bearerAuth": {}}},
+     *     @OA\Parameter(
+     *         name="page",
+     *         in="query",
+     *         description="Page number",
+     *         required=false,
+     *         @OA\Schema(type="integer", example=1)
+     *     ),
+     *     @OA\Parameter(
+     *         name="per_page",
+     *         in="query",
+     *         description="Items per page",
+     *         required=false,
+     *         @OA\Schema(type="integer", example=12)
+     *     ),
+     *     @OA\Parameter(
+     *         name="search",
+     *         in="query",
+     *         description="Search term for job title or description",
+     *         required=false,
+     *         @OA\Schema(type="string", example="developer")
+     *     ),
+     *     @OA\Parameter(
+     *         name="type",
+     *         in="query",
+     *         description="Job type filter",
+     *         required=false,
+     *         @OA\Schema(type="string", enum={"full_time", "part_time", "contract", "freelance", "internship"})
+     *     ),
+     *     @OA\Parameter(
+     *         name="status",
+     *         in="query",
+     *         description="Job status filter",
+     *         required=false,
+     *         @OA\Schema(type="string", enum={"active", "draft", "paused", "closed"})
+     *     ),
+     *     @OA\Response(
+     *         response=200,
+     *         description="Company jobs retrieved successfully",
+     *         @OA\JsonContent(
+     *             @OA\Property(property="success", type="boolean", example=true),
+     *             @OA\Property(property="message", type="string", example="Company jobs retrieved successfully"),
+     *             @OA\Property(property="data", type="array", @OA\Items(ref="#/components/schemas/Job")),
+     *             @OA\Property(property="pagination", type="object",
+     *                 @OA\Property(property="current_page", type="integer", example=1),
+     *                 @OA\Property(property="per_page", type="integer", example=12),
+     *                 @OA\Property(property="total", type="integer", example=25),
+     *                 @OA\Property(property="last_page", type="integer", example=3)
+     *             )
+     *         )
+     *     ),
+     *     @OA\Response(
+     *         response=401,
+     *         description="Unauthorized",
+     *         @OA\JsonContent(@OA\Property(property="message", type="string", example="Unauthenticated"))
+     *     ),
+     *     @OA\Response(
+     *         response=403,
+     *         description="Forbidden - Only company users can access",
+     *         @OA\JsonContent(@OA\Property(property="message", type="string", example="Only company users can access company jobs"))
+     *     )
+     * )
+     * 
+     * @param Request $request
+     * @return JsonResponse
+     */
+    public function myCompanyJobs(Request $request): JsonResponse
+    {
+        try {
+            $user = $request->user();
+
+            // Check if user is a company user
+            if (!$user || (!$user->isCompanyAdmin() && !$user->isHRCompany())) {
+                return $this->forbidden('Only company users can access company jobs');
+            }
+
+            // Get company ID from user
+            $companyId = $user->company_id;
+            if (!$companyId) {
+                return $this->notFound('Company not found for this user');
+            }
+
+            // Prepare search parameters
+            $searchParams = $request->all();
+            $searchParams['company_id'] = $companyId; // Force filter by current company
+            
+            // Support both 'limit' and 'per_page' for backward compatibility
+            if ($request->has('limit')) {
+                $searchParams['per_page'] = $request->get('limit');
+            }
+            
+            // Support 'sort' parameter as alias for 'sort_direction'
+            if ($request->has('sort')) {
+                $searchParams['sort_direction'] = $request->get('sort');
+            }
+            
+            $searchDTO = JobSearchDTO::fromArray($searchParams);
+            $jobs = $this->jobService->searchJobs($searchDTO);
+
+            return $this->success(
+                new JobCollection($jobs->items()),
+                'Company jobs retrieved successfully',
+                200,
+                $this->createPaginationMetadata($jobs)
+            );
+
+        } catch (\Exception $e) {
+            return $this->serverError('Failed to retrieve company jobs', $e->getMessage());
+        }
+    }
+
+    /**
      * Update job status (activate/deactivate/close).
      * 
      * @param Request $request

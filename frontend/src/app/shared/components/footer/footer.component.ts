@@ -34,7 +34,7 @@ export class FooterComponent {
   ];
 
   employerLinks = [
-    { label: 'Post a Job', route: '/company/jobs/create' },
+    { label: 'Post a Job', route: '/company/jobs' },
     { label: 'Browse Candidates', route: '/candidates' },
     { label: 'Pricing', route: '/pricing' },
     { label: 'Employer Resources', route: '/employer-resources' }

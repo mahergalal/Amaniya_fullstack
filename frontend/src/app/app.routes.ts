@@ -159,6 +159,10 @@ export const routes: Routes = [
             loadComponent: () => import('./features/company/jobs/company-jobs.component').then(m => m.CompanyJobsComponent)
           },
           {
+            path: 'view/:id',
+            loadComponent: () => import('./features/company/jobs/view-job/view-job.component').then(m => m.ViewJobComponent)
+          },
+          {
             path: 'create',
             loadComponent: () => import('./features/company/jobs/create-job/create-job.component').then(m => m.CreateJobComponent)
           },

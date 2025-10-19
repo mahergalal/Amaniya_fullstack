@@ -1194,4 +1194,23 @@ export class FreelancerWorkersComponent implements OnInit, AfterViewInit {
     
     return pages;
   }
+
+  // Freelancer Statistics Methods
+  getUniqueProfessions(): number {
+    const professions = new Set(this.workers().map(worker => worker.profession));
+    return professions.size;
+  }
+
+  getAverageExperience(): number {
+    const workersWithExperience = this.workers().filter(worker => worker.experience && worker.experience > 0);
+    if (workersWithExperience.length === 0) return 0;
+    
+    const totalExperience = workersWithExperience.reduce((sum, worker) => sum + (worker.experience || 0), 0);
+    return Math.round(totalExperience / workersWithExperience.length);
+  }
+
+  getCountriesCount(): number {
+    const countries = new Set(this.workers().map(worker => worker.country_of_residence).filter(Boolean));
+    return countries.size;
+  }
 }
