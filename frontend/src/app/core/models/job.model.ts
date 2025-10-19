@@ -25,6 +25,8 @@ export interface Job {
   salary_min?: number;
   salary_max?: number;
   location: string;
+  country?: string;
+  city?: string;
   type: JobType;
   status: JobStatus;
   experience_required?: string;
@@ -35,6 +37,7 @@ export interface Job {
   views_count?: number;
   salary_range?: string;
   formatted_type?: string;
+  formatted_country?: string;
   posted_ago?: string;
   is_recent?: boolean;
   days_since_posted?: number;

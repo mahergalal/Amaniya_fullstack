@@ -58,6 +58,16 @@
                 </div>
                 
                 <div class="meta-item">
+                  <span class="meta-label">Country:</span>
+                  <span class="meta-value">{{ getCountryLabel(job()?.country || '') }}</span>
+                </div>
+                
+                <div class="meta-item">
+                  <span class="meta-label">City:</span>
+                  <span class="meta-value">{{ job()?.city || 'Not specified' }}</span>
+                </div>
+                
+                <div class="meta-item">
                   <span class="meta-label">Salary:</span>
                   <span class="meta-value">{{ formatSalary(job()?.salary_min, job()?.salary_max) }}</span>
                 </div>
@@ -133,35 +143,65 @@
                   </div>
                 </div>
 
-                <!-- Type and Location Row -->
-                <div class="location-details">
-                  <div class="detail-item">
-                    <label class="detail-label">Job Type</label>
-                    @if (isEditing()) {
-                      <p-dropdown 
-                        formControlName="type"
-                        [options]="jobTypes"
-                        placeholder="Select job type"
-                        styleClass="detail-dropdown">
-                      </p-dropdown>
-                    } @else {
-                      <div class="detail-value">{{ getJobTypeLabel(job()?.type || '') }}</div>
-                    }
-                  </div>
+                    <!-- Type and Location Row -->
+                    <div class="location-details">
+                      <div class="detail-item">
+                        <label class="detail-label">Job Type</label>
+                        @if (isEditing()) {
+                          <p-dropdown 
+                            formControlName="type"
+                            [options]="jobTypes"
+                            placeholder="Select job type"
+                            styleClass="detail-dropdown">
+                          </p-dropdown>
+                        } @else {
+                          <div class="detail-value">{{ getJobTypeLabel(job()?.type || '') }}</div>
+                        }
+                      </div>
 
-                  <div class="detail-item">
-                    <label class="detail-label">Location</label>
-                    @if (isEditing()) {
-                      <input 
-                        pInputText 
-                        formControlName="location"
-                        placeholder="Enter job location"
-                        class="detail-input">
-                    } @else {
-                      <div class="detail-value">{{ job()?.location }}</div>
-                    }
-                  </div>
-                </div>
+                      <div class="detail-item">
+                        <label class="detail-label">Location</label>
+                        @if (isEditing()) {
+                          <input 
+                            pInputText 
+                            formControlName="location"
+                            placeholder="Enter job location"
+                            class="detail-input">
+                        } @else {
+                          <div class="detail-value">{{ job()?.location }}</div>
+                        }
+                      </div>
+                    </div>
+
+                    <!-- Country and City Row -->
+                    <div class="location-details">
+                      <div class="detail-item">
+                        <label class="detail-label">Country</label>
+                        @if (isEditing()) {
+                          <p-dropdown 
+                            formControlName="country"
+                            [options]="countries()"
+                            placeholder="Select country"
+                            styleClass="detail-dropdown">
+                          </p-dropdown>
+                        } @else {
+                          <div class="detail-value">{{ getCountryLabel(job()?.country || '') }}</div>
+                        }
+                      </div>
+
+                      <div class="detail-item">
+                        <label class="detail-label">City</label>
+                        @if (isEditing()) {
+                          <input 
+                            pInputText 
+                            formControlName="city"
+                            placeholder="Enter city"
+                            class="detail-input">
+                        } @else {
+                          <div class="detail-value">{{ job()?.city || 'Not specified' }}</div>
+                        }
+                      </div>
+                    </div>
 
                 <!-- Salary Range Row -->
                 <div class="location-details">

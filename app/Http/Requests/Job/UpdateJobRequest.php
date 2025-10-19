@@ -5,6 +5,7 @@ namespace App\Http\Requests\Job;
 use Illuminate\Foundation\Http\FormRequest;
 use App\Enums\JobType;
 use App\Enums\JobStatus;
+use App\Enums\Country;
 
 /**
  * Update Job Request
@@ -89,6 +90,16 @@ class UpdateJobRequest extends FormRequest
                 'string',
                 'max:255'
             ],
+            'country' => [
+                'sometimes',
+                'string',
+                Country::getValidationRule()
+            ],
+            'city' => [
+                'sometimes',
+                'string',
+                'max:255'
+            ],
             'type' => [
                 'sometimes',
                 'string',
@@ -112,6 +123,8 @@ class UpdateJobRequest extends FormRequest
             'description.min' => 'Job description must be at least 50 characters long.',
             'description.max' => 'Job description cannot exceed 5000 characters.',
             'salary_max.gte' => 'Maximum salary must be greater than or equal to minimum salary.',
+            'country.in' => 'Please select a valid country.',
+            'city.max' => 'City name cannot exceed 255 characters.',
             'type.in' => 'Please select a valid job type.',
             'status.in' => 'Please select a valid job status.',
         ];
@@ -129,6 +142,8 @@ class UpdateJobRequest extends FormRequest
             'salary_min' => 'minimum salary',
             'salary_max' => 'maximum salary',
             'location' => 'job location',
+            'country' => 'country',
+            'city' => 'city',
             'type' => 'job type',
             'status' => 'job status',
         ];

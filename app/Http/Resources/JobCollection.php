@@ -21,7 +21,7 @@ class JobCollection extends ResourceCollection
     public function toArray(Request $request): array
     {
         return [
-            'data' => $this->collection,
+            'data' => JobResource::collection($this->collection),
             'meta' => [
                 'total_jobs' => $this->collection->count(),
                 'active_jobs' => $this->collection->where('status', 'active')->count(),

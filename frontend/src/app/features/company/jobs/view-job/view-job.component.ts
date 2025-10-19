@@ -18,6 +18,7 @@ import { HeaderComponent } from '../../../../shared/components/header/header.com
 import { FooterComponent } from '../../../../shared/components/footer/footer.component';
 import { JobService } from '../../../../core/services/job.service';
 import { AuthService } from '../../../../core/services/auth.service';
+import { EnumService, EnumOption } from '../../../../core/services/enum.service';
 import { Job, JobType, JobStatus } from '../../../../core/models';
 
 @Component({
@@ -51,6 +52,7 @@ export class ViewJobComponent implements OnInit {
   private fb = inject(FormBuilder);
   private jobService = inject(JobService);
   private authService = inject(AuthService);
+  private enumService = inject(EnumService);
   private messageService = inject(MessageService);
 
   // Signals
@@ -58,6 +60,7 @@ export class ViewJobComponent implements OnInit {
   isLoading = signal<boolean>(true);
   isEditing = signal<boolean>(false);
   isSaving = signal<boolean>(false);
+  countries = signal<EnumOption[]>([]);
 
   // Form
   jobForm!: FormGroup;
@@ -80,6 +83,7 @@ export class ViewJobComponent implements OnInit {
 
   ngOnInit(): void {
     this.initializeForm();
+    this.loadCountries();
     this.loadJob();
   }
 
@@ -91,8 +95,23 @@ export class ViewJobComponent implements OnInit {
       salary_min: [null, [Validators.required, Validators.min(0)]],
       salary_max: [null, [Validators.required, Validators.min(0)]],
       location: ['', [Validators.required, Validators.minLength(2)]],
+      country: ['', [Validators.required]],
+      city: ['', [Validators.required]],
       type: ['', [Validators.required]],
       status: ['', [Validators.required]]
+    });
+  }
+
+  private loadCountries(): void {
+    this.enumService.getCountries().subscribe({
+      next: (response) => {
+        if (response.success && response.data) {
+          this.countries.set(response.data);
+        }
+      },
+      error: (error) => {
+        console.error('Error loading countries:', error);
+      }
     });
   }
 
@@ -134,6 +153,8 @@ export class ViewJobComponent implements OnInit {
       salary_min: job.salary_min,
       salary_max: job.salary_max,
       location: job.location,
+      country: job.country,
+      city: job.city,
       type: job.type,
       status: job.status
     });
@@ -241,6 +262,11 @@ export class ViewJobComponent implements OnInit {
       month: 'long',
       day: 'numeric'
     });
+  }
+
+  getCountryLabel(value: string): string {
+    const country = this.countries().find(c => c.value === value);
+    return country ? country.label : value || 'Not specified';
   }
 
   // Form validation helpers

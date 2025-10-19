@@ -16,6 +16,8 @@ class UpdateJobDTO
         public readonly ?float $salaryMin = null,
         public readonly ?float $salaryMax = null,
         public readonly ?string $location = null,
+        public readonly ?string $country = null,
+        public readonly ?string $city = null,
         public readonly ?string $type = null,
         public readonly ?string $status = null
     ) {}
@@ -32,6 +34,8 @@ class UpdateJobDTO
             salaryMin: $data['salary_min'] ?? null,
             salaryMax: $data['salary_max'] ?? null,
             location: $data['location'] ?? null,
+            country: $data['country'] ?? null,
+            city: $data['city'] ?? null,
             type: $data['type'] ?? null,
             status: $data['status'] ?? null
         );
@@ -49,6 +53,8 @@ class UpdateJobDTO
             'salary_min' => $this->salaryMin,
             'salary_max' => $this->salaryMax,
             'location' => $this->location,
+            'country' => $this->country,
+            'city' => $this->city,
             'type' => $this->type,
             'status' => $this->status,
         ], fn($value) => $value !== null);

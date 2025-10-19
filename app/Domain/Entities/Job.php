@@ -10,6 +10,7 @@ use Illuminate\Database\Eloquent\Builder;
 use App\Enums\JobType;
 use App\Enums\JobStatus;
 use App\Enums\ApplicationStatus;
+use App\Enums\Country;
 
 /**
  * Job Entity
@@ -46,6 +47,8 @@ class Job extends Model
         'salary_min',
         'salary_max',
         'location',
+        'country',
+        'city',
         'type',
         'status',
     ];
@@ -58,6 +61,7 @@ class Job extends Model
         'salary_max' => 'decimal:2',
         'type' => JobType::class,
         'status' => JobStatus::class,
+        'country' => Country::class,
     ];
 
     /**
@@ -179,6 +183,20 @@ class Job extends Model
             'internship' => 'Internship',
             default => ucfirst(str_replace('_', ' ', $this->type))
         };
+    }
+
+    /**
+     * Get the formatted country name.
+     */
+    public function getFormattedCountryAttribute(): string
+    {
+        // If country is an enum, use its display name method
+        if ($this->country instanceof Country) {
+            return $this->country->getLabel();
+        }
+        
+        // Fallback for string values
+        return $this->country ?? 'Not specified';
     }
 
     /**
