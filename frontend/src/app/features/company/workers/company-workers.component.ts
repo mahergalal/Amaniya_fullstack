@@ -517,14 +517,16 @@ export class CompanyWorkersComponent implements OnInit, AfterViewInit {
       const languageEntries = Object.entries(worker.languages);
       if (languageEntries.length > 0) {
         return languageEntries
-          .map(([language, proficiency]) => language) // Only get language names, ignore proficiency
+          .map(([language, proficiency]) => this.getLanguageDisplayName(language)) // Convert to display name
           .join(', ');
       }
     }
     
     // Handle languages as array (fallback)
     if (worker.languages && Array.isArray(worker.languages) && worker.languages.length > 0) {
-      return worker.languages.join(', ');
+      return worker.languages
+        .map(lang => this.getLanguageDisplayName(lang))
+        .join(', ');
     }
     
     // Also check personal_information.languages
@@ -533,15 +535,98 @@ export class CompanyWorkersComponent implements OnInit, AfterViewInit {
         const languageEntries = Object.entries(worker.personal_information.languages);
         if (languageEntries.length > 0) {
           return languageEntries
-            .map(([language, proficiency]) => language) // Only get language names, ignore proficiency
+            .map(([language, proficiency]) => this.getLanguageDisplayName(language)) // Convert to display name
             .join(', ');
         }
       } else if (Array.isArray(worker.personal_information.languages) && worker.personal_information.languages.length > 0) {
-        return worker.personal_information.languages.join(', ');
+        return worker.personal_information.languages
+          .map(lang => this.getLanguageDisplayName(lang))
+          .join(', ');
       }
     }
     
     return '';
+  }
+
+  /**
+   * Convert language enum value or index to human-readable display name
+   */
+  private getLanguageDisplayName(language: string | number): string {
+    // Language mapping based on the Language enum from the backend
+    const languageMap: { [key: string]: string } = {
+      // Enum values
+      'english': 'English',
+      'arabic': 'Arabic',
+      'french': 'French',
+      'german': 'German',
+      'spanish': 'Spanish',
+      'italian': 'Italian',
+      'portuguese': 'Portuguese',
+      'russian': 'Russian',
+      'chinese': 'Chinese (Mandarin)',
+      'japanese': 'Japanese',
+      'korean': 'Korean',
+      'hindi': 'Hindi',
+      'urdu': 'Urdu',
+      'bengali': 'Bengali',
+      'punjabi': 'Punjabi',
+      'tamil': 'Tamil',
+      'turkish': 'Turkish',
+      'dutch': 'Dutch',
+      'swedish': 'Swedish',
+      'norwegian': 'Norwegian',
+      'danish': 'Danish',
+      'finnish': 'Finnish',
+      'polish': 'Polish',
+      'czech': 'Czech',
+      'greek': 'Greek',
+      'hebrew': 'Hebrew',
+      'thai': 'Thai',
+      'vietnamese': 'Vietnamese',
+      'indonesian': 'Indonesian',
+      'malay': 'Malay',
+      'tagalog': 'Tagalog',
+      'swahili': 'Swahili',
+      'afrikaans': 'Afrikaans',
+      
+      // Numeric indices (0-based)
+      '0': 'English',
+      '1': 'Arabic',
+      '2': 'French',
+      '3': 'German',
+      '4': 'Spanish',
+      '5': 'Italian',
+      '6': 'Portuguese',
+      '7': 'Russian',
+      '8': 'Chinese (Mandarin)',
+      '9': 'Japanese',
+      '10': 'Korean',
+      '11': 'Hindi',
+      '12': 'Urdu',
+      '13': 'Bengali',
+      '14': 'Punjabi',
+      '15': 'Tamil',
+      '16': 'Turkish',
+      '17': 'Dutch',
+      '18': 'Swedish',
+      '19': 'Norwegian',
+      '20': 'Danish',
+      '21': 'Finnish',
+      '22': 'Polish',
+      '23': 'Czech',
+      '24': 'Greek',
+      '25': 'Hebrew',
+      '26': 'Thai',
+      '27': 'Vietnamese',
+      '28': 'Indonesian',
+      '29': 'Malay',
+      '30': 'Tagalog',
+      '31': 'Swahili',
+      '32': 'Afrikaans'
+    };
+
+    const languageKey = String(language);
+    return languageMap[languageKey] || languageKey;
   }
 
   getWorkerSkills(worker: WorkerProfile): string[] {

@@ -28,5 +28,6 @@ export const roleGuard = (allowedRoles: string[]): CanActivateFn => {
 // Specific role guards for convenience
 export const workerGuard: CanActivateFn = roleGuard([UserRole.WORKER]);
 export const companyGuard: CanActivateFn = roleGuard([UserRole.COMPANY_ADMIN, UserRole.HR_COMPANY]);
+export const companyAdminGuard: CanActivateFn = roleGuard([UserRole.COMPANY_ADMIN]);
 export const adminGuard: CanActivateFn = roleGuard([UserRole.SUPER_ADMIN]);
 

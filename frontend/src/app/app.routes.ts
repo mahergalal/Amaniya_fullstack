@@ -1,7 +1,7 @@
 import { Routes } from '@angular/router';
 import { authGuard } from './core/guards/auth.guard';
 import { guestGuard } from './core/guards/guest.guard';
-import { workerGuard, companyGuard, adminGuard } from './core/guards/role.guard';
+import { workerGuard, companyGuard, companyAdminGuard, adminGuard } from './core/guards/role.guard';
 
 export const routes: Routes = [
   // Public Routes
@@ -88,11 +88,6 @@ export const routes: Routes = [
     ]
   },
 
-  // Tawteen Route (Public - UAE Nationals)
-  {
-    path: 'tawteen',
-    loadComponent: () => import('./features/tawteen/tawteen.component').then(m => m.TawteenComponent)
-  },
 
   // Worker Routes
   {
@@ -143,6 +138,10 @@ export const routes: Routes = [
       {
         path: 'workers/view/:id',
         loadComponent: () => import('./features/company/workers/view-worker-profile/view-worker-profile.component').then(m => m.ViewWorkerProfileComponent)
+      },
+      {
+        path: 'tawteen',
+        loadComponent: () => import('./features/tawteen/tawteen.component').then(m => m.TawteenComponent)
       },
       {
         path: 'jobs',

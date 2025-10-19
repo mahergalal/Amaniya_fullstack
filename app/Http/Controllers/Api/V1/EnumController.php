@@ -13,6 +13,7 @@ use App\Enums\Gender;
 use App\Enums\EducationLevel;
 use App\Enums\ProfessionalLevel;
 use App\Enums\NotificationType;
+use App\Enums\Language;
 use Illuminate\Http\JsonResponse;
 
 /**
@@ -102,6 +103,7 @@ class EnumController extends Controller
             'education_levels' => $this->formatEnumOptions(EducationLevel::cases()),
             'professional_levels' => $this->formatEnumOptions(ProfessionalLevel::cases()),
             'notification_types' => $this->formatEnumOptions(NotificationType::cases()),
+            'languages' => $this->formatEnumOptions(Language::cases()),
         ];
 
         return $this->success($enums, 'Enums retrieved successfully');
@@ -339,6 +341,32 @@ class EnumController extends Controller
     public function notificationTypes(): JsonResponse
     {
         return $this->success($this->formatEnumOptions(NotificationType::cases()), 'Notification types retrieved successfully');
+    }
+
+    /**
+     * @OA\Get(
+     *     path="/api/v1/enums/languages",
+     *     summary="Get languages enum",
+     *     description="Retrieve all available languages",
+     *     tags={"Enums"},
+     *     @OA\Response(
+     *         response=200,
+     *         description="Successfully retrieved languages",
+     *         @OA\JsonContent(
+     *             @OA\Property(property="success", type="boolean", example=true),
+     *             @OA\Property(property="message", type="string", example="Languages retrieved successfully"),
+     *             @OA\Property(
+     *                 property="data",
+     *                 type="array",
+     *                 @OA\Items(ref="#/components/schemas/LanguageOption")
+     *             )
+     *         )
+     *     )
+     * )
+     */
+    public function languages(): JsonResponse
+    {
+        return $this->success($this->formatEnumOptions(Language::cases()), 'Languages retrieved successfully');
     }
 
     /**
