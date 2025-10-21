@@ -16,10 +16,13 @@ import { ToastModule } from 'primeng/toast';
 import { MessageService } from 'primeng/api';
 import { HeaderComponent } from '../../../../shared/components/header/header.component';
 import { FooterComponent } from '../../../../shared/components/footer/footer.component';
+import { ApplicationCardComponent } from '../../../../shared/components/application-card/application-card.component';
 import { JobService } from '../../../../core/services/job.service';
+import { ApplicationService } from '../../../../core/services/application.service';
 import { AuthService } from '../../../../core/services/auth.service';
 import { EnumService, EnumOption } from '../../../../core/services/enum.service';
 import { Job, JobType, JobStatus } from '../../../../core/models';
+import { Application } from '../../../../core/models/application.model';
 
 @Component({
   selector: 'app-view-job',
@@ -40,7 +43,8 @@ import { Job, JobType, JobStatus } from '../../../../core/models';
     SkeletonModule,
     ToastModule,
     HeaderComponent,
-    FooterComponent
+    FooterComponent,
+    ApplicationCardComponent
   ],
   providers: [MessageService],
   templateUrl: './view-job.component.html',
@@ -51,16 +55,20 @@ export class ViewJobComponent implements OnInit {
   private router = inject(Router);
   private fb = inject(FormBuilder);
   private jobService = inject(JobService);
+  private applicationService = inject(ApplicationService);
   private authService = inject(AuthService);
   private enumService = inject(EnumService);
   private messageService = inject(MessageService);
 
   // Signals
   job = signal<Job | null>(null);
+  applications = signal<Application[]>([]);
   isLoading = signal<boolean>(true);
+  isLoadingApplications = signal<boolean>(false);
   isEditing = signal<boolean>(false);
   isSaving = signal<boolean>(false);
   countries = signal<EnumOption[]>([]);
+  showApplications = signal<boolean>(false);
 
   // Form
   jobForm!: FormGroup;
@@ -219,6 +227,93 @@ export class ViewJobComponent implements OnInit {
 
   onBack(): void {
     this.router.navigate(['/company/jobs']);
+  }
+
+  onViewApplications(): void {
+    // Check if user is authenticated and has company role
+    const currentUser = this.authService.currentUser();
+    console.log('Current user:', currentUser);
+    console.log('User role:', currentUser?.role);
+    console.log('Is authenticated:', this.authService.isAuthenticated());
+    
+    if (!this.authService.isAuthenticated()) {
+      this.messageService.add({
+        severity: 'warn',
+        summary: 'Authentication Required',
+        detail: 'Please log in as a company admin to view applications.',
+        life: 5000
+      });
+      // Optionally redirect to login
+      // this.router.navigate(['/company/auth/login']);
+      return;
+    }
+    
+    if (!currentUser?.role || !['company_admin', 'hr_company', 'super_admin'].includes(currentUser.role)) {
+      this.messageService.add({
+        severity: 'warn',
+        summary: 'Access Denied',
+        detail: 'You need to be logged in as a company admin to view applications.',
+        life: 5000
+      });
+      return;
+    }
+    
+    this.showApplications.set(true);
+    this.loadApplications();
+  }
+
+  onHideApplications(): void {
+    this.showApplications.set(false);
+  }
+
+  onViewWorkerProfile(workerId: number): void {
+    this.router.navigate(['/company/workers/view', workerId]);
+  }
+
+  private loadApplications(): void {
+    const jobId = this.route.snapshot.paramMap.get('id');
+    if (!jobId) {
+      return;
+    }
+
+    console.log('Loading applications for job ID:', jobId);
+    this.isLoadingApplications.set(true);
+    this.applicationService.getJobApplications(+jobId).subscribe({
+      next: (response) => {
+        console.log('Applications response:', response);
+        if (response.success && response.data) {
+          const applications = Array.isArray(response.data) 
+            ? response.data 
+            : response.data?.applications || [];
+          this.applications.set(applications);
+          console.log('Applications loaded:', applications);
+        }
+        this.isLoadingApplications.set(false);
+      },
+      error: (error) => {
+        console.error('Error loading applications:', error);
+        console.error('Error status:', error.status);
+        console.error('Error message:', error.message);
+        this.isLoadingApplications.set(false);
+        
+        let errorMessage = 'Failed to load applications. Please try again.';
+        if (error.status === 401) {
+          errorMessage = 'You are not authorized to view applications. Please log in as a company admin.';
+        } else if (error.status === 403) {
+          errorMessage = 'You do not have permission to view applications for this job.';
+        } else if (error.status === 404) {
+          errorMessage = 'No applications found for this job or the job does not exist.';
+        } else if (error.status === 0) {
+          errorMessage = 'Unable to connect to the server. Please check your internet connection.';
+        }
+        
+        this.messageService.add({
+          severity: 'error',
+          summary: 'Error',
+          detail: errorMessage
+        });
+      }
+    });
   }
 
   private markFormGroupTouched(): void {

@@ -76,6 +76,52 @@ class ApplicationResource extends JsonResource
                         'id' => $this->worker->id,
                         'name' => $this->worker->name,
                         'email' => $this->worker->email,
+                        'profile_photo_path' => $this->worker->avatar,
+                    ];
+                }
+            ),
+
+            // Worker profile information
+            'worker_profile' => $this->when(
+                $this->relationLoaded('workerProfile') && $this->workerProfile && $this->canViewWorkerInfo($request),
+                function () {
+                    return [
+                        'id' => $this->workerProfile->id,
+                        'user_id' => $this->workerProfile->user_id,
+                        'first_name' => $this->workerProfile->first_name,
+                        'last_name' => $this->workerProfile->last_name,
+                        'full_name' => $this->workerProfile->full_name,
+                        'birth_date' => $this->workerProfile->birth_date?->format('Y-m-d'),
+                        'country_of_residence' => $this->workerProfile->country_of_residence,
+                        'gender' => $this->workerProfile->gender?->value,
+                        'phone_number' => $this->workerProfile->phone_number,
+                        'phone_country_code' => $this->workerProfile->phone_country_code,
+                        'formatted_phone' => $this->workerProfile->formatted_phone,
+                        'nationality' => $this->workerProfile->nationality,
+                        'profession' => $this->workerProfile->profession,
+                        'worker_type' => $this->workerProfile->worker_type?->value,
+                        'education' => $this->workerProfile->education,
+                        'highest_education' => $this->workerProfile->highest_education,
+                        'course' => $this->workerProfile->course,
+                        'specialization' => $this->workerProfile->specialization,
+                        'institute_location' => $this->workerProfile->institute_location,
+                        'experience' => $this->workerProfile->experience,
+                        'experience_level' => $this->workerProfile->experience_level,
+                        'skills' => $this->workerProfile->skills,
+                        'keyskills' => $this->workerProfile->keyskills,
+                        'interests' => $this->workerProfile->interests,
+                        'languages' => $this->workerProfile->languages,
+                        'desired_professional_level' => $this->workerProfile->desired_professional_level?->value,
+                        'desired_job_titles' => $this->workerProfile->desired_job_titles,
+                        'desired_countries' => $this->workerProfile->desired_countries,
+                        'desired_work_type' => $this->workerProfile->desired_work_type,
+                        'expected_salary' => $this->workerProfile->expected_salary,
+                        'bio' => $this->workerProfile->bio,
+                        'cv_path' => $this->workerProfile->cv_path,
+                        'profile_photo_path' => $this->workerProfile->profile_photo_path,
+                        'cover_photo_path' => $this->workerProfile->cover_photo_path,
+                        'created_at' => $this->workerProfile->created_at?->toISOString(),
+                        'updated_at' => $this->workerProfile->updated_at?->toISOString(),
                     ];
                 }
             ),

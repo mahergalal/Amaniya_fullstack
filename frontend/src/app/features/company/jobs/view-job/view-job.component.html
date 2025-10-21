@@ -350,6 +350,7 @@
                     label="View Applications" 
                     icon="pi pi-users"
                     class="edit-btn"
+                    (click)="onViewApplications()"
                     style="width: 100%;">
                   </button>
                 </div>
@@ -382,6 +383,52 @@
       </div>
     </div>
   </section>
+
+  <!-- Applications Section -->
+  @if (showApplications()) {
+    <section class="applications-section">
+      <div class="container mx-auto px-4">
+        <div class="applications-header">
+          <h2 class="section-title">
+            <i class="pi pi-users"></i>
+            Job Applications
+          </h2>
+          <button 
+            pButton 
+            label="Hide Applications" 
+            icon="pi pi-times"
+            (click)="onHideApplications()"
+            class="hide-btn">
+          </button>
+        </div>
+
+        @if (isLoadingApplications()) {
+          <div class="loading-state">
+            <p-skeleton height="200px" styleClass="mb-3"></p-skeleton>
+            <p-skeleton height="200px" styleClass="mb-3"></p-skeleton>
+            <p-skeleton height="200px"></p-skeleton>
+          </div>
+        } @else if (applications().length === 0) {
+          <div class="empty-state">
+            <div class="empty-icon">
+              <i class="pi pi-inbox"></i>
+            </div>
+            <h3>No Applications Yet</h3>
+            <p>This job hasn't received any applications yet. Share the job to attract candidates.</p>
+          </div>
+        } @else {
+          <div class="applications-grid">
+            @for (application of applications(); track application.id) {
+              <app-application-card 
+                [application]="application"
+                (viewProfile)="onViewWorkerProfile($event)">
+              </app-application-card>
+            }
+          </div>
+        }
+      </div>
+    </section>
+  }
 </main>
 
 <app-footer></app-footer>

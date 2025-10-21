@@ -189,7 +189,9 @@ export class CompanyDashboardComponent implements OnInit {
       
       // Load applications - using the correct method name
       const applicationsResponse = await this.applicationService.getApplications().toPromise();
-      const applications = applicationsResponse?.data || [];
+      const applications = Array.isArray(applicationsResponse?.data) 
+        ? applicationsResponse.data 
+        : applicationsResponse?.data?.applications || [];
       this.recentApplications.set(applications?.slice(0, 5) || []);
       this.totalApplications.set(applications?.length || 0);
       this.pendingApplications.set(applications?.filter((app: Application) => app.status === 'applied').length || 0);

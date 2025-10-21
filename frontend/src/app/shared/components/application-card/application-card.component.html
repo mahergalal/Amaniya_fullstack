@@ -1,0 +1,86 @@
+<p-card class="application-card" (click)="onViewProfile()">
+  <ng-template pTemplate="header">
+    <div class="card-header">
+      <div class="profile-section">
+        <p-avatar 
+          [image]="getProfilePhoto()" 
+          [label]="getFullName().charAt(0).toUpperCase()"
+          size="large"
+          shape="circle"
+          class="profile-avatar">
+        </p-avatar>
+        <div class="profile-info">
+          <h3 class="profile-name">{{ getFullName() }}</h3>
+          <p class="profile-profession">{{ getProfession() }}</p>
+        </div>
+      </div>
+      <div class="status-section">
+        <p-tag 
+          [value]="application.formatted_status" 
+          [severity]="getStatusSeverity()"
+          class="status-tag">
+        </p-tag>
+      </div>
+    </div>
+  </ng-template>
+
+  <div class="card-content">
+    <div class="application-details">
+      <div class="detail-row">
+        <div class="detail-item">
+          <i class="pi pi-briefcase"></i>
+          <span class="detail-label">Experience:</span>
+          <span class="detail-value">{{ getExperience() }}</span>
+        </div>
+        <div class="detail-item">
+          <i class="pi pi-map-marker"></i>
+          <span class="detail-label">Location:</span>
+          <span class="detail-value">{{ getLocation() }}</span>
+        </div>
+      </div>
+
+      <div class="detail-row">
+        <div class="detail-item">
+          <i class="pi pi-calendar"></i>
+          <span class="detail-label">Applied:</span>
+          <span class="detail-value">{{ getTimeAgo(application.created_at) }}</span>
+        </div>
+        <div class="detail-item">
+          <i class="pi pi-clock"></i>
+          <span class="detail-label">Last Updated:</span>
+          <span class="detail-value">{{ getTimeAgo(application.updated_at) }}</span>
+        </div>
+      </div>
+    </div>
+
+    @if (getSkills().length > 0) {
+      <div class="skills-section">
+        <p class="skills-label">Key Skills:</p>
+        <div class="skills-list">
+          @for (skill of getSkills(); track skill) {
+            <span class="skill-tag">{{ skill }}</span>
+          }
+        </div>
+      </div>
+    }
+
+    @if (application.cover_letter) {
+      <div class="cover-letter-section">
+        <p class="cover-letter-label">Cover Letter:</p>
+        <p class="cover-letter-text">{{ application.cover_letter | slice:0:150 }}{{ application.cover_letter.length > 150 ? '...' : '' }}</p>
+      </div>
+    }
+  </div>
+
+  <ng-template pTemplate="footer">
+    <div class="card-footer">
+      <button 
+        pButton 
+        label="View Profile" 
+        icon="pi pi-user"
+        class="view-profile-btn"
+        (click)="onViewProfile()">
+      </button>
+    </div>
+  </ng-template>
+</p-card>

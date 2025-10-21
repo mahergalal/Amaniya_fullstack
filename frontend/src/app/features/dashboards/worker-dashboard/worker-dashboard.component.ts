@@ -202,8 +202,11 @@ export class WorkerDashboardComponent implements OnInit {
     this.applicationService.getMyApplications({ per_page: 5 }).subscribe({
       next: (response) => {
         if (response.success && response.data) {
-          this.recentApplications.set(response.data);
-          console.log('Recent applications loaded:', response.data);
+          const applications = Array.isArray(response.data) 
+            ? response.data 
+            : response.data?.applications || [];
+          this.recentApplications.set(applications);
+          console.log('Recent applications loaded:', applications);
         }
         checkCompletion();
       },
@@ -233,7 +236,10 @@ export class WorkerDashboardComponent implements OnInit {
     this.applicationService.getMyApplications({ per_page: 20 }).subscribe({
       next: (response) => {
         if (response.success && response.data) {
-          const jobs = response.data.map(app => app.job).filter((job): job is Job => job !== undefined);
+          const applications = Array.isArray(response.data) 
+            ? response.data 
+            : response.data?.applications || [];
+          const jobs = applications.map((app: Application) => app.job).filter((job): job is Job => job !== undefined);
           this.appliedJobs.set(jobs);
           console.log('Applied jobs loaded:', jobs);
         }

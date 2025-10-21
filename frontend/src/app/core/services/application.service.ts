@@ -1,84 +1,69 @@
-import { Injectable, inject, signal } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
-import { ApiService } from './api.service';
-import { Application, ApplicationsResponse, ApplyJobRequest, ApiResponse } from '../models';
+import { environment } from '../../../environments/environment';
+import { ApplicationsResponse } from '../models/application.model';
 
 @Injectable({
   providedIn: 'root'
 })
 export class ApplicationService {
-  private apiService = inject(ApiService);
-
-  // Signals for reactive state
-  applications = signal<Application[]>([]);
-  isLoading = signal<boolean>(false);
+  private http = inject(HttpClient);
+  private apiUrl = environment.apiUrl;
 
   /**
-   * Get all applications (with role-based filtering)
+   * Get applications for a specific job
    */
-  getApplications(params?: any): Observable<ApiResponse<Application[]>> {
-    this.isLoading.set(true);
-    return this.apiService.get<Application[]>('/applications', params);
+  getJobApplications(jobId: number): Observable<ApplicationsResponse> {
+    return this.http.get<ApplicationsResponse>(`${this.apiUrl}/applications/job/${jobId}`);
   }
 
   /**
-   * Get my applications (worker view)
+   * Get all applications for the current user
    */
-  getMyApplications(params?: any): Observable<ApiResponse<Application[]>> {
-    this.isLoading.set(true);
-    return this.apiService.get<Application[]>('/me/applications', params);
+  getMyApplications(params?: any): Observable<ApplicationsResponse> {
+    return this.http.get<ApplicationsResponse>(`${this.apiUrl}/applications/me`, { params });
   }
 
   /**
-   * Get single application by ID
+   * Get all applications (for admin/company)
    */
-  getApplication(id: number): Observable<ApiResponse<Application>> {
-    return this.apiService.get<Application>(`/applications/${id}`);
+  getApplications(params?: any): Observable<ApplicationsResponse> {
+    return this.http.get<ApplicationsResponse>(`${this.apiUrl}/applications`, { params });
+  }
+
+  /**
+   * Get application by ID
+   */
+  getApplication(applicationId: number): Observable<any> {
+    return this.http.get(`${this.apiUrl}/applications/${applicationId}`);
+  }
+
+  /**
+   * Update application status
+   */
+  updateApplicationStatus(applicationId: number, status: string): Observable<any> {
+    return this.http.patch(`${this.apiUrl}/applications/${applicationId}/status`, { status });
+  }
+
+  /**
+   * Withdraw application
+   */
+  withdrawApplication(applicationId: number): Observable<any> {
+    return this.http.delete(`${this.apiUrl}/applications/${applicationId}`);
   }
 
   /**
    * Apply for a job
    */
-  applyForJob(jobId: number, data: ApplyJobRequest): Observable<ApiResponse<Application>> {
-    return this.apiService.post<Application>(`/jobs/${jobId}/apply`, data);
-  }
-
-  /**
-   * Update application status (Company/HR only)
-   */
-  updateApplicationStatus(id: number, status: string): Observable<ApiResponse<Application>> {
-    return this.apiService.patch<Application>(`/applications/${id}/status`, { status });
-  }
-
-  /**
-   * Bulk update application status
-   */
-  bulkUpdateStatus(applicationIds: number[], status: string): Observable<ApiResponse<any>> {
-    return this.apiService.patch<any>('/applications/bulk/status', {
-      application_ids: applicationIds,
-      status
-    });
-  }
-
-  /**
-   * Withdraw application (Worker only)
-   */
-  withdrawApplication(id: number): Observable<ApiResponse<void>> {
-    return this.apiService.delete<void>(`/applications/${id}`);
-  }
-
-  /**
-   * Get applications for a specific job (Company/HR only)
-   */
-  getJobApplications(jobId: number, params?: any): Observable<ApiResponse<Application[]>> {
-    return this.apiService.get<Application[]>(`/applications/job/${jobId}`, params);
+  applyForJob(jobId: number, coverLetter: string): Observable<any> {
+    return this.http.post(`${this.apiUrl}/jobs/${jobId}/apply`, { cover_letter: coverLetter });
   }
 
   /**
    * Get application statistics
    */
-  getApplicationStatistics(): Observable<ApiResponse<any>> {
-    return this.apiService.get<any>('/me/applications/statistics');
+  getApplicationStatistics(): Observable<any> {
+    return this.http.get(`${this.apiUrl}/applications/me/statistics`);
   }
 }
-

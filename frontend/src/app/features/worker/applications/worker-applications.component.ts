@@ -69,7 +69,10 @@ export class WorkerApplicationsComponent implements OnInit {
 
     this.applicationService.getMyApplications(params).subscribe({
       next: (response) => {
-        this.applications = response.data ?? [];
+        const applications = Array.isArray(response.data) 
+          ? response.data 
+          : response.data?.applications || [];
+        this.applications = applications;
         
         if (response.meta) {
           this.currentPage = response.meta.current_page ?? 1;
@@ -209,29 +212,34 @@ export class WorkerApplicationsComponent implements OnInit {
   /**
    * Format job type
    */
-  formatJobType(type?: JobType): string {
+  formatJobType(type?: string | JobType): string {
     if (!type) return '';
     
     switch (type) {
       case JobType.FULL_TIME:
+      case 'full_time':
         return 'Full Time';
       case JobType.PART_TIME:
+      case 'part_time':
         return 'Part Time';
       case JobType.CONTRACT:
+      case 'contract':
         return 'Contract';
       case JobType.FREELANCE:
+      case 'freelance':
         return 'Freelance';
       case JobType.INTERNSHIP:
+      case 'internship':
         return 'Internship';
       default:
-        return type;
+        return type.toString();
     }
   }
 
   /**
    * Format salary range
    */
-  formatSalaryRange(job?: Job): string {
+  formatSalaryRange(job?: any): string {
     if (!job) return '';
     
     const min = job.salary_min;
