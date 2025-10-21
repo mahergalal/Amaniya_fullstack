@@ -10,8 +10,7 @@ export enum JobType {
 
 export enum JobStatus {
   ACTIVE = 'active',
-  DRAFT = 'draft',
-  PAUSED = 'paused',
+  INACTIVE = 'inactive',
   CLOSED = 'closed'
 }
 

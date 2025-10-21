@@ -27,7 +27,7 @@
             pButton 
             label="Post New Job" 
             icon="pi pi-plus"
-            routerLink="create"
+            (click)="onCreateJob()"
             class="cta-primary">
           </button>
         </div>
@@ -144,7 +144,7 @@
               pButton 
               label="Post New Job" 
               icon="pi pi-plus" 
-              routerLink="create"
+              (click)="onCreateJob()"
               class="create-job-btn">
             </button>
           </div>
@@ -263,7 +263,8 @@
                       (click)="onEditJob(job)"
                       class="action-btn edit-btn">
                     </button>
-                    <button 
+                    <!-- Delete button hidden as requested -->
+                    <!-- <button 
                       pButton 
                       label="Delete" 
                       icon="pi pi-trash"
@@ -272,7 +273,7 @@
                       size="small"
                       (click)="onDeleteJob(job)"
                       class="action-btn delete-btn">
-                    </button>
+                    </button> -->
                   </div>
                 </div>
               </div>
@@ -321,7 +322,7 @@
                   pButton 
                   label="Post Your First Job" 
                   icon="pi pi-plus"
-                  routerLink="create"
+                  (click)="onCreateJob()"
                   class="create-first-job-btn">
                 </button>
               }
@@ -340,3 +341,18 @@
 
 <!-- Toast Messages -->
 <p-toast></p-toast>
+
+<!-- Job Details Dialog -->
+<app-job-details-dialog
+  [visible]="showJobDialog()"
+  [job]="selectedJob()"
+  (visibleChange)="onJobDialogClose()"
+  (jobUpdated)="onJobUpdated($event)">
+</app-job-details-dialog>
+
+<!-- Create Job Dialog -->
+<app-create-job-dialog
+  [visible]="showCreateJobDialog()"
+  (visibleChange)="onCreateJobDialogClose()"
+  (jobCreated)="onJobCreated($event)">
+</app-create-job-dialog>

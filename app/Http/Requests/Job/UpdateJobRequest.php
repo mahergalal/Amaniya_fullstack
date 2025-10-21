@@ -62,28 +62,16 @@ class UpdateJobRequest extends FormRequest
                 'min:3'
             ],
             'description' => [
-                'sometimes',
-                'string',
-                'min:50',
-                'max:5000'
+                'sometimes'
             ],
             'requirements' => [
-                'sometimes',
-                'string',
-                'max:3000'
+                'sometimes'
             ],
             'salary_min' => [
-                'sometimes',
-                'numeric',
-                'min:0',
-                'max:999999.99'
+                'sometimes'
             ],
             'salary_max' => [
-                'sometimes',
-                'numeric',
-                'min:0',
-                'max:999999.99',
-                'gte:salary_min' // Greater than or equal to salary_min
+                'sometimes'
             ],
             'location' => [
                 'sometimes',
@@ -111,6 +99,23 @@ class UpdateJobRequest extends FormRequest
                 JobStatus::getValidationRule()
             ]
         ];
+    }
+
+    /**
+     * Configure the validator instance.
+     */
+    public function withValidator($validator)
+    {
+        $validator->after(function ($validator) {
+            // Custom validation for salary range
+            $salaryMin = $this->input('salary_min');
+            $salaryMax = $this->input('salary_max');
+            
+            // Only validate if both values are provided
+            if ($salaryMin !== null && $salaryMax !== null && $salaryMax < $salaryMin) {
+                $validator->errors()->add('salary_max', 'Maximum salary must be greater than or equal to minimum salary.');
+            }
+        });
     }
 
     /**

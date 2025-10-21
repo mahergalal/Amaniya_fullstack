@@ -16,6 +16,8 @@ import { ToastModule } from 'primeng/toast';
 import { ConfirmationService, MessageService } from 'primeng/api';
 import { HeaderComponent } from '../../../shared/components/header/header.component';
 import { FooterComponent } from '../../../shared/components/footer/footer.component';
+import { JobDetailsDialogComponent } from '../../../shared/components/job-details-dialog/job-details-dialog.component';
+import { CreateJobDialogComponent } from '../../../shared/components/create-job-dialog/create-job-dialog.component';
 import { JobService } from '../../../core/services/job.service';
 import { AuthService } from '../../../core/services/auth.service';
 import { Job, JobType, JobStatus } from '../../../core/models';
@@ -40,7 +42,9 @@ import { Job, JobType, JobStatus } from '../../../core/models';
     ConfirmDialogModule,
     ToastModule,
     HeaderComponent,
-    FooterComponent
+    FooterComponent,
+    JobDetailsDialogComponent,
+    CreateJobDialogComponent
   ],
   providers: [ConfirmationService, MessageService],
   templateUrl: './company-jobs.component.html',
@@ -66,6 +70,11 @@ export class CompanyJobsComponent implements OnInit {
   currentUser = this.authService.currentUser;
   companyName = signal<string>('');
 
+  // Dialog state
+  showJobDialog = signal<boolean>(false);
+  selectedJob = signal<Job | null>(null);
+  showCreateJobDialog = signal<boolean>(false);
+
   jobTypes = [
     { label: 'All Types', value: null },
     { label: 'Full Time', value: JobType.FULL_TIME },
@@ -78,8 +87,7 @@ export class CompanyJobsComponent implements OnInit {
   jobStatuses = [
     { label: 'All Statuses', value: null },
     { label: 'Active', value: JobStatus.ACTIVE },
-    { label: 'Draft', value: JobStatus.DRAFT },
-    { label: 'Paused', value: JobStatus.PAUSED },
+    { label: 'Inactive', value: JobStatus.INACTIVE },
     { label: 'Closed', value: JobStatus.CLOSED }
   ];
 
@@ -189,38 +197,40 @@ export class CompanyJobsComponent implements OnInit {
   }
 
   onEditJob(job: Job): void {
-    this.router.navigate(['/company/jobs/edit', job.id]);
+    this.selectedJob.set(job);
+    this.showJobDialog.set(true);
   }
 
-  onDeleteJob(job: Job): void {
-    this.confirmationService.confirm({
-      message: `Are you sure you want to delete "${job.title}"? This action cannot be undone.`,
-      header: 'Confirm Delete',
-      icon: 'pi pi-exclamation-triangle',
-      acceptLabel: 'Delete',
-      rejectLabel: 'Cancel',
-      accept: () => {
-        this.jobService.deleteJob(job.id).subscribe({
-          next: () => {
-            this.messageService.add({
-              severity: 'success',
-              summary: 'Success',
-              detail: 'Job deleted successfully'
-            });
-            this.loadJobs(); // Reload the list
-          },
-          error: (error) => {
-            console.error('Error deleting job:', error);
-            this.messageService.add({
-              severity: 'error',
-              summary: 'Error',
-              detail: 'Failed to delete job. Please try again.'
-            });
-          }
-        });
-      }
-    });
-  }
+  // Delete method commented out as delete button is hidden
+  // onDeleteJob(job: Job): void {
+  //   this.confirmationService.confirm({
+  //     message: `Are you sure you want to delete "${job.title}"? This action cannot be undone.`,
+  //     header: 'Confirm Delete',
+  //     icon: 'pi pi-exclamation-triangle',
+  //     acceptLabel: 'Delete',
+  //     rejectLabel: 'Cancel',
+  //     accept: () => {
+  //       this.jobService.deleteJob(job.id).subscribe({
+  //         next: () => {
+  //           this.messageService.add({
+  //             severity: 'success',
+  //             summary: 'Success',
+  //             detail: 'Job deleted successfully'
+  //           });
+  //           this.loadJobs(); // Reload the list
+  //         },
+  //         error: (error) => {
+  //           console.error('Error deleting job:', error);
+  //           this.messageService.add({
+  //             severity: 'error',
+  //             summary: 'Error',
+  //             detail: 'Failed to delete job. Please try again.'
+  //           });
+  //         }
+  //       });
+  //     }
+  //   });
+  // }
 
   onUpdateJobStatus(job: Job, status: JobStatus): void {
     this.jobService.updateJobStatus(job.id, status).subscribe({
@@ -262,10 +272,8 @@ export class CompanyJobsComponent implements OnInit {
     switch (status) {
       case JobStatus.ACTIVE:
         return 'success';
-      case JobStatus.DRAFT:
+      case JobStatus.INACTIVE:
         return 'warning';
-      case JobStatus.PAUSED:
-        return 'info';
       case JobStatus.CLOSED:
         return 'danger';
       default:
@@ -286,6 +294,45 @@ export class CompanyJobsComponent implements OnInit {
       month: 'short',
       day: 'numeric'
     });
+  }
+
+  onJobDialogClose(): void {
+    console.log('onJobDialogClose() called - closing job dialog');
+    this.showJobDialog.set(false);
+    this.selectedJob.set(null);
+  }
+
+  onJobUpdated(updatedJob: Job): void {
+    // Update the job in the list
+    const currentJobs = this.jobs();
+    const updatedJobs = currentJobs.map(job => 
+      job.id === updatedJob.id ? updatedJob : job
+    );
+    this.jobs.set(updatedJobs);
+    
+    // Close the dialog
+    this.onJobDialogClose();
+  }
+
+  onCreateJob(): void {
+    this.showCreateJobDialog.set(true);
+  }
+
+  onCreateJobDialogClose(): void {
+    console.log('onCreateJobDialogClose() called - closing create job dialog');
+    this.showCreateJobDialog.set(false);
+  }
+
+  onJobCreated(newJob: Job): void {
+    // Add the new job to the list
+    const currentJobs = this.jobs();
+    this.jobs.set([newJob, ...currentJobs]);
+    
+    // Update total records
+    this.totalRecords.set(this.totalRecords() + 1);
+    
+    // Close the dialog
+    this.onCreateJobDialogClose();
   }
 }
 

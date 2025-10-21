@@ -1,0 +1,186 @@
+<p-dialog 
+  [visible]="visible" 
+  (onHide)="onClose()"
+  [modal]="true"
+  [closable]="false"
+  [draggable]="false"
+  [resizable]="false"
+  [style]="{ width: '90vw', maxWidth: '1200px' }"
+  [contentStyle]="{ 'max-height': '90vh', 'overflow-y': 'auto' }"
+  styleClass="create-job-dialog"
+  [dismissableMask]="true">
+  
+  <ng-template pTemplate="header">
+    <div class="dialog-header">
+      <h2>Create New Job</h2>
+      <button 
+        pButton 
+        icon="pi pi-times" 
+        class="p-button-text p-button-rounded p-button-plain"
+        (click)="onClose()"
+        style="margin-left: auto;">
+      </button>
+    </div>
+  </ng-template>
+  
+  <div class="job-details-content">
+    <!-- Job Details Card -->
+    <div class="job-details-card">
+      <div class="card-header">
+        <h2 class="card-title">
+          <i class="pi pi-file-text"></i>
+          Job Details
+        </h2>
+      </div>
+      
+      <div class="card-content">
+        <form [formGroup]="jobForm" class="space-y-6">
+          
+          <!-- Title and Status Row -->
+          <div class="location-details">
+              <div class="detail-item">
+                <label class="detail-label">Job Title</label>
+                <input 
+                  pInputText 
+                  formControlName="title"
+                  placeholder="Enter job title"
+                  class="detail-input"
+                  [class.error]="isFieldInvalid('title')">
+                @if (isFieldInvalid('title')) {
+                  <small class="error-message">{{ getFieldError('title') }}</small>
+                }
+              </div>
+
+            <div class="detail-item">
+              <label class="detail-label">Status</label>
+              <p-dropdown 
+                formControlName="status"
+                [options]="jobStatuses"
+                placeholder="Select status"
+                styleClass="detail-dropdown">
+              </p-dropdown>
+            </div>
+          </div>
+
+          <!-- Type and Location Row -->
+          <div class="location-details">
+            <div class="detail-item">
+              <label class="detail-label">Job Type</label>
+              <p-dropdown 
+                formControlName="type"
+                [options]="jobTypes"
+                placeholder="Select job type"
+                styleClass="detail-dropdown">
+              </p-dropdown>
+            </div>
+
+            <div class="detail-item">
+              <label class="detail-label">Location</label>
+              <input 
+                pInputText 
+                formControlName="location"
+                placeholder="Enter job location"
+                class="detail-input">
+            </div>
+          </div>
+
+          <!-- Country and City Row -->
+          <div class="location-details">
+            <div class="detail-item">
+              <label class="detail-label">Country</label>
+              <p-dropdown 
+                formControlName="country"
+                [options]="countries()"
+                placeholder="Select country"
+                styleClass="detail-dropdown">
+              </p-dropdown>
+            </div>
+
+            <div class="detail-item">
+              <label class="detail-label">City</label>
+              <input 
+                pInputText 
+                formControlName="city"
+                placeholder="Enter city"
+                class="detail-input">
+            </div>
+          </div>
+
+          <!-- Salary Range Row -->
+          <div class="location-details">
+            <div class="detail-item">
+              <label class="detail-label">Minimum Salary (Optional)</label>
+              <p-inputNumber 
+                formControlName="salary_min"
+                mode="currency"
+                currency="USD"
+                locale="en-US"
+                placeholder="Enter minimum salary (optional)"
+                styleClass="detail-input">
+              </p-inputNumber>
+            </div>
+
+            <div class="detail-item">
+              <label class="detail-label">Maximum Salary (Optional)</label>
+              <p-inputNumber 
+                formControlName="salary_max"
+                mode="currency"
+                currency="USD"
+                locale="en-US"
+                placeholder="Enter maximum salary (optional)"
+                styleClass="detail-input">
+              </p-inputNumber>
+            </div>
+          </div>
+
+          <!-- Description -->
+          <div class="about-content">
+            <div class="detail-item">
+              <label class="detail-label">Job Description</label>
+              <textarea 
+                pInputTextarea 
+                formControlName="description"
+                placeholder="Enter detailed job description"
+                rows="6"
+                class="about-textarea">
+              </textarea>
+            </div>
+          </div>
+
+          <!-- Requirements -->
+          <div class="about-content">
+            <div class="detail-item">
+              <label class="detail-label">Requirements (Optional)</label>
+              <textarea 
+                pInputTextarea 
+                formControlName="requirements"
+                placeholder="Enter job requirements (optional)"
+                rows="4"
+                class="about-textarea">
+              </textarea>
+            </div>
+          </div>
+
+          <!-- Form Actions -->
+          <div class="edit-actions">
+            <button 
+              pButton 
+              label="Create Job" 
+              icon="pi pi-check"
+              (click)="onSave()"
+              [loading]="isSaving()"
+              class="save-btn">
+            </button>
+            <button 
+              pButton 
+              label="Cancel" 
+              icon="pi pi-times"
+              (click)="onCancel()"
+              class="cancel-btn">
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</p-dialog>

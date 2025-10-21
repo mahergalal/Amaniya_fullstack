@@ -67,18 +67,17 @@ export class ViewJobComponent implements OnInit {
 
   // Dropdown options
   jobTypes = [
-    { label: 'Full Time', value: 'full_time' },
-    { label: 'Part Time', value: 'part_time' },
-    { label: 'Contract', value: 'contract' },
-    { label: 'Freelance', value: 'freelance' },
-    { label: 'Internship', value: 'internship' }
+    { label: 'Full Time', value: JobType.FULL_TIME },
+    { label: 'Part Time', value: JobType.PART_TIME },
+    { label: 'Contract', value: JobType.CONTRACT },
+    { label: 'Freelance', value: JobType.FREELANCE },
+    { label: 'Internship', value: JobType.INTERNSHIP }
   ];
 
   jobStatuses = [
-    { label: 'Active', value: 'active' },
-    { label: 'Draft', value: 'draft' },
-    { label: 'Paused', value: 'paused' },
-    { label: 'Closed', value: 'closed' }
+    { label: 'Active', value: JobStatus.ACTIVE },
+    { label: 'Inactive', value: JobStatus.INACTIVE },
+    { label: 'Closed', value: JobStatus.CLOSED }
   ];
 
   ngOnInit(): void {
@@ -211,11 +210,12 @@ export class ViewJobComponent implements OnInit {
     });
   }
 
-  onDelete(): void {
-    // This would typically open a confirmation dialog
-    // For now, we'll just navigate back
-    this.router.navigate(['/company/jobs']);
-  }
+  // Delete method commented out as delete button is hidden
+  // onDelete(): void {
+  //   // This would typically open a confirmation dialog
+  //   // For now, we'll just navigate back
+  //   this.router.navigate(['/company/jobs']);
+  // }
 
   onBack(): void {
     this.router.navigate(['/company/jobs']);
@@ -241,10 +241,9 @@ export class ViewJobComponent implements OnInit {
 
   getJobStatusSeverity(value: string): 'success' | 'info' | 'warning' | 'danger' | 'secondary' {
     switch (value) {
-      case 'active': return 'success';
-      case 'draft': return 'info';
-      case 'paused': return 'warning';
-      case 'closed': return 'danger';
+      case JobStatus.ACTIVE: return 'success';
+      case JobStatus.INACTIVE: return 'warning';
+      case JobStatus.CLOSED: return 'danger';
       default: return 'secondary';
     }
   }
