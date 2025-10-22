@@ -50,6 +50,20 @@ class Application extends Model
     ];
 
     /**
+     * Set the status attribute.
+     */
+    public function setStatusAttribute($value)
+    {
+        if (is_string($value)) {
+            $this->attributes['status'] = $value;
+        } elseif ($value instanceof ApplicationStatus) {
+            $this->attributes['status'] = $value->value;
+        } else {
+            $this->attributes['status'] = $value;
+        }
+    }
+
+    /**
      * Get the job this application is for.
      */
     public function job(): BelongsTo

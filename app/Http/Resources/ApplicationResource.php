@@ -84,7 +84,14 @@ class ApplicationResource extends JsonResource
             // Worker profile information
             'worker_profile' => $this->when(
                 $this->relationLoaded('workerProfile') && $this->workerProfile && $this->canViewWorkerInfo($request),
-                function () {
+                function () use ($request) {
+                    \Log::info('ApplicationResource::worker_profile - Including worker profile', [
+                        'application_id' => $this->id,
+                        'worker_id' => $this->worker_id,
+                        'relation_loaded' => $this->relationLoaded('workerProfile'),
+                        'has_worker_profile' => !!$this->workerProfile,
+                        'can_view_worker_info' => $this->canViewWorkerInfo($request)
+                    ]);
                     return [
                         'id' => $this->workerProfile->id,
                         'user_id' => $this->workerProfile->user_id,
@@ -119,6 +126,8 @@ class ApplicationResource extends JsonResource
                         'bio' => $this->workerProfile->bio,
                         'cv_path' => $this->workerProfile->cv_path,
                         'profile_photo_path' => $this->workerProfile->profile_photo_path,
+                        'profile_photo_url' => $this->workerProfile->profile_photo_path ? 
+                            \Storage::disk('public')->url($this->workerProfile->profile_photo_path) : null,
                         'cover_photo_path' => $this->workerProfile->cover_photo_path,
                         'created_at' => $this->workerProfile->created_at?->toISOString(),
                         'updated_at' => $this->workerProfile->updated_at?->toISOString(),
@@ -191,6 +200,11 @@ class ApplicationResource extends JsonResource
         if ($request->user()->isCompanyAdmin() && 
             $request->user()->company && 
             $this->relationLoaded('job')) {
+            \Log::info('ApplicationResource::canViewWorkerInfo - Company admin check', [
+                'user_company_id' => $request->user()->company->id,
+                'job_company_id' => $this->job->company_id,
+                'can_view' => $request->user()->company->id === $this->job->company_id
+            ]);
             return $request->user()->company->id === $this->job->company_id;
         }
 

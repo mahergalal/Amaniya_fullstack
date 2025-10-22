@@ -30,9 +30,15 @@ class UpdateApplicationStatusDTO
      */
     public function toArray(): array
     {
-        return array_filter([
+        $data = [
             'status' => $this->status,
-            'notes' => $this->notes,
-        ], fn($value) => $value !== null);
+        ];
+        
+        // Only include notes if it's not null
+        if ($this->notes !== null) {
+            $data['notes'] = $this->notes;
+        }
+        
+        return $data;
     }
 }

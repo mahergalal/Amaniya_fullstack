@@ -93,8 +93,29 @@ class ApplicationRepository implements ApplicationRepositoryInterface
      */
     public function update(Application $application, array $data): Application
     {
+        \Log::info('ApplicationRepository::update - Starting', [
+            'application_id' => $application->id,
+            'current_status' => $application->status,
+            'update_data' => $data
+        ]);
+
         $application->update($data);
-        return $application->fresh(['job.company', 'worker', 'workerProfile']);
+        
+        \Log::info('ApplicationRepository::update - After update', [
+            'application_id' => $application->id,
+            'new_status' => $application->status,
+            'updated_at' => $application->updated_at
+        ]);
+
+        $freshApplication = $application->fresh(['job.company', 'worker', 'workerProfile']);
+        
+        \Log::info('ApplicationRepository::update - Fresh application loaded', [
+            'application_id' => $freshApplication->id,
+            'final_status' => $freshApplication->status,
+            'final_updated_at' => $freshApplication->updated_at
+        ]);
+
+        return $freshApplication;
     }
 
     /**
@@ -111,7 +132,7 @@ class ApplicationRepository implements ApplicationRepositoryInterface
     public function getByJobId(int $jobId): Collection
     {
         return Application::where('job_id', $jobId)
-            ->with(['worker', 'workerProfile'])
+            ->with(['worker', 'workerProfile', 'job'])
             ->orderBy('created_at', 'desc')
             ->get();
     }

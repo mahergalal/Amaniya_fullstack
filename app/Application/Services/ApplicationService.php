@@ -65,16 +65,39 @@ class ApplicationService implements ApplicationServiceInterface
      */
     public function updateApplicationStatus(int $applicationId, UpdateApplicationStatusDTO $dto): Application
     {
+        Log::info('ApplicationService::updateApplicationStatus - Starting', [
+            'application_id' => $applicationId,
+            'dto_data' => $dto->toArray()
+        ]);
+
         $application = $this->getApplicationById($applicationId);
         
         if (!$application) {
             throw new \Exception("Application with ID {$applicationId} not found");
         }
 
+        Log::info('ApplicationService::updateApplicationStatus - Found application', [
+            'application_id' => $application->id,
+            'current_status' => $application->status,
+            'current_updated_at' => $application->updated_at
+        ]);
+
         try {
             DB::beginTransaction();
             
-            $updatedApplication = $this->applicationRepository->update($application, $dto->toArray());
+            $updateData = $dto->toArray();
+            Log::info('ApplicationService::updateApplicationStatus - About to update', [
+                'application_id' => $application->id,
+                'update_data' => $updateData
+            ]);
+            
+            $updatedApplication = $this->applicationRepository->update($application, $updateData);
+            
+            Log::info('ApplicationService::updateApplicationStatus - Repository update completed', [
+                'application_id' => $updatedApplication->id,
+                'new_status' => $updatedApplication->status,
+                'new_updated_at' => $updatedApplication->updated_at
+            ]);
             
             DB::commit();
             

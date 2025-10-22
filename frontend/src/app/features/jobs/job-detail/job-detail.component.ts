@@ -184,7 +184,7 @@ export class JobDetailComponent implements OnInit {
     if (!currentJob) return;
 
     this.isApplying.set(true);
-    this.applicationService.applyForJob(currentJob.id, this.applyForm.value).subscribe({
+    this.applicationService.applyForJob(currentJob.id, this.applyForm.value.cover_letter).subscribe({
       next: (response) => {
         this.isApplying.set(false);
         this.showApplyDialog.set(false);

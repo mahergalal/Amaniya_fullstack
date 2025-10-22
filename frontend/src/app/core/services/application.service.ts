@@ -22,7 +22,7 @@ export class ApplicationService {
    * Get all applications for the current user
    */
   getMyApplications(params?: any): Observable<ApplicationsResponse> {
-    return this.http.get<ApplicationsResponse>(`${this.apiUrl}/applications/me`, { params });
+    return this.http.get<ApplicationsResponse>(`${this.apiUrl}/me/applications`, { params });
   }
 
   /**
@@ -64,6 +64,6 @@ export class ApplicationService {
    * Get application statistics
    */
   getApplicationStatistics(): Observable<any> {
-    return this.http.get(`${this.apiUrl}/applications/me/statistics`);
+    return this.http.get(`${this.apiUrl}/me/applications/statistics`);
   }
 }

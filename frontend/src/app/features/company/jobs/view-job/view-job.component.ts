@@ -1,7 +1,7 @@
 import { Component, inject, OnInit, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterModule, ActivatedRoute, Router } from '@angular/router';
-import { FormBuilder, FormGroup, Validators, ReactiveFormsModule } from '@angular/forms';
+import { FormBuilder, FormGroup, Validators, ReactiveFormsModule, FormsModule } from '@angular/forms';
 import { CardModule } from 'primeng/card';
 import { ButtonModule } from 'primeng/button';
 import { InputTextModule } from 'primeng/inputtext';
@@ -13,10 +13,10 @@ import { BadgeModule } from 'primeng/badge';
 import { DividerModule } from 'primeng/divider';
 import { SkeletonModule } from 'primeng/skeleton';
 import { ToastModule } from 'primeng/toast';
+import { AvatarModule } from 'primeng/avatar';
 import { MessageService } from 'primeng/api';
 import { HeaderComponent } from '../../../../shared/components/header/header.component';
 import { FooterComponent } from '../../../../shared/components/footer/footer.component';
-import { ApplicationCardComponent } from '../../../../shared/components/application-card/application-card.component';
 import { JobService } from '../../../../core/services/job.service';
 import { ApplicationService } from '../../../../core/services/application.service';
 import { AuthService } from '../../../../core/services/auth.service';
@@ -31,6 +31,7 @@ import { Application } from '../../../../core/models/application.model';
     CommonModule,
     RouterModule,
     ReactiveFormsModule,
+    FormsModule,
     CardModule,
     ButtonModule,
     InputTextModule,
@@ -42,9 +43,9 @@ import { Application } from '../../../../core/models/application.model';
     DividerModule,
     SkeletonModule,
     ToastModule,
+    AvatarModule,
     HeaderComponent,
-    FooterComponent,
-    ApplicationCardComponent
+    FooterComponent
   ],
   providers: [MessageService],
   templateUrl: './view-job.component.html',
@@ -67,6 +68,7 @@ export class ViewJobComponent implements OnInit {
   isLoadingApplications = signal<boolean>(false);
   isEditing = signal<boolean>(false);
   isSaving = signal<boolean>(false);
+  isUpdatingStatus = signal<boolean>(false);
   countries = signal<EnumOption[]>([]);
   showApplications = signal<boolean>(false);
 
@@ -88,6 +90,12 @@ export class ViewJobComponent implements OnInit {
     { label: 'Closed', value: JobStatus.CLOSED }
   ];
 
+  statusOptions = [
+    { label: 'Applied', value: 'applied' },
+    { label: 'Under Review', value: 'under_review' },
+    { label: 'Rejected', value: 'rejected' }
+  ];
+
   ngOnInit(): void {
     this.initializeForm();
     this.loadCountries();
@@ -97,10 +105,10 @@ export class ViewJobComponent implements OnInit {
   private initializeForm(): void {
     this.jobForm = this.fb.group({
       title: ['', [Validators.required, Validators.minLength(3)]],
-      description: ['', [Validators.required, Validators.minLength(10)]],
-      requirements: ['', [Validators.required, Validators.minLength(10)]],
-      salary_min: [null, [Validators.required, Validators.min(0)]],
-      salary_max: [null, [Validators.required, Validators.min(0)]],
+      description: [''],
+      requirements: [''],
+      salary_min: [null],
+      salary_max: [null],
       location: ['', [Validators.required, Validators.minLength(2)]],
       country: ['', [Validators.required]],
       city: ['', [Validators.required]],
@@ -193,7 +201,18 @@ export class ViewJobComponent implements OnInit {
     this.isSaving.set(true);
     const formValue = this.jobForm.value;
 
-    this.jobService.updateJob(+jobId, formValue).subscribe({
+    // Prepare job data with proper handling of optional fields
+    const jobData = {
+      ...formValue,
+      // Send 0 as number for empty salary fields
+      salary_min: formValue.salary_min || 0,
+      salary_max: formValue.salary_max || 0,
+      // Send null for empty optional text fields
+      requirements: formValue.requirements || null,
+      description: formValue.description || null
+    };
+
+    this.jobService.updateJob(+jobId, jobData).subscribe({
       next: (response: any) => {
         if (response && response.data) {
           this.job.set(response.data);
@@ -266,8 +285,20 @@ export class ViewJobComponent implements OnInit {
     this.showApplications.set(false);
   }
 
-  onViewWorkerProfile(workerId: number): void {
-    this.router.navigate(['/company/workers/view', workerId]);
+  onViewWorkerProfile(application: any): void {
+    // Use the worker_profile ID if available, otherwise fall back to worker_id
+    const workerProfileId = application?.worker_profile?.id || application?.worker_id;
+    
+    if (workerProfileId) {
+      this.router.navigate(['/company/workers/view', workerProfileId]);
+    } else {
+      this.messageService.add({
+        severity: 'warn',
+        summary: 'Navigation Error',
+        detail: 'Unable to find worker profile information.',
+        life: 3000
+      });
+    }
   }
 
   private loadApplications(): void {
@@ -343,6 +374,398 @@ export class ViewJobComponent implements OnInit {
     }
   }
 
+  getStatusSeverity(status: string): 'success' | 'info' | 'warning' | 'danger' | 'secondary' {
+    switch (status?.toLowerCase()) {
+      case 'applied': return 'info';
+      case 'under_review': return 'warning';
+      case 'rejected': return 'danger';
+      default: return 'secondary';
+    }
+  }
+
+  getLanguages(workerProfile: any): string {
+    if (!workerProfile) return 'Not specified';
+    
+    let languages: string[] = [];
+    
+    // Check if languages is an array or string
+    if (Array.isArray(workerProfile.languages)) {
+      languages = workerProfile.languages;
+    } else if (typeof workerProfile.languages === 'string' && workerProfile.languages.trim()) {
+      // Split comma-separated string into array
+      languages = workerProfile.languages.split(',').map((lang: string) => lang.trim());
+    }
+    
+    if (languages.length === 0) return 'Not specified';
+    
+    // Convert to human-readable format
+    const humanReadableLanguages = languages.map(lang => this.getHumanReadableLanguage(lang));
+    return humanReadableLanguages.join(', ');
+  }
+
+  private getHumanReadableLanguage(language: string): string {
+    if (!language) return '';
+    
+    // Convert common language codes/names to proper case
+    const languageMap: { [key: string]: string } = {
+      'arabic': 'Arabic',
+      'english': 'English',
+      'french': 'French',
+      'spanish': 'Spanish',
+      'german': 'German',
+      'italian': 'Italian',
+      'portuguese': 'Portuguese',
+      'russian': 'Russian',
+      'chinese': 'Chinese',
+      'japanese': 'Japanese',
+      'korean': 'Korean',
+      'hindi': 'Hindi',
+      'urdu': 'Urdu',
+      'turkish': 'Turkish',
+      'persian': 'Persian',
+      'dutch': 'Dutch',
+      'swedish': 'Swedish',
+      'norwegian': 'Norwegian',
+      'danish': 'Danish',
+      'finnish': 'Finnish',
+      'polish': 'Polish',
+      'czech': 'Czech',
+      'hungarian': 'Hungarian',
+      'romanian': 'Romanian',
+      'bulgarian': 'Bulgarian',
+      'greek': 'Greek',
+      'hebrew': 'Hebrew',
+      'thai': 'Thai',
+      'vietnamese': 'Vietnamese',
+      'indonesian': 'Indonesian',
+      'malay': 'Malay',
+      'tagalog': 'Tagalog',
+      'swahili': 'Swahili',
+      'amharic': 'Amharic',
+      'hausa': 'Hausa',
+      'yoruba': 'Yoruba',
+      'zulu': 'Zulu',
+      'afrikaans': 'Afrikaans'
+    };
+    
+    const lowerLang = language.toLowerCase().trim();
+    return languageMap[lowerLang] || this.capitalizeFirstLetter(language);
+  }
+
+  private capitalizeFirstLetter(str: string): string {
+    return str.charAt(0).toUpperCase() + str.slice(1).toLowerCase();
+  }
+
+  getProfilePhotoUrl(application: any): string {
+    if (application?.worker_profile?.profile_photo_url) {
+      return application.worker_profile.profile_photo_url;
+    }
+    // Return a data URI for a simple default avatar
+    return this.createDefaultAvatar(application?.worker_profile);
+  }
+
+  private createDefaultAvatar(workerProfile: any): string {
+    const name = this.getWorkerDisplayName(workerProfile);
+    const initials = this.getInitials(name);
+    
+    // Create a simple SVG data URI
+    const svg = `
+      <svg width="100" height="100" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="grad" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" style="stop-color:#C7A76E;stop-opacity:1" />
+            <stop offset="100%" style="stop-color:#8B7355;stop-opacity:1" />
+          </linearGradient>
+        </defs>
+        <circle cx="50" cy="50" r="50" fill="url(#grad)"/>
+        <text x="50" y="50" font-family="Arial, sans-serif" font-size="32" font-weight="bold" text-anchor="middle" dy=".3em" fill="white">${initials}</text>
+      </svg>
+    `;
+    
+    return 'data:image/svg+xml;base64,' + btoa(svg);
+  }
+
+  getWorkerDisplayName(workerProfile: any): string {
+    if (!workerProfile) return 'Unknown';
+    
+    const firstName = workerProfile.first_name || '';
+    const lastName = workerProfile.last_name || '';
+    
+    if (firstName && lastName) {
+      return `${firstName} ${lastName}`.trim();
+    } else if (firstName) {
+      return firstName;
+    } else if (lastName) {
+      return lastName;
+    } else if (workerProfile.full_name) {
+      return workerProfile.full_name;
+    }
+    
+    return 'Unknown Worker';
+  }
+
+  private getInitials(name: string): string {
+    if (!name || name === 'Unknown') return 'U';
+    
+    const words = name.trim().split(' ');
+    if (words.length >= 2) {
+      return (words[0][0] + words[1][0]).toUpperCase();
+    } else if (words.length === 1) {
+      return words[0][0].toUpperCase();
+    }
+    
+    return 'U';
+  }
+
+  getSkills(workerProfile: any): string[] {
+    if (!workerProfile) return [];
+    
+    const skills = [];
+    if (workerProfile.skill_1) skills.push(workerProfile.skill_1);
+    if (workerProfile.skill_2) skills.push(workerProfile.skill_2);
+    if (workerProfile.skill_3) skills.push(workerProfile.skill_3);
+    if (workerProfile.skill_4) skills.push(workerProfile.skill_4);
+    if (workerProfile.skill_5) skills.push(workerProfile.skill_5);
+    
+    return skills.filter(skill => skill && skill.trim() !== '');
+  }
+
+  getExperienceYears(workerProfile: any): number {
+    return (workerProfile as any)?.experience || 0;
+  }
+
+  getWorkerCity(workerProfile: any): string {
+    return (workerProfile as any)?.city || 'Not specified';
+  }
+
+  getWorkerCountry(workerProfile: any): string {
+    return (workerProfile as any)?.country_of_residence || 'Not specified';
+  }
+
+  // Human-readable data transformation methods
+  getHumanReadableNationality(workerProfile: any): string {
+    if (!workerProfile) return 'Not specified';
+    return workerProfile.nationality || 'Not specified';
+  }
+
+  getHumanReadableProfession(workerProfile: any): string {
+    if (!workerProfile) return 'Not specified';
+    
+    const profession = workerProfile.profession;
+    if (!profession) return 'Not specified';
+    
+    return this.getHumanReadableProfessionName(profession);
+  }
+
+  private getHumanReadableProfessionName(profession: string): string {
+    if (!profession) return 'Not specified';
+    
+    // Convert underscore-separated profession names to proper case
+    const professionMap: { [key: string]: string } = {
+      'software_developer': 'Software Developer',
+      'software_engineer': 'Software Engineer',
+      'web_developer': 'Web Developer',
+      'frontend_developer': 'Frontend Developer',
+      'backend_developer': 'Backend Developer',
+      'full_stack_developer': 'Full Stack Developer',
+      'mobile_developer': 'Mobile Developer',
+      'ios_developer': 'iOS Developer',
+      'android_developer': 'Android Developer',
+      'devops_engineer': 'DevOps Engineer',
+      'data_scientist': 'Data Scientist',
+      'data_analyst': 'Data Analyst',
+      'machine_learning_engineer': 'Machine Learning Engineer',
+      'ai_engineer': 'AI Engineer',
+      'cybersecurity_analyst': 'Cybersecurity Analyst',
+      'network_administrator': 'Network Administrator',
+      'system_administrator': 'System Administrator',
+      'database_administrator': 'Database Administrator',
+      'cloud_architect': 'Cloud Architect',
+      'solutions_architect': 'Solutions Architect',
+      'product_manager': 'Product Manager',
+      'project_manager': 'Project Manager',
+      'scrum_master': 'Scrum Master',
+      'business_analyst': 'Business Analyst',
+      'ui_ux_designer': 'UI/UX Designer',
+      'graphic_designer': 'Graphic Designer',
+      'digital_marketer': 'Digital Marketer',
+      'content_writer': 'Content Writer',
+      'social_media_manager': 'Social Media Manager',
+      'sales_manager': 'Sales Manager',
+      'marketing_manager': 'Marketing Manager',
+      'hr_manager': 'HR Manager',
+      'financial_analyst': 'Financial Analyst',
+      'accountant': 'Accountant',
+      'lawyer': 'Lawyer',
+      'doctor': 'Doctor',
+      'nurse': 'Nurse',
+      'teacher': 'Teacher',
+      'professor': 'Professor',
+      'researcher': 'Researcher',
+      'consultant': 'Consultant',
+      'freelancer': 'Freelancer',
+      'contractor': 'Contractor',
+      'intern': 'Intern',
+      'student': 'Student'
+    };
+    
+    const lowerProfession = profession.toLowerCase().trim();
+    
+    // Check if it's in our mapping
+    if (professionMap[lowerProfession]) {
+      return professionMap[lowerProfession];
+    }
+    
+    // If not in mapping, convert underscores to spaces and capitalize
+    return profession
+      .split('_')
+      .map(word => this.capitalizeFirstLetter(word))
+      .join(' ');
+  }
+
+  getHumanReadableWorkerType(workerProfile: any): string {
+    if (!workerProfile) return 'Not specified';
+    
+    const workerType = workerProfile.worker_type;
+    if (!workerType) return 'Not specified';
+    
+    // Convert enum values to human-readable format
+    const typeMap: { [key: string]: string } = {
+      'employee': 'Employee',
+      'contractor': 'Contractor',
+      'freelancer': 'Freelancer',
+      'consultant': 'Consultant',
+      'intern': 'Intern',
+      'student': 'Student'
+    };
+    
+    return typeMap[workerType] || workerType;
+  }
+
+  getHumanReadableExperience(workerProfile: any): string {
+    if (!workerProfile) return 'Not specified';
+    
+    const experience = workerProfile.experience;
+    if (!experience || experience === 0) return 'No experience';
+    
+    const years = parseInt(experience.toString());
+    if (years === 1) return '1 year';
+    return `${years} years`;
+  }
+
+  getHumanReadableLocation(workerProfile: any): string {
+    if (!workerProfile) return 'Not specified';
+    
+    const city = workerProfile.city || '';
+    const country = workerProfile.country_of_residence || '';
+    
+    if (city && country) {
+      return `${city}, ${country}`;
+    } else if (city) {
+      return city;
+    } else if (country) {
+      return country;
+    }
+    
+    return 'Not specified';
+  }
+
+  getHumanReadableEducation(workerProfile: any): string {
+    if (!workerProfile) return 'Not specified';
+    
+    const education = workerProfile.education || workerProfile.highest_education;
+    if (!education) return 'Not specified';
+    
+    return education;
+  }
+
+  onImageError(event: any): void {
+    // Fallback to default avatar when image fails to load
+    const target = event.target as HTMLImageElement;
+    if (target) {
+      target.src = this.createDefaultAvatar(null);
+    }
+  }
+
+  getApplicationMessage(application: any): string {
+    return (application as any)?.message || '';
+  }
+
+  hasApplicationMessage(application: any): boolean {
+    return !!(application as any)?.message;
+  }
+
+  getStatusDisplayName(status: string): string {
+    const statusMap: { [key: string]: string } = {
+      'applied': 'Applied',
+      'under_review': 'Under Review',
+      'rejected': 'Rejected'
+    };
+    return statusMap[status] || status;
+  }
+
+  onStatusChange(application: Application, newStatus: string): void {
+    // Prevent multiple clicks while updating
+    if (this.isUpdatingStatus()) {
+      return;
+    }
+
+    // Set loading state
+    this.isUpdatingStatus.set(true);
+
+    // Show loading message
+    this.messageService.add({
+      severity: 'info',
+      summary: 'Updating Status',
+      detail: 'Please wait while we update the application status...',
+      life: 2000
+    });
+
+    // Make API call to update application status
+    this.applicationService.updateApplicationStatus(application.id, newStatus).subscribe({
+      next: (response) => {
+        // Update the application status in the local array
+        (application as any).status = newStatus;
+        
+        this.messageService.add({
+          severity: 'success',
+          summary: 'Status Updated',
+          detail: `Application status successfully changed to ${this.getStatusDisplayName(newStatus)}`,
+          life: 3000
+        });
+        
+        // Reset loading state
+        this.isUpdatingStatus.set(false);
+      },
+      error: (error) => {
+        console.error('Error updating application status:', error);
+        
+        // Revert the status change in the UI
+        // You might want to reload the applications or handle this differently
+        
+        this.messageService.add({
+          severity: 'error',
+          summary: 'Update Failed',
+          detail: 'Failed to update application status. Please try again.',
+          life: 5000
+        });
+        
+        // Reset loading state
+        this.isUpdatingStatus.set(false);
+      }
+    });
+  }
+
+  onDownloadCV(application: Application): void {
+    // TODO: Implement CV download functionality
+    this.messageService.add({
+      severity: 'info',
+      summary: 'Download CV',
+      detail: 'CV download functionality will be implemented soon',
+      life: 3000
+    });
+  }
+
   formatSalary(min?: number, max?: number): string {
     if (!min && !max) return 'Not specified';
     if (!min) return `Up to $${max?.toLocaleString()}`;
@@ -375,6 +798,7 @@ export class ViewJobComponent implements OnInit {
       if (field.errors['required']) return `${fieldName} is required`;
       if (field.errors['minlength']) return `${fieldName} is too short`;
       if (field.errors['min']) return `${fieldName} must be greater than 0`;
+      if (field.errors['salaryRange']) return 'Maximum salary must be greater than or equal to minimum salary';
     }
     return '';
   }

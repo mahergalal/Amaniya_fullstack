@@ -36,11 +36,14 @@ class UserResource extends JsonResource
      */
     public function toArray(Request $request): array
     {
+        // Ensure we always return a valid role
+        $role = $this->getRoleNames()->first() ?: $this->role;
+        
         return [
             'id' => $this->id,
             'name' => $this->name,
             'email' => $this->email,
-            'role' => $this->getRoleNames()->first() ?: $this->role,
+            'role' => $role,
             
             // Personal Information (now from worker profile)
             'first_name' => $this->workerProfile?->first_name,

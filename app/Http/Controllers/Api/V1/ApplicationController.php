@@ -320,12 +320,31 @@ class ApplicationController extends Controller
     public function updateStatus(UpdateApplicationStatusRequest $request, int $id): JsonResponse
     {
         try {
+            // Debug logging
+            \Log::info('UpdateApplicationStatus - Request data', [
+                'application_id' => $id,
+                'request_data' => $request->all(),
+                'validated_data' => $request->validated(),
+                'user_id' => $request->user()->id
+            ]);
+
             $dto = UpdateApplicationStatusDTO::fromArray($request->validated());
+            
+            \Log::info('UpdateApplicationStatus - DTO created', [
+                'dto_array' => $dto->toArray()
+            ]);
+
             $application = $this->applicationService->updateApplicationStatus($id, $dto);
 
             if (!$application) {
                 return $this->notFound('Application');
             }
+
+            \Log::info('UpdateApplicationStatus - Application updated', [
+                'application_id' => $application->id,
+                'new_status' => $application->status,
+                'updated_at' => $application->updated_at
+            ]);
 
             return $this->success(
                 new ApplicationResource($application),
@@ -333,6 +352,11 @@ class ApplicationController extends Controller
             );
 
         } catch (\Exception $e) {
+            \Log::error('UpdateApplicationStatus - Error', [
+                'application_id' => $id,
+                'error' => $e->getMessage(),
+                'trace' => $e->getTraceAsString()
+            ]);
             return $this->serverError('Failed to update application status', $e->getMessage());
         }
     }
