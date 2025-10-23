@@ -3,10 +3,12 @@ import { inject } from '@angular/core';
 import { Router } from '@angular/router';
 import { catchError, throwError } from 'rxjs';
 import { AuthService } from '../services/auth.service';
+import { ConnectivityService } from '../services/connectivity.service';
 
 export const errorInterceptor: HttpInterceptorFn = (req, next) => {
   const router = inject(Router);
   const authService = inject(AuthService);
+  const connectivityService = inject(ConnectivityService);
 
   return next(req).pipe(
     catchError((error: HttpErrorResponse) => {
@@ -17,12 +19,17 @@ export const errorInterceptor: HttpInterceptorFn = (req, next) => {
         errorMessage = `Error: ${error.error.message}`;
       } else {
         // Server-side error
-        if (error.status === 401) {
-          // Unauthorized - clear auth and redirect to login
+        if (error.status === 0 || error.status === 500 || error.status === 502 || error.status === 503 || error.status === 504) {
+          // Server is offline or unreachable
+          console.warn('ErrorInterceptor: Server connectivity issue detected:', error.status);
+          connectivityService.checkConnectivity().subscribe();
+          errorMessage = 'Server is currently unavailable. Please try again later.';
+        } else if (error.status === 401) {
+          // Unauthorized - clear auth and redirect to home page
           // Skip if this is already a logout request to avoid infinite loop
           if (!req.url.includes('/auth/logout')) {
             authService.logout().subscribe();
-            router.navigate(['/auth/login']);
+            router.navigate(['/']);
             errorMessage = 'Session expired. Please login again.';
           }
         } else if (error.status === 403) {

@@ -160,7 +160,7 @@ export class AuthService {
   /**
    * Clear authentication data
    */
-  private clearAuth(): void {
+  public clearAuth(): void {
     this.currentUser.set(null);
     this.isAuthenticated.set(false);
     localStorage.removeItem(this.TOKEN_KEY);

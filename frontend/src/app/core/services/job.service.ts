@@ -59,6 +59,14 @@ export class JobService {
   }
 
   /**
+   * Get company jobs with cursor-based pagination
+   */
+  getCompanyJobsWithCursor(params?: JobSearchParams & { cursor?: number | null }): Observable<ApiResponse<Job[]>> {
+    this.isLoading.set(true);
+    return this.apiService.get<Job[]>('/me/company/jobs', params);
+  }
+
+  /**
    * Create new job (Company Admin/HR only)
    */
   createJob(jobData: Partial<Job>): Observable<ApiResponse<Job>> {

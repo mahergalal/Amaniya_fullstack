@@ -10,6 +10,8 @@ import { MenuItem } from 'primeng/api';
 import { AuthService } from '../../../core/services/auth.service';
 import { NotificationService } from '../../../core/services/notification.service';
 import { ThemeToggleComponent } from '../theme-toggle/theme-toggle.component';
+import { ConnectivityStatusComponent } from '../connectivity-status/connectivity-status.component';
+import { ConnectivityTestComponent } from '../connectivity-test/connectivity-test.component';
 
 @Component({
   selector: 'app-header',
@@ -22,7 +24,9 @@ import { ThemeToggleComponent } from '../theme-toggle/theme-toggle.component';
     BadgeModule,
     AvatarModule,
     MenuModule,
-    ThemeToggleComponent
+    ThemeToggleComponent,
+    ConnectivityStatusComponent,
+    ConnectivityTestComponent
   ],
   templateUrl: './header.component.html',
   styleUrl: './header.component.scss'
@@ -245,13 +249,13 @@ export class HeaderComponent {
   logout(): void {
     this.authService.logout().subscribe({
       next: () => {
-        // User is logged out, navigate to login page
-        this.router.navigate(['/auth/login']);
+        // User is logged out, navigate to home page
+        this.router.navigate(['/']);
       },
       error: () => {
         // Even if API fails, user is already logged out on frontend
-        // So we still navigate to login page
-        this.router.navigate(['/auth/login']);
+        // So we still navigate to home page
+        this.router.navigate(['/']);
       }
     });
   }

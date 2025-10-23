@@ -1,6 +1,7 @@
 import { Component, OnInit, inject } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
 import { ThemeInitializerService } from './core/services/theme-initializer.service';
+import { ConnectivityService } from './core/services/connectivity.service';
 
 @Component({
   selector: 'app-root',
@@ -11,10 +12,15 @@ import { ThemeInitializerService } from './core/services/theme-initializer.servi
 })
 export class App implements OnInit {
   private themeInitializer = inject(ThemeInitializerService);
+  private connectivityService = inject(ConnectivityService);
   title = 'Amaniya Job Portal';
 
   ngOnInit(): void {
     // Initialize theme system on app startup
     this.themeInitializer.initializeTheme();
+    
+    // Initialize server connectivity monitoring
+    // This will automatically start health checks and clear localStorage when server is offline
+    console.log('App: Initializing connectivity monitoring');
   }
 }
