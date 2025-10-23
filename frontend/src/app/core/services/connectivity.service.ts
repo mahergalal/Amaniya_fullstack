@@ -90,6 +90,7 @@ export class ConnectivityService {
           this.updateConnectivityStatus();
         }
       }),
+      switchMap(() => of(true)), // Convert to boolean Observable
       catchError((error) => {
         // Server is offline or unreachable
         if (this.serverOnlineSubject.value) {
