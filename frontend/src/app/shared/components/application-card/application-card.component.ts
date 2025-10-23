@@ -1,13 +1,11 @@
-import { Component, Input, Output, EventEmitter } from '@angular/core';
+import { Component, Input, Output, EventEmitter, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { RouterModule } from '@angular/router';
+import { RouterModule, Router } from '@angular/router';
 import { CardModule } from 'primeng/card';
 import { ButtonModule } from 'primeng/button';
 import { TagModule } from 'primeng/tag';
-import { AvatarModule } from 'primeng/avatar';
-import { DividerModule } from 'primeng/divider';
-import { Application } from '../../../core/models/application.model';
-import { WorkerProfile } from '../../../core/models/worker-profile.model';
+import { ChipModule } from 'primeng/chip';
+import { Application, ApplicationStatus } from '../../../core/models/application.model';
 
 @Component({
   selector: 'app-application-card',
@@ -18,98 +16,165 @@ import { WorkerProfile } from '../../../core/models/worker-profile.model';
     CardModule,
     ButtonModule,
     TagModule,
-    AvatarModule,
-    DividerModule
+    ChipModule
   ],
   templateUrl: './application-card.component.html',
   styleUrl: './application-card.component.scss'
 })
 export class ApplicationCardComponent {
-  @Input() application!: Application;
-  @Output() viewProfile = new EventEmitter<number>();
+  private router = inject(Router);
 
-  onViewProfile(): void {
-    this.viewProfile.emit(this.application.worker_id);
+  @Input({ required: true }) application!: Application;
+  @Input() showJob: boolean = true;
+  @Output() view = new EventEmitter<Application>();
+  @Output() updateStatus = new EventEmitter<{application: Application, status: ApplicationStatus}>();
+
+  // Make ApplicationStatus enum available in template
+  ApplicationStatus = ApplicationStatus;
+
+  onView(): void {
+    this.view.emit(this.application);
   }
 
-  getProfilePhoto(): string {
-    const profile = this.application.worker_profile;
-    if (profile?.profile_photo_path) {
-      return profile.profile_photo_path;
-    }
-    if (this.application.worker?.profile_photo_path) {
-      return this.application.worker.profile_photo_path;
-    }
-    return '';
+  onUpdateStatus(status: ApplicationStatus): void {
+    this.updateStatus.emit({application: this.application, status});
   }
 
-  getFullName(): string {
-    const profile = this.application.worker_profile;
-    if (profile?.full_name) {
-      return profile.full_name;
-    }
-    if (profile?.first_name && profile?.last_name) {
-      return `${profile.first_name} ${profile.last_name}`;
-    }
-    return this.application.worker?.name || 'Unknown';
-  }
-
-  getProfession(): string {
-    return this.application.worker_profile?.profession || 'Not specified';
-  }
-
-  getExperience(): string {
-    const experience = this.application.worker_profile?.experience;
-    if (experience === undefined || experience === null) {
-      return 'Not specified';
-    }
-    return `${experience} years`;
-  }
-
-  getLocation(): string {
-    return this.application.worker_profile?.country_of_residence || 'Not specified';
-  }
-
-  getSkills(): string[] {
-    return this.application.worker_profile?.skills?.slice(0, 3) || [];
-  }
-
-  getStatusSeverity(): 'success' | 'info' | 'warning' | 'danger' | 'secondary' {
-    switch (this.application.status) {
-      case 'accepted': return 'success';
-      case 'under_review': return 'info';
-      case 'rejected': return 'danger';
-      case 'applied': return 'warning';
-      default: return 'secondary';
+  getStatusSeverity(status: ApplicationStatus): 'success' | 'info' | 'warning' | 'danger' | 'secondary' {
+    switch (status) {
+      case ApplicationStatus.APPLIED:
+        return 'info';
+      case ApplicationStatus.UNDER_REVIEW:
+        return 'warning';
+      case ApplicationStatus.ACCEPTED:
+        return 'success';
+      case ApplicationStatus.REJECTED:
+        return 'danger';
+      default:
+        return 'secondary';
     }
   }
 
-  formatDate(dateString: string): string {
-    return new Date(dateString).toLocaleDateString('en-US', {
-      year: 'numeric',
-      month: 'short',
-      day: 'numeric'
-    });
+  getStatusLabel(status: ApplicationStatus): string {
+    switch (status) {
+      case ApplicationStatus.APPLIED:
+        return 'Applied';
+      case ApplicationStatus.UNDER_REVIEW:
+        return 'Under Review';
+      case ApplicationStatus.ACCEPTED:
+        return 'Accepted';
+      case ApplicationStatus.REJECTED:
+        return 'Rejected';
+      default:
+        return status;
+    }
   }
 
-  getTimeAgo(dateString: string): string {
+  formatSalary(min?: number, max?: number): string {
+    if (!min && !max) return 'Salary not specified';
+    if (!min) return `Up to $${max?.toLocaleString()}`;
+    if (!max) return `From $${min?.toLocaleString()}`;
+    return `$${min?.toLocaleString()} - $${max?.toLocaleString()}`;
+  }
+
+  getTimeSince(date: string): string {
     const now = new Date();
-    const date = new Date(dateString);
-    const diffInMs = now.getTime() - date.getTime();
-    const diffInDays = Math.floor(diffInMs / (1000 * 60 * 60 * 24));
+    const past = new Date(date);
+    const diffInSeconds = Math.floor((now.getTime() - past.getTime()) / 1000);
     
-    if (diffInDays === 0) {
-      return 'Today';
-    } else if (diffInDays === 1) {
-      return 'Yesterday';
-    } else if (diffInDays < 7) {
-      return `${diffInDays} days ago`;
-    } else if (diffInDays < 30) {
-      const weeks = Math.floor(diffInDays / 7);
-      return `${weeks} week${weeks > 1 ? 's' : ''} ago`;
-    } else {
-      const months = Math.floor(diffInDays / 30);
-      return `${months} month${months > 1 ? 's' : ''} ago`;
+    if (diffInSeconds < 60) return 'Just now';
+    if (diffInSeconds < 3600) return `${Math.floor(diffInSeconds / 60)}m ago`;
+    if (diffInSeconds < 86400) return `${Math.floor(diffInSeconds / 3600)}h ago`;
+    if (diffInSeconds < 2592000) return `${Math.floor(diffInSeconds / 86400)}d ago`;
+    if (diffInSeconds < 31536000) return `${Math.floor(diffInSeconds / 2592000)}mo ago`;
+    return `${Math.floor(diffInSeconds / 31536000)}y ago`;
+  }
+
+  getInitials(name: string): string {
+    return name
+      .split(' ')
+      .map(word => word.charAt(0))
+      .join('')
+      .toUpperCase()
+      .slice(0, 2);
+  }
+
+  formatLanguages(languages: string[] | { [key: string]: string }): string {
+    if (Array.isArray(languages)) {
+      return languages.join(', ');
+    } else if (typeof languages === 'object') {
+      return Object.values(languages).join(', ');
+    }
+    return String(languages);
+  }
+
+  getProfilePhotoUrl(application: Application): string {
+    // Check worker_profile first (where the actual photo data is)
+    if (application.worker_profile?.profile_photo_url) {
+      return application.worker_profile.profile_photo_url;
+    }
+    if (application.worker_profile?.profile_photo_path) {
+      return application.worker_profile.profile_photo_path;
+    }
+    // Fallback to worker object
+    if (application.worker?.profile_photo_path) {
+      return application.worker.profile_photo_path;
+    }
+    // Return a data URI for a simple default avatar
+    return this.createDefaultAvatar(application);
+  }
+
+  private createDefaultAvatar(application: Application): string {
+    const name = application.worker?.name || 'Unknown Worker';
+    const initials = this.getInitials(name);
+    
+    // Create a simple SVG data URI with red gradient (matching dashboard theme)
+    const svg = `
+      <svg width="100" height="100" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="grad" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" style="stop-color:#ef4444;stop-opacity:1" />
+            <stop offset="100%" style="stop-color:#dc2626;stop-opacity:1" />
+          </linearGradient>
+        </defs>
+        <circle cx="50" cy="50" r="50" fill="url(#grad)"/>
+        <text x="50" y="50" text-anchor="middle" dy="0.35em" fill="white" font-family="Arial, sans-serif" font-size="32" font-weight="bold">${initials}</text>
+      </svg>
+    `;
+    
+    return 'data:image/svg+xml;base64,' + btoa(svg);
+  }
+
+  onImageError(event: any): void {
+    // Create a default avatar using initials
+    const img = event.target;
+    const workerName = img.alt || 'Worker';
+    const initials = this.getInitials(workerName);
+    
+    // Create a data URI for a simple avatar with initials
+    const canvas = document.createElement('canvas');
+    canvas.width = 100;
+    canvas.height = 100;
+    const ctx = canvas.getContext('2d');
+    
+    if (ctx) {
+      // Background gradient (red theme)
+      const gradient = ctx.createLinearGradient(0, 0, 100, 100);
+      gradient.addColorStop(0, '#ef4444');
+      gradient.addColorStop(1, '#dc2626');
+      
+      ctx.fillStyle = gradient;
+      ctx.fillRect(0, 0, 100, 100);
+      
+      // Add initials
+      ctx.fillStyle = 'white';
+      ctx.font = 'bold 32px Arial, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(initials, 50, 50);
+      
+      // Set the canvas as the image source
+      img.src = canvas.toDataURL();
     }
   }
 }

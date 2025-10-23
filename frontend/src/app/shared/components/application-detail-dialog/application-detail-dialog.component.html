@@ -1,0 +1,209 @@
+<p-dialog 
+  [visible]="visible" 
+  [modal]="true" 
+  [closable]="true"
+  [draggable]="false"
+  [resizable]="false"
+  [style]="{width: '800px', maxWidth: '90vw'}"
+  header="Application Details"
+  (onHide)="onClose()"
+  styleClass="application-detail-dialog">
+  
+  @if (application) {
+    <div class="application-detail-content">
+      <!-- Header Section -->
+      <div class="application-header">
+        <div class="flex items-start gap-6">
+          <!-- Avatar -->
+          <div class="avatar-section">
+            <img 
+              [src]="getProfilePhotoUrl(application)" 
+              [alt]="application.worker?.name || 'Worker'" 
+              class="w-20 h-20 rounded-full object-cover border-4 border-white shadow-lg"
+              (error)="onImageError($event)">
+          </div>
+          
+          <!-- Basic Info -->
+          <div class="flex-1">
+            <h2 class="text-2xl font-bold text-gray-900 mb-2">{{ application.worker?.name || 'Unknown Worker' }}</h2>
+            <p class="text-gray-600 mb-3">{{ application.worker?.email }}</p>
+            
+            <!-- Status Badge -->
+            <div class="mb-4">
+              <p-tag 
+                [value]="getStatusLabel(application.status)" 
+                [severity]="getStatusSeverity(application.status)"
+                class="text-sm">
+              </p-tag>
+            </div>
+            
+            <!-- Application Date -->
+            <p class="text-sm text-gray-500 flex items-center">
+              <i class="pi pi-calendar mr-2 text-red-500"></i>
+              Applied on {{ formatDate(application.created_at) }}
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <p-divider></p-divider>
+
+      <!-- Job Information -->
+      @if (application.job) {
+        <div class="section">
+          <h3 class="section-title">
+            <i class="pi pi-briefcase mr-2 text-red-500"></i>
+            Job Information
+          </h3>
+          <div class="job-info-card">
+            <h4 class="job-title">{{ application.job.title }}</h4>
+            @if (application.job.location) {
+              <p class="job-location">
+                <i class="pi pi-map-marker mr-2 text-red-500"></i>
+                {{ application.job.location }}
+              </p>
+            }
+            @if (application.job.salary_min || application.job.salary_max) {
+              <p class="job-salary">
+                <i class="pi pi-money-bill mr-2 text-red-500"></i>
+                {{ formatSalary(application.job.salary_min, application.job.salary_max) }}
+              </p>
+            }
+          </div>
+        </div>
+
+        <p-divider></p-divider>
+      }
+
+      <!-- Worker Profile Details -->
+      @if (application.worker_profile) {
+        <div class="section">
+          <h3 class="section-title">
+            <i class="pi pi-user mr-2 text-red-500"></i>
+            Candidate Profile
+          </h3>
+          <div class="profile-grid">
+            @if (application.worker_profile.nationality) {
+              <div class="profile-item">
+                <i class="pi pi-flag text-red-500"></i>
+                <span class="label">Nationality:</span>
+                <span class="value">{{ application.worker_profile.nationality }}</span>
+              </div>
+            }
+            
+            @if (application.worker_profile.profession) {
+              <div class="profile-item">
+                <i class="pi pi-briefcase text-red-500"></i>
+                <span class="label">Profession:</span>
+                <span class="value">{{ application.worker_profile.profession }}</span>
+              </div>
+            }
+            
+            @if (application.worker_profile.worker_type) {
+              <div class="profile-item">
+                <i class="pi pi-users text-red-500"></i>
+                <span class="label">Worker Type:</span>
+                <span class="value">{{ application.worker_profile.worker_type }}</span>
+              </div>
+            }
+            
+            @if (application.worker_profile.experience) {
+              <div class="profile-item">
+                <i class="pi pi-clock text-red-500"></i>
+                <span class="label">Experience:</span>
+                <span class="value">{{ application.worker_profile.experience }} years</span>
+              </div>
+            }
+            
+            @if (application.worker_profile.languages) {
+              <div class="profile-item">
+                <i class="pi pi-globe text-red-500"></i>
+                <span class="label">Languages:</span>
+                <span class="value">{{ formatLanguages(application.worker_profile.languages) }}</span>
+              </div>
+            }
+            
+            @if (application.worker_profile.country_of_residence) {
+              <div class="profile-item">
+                <i class="pi pi-map-marker text-red-500"></i>
+                <span class="label">Location:</span>
+                <span class="value">{{ application.worker_profile.country_of_residence }}</span>
+              </div>
+            }
+            
+            @if (application.worker_profile.education) {
+              <div class="profile-item">
+                <i class="pi pi-graduation-cap text-red-500"></i>
+                <span class="label">Education:</span>
+                <span class="value">{{ application.worker_profile.education }}</span>
+              </div>
+            }
+          </div>
+        </div>
+
+        <p-divider></p-divider>
+      }
+
+      <!-- Cover Letter -->
+      @if (application.cover_letter) {
+        <div class="section">
+          <h3 class="section-title">
+            <i class="pi pi-file-edit mr-2 text-red-500"></i>
+            Cover Letter
+          </h3>
+          <div class="cover-letter-content">
+            <p class="text-gray-700 leading-relaxed whitespace-pre-wrap">{{ application.cover_letter }}</p>
+          </div>
+        </div>
+
+        <p-divider></p-divider>
+      }
+
+      <!-- Actions -->
+      <div class="actions-section">
+        <div class="flex justify-between items-center">
+          <div class="flex gap-3">
+            @if (application.status === ApplicationStatus.APPLIED) {
+              <button 
+                pButton 
+                label="Mark as Under Review" 
+                icon="pi pi-eye"
+                severity="warning"
+                (click)="onUpdateStatus(ApplicationStatus.UNDER_REVIEW)"
+                class="action-btn review-btn">
+              </button>
+            }
+            @if (application.status === ApplicationStatus.UNDER_REVIEW) {
+              <button 
+                pButton 
+                label="Accept Application" 
+                icon="pi pi-check"
+                severity="success"
+                (click)="onUpdateStatus(ApplicationStatus.ACCEPTED)"
+                class="action-btn accept-btn">
+              </button>
+              <button 
+                pButton 
+                label="Reject Application" 
+                icon="pi pi-times"
+                severity="danger"
+                (click)="onUpdateStatus(ApplicationStatus.REJECTED)"
+                class="action-btn reject-btn">
+              </button>
+            }
+          </div>
+          
+          <button 
+            pButton 
+            label="Close" 
+            icon="pi pi-times"
+            [outlined]="true"
+            severity="secondary"
+            (click)="onClose()"
+            class="close-btn">
+          </button>
+        </div>
+      </div>
+    </div>
+  }
+</p-dialog>

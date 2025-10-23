@@ -1,0 +1,233 @@
+<app-header></app-header>
+
+<main class="company-applications min-h-screen bg-slate-50">
+  <!-- Welcome Section -->
+  <section class="welcome-section relative hero-section py-20 overflow-hidden">
+    <div class="welcome-container container mx-auto px-4 relative z-10">
+      <div class="welcome-content max-w-6xl mx-auto text-center">
+        <div class="greeting-section mb-8">
+          <div class="greeting-badge inline-flex items-center gap-2 text-white px-6 py-3 rounded-full font-semibold mb-6">
+            <i class="pi pi-users"></i>
+            <span>Application Management</span>
+          </div>
+          <h1 class="welcome-title text-4xl md:text-5xl font-bold mb-4">
+            {{ companyName() }} <span class="gradient-text">Applications</span>
+          </h1>
+          <p class="welcome-subtitle text-xl max-w-2xl mx-auto">
+            Review and manage applications from candidates. Find the perfect talent for your team.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Main Content -->
+  <section class="applications-content py-16">
+  <div class="container mx-auto px-4 py-8">
+    <div class="flex flex-col lg:flex-row gap-8">
+      <!-- Modern Sidebar Filters -->
+      <aside class="lg:w-1/4">
+        <div class="modern-filter-panel">
+          <div class="filter-header">
+            <h3 class="filter-title">
+              <i class="pi pi-filter"></i>
+              Filter Applications
+            </h3>
+            <p class="filter-subtitle">Find specific applications</p>
+          </div>
+          
+          <form [formGroup]="filterForm" class="filter-form">
+            <!-- Search Keyword -->
+            <div class="filter-group">
+              <label for="search" class="filter-label">
+                <i class="pi pi-search"></i>
+                Search Applications
+              </label>
+              <div class="input-wrapper">
+                <input 
+                  pInputText 
+                  id="search"
+                  formControlName="search"
+                  placeholder="Candidate name, job title..."
+                  class="modern-input" />
+                <div class="input-focus-border"></div>
+              </div>
+            </div>
+
+            <!-- Application Status -->
+            <div class="filter-group">
+              <label for="status" class="filter-label">
+                <i class="pi pi-flag"></i>
+                Status
+              </label>
+              <p-dropdown 
+                id="status"
+                formControlName="status"
+                [options]="applicationStatuses"
+                optionLabel="label"
+                optionValue="value"
+                placeholder="All statuses"
+                styleClass="modern-dropdown">
+              </p-dropdown>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="filter-actions">
+              <button 
+                pButton 
+                label="Search Applications" 
+                icon="pi pi-search"
+                (click)="onSearch()"
+                class="search-btn"
+                [disabled]="isLoading()">
+              </button>
+              <button 
+                pButton 
+                label="Clear All" 
+                icon="pi pi-refresh"
+                [outlined]="true"
+                severity="secondary"
+                (click)="onClearFilters()"
+                class="clear-btn">
+              </button>
+            </div>
+          </form>
+        </div>
+      </aside>
+
+      <!-- Main Content -->
+      <div class="flex-1">
+        <!-- Results Header -->
+        <div class="results-header-card">
+          <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+            <div>
+              <h2 class="results-title">Job Applications</h2>
+              @if (!isLoading()) {
+                <p class="results-subtitle">
+                  Showing {{ totalLoaded() }} applications
+                  @if (hasMore()) {
+                    (more available)
+                  }
+                </p>
+              }
+            </div>
+          </div>
+          
+          <!-- Active Filters -->
+          @if (hasActiveFilters()) {
+            <div class="active-filters mt-4">
+              <p class="active-filters-label">Active Filters:</p>
+              @if (filterForm.get('search')?.value) {
+                <span class="filter-tag">
+                  Search: {{ filterForm.get('search')?.value }}
+                  <i class="pi pi-times remove-filter" (click)="filterForm.patchValue({search: ''}); onSearch()"></i>
+                </span>
+              }
+              @if (filterForm.get('status')?.value) {
+                <span class="filter-tag">
+                  Status: {{ getStatusLabel(filterForm.get('status')?.value) }}
+                  <i class="pi pi-times remove-filter" (click)="filterForm.patchValue({status: null}); onSearch()"></i>
+                </span>
+              }
+            </div>
+          }
+        </div>
+
+        <!-- Applications Grid -->
+        @if (isLoading()) {
+          <div class="applications-grid">
+            @for (item of [1,2,3,4,5,6]; track item) {
+              <div class="application-card">
+                <p-skeleton width="100%" height="200px"></p-skeleton>
+              </div>
+            }
+          </div>
+        } @else if (applications().length > 0) {
+          <div class="applications-grid">
+            @for (application of applications(); track application.id) {
+              <app-application-card 
+                [application]="application"
+                [showJob]="true"
+                (view)="onViewApplication($event)"
+                (updateStatus)="onUpdateApplicationStatus($event)">
+              </app-application-card>
+            }
+          </div>
+
+          <!-- Load More Button -->
+          @if (hasMore()) {
+            <div class="load-more-container">
+              <button 
+                pButton 
+                label="Load More Applications" 
+                icon="pi pi-chevron-down"
+                [loading]="isLoading()"
+                [disabled]="isLoading()"
+                (click)="loadMoreApplications()"
+                class="load-more-btn">
+              </button>
+            </div>
+          }
+        } @else {
+          <div class="empty-state">
+            <div class="empty-state-content">
+              <i class="pi pi-users empty-state-icon"></i>
+              <h3 class="empty-state-title">No applications found</h3>
+              <p class="empty-state-description">
+                @if (hasActiveFilters()) {
+                  We couldn't find any applications matching your current filters.
+                } @else {
+                  No applications have been submitted to your company yet. Applications will appear here when candidates apply to your job postings.
+                }
+              </p>
+              @if (hasActiveFilters()) {
+                <div class="empty-state-actions">
+                  <button 
+                    pButton 
+                    label="Clear All Filters" 
+                    icon="pi pi-times"
+                    (click)="onClearFilters()"
+                    class="clear-filters-btn">
+                  </button>
+                  <p class="empty-state-hint">
+                    Try removing some filters to see more results
+                  </p>
+                </div>
+              } @else {
+                <div class="empty-state-actions">
+                  <button 
+                    pButton 
+                    label="View Job Postings" 
+                    icon="pi pi-briefcase"
+                    routerLink="/company/jobs"
+                    class="view-jobs-btn">
+                  </button>
+                  <p class="empty-state-hint">
+                    Create job postings to start receiving applications
+                  </p>
+                </div>
+              }
+            </div>
+          </div>
+        }
+      </div>
+    </div>
+  </div>
+  </section>
+</main>
+
+<app-footer></app-footer>
+
+<!-- Confirmation Dialog -->
+<p-confirmDialog></p-confirmDialog>
+
+<!-- Toast Messages -->
+<p-toast></p-toast>
+
+<!-- Application Detail Dialog -->
+<app-application-detail-dialog
+  [visible]="showApplicationDialog()"
+  [application]="selectedApplication()"
+  (visibleChange)="onApplicationDialogClose()"
+  (statusUpdate)="onApplicationStatusUpdate($event)">
+</app-application-detail-dialog>

@@ -41,6 +41,8 @@ export class AuthService {
       } catch (error) {
         console.error('AuthService: Error parsing user data from storage:', error);
         this.clearAuth();
+        // Redirect to home page when user data is corrupted and gets cleared
+        this.router.navigate(['/']);
       }
     }
   }
@@ -154,6 +156,10 @@ export class AuthService {
     this.isAuthenticated.set(true);
     localStorage.setItem(this.TOKEN_KEY, token);
     localStorage.setItem(this.USER_KEY, JSON.stringify(user));
+    
+    // Store login timestamp to help connectivity service reset failure counter
+    localStorage.setItem('last_login_time', Date.now().toString());
+    
     console.log('AuthService: Auth data set. Current user:', this.currentUser(), 'isAuthenticated:', this.isAuthenticated());
   }
 

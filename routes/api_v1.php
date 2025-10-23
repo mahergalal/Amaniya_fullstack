@@ -164,6 +164,7 @@ Route::prefix('jobs')->group(function () {
     Route::get('recent', [JobController::class, 'recent'])->name('jobs.recent');
     Route::get('{id}', [JobController::class, 'show'])->name('jobs.show');
     Route::get('{id}/statistics', [JobController::class, 'statistics'])->name('jobs.statistics');
+    Route::post('{id}/view', [JobController::class, 'incrementView'])->name('jobs.increment-view');
     
     // Protected routes
     Route::middleware('auth:api')->group(function () {

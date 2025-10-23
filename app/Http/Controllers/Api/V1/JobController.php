@@ -628,4 +628,56 @@ class JobController extends BaseController
             return $this->serverError('Failed to retrieve job statistics', $e->getMessage());
         }
     }
+
+    /**
+     * Increment view count for a job.
+     * 
+     * @OA\Post(
+     *     path="/api/v1/jobs/{id}/view",
+     *     tags={"Jobs"},
+     *     summary="Increment job view count",
+     *     description="Increment the view count for a specific job when a user views it",
+     *     @OA\Parameter(
+     *         name="id",
+     *         in="path",
+     *         description="Job ID",
+     *         required=true,
+     *         @OA\Schema(type="integer", example=1)
+     *     ),
+     *     @OA\Response(
+     *         response=200,
+     *         description="View count incremented successfully",
+     *         @OA\JsonContent(
+     *             @OA\Property(property="success", type="boolean", example=true),
+     *             @OA\Property(property="message", type="string", example="View count incremented successfully")
+     *         )
+     *     ),
+     *     @OA\Response(
+     *         response=404,
+     *         description="Job not found",
+     *         @OA\JsonContent(@OA\Property(property="message", type="string", example="Job not found"))
+     *     )
+     * )
+     * 
+     * @param int $id
+     * @return JsonResponse
+     */
+    public function incrementView(int $id): JsonResponse
+    {
+        try {
+            $this->jobService->incrementJobView($id);
+
+            return $this->success(
+                null,
+                'View count incremented successfully'
+            );
+
+        } catch (\Exception $e) {
+            if (str_contains($e->getMessage(), 'not found')) {
+                return $this->notFound('Job');
+            }
+            
+            return $this->serverError('Failed to increment view count', $e->getMessage());
+        }
+    }
 }

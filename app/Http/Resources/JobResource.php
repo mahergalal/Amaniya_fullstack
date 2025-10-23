@@ -79,6 +79,9 @@ class JobResource extends JsonResource
                 $this->applications_count ?? $this->applications()->count()
             ),
             
+            // View statistics
+            'views_count' => $this->views_count ?? 0,
+            
             // User-specific information
             'user_has_applied' => $this->when(
                 $request->user() && $request->user()->isWorker(),
@@ -237,11 +240,10 @@ class JobResource extends JsonResource
     }
 
     /**
-     * Get view count for the job (placeholder for future implementation).
+     * Get view count for the job.
      */
     private function getViewCount(): int
     {
-        // This could be implemented with a separate views table or Redis counter
-        return 0;
+        return $this->views_count ?? 0;
     }
 }

@@ -1,11 +1,12 @@
-import { Component, Input, Output, EventEmitter } from '@angular/core';
+import { Component, Input, Output, EventEmitter, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { RouterModule } from '@angular/router';
+import { RouterModule, Router } from '@angular/router';
 import { CardModule } from 'primeng/card';
 import { ButtonModule } from 'primeng/button';
 import { TagModule } from 'primeng/tag';
 import { ChipModule } from 'primeng/chip';
 import { Job } from '../../../core/models';
+import { JobService } from '../../../core/services/job.service';
 
 @Component({
   selector: 'app-job-card',
@@ -22,6 +23,9 @@ import { Job } from '../../../core/models';
   styleUrl: './job-card.component.scss'
 })
 export class JobCardComponent {
+  private router = inject(Router);
+  private jobService = inject(JobService);
+
   @Input({ required: true }) job!: Job;
   @Input() showCompany: boolean = true;
   @Input() showApplications: boolean = false;
@@ -35,7 +39,22 @@ export class JobCardComponent {
   }
 
   onView(): void {
+    // Increment view count first
+    this.jobService.incrementJobView(this.job.id).subscribe({
+      next: () => {
+        console.log('View count incremented for job:', this.job.id);
+      },
+      error: (error) => {
+        console.error('Failed to increment view count:', error);
+        // Don't show error to user as this is not critical
+      }
+    });
+
+    // Emit the view event
     this.view.emit(this.job);
+    
+    // Navigate to job detail page
+    this.router.navigate(['/jobs', this.job.id]);
   }
 
   getJobTypeColor(type: string): 'success' | 'info' | 'warning' | 'danger' | 'secondary' | 'contrast' {

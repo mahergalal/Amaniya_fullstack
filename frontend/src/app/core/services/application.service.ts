@@ -33,6 +33,13 @@ export class ApplicationService {
   }
 
   /**
+   * Get all applications for the current company
+   */
+  getCompanyApplications(params?: any): Observable<ApplicationsResponse> {
+    return this.http.get<ApplicationsResponse>(`${this.apiUrl}/applications`, { params });
+  }
+
+  /**
    * Get application by ID
    */
   getApplication(applicationId: number): Observable<any> {

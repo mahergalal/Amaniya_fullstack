@@ -88,6 +88,9 @@ export class JobDetailComponent implements OnInit {
           this.job.set(response.data);
           // Check if user has applied by fetching their applications
           this.checkIfUserApplied(id);
+          
+          // Increment view count when job is viewed
+          this.incrementViewCount(id);
         }
         this.isLoading.set(false);
       },
@@ -256,6 +259,19 @@ export class JobDetailComponent implements OnInit {
 
   goBack(): void {
     this.router.navigate(['/jobs']);
+  }
+
+  incrementViewCount(jobId: number): void {
+    // Call the API to increment view count (silently, don't show errors to user)
+    this.jobService.incrementJobView(jobId).subscribe({
+      next: () => {
+        console.log('View count incremented for job:', jobId);
+      },
+      error: (error) => {
+        console.error('Failed to increment view count:', error);
+        // Don't show error to user as this is not critical
+      }
+    });
   }
 }
 

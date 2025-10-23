@@ -1,5 +1,6 @@
 import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
+import { Router } from '@angular/router';
 import { BehaviorSubject, interval, Observable, of, fromEvent } from 'rxjs';
 import { catchError, switchMap, tap, startWith } from 'rxjs/operators';
 import { environment } from '../../../environments/environment';
@@ -11,6 +12,7 @@ import { AuthService } from './auth.service';
 export class ConnectivityService {
   private http = inject(HttpClient);
   private authService = inject(AuthService);
+  private router = inject(Router);
   private apiUrl = environment.apiUrl;
 
   // Observables to track connectivity
@@ -33,10 +35,22 @@ export class ConnectivityService {
   // Check interval (every 30 seconds)
   private readonly CHECK_INTERVAL = 30000;
   private checkInterval?: any;
+  
+  // Track consecutive failures to avoid false positives
+  private consecutiveFailures = 0;
+  private readonly MAX_FAILURES = 2; // Only logout after 2 consecutive failures
 
   constructor() {
-    this.startServerHealthCheck();
+    // Start network monitoring immediately
     this.startNetworkMonitoring();
+    
+    // Check if user recently logged in and reset failure counter
+    this.checkRecentLogin();
+    
+    // Delay server health check to avoid false positives during page load
+    setTimeout(() => {
+      this.startServerHealthCheck();
+    }, 2000); // 2 second delay
   }
 
   /**
@@ -80,10 +94,12 @@ export class ConnectivityService {
    */
   private checkServerHealth(): Observable<boolean> {
     return this.http.get(`${this.apiUrl}/health`, { 
-      timeout: 5000 // 5 second timeout
+      timeout: 10000 // Increased to 10 second timeout
     }).pipe(
       tap(() => {
-        // Server is online
+        // Server is online - reset failure counter
+        this.consecutiveFailures = 0;
+        
         if (!this.serverOnlineSubject.value) {
           console.log('ConnectivityService: Server is back online');
           this.serverOnlineSubject.next(true);
@@ -92,13 +108,20 @@ export class ConnectivityService {
       }),
       switchMap(() => of(true)), // Convert to boolean Observable
       catchError((error) => {
-        // Server is offline or unreachable
-        if (this.serverOnlineSubject.value) {
-          console.warn('ConnectivityService: Server is offline or unreachable:', error);
-          this.serverOnlineSubject.next(false);
-          this.updateConnectivityStatus();
-          this.handleServerOffline();
+        // Increment failure counter
+        this.consecutiveFailures++;
+        console.warn(`ConnectivityService: Server check failed (${this.consecutiveFailures}/${this.MAX_FAILURES}):`, error);
+        
+        // Only trigger logout after multiple consecutive failures
+        if (this.consecutiveFailures >= this.MAX_FAILURES) {
+          if (this.serverOnlineSubject.value) {
+            console.warn('ConnectivityService: Server is offline after multiple failures - logging out user');
+            this.serverOnlineSubject.next(false);
+            this.updateConnectivityStatus();
+            this.handleServerOffline();
+          }
         }
+        
         return of(false);
       })
     );
@@ -147,8 +170,12 @@ export class ConnectivityService {
     // Clear any other application-specific data from localStorage
     this.clearApplicationData();
     
-    // Show server offline notification
-    this.showServerOfflineNotification();
+    // Redirect to home page when user gets logged out automatically
+    this.router.navigate(['/']);
+    
+    // Show server offline notification (commented out for now)
+    // Uncomment this line before publishing if you want to show the notification
+    // this.showServerOfflineNotification();
   }
 
   /**
@@ -274,5 +301,31 @@ export class ConnectivityService {
   public simulateServerOnline(): void {
     this.serverOnlineSubject.next(true);
     this.updateConnectivityStatus();
+  }
+
+  /**
+   * Check if user recently logged in and reset failure counter
+   */
+  private checkRecentLogin(): void {
+    const lastLoginTime = localStorage.getItem('last_login_time');
+    if (lastLoginTime) {
+      const loginTime = parseInt(lastLoginTime);
+      const now = Date.now();
+      const timeDiff = now - loginTime;
+      
+      // If user logged in within the last 5 minutes, reset failure counter
+      if (timeDiff < 5 * 60 * 1000) { // 5 minutes
+        this.consecutiveFailures = 0;
+        console.log('ConnectivityService: Failure counter reset due to recent login');
+      }
+    }
+  }
+
+  /**
+   * Reset failure counter (call when user logs in successfully)
+   */
+  public resetFailureCounter(): void {
+    this.consecutiveFailures = 0;
+    console.log('ConnectivityService: Failure counter reset');
   }
 }

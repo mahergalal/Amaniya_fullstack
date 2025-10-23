@@ -161,8 +161,8 @@ class JobRepository implements JobRepositoryInterface
     {
         $query = Job::query()->with(['company', 'applications']);
 
-        // Only show active jobs by default
-        if (!isset($criteria['include_inactive'])) {
+        // Only show active jobs by default, unless it's a company jobs request
+        if (!isset($criteria['include_inactive']) && !isset($criteria['company_id'])) {
             $query->active();
         }
 
@@ -208,8 +208,8 @@ class JobRepository implements JobRepositoryInterface
     {
         $query = Job::query()->with(['company', 'applications']);
 
-        // Only show active jobs by default
-        if (!isset($criteria['include_inactive'])) {
+        // Only show active jobs by default, unless it's a company jobs request
+        if (!isset($criteria['include_inactive']) && !isset($criteria['company_id'])) {
             $query->active();
         }
 

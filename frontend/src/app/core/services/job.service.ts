@@ -1,6 +1,7 @@
 import { Injectable, inject, signal } from '@angular/core';
 import { Observable } from 'rxjs';
 import { ApiService } from './api.service';
+import { ViewTrackingService } from './view-tracking.service';
 import { Job, JobsResponse, JobSearchParams, ApiResponse } from '../models';
 
 @Injectable({
@@ -8,6 +9,7 @@ import { Job, JobsResponse, JobSearchParams, ApiResponse } from '../models';
 })
 export class JobService {
   private apiService = inject(ApiService);
+  private viewTrackingService = inject(ViewTrackingService);
 
   // Signals for reactive state
   jobs = signal<Job[]>([]);
@@ -99,6 +101,40 @@ export class JobService {
    */
   getJobStatistics(id: number): Observable<ApiResponse<any>> {
     return this.apiService.get<any>(`/jobs/${id}/statistics`);
+  }
+
+  /**
+   * Increment job view count (only if not already viewed by this user)
+   */
+  incrementJobView(id: number): Observable<ApiResponse<void>> {
+    // Check if this job has already been viewed by the current user
+    if (this.viewTrackingService.hasViewedJob(id)) {
+      // Return a mock observable that doesn't make an API call
+      return new Observable(observer => {
+        observer.next({ success: true, message: 'Already viewed', data: undefined });
+        observer.complete();
+      });
+    }
+
+    // Mark the job as viewed before making the API call
+    this.viewTrackingService.markJobAsViewed(id);
+    
+    // Make the API call to increment the view count
+    return this.apiService.post<void>(`/jobs/${id}/view`, {});
+  }
+
+  /**
+   * Clear all viewed jobs (useful for testing or user logout)
+   */
+  clearViewedJobs(): void {
+    this.viewTrackingService.clearViewedJobs();
+  }
+
+  /**
+   * Get the count of viewed jobs
+   */
+  getViewedJobsCount(): number {
+    return this.viewTrackingService.getViewedJobsCount();
   }
 }
 

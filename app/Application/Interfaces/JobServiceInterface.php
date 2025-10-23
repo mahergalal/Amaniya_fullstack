@@ -72,6 +72,11 @@ interface JobServiceInterface
     public function getJobStats(int $jobId): array;
 
     /**
+     * Increment view count for a job.
+     */
+    public function incrementJobView(int $jobId): void;
+
+    /**
      * Check if user can apply to job.
      */
     public function canUserApplyToJob(int $jobId, int $userId): bool;

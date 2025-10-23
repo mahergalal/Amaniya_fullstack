@@ -347,17 +347,6 @@
                 <div class="detail-item">
                   <button 
                     pButton 
-                    label="View Applications" 
-                    icon="pi pi-users"
-                    class="edit-btn"
-                    (click)="onViewApplications()"
-                    style="width: 100%;">
-                  </button>
-                </div>
-                
-                <div class="detail-item">
-                  <button 
-                    pButton 
                     label="Share Job" 
                     icon="pi pi-share-alt"
                     class="edit-btn"
@@ -385,30 +374,22 @@
   </section>
 
   <!-- Applications Section -->
-  @if (showApplications()) {
-    <section class="applications-section py-16 bg-slate-50">
-      <div class="container mx-auto px-4">
-        <!-- Section Header -->
-        <div class="section-header text-center mb-12">
-          <h2 class="section-title text-4xl font-bold text-gray-900 mb-4">Job Applications</h2>
-          <p class="section-subtitle text-xl text-gray-600 max-w-2xl mx-auto">Review and manage applications for this position</p>
-        </div>
+  <section class="applications-section py-16 bg-slate-50">
+    <div class="container mx-auto px-4">
+      <!-- Section Header -->
+      <div class="section-header text-center mb-12">
+        <h2 class="section-title text-4xl font-bold text-gray-900 mb-4">Job Applications</h2>
+        <p class="section-subtitle text-xl text-gray-600 max-w-2xl mx-auto">Review and manage applications for this position</p>
+      </div>
 
-        <!-- Applications Card -->
-        <div class="dashboard-card bg-white rounded-xl shadow-lg border border-gray-200 hover:shadow-xl hover:border-gray-300 transition-all duration-300 max-w-6xl mx-auto">
-          <div class="card-header flex items-center justify-between p-6 border-b border-gray-100">
-            <h3 class="card-title flex items-center gap-3 text-xl font-semibold text-gray-900">
-              <i class="pi pi-users text-gray-600"></i>
-              Applications ({{ applications().length }})
-            </h3>
-            <button 
-              pButton 
-              label="Hide Applications" 
-              icon="pi pi-times"
-              (click)="onHideApplications()"
-              class="p-button-text p-button-rounded">
-            </button>
-          </div>
+      <!-- Applications Card -->
+      <div class="dashboard-card bg-white rounded-xl shadow-lg border border-gray-200 hover:shadow-xl hover:border-gray-300 transition-all duration-300 max-w-6xl mx-auto">
+        <div class="card-header flex items-center justify-between p-6 border-b border-gray-100">
+          <h3 class="card-title flex items-center gap-3 text-xl font-semibold text-gray-900">
+            <i class="pi pi-users text-gray-600"></i>
+            Applications ({{ applications().length }})
+          </h3>
+        </div>
           <div class="card-content p-6">
             @if (isLoadingApplications()) {
               <div class="loading-skeleton space-y-4">
@@ -574,7 +555,6 @@
         </div>
       </div>
     </section>
-  }
 </main>
 
 <app-footer></app-footer>

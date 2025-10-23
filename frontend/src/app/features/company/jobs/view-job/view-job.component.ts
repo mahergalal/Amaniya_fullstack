@@ -70,7 +70,6 @@ export class ViewJobComponent implements OnInit {
   isSaving = signal<boolean>(false);
   isUpdatingStatus = signal<boolean>(false);
   countries = signal<EnumOption[]>([]);
-  showApplications = signal<boolean>(false);
 
   // Form
   jobForm!: FormGroup;
@@ -100,6 +99,8 @@ export class ViewJobComponent implements OnInit {
     this.initializeForm();
     this.loadCountries();
     this.loadJob();
+    // Always load applications when the page loads
+    this.loadApplications();
   }
 
   private initializeForm(): void {
@@ -248,42 +249,6 @@ export class ViewJobComponent implements OnInit {
     this.router.navigate(['/company/jobs']);
   }
 
-  onViewApplications(): void {
-    // Check if user is authenticated and has company role
-    const currentUser = this.authService.currentUser();
-    console.log('Current user:', currentUser);
-    console.log('User role:', currentUser?.role);
-    console.log('Is authenticated:', this.authService.isAuthenticated());
-    
-    if (!this.authService.isAuthenticated()) {
-      this.messageService.add({
-        severity: 'warn',
-        summary: 'Authentication Required',
-        detail: 'Please log in as a company admin to view applications.',
-        life: 5000
-      });
-      // Optionally redirect to login
-      // this.router.navigate(['/company/auth/login']);
-      return;
-    }
-    
-    if (!currentUser?.role || !['company_admin', 'hr_company', 'super_admin'].includes(currentUser.role)) {
-      this.messageService.add({
-        severity: 'warn',
-        summary: 'Access Denied',
-        detail: 'You need to be logged in as a company admin to view applications.',
-        life: 5000
-      });
-      return;
-    }
-    
-    this.showApplications.set(true);
-    this.loadApplications();
-  }
-
-  onHideApplications(): void {
-    this.showApplications.set(false);
-  }
 
   onViewWorkerProfile(application: any): void {
     // Use the worker_profile ID if available, otherwise fall back to worker_id
@@ -304,6 +269,29 @@ export class ViewJobComponent implements OnInit {
   private loadApplications(): void {
     const jobId = this.route.snapshot.paramMap.get('id');
     if (!jobId) {
+      return;
+    }
+
+    // Check if user is authenticated and has company role
+    const currentUser = this.authService.currentUser();
+    
+    if (!this.authService.isAuthenticated()) {
+      this.messageService.add({
+        severity: 'warn',
+        summary: 'Authentication Required',
+        detail: 'Please log in as a company admin to view applications.',
+        life: 5000
+      });
+      return;
+    }
+    
+    if (!currentUser?.role || !['company_admin', 'hr_company', 'super_admin'].includes(currentUser.role)) {
+      this.messageService.add({
+        severity: 'warn',
+        summary: 'Access Denied',
+        detail: 'You need to be logged in as a company admin to view applications.',
+        life: 5000
+      });
       return;
     }
 

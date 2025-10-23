@@ -51,6 +51,7 @@ class Job extends Model
         'city',
         'type',
         'status',
+        'views_count',
     ];
 
     /**
@@ -205,6 +206,14 @@ class Job extends Model
     public function isAcceptingApplications(): bool
     {
         return $this->status === JobStatus::ACTIVE;
+    }
+
+    /**
+     * Increment the view count for this job.
+     */
+    public function incrementViewCount(): void
+    {
+        $this->increment('views_count');
     }
 
     /**

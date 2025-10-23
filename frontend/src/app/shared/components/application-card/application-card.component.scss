@@ -1,229 +1,104 @@
+:host {
+  display: block;
+}
+
 .application-card {
-  cursor: pointer;
-  transition: all 0.3s ease;
-  border: 1px solid #e5e7eb;
+  border: 1px solid #e2e8f0;
   border-radius: 12px;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  position: relative;
   overflow: hidden;
-  background: #ffffff;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
-
+  background: white;
+  
+  &::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 4px;
+    background: linear-gradient(90deg, #ef4444, #fbbf24, #10b981);
+    transform: scaleX(0);
+    transition: transform 0.3s ease;
+  }
+  
   &:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
-    border-color: #3b82f6;
-  }
-
-  :host ::ng-deep .p-card {
-    border: none;
-    box-shadow: none;
-    background: transparent;
-  }
-
-  :host ::ng-deep .p-card-header {
-    padding: 1.5rem 1.5rem 0 1.5rem;
-    background: transparent;
-  }
-
-  :host ::ng-deep .p-card-content {
-    padding: 1rem 1.5rem;
-    background: transparent;
-  }
-
-  :host ::ng-deep .p-card-footer {
-    padding: 0 1.5rem 1.5rem 1.5rem;
-    background: transparent;
-  }
-}
-
-.card-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-start;
-  margin-bottom: 1rem;
-}
-
-.profile-section {
-  display: flex;
-  align-items: center;
-  gap: 1rem;
-}
-
-.profile-avatar {
-  flex-shrink: 0;
-}
-
-.profile-info {
-  flex: 1;
-}
-
-.profile-name {
-  margin: 0 0 0.25rem 0;
-  font-size: 1.125rem;
-  font-weight: 600;
-  color: #1f2937;
-  line-height: 1.4;
-}
-
-.profile-profession {
-  margin: 0;
-  font-size: 0.875rem;
-  color: #6b7280;
-  font-weight: 500;
-}
-
-.status-section {
-  flex-shrink: 0;
-}
-
-.status-tag {
-  font-size: 0.75rem;
-  font-weight: 600;
-  padding: 0.25rem 0.75rem;
-  border-radius: 9999px;
-}
-
-.card-content {
-  .application-details {
-    margin-bottom: 1rem;
-  }
-
-  .detail-row {
-    display: flex;
-    gap: 1rem;
-    margin-bottom: 0.75rem;
-
-    &:last-child {
-      margin-bottom: 0;
-    }
-  }
-
-  .detail-item {
-    display: flex;
-    align-items: center;
-    gap: 0.5rem;
-    flex: 1;
-    font-size: 0.875rem;
-
-    i {
-      color: #6b7280;
-      font-size: 0.875rem;
-      width: 1rem;
-      text-align: center;
-    }
-
-    .detail-label {
-      color: #6b7280;
-      font-weight: 500;
-      min-width: fit-content;
-    }
-
-    .detail-value {
-      color: #1f2937;
-      font-weight: 600;
-    }
-  }
-
-  .skills-section {
-    margin-bottom: 1rem;
-    padding-top: 1rem;
-    border-top: 1px solid #e5e7eb;
-
-    .skills-label {
-      margin: 0 0 0.5rem 0;
-      font-size: 0.875rem;
-      font-weight: 600;
-      color: #374151;
-    }
-
-    .skills-list {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 0.5rem;
-    }
-
-    .skill-tag {
-      background: #f3f4f6;
-      color: #374151;
-      padding: 0.25rem 0.75rem;
-      border-radius: 9999px;
-      font-size: 0.75rem;
-      font-weight: 500;
-      border: 1px solid #e5e7eb;
-    }
-  }
-
-  .cover-letter-section {
-    margin-bottom: 1rem;
-    padding-top: 1rem;
-    border-top: 1px solid #e5e7eb;
-
-    .cover-letter-label {
-      margin: 0 0 0.5rem 0;
-      font-size: 0.875rem;
-      font-weight: 600;
-      color: #374151;
-    }
-
-    .cover-letter-text {
-      margin: 0;
-      font-size: 0.875rem;
-      color: #6b7280;
-      line-height: 1.5;
-      font-style: italic;
+    border-color: #ef4444;
+    box-shadow: 0 25px 50px rgba(0, 0, 0, 0.15) !important;
+    transform: translateY(-8px);
+    
+    &::before {
+      transform: scaleX(1);
     }
   }
 }
 
-.card-footer {
-  display: flex;
-  justify-content: flex-end;
-  padding-top: 1rem;
-  border-top: 1px solid #e5e7eb;
+.line-clamp-3 {
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
 
-  .view-profile-btn {
-    background: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%);
-    border: none;
-    color: white;
-    padding: 0.5rem 1.5rem;
-    border-radius: 8px;
-    font-weight: 600;
-    font-size: 0.875rem;
-    transition: all 0.3s ease;
+// Button Styling (matching dashboard theme)
+.view-btn {
+  border: 1px solid #e2e8f0 !important;
+  color: #64748b !important;
+  transition: all 0.3s ease;
+  
+  &:hover {
+    border-color: #ef4444 !important;
+    color: #ef4444 !important;
+    background: rgba(239, 68, 68, 0.1) !important;
+  }
+}
 
+.review-btn {
+  background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%) !important;
+  border: none !important;
+  transition: all 0.3s ease;
+  
+  &:hover {
+    background: linear-gradient(135deg, #d97706 0%, #b45309 100%) !important;
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px rgba(245, 158, 11, 0.4);
+  }
+}
+
+.accept-btn {
+  background: linear-gradient(135deg, #10b981 0%, #059669 100%) !important;
+  border: none !important;
+  transition: all 0.3s ease;
+  
+  &:hover {
+    background: linear-gradient(135deg, #059669 0%, #047857 100%) !important;
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px rgba(16, 185, 129, 0.4);
+  }
+}
+
+.reject-btn {
+  background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%) !important;
+  border: none !important;
+  transition: all 0.3s ease;
+  
+  &:hover {
+    background: linear-gradient(135deg, #dc2626 0%, #b91c1c 100%) !important;
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px rgba(239, 68, 68, 0.4);
+  }
+}
+
+// Dark theme support
+:host-context(.dark-theme) {
+  .application-card {
+    background-color: #1f2937;
+    border-color: #374151;
+    color: #f9fafb;
+    
     &:hover {
-      background: linear-gradient(135deg, #1d4ed8 0%, #1e40af 100%);
-      transform: translateY(-1px);
-      box-shadow: 0 4px 12px rgba(59, 130, 246, 0.4);
+      border-color: #ef4444;
+      box-shadow: 0 25px 50px rgba(0, 0, 0, 0.3) !important;
     }
-
-    &:active {
-      transform: translateY(0);
-    }
-  }
-}
-
-// Responsive design
-@media (max-width: 768px) {
-  .card-header {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 1rem;
-  }
-
-  .status-section {
-    align-self: flex-end;
-  }
-
-  .detail-row {
-    flex-direction: column;
-    gap: 0.5rem;
-  }
-
-  .detail-item {
-    justify-content: flex-start;
-  }
-
-  .skills-list {
-    justify-content: flex-start;
   }
 }
