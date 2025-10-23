@@ -19,7 +19,9 @@ class JobSearchDTO
         public readonly ?string $description = null,
         public readonly bool $includeInactive = false,
         public readonly int $perPage = 15,
-        public readonly int $page = 1
+        public readonly int $page = 1,
+        public readonly ?int $cursor = null,
+        public readonly ?string $status = null
     ) {}
 
     /**
@@ -37,7 +39,9 @@ class JobSearchDTO
             description: $data['description'] ?? null,
             includeInactive: $data['include_inactive'] ?? false,
             perPage: $data['per_page'] ?? 15,
-            page: $data['page'] ?? 1
+            page: $data['page'] ?? 1,
+            cursor: $data['cursor'] ?? null,
+            status: $data['status'] ?? null
         );
     }
 
@@ -55,6 +59,7 @@ class JobSearchDTO
             'company_id' => $this->companyId,
             'description' => $this->description,
             'include_inactive' => $this->includeInactive,
+            'status' => $this->status,
         ], fn($value) => $value !== null && $value !== false);
     }
 }

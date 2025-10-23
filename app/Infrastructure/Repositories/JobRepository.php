@@ -182,6 +182,10 @@ class JobRepository implements JobRepositoryInterface
             $query->where('company_id', $criteria['company_id']);
         }
 
+        if (isset($criteria['status'])) {
+            $query->where('status', $criteria['status']);
+        }
+
         if (isset($criteria['title'])) {
             $query->where(function ($q) use ($criteria) {
                 $q->where('title', 'like', '%' . $criteria['title'] . '%')
@@ -195,6 +199,75 @@ class JobRepository implements JobRepositoryInterface
         }
 
         return $query->orderBy('created_at', 'desc')->paginate($perPage);
+    }
+
+    /**
+     * Search jobs with cursor-based pagination for better performance.
+     */
+    public function searchWithCursor(array $criteria, int $perPage = 15, ?int $cursor = null): array
+    {
+        $query = Job::query()->with(['company', 'applications']);
+
+        // Only show active jobs by default
+        if (!isset($criteria['include_inactive'])) {
+            $query->active();
+        }
+
+        if (isset($criteria['type'])) {
+            $query->byType($criteria['type']);
+        }
+
+        if (isset($criteria['location'])) {
+            $query->byLocation($criteria['location']);
+        }
+
+        if (isset($criteria['min_salary']) || isset($criteria['max_salary'])) {
+            $query->bySalaryRange($criteria['min_salary'] ?? null, $criteria['max_salary'] ?? null);
+        }
+
+        if (isset($criteria['company_id'])) {
+            $query->where('company_id', $criteria['company_id']);
+        }
+
+        if (isset($criteria['status'])) {
+            $query->where('status', $criteria['status']);
+        }
+
+        if (isset($criteria['title'])) {
+            $query->where(function ($q) use ($criteria) {
+                $q->where('title', 'like', '%' . $criteria['title'] . '%')
+                  ->orWhere('description', 'like', '%' . $criteria['title'] . '%')
+                  ->orWhere('requirements', 'like', '%' . $criteria['title'] . '%');
+            });
+        }
+
+        if (isset($criteria['description'])) {
+            $query->where('description', 'like', '%' . $criteria['description'] . '%');
+        }
+
+        // Apply cursor-based pagination
+        if ($cursor) {
+            $query->where('id', '<', $cursor);
+        }
+
+        // Get one extra record to check if there are more pages
+        $jobs = $query->orderBy('id', 'desc')
+                     ->limit($perPage + 1)
+                     ->get();
+
+        $hasMore = $jobs->count() > $perPage;
+        if ($hasMore) {
+            $jobs = $jobs->take($perPage);
+        }
+
+        $nextCursor = $hasMore ? $jobs->last()->id : null;
+
+        return [
+            'data' => $jobs,
+            'next_cursor' => $nextCursor,
+            'has_more' => $hasMore,
+            'per_page' => $perPage
+        ];
     }
 
     /**

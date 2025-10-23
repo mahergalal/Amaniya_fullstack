@@ -136,7 +136,10 @@
               <h2 class="results-title">Job Postings</h2>
               @if (!isLoading()) {
                 <p class="results-subtitle">
-                  Showing {{ jobs().length }} of {{ totalRecords() }} jobs
+                  Showing {{ totalLoaded() }} jobs
+                  @if (hasMore()) {
+                    (more available)
+                  }
                 </p>
               }
             </div>
@@ -280,16 +283,18 @@
             }
           </div>
 
-          <!-- Pagination -->
-          @if (totalRecords() > perPage()) {
-            <div class="pagination-container">
-              <p-paginator 
-                [first]="(currentPage() - 1) * perPage()"
-                [rows]="perPage()"
-                [totalRecords]="totalRecords()"
-                [rowsPerPageOptions]="[12, 24, 48]"
-                (onPageChange)="onPageChange($event)">
-              </p-paginator>
+          <!-- Load More Button -->
+          @if (hasMore()) {
+            <div class="load-more-container">
+              <button 
+                pButton 
+                label="Load More Jobs" 
+                icon="pi pi-chevron-down"
+                [loading]="isLoading()"
+                [disabled]="isLoading()"
+                (click)="loadMoreJobs()"
+                class="load-more-btn">
+              </button>
             </div>
           }
         } @else {

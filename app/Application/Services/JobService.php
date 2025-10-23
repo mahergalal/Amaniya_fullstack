@@ -159,6 +159,25 @@ class JobService implements JobServiceInterface
     }
 
     /**
+     * Search jobs with cursor-based pagination for better performance.
+     */
+    public function searchJobsWithCursor(JobSearchDTO $dto): array
+    {
+        try {
+            $criteria = $dto->toArray();
+            
+            return $this->jobRepository->searchWithCursor($criteria, $dto->perPage, $dto->cursor);
+        } catch (\Exception $e) {
+            Log::error('Failed to search jobs with cursor', [
+                'error' => $e->getMessage(),
+                'criteria' => $dto->toArray()
+            ]);
+            
+            throw $e;
+        }
+    }
+
+    /**
      * Get jobs by company ID.
      */
     public function getJobsByCompany(int $companyId): Collection

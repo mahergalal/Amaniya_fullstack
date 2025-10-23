@@ -8,6 +8,9 @@ export interface ApiResponse<T = any> {
     per_page?: number;
     total?: number;
     last_page?: number;
+    next_cursor?: number;
+    has_more?: boolean;
+    total_returned?: number;
     [key: string]: any;
   };
 }

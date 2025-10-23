@@ -62,9 +62,11 @@ export class CompanyJobsComponent implements OnInit {
   jobs = signal<Job[]>([]);
   isLoading = signal<boolean>(false);
   
-  totalRecords = signal<number>(0);
-  currentPage = signal<number>(1);
+  // Cursor-based pagination
+  nextCursor = signal<number | null>(null);
+  hasMore = signal<boolean>(true);
   perPage = signal<number>(12);
+  totalLoaded = signal<number>(0);
 
   // Company info
   currentUser = this.authService.currentUser;
@@ -114,21 +116,21 @@ export class CompanyJobsComponent implements OnInit {
     });
   }
 
-  loadJobs(): void {
+  loadJobs(reset: boolean = true): void {
     this.isLoading.set(true);
     
     const formValue = this.filterForm.value;
     
-    // Use the dedicated company jobs endpoint
+    // Use cursor-based pagination
     const params = {
       search: formValue.search ? formValue.search.trim() : undefined,
       type: formValue.type,
       status: formValue.status,
-      page: this.currentPage(),
-      per_page: this.perPage()
+      per_page: this.perPage(),
+      cursor: reset ? undefined : this.nextCursor()
     };
 
-    // Remove empty values
+    // Remove empty values and handle null cursor
     Object.keys(params).forEach(key => {
       const typedKey = key as keyof typeof params;
       if (params[typedKey] === null || params[typedKey] === '' || params[typedKey] === undefined) {
@@ -138,23 +140,29 @@ export class CompanyJobsComponent implements OnInit {
 
     console.log('Loading company jobs with params:', params);
 
-    this.jobService.getCompanyJobs(params).subscribe({
+    this.jobService.getCompanyJobsWithCursor(params).subscribe({
       next: (response: any) => {
         console.log('Company Jobs API Response:', response);
         if (response && response.data) {
           // Handle nested data structure from API
           const jobsData = response.data.data || response.data;
-          this.jobs.set(jobsData);
           
-          // Handle pagination metadata
-          const meta = response.data.meta || response.meta;
-          const pagination = response.pagination;
+          if (reset) {
+            // Reset the jobs list
+            this.jobs.set(jobsData);
+            this.totalLoaded.set(jobsData.length);
+          } else {
+            // Append to existing jobs
+            const currentJobs = this.jobs();
+            this.jobs.set([...currentJobs, ...jobsData]);
+            this.totalLoaded.set(this.totalLoaded() + jobsData.length);
+          }
           
-          if (pagination && pagination.total) {
-            this.totalRecords.set(pagination.total);
-          } else if (meta) {
-            this.totalRecords.set(meta.total || meta.total_jobs || 0);
-            this.currentPage.set(meta.current_page || 1);
+          // Handle cursor-based pagination metadata
+          const meta = response.meta;
+          if (meta) {
+            this.nextCursor.set(meta.next_cursor || null);
+            this.hasMore.set(meta.has_more || false);
           }
         }
         this.isLoading.set(false);
@@ -172,8 +180,11 @@ export class CompanyJobsComponent implements OnInit {
   }
 
   onSearch(): void {
-    this.currentPage.set(1); // Reset to first page
-    this.loadJobs();
+    // Reset cursor-based pagination
+    this.nextCursor.set(null);
+    this.hasMore.set(true);
+    this.totalLoaded.set(0);
+    this.loadJobs(true);
   }
 
   onClearFilters(): void {
@@ -185,11 +196,10 @@ export class CompanyJobsComponent implements OnInit {
     this.onSearch();
   }
 
-  onPageChange(event: PaginatorState): void {
-    this.currentPage.set((event.page || 0) + 1);
-    this.perPage.set(event.rows || 12);
-    this.loadJobs();
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+  loadMoreJobs(): void {
+    if (this.hasMore() && !this.isLoading()) {
+      this.loadJobs(false);
+    }
   }
 
   onViewJob(job: Job): void {
@@ -328,8 +338,8 @@ export class CompanyJobsComponent implements OnInit {
     const currentJobs = this.jobs();
     this.jobs.set([newJob, ...currentJobs]);
     
-    // Update total records
-    this.totalRecords.set(this.totalRecords() + 1);
+    // Update total loaded count
+    this.totalLoaded.set(this.totalLoaded() + 1);
     
     // Close the dialog
     this.onCreateJobDialogClose();

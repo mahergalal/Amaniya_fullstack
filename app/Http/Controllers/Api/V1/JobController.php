@@ -553,13 +553,20 @@ class JobController extends BaseController
             }
             
             $searchDTO = JobSearchDTO::fromArray($searchParams);
-            $jobs = $this->jobService->searchJobs($searchDTO);
+            
+            // Use cursor-based pagination for better performance
+            $result = $this->jobService->searchJobsWithCursor($searchDTO);
 
             return $this->success(
-                new JobCollection($jobs->items()),
+                new JobCollection($result['data']),
                 'Company jobs retrieved successfully',
                 200,
-                $this->createPaginationMetadata($jobs)
+                [
+                    'next_cursor' => $result['next_cursor'],
+                    'has_more' => $result['has_more'],
+                    'per_page' => $result['per_page'],
+                    'total_returned' => $result['data']->count()
+                ]
             );
 
         } catch (\Exception $e) {
