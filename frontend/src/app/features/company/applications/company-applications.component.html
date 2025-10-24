@@ -1,6 +1,6 @@
 <app-header></app-header>
 
-<main class="company-applications min-h-screen bg-slate-50">
+<main class="company-applications min-h-screen">
   <!-- Welcome Section -->
   <section class="welcome-section relative hero-section py-20 overflow-hidden">
     <div class="welcome-container container mx-auto px-4 relative z-10">
@@ -17,202 +17,268 @@
             Review and manage applications from candidates. Find the perfect talent for your team.
           </p>
         </div>
+        
+        <!-- Quick Stats -->
+        <div class="stats-grid grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 max-w-6xl mx-auto">
+          <div class="stat-card bg-white rounded-xl shadow-lg p-6 border border-gray-200 hover:shadow-xl hover:border-gray-300 transition-all duration-300">
+            <div class="stat-icon flex items-center justify-center w-12 h-12 rounded-xl mb-4">
+              <i class="pi pi-users text-white text-xl"></i>
+            </div>
+            <div class="stat-content">
+              <div class="stat-number text-3xl font-bold text-gray-900 mb-1">{{ totalLoaded() }}</div>
+              <div class="stat-label text-gray-600 mb-2">Total Applications</div>
+              <div class="stat-change positive flex items-center text-sm text-green-600">
+                <i class="pi pi-arrow-up mr-1"></i>
+                <span>Active candidates</span>
+              </div>
+            </div>
+          </div>
+          
+          <div class="stat-card bg-white rounded-xl shadow-lg p-6 border border-gray-200 hover:shadow-xl hover:border-gray-300 transition-all duration-300">
+            <div class="stat-icon flex items-center justify-center w-12 h-12 rounded-xl mb-4">
+              <i class="pi pi-clock text-white text-xl"></i>
+            </div>
+            <div class="stat-content">
+              <div class="stat-number text-3xl font-bold text-gray-900 mb-1">{{ getPendingCount() }}</div>
+              <div class="stat-label text-gray-600 mb-2">Pending Review</div>
+              <div class="stat-change warning flex items-center text-sm text-yellow-600">
+                <i class="pi pi-exclamation-triangle mr-1"></i>
+                <span>Requires attention</span>
+              </div>
+            </div>
+          </div>
+          
+          <div class="stat-card bg-white rounded-xl shadow-lg p-6 border border-gray-200 hover:shadow-xl hover:border-gray-300 transition-all duration-300">
+            <div class="stat-icon flex items-center justify-center w-12 h-12 rounded-xl mb-4">
+              <i class="pi pi-check-circle text-white text-xl"></i>
+            </div>
+            <div class="stat-content">
+              <div class="stat-number text-3xl font-bold text-gray-900 mb-1">{{ getAcceptedCount() }}</div>
+              <div class="stat-label text-gray-600 mb-2">Accepted</div>
+              <div class="stat-change positive flex items-center text-sm text-green-600">
+                <i class="pi pi-check mr-1"></i>
+                <span>Successful hires</span>
+              </div>
+            </div>
+          </div>
+          
+          <div class="stat-card bg-white rounded-xl shadow-lg p-6 border border-gray-200 hover:shadow-xl hover:border-gray-300 transition-all duration-300">
+            <div class="stat-icon flex items-center justify-center w-12 h-12 rounded-xl mb-4">
+              <i class="pi pi-chart-line text-white text-xl"></i>
+            </div>
+            <div class="stat-content">
+              <div class="stat-number text-3xl font-bold text-gray-900 mb-1">{{ getSuccessRate() }}%</div>
+              <div class="stat-label text-gray-600 mb-2">Success Rate</div>
+              <div class="stat-change positive flex items-center text-sm text-green-600">
+                <i class="pi pi-star mr-1"></i>
+                <span>Excellent performance</span>
+              </div>
+            </div>
+          </div>
+        </div>
       </div>
     </div>
   </section>
 
   <!-- Main Content -->
   <section class="applications-content py-16">
-  <div class="container mx-auto px-4 py-8">
-    <div class="flex flex-col lg:flex-row gap-8">
-      <!-- Modern Sidebar Filters -->
-      <aside class="lg:w-1/4">
-        <div class="modern-filter-panel">
-          <div class="filter-header">
-            <h3 class="filter-title">
-              <i class="pi pi-filter"></i>
-              Filter Applications
-            </h3>
-            <p class="filter-subtitle">Find specific applications</p>
-          </div>
-          
-          <form [formGroup]="filterForm" class="filter-form">
-            <!-- Search Keyword -->
-            <div class="filter-group">
-              <label for="search" class="filter-label">
-                <i class="pi pi-search"></i>
-                Search Applications
-              </label>
-              <div class="input-wrapper">
-                <input 
-                  pInputText 
-                  id="search"
-                  formControlName="search"
-                  placeholder="Candidate name, job title..."
-                  class="modern-input" />
-                <div class="input-focus-border"></div>
-              </div>
+    <div class="container mx-auto px-4">
+      <div class="dashboard-grid grid grid-cols-1 lg:grid-cols-4 gap-8 max-w-7xl mx-auto">
+        <!-- Left Column - Filters -->
+        <div class="left-column lg:col-span-1">
+          <div class="dashboard-card bg-white rounded-xl shadow-lg border border-gray-200 hover:shadow-xl hover:border-gray-300 transition-all duration-300">
+            <div class="card-header flex items-center justify-between p-6 border-b border-gray-100">
+              <h3 class="card-title flex items-center gap-3 text-xl font-semibold text-gray-900">
+                <i class="pi pi-filter text-gray-600"></i>
+                Filter Applications
+              </h3>
             </div>
+            <div class="card-content p-6">
+              <form [formGroup]="filterForm" class="filter-form space-y-6">
+                <!-- Search Keyword -->
+                <div class="filter-group">
+                  <label for="search" class="block text-sm font-semibold text-gray-700 mb-2">
+                    <i class="pi pi-search mr-2 text-red-500"></i>
+                    Search Applications
+                  </label>
+                  <div class="relative">
+                    <input 
+                      pInputText 
+                      id="search"
+                      formControlName="search"
+                      placeholder="Candidate name, job title..."
+                      class="w-full p-3 border-2 border-gray-200 rounded-lg focus:border-red-500 focus:ring-4 focus:ring-red-100 transition-all duration-200" />
+                  </div>
+                </div>
 
-            <!-- Application Status -->
-            <div class="filter-group">
-              <label for="status" class="filter-label">
-                <i class="pi pi-flag"></i>
-                Status
-              </label>
-              <p-dropdown 
-                id="status"
-                formControlName="status"
-                [options]="applicationStatuses"
-                optionLabel="label"
-                optionValue="value"
-                placeholder="All statuses"
-                styleClass="modern-dropdown">
-              </p-dropdown>
-            </div>
+                <!-- Application Status -->
+                <div class="filter-group">
+                  <label for="status" class="block text-sm font-semibold text-gray-700 mb-2">
+                    <i class="pi pi-flag mr-2 text-red-500"></i>
+                    Application Status
+                  </label>
+                  <p-dropdown 
+                    id="status"
+                    formControlName="status"
+                    [options]="applicationStatuses"
+                    optionLabel="label"
+                    optionValue="value"
+                    placeholder="All statuses"
+                    styleClass="w-full">
+                  </p-dropdown>
+                </div>
 
-            <!-- Action Buttons -->
-            <div class="filter-actions">
-              <button 
-                pButton 
-                label="Search Applications" 
-                icon="pi pi-search"
-                (click)="onSearch()"
-                class="search-btn"
-                [disabled]="isLoading()">
-              </button>
-              <button 
-                pButton 
-                label="Clear All" 
-                icon="pi pi-refresh"
-                [outlined]="true"
-                severity="secondary"
-                (click)="onClearFilters()"
-                class="clear-btn">
-              </button>
-            </div>
-          </form>
-        </div>
-      </aside>
-
-      <!-- Main Content -->
-      <div class="flex-1">
-        <!-- Results Header -->
-        <div class="results-header-card">
-          <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
-            <div>
-              <h2 class="results-title">Job Applications</h2>
-              @if (!isLoading()) {
-                <p class="results-subtitle">
-                  Showing {{ totalLoaded() }} applications
-                  @if (hasMore()) {
-                    (more available)
-                  }
-                </p>
-              }
-            </div>
-          </div>
-          
-          <!-- Active Filters -->
-          @if (hasActiveFilters()) {
-            <div class="active-filters mt-4">
-              <p class="active-filters-label">Active Filters:</p>
-              @if (filterForm.get('search')?.value) {
-                <span class="filter-tag">
-                  Search: {{ filterForm.get('search')?.value }}
-                  <i class="pi pi-times remove-filter" (click)="filterForm.patchValue({search: ''}); onSearch()"></i>
-                </span>
-              }
-              @if (filterForm.get('status')?.value) {
-                <span class="filter-tag">
-                  Status: {{ getStatusLabel(filterForm.get('status')?.value) }}
-                  <i class="pi pi-times remove-filter" (click)="filterForm.patchValue({status: null}); onSearch()"></i>
-                </span>
-              }
-            </div>
-          }
-        </div>
-
-        <!-- Applications Grid -->
-        @if (isLoading()) {
-          <div class="applications-grid">
-            @for (item of [1,2,3,4,5,6]; track item) {
-              <div class="application-card">
-                <p-skeleton width="100%" height="200px"></p-skeleton>
-              </div>
-            }
-          </div>
-        } @else if (applications().length > 0) {
-          <div class="applications-grid">
-            @for (application of applications(); track application.id) {
-              <app-application-card 
-                [application]="application"
-                [showJob]="true"
-                (view)="onViewApplication($event)"
-                (updateStatus)="onUpdateApplicationStatus($event)">
-              </app-application-card>
-            }
-          </div>
-
-          <!-- Load More Button -->
-          @if (hasMore()) {
-            <div class="load-more-container">
-              <button 
-                pButton 
-                label="Load More Applications" 
-                icon="pi pi-chevron-down"
-                [loading]="isLoading()"
-                [disabled]="isLoading()"
-                (click)="loadMoreApplications()"
-                class="load-more-btn">
-              </button>
-            </div>
-          }
-        } @else {
-          <div class="empty-state">
-            <div class="empty-state-content">
-              <i class="pi pi-users empty-state-icon"></i>
-              <h3 class="empty-state-title">No applications found</h3>
-              <p class="empty-state-description">
-                @if (hasActiveFilters()) {
-                  We couldn't find any applications matching your current filters.
-                } @else {
-                  No applications have been submitted to your company yet. Applications will appear here when candidates apply to your job postings.
-                }
-              </p>
-              @if (hasActiveFilters()) {
-                <div class="empty-state-actions">
+                <!-- Action Buttons -->
+                <div class="filter-actions space-y-3">
+                  <button 
+                    pButton 
+                    label="Search Applications" 
+                    icon="pi pi-search"
+                    (click)="onSearch()"
+                    class="w-full"
+                    [disabled]="isLoading()">
+                  </button>
                   <button 
                     pButton 
                     label="Clear All Filters" 
-                    icon="pi pi-times"
+                    icon="pi pi-refresh"
+                    [outlined]="true"
+                    severity="secondary"
                     (click)="onClearFilters()"
-                    class="clear-filters-btn">
+                    class="w-full">
                   </button>
-                  <p class="empty-state-hint">
-                    Try removing some filters to see more results
-                  </p>
                 </div>
-              } @else {
-                <div class="empty-state-actions">
-                  <button 
-                    pButton 
-                    label="View Job Postings" 
-                    icon="pi pi-briefcase"
-                    routerLink="/company/jobs"
-                    class="view-jobs-btn">
-                  </button>
-                  <p class="empty-state-hint">
-                    Create job postings to start receiving applications
-                  </p>
+              </form>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Column - Applications -->
+        <div class="right-column lg:col-span-3">
+          <!-- Applications Header -->
+          <div class="dashboard-card bg-white rounded-xl shadow-lg border border-gray-200 hover:shadow-xl hover:border-gray-300 transition-all duration-300 mb-8">
+            <div class="card-header flex items-center justify-between p-6 border-b border-gray-100">
+              <h3 class="card-title flex items-center gap-3 text-xl font-semibold text-gray-900">
+                <i class="pi pi-users text-gray-600"></i>
+                Job Applications
+              </h3>
+              <div class="flex items-center gap-4">
+                @if (!isLoading()) {
+                  <span class="text-sm text-gray-600">
+                    Showing {{ totalLoaded() }} applications
+                    @if (hasMore()) {
+                      (more available)
+                    }
+                  </span>
+                }
+              </div>
+            </div>
+            <div class="card-content p-6">
+              <!-- Active Filters -->
+              @if (hasActiveFilters()) {
+                <div class="active-filters mb-6">
+                  <p class="text-sm font-semibold text-gray-700 mb-3">Active Filters:</p>
+                  <div class="flex flex-wrap gap-2">
+                    @if (filterForm.get('search')?.value) {
+                      <span class="inline-flex items-center gap-2 bg-red-100 text-red-800 px-3 py-1 rounded-full text-sm font-medium">
+                        Search: {{ filterForm.get('search')?.value }}
+                        <i class="pi pi-times cursor-pointer hover:text-red-900" (click)="filterForm.patchValue({search: ''}); onSearch()"></i>
+                      </span>
+                    }
+                    @if (filterForm.get('status')?.value) {
+                      <span class="inline-flex items-center gap-2 bg-red-100 text-red-800 px-3 py-1 rounded-full text-sm font-medium">
+                        Status: {{ getStatusLabel(filterForm.get('status')?.value) }}
+                        <i class="pi pi-times cursor-pointer hover:text-red-900" (click)="filterForm.patchValue({status: null}); onSearch()"></i>
+                      </span>
+                    }
+                  </div>
                 </div>
               }
             </div>
           </div>
-        }
+
+          <!-- Applications Grid -->
+          @if (isLoading()) {
+            <div class="applications-grid grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
+              @for (item of [1,2,3,4,5,6]; track item) {
+                <div class="bg-white rounded-xl shadow-lg border border-gray-200 p-6">
+                  <p-skeleton width="100%" height="200px"></p-skeleton>
+                </div>
+              }
+            </div>
+          } @else if (applications().length > 0) {
+            <div class="applications-grid grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
+              @for (application of applications(); track application.id) {
+                <app-application-card 
+                  [application]="application"
+                  [showJob]="true"
+                  (view)="onViewApplication($event)"
+                  (updateStatus)="onUpdateApplicationStatus($event)">
+                </app-application-card>
+              }
+            </div>
+
+            <!-- Load More Button -->
+            @if (hasMore()) {
+              <div class="flex justify-center mt-8">
+                <button 
+                  pButton 
+                  label="Load More Applications" 
+                  icon="pi pi-chevron-down"
+                  [loading]="isLoading()"
+                  [disabled]="isLoading()"
+                  (click)="loadMoreApplications()"
+                  class="px-8 py-3">
+                </button>
+              </div>
+            }
+          } @else {
+            <div class="empty-state bg-white rounded-xl shadow-lg border border-gray-200 p-12 text-center">
+              <div class="empty-state-content max-w-md mx-auto">
+                <div class="w-20 h-20 bg-gray-100 rounded-full flex items-center justify-center mx-auto mb-6">
+                  <i class="pi pi-users text-4xl text-gray-400"></i>
+                </div>
+                <h3 class="text-2xl font-bold text-gray-900 mb-4">No applications found</h3>
+                <p class="text-gray-600 mb-8 leading-relaxed">
+                  @if (hasActiveFilters()) {
+                    We couldn't find any applications matching your current filters.
+                  } @else {
+                    No applications have been submitted to your company yet. Applications will appear here when candidates apply to your job postings.
+                  }
+                </p>
+                @if (hasActiveFilters()) {
+                  <div class="space-y-4">
+                    <button 
+                      pButton 
+                      label="Clear All Filters" 
+                      icon="pi pi-times"
+                      (click)="onClearFilters()"
+                      class="px-6 py-3">
+                    </button>
+                    <p class="text-sm text-gray-500">
+                      Try removing some filters to see more results
+                    </p>
+                  </div>
+                } @else {
+                  <div class="space-y-4">
+                    <button 
+                      pButton 
+                      label="View Job Postings" 
+                      icon="pi pi-briefcase"
+                      routerLink="/company/jobs"
+                      class="px-6 py-3">
+                    </button>
+                    <p class="text-sm text-gray-500">
+                      Create job postings to start receiving applications
+                    </p>
+                  </div>
+                }
+              </div>
+            </div>
+          }
+        </div>
       </div>
     </div>
-  </div>
   </section>
 </main>
 

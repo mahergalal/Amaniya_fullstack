@@ -300,5 +300,26 @@ export class CompanyApplicationsComponent implements OnInit {
       }
     });
   }
+
+  // Stats methods for the dashboard-style stats
+  getPendingCount(): number {
+    return this.applications().filter(app => 
+      app.status === ApplicationStatus.APPLIED || 
+      app.status === ApplicationStatus.UNDER_REVIEW
+    ).length;
+  }
+
+  getAcceptedCount(): number {
+    return this.applications().filter(app => 
+      app.status === ApplicationStatus.ACCEPTED
+    ).length;
+  }
+
+  getSuccessRate(): number {
+    const total = this.applications().length;
+    if (total === 0) return 0;
+    const accepted = this.getAcceptedCount();
+    return Math.round((accepted / total) * 100);
+  }
 }
 
