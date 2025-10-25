@@ -1,0 +1,1145 @@
+<main class="min-h-screen bg-gradient-to-br from-slate-50 via-white to-slate-100 dark:from-slate-900 dark:via-slate-800 dark:to-slate-900">
+  <!-- Modern Hero Section -->
+  <section class="relative overflow-hidden">
+    <!-- Background Pattern -->
+    <div class="absolute inset-0 bg-gradient-to-br from-aman-primary/10 via-transparent to-aman-accent/10 dark:from-aman-primary/20 dark:to-aman-accent/20"></div>
+    <div class="absolute inset-0 bg-pattern opacity-40"></div>
+    
+    <div class="relative z-10 container mx-auto px-6 py-16">
+      <div class="max-w-7xl mx-auto">
+        <!-- Header Content -->
+        <div class="text-center mb-12">
+          <div class="inline-flex items-center gap-3 mb-6">
+            <div class="w-16 h-16 bg-gradient-to-br from-aman-primary to-aman-accent rounded-2xl flex items-center justify-center shadow-lg">
+              <i class="pi pi-shield text-2xl text-white"></i>
+            </div>
+            <div class="text-left">
+              <h1 class="text-4xl md:text-5xl font-bold bg-gradient-to-r from-slate-900 to-slate-700 dark:from-white dark:to-slate-300 bg-clip-text text-transparent">
+                Super Admin Portal
+              </h1>
+              <p class="text-slate-600 dark:text-slate-400 text-lg">
+                System Administration & User Management
+              </p>
+            </div>
+          </div>
+          
+          <div class="max-w-3xl mx-auto">
+            <p class="text-xl text-slate-700 dark:text-slate-300 mb-6">
+              Welcome back, <span class="font-semibold text-aman-primary">{{ getFullName() }}</span>! 
+              Manage users, roles, permissions, and system configurations with advanced tools.
+            </p>
+            
+            <!-- Status Indicators -->
+            <div class="flex flex-wrap justify-center gap-4 mb-8">
+              <div class="flex items-center gap-2 px-4 py-2 bg-white/80 dark:bg-slate-800/80 backdrop-blur-sm rounded-full border border-slate-200 dark:border-slate-700">
+                <div class="w-2 h-2 rounded-full" [class]="isUsingMockData() ? 'bg-amber-500' : 'bg-green-500'"></div>
+                <span class="text-sm font-medium text-slate-700 dark:text-slate-300">
+                  {{ isUsingMockData() ? 'Demo Mode' : 'Live System' }}
+                </span>
+              </div>
+              <div class="flex items-center gap-2 px-4 py-2 bg-white/80 dark:bg-slate-800/80 backdrop-blur-sm rounded-full border border-slate-200 dark:border-slate-700">
+                <i class="pi pi-users text-aman-primary"></i>
+                <span class="text-sm font-medium text-slate-700 dark:text-slate-300">
+                  {{ userStats().total }} Total Users
+                </span>
+              </div>
+              <div class="flex items-center gap-2 px-4 py-2 bg-white/80 dark:bg-slate-800/80 backdrop-blur-sm rounded-full border border-slate-200 dark:border-slate-700">
+                <i class="pi pi-clock text-blue-500"></i>
+                <span class="text-sm font-medium text-slate-700 dark:text-slate-300">
+                  Last Updated: {{ getLastUpdateTime() }}
+                </span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Quick Action Cards -->
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-12">
+          <div class="group cursor-pointer" (click)="navigateToUserManagement()">
+            <div class="bg-white/80 dark:bg-slate-800/80 backdrop-blur-sm rounded-2xl p-6 border border-slate-200 dark:border-slate-700 hover:border-aman-primary/50 transition-all duration-300 hover:shadow-xl hover:-translate-y-1">
+              <div class="flex items-center justify-between mb-4">
+                <div class="w-12 h-12 bg-gradient-to-br from-blue-500 to-blue-600 rounded-xl flex items-center justify-center">
+                  <i class="pi pi-users text-white text-xl"></i>
+                </div>
+                <i class="pi pi-arrow-right text-slate-400 group-hover:text-aman-primary transition-colors"></i>
+              </div>
+              <h3 class="font-semibold text-slate-900 dark:text-white mb-2">User Management</h3>
+              <p class="text-sm text-slate-600 dark:text-slate-400">Manage users, roles, and permissions</p>
+            </div>
+          </div>
+
+          <div class="group cursor-pointer" (click)="navigateToRBAC()">
+            <div class="bg-white/80 dark:bg-slate-800/80 backdrop-blur-sm rounded-2xl p-6 border border-slate-200 dark:border-slate-700 hover:border-aman-primary/50 transition-all duration-300 hover:shadow-xl hover:-translate-y-1">
+              <div class="flex items-center justify-between mb-4">
+                <div class="w-12 h-12 bg-gradient-to-br from-purple-500 to-purple-600 rounded-xl flex items-center justify-center">
+                  <i class="pi pi-shield text-white text-xl"></i>
+                </div>
+                <i class="pi pi-arrow-right text-slate-400 group-hover:text-aman-primary transition-colors"></i>
+              </div>
+              <h3 class="font-semibold text-slate-900 dark:text-white mb-2">RBAC System</h3>
+              <p class="text-sm text-slate-600 dark:text-slate-400">Role-based access control management</p>
+            </div>
+          </div>
+
+          <div class="group cursor-pointer" (click)="openSystemSettings()">
+            <div class="bg-white/80 dark:bg-slate-800/80 backdrop-blur-sm rounded-2xl p-6 border border-slate-200 dark:border-slate-700 hover:border-aman-primary/50 transition-all duration-300 hover:shadow-xl hover:-translate-y-1">
+              <div class="flex items-center justify-between mb-4">
+                <div class="w-12 h-12 bg-gradient-to-br from-emerald-500 to-emerald-600 rounded-xl flex items-center justify-center">
+                  <i class="pi pi-cog text-white text-xl"></i>
+                </div>
+                <i class="pi pi-arrow-right text-slate-400 group-hover:text-aman-primary transition-colors"></i>
+              </div>
+              <h3 class="font-semibold text-slate-900 dark:text-white mb-2">System Settings</h3>
+              <p class="text-sm text-slate-600 dark:text-slate-400">Configure system parameters</p>
+            </div>
+          </div>
+
+          <div class="group cursor-pointer" (click)="openAnalytics()">
+            <div class="bg-white/80 dark:bg-slate-800/80 backdrop-blur-sm rounded-2xl p-6 border border-slate-200 dark:border-slate-700 hover:border-aman-primary/50 transition-all duration-300 hover:shadow-xl hover:-translate-y-1">
+              <div class="flex items-center justify-between mb-4">
+                <div class="w-12 h-12 bg-gradient-to-br from-orange-500 to-orange-600 rounded-xl flex items-center justify-center">
+                  <i class="pi pi-chart-line text-white text-xl"></i>
+                </div>
+                <i class="pi pi-arrow-right text-slate-400 group-hover:text-aman-primary transition-colors"></i>
+              </div>
+              <h3 class="font-semibold text-slate-900 dark:text-white mb-2">Analytics</h3>
+              <p class="text-sm text-slate-600 dark:text-slate-400">System performance and usage stats</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Dashboard Content -->
+  <section class="py-12">
+    <div class="container mx-auto px-6">
+      <div class="max-w-7xl mx-auto">
+        
+        <!-- Modern Statistics Cards -->
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-12">
+          <!-- Total Users -->
+          <div class="group">
+            <div class="bg-white/80 dark:bg-slate-800/80 backdrop-blur-sm rounded-2xl p-6 border border-slate-200 dark:border-slate-700 hover:border-aman-primary/50 transition-all duration-300 hover:shadow-xl hover:-translate-y-1">
+              <div class="flex items-center justify-between mb-4">
+                <div class="w-12 h-12 bg-gradient-to-br from-blue-500 to-blue-600 rounded-xl flex items-center justify-center">
+                  <i class="pi pi-users text-white text-xl"></i>
+                </div>
+                <div class="text-right">
+                  <div class="text-2xl font-bold text-slate-900 dark:text-white">
+                    {{ userStats().total }}
+                  </div>
+                  <div class="text-sm text-slate-600 dark:text-slate-400">
+                    Total Users
+                  </div>
+                </div>
+              </div>
+              <div class="flex items-center gap-2">
+                <div class="w-2 h-2 rounded-full bg-blue-500"></div>
+                <span class="text-xs text-slate-600 dark:text-slate-400">All registered users</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Active Users -->
+          <div class="group">
+            <div class="bg-white/80 dark:bg-slate-800/80 backdrop-blur-sm rounded-2xl p-6 border border-slate-200 dark:border-slate-700 hover:border-aman-primary/50 transition-all duration-300 hover:shadow-xl hover:-translate-y-1">
+              <div class="flex items-center justify-between mb-4">
+                <div class="w-12 h-12 bg-gradient-to-br from-emerald-500 to-emerald-600 rounded-xl flex items-center justify-center">
+                  <i class="pi pi-check-circle text-white text-xl"></i>
+                </div>
+                <div class="text-right">
+                  <div class="text-2xl font-bold text-slate-900 dark:text-white">
+                    {{ userStats().active }}
+                  </div>
+                  <div class="text-sm text-slate-600 dark:text-slate-400">
+                    Active Users
+                  </div>
+                </div>
+              </div>
+              <div class="flex items-center gap-2">
+                <div class="w-2 h-2 rounded-full bg-emerald-500"></div>
+                <span class="text-xs text-slate-600 dark:text-slate-400">{{ getActivePercentage() }}% of total</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Inactive Users -->
+          <div class="group">
+            <div class="bg-white/80 dark:bg-slate-800/80 backdrop-blur-sm rounded-2xl p-6 border border-slate-200 dark:border-slate-700 hover:border-aman-primary/50 transition-all duration-300 hover:shadow-xl hover:-translate-y-1">
+              <div class="flex items-center justify-between mb-4">
+                <div class="w-12 h-12 bg-gradient-to-br from-amber-500 to-amber-600 rounded-xl flex items-center justify-center">
+                  <i class="pi pi-clock text-white text-xl"></i>
+                </div>
+                <div class="text-right">
+                  <div class="text-2xl font-bold text-slate-900 dark:text-white">
+                    {{ userStats().inactive }}
+                  </div>
+                  <div class="text-sm text-slate-600 dark:text-slate-400">
+                    Inactive Users
+                  </div>
+                </div>
+              </div>
+              <div class="flex items-center gap-2">
+                <div class="w-2 h-2 rounded-full bg-amber-500"></div>
+                <span class="text-xs text-slate-600 dark:text-slate-400">Pending verification</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Super Admins -->
+          <div class="group">
+            <div class="bg-white/80 dark:bg-slate-800/80 backdrop-blur-sm rounded-2xl p-6 border border-slate-200 dark:border-slate-700 hover:border-aman-primary/50 transition-all duration-300 hover:shadow-xl hover:-translate-y-1">
+              <div class="flex items-center justify-between mb-4">
+                <div class="w-12 h-12 bg-gradient-to-br from-red-500 to-red-600 rounded-xl flex items-center justify-center">
+                  <i class="pi pi-shield text-white text-xl"></i>
+                </div>
+                <div class="text-right">
+                  <div class="text-2xl font-bold text-slate-900 dark:text-white">
+                    {{ userStats().byRole.super_admin }}
+                  </div>
+                  <div class="text-sm text-slate-600 dark:text-slate-400">
+                    Super Admins
+                  </div>
+                </div>
+              </div>
+              <div class="flex items-center gap-2">
+                <div class="w-2 h-2 rounded-full bg-red-500"></div>
+                <span class="text-xs text-slate-600 dark:text-slate-400">System administrators</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Modern Charts Section -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-12">
+          <!-- User Role Distribution -->
+          <div class="bg-white/80 dark:bg-slate-800/80 backdrop-blur-sm rounded-2xl p-6 border border-slate-200 dark:border-slate-700 hover:shadow-xl transition-all duration-300">
+            <div class="flex items-center justify-between mb-6">
+              <div>
+                <h3 class="text-xl font-semibold text-slate-900 dark:text-white mb-2">
+                  User Role Distribution
+                </h3>
+                <p class="text-sm text-slate-600 dark:text-slate-400">
+                  Breakdown of users by role type
+                </p>
+              </div>
+              <div class="w-12 h-12 bg-gradient-to-br from-indigo-500 to-indigo-600 rounded-xl flex items-center justify-center">
+                <i class="pi pi-chart-pie text-white text-xl"></i>
+              </div>
+            </div>
+            <div class="h-80">
+              <p-chart 
+                type="doughnut" 
+                [data]="userRoleChartData" 
+                [options]="chartOptions"
+                style="height: 100%;">
+              </p-chart>
+            </div>
+          </div>
+
+          <!-- User Activity Status -->
+          <div class="bg-white/80 dark:bg-slate-800/80 backdrop-blur-sm rounded-2xl p-6 border border-slate-200 dark:border-slate-700 hover:shadow-xl transition-all duration-300">
+            <div class="flex items-center justify-between mb-6">
+              <div>
+                <h3 class="text-xl font-semibold text-slate-900 dark:text-white mb-2">
+                  User Activity Status
+                </h3>
+                <p class="text-sm text-slate-600 dark:text-slate-400">
+                  Active vs inactive user comparison
+                </p>
+              </div>
+              <div class="w-12 h-12 bg-gradient-to-br from-emerald-500 to-emerald-600 rounded-xl flex items-center justify-center">
+                <i class="pi pi-chart-bar text-white text-xl"></i>
+              </div>
+            </div>
+            <div class="h-80">
+              <p-chart 
+                type="pie" 
+                [data]="userActivityChartData" 
+                [options]="chartOptions"
+                style="height: 100%;">
+              </p-chart>
+            </div>
+          </div>
+        </div>
+
+        <!-- Advanced User Management Section -->
+        <div class="bg-white/80 dark:bg-slate-800/80 backdrop-blur-sm rounded-2xl border border-slate-200 dark:border-slate-700 overflow-hidden">
+          <!-- Header -->
+          <div class="p-6 border-b border-slate-200 dark:border-slate-700 bg-gradient-to-r from-slate-50 to-white dark:from-slate-800 dark:to-slate-700">
+            <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
+              <div class="flex items-center gap-4">
+                <div class="w-12 h-12 bg-gradient-to-br from-blue-500 to-blue-600 rounded-xl flex items-center justify-center">
+                  <i class="pi pi-users text-white text-xl"></i>
+                </div>
+                <div>
+                  <h3 class="text-2xl font-bold text-slate-900 dark:text-white">
+                    User Management
+                  </h3>
+                  <p class="text-slate-600 dark:text-slate-400">
+                    Manage users, roles, and permissions with advanced tools
+                  </p>
+                </div>
+              </div>
+              
+              <div class="flex flex-wrap gap-3">
+                <button 
+                  pButton 
+                  label="Refresh" 
+                  icon="pi pi-refresh" 
+                  class="p-button-outlined p-button-sm"
+                  [loading]="isLoading()"
+                  (click)="loadDashboardData()">
+                </button>
+                <button 
+                  pButton 
+                  label="Add User" 
+                  icon="pi pi-plus" 
+                  class="p-button-sm"
+                  (click)="openUserDialog()">
+                </button>
+                <button 
+                  pButton 
+                  label="Bulk Actions" 
+                  icon="pi pi-list" 
+                  class="p-button-outlined p-button-sm"
+                  (click)="openBulkActionsDialog()">
+                </button>
+                <button 
+                  pButton 
+                  label="Export" 
+                  icon="pi pi-download" 
+                  class="p-button-outlined p-button-sm"
+                  (click)="exportUsers()">
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div class="p-6">
+            <!-- Advanced Search and Filter Controls -->
+            <div class="bg-slate-50 dark:bg-slate-700/50 rounded-xl p-4 mb-6">
+              <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+                <!-- Search Input -->
+                <div class="lg:col-span-2">
+                  <div class="relative">
+                    <i class="pi pi-search absolute left-3 top-1/2 transform -translate-y-1/2 text-slate-400"></i>
+                    <input 
+                      pInputText 
+                      placeholder="Search users by name, email, or ID..."
+                      [ngModel]="searchTerm()"
+                      (ngModelChange)="searchTerm.set($event); onSearch()"
+                      class="w-full pl-10 pr-4 py-3 border border-slate-200 dark:border-slate-600 rounded-lg bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:border-aman-primary focus:ring-2 focus:ring-aman-primary/20 transition-all" />
+                  </div>
+                </div>
+                
+                <!-- Role Filter -->
+                <div>
+                  <p-dropdown 
+                    [options]="roleOptions"
+                    [ngModel]="selectedRoleFilter()"
+                    (ngModelChange)="selectedRoleFilter.set($event); onRoleFilterChange()"
+                    placeholder="Filter by role"
+                    styleClass="w-full">
+                  </p-dropdown>
+                </div>
+                
+                <!-- Status Filter -->
+                <div>
+                  <p-dropdown 
+                    [options]="statusOptions"
+                    [ngModel]="selectedStatusFilter()"
+                    (ngModelChange)="selectedStatusFilter.set($event); onStatusFilterChange()"
+                    placeholder="Filter by status"
+                    styleClass="w-full">
+                  </p-dropdown>
+                </div>
+              </div>
+              
+              <!-- Advanced Filters Toggle -->
+              <div class="mt-4 flex items-center justify-between">
+                <button 
+                  pButton 
+                  label="Advanced Filters" 
+                  icon="pi pi-filter" 
+                  class="p-button-text p-button-sm"
+                  (click)="toggleAdvancedFilters()">
+                </button>
+                <div class="flex items-center gap-2 text-sm text-slate-600 dark:text-slate-400">
+                  <i class="pi pi-info-circle"></i>
+                  <span>{{ filteredUsers().length }} of {{ totalRecords() }} users</span>
+                </div>
+              </div>
+              
+              <!-- Advanced Filters Panel -->
+              <div class="mt-4 p-4 bg-white dark:bg-slate-800 rounded-lg border border-slate-200 dark:border-slate-600" 
+                   [class.hidden]="!showAdvancedFilters()">
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                  <div>
+                    <label class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-2">
+                      Date Range
+                    </label>
+                    <p-calendar 
+                      [(ngModel)]="dateRange"
+                      selectionMode="range"
+                      [readonlyInput]="true"
+                      placeholder="Select date range"
+                      styleClass="w-full">
+                    </p-calendar>
+                  </div>
+                  <div>
+                    <label class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-2">
+                      Sort By
+                    </label>
+                    <p-dropdown 
+                      [options]="sortOptions"
+                      [ngModel]="selectedSortOption()"
+                      (ngModelChange)="selectedSortOption.set($event); onSortChange()"
+                      placeholder="Sort by"
+                      styleClass="w-full">
+                    </p-dropdown>
+                  </div>
+                  <div>
+                    <label class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-2">
+                      Items Per Page
+                    </label>
+                    <p-dropdown 
+                      [options]="pageSizeOptions"
+                      [ngModel]="pageSize()"
+                      (ngModelChange)="pageSize.set($event); onPageSizeChange()"
+                      placeholder="Items per page"
+                      styleClass="w-full">
+                    </p-dropdown>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Modern Users Table -->
+            <div class="bg-white dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-600 overflow-hidden">
+              <p-table 
+                [value]="filteredUsers()" 
+                [loading]="isLoading()"
+                [paginator]="true"
+                [rows]="pageSize()"
+                [totalRecords]="totalRecords()"
+                [lazy]="true"
+                (onLazyLoad)="onPageChange($event)"
+                [showCurrentPageReport]="true"
+                currentPageReportTemplate="Showing {first} to {last} of {totalRecords} users"
+                styleClass="p-datatable-sm modern-table"
+                [selectionMode]="'multiple'"
+                [(selection)]="selectedUsers"
+                dataKey="id">
+                
+                <ng-template pTemplate="header">
+                  <tr class="bg-slate-50 dark:bg-slate-700">
+                    <th style="width: 3rem">
+                      <p-tableHeaderCheckbox></p-tableHeaderCheckbox>
+                    </th>
+                    <th class="text-left">
+                      <div class="flex items-center gap-2">
+                        <span class="font-semibold text-slate-700 dark:text-slate-300">User</span>
+                        <i class="pi pi-sort-alt text-slate-400"></i>
+                      </div>
+                    </th>
+                    <th class="text-left">
+                      <div class="flex items-center gap-2">
+                        <span class="font-semibold text-slate-700 dark:text-slate-300">Contact</span>
+                        <i class="pi pi-sort-alt text-slate-400"></i>
+                      </div>
+                    </th>
+                    <th class="text-left">
+                      <div class="flex items-center gap-2">
+                        <span class="font-semibold text-slate-700 dark:text-slate-300">Role</span>
+                        <i class="pi pi-sort-alt text-slate-400"></i>
+                      </div>
+                    </th>
+                    <th class="text-left">
+                      <div class="flex items-center gap-2">
+                        <span class="font-semibold text-slate-700 dark:text-slate-300">Status</span>
+                        <i class="pi pi-sort-alt text-slate-400"></i>
+                      </div>
+                    </th>
+                    <th class="text-left">
+                      <div class="flex items-center gap-2">
+                        <span class="font-semibold text-slate-700 dark:text-slate-300">Created</span>
+                        <i class="pi pi-sort-alt text-slate-400"></i>
+                      </div>
+                    </th>
+                    <th class="text-center">
+                      <span class="font-semibold text-slate-700 dark:text-slate-300">Actions</span>
+                    </th>
+                  </tr>
+                </ng-template>
+
+                <ng-template pTemplate="body" let-user>
+                  <tr class="hover:bg-slate-50 dark:hover:bg-slate-700/50 transition-colors">
+                    <td>
+                      <p-tableCheckbox [value]="user"></p-tableCheckbox>
+                    </td>
+                    <td>
+                      <div class="flex items-center gap-3">
+                        <p-avatar 
+                          [label]="user.name.charAt(0).toUpperCase()" 
+                          styleClass="p-avatar-sm"
+                          [style]="{'background-color': getAvatarColor(user.role), 'color': 'white'}">
+                        </p-avatar>
+                        <div>
+                          <div class="font-semibold text-slate-900 dark:text-white">
+                            {{ user.name }}
+                          </div>
+                          <div class="text-sm text-slate-500 dark:text-slate-400">
+                            ID: {{ user.id }}
+                          </div>
+                        </div>
+                      </div>
+                    </td>
+                    <td>
+                      <div>
+                        <div class="text-slate-900 dark:text-white font-medium">
+                          {{ user.email }}
+                        </div>
+                        <div class="text-sm text-slate-500 dark:text-slate-400">
+                          <i class="pi pi-envelope mr-1"></i>
+                          Email verified
+                        </div>
+                      </div>
+                    </td>
+                    <td>
+                      <p-tag 
+                        [value]="getRoleDisplayName(user.role)"
+                        [severity]="getRoleBadgeSeverity(user.role)"
+                        [rounded]="true">
+                      </p-tag>
+                    </td>
+                    <td>
+                      <div class="flex items-center gap-2">
+                        <div class="w-2 h-2 rounded-full" 
+                             [class]="user.email_verified_at ? 'bg-green-500' : 'bg-amber-500'"></div>
+                        <p-tag 
+                          [value]="user.email_verified_at ? 'Active' : 'Pending'"
+                          [severity]="user.email_verified_at ? 'success' : 'warning'"
+                          [rounded]="true">
+                        </p-tag>
+                      </div>
+                    </td>
+                    <td>
+                      <div class="text-slate-600 dark:text-slate-400">
+                        {{ formatDate(user.created_at) }}
+                      </div>
+                    </td>
+                    <td>
+                      <div class="flex items-center justify-center gap-1">
+                        <button 
+                          pButton 
+                          icon="pi pi-user-edit" 
+                          class="p-button-sm p-button-outlined p-button-info"
+                          pTooltip="Edit User"
+                          (click)="openUserDialog(user)">
+                        </button>
+                        <button 
+                          pButton 
+                          icon="pi pi-key" 
+                          class="p-button-sm p-button-outlined p-button-warning"
+                          pTooltip="Manage Roles & Permissions"
+                          (click)="openUserRoleDialog(user)">
+                        </button>
+                        <button 
+                          pButton 
+                          icon="pi pi-eye" 
+                          class="p-button-sm p-button-outlined p-button-secondary"
+                          pTooltip="View Details"
+                          (click)="viewUserDetails(user)">
+                        </button>
+                        <button 
+                          pButton 
+                          icon="pi pi-trash" 
+                          class="p-button-sm p-button-outlined p-button-danger"
+                          pTooltip="Delete User"
+                          (click)="deleteUser(user)">
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+                </ng-template>
+
+                <ng-template pTemplate="emptymessage">
+                  <tr>
+                    <td colspan="7" class="text-center py-12">
+                      <div class="flex flex-col items-center gap-4">
+                        <div class="w-16 h-16 bg-slate-100 dark:bg-slate-700 rounded-full flex items-center justify-center">
+                          <i class="pi pi-users text-2xl text-slate-400"></i>
+                        </div>
+                        <div>
+                          <h3 class="text-lg font-semibold text-slate-900 dark:text-white mb-2">
+                            No users found
+                          </h3>
+                          <p class="text-slate-600 dark:text-slate-400">
+                            Try adjusting your search criteria or add a new user.
+                          </p>
+                        </div>
+                      </div>
+                    </td>
+                  </tr>
+                </ng-template>
+              </p-table>
+            </div>
+          </div>
+        </div>
+
+        <!-- Role & Permission Management Section -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 mt-12">
+          <!-- System Roles -->
+          <div class="bg-white/80 dark:bg-slate-800/80 backdrop-blur-sm rounded-2xl border border-slate-200 dark:border-slate-700 overflow-hidden">
+            <div class="p-6 border-b border-slate-200 dark:border-slate-700 bg-gradient-to-r from-slate-50 to-white dark:from-slate-800 dark:to-slate-700">
+              <div class="flex items-center justify-between">
+                <div class="flex items-center gap-3">
+                  <div class="w-10 h-10 bg-gradient-to-br from-purple-500 to-purple-600 rounded-lg flex items-center justify-center">
+                    <i class="pi pi-users text-white"></i>
+                  </div>
+                  <div>
+                    <h3 class="text-xl font-bold text-slate-900 dark:text-white">
+                      System Roles
+                    </h3>
+                    <p class="text-sm text-slate-600 dark:text-slate-400">
+                      Manage user roles and permissions
+                    </p>
+                  </div>
+                </div>
+                <button 
+                  pButton 
+                  icon="pi pi-plus" 
+                  class="p-button-sm p-button-outlined"
+                  pTooltip="Add New Role"
+                  (click)="openRoleDialog()">
+                </button>
+              </div>
+            </div>
+            <div class="p-6">
+              <div class="space-y-4">
+                @for (role of roles(); track role.id) {
+                  <div class="group p-4 bg-slate-50 dark:bg-slate-700/50 rounded-xl border border-slate-200 dark:border-slate-600 hover:border-purple-300 dark:hover:border-purple-600 transition-all duration-300 hover:shadow-md">
+                    <div class="flex items-center justify-between">
+                      <div class="flex-1">
+                        <div class="flex items-center gap-3 mb-2">
+                          <h4 class="font-semibold text-slate-900 dark:text-white">
+                            {{ getRoleDisplayName(role.name) }}
+                          </h4>
+                          <p-tag 
+                            [value]="role.name"
+                            [severity]="getRoleBadgeSeverity(role.name)"
+                            [rounded]="true">
+                          </p-tag>
+                        </div>
+                        <div class="flex items-center gap-4 text-sm text-slate-600 dark:text-slate-400">
+                          <span class="flex items-center gap-1">
+                            <i class="pi pi-shield"></i>
+                            {{ role.permissions_count }} permissions
+                          </span>
+                          <span class="flex items-center gap-1">
+                            <i class="pi pi-users"></i>
+                            {{ role.users_count }} users
+                          </span>
+                        </div>
+                      </div>
+                      <div class="flex items-center gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
+                        <button 
+                          pButton 
+                          icon="pi pi-pencil" 
+                          class="p-button-sm p-button-outlined p-button-info"
+                          pTooltip="Edit Role"
+                          (click)="editRole(role)">
+                        </button>
+                        <button 
+                          pButton 
+                          icon="pi pi-eye" 
+                          class="p-button-sm p-button-outlined p-button-secondary"
+                          pTooltip="View Details"
+                          (click)="viewRoleDetails(role)">
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                }
+              </div>
+            </div>
+          </div>
+
+          <!-- System Permissions -->
+          <div class="bg-white/80 dark:bg-slate-800/80 backdrop-blur-sm rounded-2xl border border-slate-200 dark:border-slate-700 overflow-hidden">
+            <div class="p-6 border-b border-slate-200 dark:border-slate-700 bg-gradient-to-r from-slate-50 to-white dark:from-slate-800 dark:to-slate-700">
+              <div class="flex items-center justify-between">
+                <div class="flex items-center gap-3">
+                  <div class="w-10 h-10 bg-gradient-to-br from-emerald-500 to-emerald-600 rounded-lg flex items-center justify-center">
+                    <i class="pi pi-shield text-white"></i>
+                  </div>
+                  <div>
+                    <h3 class="text-xl font-bold text-slate-900 dark:text-white">
+                      System Permissions
+                    </h3>
+                    <p class="text-sm text-slate-600 dark:text-slate-400">
+                      Manage access control permissions
+                    </p>
+                  </div>
+                </div>
+                <button 
+                  pButton 
+                  icon="pi pi-plus" 
+                  class="p-button-sm p-button-outlined"
+                  pTooltip="Add New Permission"
+                  (click)="openPermissionDialog()">
+                </button>
+              </div>
+            </div>
+            <div class="p-6">
+              <div class="space-y-4 max-h-96 overflow-y-auto">
+                @for (permission of permissions(); track permission.id) {
+                  <div class="group p-4 bg-slate-50 dark:bg-slate-700/50 rounded-xl border border-slate-200 dark:border-slate-600 hover:border-emerald-300 dark:hover:border-emerald-600 transition-all duration-300 hover:shadow-md">
+                    <div class="flex items-center justify-between">
+                      <div class="flex-1">
+                        <div class="flex items-center gap-3 mb-2">
+                          <h4 class="font-semibold text-slate-900 dark:text-white">
+                            {{ permission.name }}
+                          </h4>
+                          <i class="pi pi-shield text-emerald-500"></i>
+                        </div>
+                        <div class="flex items-center gap-4 text-sm text-slate-600 dark:text-slate-400">
+                          <span class="flex items-center gap-1">
+                            <i class="pi pi-users"></i>
+                            {{ permission.roles_count }} roles
+                          </span>
+                          <span class="flex items-center gap-1">
+                            <i class="pi pi-user"></i>
+                            {{ permission.users_count }} users
+                          </span>
+                        </div>
+                      </div>
+                      <div class="flex items-center gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
+                        <button 
+                          pButton 
+                          icon="pi pi-pencil" 
+                          class="p-button-sm p-button-outlined p-button-info"
+                          pTooltip="Edit Permission"
+                          (click)="editPermission(permission)">
+                        </button>
+                        <button 
+                          pButton 
+                          icon="pi pi-eye" 
+                          class="p-button-sm p-button-outlined p-button-secondary"
+                          pTooltip="View Details"
+                          (click)="viewPermissionDetails(permission)">
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                }
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- Enhanced User Dialog -->
+<p-dialog 
+  [visible]="showUserDialog()" 
+  [modal]="true" 
+  [closable]="true"
+  [draggable]="false"
+  [resizable]="false"
+  [style]="{width: '600px'}"
+  (onHide)="showUserDialog.set(false)"
+  styleClass="modern-dialog">
+  
+  <ng-template pTemplate="header">
+    <div class="flex items-center gap-3">
+      <div class="w-10 h-10 bg-gradient-to-br from-blue-500 to-blue-600 rounded-lg flex items-center justify-center">
+        <i class="pi pi-user text-white"></i>
+      </div>
+      <div>
+        <h2 class="text-xl font-bold text-slate-900 dark:text-white">
+          {{ selectedUser() ? 'Edit User' : 'Add New User' }}
+        </h2>
+        <p class="text-sm text-slate-600 dark:text-slate-400">
+          {{ selectedUser() ? 'Update user information and settings' : 'Create a new user account' }}
+        </p>
+      </div>
+    </div>
+  </ng-template>
+
+  <form [formGroup]="userForm" (ngSubmit)="saveUser()" class="space-y-6">
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+      <div>
+        <label class="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-2">
+          Full Name *
+        </label>
+        <input 
+          pInputText 
+          formControlName="name"
+          placeholder="Enter full name"
+          class="w-full" />
+      </div>
+
+      <div>
+        <label class="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-2">
+          Email Address *
+        </label>
+        <input 
+          pInputText 
+          formControlName="email"
+          type="email"
+          placeholder="Enter email address"
+          class="w-full" />
+      </div>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+      <div>
+        <label class="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-2">
+          Password {{ selectedUser() ? '(leave empty to keep current)' : '*' }}
+        </label>
+        <input 
+          pInputText 
+          formControlName="password"
+          type="password"
+          placeholder="Enter password"
+          class="w-full" />
+      </div>
+
+      <div>
+        <label class="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-2">
+          Role *
+        </label>
+        <p-dropdown 
+          formControlName="role"
+          [options]="roleOptions.slice(1)"
+          placeholder="Select role"
+          styleClass="w-full">
+        </p-dropdown>
+      </div>
+    </div>
+
+    <!-- Additional User Settings -->
+    <div class="bg-slate-50 dark:bg-slate-700/50 rounded-lg p-4">
+      <h4 class="font-semibold text-slate-900 dark:text-white mb-3">Additional Settings</h4>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div class="flex items-center gap-3">
+          <p-checkbox 
+            formControlName="emailVerified"
+            [binary]="true"
+            inputId="emailVerified">
+          </p-checkbox>
+          <label for="emailVerified" class="text-sm text-slate-700 dark:text-slate-300">
+            Email Verified
+          </label>
+        </div>
+        <div class="flex items-center gap-3">
+          <p-checkbox 
+            formControlName="isActive"
+            [binary]="true"
+            inputId="isActive">
+          </p-checkbox>
+          <label for="isActive" class="text-sm text-slate-700 dark:text-slate-300">
+            Account Active
+          </label>
+        </div>
+      </div>
+    </div>
+  </form>
+
+  <ng-template pTemplate="footer">
+    <div class="flex justify-end gap-3">
+      <button 
+        pButton 
+        label="Cancel" 
+        class="p-button-outlined p-button-sm"
+        (click)="showUserDialog.set(false)">
+      </button>
+      <button 
+        pButton 
+        label="{{ selectedUser() ? 'Update User' : 'Create User' }}" 
+        class="p-button-sm"
+        [disabled]="userForm.invalid || isLoading()"
+        [loading]="isLoading()"
+        (click)="saveUser()">
+      </button>
+    </div>
+  </ng-template>
+</p-dialog>
+
+<!-- User Role Dialog -->
+<p-dialog 
+  [visible]="showUserRoleDialog()" 
+  [modal]="true" 
+  [closable]="true"
+  [draggable]="false"
+  [resizable]="false"
+  [style]="{width: '400px'}"
+  (onHide)="showUserRoleDialog.set(false)">
+  
+  <ng-template pTemplate="header">
+    <span class="text-lg font-semibold text-aman-text-primary dark:text-aman-text-primary-dark">
+      Manage User Role
+    </span>
+  </ng-template>
+
+  <div class="mb-4">
+    <div class="text-sm text-aman-text-secondary dark:text-aman-text-secondary-dark mb-2">
+      User: <strong>{{ selectedUser()?.name }}</strong>
+    </div>
+    <div class="text-sm text-aman-text-secondary dark:text-aman-text-secondary-dark">
+      Current Role: <p-tag [value]="getRoleDisplayName(selectedUser()?.role || '')" [severity]="getRoleBadgeSeverity(selectedUser()?.role || '')"></p-tag>
+    </div>
+  </div>
+
+  <form [formGroup]="userRoleForm" (ngSubmit)="updateUserRole()" class="space-y-4">
+    <div>
+      <label class="block text-sm font-medium text-aman-text-primary dark:text-aman-text-primary-dark mb-2">
+        New Role
+      </label>
+      <p-dropdown 
+        formControlName="role"
+        [options]="roleOptions.slice(1)"
+        placeholder="Select new role"
+        styleClass="w-full">
+      </p-dropdown>
+    </div>
+  </form>
+
+  <ng-template pTemplate="footer">
+    <div class="flex justify-end gap-2">
+      <button 
+        pButton 
+        label="Cancel" 
+        class="p-button-text"
+        (click)="showUserRoleDialog.set(false)">
+      </button>
+      <button 
+        pButton 
+        label="Update Role" 
+        class="p-button-warning"
+        [disabled]="userRoleForm.invalid || isLoading()"
+        (click)="updateUserRole()">
+      </button>
+    </div>
+  </ng-template>
+</p-dialog>
+
+<!-- Bulk Actions Dialog -->
+<p-dialog 
+  [visible]="showBulkActionsDialog()" 
+  [modal]="true" 
+  [closable]="true"
+  [draggable]="false"
+  [resizable]="false"
+  [style]="{width: '500px'}"
+  (onHide)="showBulkActionsDialog.set(false)"
+  styleClass="modern-dialog">
+  
+  <ng-template pTemplate="header">
+    <div class="flex items-center gap-3">
+      <div class="w-10 h-10 bg-gradient-to-br from-orange-500 to-orange-600 rounded-lg flex items-center justify-center">
+        <i class="pi pi-list text-white"></i>
+      </div>
+      <div>
+        <h2 class="text-xl font-bold text-slate-900 dark:text-white">
+          Bulk Actions
+        </h2>
+        <p class="text-sm text-slate-600 dark:text-slate-400">
+          Perform actions on {{ selectedUsers.length }} selected users
+        </p>
+      </div>
+    </div>
+  </ng-template>
+
+  <div class="space-y-4">
+    <div class="bg-slate-50 dark:bg-slate-700/50 rounded-lg p-4">
+      <h4 class="font-semibold text-slate-900 dark:text-white mb-3">Available Actions</h4>
+      <div class="grid grid-cols-1 gap-3">
+        <button 
+          pButton 
+          label="Assign Role" 
+          icon="pi pi-users" 
+          class="p-button-outlined p-button-sm w-full justify-start"
+          (click)="openBulkRoleDialog()">
+        </button>
+        <button 
+          pButton 
+          label="Activate Users" 
+          icon="pi pi-check" 
+          class="p-button-outlined p-button-sm w-full justify-start"
+          (click)="bulkActivateUsers()">
+        </button>
+        <button 
+          pButton 
+          label="Deactivate Users" 
+          icon="pi pi-times" 
+          class="p-button-outlined p-button-sm w-full justify-start"
+          (click)="bulkDeactivateUsers()">
+        </button>
+        <button 
+          pButton 
+          label="Export Selected" 
+          icon="pi pi-download" 
+          class="p-button-outlined p-button-sm w-full justify-start"
+          (click)="exportSelectedUsers()">
+        </button>
+        <button 
+          pButton 
+          label="Delete Users" 
+          icon="pi pi-trash" 
+          class="p-button-outlined p-button-danger p-button-sm w-full justify-start"
+          (click)="bulkDeleteUsers()">
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <ng-template pTemplate="footer">
+    <div class="flex justify-end gap-3">
+      <button 
+        pButton 
+        label="Close" 
+        class="p-button-outlined p-button-sm"
+        (click)="showBulkActionsDialog.set(false)">
+      </button>
+    </div>
+  </ng-template>
+</p-dialog>
+
+<!-- RBAC Management Dialog -->
+<p-dialog 
+  [visible]="showRBACDialog()" 
+  [modal]="true" 
+  [closable]="true"
+  [draggable]="false"
+  [resizable]="false"
+  [style]="{width: '800px'}"
+  (onHide)="showRBACDialog.set(false)"
+  styleClass="modern-dialog">
+  
+  <ng-template pTemplate="header">
+    <div class="flex items-center gap-3">
+      <div class="w-10 h-10 bg-gradient-to-br from-purple-500 to-purple-600 rounded-lg flex items-center justify-center">
+        <i class="pi pi-shield text-white"></i>
+      </div>
+      <div>
+        <h2 class="text-xl font-bold text-slate-900 dark:text-white">
+          RBAC Management
+        </h2>
+        <p class="text-sm text-slate-600 dark:text-slate-400">
+          Manage roles, permissions, and access control
+        </p>
+      </div>
+    </div>
+  </ng-template>
+
+  <p-tabView>
+    <p-tabPanel header="Roles" leftIcon="pi pi-users">
+      <div class="space-y-4">
+        <div class="flex justify-between items-center">
+          <h3 class="text-lg font-semibold text-slate-900 dark:text-white">System Roles</h3>
+          <button 
+            pButton 
+            label="Add Role" 
+            icon="pi pi-plus" 
+            class="p-button-sm"
+            (click)="openRoleDialog()">
+          </button>
+        </div>
+        <div class="grid grid-cols-1 gap-3">
+          @for (role of roles(); track role.id) {
+            <div class="p-4 bg-slate-50 dark:bg-slate-700/50 rounded-lg border border-slate-200 dark:border-slate-600">
+              <div class="flex items-center justify-between">
+                <div>
+                  <h4 class="font-semibold text-slate-900 dark:text-white">{{ getRoleDisplayName(role.name) }}</h4>
+                  <p class="text-sm text-slate-600 dark:text-slate-400">
+                    {{ role.permissions_count }} permissions • {{ role.users_count }} users
+                  </p>
+                </div>
+                <div class="flex gap-2">
+                  <button 
+                    pButton 
+                    icon="pi pi-pencil" 
+                    class="p-button-sm p-button-outlined p-button-info"
+                    (click)="editRole(role)">
+                  </button>
+                  <button 
+                    pButton 
+                    icon="pi pi-trash" 
+                    class="p-button-sm p-button-outlined p-button-danger"
+                    (click)="deleteRole(role)">
+                  </button>
+                </div>
+              </div>
+            </div>
+          }
+        </div>
+      </div>
+    </p-tabPanel>
+    
+    <p-tabPanel header="Permissions" leftIcon="pi pi-shield">
+      <div class="space-y-4">
+        <div class="flex justify-between items-center">
+          <h3 class="text-lg font-semibold text-slate-900 dark:text-white">System Permissions</h3>
+          <button 
+            pButton 
+            label="Add Permission" 
+            icon="pi pi-plus" 
+            class="p-button-sm"
+            (click)="openPermissionDialog()">
+          </button>
+        </div>
+        <div class="grid grid-cols-1 gap-3">
+          @for (permission of permissions(); track permission.id) {
+            <div class="p-4 bg-slate-50 dark:bg-slate-700/50 rounded-lg border border-slate-200 dark:border-slate-600">
+              <div class="flex items-center justify-between">
+                <div>
+                  <h4 class="font-semibold text-slate-900 dark:text-white">{{ permission.name }}</h4>
+                  <p class="text-sm text-slate-600 dark:text-slate-400">
+                    {{ permission.roles_count }} roles • {{ permission.users_count }} users
+                  </p>
+                </div>
+                <div class="flex gap-2">
+                  <button 
+                    pButton 
+                    icon="pi pi-pencil" 
+                    class="p-button-sm p-button-outlined p-button-info"
+                    (click)="editPermission(permission)">
+                  </button>
+                  <button 
+                    pButton 
+                    icon="pi pi-trash" 
+                    class="p-button-sm p-button-outlined p-button-danger"
+                    (click)="deletePermission(permission)">
+                  </button>
+                </div>
+              </div>
+            </div>
+          }
+        </div>
+      </div>
+    </p-tabPanel>
+  </p-tabView>
+
+  <ng-template pTemplate="footer">
+    <div class="flex justify-end gap-3">
+      <button 
+        pButton 
+        label="Close" 
+        class="p-button-outlined p-button-sm"
+        (click)="showRBACDialog.set(false)">
+      </button>
+    </div>
+  </ng-template>
+</p-dialog>
+
+<!-- Toast Messages -->
+<p-toast></p-toast>
+
+<!-- Confirmation Dialog -->
+<p-confirmDialog></p-confirmDialog>

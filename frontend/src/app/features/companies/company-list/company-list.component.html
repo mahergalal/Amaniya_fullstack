@@ -1,6 +1,6 @@
 <app-header></app-header>
 
-<main class="min-h-screen companies-page">
+<main class="min-h-screen companies-page bg-aman-bg dark:bg-aman-bg-dark text-aman-text-primary dark:text-aman-text-primary-dark">
   <div class="container mx-auto px-4 py-8">
     <div class="flex flex-col lg:flex-row gap-8">
       <!-- Modern Sidebar Filters -->
@@ -62,9 +62,9 @@
         <div class="premium-results-header">
           <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
             <div>
-              <h1 class="text-2xl font-bold text-gray-900 mb-1">Browse Companies</h1>
+              <h1 class="text-2xl font-bold text-gray-900 dark:text-gray-100 mb-1">Browse Companies</h1>
               @if (!isLoading()) {
-                <p class="text-gray-600">
+                <p class="text-gray-600 dark:text-gray-300">
                   Showing {{ companies().length }} of {{ totalRecords() }} companies
                 </p>
               }
@@ -154,8 +154,8 @@
           <div class="empty-state-modern">
             <div class="max-w-md mx-auto">
               <i class="pi pi-building text-6xl text-gray-300 mb-4"></i>
-              <h3 class="text-xl font-semibold text-gray-900 mb-2">No companies found</h3>
-              <p class="text-gray-600 mb-6">
+              <h3 class="text-xl font-semibold text-gray-900 dark:text-gray-100 mb-2">No companies found</h3>
+              <p class="text-gray-600 dark:text-gray-300 mb-6">
                 @if (hasActiveFilters()) {
                   We couldn't find any companies matching your search.
                 } @else {
@@ -171,7 +171,7 @@
                     (click)="onClearFilters()"
                     class="w-full sm:w-auto">
                   </button>
-                  <p class="text-sm text-gray-500">
+                  <p class="text-sm text-gray-500 dark:text-gray-400">
                     Try removing your search to see more results
                   </p>
                 </div>

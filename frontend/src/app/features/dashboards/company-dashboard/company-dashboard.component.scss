@@ -1,6 +1,8 @@
-// Professional Company Dashboard - Modern Design
+/* Company Dashboard - Theme-Aware Styles */
+
+// Professional Company Dashboard - Modern Design with Amaniya Workers Theme
 .company-dashboard {
-  background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%);
+  background: var(--color-bg);
   overflow-x: hidden;
 }
 
@@ -42,28 +44,25 @@
   display: inline-flex;
   align-items: center;
   gap: 0.5rem;
-  background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
-  box-shadow: 0 8px 25px rgba(239, 68, 68, 0.4);
+  background: var(--color-accent);
+  box-shadow: 0 8px 25px rgba(196, 167, 106, 0.4);
   transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
   
   &:hover {
     transform: translateY(-3px);
-    box-shadow: 0 12px 35px rgba(239, 68, 68, 0.5);
+    box-shadow: 0 12px 35px rgba(196, 167, 106, 0.5);
   }
 }
 
 .welcome-title {
-  background: linear-gradient(135deg, #ffffff 0%, #f8fafc 100%);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
+  color: var(--color-text-primary);
   font-size: 3.5rem;
   font-weight: 800;
   letter-spacing: -0.02em;
 }
 
 .welcome-subtitle {
-  color: rgba(255, 255, 255, 0.9);
+  color: var(--color-text-secondary);
   font-size: 1.25rem;
   line-height: 1.6;
 }
@@ -81,7 +80,7 @@
     left: 0;
     right: 0;
     height: 4px;
-    background: linear-gradient(90deg, #ef4444, #fbbf24, #10b981);
+    background: linear-gradient(90deg, var(--color-accent), #fbbf24, #10b981);
     transform: scaleX(0);
     transition: transform 0.3s ease;
   }
@@ -89,7 +88,7 @@
   &:hover {
     transform: translateY(-8px);
     box-shadow: 0 25px 50px rgba(0, 0, 0, 0.15) !important;
-    border-color: #ef4444 !important;
+    border-color: var(--color-accent) !important;
     
     &::before {
       transform: scaleX(1);
@@ -102,7 +101,7 @@
 }
 
 .stat-icon {
-  background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+  background: var(--color-accent);
   transition: transform 0.3s ease;
 }
 
@@ -119,7 +118,7 @@
     left: 0;
     right: 0;
     height: 4px;
-    background: linear-gradient(90deg, #ef4444, #fbbf24, #10b981);
+    background: linear-gradient(90deg, var(--color-accent), #fbbf24, #10b981);
     transform: scaleX(0);
     transition: transform 0.3s ease;
   }
@@ -127,7 +126,7 @@
   &:hover {
     transform: translateY(-4px);
     box-shadow: 0 25px 50px rgba(0, 0, 0, 0.15) !important;
-    border-color: #ef4444 !important;
+    border-color: var(--color-accent) !important;
     
     &::before {
       transform: scaleX(1);
@@ -148,7 +147,7 @@
     left: 0;
     right: 0;
     height: 4px;
-    background: linear-gradient(90deg, #ef4444, #fbbf24, #10b981);
+    background: linear-gradient(90deg, var(--color-accent), #fbbf24, #10b981);
     transform: scaleX(0);
     transition: transform 0.3s ease;
   }
@@ -156,7 +155,7 @@
   &:hover {
     transform: translateY(-8px);
     box-shadow: 0 25px 50px rgba(0, 0, 0, 0.15) !important;
-    border-color: #ef4444 !important;
+    border-color: var(--color-accent) !important;
     
     &::before {
       transform: scaleX(1);
@@ -165,7 +164,7 @@
 }
 
 .action-icon {
-  background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+  background: var(--color-accent);
 }
 
 // Job & Application Items
@@ -175,14 +174,14 @@
   &:hover {
     transform: translateX(8px);
     box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1) !important;
-    border-color: #ef4444 !important;
+    border-color: var(--color-accent) !important;
   }
 }
 
 // Feature Cards
 .feature-card {
-  background: white;
-  border: 1px solid #e2e8f0;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
   border-radius: 20px;
   padding: 2.5rem;
   text-align: center;
@@ -197,7 +196,7 @@
     left: 0;
     right: 0;
     height: 4px;
-    background: linear-gradient(90deg, #ef4444, #fbbf24, #10b981);
+    background: linear-gradient(90deg, var(--color-accent), #fbbf24, #10b981);
     transform: scaleX(0);
     transition: transform 0.3s ease;
   }
@@ -205,7 +204,7 @@
   &:hover {
     transform: translateY(-8px);
     box-shadow: 0 25px 50px rgba(0, 0, 0, 0.1);
-    border-color: #ef4444;
+    border-color: var(--color-accent);
     
     &::before {
       transform: scaleX(1);
@@ -218,46 +217,43 @@
   transition: all 0.3s ease;
   
   &:hover {
-    color: #dc2626 !important;
+    color: var(--color-accent) !important;
     transform: translateX(4px);
   }
 }
 
 // Buttons
 button, .pricing-btn, .cta-primary, .demo-submit-btn {
-  background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+  background: var(--color-accent);
   transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
   
   &:hover {
     transform: translateY(-2px);
-    box-shadow: 0 8px 25px rgba(239, 68, 68, 0.4);
+    box-shadow: 0 8px 25px rgba(196, 167, 106, 0.4);
   }
 }
 
 // Gradient Text
 .gradient-text {
-  background: linear-gradient(135deg, #fbbf24 0%, #f59e0b 100%);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
+  color: var(--color-accent);
 }
 
 // Section Styling
 .quick-actions-section, .dashboard-content {
-  background: white;
+  background: var(--color-surface);
 }
 
 // Platform Features Section
 .features-section {
   .w-16 {
-    background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+    background: var(--color-accent);
   }
 }
 
 // Learning Resources
 .learningresources-section {
   .w-12 {
-    background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+    background: var(--color-accent);
   }
 }
 

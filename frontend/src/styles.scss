@@ -1,5 +1,8 @@
 /* You can add global styles to this file, and also import other style files */
 
+/* Import Amaniya Workers theme variables */
+@use './app/core/styles/amaniya-theme.scss';
+
 /* Import custom dark theme styles */
 @use './app/core/styles/dark-theme.scss';
 
@@ -21,9 +24,11 @@ body {
   font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, 'Inter', sans-serif;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-  background-color: var(--bg-primary);
-  color: var(--text-primary);
-  transition: background-color 0.3s ease, color 0.3s ease;
+  background-color: var(--color-bg) !important;
+  color: var(--color-text-primary) !important;
+  transition: background-color 0.3s ease, color 0.3s ease !important;
+  margin: 0;
+  padding: 0;
 }
 
 /* Font loading fallback */
@@ -158,11 +163,11 @@ body {
 
 /* Premium Dark theme with enhanced aesthetics */
 [data-dark-mode="true"] {
-  /* Rich, sophisticated dark backgrounds with warm undertones */
-  --bg-primary: #0a0e1a;
-  --bg-secondary: #1a1f2e;
-  --bg-tertiary: #252b3d;
-  --bg-elevated: #1e2433;
+  /* Consistent dark backgrounds */
+  --bg-primary: #1A1A1A;
+  --bg-secondary: #242424;
+  --bg-tertiary: #2A2A2A;
+  --bg-elevated: #242424;
   
   /* High contrast, crisp text colors with warmth */
   --text-primary: #f8fafc;
@@ -195,10 +200,10 @@ body {
 /* System theme detection */
 @media (prefers-color-scheme: dark) {
   [data-theme="system"] {
-    --bg-primary: #0a0e1a;
-    --bg-secondary: #1a1f2e;
-    --bg-tertiary: #252b3d;
-    --bg-elevated: #1e2433;
+    --bg-primary: #1A1A1A;
+    --bg-secondary: #242424;
+    --bg-tertiary: #2A2A2A;
+    --bg-elevated: #242424;
     --text-primary: #f8fafc;
     --text-secondary: #e2e8f0;
     --text-tertiary: #cbd5e1;

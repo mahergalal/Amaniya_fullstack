@@ -1,0 +1,553 @@
+/* Amaniya Workers Theme - Complete CSS Variables System */
+
+/* ===== 🌅 LIGHT MODE (Default) ===== */
+:root {
+  /* ====== Base Colors ====== */
+  --color-bg: #F8F3E7;          /* Cream background */
+  --color-surface: #F8F3E7;     /* Card / cream surface (Amaniya Workers theme) */
+  --color-border: #E8E8E8;      /* Card border / divider */
+
+  /* ====== Text Colors ====== */
+  --color-text-primary: #333333;  /* Main text (dark gray) */
+  --color-text-secondary: #666666;/* Secondary / muted text */
+
+  /* ====== Brand / Accent Colors ====== */
+  --color-accent: #C4A76A;        /* Golden beige accent */
+  --color-accent-hover: #B69657;  /* Slightly darker hover shade */
+
+  /* ====== Button Colors ====== */
+  --color-btn-dark-bg: #2E2E2E;   /* Dark charcoal button */
+  --color-btn-dark-text: #FFFFFF;
+  --color-btn-light-bg: var(--color-accent);
+  --color-btn-light-text: #FFFFFF;
+
+  /* ====== Shadows ====== */
+  --shadow-card: 0 4px 8px rgba(0, 0, 0, 0.08);
+
+  /* ====== Legacy Compatibility ====== */
+  --bg-primary: var(--color-bg);
+  --bg-secondary: var(--color-surface);
+  --bg-tertiary: #F5F5F5;
+  --bg-elevated: var(--color-surface);
+  
+  --text-primary: var(--color-text-primary);
+  --text-secondary: var(--color-text-secondary);
+  --text-tertiary: #999999;
+  
+  --border-primary: var(--color-border);
+  --border-secondary: #D0D0D0;
+  
+  --shadow-light: rgba(0, 0, 0, 0.05);
+  --shadow-medium: rgba(0, 0, 0, 0.08);
+  --shadow-dark: rgba(0, 0, 0, 0.12);
+  --shadow-colored: rgba(196, 167, 106, 0.2);
+  
+  --primary-color: var(--color-accent);
+  --primary-500: var(--color-accent);
+  --primary-600: var(--color-accent-hover);
+  --primary-700: #A68B4A;
+  
+  --accent-warm: var(--color-accent);
+  --accent-cool: #06b6d4;
+  --accent-success: #10b981;
+  --accent-error: #ef4444;
+  
+  --card-bg: var(--color-surface);
+  --input-bg: var(--color-surface);
+  --hover-bg: #F8F8F8;
+}
+
+/* ===== 🌙 DARK MODE ===== */
+/* Support both .dark class and [data-dark-mode="true"] */
+.dark,
+[data-dark-mode="true"] {
+  --color-bg: #1A1A1A;            /* Deep neutral background */
+  --color-surface: #242424;       /* Slightly lighter for cards */
+  --color-border: #333333;        /* Subtle borders */
+
+  --color-text-primary: #F2F2F2;  /* Light gray for main text */
+  --color-text-secondary: #B0B0B0;/* Muted gray for secondary text */
+
+  --color-accent: #C4A76A;        /* Keep the same gold accent */
+  --color-accent-hover: #D3B678;  /* Lighter gold hover */
+
+  --color-btn-dark-bg: #C4A76A;   /* Gold button on dark bg */
+  --color-btn-dark-text: #1A1A1A;
+  --color-btn-light-bg: #2E2E2E;  /* Dark gray buttons for contrast */
+  --color-btn-light-text: #FFFFFF;
+
+  --shadow-card: 0 4px 12px rgba(0, 0, 0, 0.4);
+
+  /* ====== Legacy Compatibility ====== */
+  --bg-primary: var(--color-bg);
+  --bg-secondary: var(--color-surface);
+  --bg-tertiary: #242424;
+  --bg-elevated: var(--color-surface);
+  
+  --text-primary: var(--color-text-primary);
+  --text-secondary: var(--color-text-secondary);
+  --text-tertiary: #888888;
+  
+  --border-primary: var(--color-border);
+  --border-secondary: #404040;
+  
+  --shadow-light: rgba(0, 0, 0, 0.25);
+  --shadow-medium: rgba(0, 0, 0, 0.35);
+  --shadow-dark: rgba(0, 0, 0, 0.45);
+  --shadow-colored: rgba(196, 167, 106, 0.3);
+  
+  --primary-color: var(--color-accent);
+  --primary-500: var(--color-accent);
+  --primary-600: var(--color-accent-hover);
+  --primary-700: #D3B678;
+  
+  --accent-warm: var(--color-accent);
+  --accent-cool: #06b6d4;
+  --accent-success: #10b981;
+  --accent-error: #ef4444;
+  
+  --card-bg: var(--color-surface);
+  --input-bg: var(--color-surface);
+  --hover-bg: #242424;
+}
+
+/* ===== 🎨 UTILITY CLASSES ===== */
+
+/* Background utilities */
+.bg-aman-bg {
+  background-color: var(--color-bg) !important;
+}
+
+.bg-aman-surface {
+  background-color: var(--color-surface) !important;
+}
+
+/* Text utilities */
+.text-aman-primary {
+  color: var(--color-text-primary) !important;
+}
+
+.text-aman-secondary {
+  color: var(--color-text-secondary) !important;
+}
+
+/* Border utilities */
+.border-aman {
+  border-color: var(--color-border) !important;
+}
+
+/* Shadow utilities */
+.shadow-aman-card {
+  box-shadow: var(--shadow-card) !important;
+}
+
+/* Button utilities */
+.btn-aman-accent {
+  background-color: var(--color-accent) !important;
+  color: var(--color-btn-light-text) !important;
+  border: none !important;
+  transition: all 0.3s ease !important;
+}
+
+.btn-aman-accent:hover {
+  background-color: var(--color-accent-hover) !important;
+  transform: translateY(-1px) !important;
+}
+
+.btn-aman-dark {
+  background-color: var(--color-btn-dark-bg) !important;
+  color: var(--color-btn-dark-text) !important;
+  border: none !important;
+  transition: all 0.3s ease !important;
+}
+
+.btn-aman-dark:hover {
+  opacity: 0.9 !important;
+  transform: translateY(-1px) !important;
+}
+
+/* Card utilities */
+.card-aman {
+  background-color: var(--color-surface) !important;
+  border: 1px solid var(--color-border) !important;
+  box-shadow: var(--shadow-card) !important;
+  border-radius: 1rem !important;
+  transition: all 0.3s ease !important;
+}
+
+.card-aman:hover {
+  transform: translateY(-2px) !important;
+  box-shadow: 0 8px 16px rgba(0, 0, 0, 0.12) !important;
+}
+
+/* ===== 🔧 GLOBAL OVERRIDES ===== */
+
+/* Ensure body uses theme colors */
+body {
+  background-color: var(--color-bg) !important;
+  color: var(--color-text-primary) !important;
+  transition: background-color 0.3s ease, color 0.3s ease !important;
+}
+
+/* Override any hardcoded inline styles */
+[style*="background-color: #F5EFE9"],
+[style*="background-color:#F5EFE9"] {
+  background-color: var(--color-bg) !important;
+}
+
+[style*="background: #F5EFE9"],
+[style*="background:#F5EFE9"] {
+  background: var(--color-bg) !important;
+}
+
+/* Override common hardcoded gradients */
+[style*="linear-gradient(135deg, #FFFFFF 0%, #F8FAFC 100%)"] {
+  background: var(--color-surface) !important;
+}
+
+[style*="linear-gradient(135deg, #FBFBF9 0%, #F5EFE9 100%)"] {
+  background: var(--color-bg) !important;
+}
+
+/* Override hardcoded borders */
+[style*="border: 2px solid #E5E7EB"] {
+  border: 2px solid var(--color-border) !important;
+}
+
+/* Override common Tailwind classes to use theme variables */
+.bg-white,
+div.bg-white,
+*[class*="bg-white"] {
+  background-color: var(--color-surface) !important;
+  background: var(--color-surface) !important;
+}
+
+/* Override Amaniya Workers theme classes */
+.bg-aman-surface,
+div.bg-aman-surface,
+*[class*="bg-aman-surface"],
+.bg-aman-surface[class],
+div[class*="bg-aman-surface"] {
+  background-color: #F8F3E7 !important; /* Force cream color */
+  background: #F8F3E7 !important; /* Force cream color */
+}
+
+.dark .bg-aman-surface,
+.dark div.bg-aman-surface,
+.dark *[class*="bg-aman-surface"],
+.dark .bg-aman-surface[class],
+.dark div[class*="bg-aman-surface"] {
+  background-color: #242424 !important; /* Force card color */
+  background: #242424 !important; /* Force card color */
+}
+
+/* Force override any inline background images */
+[style*="background-image: url('data:image/svg+xml"],
+[style*="background-image:url('data:image/svg+xml"],
+*[style*="background-image: url('data:image/svg+xml"],
+*[style*="background-image:url('data:image/svg+xml"] {
+  background-image: none !important;
+  background: var(--color-surface) !important;
+}
+
+/* Override hero section and gradient backgrounds */
+.hero-section {
+  background: var(--color-bg) !important;
+}
+
+[style*="background: linear-gradient(135deg, var(--color-surface) 0%, var(--color-bg) 100%)"] {
+  background: var(--color-bg) !important;
+}
+
+/* Override PrimeNG cards to use theme colors */
+.p-card {
+  background-color: var(--color-surface) !important;
+  border-color: var(--color-border) !important;
+  color: var(--color-text-primary) !important;
+}
+
+.p-card .p-card-header {
+  background-color: var(--color-bg) !important;
+  border-bottom-color: var(--color-border) !important;
+  color: var(--color-text-primary) !important;
+}
+
+.p-card .p-card-body {
+  background-color: var(--color-surface) !important;
+  color: var(--color-text-primary) !important;
+}
+
+.p-card .p-card-title {
+  color: var(--color-text-primary) !important;
+}
+
+.p-card .p-card-subtitle {
+  color: var(--color-text-secondary) !important;
+}
+
+.bg-white\/80 {
+  background-color: rgba(255, 255, 255, 0.8) !important;
+}
+
+.dark .bg-white\/80 {
+  background-color: rgba(36, 36, 36, 0.8) !important; /* Dark surface with 80% opacity */
+}
+
+/* Amaniya Workers theme surface with opacity - Maximum specificity */
+.bg-aman-surface\/80,
+div.bg-aman-surface\/80,
+[class*="bg-aman-surface/80"],
+*[class*="bg-aman-surface/80"] {
+  background-color: rgba(248, 243, 231, 0.8) !important; /* Cream background with 80% opacity for light mode */
+  background: rgba(248, 243, 231, 0.8) !important; /* Alternative property */
+}
+
+.dark .bg-aman-surface\/80,
+.dark div.bg-aman-surface\/80,
+.dark [class*="bg-aman-surface/80"],
+.dark *[class*="bg-aman-surface/80"] {
+  background-color: rgba(36, 36, 36, 0.8) !important; /* Card surface with 80% opacity for dark mode */
+  background: rgba(36, 36, 36, 0.8) !important; /* Alternative property */
+}
+
+/* Force override any inline styles or other overrides */
+.bg-aman-surface\/80[style],
+*[class*="bg-aman-surface/80"][style] {
+  background-color: rgba(248, 243, 231, 0.8) !important;
+  background: rgba(248, 243, 231, 0.8) !important;
+}
+
+.dark .bg-aman-surface\/80[style],
+.dark *[class*="bg-aman-surface/80"][style] {
+  background-color: rgba(36, 36, 36, 0.8) !important;
+  background: rgba(36, 36, 36, 0.8) !important;
+}
+
+/* Override Tailwind's bg-white/80 if it exists */
+.bg-white\/80 {
+  background-color: rgba(248, 243, 231, 0.8) !important; /* Use cream instead of white */
+  background: rgba(248, 243, 231, 0.8) !important;
+}
+
+.dark .bg-white\/80 {
+  background-color: rgba(36, 36, 36, 0.8) !important;
+  background: rgba(36, 36, 36, 0.8) !important;
+}
+
+.bg-gray-50,
+.bg-gray-100 {
+  background-color: var(--color-bg) !important;
+}
+
+/* Override all gray backgrounds to use theme colors */
+.bg-gray-50,
+div.bg-gray-50,
+*[class*="bg-gray-50"] {
+  background-color: var(--color-bg) !important;
+  background: var(--color-bg) !important;
+}
+
+.dark .bg-gray-50,
+.dark div.bg-gray-50,
+.dark *[class*="bg-gray-50"] {
+  background-color: var(--color-surface) !important;
+  background: var(--color-surface) !important;
+}
+
+/* Override hover states */
+.hover\:bg-gray-50:hover {
+  background-color: var(--color-bg) !important;
+}
+
+.dark .hover\:bg-gray-50:hover {
+  background-color: var(--color-surface) !important;
+}
+
+.text-gray-900,
+.text-gray-800,
+.text-gray-700 {
+  color: var(--color-text-primary) !important;
+}
+
+.text-gray-600,
+.text-gray-500 {
+  color: var(--color-text-secondary) !important;
+}
+
+.border-gray-200,
+.border-gray-300 {
+  border-color: var(--color-border) !important;
+}
+
+/* Override yellow colors to use Amaniya accent */
+.bg-yellow-500,
+.bg-yellow-600,
+.bg-yellow-700 {
+  background-color: var(--color-accent) !important;
+}
+
+.bg-yellow-50,
+.bg-yellow-100 {
+  background-color: rgba(196, 167, 106, 0.1) !important;
+}
+
+.text-yellow-600,
+.text-yellow-700 {
+  color: var(--color-accent) !important;
+}
+
+.border-yellow-500,
+.border-yellow-600 {
+  border-color: var(--color-accent) !important;
+}
+
+/* Focus states */
+.focus\:border-yellow-500:focus {
+  border-color: var(--color-accent) !important;
+  box-shadow: 0 0 0 3px rgba(196, 167, 106, 0.1) !important;
+}
+
+.focus\:ring-yellow-100:focus {
+  box-shadow: 0 0 0 3px rgba(196, 167, 106, 0.1) !important;
+}
+
+/* ===== 🌙 DARK MODE TAILWIND OVERRIDES ===== */
+.dark,
+[data-dark-mode="true"] {
+  /* Override all gray text colors for dark mode */
+  .text-gray-900 {
+    color: var(--color-text-primary) !important;
+  }
+  
+  .text-gray-800 {
+    color: var(--color-text-primary) !important;
+  }
+  
+  .text-gray-700 {
+    color: var(--color-text-secondary) !important;
+  }
+  
+  .text-gray-600 {
+    color: var(--color-text-secondary) !important;
+  }
+  
+  .text-gray-500 {
+    color: var(--color-text-secondary) !important;
+  }
+  
+  .text-gray-400 {
+    color: var(--color-text-secondary) !important;
+  }
+  
+  .text-gray-300 {
+    color: var(--color-text-secondary) !important;
+  }
+  
+  /* Override background colors for dark mode */
+  .bg-gray-50 {
+    background-color: var(--color-bg) !important;
+  }
+  
+  .bg-gray-100 {
+    background-color: var(--color-bg) !important;
+  }
+  
+  .bg-gray-200 {
+    background-color: var(--color-surface) !important;
+  }
+  
+  .bg-gray-300 {
+    background-color: var(--color-border) !important;
+  }
+  
+  .bg-gray-400 {
+    background-color: var(--color-border) !important;
+  }
+  
+  .bg-gray-500 {
+    background-color: var(--color-border) !important;
+  }
+  
+  .bg-gray-600 {
+    background-color: var(--color-border) !important;
+  }
+  
+  .bg-gray-700 {
+    background-color: var(--color-surface) !important;
+  }
+  
+  .bg-gray-800 {
+    background-color: var(--color-surface) !important;
+  }
+  
+  .bg-gray-900 {
+    background-color: var(--color-bg) !important;
+  }
+  
+  /* Override border colors for dark mode */
+  .border-gray-200 {
+    border-color: var(--color-border) !important;
+  }
+  
+  .border-gray-300 {
+    border-color: var(--color-border) !important;
+  }
+  
+  .border-gray-400 {
+    border-color: var(--color-border) !important;
+  }
+  
+  /* Override yellow colors to use Amaniya accent */
+  .text-yellow-600,
+  .text-yellow-700 {
+    color: var(--color-accent) !important;
+  }
+  
+  .text-yellow-400 {
+    color: var(--color-accent-hover) !important;
+  }
+  
+  /* Override hover states */
+  .hover\:bg-gray-100:hover {
+    background-color: var(--color-border) !important;
+  }
+  
+  .hover\:bg-gray-200:hover {
+    background-color: var(--color-border) !important;
+  }
+  
+  /* Override blue and green colors for better dark mode visibility */
+  .text-blue-600 {
+    color: #60a5fa !important; /* Lighter blue for dark mode */
+  }
+  
+  .text-green-600 {
+    color: #4ade80 !important; /* Lighter green for dark mode */
+  }
+  
+  .border-blue-500 {
+    border-color: #60a5fa !important;
+  }
+  
+  .border-green-500 {
+    border-color: #4ade80 !important;
+  }
+  
+  .hover\:bg-blue-500:hover {
+    background-color: #3b82f6 !important;
+  }
+  
+  .hover\:bg-green-500:hover {
+    background-color: #22c55e !important;
+  }
+}
+
+/* Enhanced transitions for theme switching */
+* {
+  transition: 
+    background-color 0.4s cubic-bezier(0.4, 0, 0.2, 1),
+    color 0.4s cubic-bezier(0.4, 0, 0.2, 1),
+    border-color 0.4s cubic-bezier(0.4, 0, 0.2, 1),
+    box-shadow 0.4s cubic-bezier(0.4, 0, 0.2, 1),
+    transform 0.3s cubic-bezier(0.4, 0, 0.2, 1) !important;
+}

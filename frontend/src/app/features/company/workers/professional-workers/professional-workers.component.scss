@@ -1,6 +1,6 @@
 // Optimized Professional Workers Component Styles
 .company-workers-page {
-  background: linear-gradient(135deg, #FBFBF9 0%, #F5EFE9 100%);
+  background: var(--color-bg);
   overflow-x: hidden;
   min-height: 100vh;
   
@@ -14,7 +14,7 @@
 // Workers Section
 .workers-section {
   position: relative;
-  background: linear-gradient(135deg, #FBFBF9 0%, #F5EFE9 100%);
+  background: var(--color-bg);
 }
   
 // Section Header

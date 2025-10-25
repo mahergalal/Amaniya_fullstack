@@ -3,12 +3,47 @@ module.exports = {
   content: [
     "./src/**/*.{html,ts}",
   ],
+  darkMode: 'class',
   theme: {
     extend: {
       fontFamily: {
         'sans': ['Inter', 'ui-sans-serif', 'system-ui', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'Roboto', 'Helvetica Neue', 'Arial', 'Noto Sans', 'sans-serif'],
       },
       colors: {
+        aman: {
+          bg: {
+            DEFAULT: '#F8F3E7',
+            dark: '#1A1A1A',
+          },
+          surface: {
+            DEFAULT: '#FFFFFF',
+            dark: '#242424',
+          },
+          'surface-dark': '#242424',
+          border: {
+            DEFAULT: '#E8E8E8',
+            dark: '#333333',
+          },
+          'border-dark': '#333333',
+          text: {
+            primary: {
+              DEFAULT: '#333333',
+              dark: '#F2F2F2',
+            },
+            'primary-dark': '#F2F2F2',
+            secondary: {
+              DEFAULT: '#666666',
+              dark: '#B0B0B0',
+            },
+            'secondary-dark': '#B0B0B0',
+          },
+          accent: {
+            DEFAULT: '#C4A76A',
+            hover: '#B69657',
+            hoverDark: '#D3B678',
+          },
+          dark: '#2E2E2E',
+        },
         primary: {
           50: '#eff6ff',
           100: '#dbeafe',
@@ -21,6 +56,10 @@ module.exports = {
           800: '#1e40af',
           900: '#1e3a8a',
         },
+      },
+      boxShadow: {
+        card: '0 4px 8px rgba(0, 0, 0, 0.08)',
+        cardDark: '0 4px 12px rgba(0, 0, 0, 0.4)',
       },
     },
   },

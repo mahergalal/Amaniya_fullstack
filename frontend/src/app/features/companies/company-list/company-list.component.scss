@@ -2,10 +2,10 @@
 :host {
   display: block;
   min-height: 100vh;
-  background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%);
+  background: var(--color-bg);
   
-  .dark-theme & {
-    background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+  .dark & {
+    background: var(--color-bg);
   }
 }
 
@@ -15,24 +15,24 @@
 
 // Modern Filter Panel
 .modern-filter-panel {
-  background: linear-gradient(135deg, #ffffff 0%, #f8fafc 100%);
-  border: 1px solid var(--border-primary);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
   border-radius: 16px;
   box-shadow: 
-    0 4px 6px -1px var(--shadow-light),
-    0 2px 4px -1px var(--shadow-light);
+    0 4px 6px -1px rgba(0, 0, 0, 0.1),
+    0 2px 4px -1px rgba(0, 0, 0, 0.06);
   backdrop-filter: blur(10px);
   position: sticky;
   top: 24px;
   overflow: hidden;
   transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
   
-  .dark-theme & {
-    background: linear-gradient(135deg, #1a1f2e 0%, #1e2433 100%);
-    border: 1px solid rgba(139, 92, 246, 0.3);
+  .dark & {
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
     box-shadow: 
       0 8px 25px rgba(0, 0, 0, 0.5),
-      0 0 40px rgba(139, 92, 246, 0.15);
+      0 0 40px rgba(0, 0, 0, 0.15);
     backdrop-filter: blur(16px);
   }
   
@@ -273,7 +273,7 @@
 
 // Premium Results Header
 .premium-results-header {
-  background: rgba(255, 255, 255, 0.8);
+  //background: rgba(255, 255, 255, 0.8);
   backdrop-filter: blur(20px);
   border: 1px solid rgba(255, 255, 255, 0.3);
   border-radius: 20px;
@@ -329,9 +329,9 @@
 
 // Premium Company Card Styles
 .company-card {
-  background: rgba(255, 255, 255, 0.8);
+  background: var(--color-surface);
   backdrop-filter: blur(20px);
-  border: 1px solid rgba(255, 255, 255, 0.3);
+  border: 1px solid var(--color-border);
   border-radius: 20px;
   overflow: hidden;
   transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
@@ -528,26 +528,26 @@
 .view-btn {
   width: 100%;
   border: none;
-  background: linear-gradient(135deg, #8b5cf6 0%, #7c3aed 100%);
+  background: var(--color-accent);
   color: white;
   padding: 1rem;
   font-weight: 600;
   transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-  box-shadow: 0 4px 15px rgba(139, 92, 246, 0.3);
+  box-shadow: 0 4px 15px rgba(196, 167, 106, 0.3);
   
   &:hover {
-    background: linear-gradient(135deg, #7c3aed 0%, #6d28d9 100%);
+    background: var(--color-accent-hover);
     transform: translateY(-2px);
-    box-shadow: 0 8px 25px rgba(139, 92, 246, 0.4);
+    box-shadow: 0 8px 25px rgba(196, 167, 106, 0.4);
   }
   
-  .dark-theme & {
-    background: linear-gradient(135deg, #60a5fa 0%, #3b82f6 100%);
-    box-shadow: 0 4px 15px rgba(96, 165, 250, 0.3);
+  .dark & {
+    background: var(--color-accent);
+    box-shadow: 0 4px 15px rgba(196, 167, 106, 0.3);
     
     &:hover {
-      background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
-      box-shadow: 0 8px 25px rgba(96, 165, 250, 0.4);
+      background: var(--color-accent-hover);
+      box-shadow: 0 8px 25px rgba(196, 167, 106, 0.4);
     }
   }
 }
@@ -659,5 +659,45 @@
     margin-bottom: 2rem;
     position: static;
   }
+}
+
+// Force override with maximum specificity
+:host ::ng-deep .bg-aman-surface {
+  background-color: #F8F3E7 !important; /* Force cream color */
+  background: #F8F3E7 !important; /* Force cream color */
+}
+
+:host ::ng-deep .dark .bg-aman-surface {
+  background-color: #242424 !important; /* Force dark color */
+  background: #242424 !important; /* Force dark color */
+}
+
+// Override all gray backgrounds
+:host ::ng-deep .bg-gray-50 {
+  background-color: var(--color-bg) !important;
+  background: var(--color-bg) !important;
+}
+
+:host ::ng-deep .dark .bg-gray-50 {
+  background-color: var(--color-bg) !important;
+  background: var(--color-bg) !important;
+}
+
+// Force override company card backgrounds
+:host ::ng-deep .company-card {
+  background: #F8F3E7 !important; /* Force cream color */
+}
+
+:host ::ng-deep .dark .company-card {
+  background: #242424 !important; /* Force dark color */
+}
+
+// Force override premium results header background
+:host ::ng-deep .premium-results-header {
+  background: #F8F3E7 !important; /* Force cream color */
+}
+
+:host ::ng-deep .dark .premium-results-header {
+  background: #242424 !important; /* Force dark color */
 }
 

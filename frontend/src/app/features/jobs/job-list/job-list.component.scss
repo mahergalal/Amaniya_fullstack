@@ -1,41 +1,41 @@
 :host {
   display: block;
   min-height: 100vh;
-  background-color: var(--bg-primary);
-  color: var(--text-primary);
+  background-color: var(--color-bg);
+  color: var(--color-text-primary);
   transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
 // Main container with theme support
 main {
-  background-color: var(--bg-primary);
+  background-color: var(--color-bg);
   min-height: 100vh;
   
-  .dark-theme & {
-    background: linear-gradient(180deg, #0f172a 0%, #1e293b 100%);
+  .dark & {
+    background-color: var(--color-bg);
   }
 }
 
-// Premium Filter Panel with Full Dark Theme
+// Premium Filter Panel with Amaniya Workers Theme
 .modern-filter-panel {
-  background: linear-gradient(135deg, #ffffff 0%, #f8fafc 100%);
-  border: 1px solid var(--border-primary);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
   border-radius: 16px;
   box-shadow: 
-    0 4px 6px -1px var(--shadow-light),
-    0 2px 4px -1px var(--shadow-light);
+    0 4px 6px -1px rgba(0, 0, 0, 0.1),
+    0 2px 4px -1px rgba(0, 0, 0, 0.06);
   backdrop-filter: blur(10px);
   position: sticky;
   top: 24px;
   overflow: hidden;
   transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
   
-  .dark-theme & {
-    background: linear-gradient(135deg, #1a1f2e 0%, #1e2433 100%) !important;
-    border: 1px solid rgba(139, 92, 246, 0.3) !important;
+  .dark & {
+    background: var(--color-surface) !important;
+    border: 1px solid var(--color-border) !important;
     box-shadow: 
       0 8px 25px rgba(0, 0, 0, 0.5),
-      0 0 40px rgba(139, 92, 246, 0.15) !important;
+      0 0 40px rgba(0, 0, 0, 0.15) !important;
     backdrop-filter: blur(16px);
   }
   
@@ -907,4 +907,26 @@ main {
 // Smooth transitions for all interactive elements
 * {
   transition: color 0.3s ease, background-color 0.3s ease, border-color 0.3s ease, transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+// Force override with maximum specificity
+:host ::ng-deep .bg-aman-surface {
+  background-color: #F8F3E7 !important; /* Force cream color */
+  background: #F8F3E7 !important; /* Force cream color */
+}
+
+:host ::ng-deep .dark .bg-aman-surface {
+  background-color: #242424 !important; /* Force dark color */
+  background: #242424 !important; /* Force dark color */
+}
+
+// Override all gray backgrounds
+:host ::ng-deep .bg-gray-50 {
+  background-color: var(--color-bg) !important;
+  background: var(--color-bg) !important;
+}
+
+:host ::ng-deep .dark .bg-gray-50 {
+  background-color: var(--color-bg) !important;
+  background: var(--color-bg) !important;
 }

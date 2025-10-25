@@ -201,6 +201,27 @@ export const routes: Routes = [
     ]
   },
 
+  // Super Admin Routes
+  {
+    path: 'superadmin',
+    canActivate: [authGuard, adminGuard],
+    children: [
+      {
+        path: 'dashboard',
+        loadComponent: () => import('./features/dashboards/superadmin-dashboard/superadmin-dashboard.component').then(m => m.SuperadminDashboardComponent)
+      },
+      {
+        path: 'users',
+        loadComponent: () => import('./features/admin/user-management/user-management.component').then(m => m.UserManagementComponent)
+      },
+      {
+        path: '',
+        redirectTo: 'dashboard',
+        pathMatch: 'full'
+      }
+    ]
+  },
+
   // Error Routes
   {
     path: 'unauthorized',

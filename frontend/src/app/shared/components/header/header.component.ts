@@ -213,7 +213,7 @@ export class HeaderComponent {
 
     switch (user.role) {
       case 'super_admin':
-        this.router.navigate(['/admin/dashboard']);
+        this.router.navigate(['/superadmin/dashboard']);
         break;
       case 'company_admin':
       case 'hr_company':

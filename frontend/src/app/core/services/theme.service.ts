@@ -24,7 +24,7 @@ export interface ThemeConfig {
 export class ThemeService {
   // Signals for reactive state management
   private readonly _themeMode = signal<ThemeMode>('system');
-  private readonly _primaryColor = signal<string>('#C7A76E'); // Amaniya Workers gold for enhanced aesthetics
+  private readonly _primaryColor = signal<string>('#C4A76A'); // Amaniya Workers golden beige accent
   private readonly _surfaceColor = signal<string>('#6b7280'); // Default grey from image
   private readonly _isDarkMode = signal<boolean>(false);
 
@@ -37,7 +37,7 @@ export class ThemeService {
   // Color palettes with premium options
   readonly colorPalettes: ThemeColors = {
     primary: [
-      { name: 'Amaniya Gold', value: '#C7A76E' }, // Default - premium and sophisticated
+      { name: 'Amaniya Gold', value: '#C4A76A' }, // Default - Amaniya Workers golden beige
       { name: 'Violet', value: '#a855f7' },
       { name: 'Indigo', value: '#6366f1' },
       { name: 'Blue', value: '#3b82f6' },
@@ -158,9 +158,13 @@ export class ThemeService {
     root.style.setProperty('--primary-color', this._primaryColor());
     root.style.setProperty('--surface-color', this._surfaceColor());
 
-    // Update body class for global styling
+    // Update body and html classes for global styling
     document.body.classList.toggle('dark-theme', isDark);
     document.body.classList.toggle('light-theme', !isDark);
+    
+    // Also apply to html element for better CSS targeting
+    root.classList.toggle('dark', isDark);
+    root.classList.toggle('light', !isDark);
   }
 
   // Public methods
@@ -189,7 +193,7 @@ export class ThemeService {
 
   resetToDefaults(): void {
     this._themeMode.set('system');
-    this._primaryColor.set('#C7A76E');
+    this._primaryColor.set('#C4A76A');
     this._surfaceColor.set('#6b7280');
   }
 
@@ -203,7 +207,7 @@ export class ThemeService {
     // Force immediate application
     this.applyTheme();
     
-    console.log('Theme forcefully reset to Amaniya Gold (#C7A76E)');
+    console.log('Theme forcefully reset to Amaniya Gold (#C4A76A)');
   }
 
   // Utility methods

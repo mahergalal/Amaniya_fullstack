@@ -1,19 +1,19 @@
 <app-header></app-header>
 
-<main class="company-dashboard min-h-screen bg-slate-50">
+<main class="company-dashboard min-h-screen bg-aman-bg dark:bg-aman-bg-dark text-aman-text-primary dark:text-aman-text-primary-dark">
   <!-- Welcome Section -->
   <section class="welcome-section relative hero-section py-20 overflow-hidden">
     <div class="welcome-container container mx-auto px-4 relative z-10">
       <div class="welcome-content max-w-6xl mx-auto text-center">
         <div class="greeting-section mb-8">
-          <div class="greeting-badge inline-flex items-center gap-2 text-white px-6 py-3 rounded-full font-semibold mb-6">
+          <div class="greeting-badge inline-flex items-center gap-2 bg-aman-accent text-white px-6 py-3 rounded-full font-semibold mb-6">
             <i class="pi pi-star-fill"></i>
             <span>Welcome back!</span>
           </div>
-          <h1 class="welcome-title text-4xl md:text-5xl font-bold mb-4">
-            {{ getGreeting() }}, <span class="gradient-text">{{ getCurrentUser()?.name || 'Company' }}</span>!
+          <h1 class="welcome-title text-4xl md:text-5xl font-bold mb-4 text-aman-text-primary dark:text-aman-text-primary-dark">
+            {{ getGreeting() }}, <span class="text-aman-accent">{{ getCurrentUser()?.name || 'Company' }}</span>!
           </h1>
-          <p class="welcome-subtitle text-xl max-w-2xl mx-auto">
+          <p class="welcome-subtitle text-xl max-w-2xl mx-auto text-aman-text-secondary dark:text-aman-text-secondary-dark">
             Here's your hiring dashboard overview. Manage your recruitment process efficiently with our powerful tools.
           </p>
         </div>

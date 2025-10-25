@@ -1,92 +1,50 @@
-/* Amaniya Workers Home Page - Light Theme */
+/* Amaniya Workers Home Page - Theme-Aware Styles */
+
 :host {
   display: block;
 }
 
-// Amaniya Workers Color Palette
-:root {
-  // Primary Accent Color (Gold/Yellowish-Brown)
-  --primary-gold: #C7A76E;
-  --primary-gold-hover: #B8965A;
-  --primary-gold-light: #D4B882;
-  --primary-gold-dark: #A8955F;
-  
-  // Primary Background Color (Warm Off-White/Beige)
-  --primary-bg: #F5EFE9;
-  --primary-bg-light: #FBFBF9;
-  --primary-bg-warm: #F8F5ED;
-  
-  // Primary Text Color (Dark Gray/Black)
-  --text-primary: #2D2D2D;
-  --text-secondary: #4A4A4A;
-  --text-muted: #6B6B6B;
-  --text-light: #8A8A8A;
-  
-  // Secondary Accent Colors (Natural Neutrals)
-  --neutral-beige: #D4C4A8;
-  --neutral-khaki: #C7B896;
-  --neutral-taupe: #B8A899;
-  --neutral-light-gray: #E5DDD3;
-  --neutral-medium-gray: #D1C7B8;
-  
-  // Background Colors
-  --bg-white: #FFFFFF;
-  --bg-card: #FFFFFF;
-  --bg-section: #F5EFE9;
-  
-  // Border Colors
-  --border-light: #E5DDD3;
-  --border-medium: #D1C7B8;
-  --border-dark: #B8A899;
-  
-  // Status Colors (keeping for functionality)
-  --success: #10B981;
-  --info: #3B82F6;
-  --warning: #F59E0B;
-  --danger: #EF4444;
-}
-
-// Amaniya Workers Theme Base Styles
+/* Remove all hardcoded colors - use only theme variables */
 .light-theme {
-  background-color: var(--primary-bg);
-  color: var(--text-primary);
+  background-color: var(--color-bg);
+  color: var(--color-text-primary);
   
   // Main background
   main {
-    background: var(--primary-bg) !important;
+    background: var(--color-bg) !important;
   }
   
   // Hero section
   .hero-section {
-    background: linear-gradient(135deg, var(--primary-bg-light) 0%, var(--primary-bg) 100%) !important;
-    color: var(--text-primary) !important;
+    background: var(--color-bg) !important;
+    color: var(--color-text-primary) !important;
   }
   
   // Cards
   .bg-white {
-    background: var(--bg-card) !important;
-    border: 1px solid var(--border-light) !important;
-    color: var(--text-primary) !important;
+    background: var(--color-surface) !important;
+    border: 1px solid var(--color-border) !important;
+    color: var(--color-text-primary) !important;
   }
   
   // Text colors - Ensure proper contrast
   .text-white {
     // Only keep white text for elements that should actually be white (like text on colored backgrounds)
     &:not(.bg-primary-gold):not(.bg-green-500):not(.bg-blue-500):not(.bg-gradient-to-br) {
-      color: var(--text-primary) !important;
+      color: var(--color-text-primary) !important;
     }
   }
   
   .text-gray-300, .text-gray-400 {
-    color: var(--text-secondary) !important;
+    color: var(--color-text-secondary) !important;
   }
   
   .text-gray-600 {
-    color: var(--text-muted) !important;
+    color: var(--color-text-secondary) !important;
   }
   
   .text-gray-900 {
-    color: var(--text-primary) !important;
+    color: var(--color-text-primary) !important;
   }
   
   // Gold accent buttons and elements
@@ -95,77 +53,77 @@
   .bg-yellow-500,
   .bg-yellow-600,
   .bg-yellow-700 {
-    background: linear-gradient(135deg, var(--primary-gold) 0%, var(--primary-gold-hover) 100%) !important;
+    background: var(--color-accent) !important;
     color: white !important;
   }
   
   .bg-yellow-50 {
-    background: rgba(199, 167, 110, 0.1) !important;
-    color: var(--text-primary) !important;
+    background: rgba(196, 167, 106, 0.1) !important;
+    color: var(--color-text-primary) !important;
   }
   
   .bg-yellow-100 {
-    background: rgba(199, 167, 110, 0.15) !important;
-    color: var(--text-primary) !important;
+    background: rgba(196, 167, 106, 0.15) !important;
+    color: var(--color-text-primary) !important;
   }
   
   .bg-yellow-200 {
-    background: rgba(199, 167, 110, 0.2) !important;
-    color: var(--text-primary) !important;
+    background: rgba(196, 167, 106, 0.2) !important;
+    color: var(--color-text-primary) !important;
   }
   
   .border-yellow-500,
   .border-yellow-600,
   .border-yellow-200 {
-    border-color: var(--primary-gold) !important;
+    border-color: var(--color-accent) !important;
   }
   
   .border-yellow-200 {
-    border-color: rgba(199, 167, 110, 0.3) !important;
+    border-color: rgba(196, 167, 106, 0.3) !important;
   }
   
   .text-yellow-600,
   .text-yellow-700 {
-    color: var(--primary-gold) !important;
+    color: var(--color-accent) !important;
   }
   
   .hover\:text-yellow-600:hover,
   .hover\:text-yellow-700:hover {
-    color: var(--primary-gold-hover) !important;
+    color: var(--color-accent-hover) !important;
   }
   
   .hover\:bg-yellow-500:hover,
   .hover\:bg-yellow-600:hover,
   .hover\:bg-yellow-700:hover {
-    background: var(--primary-gold-hover) !important;
+    background: var(--color-accent-hover) !important;
   }
   
   // Borders
   .border-gray-600, .border-gray-700, .border-gray-200 {
-    border-color: var(--border-medium) !important;
+    border-color: var(--color-border) !important;
   }
   
   // Input fields
   .bg-gray-700, .bg-gray-800 {
-    background: var(--bg-card) !important;
-    border-color: var(--border-medium) !important;
-    color: var(--text-primary) !important;
+    background: var(--color-surface) !important;
+    border-color: var(--color-border) !important;
+    color: var(--color-text-primary) !important;
   }
   
   // Search input focus states
   .focus\:border-yellow-500:focus {
-    border-color: var(--primary-gold) !important;
-    box-shadow: 0 0 0 3px rgba(199, 167, 110, 0.1) !important;
+    border-color: var(--color-accent) !important;
+    box-shadow: 0 0 0 3px rgba(196, 167, 106, 0.1) !important;
   }
   
   .focus\:ring-yellow-100:focus {
-    box-shadow: 0 0 0 3px rgba(199, 167, 110, 0.1) !important;
+    box-shadow: 0 0 0 3px rgba(196, 167, 106, 0.1) !important;
   }
   
   // Ensure all headings and body text are dark
   h1, h2, h3, h4, h5, h6, p, span, div {
     &:not(.text-white):not(.bg-primary-gold):not(.bg-green-500):not(.bg-blue-500) {
-      color: var(--text-primary) !important;
+      color: var(--color-text-primary) !important;
     }
   }
 }
@@ -173,21 +131,21 @@
 // Enhanced card hover effects - Amaniya Workers Theme
 .bg-white {
   transition: all 0.3s ease;
-  background: var(--bg-card);
-  border: 1px solid var(--border-light);
-  color: var(--text-primary);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  color: var(--color-text-primary);
   
   &:hover {
     transform: translateY(-2px);
     box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
-    border-color: var(--border-medium);
+    border-color: var(--color-border);
   }
 }
 
 // Custom gradient backgrounds for gold
 .bg-gradient-to-r.from-yellow-600.to-yellow-500,
 .bg-gradient-to-r.from-yellow-500.to-yellow-600 {
-  background: linear-gradient(135deg, var(--primary-gold) 0%, var(--primary-gold-hover) 100%) !important;
+  background: var(--color-accent) !important;
 }
 
 // Button enhancements - Amaniya Workers Theme
@@ -206,47 +164,47 @@
   
   // Primary button with gold accent
   &:not(.p-button-outlined):not(.p-button-text) {
-    background: linear-gradient(135deg, var(--primary-gold) 0%, var(--primary-gold-hover) 100%) !important;
-    border-color: var(--primary-gold) !important;
-    color: #C7A76E;
+    background: var(--color-accent) !important;
+    border-color: var(--color-accent) !important;
+    color: white;
     
     &:hover {
-      background: linear-gradient(135deg, var(--primary-gold-hover) 0%, var(--primary-gold-light) 100%) !important;
-      border-color: var(--primary-gold-hover) !important;
+      background: var(--color-accent-hover) !important;
+      border-color: var(--color-accent-hover) !important;
       transform: translateY(-1px);
-      box-shadow: 0 4px 12px rgba(199, 167, 110, 0.3);
+      box-shadow: 0 4px 12px rgba(196, 167, 106, 0.3);
     }
   }
   
   // Text button
   &.p-button-text {
-    color: var(--primary-gold);
+    color: var(--color-accent);
     
     &:hover {
-      background: rgba(199, 167, 110, 0.1);
-      color: var(--primary-gold-hover);
+      background: rgba(196, 167, 106, 0.1);
+      color: var(--color-accent-hover);
     }
   }
 }
 
 // Input field styling
 ::ng-deep .p-inputtext {
-  background-color: var(--bg-white);
-  border-color: var(--border-light);
-  color: var(--text-primary);
+  background-color: var(--color-surface);
+  border-color: var(--color-border);
+  color: var(--color-text-primary);
   transition: all 0.3s ease;
   
   &::placeholder {
-    color: var(--text-light);
+    color: var(--color-text-secondary);
   }
   
   &:focus {
-    border-color: var(--primary-gold);
-    box-shadow: 0 0 0 3px rgba(199, 167, 110, 0.1);
+    border-color: var(--color-accent);
+    box-shadow: 0 0 0 3px rgba(196, 167, 106, 0.1);
   }
   
   &:hover:not(:focus) {
-    border-color: var(--border-medium);
+    border-color: var(--color-border);
   }
 }
 
@@ -275,6 +233,43 @@ button[type="button"] {
   .flex-col.md\:flex-row {
     gap: 1rem;
   }
+}
+
+// Force override with maximum specificity
+:host ::ng-deep .bg-aman-surface {
+  background-color: #F8F3E7 !important; /* Force cream color */
+  background: #F8F3E7 !important; /* Force cream color */
+}
+
+:host ::ng-deep .dark .bg-aman-surface {
+  background-color: #242424 !important; /* Force dark color */
+  background: #242424 !important; /* Force dark color */
+}
+
+// Override hero section background
+:host ::ng-deep .hero-section {
+  background: var(--color-bg) !important;
+}
+
+// Override any inline gradient styles
+:host ::ng-deep [style*="background: linear-gradient(135deg, var(--color-surface) 0%, var(--color-bg) 100%)"] {
+  background: var(--color-bg) !important;
+}
+
+// Remove inline background images
+:host ::ng-deep [style*="background-image: url('data:image/svg+xml"] {
+  background-image: none !important;
+}
+
+// Override all gray backgrounds
+:host ::ng-deep .bg-gray-100 {
+  background-color: var(--color-bg) !important;
+  background: var(--color-bg) !important;
+}
+
+:host ::ng-deep .dark .bg-gray-100 {
+  background-color: var(--color-surface) !important;
+  background: var(--color-surface) !important;
 }
 
 // Animation for loading states
