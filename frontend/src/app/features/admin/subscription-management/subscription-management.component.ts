@@ -1,0 +1,500 @@
+import { Component, OnInit, inject, signal, computed } from '@angular/core';
+import { CommonModule } from '@angular/common';
+import { FormsModule, ReactiveFormsModule, FormBuilder, FormGroup, Validators } from '@angular/forms';
+import { firstValueFrom } from 'rxjs';
+import { CardModule } from 'primeng/card';
+import { ButtonModule } from 'primeng/button';
+import { TableModule } from 'primeng/table';
+import { TagModule } from 'primeng/tag';
+import { InputTextModule } from 'primeng/inputtext';
+import { InputTextareaModule } from 'primeng/inputtextarea';
+import { InputNumberModule } from 'primeng/inputnumber';
+import { DropdownModule } from 'primeng/dropdown';
+import { DialogModule } from 'primeng/dialog';
+import { ConfirmDialogModule } from 'primeng/confirmdialog';
+import { ToastModule } from 'primeng/toast';
+import { CheckboxModule } from 'primeng/checkbox';
+import { TabViewModule } from 'primeng/tabview';
+import { MessageService, ConfirmationService } from 'primeng/api';
+import { SubscriptionService } from '../../../core/services/subscription.service';
+import { UserService } from '../../../core/services/user.service';
+import { AuthService } from '../../../core/services/auth.service';
+import { 
+  SubscriptionPlan, 
+  UserSubscription, 
+  SubscriptionStats, 
+  UserSubscriptionStats,
+  CreateSubscriptionPlanRequest,
+  UpdateSubscriptionPlanRequest
+} from '../../../core/models/subscription.model';
+import { User } from '../../../core/models/user.model';
+import { HeaderComponent } from '../../../shared/components/header/header.component';
+import { FooterComponent } from '../../../shared/components/footer/footer.component';
+
+@Component({
+  selector: 'app-subscription-management',
+  standalone: true,
+  imports: [
+    CommonModule,
+    FormsModule,
+    ReactiveFormsModule,
+    CardModule,
+    ButtonModule,
+    TableModule,
+    TagModule,
+    InputTextModule,
+    InputTextareaModule,
+    InputNumberModule,
+    DropdownModule,
+    DialogModule,
+    ConfirmDialogModule,
+    ToastModule,
+    CheckboxModule,
+    TabViewModule,
+    HeaderComponent,
+    FooterComponent
+  ],
+  templateUrl: './subscription-management.component.html',
+  styleUrl: './subscription-management.component.scss',
+  providers: [MessageService, ConfirmationService]
+})
+export class SubscriptionManagementComponent implements OnInit {
+  private subscriptionService = inject(SubscriptionService);
+  private userService = inject(UserService);
+  private authService = inject(AuthService);
+  private fb = inject(FormBuilder);
+  private messageService = inject(MessageService);
+  private confirmationService = inject(ConfirmationService);
+
+  // Signals
+  isLoading = signal(false);
+  plans = signal<SubscriptionPlan[]>([]);
+  userSubscriptions = signal<UserSubscription[]>([]);
+  users = signal<User[]>([]);
+  planStats = signal<SubscriptionStats>({ total: 0, active: 0, inactive: 0 });
+  userSubscriptionStats = signal<UserSubscriptionStats>({ total: 0, active: 0, expired: 0, cancelled: 0 });
+  selectedPlan = signal<SubscriptionPlan | null>(null);
+  selectedUserSubscription = signal<UserSubscription | null>(null);
+
+  // Dialog states
+  showPlanDialog = signal(false);
+  showUserSubscriptionDialog = signal(false);
+  showPlanStatsDialog = signal(false);
+  showUserSubscriptionStatsDialog = signal(false);
+
+  // Forms
+  planForm: FormGroup;
+  userSubscriptionForm: FormGroup;
+
+  // Computed values
+  activePlans = computed(() => this.plans().filter(plan => plan.is_active));
+  inactivePlans = computed(() => this.plans().filter(plan => !plan.is_active));
+  activeUserSubscriptions = computed(() => this.userSubscriptions().filter(sub => sub.is_active));
+  expiredUserSubscriptions = computed(() => this.userSubscriptions().filter(sub => sub.is_expired));
+  
+  // Plan options for dropdown
+  planOptions = computed(() => 
+    this.plans().map(plan => ({
+      label: plan.name,
+      value: plan.id
+    }))
+  );
+  
+  // User options for dropdown
+  userOptions = computed(() => 
+    this.users().map(user => ({
+      label: `${user.name} (${user.email})`,
+      value: user.id
+    }))
+  );
+
+  constructor() {
+    this.planForm = this.fb.group({
+      name: ['', Validators.required],
+      slug: ['', Validators.required],
+      description: [''],
+      price: [0, [Validators.required, Validators.min(0)]],
+      duration_months: [1, [Validators.required, Validators.min(1)]],
+      priority_order: [0, Validators.min(0)],
+      is_active: [true],
+      features: [[]]
+    });
+
+    this.userSubscriptionForm = this.fb.group({
+      user_id: ['', Validators.required],
+      subscription_plan_id: ['', Validators.required],
+      starts_at: [''],
+      expires_at: [''],
+      status: ['active'],
+      amount_paid: [0],
+      payment_method: [''],
+      transaction_id: ['']
+    });
+  }
+
+  ngOnInit(): void {
+    this.loadData();
+  }
+
+  async loadData(): Promise<void> {
+    this.isLoading.set(true);
+    try {
+      await Promise.all([
+        this.loadPlans(),
+        this.loadUserSubscriptions(),
+        this.loadUsers(),
+        this.loadPlanStats(),
+        this.loadUserSubscriptionStats()
+      ]);
+    } catch (error) {
+      this.messageService.add({
+        severity: 'error',
+        summary: 'Error',
+        detail: 'Failed to load subscription data'
+      });
+    } finally {
+      this.isLoading.set(false);
+    }
+  }
+
+  async loadPlans(): Promise<void> {
+    try {
+      const response = await firstValueFrom(this.subscriptionService.getAllPlans());
+      if (response.success && response.data) {
+        this.plans.set(response.data);
+      }
+    } catch (error) {
+      throw error;
+    }
+  }
+
+  async loadUserSubscriptions(): Promise<void> {
+    try {
+      const response = await firstValueFrom(this.subscriptionService.getAllUserSubscriptions());
+      if (response.success && response.data) {
+        this.userSubscriptions.set(response.data);
+      }
+    } catch (error) {
+      throw error;
+    }
+  }
+
+  async loadUsers(): Promise<void> {
+    try {
+      const response = await firstValueFrom(this.userService.getUsers({ limit: 100 }));
+      if (response?.data) {
+        this.users.set(response.data);
+      }
+    } catch (error) {
+      throw error;
+    }
+  }
+
+  async loadPlanStats(): Promise<void> {
+    try {
+      const response = await firstValueFrom(this.subscriptionService.getPlanStats());
+      if (response.success && response.data) {
+        this.planStats.set(response.data);
+      }
+    } catch (error) {
+      throw error;
+    }
+  }
+
+  async loadUserSubscriptionStats(): Promise<void> {
+    try {
+      const response = await firstValueFrom(this.subscriptionService.getUserSubscriptionStats());
+      if (response.success && response.data) {
+        this.userSubscriptionStats.set(response.data);
+      }
+    } catch (error) {
+      throw error;
+    }
+  }
+
+  // Plan Management Methods
+  openPlanDialog(plan?: SubscriptionPlan): void {
+    if (plan) {
+      this.selectedPlan.set(plan);
+      this.planForm.patchValue({
+        name: plan.name,
+        slug: plan.slug,
+        description: plan.description,
+        price: plan.price,
+        duration_months: plan.duration_months,
+        priority_order: plan.priority_order,
+        is_active: plan.is_active,
+        features: plan.features
+      });
+    } else {
+      this.selectedPlan.set(null);
+      this.planForm.reset({
+        is_active: true,
+        priority_order: 0,
+        features: []
+      });
+    }
+    this.showPlanDialog.set(true);
+  }
+
+  async savePlan(): Promise<void> {
+    if (this.planForm.invalid) return;
+
+    this.isLoading.set(true);
+    try {
+      const formData = this.planForm.value;
+      
+      // Ensure proper data types for API
+      const processedData = {
+        ...formData,
+        price: Number(formData.price),
+        duration_months: Number(formData.duration_months),
+        priority_order: Number(formData.priority_order)
+      };
+      
+      console.log('Sending plan data:', processedData);
+      
+      if (this.selectedPlan()) {
+        // Update existing plan
+        await firstValueFrom(this.subscriptionService.updatePlan(this.selectedPlan()!.id, processedData));
+        this.messageService.add({
+          severity: 'success',
+          summary: 'Success',
+          detail: 'Subscription plan updated successfully'
+        });
+      } else {
+        // Create new plan
+        await firstValueFrom(this.subscriptionService.createPlan(processedData));
+        this.messageService.add({
+          severity: 'success',
+          summary: 'Success',
+          detail: 'Subscription plan created successfully'
+        });
+      }
+      
+      this.showPlanDialog.set(false);
+      await this.loadPlans();
+      await this.loadPlanStats();
+    } catch (error) {
+      console.error('Plan creation error:', error);
+      this.messageService.add({
+        severity: 'error',
+        summary: 'Error',
+        detail: 'Failed to save subscription plan'
+      });
+    } finally {
+      this.isLoading.set(false);
+    }
+  }
+
+  async deletePlan(plan: SubscriptionPlan): Promise<void> {
+    this.confirmationService.confirm({
+      message: `Are you sure you want to delete the "${plan.name}" plan?`,
+      header: 'Confirm Delete',
+      icon: 'pi pi-exclamation-triangle',
+      accept: async () => {
+        this.isLoading.set(true);
+        try {
+          await firstValueFrom(this.subscriptionService.deletePlan(plan.id));
+          this.messageService.add({
+            severity: 'success',
+            summary: 'Success',
+            detail: 'Subscription plan deleted successfully'
+          });
+          await this.loadPlans();
+          await this.loadPlanStats();
+        } catch (error) {
+          this.messageService.add({
+            severity: 'error',
+            summary: 'Error',
+            detail: 'Failed to delete subscription plan'
+          });
+        } finally {
+          this.isLoading.set(false);
+        }
+      }
+    });
+  }
+
+  async togglePlanStatus(plan: SubscriptionPlan): Promise<void> {
+    this.isLoading.set(true);
+    try {
+      await firstValueFrom(this.subscriptionService.togglePlanStatus(plan.id));
+      this.messageService.add({
+        severity: 'success',
+        summary: 'Success',
+        detail: `Plan ${plan.is_active ? 'deactivated' : 'activated'} successfully`
+      });
+      await this.loadPlans();
+      await this.loadPlanStats();
+    } catch (error) {
+      this.messageService.add({
+        severity: 'error',
+        summary: 'Error',
+        detail: 'Failed to toggle plan status'
+      });
+    } finally {
+      this.isLoading.set(false);
+    }
+  }
+
+  // User Subscription Management Methods
+  openUserSubscriptionDialog(subscription?: UserSubscription): void {
+    if (subscription) {
+      this.selectedUserSubscription.set(subscription);
+      this.userSubscriptionForm.patchValue({
+        user_id: subscription.user_id,
+        subscription_plan_id: subscription.subscription_plan_id,
+        starts_at: subscription.starts_at,
+        expires_at: subscription.expires_at,
+        status: subscription.status,
+        amount_paid: subscription.amount_paid,
+        payment_method: subscription.payment_method,
+        transaction_id: subscription.transaction_id
+      });
+    } else {
+      this.selectedUserSubscription.set(null);
+      this.userSubscriptionForm.reset({
+        status: 'active'
+      });
+    }
+    this.showUserSubscriptionDialog.set(true);
+  }
+
+  async saveUserSubscription(): Promise<void> {
+    if (this.userSubscriptionForm.invalid) return;
+
+    this.isLoading.set(true);
+    try {
+      const formData = this.userSubscriptionForm.value;
+      
+      // Ensure proper data types for API
+      const processedData = {
+        user_id: Number(formData.user_id),
+        subscription_plan_id: Number(formData.subscription_plan_id),
+        amount_paid: formData.amount_paid ? Number(formData.amount_paid) : 0,
+        status: formData.status,
+        payment_method: formData.payment_method,
+        transaction_id: formData.transaction_id
+        // Remove starts_at and expires_at - let backend calculate based on plan duration
+      };
+      
+      console.log('Sending subscription data:', processedData);
+      
+      if (this.selectedUserSubscription()) {
+        // Update existing subscription - use the same processed data without dates
+        await firstValueFrom(this.subscriptionService.updateUserSubscription(this.selectedUserSubscription()!.id, processedData));
+        this.messageService.add({
+          severity: 'success',
+          summary: 'Success',
+          detail: 'User subscription updated successfully'
+        });
+      } else {
+        // Create new subscription
+        await firstValueFrom(this.subscriptionService.createUserSubscription(processedData));
+        this.messageService.add({
+          severity: 'success',
+          summary: 'Success',
+          detail: 'User subscription created successfully'
+        });
+      }
+      
+      this.showUserSubscriptionDialog.set(false);
+      await this.loadUserSubscriptions();
+      await this.loadUserSubscriptionStats();
+    } catch (error) {
+      console.error('Subscription creation error:', error);
+      this.messageService.add({
+        severity: 'error',
+        summary: 'Error',
+        detail: 'Failed to save user subscription'
+      });
+    } finally {
+      this.isLoading.set(false);
+    }
+  }
+
+  async cancelUserSubscription(subscription: UserSubscription): Promise<void> {
+    this.confirmationService.confirm({
+      message: `Are you sure you want to cancel this subscription?`,
+      header: 'Confirm Cancellation',
+      icon: 'pi pi-exclamation-triangle',
+      accept: async () => {
+        this.isLoading.set(true);
+        try {
+          await firstValueFrom(this.subscriptionService.cancelUserSubscription(subscription.id));
+          this.messageService.add({
+            severity: 'success',
+            summary: 'Success',
+            detail: 'User subscription cancelled successfully'
+          });
+          await this.loadUserSubscriptions();
+          await this.loadUserSubscriptionStats();
+        } catch (error) {
+          this.messageService.add({
+            severity: 'error',
+            summary: 'Error',
+            detail: 'Failed to cancel user subscription'
+          });
+        } finally {
+          this.isLoading.set(false);
+        }
+      }
+    });
+  }
+
+  // Utility Methods
+  getStatusSeverity(status: string): "success" | "info" | "warning" | "danger" | "secondary" | "contrast" | undefined {
+    switch (status) {
+      case 'active': return 'success';
+      case 'expired': return 'warning';
+      case 'cancelled': return 'danger';
+      default: return 'secondary';
+    }
+  }
+
+  getStatusDisplayName(status: string): string {
+    switch (status) {
+      case 'active': return 'Active';
+      case 'expired': return 'Expired';
+      case 'cancelled': return 'Cancelled';
+      default: return status;
+    }
+  }
+
+  formatDate(date: string): string {
+    return new Date(date).toLocaleDateString();
+  }
+
+  formatCurrency(amount: number): string {
+    return new Intl.NumberFormat('en-US', {
+      style: 'currency',
+      currency: 'USD'
+    }).format(amount);
+  }
+
+  // Dialog Methods
+  openPlanStatsDialog(): void {
+    this.showPlanStatsDialog.set(true);
+  }
+
+  openUserSubscriptionStatsDialog(): void {
+    this.showUserSubscriptionStatsDialog.set(true);
+  }
+
+  // Utility Methods
+  getFullName(): string {
+    const user = this.authService.currentUser();
+    return user ? `${user.name}` : 'Super Admin';
+  }
+
+  getActivePlanPercentage(): number {
+    const stats = this.planStats();
+    return stats.total > 0 ? Math.round((stats.active / stats.total) * 100) : 0;
+  }
+
+  getActiveSubscriptionPercentage(): number {
+    const stats = this.userSubscriptionStats();
+    return stats.total > 0 ? Math.round((stats.active / stats.total) * 100) : 0;
+  }
+}

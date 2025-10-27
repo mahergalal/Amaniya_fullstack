@@ -147,7 +147,19 @@ class WorkerProfileRepository implements WorkerProfileRepositoryInterface
      */
     public function searchPaginated(array $criteria, int $perPage = 15): LengthAwarePaginator
     {
-        $query = WorkerProfile::query()->with('user');
+        $query = WorkerProfile::query()
+            ->with(['user', 'user.activeSubscription', 'user.activeSubscription.subscriptionPlan'])
+            ->leftJoin('user_subscriptions', function ($join) {
+                $join->on('worker_profiles.user_id', '=', 'user_subscriptions.user_id')
+                     ->where('user_subscriptions.status', '=', 'active')
+                     ->where('user_subscriptions.expires_at', '>', now());
+            })
+            ->leftJoin('subscription_plans', 'user_subscriptions.subscription_plan_id', '=', 'subscription_plans.id')
+            ->select('worker_profiles.*', 
+                     'user_subscriptions.id as has_active_subscription',
+                     'subscription_plans.name as subscription_plan_name',
+                     'subscription_plans.slug as subscription_plan_slug',
+                     'subscription_plans.priority_order as subscription_priority_order');
 
         // Filter by ID if provided
         if (isset($criteria['id'])) {
@@ -331,7 +343,7 @@ class WorkerProfileRepository implements WorkerProfileRepositoryInterface
             $query->where('availability', $criteria['availability']);
         }
 
-        // Apply sorting with optimization
+        // Apply sorting with optimization - prioritize subscribed workers
         $sortBy = $criteria['sort_by'] ?? 'created_at';
         $sortDirection = $criteria['sort_direction'] ?? 'desc';
         
@@ -341,10 +353,16 @@ class WorkerProfileRepository implements WorkerProfileRepositoryInterface
             $sortBy = 'created_at';
         }
 
-        $query->orderBy($sortBy, $sortDirection);
+        // Always sort by subscription tier first (Platinum > Gold > Non-subscribed), then by the requested field
+        $query->orderByRaw('CASE 
+            WHEN subscription_plans.priority_order = 100 THEN 0 
+            WHEN subscription_plans.priority_order = 50 THEN 1 
+            ELSE 2 
+        END')
+              ->orderBy($sortBy, $sortDirection);
 
         // Add index hints for better performance
-        $query->select('worker_profiles.*'); // Only select needed columns
+        // Note: select is already defined above with subscription status
 
         return $query->paginate($perPage);
     }

@@ -23,9 +23,10 @@ class UserService implements UserServiceInterface
 
     public function getUsersPaginated(array $filters, int $perPage = 15, int $page = 1): LengthAwarePaginator
     {
-        // Build base query with optional filters
+        // Build base query with optional filters and subscription information
         /** @var Builder $query */
-        $query = User::query()->with(['workerProfile', 'company']);
+        $query = User::query()
+            ->with(['workerProfile', 'company', 'activeSubscription.subscriptionPlan']);
 
         if (!empty($filters['search'])) {
             $search = $filters['search'];
@@ -43,7 +44,25 @@ class UserService implements UserServiceInterface
         $sortDirection = strtolower($filters['sort_direction'] ?? 'desc') === 'asc' ? 'asc' : 'desc';
         $query->orderBy($sortBy, $sortDirection);
 
-        return $query->paginate($perPage, ['*'], 'page', $page);
+        $users = $query->paginate($perPage, ['*'], 'page', $page);
+
+        // Add subscription information to each user
+        $users->getCollection()->transform(function ($user) {
+            if ($user->activeSubscription) {
+                $user->subscription_plan_name = $user->activeSubscription->subscriptionPlan->name;
+                $user->subscription_plan_slug = $user->activeSubscription->subscriptionPlan->slug;
+                $user->subscription_priority_order = $user->activeSubscription->subscriptionPlan->priority_order;
+                $user->subscription_status = $user->activeSubscription->status;
+            } else {
+                $user->subscription_plan_name = null;
+                $user->subscription_plan_slug = null;
+                $user->subscription_priority_order = null;
+                $user->subscription_status = null;
+            }
+            return $user;
+        });
+
+        return $users;
     }
 
     public function getUserById(int $id): ?User

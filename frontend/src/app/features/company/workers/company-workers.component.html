@@ -660,9 +660,22 @@
                       </div>
                     </div>
                     
-                    <!-- Featured Badge -->
+                    <!-- Featured Badge 
                     <div *ngIf="isFeaturedWorker(worker)" class="featured-badge">
                       <i class="pi pi-star-fill"></i>
+                    </div>-->
+                    
+                    <!-- Subscription Status Badge -->
+                    <div *ngIf="worker.has_active_subscription" 
+                         class="subscription-badge"
+                         [class.platinum-badge]="worker.subscription_tier === 'platinum'"
+                         [class.gold-badge]="worker.subscription_tier === 'gold'">
+                      <i class="pi" 
+                         [class.pi-crown]="worker.subscription_tier === 'platinum'"
+                         [class.pi-star-fill]="worker.subscription_tier === 'gold'"></i>
+                      <span class="subscription-text">
+                        {{ worker.subscription_tier === 'platinum' ? 'Platinum' : 'Gold' }}
+                      </span>
                     </div>
                     
                     <!-- Online Status -->

@@ -1,0 +1,103 @@
+import { Injectable, inject } from '@angular/core';
+import { Observable } from 'rxjs';
+import { ApiService } from './api.service';
+import { ApiResponse } from '../models/api-response.model';
+import { 
+  SubscriptionPlan, 
+  UserSubscription, 
+  SubscriptionStats, 
+  UserSubscriptionStats,
+  CreateSubscriptionPlanRequest,
+  UpdateSubscriptionPlanRequest,
+  CreateUserSubscriptionRequest,
+  UpdateUserSubscriptionRequest
+} from '../models/subscription.model';
+
+@Injectable({
+  providedIn: 'root'
+})
+export class SubscriptionService {
+  private apiService = inject(ApiService);
+
+  // Subscription Plans
+  getActivePlans(): Observable<ApiResponse<SubscriptionPlan[]>> {
+    return this.apiService.get('/subscriptions/plans/active');
+  }
+
+  getAllPlans(page: number = 1, limit: number = 15): Observable<ApiResponse<SubscriptionPlan[]>> {
+    return this.apiService.get('/subscriptions/plans', { page, limit });
+  }
+
+  getPlanById(id: number): Observable<ApiResponse<SubscriptionPlan>> {
+    return this.apiService.get(`/subscriptions/plans/${id}`);
+  }
+
+  createPlan(plan: CreateSubscriptionPlanRequest): Observable<ApiResponse<SubscriptionPlan>> {
+    return this.apiService.post('/subscriptions/plans', plan);
+  }
+
+  updatePlan(id: number, plan: UpdateSubscriptionPlanRequest): Observable<ApiResponse<SubscriptionPlan>> {
+    return this.apiService.put(`/subscriptions/plans/${id}`, plan);
+  }
+
+  deletePlan(id: number): Observable<ApiResponse<void>> {
+    return this.apiService.delete(`/subscriptions/plans/${id}`);
+  }
+
+  togglePlanStatus(id: number): Observable<ApiResponse<SubscriptionPlan>> {
+    return this.apiService.patch(`/subscriptions/plans/${id}/toggle-status`, {});
+  }
+
+  getPlanStats(): Observable<ApiResponse<SubscriptionStats>> {
+    return this.apiService.get('/subscriptions/plans-stats');
+  }
+
+  // User Subscriptions
+  getAllUserSubscriptions(page: number = 1, limit: number = 15): Observable<ApiResponse<UserSubscription[]>> {
+    return this.apiService.get('/subscriptions/user-subscriptions', { page, limit });
+  }
+
+  getUserSubscriptions(userId: number): Observable<ApiResponse<UserSubscription[]>> {
+    return this.apiService.get(`/subscriptions/user-subscriptions/user/${userId}`);
+  }
+
+  getUserActiveSubscription(userId: number): Observable<ApiResponse<UserSubscription | null>> {
+    return this.apiService.get(`/subscriptions/user-subscriptions/user/${userId}/active`);
+  }
+
+  getMySubscriptions(): Observable<ApiResponse<UserSubscription[]>> {
+    return this.apiService.get('/subscriptions/my-subscriptions');
+  }
+
+  getMyActiveSubscription(): Observable<ApiResponse<UserSubscription | null>> {
+    return this.apiService.get('/subscriptions/my-subscription');
+  }
+
+  createUserSubscription(subscription: CreateUserSubscriptionRequest): Observable<ApiResponse<UserSubscription>> {
+    return this.apiService.post('/subscriptions/user-subscriptions', subscription);
+  }
+
+  updateUserSubscription(id: number, subscription: UpdateUserSubscriptionRequest): Observable<ApiResponse<UserSubscription>> {
+    return this.apiService.put(`/subscriptions/user-subscriptions/${id}`, subscription);
+  }
+
+  deleteUserSubscription(id: number): Observable<ApiResponse<void>> {
+    return this.apiService.delete(`/subscriptions/user-subscriptions/${id}`);
+  }
+
+  cancelUserSubscription(id: number, reason?: string): Observable<ApiResponse<UserSubscription>> {
+    return this.apiService.patch(`/subscriptions/user-subscriptions/${id}/cancel`, { reason });
+  }
+
+  extendUserSubscription(id: number, months: number): Observable<ApiResponse<UserSubscription>> {
+    return this.apiService.patch(`/subscriptions/user-subscriptions/${id}/extend`, { months });
+  }
+
+  getUserSubscriptionStats(): Observable<ApiResponse<UserSubscriptionStats>> {
+    return this.apiService.get('/subscriptions/user-subscriptions-stats');
+  }
+
+  getExpiringSubscriptions(days: number = 7): Observable<ApiResponse<UserSubscription[]>> {
+    return this.apiService.get('/subscriptions/user-subscriptions/expiring', { days });
+  }
+}

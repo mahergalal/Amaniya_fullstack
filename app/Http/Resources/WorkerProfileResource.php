@@ -149,6 +149,17 @@ class WorkerProfileResource extends JsonResource
                 new UserResource($this->user)
             ),
             
+            // Subscription status
+            'has_active_subscription' => $this->has_active_subscription ?? false,
+            'subscription_status' => $this->when(
+                $this->relationLoaded('user') && $this->user?->relationLoaded('activeSubscription'),
+                $this->user?->activeSubscription ? 'active' : 'inactive'
+            ),
+            'subscription_plan_name' => $this->subscription_plan_name,
+            'subscription_plan_slug' => $this->subscription_plan_slug,
+            'subscription_priority_order' => $this->subscription_priority_order,
+            'subscription_tier' => $this->getSubscriptionTier(),
+            
             // Application statistics (only for own profile or admin)
             'applications_summary' => $this->when(
                 $this->isOwnProfile($request) || $request->user()?->isAdmin(),
@@ -350,5 +361,23 @@ class WorkerProfileResource extends JsonResource
 
         // If no match found, return the original value
         return $professionValue;
+    }
+
+    /**
+     * Get the subscription tier based on priority order.
+     */
+    private function getSubscriptionTier(): ?string
+    {
+        if (!$this->has_active_subscription) {
+            return null;
+        }
+
+        $priorityOrder = $this->subscription_priority_order;
+        
+        return match ($priorityOrder) {
+            100 => 'platinum',
+            50 => 'gold',
+            default => 'basic'
+        };
     }
 }

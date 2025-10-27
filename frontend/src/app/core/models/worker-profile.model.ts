@@ -98,6 +98,14 @@ export interface WorkerProfile {
   updated_at: string;
   full_name?: string;
   experience_level?: string;
+  // Subscription status
+  has_active_subscription?: boolean;
+  subscription_status?: 'active' | 'inactive';
+  subscription_plan_name?: string;
+  subscription_plan_slug?: string;
+  subscription_priority_order?: number;
+  subscription_tier?: 'platinum' | 'gold' | 'basic' | null;
+  
   // User relationship (when loaded)
   user?: {
     id: number;

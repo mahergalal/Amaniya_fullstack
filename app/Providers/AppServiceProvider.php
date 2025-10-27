@@ -11,7 +11,9 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        //
+        // Register application services
+        $this->app->singleton(\App\Application\Services\UserSubscriptionService::class);
+        $this->app->singleton(\App\Application\Services\SubscriptionPlanService::class);
     }
 
     /**

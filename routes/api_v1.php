@@ -304,6 +304,57 @@ Route::prefix('notifications')->middleware(['auth:api'])->group(function () {
 
 /*
 |--------------------------------------------------------------------------
+| Subscription Management Routes
+|--------------------------------------------------------------------------
+*/
+// Public subscription plans (for workers to view)
+Route::prefix('subscriptions')->group(function () {
+    Route::get('plans/active', function(Request $request) {
+        return app(App\Http\Controllers\Api\V1\SubscriptionPlanController::class)->index($request->merge(['active_only' => true]));
+    })->name('subscriptions.plans.active');
+});
+
+Route::prefix('subscriptions')->middleware(['auth:api'])->group(function () {
+    // Subscription Plans (admin only)
+    Route::middleware('permission:admin:manage-settings')->group(function () {
+        Route::get('plans', [App\Http\Controllers\Api\V1\SubscriptionPlanController::class, 'index'])->name('subscriptions.plans.index');
+        Route::post('plans', [App\Http\Controllers\Api\V1\SubscriptionPlanController::class, 'store'])->name('subscriptions.plans.store');
+        Route::get('plans/{subscription_plan}', [App\Http\Controllers\Api\V1\SubscriptionPlanController::class, 'show'])->name('subscriptions.plans.show');
+        Route::put('plans/{subscription_plan}', [App\Http\Controllers\Api\V1\SubscriptionPlanController::class, 'update'])->name('subscriptions.plans.update');
+        Route::delete('plans/{subscription_plan}', [App\Http\Controllers\Api\V1\SubscriptionPlanController::class, 'destroy'])->name('subscriptions.plans.destroy');
+        Route::patch('plans/{subscription_plan}/toggle-status', [App\Http\Controllers\Api\V1\SubscriptionPlanController::class, 'toggleStatus'])->name('subscriptions.plans.toggle-status');
+        Route::get('plans-stats', [App\Http\Controllers\Api\V1\SubscriptionPlanController::class, 'stats'])->name('subscriptions.plans.stats');
+    });
+    
+    // User Subscriptions (admin only)
+    Route::middleware('permission:admin:manage-settings')->group(function () {
+        Route::get('user-subscriptions', [App\Http\Controllers\Api\V1\UserSubscriptionController::class, 'index'])->name('subscriptions.user-subscriptions.index');
+        Route::post('user-subscriptions', [App\Http\Controllers\Api\V1\UserSubscriptionController::class, 'store'])->name('subscriptions.user-subscriptions.store');
+        Route::get('user-subscriptions/{user_subscription}', [App\Http\Controllers\Api\V1\UserSubscriptionController::class, 'show'])->name('subscriptions.user-subscriptions.show');
+        Route::put('user-subscriptions/{user_subscription}', [App\Http\Controllers\Api\V1\UserSubscriptionController::class, 'update'])->name('subscriptions.user-subscriptions.update');
+        Route::delete('user-subscriptions/{user_subscription}', [App\Http\Controllers\Api\V1\UserSubscriptionController::class, 'destroy'])->name('subscriptions.user-subscriptions.destroy');
+        Route::patch('user-subscriptions/{user_subscription}/cancel', [App\Http\Controllers\Api\V1\UserSubscriptionController::class, 'cancel'])->name('subscriptions.user-subscriptions.cancel');
+        Route::patch('user-subscriptions/{user_subscription}/extend', [App\Http\Controllers\Api\V1\UserSubscriptionController::class, 'extend'])->name('subscriptions.user-subscriptions.extend');
+        Route::patch('user-subscriptions/{user}/toggle-status', [App\Http\Controllers\Api\V1\UserSubscriptionController::class, 'toggleStatus'])->name('subscriptions.user-subscriptions.toggle-status');
+        Route::get('user-subscriptions/user/{user}', [App\Http\Controllers\Api\V1\UserSubscriptionController::class, 'getUserSubscriptions'])->name('subscriptions.user-subscriptions.user');
+        Route::get('user-subscriptions/user/{user}/active', [App\Http\Controllers\Api\V1\UserSubscriptionController::class, 'getUserActiveSubscription'])->name('subscriptions.user-subscriptions.user-active');
+        Route::get('user-subscriptions-stats', [App\Http\Controllers\Api\V1\UserSubscriptionController::class, 'stats'])->name('subscriptions.user-subscriptions.stats');
+        Route::get('user-subscriptions/expiring', [App\Http\Controllers\Api\V1\UserSubscriptionController::class, 'expiring'])->name('subscriptions.user-subscriptions.expiring');
+    });
+    
+    // User's own subscription (for workers)
+    Route::get('my-subscription', function(Request $request) {
+        $userId = auth()->id();
+        return app(App\Http\Controllers\Api\V1\UserSubscriptionController::class)->getUserActiveSubscription($userId);
+    })->name('subscriptions.my-subscription');
+    Route::get('my-subscriptions', function(Request $request) {
+        $userId = auth()->id();
+        return app(App\Http\Controllers\Api\V1\UserSubscriptionController::class)->getUserSubscriptions($userId);
+    })->name('subscriptions.my-subscriptions');
+});
+
+/*
+|--------------------------------------------------------------------------
 | Enum Routes (Public)
 |--------------------------------------------------------------------------
 */

@@ -24,6 +24,11 @@ export interface User {
     id: number;
     name: string;
   };
+  // Subscription information
+  subscription_plan_name?: string;
+  subscription_plan_slug?: string;
+  subscription_status?: 'active' | 'inactive';
+  subscription_priority_order?: number;
 }
 
 export interface AuthResponse {

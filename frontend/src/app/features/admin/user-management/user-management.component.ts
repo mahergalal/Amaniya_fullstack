@@ -18,6 +18,7 @@ import { CheckboxModule } from 'primeng/checkbox';
 import { TooltipModule } from 'primeng/tooltip';
 import { MenuModule } from 'primeng/menu';
 import { ContextMenuModule } from 'primeng/contextmenu';
+import { ToggleButtonModule } from 'primeng/togglebutton';
 import { MessageService, ConfirmationService, MenuItem } from 'primeng/api';
 import { AuthService } from '../../../core/services/auth.service';
 import { ApiService } from '../../../core/services/api.service';
@@ -78,6 +79,7 @@ interface Permission {
     TooltipModule,
     MenuModule,
     ContextMenuModule,
+    ToggleButtonModule,
     HeaderComponent,
     FooterComponent
   ],
@@ -1169,5 +1171,59 @@ export class UserManagementComponent implements OnInit {
     ];
     
     this.permissions.set(mockPermissions);
+  }
+
+  async toggleSubscriptionStatus(user: User, event: any): Promise<void> {
+    if (!user.subscription_plan_name) {
+      this.messageService.add({
+        severity: 'warn',
+        summary: 'No Subscription',
+        detail: 'User does not have a subscription to toggle'
+      });
+      return;
+    }
+
+    try {
+      this.isLoading.set(true);
+      
+      const newStatus = event.value ? 'active' : 'inactive';
+      
+      // Call API to update subscription status
+      const response = await firstValueFrom(
+        this.apiService.patch(`/user-subscriptions/${user.id}/toggle-status`, {
+          status: newStatus
+        })
+      );
+
+      if (response.success) {
+        // Update the user object in the local array
+        const userIndex = this.users().findIndex(u => u.id === user.id);
+        if (userIndex !== -1) {
+          const updatedUsers = [...this.users()];
+          updatedUsers[userIndex] = {
+            ...updatedUsers[userIndex],
+            subscription_status: newStatus
+          };
+          this.users.set(updatedUsers);
+        }
+
+        this.messageService.add({
+          severity: 'success',
+          summary: 'Subscription Updated',
+          detail: `Subscription status changed to ${newStatus}`
+        });
+      }
+    } catch (error) {
+      this.messageService.add({
+        severity: 'error',
+        summary: 'Update Failed',
+        detail: 'Failed to update subscription status'
+      });
+      
+      // Revert the toggle button state
+      event.value = !event.value;
+    } finally {
+      this.isLoading.set(false);
+    }
   }
 }

@@ -758,12 +758,8 @@ export class SuperadminDashboardComponent implements OnInit {
     });
   }
 
-  openAnalytics(): void {
-    this.messageService.add({
-      severity: 'info',
-      summary: 'Analytics',
-      detail: 'Analytics dashboard coming soon!'
-    });
+  openSubscriptionManagement(): void {
+    this.router.navigate(['/superadmin/subscriptions']);
   }
 
   // Advanced Filter Methods

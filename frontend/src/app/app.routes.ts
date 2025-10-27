@@ -107,6 +107,10 @@ export const routes: Routes = [
         loadComponent: () => import('./features/worker/applications/worker-applications.component').then(m => m.WorkerApplicationsComponent)
       },
       {
+        path: 'subscriptions',
+        loadComponent: () => import('./features/worker/subscription-plans/subscription-plans.component').then(m => m.SubscriptionPlansComponent)
+      },
+      {
         path: '',
         redirectTo: 'dashboard',
         pathMatch: 'full'
@@ -213,6 +217,10 @@ export const routes: Routes = [
       {
         path: 'users',
         loadComponent: () => import('./features/admin/user-management/user-management.component').then(m => m.UserManagementComponent)
+      },
+      {
+        path: 'subscriptions',
+        loadComponent: () => import('./features/admin/subscription-management/subscription-management.component').then(m => m.SubscriptionManagementComponent)
       },
       {
         path: '',

@@ -17,6 +17,11 @@ Route::get('/', function () {
     return view('welcome');
 });
 
+// Simple login route to prevent authentication errors
+Route::get('/login', function () {
+    return response()->json(['message' => 'Please use API authentication'], 401);
+})->name('login');
+
 // Test route for Google OAuth (for testing purposes)
 Route::get('/test-google-oauth', function () {
     $workerUrl = url('/api/v1/auth/google?role=worker');

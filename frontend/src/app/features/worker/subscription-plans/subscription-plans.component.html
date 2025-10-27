@@ -1,0 +1,127 @@
+<div class="subscription-plans">
+  <!-- Header -->
+  <div class="text-center mb-8">
+    <h1 class="text-4xl font-bold text-slate-900 dark:text-white mb-4">
+      Choose Your Subscription Plan
+    </h1>
+    <p class="text-xl text-slate-600 dark:text-slate-400 max-w-2xl mx-auto">
+      Boost your visibility and get priority placement in job listings with our premium subscription plans
+    </p>
+  </div>
+
+  <!-- Plans Grid -->
+  <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 max-w-6xl mx-auto">
+    @for (plan of plans(); track plan.id) {
+      <p-card 
+        class="subscription-plan-card"
+        [class.featured]="plan.priority_order >= 100"
+        [class.popular]="plan.priority_order >= 50 && plan.priority_order < 100">
+        
+        <!-- Plan Header -->
+        <div class="text-center mb-6">
+          <div class="flex items-center justify-center gap-3 mb-4">
+            <div 
+              class="w-16 h-16 rounded-full flex items-center justify-center"
+              [class]="plan.priority_order >= 100 ? 'bg-gradient-to-br from-purple-500 to-purple-600' : 
+                       plan.priority_order >= 50 ? 'bg-gradient-to-br from-amber-500 to-amber-600' : 
+                       'bg-gradient-to-br from-blue-500 to-blue-600'">
+              <i 
+                class="text-white text-2xl"
+                [class]="plan.priority_order >= 100 ? 'pi pi-crown' : 
+                         plan.priority_order >= 50 ? 'pi pi-star' : 
+                         'pi pi-tag'">
+              </i>
+            </div>
+            <div>
+              <h3 class="text-2xl font-bold text-slate-900 dark:text-white">
+                {{ plan.name }}
+              </h3>
+              <p-tag 
+                [value]="getPlanBadgeValue(plan.priority_order)" 
+                [severity]="getPlanBadgeSeverity(plan.priority_order)"
+                class="text-xs">
+              </p-tag>
+            </div>
+          </div>
+          
+          <div class="mb-4">
+            <div class="text-4xl font-bold text-slate-900 dark:text-white mb-2">
+              {{ plan.formatted_price }}
+            </div>
+            <div class="text-slate-600 dark:text-slate-400">
+              {{ plan.duration_text }}
+            </div>
+          </div>
+          
+          <p class="text-slate-600 dark:text-slate-400 text-sm mb-6">
+            {{ plan.description }}
+          </p>
+        </div>
+
+        <!-- Features List -->
+        <div class="mb-8">
+          <h4 class="font-semibold text-slate-900 dark:text-white mb-4">What's included:</h4>
+          <ul class="space-y-3">
+            @for (feature of plan.features; track $index) {
+              <li class="flex items-start gap-3">
+                <i class="pi pi-check-circle text-green-500 mt-1"></i>
+                <span class="text-slate-700 dark:text-slate-300 text-sm">{{ feature }}</span>
+              </li>
+            }
+          </ul>
+        </div>
+
+        <!-- Action Button -->
+        <div class="text-center">
+          <button 
+            pButton 
+            [label]="'Choose ' + plan.name"
+            [class]="plan.priority_order >= 100 ? 'p-button-lg w-full' : 
+                     plan.priority_order >= 50 ? 'p-button-lg w-full' : 
+                     'p-button-outlined p-button-lg w-full'"
+            [loading]="isLoading()"
+            (click)="selectPlan(plan)">
+          </button>
+        </div>
+      </p-card>
+    }
+  </div>
+
+  <!-- Additional Info -->
+  <div class="text-center mt-12">
+    <div class="bg-slate-50 dark:bg-slate-800/50 rounded-lg p-6 max-w-4xl mx-auto">
+      <h3 class="text-xl font-semibold text-slate-900 dark:text-white mb-4">
+        Why Choose Our Subscription Plans?
+      </h3>
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <div class="text-center">
+          <div class="w-12 h-12 bg-blue-100 dark:bg-blue-900/30 rounded-full flex items-center justify-center mx-auto mb-3">
+            <i class="pi pi-eye text-blue-600 dark:text-blue-400 text-xl"></i>
+          </div>
+          <h4 class="font-semibold text-slate-900 dark:text-white mb-2">Increased Visibility</h4>
+          <p class="text-sm text-slate-600 dark:text-slate-400">
+            Your profile appears at the top of search results and gets more views from employers
+          </p>
+        </div>
+        <div class="text-center">
+          <div class="w-12 h-12 bg-green-100 dark:bg-green-900/30 rounded-full flex items-center justify-center mx-auto mb-3">
+            <i class="pi pi-star text-green-600 dark:text-green-400 text-xl"></i>
+          </div>
+          <h4 class="font-semibold text-slate-900 dark:text-white mb-2">Priority Placement</h4>
+          <p class="text-sm text-slate-600 dark:text-slate-400">
+            Get featured in job listings and stand out from other candidates
+          </p>
+        </div>
+        <div class="text-center">
+          <div class="w-12 h-12 bg-purple-100 dark:bg-purple-900/30 rounded-full flex items-center justify-center mx-auto mb-3">
+            <i class="pi pi-chart-line text-purple-600 dark:text-purple-400 text-xl"></i>
+          </div>
+          <h4 class="font-semibold text-slate-900 dark:text-white mb-2">Analytics Dashboard</h4>
+          <p class="text-sm text-slate-600 dark:text-slate-400">
+            Track your profile performance and application success rates
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
