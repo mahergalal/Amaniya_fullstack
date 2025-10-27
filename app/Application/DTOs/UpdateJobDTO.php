@@ -19,6 +19,7 @@ class UpdateJobDTO
         public readonly ?string $country = null,
         public readonly ?string $city = null,
         public readonly ?string $type = null,
+        public readonly ?string $category = null,
         public readonly ?string $status = null
     ) {}
 
@@ -37,6 +38,7 @@ class UpdateJobDTO
             country: $data['country'] ?? null,
             city: $data['city'] ?? null,
             type: $data['type'] ?? null,
+            category: $data['category'] ?? null,
             status: $data['status'] ?? null
         );
     }
@@ -56,6 +58,7 @@ class UpdateJobDTO
             'country' => $this->country,
             'city' => $this->city,
             'type' => $this->type,
+            'category' => $this->category,
             'status' => $this->status,
         ], fn($value) => $value !== null);
     }

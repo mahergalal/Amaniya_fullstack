@@ -265,7 +265,8 @@ class JobController extends BaseController
      *             @OA\Property(property="salary_min", type="integer", example=55000),
      *             @OA\Property(property="salary_max", type="integer", example=85000),
      *             @OA\Property(property="location", type="string", example="Remote"),
-     *             @OA\Property(property="type", type="string", enum={"full_time", "part_time", "contract", "freelance"}, example="full_time")
+     *             @OA\Property(property="type", type="string", enum={"full_time", "part_time", "contract", "freelance"}, example="full_time"),
+     *             @OA\Property(property="category", type="string", enum={"top_management", "accounts_tax", "banking_financial_services", "construction", "hr_industrial_relations", "it_software", "sales_business_development", "marketing", "healthcare", "education", "engineering", "customer_service"}, example="it_software")
      *         )
      *     ),
      *     @OA\Response(

@@ -12,7 +12,7 @@ import { CardModule } from 'primeng/card';
 import { MessageService } from 'primeng/api';
 import { JobService } from '../../../core/services/job.service';
 import { EnumService, EnumOption } from '../../../core/services/enum.service';
-import { Job, JobType, JobStatus } from '../../../core/models';
+import { Job, JobType, JobStatus, JobCategory, JobCategoryOptions } from '../../../core/models';
 
 @Component({
   selector: 'app-job-details-dialog',
@@ -65,6 +65,11 @@ export class JobDetailsDialogComponent implements OnChanges {
     { label: 'Closed', value: JobStatus.CLOSED }
   ];
 
+  jobCategories = [
+    { label: 'Select Category', value: null },
+    ...JobCategoryOptions
+  ];
+
   constructor() {
     this.initializeForm();
     this.loadCountries();
@@ -81,6 +86,7 @@ export class JobDetailsDialogComponent implements OnChanges {
       country: ['', [Validators.required]],
       city: ['', [Validators.required]],
       type: ['', [Validators.required]],
+      category: [null], // Optional category
       status: ['', [Validators.required]]
     }, { validators: this.salaryRangeValidator });
   }
@@ -128,6 +134,7 @@ export class JobDetailsDialogComponent implements OnChanges {
       country: job.country,
       city: job.city,
       type: job.type,
+      category: job.category,
       status: job.status
     });
   }
@@ -173,6 +180,7 @@ export class JobDetailsDialogComponent implements OnChanges {
       country: formValue.country,
       city: formValue.city,
       type: formValue.type,
+      category: formValue.category,
       status: formValue.status
     };
 

@@ -21,6 +21,7 @@ import { JobService } from '../../../core/services/job.service';
 import { ApplicationService } from '../../../core/services/application.service';
 import { WorkerProfileService } from '../../../core/services/worker-profile.service';
 import { Job, Application, WorkerProfile } from '../../../core/models';
+import { FormattingUtil } from '../../../core/utils/formatting.util';
 
 @Component({
   selector: 'app-worker-dashboard',
@@ -673,6 +674,10 @@ export class WorkerDashboardComponent implements OnInit {
       };
       this.profileService.profile.set(updatedProfile);
     }
+  }
+
+  formatIndustry(industry: string | undefined): string {
+    return FormattingUtil.formatIndustry(industry);
   }
 }
 

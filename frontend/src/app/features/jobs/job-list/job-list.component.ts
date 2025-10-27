@@ -1,7 +1,7 @@
 import { Component, inject, OnInit, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterModule, ActivatedRoute, Router } from '@angular/router';
-import { FormBuilder, FormGroup, ReactiveFormsModule, FormsModule } from '@angular/forms';
+import { FormBuilder, FormGroup, ReactiveFormsModule, FormsModule, Validators, AbstractControl, ValidationErrors } from '@angular/forms';
 import { InputTextModule } from 'primeng/inputtext';
 import { ButtonModule } from 'primeng/button';
 import { DropdownModule } from 'primeng/dropdown';
@@ -10,13 +10,18 @@ import { CheckboxModule } from 'primeng/checkbox';
 import { PaginatorModule, PaginatorState } from 'primeng/paginator';
 import { SkeletonModule } from 'primeng/skeleton';
 import { CardModule } from 'primeng/card';
+import { TagModule } from 'primeng/tag';
+import { DialogModule } from 'primeng/dialog';
+import { InputTextareaModule } from 'primeng/inputtextarea';
+import { MessageModule } from 'primeng/message';
+import { ToastModule } from 'primeng/toast';
+import { MessageService } from 'primeng/api';
 import { HeaderComponent } from '../../../shared/components/header/header.component';
 import { FooterComponent } from '../../../shared/components/footer/footer.component';
-import { JobCardComponent } from '../../../shared/components/job-card/job-card.component';
 import { JobService } from '../../../core/services/job.service';
 import { ApplicationService } from '../../../core/services/application.service';
 import { AuthService } from '../../../core/services/auth.service';
-import { Job, JobType, JobsApiResponse } from '../../../core/models';
+import { Job, JobType, JobsApiResponse, JobCategory, JobCategoryOptions, PopularJobCategories } from '../../../core/models';
 
 @Component({
   selector: 'app-job-list',
@@ -34,10 +39,15 @@ import { Job, JobType, JobsApiResponse } from '../../../core/models';
     PaginatorModule,
     SkeletonModule,
     CardModule,
+    TagModule,
+    DialogModule,
+    InputTextareaModule,
+    MessageModule,
+    ToastModule,
     HeaderComponent,
-    FooterComponent,
-    JobCardComponent
+    FooterComponent
   ],
+  providers: [MessageService],
   templateUrl: './job-list.component.html',
   styleUrl: './job-list.component.scss'
 })
@@ -48,6 +58,7 @@ export class JobListComponent implements OnInit {
   private authService = inject(AuthService);
   private route = inject(ActivatedRoute);
   private router = inject(Router);
+  private messageService = inject(MessageService);
 
   filterForm: FormGroup;
   jobs = signal<Job[]>([]);
@@ -69,28 +80,41 @@ export class JobListComponent implements OnInit {
     { label: 'Internship', value: JobType.INTERNSHIP }
   ];
 
-  popularLocations = [
-    'UAE', 'Saudi Arabia', 'Qatar', 'Kuwait', 'Oman', 'Bahrain',
-    'Abu Dhabi', 'Dubai', 'Sharjah', 'Riyadh', 'Doha', 'Kuwait City'
+  jobCategories = [
+    { label: 'All Categories', value: null },
+    ...JobCategoryOptions
   ];
 
-  popularCategories = [
-    'Top Management', 'Accounts / Tax', 'Banking / Financial Services',
-    'Construction', 'HR / Industrial Relations', 'IT / Software',
-    'Sales / Business Development', 'Marketing', 'Healthcare',
-    'Education', 'Engineering', 'Customer Service'
+  popularLocations = [
+    'United Arab Emirates', 'Saudi Arabia', 'Qatar', 'Kuwait', 'Oman', 'Bahrain',
+    'Egypt', 'Jordan', 'Lebanon', 'Iraq', 'Yemen', 'Libya'
   ];
+
+  popularCategories = PopularJobCategories.map(category => ({
+    label: JobCategoryOptions.find(opt => opt.value === category)?.label || category,
+    value: category
+  }));
 
   salaryRange = signal<number[]>([0, 200000]);
   activeFilters = signal<{key: string, label: string, value: any}[]>([]);
+  
+  showApplyDialog = signal<boolean>(false);
+  selectedJob = signal<Job | null>(null);
+  isApplying = signal<boolean>(false);
+  applyForm: FormGroup;
 
   constructor() {
     this.filterForm = this.fb.group({
       keyword: [''],
       location: [''],
       type: [null],
+      category: [null],
       salary_min: [0],
       salary_max: [200000]
+    });
+
+    this.applyForm = this.fb.group({
+      cover_letter: ['', [this.customCoverLetterValidator]]
     });
   }
 
@@ -112,6 +136,9 @@ export class JobListComponent implements OnInit {
       }
       if (params['type']) {
         this.filterForm.patchValue({ type: params['type'] });
+      }
+      if (params['category']) {
+        this.filterForm.patchValue({ category: params['category'] });
       }
       
       this.loadJobs();
@@ -168,6 +195,7 @@ export class JobListComponent implements OnInit {
       search: formValue.keyword ? this.toTitleCase(formValue.keyword.trim()) : undefined,
       location: formValue.location ? formValue.location.trim() : undefined,
       type: formValue.type,
+      category: formValue.category,
       salary_min: formValue.salary_min,
       salary_max: formValue.salary_max,
       page: this.currentPage(),
@@ -263,15 +291,177 @@ export class JobListComponent implements OnInit {
     }
   }
 
-  formatSalary(value: number): string {
-    return '$' + (value / 1000) + 'k';
+  formatSalary(min?: number, max?: number): string {
+    if (!min && !max) return 'Salary not specified';
+    if (min && max) {
+      return `$${(min / 1000).toFixed(0)}k - $${(max / 1000).toFixed(0)}k`;
+    }
+    if (min) return `$${(min / 1000).toFixed(0)}k+`;
+    if (max) return `Up to $${(max / 1000).toFixed(0)}k`;
+    return 'Salary not specified';
   }
 
-  onApplyJob(job: Job): void {
+  formatJobType(type: JobType): string {
+    const typeMap: { [key in JobType]: string } = {
+      [JobType.FULL_TIME]: 'Full Time',
+      [JobType.PART_TIME]: 'Part Time',
+      [JobType.CONTRACT]: 'Contract',
+      [JobType.FREELANCE]: 'Freelance',
+      [JobType.INTERNSHIP]: 'Internship'
+    };
+    return typeMap[type] || 'Unknown';
+  }
+
+  getJobTypeColor(type: JobType): "success" | "info" | "warning" | "danger" | "secondary" | "contrast" {
+    const colorMap: { [key in JobType]: "success" | "info" | "warning" | "danger" | "secondary" | "contrast" } = {
+      [JobType.FULL_TIME]: 'success',
+      [JobType.PART_TIME]: 'info',
+      [JobType.CONTRACT]: 'warning',
+      [JobType.FREELANCE]: 'contrast',
+      [JobType.INTERNSHIP]: 'secondary'
+    };
+    return colorMap[type] || 'secondary';
+  }
+
+  onCardClick(job: Job, event: Event): void {
+    // Check if the click came from a button or interactive element
+    const target = event.target as HTMLElement;
+    const isButton = target.closest('button') || target.closest('[role="button"]') || target.closest('.job-actions');
+    
+    // Debug logging
+    console.log('Card click detected:', {
+      target: target.tagName,
+      className: target.className,
+      isButton: !!isButton,
+      jobId: job.id,
+      isApplied: this.appliedJobIds().has(job.id),
+      targetText: target.textContent?.trim(),
+      parentElement: target.parentElement?.tagName,
+      parentClassName: target.parentElement?.className
+    });
+    
+    if (isButton) {
+      // Don't navigate if clicking on buttons
+      console.log('Click came from button, preventing navigation');
+      return;
+    }
+    
+    // Navigate to job details for card clicks
+    console.log('Navigating to job details');
+    this.onViewJob(job);
+  }
+
+  onAppliedButtonClick(job: Job, event: Event): void {
+    console.log('Applied button clicked!', {
+      jobId: job.id,
+      event: event,
+      target: event.target,
+      currentTarget: event.currentTarget
+    });
+    
+    // Stop all event propagation
+    event.stopPropagation();
+    event.preventDefault();
+    
+    // This should never happen since button is disabled, but just in case
+    console.log('Applied button click blocked - job already applied');
+    return;
+  }
+
+  onApplyJob(job: Job, event?: Event): void {
+    if (event) {
+      event.stopPropagation();
+    }
+    
+    // Prevent any action if job is already applied
+    if (this.appliedJobIds().has(job.id)) {
+      console.log('Job already applied, ignoring click');
+      return; // Already applied - button should be disabled but just in case
+    }
+    
+    if (!this.isAuthenticated()) {
+      this.router.navigate(['/auth/login']);
+      return;
+    }
+    
+    // Set selected job and show dialog
+    this.selectedJob.set(job);
+    this.showApplyDialog.set(true);
+    this.applyForm.reset();
+  }
+
+  onSubmitApplication(): void {
+    if (this.applyForm.valid && this.selectedJob()) {
+      const coverLetter = this.applyForm.get('cover_letter')?.value?.trim() || null;
+      this.submitApplication(this.selectedJob()!.id, coverLetter);
+    }
+  }
+
+  private submitApplication(jobId: number, coverLetter: string): void {
+    this.isApplying.set(true);
+    
+    this.applicationService.applyForJob(jobId, coverLetter).subscribe({
+      next: (response: any) => {
+        console.log('Application submitted successfully:', response);
+        
+        // Add job to applied jobs set
+        const currentAppliedIds = this.appliedJobIds();
+        currentAppliedIds.add(jobId);
+        this.appliedJobIds.set(new Set(currentAppliedIds));
+        
+        // Update the specific job in the jobs list
+        const currentJobs = this.jobs();
+        const updatedJobs = currentJobs.map(job => 
+          job.id === jobId ? { ...job, user_has_applied: true } : job
+        );
+        this.jobs.set(updatedJobs);
+        
+        // Close dialog and show success message
+        this.showApplyDialog.set(false);
+        this.selectedJob.set(null);
+        this.isApplying.set(false);
+        
+        this.messageService.add({
+          severity: 'success',
+          summary: 'Success',
+          detail: 'Your application has been submitted successfully'
+        });
+      },
+      error: (error: any) => {
+        console.error('Error submitting application:', error);
+        this.isApplying.set(false);
+        
+        this.messageService.add({
+          severity: 'error',
+          summary: 'Error',
+          detail: error.message || 'Failed to submit application'
+        });
+      }
+    });
+  }
+
+  onViewDetailsClick(job: Job, event: Event): void {
+    console.log('View Details button clicked!', {
+      jobId: job.id,
+      event: event,
+      target: event.target,
+      currentTarget: event.currentTarget
+    });
+    
+    event.stopPropagation();
     this.router.navigate(['/jobs', job.id]);
   }
 
-  onViewJob(job: Job): void {
+  onViewJob(job: Job, event?: Event): void {
+    console.log('onViewJob called!', {
+      jobId: job.id,
+      event: event,
+      stackTrace: new Error().stack
+    });
+    
+    if (event) {
+      event.stopPropagation();
+    }
     this.router.navigate(['/jobs', job.id]);
   }
 
@@ -337,8 +527,8 @@ export class JobListComponent implements OnInit {
     this.onSearch();
   }
 
-  selectCategory(category: string): void {
-    this.filterForm.patchValue({ keyword: category });
+  selectCategory(category: any): void {
+    this.filterForm.patchValue({ category: category.value });
     this.onSearch();
   }
 
@@ -346,6 +536,18 @@ export class JobListComponent implements OnInit {
     return str.replace(/\w\S*/g, (txt) => {
       return txt.charAt(0).toUpperCase() + txt.substr(1).toLowerCase();
     });
+  }
+
+  // Custom validator for cover letter - only validates min length if content is provided
+  customCoverLetterValidator(control: AbstractControl): ValidationErrors | null {
+    const value = control.value;
+    if (!value || value.trim().length === 0) {
+      return null; // Valid - empty is allowed
+    }
+    if (value.trim().length < 50) {
+      return { minlength: { requiredLength: 50, actualLength: value.trim().length } };
+    }
+    return null; // Valid
   }
 }
 

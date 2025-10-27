@@ -16,6 +16,7 @@ import { JobCardComponent } from '../../../shared/components/job-card/job-card.c
 import { CompanyService } from '../../../core/services/company.service';
 import { AuthService } from '../../../core/services/auth.service';
 import { Company, Job } from '../../../core/models';
+import { FormattingUtil } from '../../../core/utils/formatting.util';
 
 @Component({
   selector: 'app-company-detail',
@@ -154,15 +155,7 @@ export class CompanyDetailComponent implements OnInit {
   }
 
   getCompanySizeLabel(size: string | undefined): string {
-    if (!size) return 'Unknown';
-    const labels: Record<string, string> = {
-      'startup': 'Startup (1-10 employees)',
-      'small': 'Small (11-50 employees)',
-      'medium': 'Medium (51-200 employees)',
-      'large': 'Large (201-1000 employees)',
-      'enterprise': 'Enterprise (1000+ employees)'
-    };
-    return labels[size] || 'Unknown';
+    return FormattingUtil.formatCompanySize(size);
   }
 
   getCompanySizeColor(size: string): 'success' | 'info' | 'warning' | 'danger' | 'secondary' {
@@ -174,6 +167,10 @@ export class CompanyDetailComponent implements OnInit {
       'enterprise': 'secondary'
     };
     return colors[size] || 'secondary';
+  }
+
+  formatIndustry(industry: string | undefined): string {
+    return FormattingUtil.formatIndustry(industry);
   }
 }
 

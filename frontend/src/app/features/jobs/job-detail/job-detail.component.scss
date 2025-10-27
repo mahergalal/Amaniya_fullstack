@@ -1,96 +1,92 @@
-// Professional styles for the job detail component with Dark Theme Support
+// Amaniya Workers Job Detail Component - Theme-Aware Styles
 :host {
   display: block;
   min-height: 100vh;
-  background-color: var(--bg-primary);
-  color: var(--text-primary);
+  background-color: var(--color-bg);
+  color: var(--color-text-primary);
   transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
 // Main content with theme support
 main {
-  background-color: var(--bg-primary);
+  background-color: var(--color-bg);
   min-height: 100vh;
   
-  .dark-theme & {
-    background: linear-gradient(180deg, #0f172a 0%, #1e293b 100%);
+  .dark & {
+    background: var(--color-bg);
   }
 }
 
-// Enhanced dialog styles with dark theme
+// Enhanced dialog styles with Amaniya theme
 ::ng-deep .apply-dialog {
   .p-dialog {
     border-radius: 12px !important;
-    box-shadow: 0 10px 25px var(--shadow-medium) !important;
-    border: 1px solid var(--border-primary) !important;
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1) !important;
+    border: 1px solid var(--color-border) !important;
     overflow: hidden;
-    background: var(--bg-elevated);
+    background: var(--color-surface);
     
-    .dark-theme & {
-      background: #1e293b;
-      border-color: #334155;
-      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.4) !important;
+    .dark & {
+      background: var(--color-surface);
+      border-color: var(--color-border);
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.3) !important;
     }
   }
 
   .p-dialog-header {
-    background: var(--bg-elevated) !important;
-    color: var(--text-primary) !important;
+    background: var(--color-surface) !important;
+    color: var(--color-text-primary) !important;
     padding: 1.5rem !important;
-    border-bottom: 1px solid var(--border-primary) !important;
+    border-bottom: 1px solid var(--color-border) !important;
     
-    .dark-theme & {
-      background: linear-gradient(135deg, #1e293b 0%, #1a2332 100%) !important;
-      border-bottom-color: #334155 !important;
+    .dark & {
+      background: var(--color-surface) !important;
+      border-bottom-color: var(--color-border) !important;
     }
   }
 
   .p-dialog-header .p-dialog-title {
     font-weight: 600 !important;
     font-size: 1.125rem !important;
-    color: var(--text-primary) !important;
+    color: var(--color-text-primary) !important;
   }
 
   .p-dialog-header .p-dialog-header-icon {
-    color: var(--text-secondary) !important;
+    color: var(--color-text-secondary) !important;
     transition: all 0.2s ease;
     
     &:hover {
-      color: var(--text-primary) !important;
+      color: var(--color-accent) !important;
       transform: scale(1.1);
-      
-      .dark-theme & {
-        color: #60a5fa !important;
-      }
     }
   }
 
   .p-dialog-content {
     padding: 1.5rem !important;
-    background: var(--bg-elevated) !important;
-    color: var(--text-primary);
+    background: var(--color-surface) !important;
+    color: var(--color-text-primary);
     
-    .dark-theme & {
-      background: #1e293b !important;
+    .dark & {
+      background: var(--color-surface) !important;
     }
   }
 
   .p-dialog-footer {
-    background: var(--bg-elevated) !important;
+    background: var(--color-surface) !important;
     padding: 1.5rem !important;
-    border-top: 1px solid var(--border-primary) !important;
+    border-top: 1px solid var(--color-border) !important;
     
-    .dark-theme & {
-      background: #1e293b !important;
-      border-top-color: #334155 !important;
+    .dark & {
+      background: var(--color-surface) !important;
+      border-top-color: var(--color-border) !important;
     }
   }
 }
 
-// Enhanced prose styles with dark theme
+// Enhanced prose styles with Amaniya theme
 .prose {
   h1, h2, h3, h4, h5, h6 {
-    color: var(--text-primary) !important;
+    color: var(--color-text-primary) !important;
     font-weight: 600 !important;
     margin-bottom: 0.75rem;
     transition: color 0.3s ease;
@@ -98,7 +94,7 @@ main {
   
   p {
     line-height: 1.6 !important;
-    color: var(--text-secondary) !important;
+    color: var(--color-text-secondary) !important;
     margin-bottom: 1rem;
     transition: color 0.3s ease;
   }
@@ -109,127 +105,112 @@ main {
     li {
       margin-bottom: 0.5rem !important;
       line-height: 1.6 !important;
-      color: var(--text-secondary) !important;
+      color: var(--color-text-secondary) !important;
       transition: color 0.3s ease;
     }
   }
   
   strong {
-    color: var(--text-primary) !important;
+    color: var(--color-text-primary) !important;
     font-weight: 600;
   }
   
   em {
-    color: var(--text-secondary) !important;
+    color: var(--color-text-secondary) !important;
     font-style: italic;
   }
   
   a {
-    color: var(--primary-color) !important;
+    color: var(--color-accent) !important;
     transition: color 0.2s ease;
     
     &:hover {
-      color: var(--primary-600) !important;
-      
-      .dark-theme & {
-        color: #3b82f6 !important;
-      }
+      color: var(--color-accent-hover) !important;
     }
   }
 }
 
-// Enhanced textarea styling with dark theme
+// Enhanced textarea styling with Amaniya theme
 ::ng-deep .p-inputtextarea {
-  border: 2px solid var(--border-primary) !important;
+  border: 2px solid var(--color-border) !important;
   border-radius: 12px !important;
   padding: 0.875rem !important;
   font-size: 0.875rem !important;
   line-height: 1.5 !important;
   transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1) !important;
-  background: var(--bg-primary) !important;
-  color: var(--text-primary) !important;
+  background: var(--color-surface) !important;
+  color: var(--color-text-primary) !important;
   resize: vertical !important;
   
-  .dark-theme & {
-    background: #334155 !important;
-    border-color: #475569 !important;
-  }
-  
   &:focus {
-    border-color: var(--primary-color) !important;
-    box-shadow: 0 0 0 3px var(--shadow-colored) !important;
+    border-color: var(--color-accent) !important;
+    box-shadow: 0 0 0 3px rgba(196, 167, 106, 0.1) !important;
     outline: none !important;
-    
-    .dark-theme & {
-      background: #3b4a5e !important;
-      box-shadow: 0 0 0 3px rgba(96, 165, 250, 0.15) !important;
-    }
   }
   
   &:hover:not(:focus) {
-    border-color: var(--border-secondary) !important;
+    border-color: var(--color-border) !important;
   }
   
   &::placeholder {
-    color: var(--text-tertiary) !important;
+    color: var(--color-text-secondary) !important;
+  }
+}
+
+// Modern card animations and effects
+.job-card, .group {
+  position: relative;
+  overflow: hidden;
+  
+  // Subtle glow effect on hover
+  &::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: linear-gradient(135deg, rgba(59, 130, 246, 0.1) 0%, rgba(147, 51, 234, 0.1) 100%);
+    opacity: 0;
+    transition: opacity 0.3s ease;
+    pointer-events: none;
+    z-index: 1;
   }
   
-  // Enhanced custom scrollbar
-  &::-webkit-scrollbar {
-    width: 8px;
+  &:hover::before {
+    opacity: 1;
   }
   
-  &::-webkit-scrollbar-track {
-    background: var(--bg-secondary);
-    border-radius: 4px;
-    
-    .dark-theme & {
-      background: rgba(30, 41, 59, 0.5);
-    }
+  .dark &::before {
+    background: linear-gradient(135deg, rgba(196, 167, 106, 0.1) 0%, rgba(96, 165, 250, 0.1) 100%);
   }
   
-  &::-webkit-scrollbar-thumb {
-    background: var(--border-secondary);
-    border-radius: 4px;
-    transition: background 0.2s ease;
+  // Enhanced hover effects
+  &:hover {
+    transform: translateY(-4px) scale(1.02);
+    box-shadow: 
+      0 20px 25px -5px rgba(0, 0, 0, 0.1),
+      0 10px 10px -5px rgba(0, 0, 0, 0.04),
+      0 0 0 1px rgba(59, 130, 246, 0.1);
     
-    .dark-theme & {
-      background: rgba(71, 85, 105, 0.7);
-    }
-    
-    &:hover {
-      background: var(--text-tertiary);
-      
-      .dark-theme & {
-        background: rgba(96, 165, 250, 0.8);
-      }
+    .dark & {
+      box-shadow: 
+        0 20px 25px -5px rgba(0, 0, 0, 0.3),
+        0 10px 10px -5px rgba(0, 0, 0, 0.1),
+        0 0 0 1px rgba(196, 167, 106, 0.2);
     }
   }
 }
 
-// Enhanced job card hover effects
-.job-card {
-  background: var(--bg-elevated);
-  border: 1px solid var(--border-primary);
-  border-radius: 12px;
-  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-  
-  .dark-theme & {
-    background: linear-gradient(135deg, #1e293b 0%, #1a2332 100%);
-    border-color: #334155;
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
-  }
-  
-  &:hover {
-    box-shadow: 0 4px 12px var(--shadow-medium);
-    transform: translateY(-2px);
-    border-color: var(--border-secondary);
-    
-    .dark-theme & {
-      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3), 0 0 30px rgba(96, 165, 250, 0.08);
-      border-color: #475569;
-    }
-  }
+// Floating animation for cards
+@keyframes float {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-10px); }
+}
+
+// Apply floating animation to cards on hover
+.group:hover {
+  animation: float 3s ease-in-out infinite;
 }
 
 // Enhanced tag styling with dark theme
@@ -271,60 +252,75 @@ main {
   }
 }
 
-// Enhanced button styling
-.custom-button {
-  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-  border-radius: 10px;
-  font-weight: 600;
+// Modern button styling with enhanced animations
+.custom-button, button {
+  position: relative;
+  overflow: hidden;
+  transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+  border-radius: 16px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  
+  // Ripple effect
+  &::before {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 0;
+    height: 0;
+    background: rgba(255, 255, 255, 0.3);
+    border-radius: 50%;
+    transform: translate(-50%, -50%);
+    transition: width 0.6s, height 0.6s;
+  }
+  
+  &:active::before {
+    width: 300px;
+    height: 300px;
+  }
   
   &.p-button:not(.p-button-outlined):not(.p-button-text) {
-    background: linear-gradient(135deg, var(--primary-color) 0%, var(--primary-600) 100%);
-    border: none;
-    color: white;
-    box-shadow: 0 4px 12px var(--shadow-colored);
+    background: var(--color-accent) !important;
+    border: none !important;
+    color: white !important;
+    box-shadow: 
+      0 4px 15px rgba(196, 167, 106, 0.4),
+      0 0 0 1px rgba(255, 255, 255, 0.1);
     
-    .dark-theme & {
-      background: linear-gradient(135deg, #60a5fa 0%, #3b82f6 100%);
-      box-shadow: 0 4px 12px rgba(96, 165, 250, 0.3);
+    &:hover {
+      background: var(--color-accent-hover) !important;
+      box-shadow: 
+        0 8px 25px rgba(196, 167, 106, 0.4),
+        0 0 0 1px rgba(255, 255, 255, 0.2);
     }
   }
   
   &:hover {
-    box-shadow: 0 6px 20px var(--shadow-colored);
-    transform: translateY(-2px);
-    
-    .dark-theme & {
-      box-shadow: 0 6px 20px rgba(96, 165, 250, 0.4);
-      filter: brightness(1.1);
-    }
+    transform: translateY(-3px) scale(1.05);
+    box-shadow: 
+      0 8px 25px rgba(196, 167, 106, 0.4),
+      0 0 0 1px rgba(255, 255, 255, 0.2);
+    filter: brightness(1.1);
   }
   
   &:active {
-    transform: translateY(0);
+    transform: translateY(-1px) scale(1.02);
   }
   
   &.p-button-outlined {
-    background-color: transparent;
-    border: 2px solid var(--border-primary);
-    color: var(--text-primary);
-    
-    .dark-theme & {
-      background-color: rgba(51, 65, 85, 0.5);
-      border-color: #475569;
-      color: #cbd5e1;
-    }
+    background: rgba(196, 167, 106, 0.1) !important;
+    border: 2px solid var(--color-accent) !important;
+    color: var(--color-accent) !important;
+    backdrop-filter: blur(10px);
     
     &:hover {
-      background-color: var(--bg-secondary);
-      border-color: var(--primary-color);
-      color: var(--primary-color);
-      
-      .dark-theme & {
-        background-color: rgba(71, 85, 105, 0.6);
-        border-color: #60a5fa;
-        color: #60a5fa;
-        box-shadow: 0 4px 12px rgba(96, 165, 250, 0.15);
-      }
+      background: var(--color-accent) !important;
+      border-color: var(--color-accent) !important;
+      color: white !important;
+      transform: translateY(-2px) scale(1.05);
+      box-shadow: 0 8px 25px rgba(196, 167, 106, 0.3);
     }
   }
 }
@@ -488,7 +484,101 @@ main {
   }
 }
 
-// Smooth transitions
-* {
-  transition: color 0.3s ease, background-color 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
+// Enhanced responsive design
+@media (max-width: 768px) {
+  .group {
+    &:hover {
+      transform: translateY(-2px) scale(1.01);
+    }
+  }
+  
+  button {
+    &:hover {
+      transform: translateY(-2px) scale(1.03);
+    }
+  }
+  
+  // Reduce animation intensity on mobile
+  @keyframes float {
+    0%, 100% { transform: translateY(0px); }
+    50% { transform: translateY(-5px); }
+  }
 }
+
+@media (max-width: 480px) {
+  // Disable complex animations on very small screens
+  .group:hover {
+    animation: none;
+  }
+  
+  button {
+    &:hover {
+      transform: none;
+    }
+  }
+}
+
+// Enhanced scrollbar styling
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: rgba(0, 0, 0, 0.1);
+  border-radius: 4px;
+  
+  .dark & {
+    background: rgba(255, 255, 255, 0.1);
+  }
+}
+
+::-webkit-scrollbar-thumb {
+  background: linear-gradient(135deg, #3b82f6 0%, #8b5cf6 100%);
+  border-radius: 4px;
+  transition: background 0.3s ease;
+  
+  .dark & {
+    background: linear-gradient(135deg, #c4a76a 0%, #60a5fa 100%);
+  }
+  
+  &:hover {
+    background: linear-gradient(135deg, #1e40af 0%, #7c3aed 100%);
+    
+    .dark & {
+      background: linear-gradient(135deg, #d3b678 0%, #3b82f6 100%);
+    }
+  }
+}
+
+// Smooth transitions with enhanced performance
+* {
+  transition: 
+    color 0.4s cubic-bezier(0.4, 0, 0.2, 1),
+    background-color 0.4s cubic-bezier(0.4, 0, 0.2, 1),
+    border-color 0.4s cubic-bezier(0.4, 0, 0.2, 1),
+    box-shadow 0.4s cubic-bezier(0.4, 0, 0.2, 1),
+    transform 0.3s cubic-bezier(0.4, 0, 0.2, 1),
+    opacity 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+// Performance optimization for animations
+.group, button, .job-card {
+  will-change: transform, box-shadow;
+  backface-visibility: hidden;
+  perspective: 1000px;
+}
+
+// Focus states for accessibility
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+textarea:focus-visible {
+  outline: 2px solid #3b82f6;
+  outline-offset: 2px;
+  
+  .dark & {
+    outline-color: #c4a76a;
+  }
+}
+

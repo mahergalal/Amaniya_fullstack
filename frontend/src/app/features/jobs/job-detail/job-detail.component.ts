@@ -1,7 +1,7 @@
 import { Component, inject, OnInit, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterModule, ActivatedRoute, Router } from '@angular/router';
-import { FormBuilder, FormGroup, Validators, ReactiveFormsModule } from '@angular/forms';
+import { FormBuilder, FormGroup, Validators, ReactiveFormsModule, AbstractControl, ValidationErrors } from '@angular/forms';
 import { CardModule } from 'primeng/card';
 import { ButtonModule } from 'primeng/button';
 import { TagModule } from 'primeng/tag';
@@ -19,6 +19,7 @@ import { JobService } from '../../../core/services/job.service';
 import { ApplicationService } from '../../../core/services/application.service';
 import { AuthService } from '../../../core/services/auth.service';
 import { Job } from '../../../core/models';
+import { FormattingUtil } from '../../../core/utils/formatting.util';
 
 @Component({
   selector: 'app-job-detail',
@@ -66,7 +67,7 @@ export class JobDetailComponent implements OnInit {
 
   constructor() {
     this.applyForm = this.fb.group({
-      cover_letter: ['', [Validators.required, Validators.minLength(50)]]
+      cover_letter: ['', [this.customCoverLetterValidator]]
     });
   }
 
@@ -187,7 +188,9 @@ export class JobDetailComponent implements OnInit {
     if (!currentJob) return;
 
     this.isApplying.set(true);
-    this.applicationService.applyForJob(currentJob.id, this.applyForm.value.cover_letter).subscribe({
+    // Send cover letter only if it's provided and not empty
+    const coverLetter = this.applyForm.value.cover_letter?.trim() || null;
+    this.applicationService.applyForJob(currentJob.id, coverLetter).subscribe({
       next: (response) => {
         this.isApplying.set(false);
         this.showApplyDialog.set(false);
@@ -225,14 +228,7 @@ export class JobDetailComponent implements OnInit {
   }
 
   formatSalary(min?: number, max?: number): string {
-    if (!min && !max) return 'Salary not specified';
-    if (min && max) return `$${this.formatNumber(min)} - $${this.formatNumber(max)}`;
-    if (min) return `From $${this.formatNumber(min)}`;
-    return `Up to $${this.formatNumber(max!)}`;
-  }
-
-  private formatNumber(num: number): string {
-    return num.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+    return FormattingUtil.formatSalary(min, max);
   }
 
   getJobTypeColor(type: string): 'success' | 'info' | 'warning' | 'danger' | 'secondary' | 'contrast' {
@@ -247,14 +243,46 @@ export class JobDetailComponent implements OnInit {
   }
 
   formatJobType(type: string): string {
-    const formatted: Record<string, string> = {
-      'full_time': 'Full Time',
-      'part_time': 'Part Time',
-      'contract': 'Contract',
-      'freelance': 'Freelance',
-      'internship': 'Internship'
-    };
-    return formatted[type] || type;
+    return FormattingUtil.formatJobType(type);
+  }
+
+  formatCountry(country?: string): string {
+    if (!country) return '';
+    
+    // Use the formatted_country if available, otherwise format the country code
+    return country;
+  }
+
+  formatCity(city?: string): string {
+    if (!city) return '';
+    
+    // Convert to Title Case
+    return city
+      .split(' ')
+      .map(word => word.charAt(0).toUpperCase() + word.slice(1).toLowerCase())
+      .join(' ');
+  }
+
+  formatLocation(job: any): string {
+    const parts: string[] = [];
+    
+    if (job?.city) {
+      parts.push(this.formatCity(job.city));
+    }
+    
+    if (job?.country) {
+      // Use formatted_country if available, otherwise use the country field
+      const countryDisplay = job.formatted_country || job.country;
+      parts.push(countryDisplay);
+    }
+    
+    // If we have both city and country, return them
+    if (parts.length > 0) {
+      return parts.join(', ');
+    }
+    
+    // Fallback to the general location field
+    return job?.location || '';
   }
 
   goBack(): void {
@@ -273,5 +301,20 @@ export class JobDetailComponent implements OnInit {
       }
     });
   }
-}
 
+  formatIndustry(industry: string | undefined): string {
+    return FormattingUtil.formatIndustry(industry);
+  }
+
+  // Custom validator for cover letter - only validates min length if content is provided
+  customCoverLetterValidator(control: AbstractControl): ValidationErrors | null {
+    const value = control.value;
+    if (!value || value.trim().length === 0) {
+      return null; // Valid - empty is allowed
+    }
+    if (value.trim().length < 50) {
+      return { minlength: { requiredLength: 50, actualLength: value.trim().length } };
+    }
+    return null; // Valid
+  }
+}

@@ -6,6 +6,7 @@ use Illuminate\Foundation\Http\FormRequest;
 use App\Enums\JobType;
 use App\Enums\JobStatus;
 use App\Enums\Country;
+use App\Enums\JobCategory;
 
 /**
  * Update Job Request
@@ -93,6 +94,11 @@ class UpdateJobRequest extends FormRequest
                 'string',
                 JobType::getValidationRule()
             ],
+            'category' => [
+                'sometimes',
+                'string',
+                JobCategory::getValidationRule()
+            ],
             'status' => [
                 'sometimes',
                 'string',
@@ -131,6 +137,7 @@ class UpdateJobRequest extends FormRequest
             'country.in' => 'Please select a valid country.',
             'city.max' => 'City name cannot exceed 255 characters.',
             'type.in' => 'Please select a valid job type.',
+            'category.in' => 'Please select a valid job category.',
             'status.in' => 'Please select a valid job status.',
         ];
     }
@@ -150,6 +157,7 @@ class UpdateJobRequest extends FormRequest
             'country' => 'country',
             'city' => 'city',
             'type' => 'job type',
+            'category' => 'job category',
             'status' => 'job status',
         ];
     }

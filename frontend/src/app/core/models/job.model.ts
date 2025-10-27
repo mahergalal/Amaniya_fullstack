@@ -1,4 +1,5 @@
 import { Company } from './company.model';
+import { JobCategory } from './job-category.model';
 
 export enum JobType {
   FULL_TIME = 'full_time',
@@ -28,6 +29,7 @@ export interface Job {
   city?: string;
   type: JobType;
   status: JobStatus;
+  category?: JobCategory;
   experience_required?: string;
   created_at: string;
   updated_at: string;
@@ -37,6 +39,7 @@ export interface Job {
   salary_range?: string;
   formatted_type?: string;
   formatted_country?: string;
+  formatted_category?: string;
   posted_ago?: string;
   is_recent?: boolean;
   days_since_posted?: number;
@@ -50,6 +53,7 @@ export interface JobSearchParams {
   search?: string;  // API expects 'search', not 'keyword'
   location?: string;
   type?: JobType;
+  category?: JobCategory;
   salary_min?: number;
   salary_max?: number;
   page?: number;

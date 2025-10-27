@@ -12,6 +12,7 @@ import { HeaderComponent } from '../../../shared/components/header/header.compon
 import { FooterComponent } from '../../../shared/components/footer/footer.component';
 import { CompanyService } from '../../../core/services/company.service';
 import { Company } from '../../../core/models';
+import { FormattingUtil } from '../../../core/utils/formatting.util';
 
 @Component({
   selector: 'app-company-list',
@@ -150,14 +151,7 @@ export class CompanyListComponent implements OnInit {
   }
 
   getCompanySizeLabel(size: string): string {
-    const labels: Record<string, string> = {
-      'startup': 'Startup (1-10)',
-      'small': 'Small (11-50)',
-      'medium': 'Medium (51-200)',
-      'large': 'Large (201-1000)',
-      'enterprise': 'Enterprise (1000+)'
-    };
-    return labels[size] || size;
+    return FormattingUtil.formatCompanySize(size);
   }
 
   getCompanySizeColor(size: string): 'success' | 'info' | 'warning' | 'danger' | 'secondary' {
@@ -169,6 +163,10 @@ export class CompanyListComponent implements OnInit {
       'enterprise': 'secondary'
     };
     return colors[size] || 'secondary';
+  }
+
+  formatIndustry(industry: string | undefined): string {
+    return FormattingUtil.formatIndustry(industry);
   }
 }
 

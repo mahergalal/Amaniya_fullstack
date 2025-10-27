@@ -11,6 +11,7 @@ use App\Enums\JobType;
 use App\Enums\JobStatus;
 use App\Enums\ApplicationStatus;
 use App\Enums\Country;
+use App\Enums\JobCategory;
 
 /**
  * Job Entity
@@ -51,6 +52,7 @@ class Job extends Model
         'city',
         'type',
         'status',
+        'category',
         'views_count',
     ];
 
@@ -63,6 +65,7 @@ class Job extends Model
         'type' => JobType::class,
         'status' => JobStatus::class,
         'country' => Country::class,
+        'category' => JobCategory::class,
     ];
 
     /**
@@ -122,11 +125,68 @@ class Job extends Model
     }
 
     /**
-     * Scope a query to filter by location.
+     * Scope a query to filter by job category.
+     */
+    public function scopeByCategory(Builder $query, string $category): Builder
+    {
+        return $query->where('category', $category);
+    }
+
+    /**
+     * Scope a query to search by category keywords.
+     * Matches category enum values and their display names.
+     */
+    public function scopeByCategoryKeywords(Builder $query, string $keywords): Builder
+    {
+        $normalizedKeywords = strtolower(trim($keywords));
+        
+        return $query->where(function ($q) use ($normalizedKeywords) {
+            // Search in category field (exact enum value match)
+            $q->whereRaw('LOWER(category) LIKE ?', ["%{$normalizedKeywords}%"]);
+            
+            // Also search by category display names
+            foreach (JobCategory::cases() as $category) {
+                $categoryValue = strtolower($category->value);
+                $categoryLabel = strtolower($category->getDisplayName());
+                
+                // If keywords match enum value or display name, include it
+                if (str_contains($categoryValue, $normalizedKeywords) || 
+                    str_contains($categoryLabel, $normalizedKeywords)) {
+                    $q->orWhere('category', $category->value);
+                }
+            }
+        });
+    }
+
+    /**
+     * Scope a query to filter by location (searches in location, country, and city fields).
+     * Also matches Country enum values and their human-readable labels.
+     * Case-insensitive for all searches.
      */
     public function scopeByLocation(Builder $query, string $location): Builder
     {
-        return $query->where('location', 'like', "%{$location}%");
+        // Normalize the search term for better matching
+        $normalizedSearch = strtolower(trim($location));
+        
+        return $query->where(function ($q) use ($location, $normalizedSearch) {
+            // Search in location, country, and city fields using case-insensitive LIKE
+            // Using LOWER() for case-insensitive matching
+            $q->whereRaw('LOWER(location) LIKE ?', ["%{$normalizedSearch}%"])
+              ->orWhereRaw('LOWER(country) LIKE ?', ["%{$normalizedSearch}%"])
+              ->orWhereRaw('LOWER(city) LIKE ?', ["%{$normalizedSearch}%"]);
+            
+            // Also check Country enum values and labels for matches
+            foreach (Country::cases() as $country) {
+                $countryValue = strtolower($country->value);
+                $countryLabel = strtolower($country->getLabel());
+                
+                // If search matches enum value or label, include it
+                if (str_contains($countryValue, $normalizedSearch) || 
+                    str_contains($countryLabel, $normalizedSearch)) {
+                    $q->orWhere('country', $country->value);
+                }
+            }
+        });
     }
 
     /**
@@ -198,6 +258,20 @@ class Job extends Model
         
         // Fallback for string values
         return $this->country ?? 'Not specified';
+    }
+
+    /**
+     * Get the formatted category name.
+     */
+    public function getFormattedCategoryAttribute(): string
+    {
+        // If category is an enum, use its display name method
+        if ($this->category instanceof JobCategory) {
+            return $this->category->getDisplayName();
+        }
+        
+        // Fallback for string values
+        return $this->category ?? 'Not specified';
     }
 
     /**

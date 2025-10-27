@@ -3,6 +3,7 @@ export * from './user.model';
 
 // Job Models
 export * from './job.model';
+export * from './job-category.model';
 
 // Company Models
 export * from './company.model';

@@ -13,7 +13,7 @@ import { FooterComponent } from '../../shared/components/footer/footer.component
 import { JobCardComponent } from '../../shared/components/job-card/job-card.component';
 import { JobService } from '../../core/services/job.service';
 import { CompanyService } from '../../core/services/company.service';
-import { Job, Company, JobType } from '../../core/models';
+import { Job, Company, JobType, JobCategory, JobCategoryOptions, PopularJobCategories } from '../../core/models';
 
 @Component({
   selector: 'app-home',
@@ -55,6 +55,11 @@ export class HomeComponent implements OnInit {
     { label: 'Internship', value: JobType.INTERNSHIP }
   ];
 
+  jobCategories = [
+    { label: 'All Categories', value: null },
+    ...JobCategoryOptions
+  ];
+
   topSkills = [
     'JavaScript', 'TypeScript', 'Angular', 'React', 'Vue.js',
     'Node.js', 'Python', 'Java', 'PHP', 'Laravel',
@@ -66,12 +71,10 @@ export class HomeComponent implements OnInit {
     'Abu Dhabi', 'Dubai', 'Sharjah', 'Riyadh', 'Doha', 'Kuwait City'
   ];
 
-  popularCategories = [
-    'Top Management', 'Accounts / Tax', 'Banking / Financial Services',
-    'Construction : Civil Engg', 'HR / Industrial Relations', 'IT / Software',
-    'Sales / Business Development', 'Marketing', 'Healthcare',
-    'Education', 'Engineering', 'Customer Service'
-  ];
+  popularCategories = PopularJobCategories.map(category => ({
+    label: JobCategoryOptions.find(opt => opt.value === category)?.label || category,
+    value: category
+  }));
 
   topEmployers = [
     { name: 'UBS' }, { name: 'NMC' }, { name: 'APPAREL GROUP' }, { name: 'THUMBAY' },
@@ -115,7 +118,8 @@ export class HomeComponent implements OnInit {
     this.searchForm = this.fb.group({
       keyword: [''],
       location: [''],
-      jobType: [null]
+      jobType: [null],
+      category: [null]
     });
   }
 
@@ -158,7 +162,11 @@ export class HomeComponent implements OnInit {
     const searchParams = {
       ...this.searchForm.value,
       // Convert jobType from object to string if needed
-      type: this.searchForm.value.jobType?.value || this.searchForm.value.jobType
+      type: this.searchForm.value.jobType?.value || this.searchForm.value.jobType,
+      // Convert category from object to string if needed
+      category: this.searchForm.value.category?.value || this.searchForm.value.category,
+      // Map keyword to search parameter for backend
+      search: this.searchForm.value.keyword ? this.searchForm.value.keyword.trim() : undefined
     };
     
     // Remove empty values
@@ -173,6 +181,10 @@ export class HomeComponent implements OnInit {
 
   onSkillClick(skill: string): void {
     this.router.navigate(['/jobs'], { queryParams: { keyword: skill } });
+  }
+
+  onCategoryClick(category: any): void {
+    this.router.navigate(['/jobs'], { queryParams: { category: category.value } });
   }
 
   onApplyJob(job: Job): void {

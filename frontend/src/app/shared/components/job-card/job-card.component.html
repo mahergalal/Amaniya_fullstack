@@ -4,8 +4,8 @@
     @if (showCompany && job.company) {
       <div class="flex items-start space-x-4 mb-4">
         <div class="w-14 h-14 bg-gray-200 rounded-lg flex items-center justify-center overflow-hidden flex-shrink-0">
-          @if (job.company.logo_path) {
-            <img [src]="job.company.logo_path" [alt]="job.company.name" class="w-full h-full object-cover">
+          @if (job.company.logo_url || job.company.logo_path) {
+            <img [src]="job.company.logo_url || job.company.logo_path" [alt]="job.company.name" class="w-full h-full object-cover">
           } @else {
             <i class="pi pi-building text-2xl text-gray-400"></i>
           }
@@ -34,6 +34,22 @@
         <i class="pi pi-map-marker mr-2 text-primary-500"></i>
         <span>{{ job.location }}</span>
       </div>
+
+      <!-- Country and City -->
+      @if (job.country || job.city) {
+        <div class="flex items-center text-sm text-gray-600">
+          <i class="pi pi-globe mr-2 text-blue-500"></i>
+          <span>
+            @if (job.country && job.city) {
+              {{ job.city }}, {{ job.formatted_country || job.country }}
+            } @else if (job.city) {
+              {{ job.city }}
+            } @else if (job.country) {
+              {{ job.formatted_country || job.country }}
+            }
+          </span>
+        </div>
+      }
 
       <!-- Salary -->
       <div class="flex items-center text-sm text-gray-600">

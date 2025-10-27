@@ -33,13 +33,23 @@
                     class="w-full h-14 pl-12 pr-4 text-aman-text-primary dark:text-aman-text-primary-dark text-lg rounded-xl border-2 border-aman-border dark:border-aman-border-dark focus:border-aman-accent focus:ring-4 focus:ring-aman-accent/20 bg-aman-surface dark:bg-aman-surface-dark placeholder-aman-text-secondary dark:placeholder-aman-text-secondary-dark transition-all duration-200" />
                 </div>
               </div>
-              <button 
-                pButton 
-                type="submit"
-                label="Search Jobs" 
-                icon="pi pi-search"
-                class="h-14 px-8 bg-aman-accent hover:bg-aman-accent-hover dark:hover:bg-aman-accent-hoverDark text-white rounded-xl font-semibold text-lg shadow-lg hover:shadow-xl transition-all duration-200 transform hover:-translate-y-0.5 gap-2">
-              </button>
+              <div class="flex gap-2">
+                <p-dropdown 
+                  formControlName="category"
+                  [options]="jobCategories"
+                  optionLabel="label"
+                  optionValue="value"
+                  placeholder="Category"
+                  styleClass="h-14 min-w-[180px]">
+                </p-dropdown>
+                <button 
+                  pButton 
+                  type="submit"
+                  label="Search Jobs" 
+                  icon="pi pi-search"
+                  class="h-14 px-8 bg-aman-accent hover:bg-aman-accent-hover dark:hover:bg-aman-accent-hoverDark text-white rounded-xl font-semibold text-lg shadow-lg hover:shadow-xl transition-all duration-200 transform hover:-translate-y-0.5 gap-2">
+                </button>
+              </div>
             </div>
           </form>
         </div>
@@ -113,9 +123,9 @@
               @for (category of popularCategories; track category) {
                 <button 
                   type="button"
-                  (click)="searchForm.patchValue({keyword: category}); onSearch()"
+                  (click)="onCategoryClick(category)"
                   class="px-4 py-2 bg-gray-100 text-gray-700 rounded-lg text-sm font-medium hover:bg-yellow-500 hover:text-white transition-all duration-200 transform hover:-translate-y-0.5">
-                  {{ category }}
+                  {{ category.label }}
                 </button>
               }
               <button 

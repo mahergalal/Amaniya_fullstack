@@ -60,6 +60,10 @@ class JobRepository implements JobRepositoryInterface
             $query->where('type', $filters['type']);
         }
 
+        if (isset($filters['category'])) {
+            $query->where('category', $filters['category']);
+        }
+
         if (isset($filters['location'])) {
             $query->where('location', 'like', '%' . $filters['location'] . '%');
         }
@@ -155,6 +159,17 @@ class JobRepository implements JobRepositoryInterface
     }
 
     /**
+     * Find jobs by category keywords.
+     */
+    public function findByCategoryKeywords(string $keywords): Collection
+    {
+        return Job::byCategoryKeywords($keywords)
+            ->active()
+            ->with(['company', 'applications'])
+            ->get();
+    }
+
+    /**
      * Search jobs by multiple criteria with pagination.
      */
     public function search(array $criteria, int $perPage = 15): LengthAwarePaginator
@@ -168,6 +183,10 @@ class JobRepository implements JobRepositoryInterface
 
         if (isset($criteria['type'])) {
             $query->byType($criteria['type']);
+        }
+
+        if (isset($criteria['category'])) {
+            $query->byCategory($criteria['category']);
         }
 
         if (isset($criteria['location'])) {
@@ -190,7 +209,13 @@ class JobRepository implements JobRepositoryInterface
             $query->where(function ($q) use ($criteria) {
                 $q->where('title', 'like', '%' . $criteria['title'] . '%')
                   ->orWhere('description', 'like', '%' . $criteria['title'] . '%')
-                  ->orWhere('requirements', 'like', '%' . $criteria['title'] . '%');
+                  ->orWhere('requirements', 'like', '%' . $criteria['title'] . '%')
+                  ->orWhere('location', 'like', '%' . $criteria['title'] . '%');
+            });
+            
+            // Also search by category keywords
+            $query->orWhere(function ($q) use ($criteria) {
+                $q->byCategoryKeywords($criteria['title']);
             });
         }
 
@@ -217,6 +242,10 @@ class JobRepository implements JobRepositoryInterface
             $query->byType($criteria['type']);
         }
 
+        if (isset($criteria['category'])) {
+            $query->byCategory($criteria['category']);
+        }
+
         if (isset($criteria['location'])) {
             $query->byLocation($criteria['location']);
         }
@@ -237,7 +266,13 @@ class JobRepository implements JobRepositoryInterface
             $query->where(function ($q) use ($criteria) {
                 $q->where('title', 'like', '%' . $criteria['title'] . '%')
                   ->orWhere('description', 'like', '%' . $criteria['title'] . '%')
-                  ->orWhere('requirements', 'like', '%' . $criteria['title'] . '%');
+                  ->orWhere('requirements', 'like', '%' . $criteria['title'] . '%')
+                  ->orWhere('location', 'like', '%' . $criteria['title'] . '%');
+            });
+            
+            // Also search by category keywords
+            $query->orWhere(function ($q) use ($criteria) {
+                $q->byCategoryKeywords($criteria['title']);
             });
         }
 

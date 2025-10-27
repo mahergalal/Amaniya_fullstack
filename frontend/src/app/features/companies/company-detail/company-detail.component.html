@@ -1,160 +1,131 @@
 <app-header></app-header>
 
-<main class="min-h-screen company-detail-page">
+<p-toast></p-toast>
+
+<main class="min-h-screen bg-aman-bg dark:bg-aman-bg-dark text-aman-text-primary dark:text-aman-text-primary-dark">
   @if (isLoadingCompany()) {
-    <div class="container mx-auto px-4 py-8">
-      <div class="premium-loading-state">
-        <div class="loading-header">
-          <p-skeleton width="100%" height="200px" styleClass="loading-card"></p-skeleton>
-        </div>
-        <div class="loading-content">
-          <div class="loading-main">
-            <p-skeleton width="100%" height="400px" styleClass="loading-card"></p-skeleton>
-          </div>
-          <div class="loading-sidebar">
-            <p-skeleton width="100%" height="300px" styleClass="loading-card"></p-skeleton>
-          </div>
+    <div class="container mx-auto px-4 py-12">
+      <div class="max-w-7xl mx-auto">
+        <div class="bg-aman-surface dark:bg-aman-surface-dark rounded-2xl shadow-xl border border-aman-border dark:border-aman-border-dark p-8">
+          <p-skeleton width="100%" height="400px" styleClass="rounded-xl"></p-skeleton>
+          <p-skeleton width="80%" height="30px" styleClass="mt-6 rounded-xl"></p-skeleton>
+          <p-skeleton width="60%" height="20px" styleClass="mt-3 rounded-xl"></p-skeleton>
         </div>
       </div>
     </div>
   } @else if (company()) {
-    <!-- Hero Section with Modern Design -->
-    <div class="hero-section">
+    <!-- Professional Header Section -->
+    <section class="relative overflow-hidden bg-aman-bg dark:bg-aman-bg-dark">
       <!-- Background Pattern -->
-      <div class="hero-background">
-        <div class="hero-pattern"></div>
-        <div class="hero-gradient"></div>
+      <div class="absolute inset-0 opacity-10">
+        <div class="absolute inset-0" style="background-image: url('data:image/svg+xml;utf8,<svg width=&quot;60&quot; height=&quot;60&quot; viewBox=&quot;0 0 60 60&quot; xmlns=&quot;http://www.w3.org/2000/svg&quot;><g fill=&quot;none&quot; fill-rule=&quot;evenodd&quot;><g fill=&quot;%23ffffff&quot; fill-opacity=&quot;0.1&quot;><circle cx=&quot;30&quot; cy=&quot;30&quot; r=&quot;2&quot;/></g></g></svg>');"></div>
       </div>
       
-      <!-- Cover Photo -->
-      @if (company() && company()!.cover_photo_path) {
-        <div class="hero-cover">
-          <img [src]="company()!.cover_photo_path" alt="Company cover" class="cover-image" />
-          <div class="cover-overlay"></div>
-        </div>
-      }
-      
-      <!-- Hero Content -->
-      <div class="hero-content">
-        <div class="container mx-auto px-4">
-          <!-- Navigation -->
-          <div class="hero-navigation">
-            <button 
-              class="back-btn"
-              (click)="goBack()">
-              <i class="pi pi-arrow-left"></i>
-              <span>Back to Companies</span>
-            </button>
-          </div>
-          
+      <div class="relative container mx-auto px-4 py-12">
+        <div class="max-w-7xl mx-auto">
+          <!-- Back Button -->
+          <button 
+            pButton 
+            label="Back to Companies" 
+            icon="pi pi-arrow-left"
+            [text]="true"
+            (click)="goBack()"
+            class="mb-8 text-aman-text-secondary dark:text-aman-text-secondary-dark hover:text-aman-accent dark:hover:text-aman-accent transition-colors duration-200">
+          </button>
+
           <!-- Company Header Card -->
-          <div class="hero-card">
-            <div class="company-showcase">
-              <div class="company-branding">
-                <div class="logo-container">
-                  @if (company() && company()!.logo_url) {
-                    <img [src]="company()!.logo_url" [alt]="company()!.name" class="company-logo" />
-                  } @else {
-                    <div class="logo-placeholder">
-                      <i class="pi pi-building"></i>
+          <div class="bg-aman-surface dark:bg-aman-surface-dark rounded-2xl shadow-2xl border border-aman-border dark:border-aman-border-dark p-8 lg:p-12">
+            <div class="flex flex-col lg:flex-row gap-8 items-start">
+              <!-- Company Logo -->
+              <div class="flex-shrink-0">
+                @if (company() && company()!.logo_url) {
+                  <div class="w-16 h-16 bg-gray-100 dark:bg-gray-700 rounded-lg flex items-center justify-center overflow-hidden border border-aman-border dark:border-aman-border-dark shadow-lg">
+                    <img [src]="company()!.logo_url" [alt]="company()!.name" class="w-full h-full object-cover">
+                  </div>
+                } @else {
+                  <div class="w-16 h-16 bg-gray-100 dark:bg-gray-700 rounded-lg flex items-center justify-center overflow-hidden border border-aman-border dark:border-aman-border-dark shadow-lg">
+                    <i class="pi pi-building text-2xl text-gray-400 dark:text-gray-500"></i>
+                  </div>
+                }
+              </div>
+
+              <!-- Company Info -->
+              <div class="flex-1 min-w-0">
+                <!-- Company Title -->
+                <h1 class="text-3xl font-bold text-aman-text-primary dark:text-aman-text-primary-dark mb-3 leading-tight">{{ company()?.name }}</h1>
+                
+                <!-- Company Meta Info -->
+                <div class="flex flex-wrap gap-6 text-sm text-aman-text-secondary dark:text-aman-text-secondary-dark mb-6">
+                  <div class="flex items-center">
+                    <i class="pi pi-map-marker mr-2 text-aman-text-secondary dark:text-aman-text-secondary-dark"></i>
+                    <span class="font-medium">{{ company()?.location }}</span>
+                  </div>
+                  
+                  <div class="flex items-center">
+                    <i class="pi pi-tag mr-2 text-aman-text-secondary dark:text-aman-text-secondary-dark"></i>
+                    <span class="font-medium">{{ formatIndustry(company()?.industry) }}</span>
+                  </div>
+
+                  <div class="flex items-center">
+                    <i class="pi pi-users mr-2 text-aman-text-secondary dark:text-aman-text-secondary-dark"></i>
+                    <span class="font-medium">{{ getCompanySizeLabel(company()?.size) }}</span>
+                  </div>
+
+                  @if (hasActiveJobs()) {
+                    <div class="flex items-center">
+                      <i class="pi pi-briefcase mr-2 text-aman-text-secondary dark:text-aman-text-secondary-dark"></i>
+                      <span class="font-medium">{{ company()?.active_jobs_count }} {{ company()?.active_jobs_count === 1 ? 'Active Job' : 'Active Jobs' }}</span>
                     </div>
                   }
                 </div>
-                
-                <div class="brand-info">
-                  <h1 class="company-title">{{ company()?.name }}</h1>
-                  
-                  <div class="company-tags">
-                    <div class="tag-item">
-                      <i class="pi pi-map-marker"></i>
-                      <span>{{ company()?.location }}</span>
-                    </div>
-                    <div class="tag-item">
-                      <i class="pi pi-tag"></i>
-                      <span>{{ company()?.industry }}</span>
-                    </div>
-                    <div class="tag-item">
-                      <i class="pi pi-users"></i>
-                      <span>{{ getCompanySizeLabel(company()?.size) }}</span>
-                    </div>
-                  </div>
-                </div>
               </div>
-              
-              @if (hasActiveJobs()) {
-                <div class="jobs-indicator">
-                  <div class="indicator-icon">
-                    <i class="pi pi-briefcase"></i>
-                  </div>
-                  <div class="indicator-content">
-                    <span class="jobs-count">{{ company()?.active_jobs_count }}</span>
-                    <span class="jobs-label">{{ company()?.active_jobs_count === 1 ? 'Active Job' : 'Active Jobs' }}</span>
-                  </div>
-                </div>
-              }
             </div>
           </div>
         </div>
       </div>
-    </div>
+    </section>
 
-    <!-- Main Content Section -->
-    <div class="content-section">
-      <div class="container mx-auto px-4 py-12">
-        <div class="content-grid">
-          <!-- Main Content Column -->
-          <div class="main-content">
-            <!-- About Company Card -->
-            <div class="modern-card about-card">
-              <div class="card-header-modern">
-                <div class="header-icon">
-                  <i class="pi pi-info-circle"></i>
-                </div>
-                <h2 class="card-title">About {{ company()?.name }}</h2>
+    <!-- Main Content -->
+    <div class="container mx-auto px-4 py-12">
+      <div class="max-w-6xl mx-auto">
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+          <!-- Main Content -->
+          <div class="lg:col-span-2 space-y-6">
+            <!-- About Company -->
+            <div class="bg-aman-surface dark:bg-aman-surface-dark rounded-lg shadow-sm border border-aman-border dark:border-aman-border-dark">
+              <div class="px-6 py-4 border-b border-aman-border dark:border-aman-border-dark">
+                <h2 class="text-xl font-semibold text-aman-text-primary dark:text-aman-text-primary-dark">About {{ company()?.name }}</h2>
               </div>
-              
-              <div class="card-content">
-                @if (company()?.description) {
-                  <p class="company-description">{{ company()?.description }}</p>
-                } @else {
-                  <div class="empty-state">
-                    <i class="pi pi-info-circle"></i>
-                    <p>No description available</p>
-                  </div>
-                }
+              <div class="px-6 py-6">
+                <div class="prose max-w-none">
+                  @if (company()?.description) {
+                    <div class="text-aman-text-secondary dark:text-aman-text-secondary-dark whitespace-pre-wrap leading-relaxed text-sm">{{ company()?.description }}</div>
+                  } @else {
+                    <div class="text-center py-8">
+                      <i class="pi pi-info-circle text-4xl text-gray-400 dark:text-gray-500 mb-4"></i>
+                      <p class="text-aman-text-secondary dark:text-aman-text-secondary-dark">No description available</p>
+                    </div>
+                  }
+                </div>
               </div>
             </div>
 
             <!-- Jobs Section -->
-            <div class="modern-card jobs-card">
-              <div class="card-header-modern">
-                <div class="header-icon">
-                  <i class="pi pi-briefcase"></i>
-                </div>
-                <div class="header-content">
-                  <h2 class="card-title">Open Positions</h2>
-                  @if (!isLoadingJobs()) {
-                    <div class="header-badge">
-                      <span class="badge-count">{{ totalRecords() }}</span>
-                      <span class="badge-text">{{ totalRecords() === 1 ? 'Job' : 'Jobs' }}</span>
-                    </div>
-                  }
-                </div>
+            <div class="bg-aman-surface dark:bg-aman-surface-dark rounded-lg shadow-sm border border-aman-border dark:border-aman-border-dark">
+              <div class="px-6 py-4 border-b border-aman-border dark:border-aman-border-dark">
+                <h2 class="text-xl font-semibold text-aman-text-primary dark:text-aman-text-primary-dark">Open Positions</h2>
               </div>
-
-              <div class="card-content">
+              <div class="px-6 py-6">
                 @if (isLoadingJobs()) {
-                  <div class="jobs-loading">
+                  <div class="space-y-4">
                     @for (item of [1,2,3]; track item) {
-                      <div class="job-skeleton">
-                        <p-skeleton width="100%" height="120px"></p-skeleton>
-                      </div>
+                      <p-skeleton width="100%" height="120px" styleClass="rounded-lg"></p-skeleton>
                     }
                   </div>
                 } @else if (jobs().length > 0) {
-                  <div class="jobs-grid">
+                  <div class="space-y-4">
                     @for (job of jobs(); track job.id) {
-                      <div class="job-card-modern">
+                      <div class="bg-gray-50 dark:bg-gray-800 rounded-lg p-4 border border-aman-border dark:border-aman-border-dark hover:shadow-md transition-shadow duration-200">
                         <app-job-card 
                           [job]="job"
                           (apply)="onApplyJob($event)"
@@ -164,9 +135,9 @@
                     }
                   </div>
 
-                  <!-- Modern Pagination -->
+                  <!-- Pagination -->
                   @if (totalRecords() > perPage()) {
-                    <div class="pagination-container">
+                    <div class="flex justify-center mt-6">
                       <p-paginator 
                         [first]="(currentPage() - 1) * perPage()"
                         [rows]="perPage()"
@@ -177,22 +148,22 @@
                     </div>
                   }
                 } @else {
-                  <div class="no-jobs-state">
-                    <div class="empty-icon">
-                      <i class="pi pi-briefcase"></i>
+                  <div class="text-center py-12">
+                    <div class="w-16 h-16 bg-gray-100 dark:bg-gray-700 rounded-lg flex items-center justify-center mx-auto mb-4">
+                      <i class="pi pi-briefcase text-2xl text-gray-400 dark:text-gray-500"></i>
                     </div>
-                    <h3 class="empty-title">No Open Positions</h3>
-                    <p class="empty-description">
+                    <h3 class="text-lg font-semibold text-aman-text-primary dark:text-aman-text-primary-dark mb-2">No Open Positions</h3>
+                    <p class="text-aman-text-secondary dark:text-aman-text-secondary-dark mb-6">
                       {{ company()?.name }} doesn't have any active job postings at the moment.
                     </p>
-                    <div class="empty-actions">
-                      <button 
-                        class="action-btn secondary"
-                        (click)="goBack()">
-                        <i class="pi pi-arrow-left"></i>
-                        Browse Other Companies
-                      </button>
-                    </div>
+                    <button 
+                      pButton 
+                      label="Browse Other Companies" 
+                      icon="pi pi-arrow-left"
+                      [outlined]="true"
+                      (click)="goBack()"
+                      class="border border-aman-accent text-aman-accent hover:bg-aman-accent hover:text-white font-semibold px-6 py-3 rounded-lg transition-all duration-200">
+                    </button>
                   </div>
                 }
               </div>
@@ -200,95 +171,65 @@
           </div>
 
           <!-- Sidebar -->
-          <div class="sidebar">
+          <div class="space-y-6">
             <!-- Company Info Card -->
-            <div class="modern-card info-card">
-              <div class="card-header-modern">
-                <div class="header-icon">
-                  <i class="pi pi-building"></i>
-                </div>
-                <h3 class="card-title">Company Information</h3>
+            <div class="bg-aman-surface dark:bg-aman-surface-dark rounded-lg shadow-sm border border-aman-border dark:border-aman-border-dark">
+              <div class="px-6 py-4 border-b border-aman-border dark:border-aman-border-dark">
+                <h3 class="text-lg font-semibold text-aman-text-primary dark:text-aman-text-primary-dark">Company Information</h3>
               </div>
-              
-              <div class="card-content">
-                <div class="info-grid">
-                  <div class="info-item-modern">
-                    <div class="info-icon">
-                      <i class="pi pi-map-marker"></i>
-                    </div>
-                    <div class="info-content">
-                      <span class="info-label">Location</span>
-                      <span class="info-value">{{ company()?.location }}</span>
-                    </div>
-                  </div>
-                  
-                  <div class="info-item-modern">
-                    <div class="info-icon">
-                      <i class="pi pi-tag"></i>
-                    </div>
-                    <div class="info-content">
-                      <span class="info-label">Industry</span>
-                      <span class="info-value">{{ company()?.industry }}</span>
-                    </div>
-                  </div>
-                  
-                  <div class="info-item-modern">
-                    <div class="info-icon">
-                      <i class="pi pi-users"></i>
-                    </div>
-                    <div class="info-content">
-                      <span class="info-label">Company Size</span>
-                      <span class="info-value">
-                        <span class="size-tag" [class]="'size-' + company()?.size">
-                          {{ getCompanySizeLabel(company()?.size) }}
-                        </span>
-                      </span>
-                    </div>
-                  </div>
-                  
-                  @if (company()?.active_jobs_count !== undefined) {
-                    <div class="info-item-modern">
-                      <div class="info-icon">
-                        <i class="pi pi-briefcase"></i>
-                      </div>
-                      <div class="info-content">
-                        <span class="info-label">Active Jobs</span>
-                        <span class="info-value jobs-count-highlight">
-                          {{ company()?.active_jobs_count }}
-                        </span>
-                      </div>
-                    </div>
-                  }
+              <div class="p-6 space-y-4">
+                <div class="flex justify-between items-center py-2">
+                  <span class="text-sm text-aman-text-secondary dark:text-aman-text-secondary-dark">Location</span>
+                  <span class="text-sm font-medium text-aman-text-primary dark:text-aman-text-primary-dark">{{ company()?.location }}</span>
                 </div>
+
+                <div class="flex justify-between items-center py-2">
+                  <span class="text-sm text-aman-text-secondary dark:text-aman-text-secondary-dark">Industry</span>
+                  <span class="text-sm font-medium text-aman-text-primary dark:text-aman-text-primary-dark">{{ formatIndustry(company()?.industry) }}</span>
+                </div>
+
+                <div class="flex justify-between items-center py-2">
+                  <span class="text-sm text-aman-text-secondary dark:text-aman-text-secondary-dark">Company Size</span>
+                  <p-tag 
+                    [value]="getCompanySizeLabel(company()?.size)" 
+                    [severity]="getCompanySizeColor(company()?.size || '')"
+                    styleClass="text-xs font-medium">
+                  </p-tag>
+                </div>
+
+                @if (company()?.active_jobs_count !== undefined) {
+                  <div class="flex justify-between items-center py-2">
+                    <span class="text-sm text-aman-text-secondary dark:text-aman-text-secondary-dark">Active Jobs</span>
+                    <span class="text-sm font-medium text-aman-text-primary dark:text-aman-text-primary-dark">{{ company()?.active_jobs_count }} jobs</span>
+                  </div>
+                }
               </div>
             </div>
 
             <!-- Quick Actions Card -->
-            <div class="modern-card actions-card">
-              <div class="card-header-modern">
-                <div class="header-icon">
-                  <i class="pi pi-bolt"></i>
-                </div>
-                <h3 class="card-title">Quick Actions</h3>
+            <div class="bg-aman-surface dark:bg-aman-surface-dark rounded-lg shadow-sm border border-aman-border dark:border-aman-border-dark">
+              <div class="px-6 py-4 border-b border-aman-border dark:border-aman-border-dark">
+                <h3 class="text-lg font-semibold text-aman-text-primary dark:text-aman-text-primary-dark">Quick Actions</h3>
               </div>
-              
-              <div class="card-content">
-                <div class="actions-grid">
-                  <button 
-                    class="action-btn primary"
-                    [routerLink]="['/jobs']"
-                    [queryParams]="{search: company()?.name}">
-                    <i class="pi pi-briefcase"></i>
-                    <span>View All Jobs</span>
-                  </button>
-                  
-                  <button 
-                    class="action-btn secondary"
-                    (click)="goBack()">
-                    <i class="pi pi-building"></i>
-                    <span>Browse Companies</span>
-                  </button>
-                </div>
+              <div class="p-6 space-y-3">
+                <button 
+                  pButton 
+                  label="View All Jobs" 
+                  icon="pi pi-briefcase"
+                  [outlined]="true"
+                  [routerLink]="['/jobs']"
+                  [queryParams]="{search: company()?.name}"
+                  class="w-full text-aman-accent border-aman-accent hover:bg-aman-accent hover:text-white font-medium py-2 rounded-lg transition-all duration-200">
+                </button>
+                
+                <button 
+                  pButton 
+                  label="Browse Companies" 
+                  icon="pi pi-building"
+                  [outlined]="true"
+                  (click)="goBack()"
+                  class="w-full text-aman-accent border-aman-accent hover:bg-aman-accent hover:text-white font-medium py-2 rounded-lg transition-all duration-200">
+                </button>
               </div>
             </div>
           </div>
@@ -296,17 +237,35 @@
       </div>
     </div>
   } @else {
-    <div class="container mx-auto px-4 py-12">
-      <div class="text-center">
-        <i class="pi pi-exclamation-triangle text-6xl text-gray-300 mb-4"></i>
-        <h2 class="text-2xl font-bold text-gray-900 mb-2">Company Not Found</h2>
-        <p class="text-gray-600 mb-6">The company you're looking for doesn't exist.</p>
-        <button 
-          pButton 
-          label="Back to Companies" 
-          icon="pi pi-arrow-left"
-          (click)="goBack()">
-        </button>
+    <div class="container mx-auto px-4 py-16">
+      <div class="max-w-2xl mx-auto text-center">
+        <div class="bg-aman-surface dark:bg-aman-surface-dark rounded-lg shadow-sm border border-aman-border dark:border-aman-border-dark p-12">
+          <div class="w-16 h-16 bg-red-100 rounded-lg flex items-center justify-center mx-auto mb-6">
+            <i class="pi pi-exclamation-triangle text-2xl text-red-500"></i>
+          </div>
+          <h2 class="text-2xl font-bold text-aman-text-primary dark:text-aman-text-primary-dark mb-4">Company Not Found</h2>
+          <p class="text-aman-text-secondary dark:text-aman-text-secondary-dark mb-8 leading-relaxed">
+            The company you're looking for doesn't exist or has been removed. 
+            Don't worry, there are plenty of other companies to explore!
+          </p>
+          <div class="flex flex-col sm:flex-row gap-4 justify-center">
+            <button 
+              pButton 
+              label="Back to Companies" 
+              icon="pi pi-arrow-left"
+              (click)="goBack()"
+              class="bg-aman-accent hover:bg-aman-accent-hover dark:hover:bg-aman-accent-hoverDark border-0 text-white font-semibold px-8 py-3 rounded-lg transition-all duration-200">
+            </button>
+            <button 
+              pButton 
+              label="Browse All Jobs" 
+              icon="pi pi-search"
+              [routerLink]="['/jobs']"
+              [outlined]="true"
+              class="border border-aman-accent text-aman-accent hover:bg-aman-accent hover:text-white font-semibold px-8 py-3 rounded-lg transition-all duration-200">
+            </button>
+          </div>
+        </div>
       </div>
     </div>
   }

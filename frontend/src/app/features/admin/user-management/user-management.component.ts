@@ -23,6 +23,8 @@ import { ApiService } from '../../../core/services/api.service';
 import { UserService } from '../../../core/services/user.service';
 import { PermissionService } from '../../../core/services/permission.service';
 import { User, UserRole } from '../../../core/models';
+import { HeaderComponent } from '../../../shared/components/header/header.component';
+import { FooterComponent } from '../../../shared/components/footer/footer.component';
 
 interface UserStats {
   total: number;
@@ -74,7 +76,9 @@ interface Permission {
     CheckboxModule,
     TooltipModule,
     MenuModule,
-    ContextMenuModule
+    ContextMenuModule,
+    HeaderComponent,
+    FooterComponent
   ],
   templateUrl: './user-management.component.html',
   styleUrl: './user-management.component.scss',

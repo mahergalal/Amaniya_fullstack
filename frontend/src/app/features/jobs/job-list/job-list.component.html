@@ -43,7 +43,7 @@
                   pInputText 
                   id="location"
                   formControlName="location"
-                  placeholder="City, country, remote..."
+                  placeholder="Country, city, remote..."
                   class="modern-input" />
                 <div class="input-focus-border"></div>
               </div>
@@ -62,6 +62,23 @@
                 optionLabel="label"
                 optionValue="value"
                 placeholder="All job types"
+                styleClass="modern-dropdown">
+              </p-dropdown>
+            </div>
+
+            <!-- Job Category -->
+            <div class="filter-group">
+              <label for="category" class="filter-label">
+                <i class="pi pi-tags"></i>
+                Job Category
+              </label>
+              <p-dropdown 
+                id="category"
+                formControlName="category"
+                [options]="jobCategories"
+                optionLabel="label"
+                optionValue="value"
+                placeholder="All categories"
                 styleClass="modern-dropdown">
               </p-dropdown>
             </div>
@@ -121,9 +138,9 @@
                     <button 
                       type="button"
                       class="filter-tag"
-                      [class.active]="filterForm.get('keyword')?.value === category"
+                      [class.active]="filterForm.get('category')?.value === category.value"
                       (click)="selectCategory(category)">
-                      {{ category }}
+                      {{ category.label }}
                     </button>
                   }
                 </div>
@@ -156,8 +173,8 @@
 
       <!-- Main Content -->
       <div class="flex-1">
-        <!-- Results Header -->
-        <div class="bg-aman-surface dark:bg-aman-surface-dark rounded-lg shadow-sm p-6 mb-6">
+        <!-- Modern Results Header -->
+        <div class="premium-results-header">
           <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
             <div>
               <h1 class="text-2xl font-bold text-gray-900 dark:text-gray-100 mb-1">Browse Jobs</h1>
@@ -185,23 +202,103 @@
 
         <!-- Jobs Grid -->
         @if (isLoading()) {
-          <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div class="jobs-loading-grid">
             @for (item of [1,2,3,4,5,6]; track item) {
-              <p-card>
+              <div class="job-skeleton">
                 <p-skeleton width="100%" height="150px"></p-skeleton>
                 <p-skeleton width="80%" height="20px" styleClass="mt-4"></p-skeleton>
                 <p-skeleton width="60%" height="15px" styleClass="mt-2"></p-skeleton>
-              </p-card>
+              </div>
             }
           </div>
         } @else if (jobs().length > 0) {
-          <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+          <div class="jobs-grid">
             @for (job of jobs(); track job.id) {
-              <app-job-card 
-                [job]="job"
-                (apply)="onApplyJob($event)"
-                (view)="onViewJob($event)">
-              </app-job-card>
+              <div class="job-card" (click)="onCardClick(job, $event)">
+                <div class="job-header">
+                  @if (job.company?.logo_url) {
+                    <img [src]="job.company?.logo_url" [alt]="job.company?.name || 'Company'" class="company-logo" />
+                  } @else {
+                    <div class="company-logo-placeholder">
+                      <i class="pi pi-building"></i>
+                    </div>
+                  }
+                </div>
+                
+                <div class="job-body">
+                  <h3 class="job-title">{{ job.title }}</h3>
+                  
+                  <div class="job-meta">
+                    <div class="meta-item">
+                      <i class="pi pi-map-marker"></i>
+                      <span>{{ job.formatted_country && job.city ? job.city + ', ' + job.formatted_country : job.location }}</span>
+                    </div>
+                    <div class="meta-item">
+                      <i class="pi pi-money-bill"></i>
+                      <span>{{ formatSalary(job.salary_min, job.salary_max) }}</span>
+                    </div>
+                    <div class="meta-item">
+                      <i class="pi pi-clock"></i>
+                      <span>{{ job.posted_ago }}</span>
+                    </div>
+                  </div>
+                  
+                  @if (job.description) {
+                    <p class="job-description">
+                      {{ job.description.length > 120 ? job.description.substring(0, 120) + '...' : job.description }}
+                    </p>
+                  }
+                  
+                  <div class="job-footer">
+                    <p-tag 
+                      [value]="formatJobType(job.type)" 
+                      [severity]="getJobTypeColor(job.type)"
+                      styleClass="text-xs">
+                    </p-tag>
+                    
+                    @if (job.applications_count !== undefined) {
+                      <span class="applications-count">
+                        <i class="pi pi-users"></i>
+                        {{ job.applications_count }} {{ job.applications_count === 1 ? 'Applicant' : 'Applicants' }}
+                      </span>
+                    }
+                  </div>
+                </div>
+                
+                <div class="job-actions">
+                  @if (appliedJobIds().has(job.id)) {
+                    <button 
+                      pButton 
+                      label="Applied" 
+                      icon="pi pi-check"
+                      [disabled]="false"
+                      severity="success"
+                      [class]="'apply-btn applied'"
+                      [tabindex]="0"
+                      [attr.aria-disabled]="false"
+                      (click)="onAppliedButtonClick(job, $event)">
+                    </button>
+                  } @else {
+                    <button 
+                      pButton 
+                      label="Apply Now" 
+                      icon="pi pi-send"
+                      severity="primary"
+                      (click)="onApplyJob(job, $event)"
+                      [class]="'apply-btn'"
+                      [tabindex]="0">
+                    </button>
+                  }
+                  <button 
+                    pButton 
+                    label="View Details" 
+                    icon="pi pi-arrow-right" 
+                    [outlined]="true"
+                    (click)="onViewDetailsClick(job, $event)"
+                    class="view-btn">
+                  </button>
+                </div>
+              </div>
             }
           </div>
 
@@ -218,7 +315,7 @@
             </div>
           }
         } @else {
-          <div class="bg-aman-surface dark:bg-aman-surface-dark rounded-lg shadow-sm p-12 text-center">
+          <div class="empty-state-modern">
             <div class="max-w-md mx-auto">
               <i class="pi pi-search text-6xl text-gray-300 mb-4"></i>
               <h3 class="text-xl font-semibold text-gray-900 dark:text-gray-100 mb-2">No jobs found</h3>
@@ -261,3 +358,85 @@
 
 <app-footer></app-footer>
 
+<!-- Apply Dialog -->
+<p-dialog 
+  header="Apply for this Job" 
+  [(visible)]="showApplyDialog"
+  [modal]="true"
+  [style]="{width: '600px'}"
+  [draggable]="false"
+  [resizable]="false"
+  styleClass="apply-dialog">
+  <form [formGroup]="applyForm" (ngSubmit)="onSubmitApplication()">
+    <div class="space-y-6">
+      <!-- Job Summary -->
+      @if (selectedJob()) {
+        <div class="bg-gray-50 dark:bg-gray-700 rounded-lg p-4 border border-aman-border dark:border-aman-border-dark">
+          <div class="flex items-center mb-3">
+            <div class="w-10 h-10 bg-yellow-100 rounded-lg flex items-center justify-center mr-3">
+              <i class="pi pi-briefcase text-yellow-600"></i>
+            </div>
+            <div>
+              <h3 class="text-lg font-semibold text-aman-text-primary dark:text-aman-text-primary-dark">{{ selectedJob()?.title }}</h3>
+              <p class="text-sm text-aman-text-secondary dark:text-aman-text-secondary-dark">{{ selectedJob()?.company?.name }}</p>
+            </div>
+          </div>
+          <div class="grid grid-cols-2 gap-4 text-sm text-aman-text-secondary dark:text-aman-text-secondary-dark">
+            <div class="flex items-center">
+              <i class="pi pi-map-marker mr-2 text-aman-text-secondary dark:text-aman-text-secondary-dark"></i>
+              <span>{{ selectedJob()?.formatted_country && selectedJob()?.city ? selectedJob()?.city + ', ' + selectedJob()?.formatted_country : selectedJob()?.location }}</span>
+            </div>
+            <div class="flex items-center">
+              <i class="pi pi-money-bill mr-2 text-aman-text-secondary dark:text-aman-text-secondary-dark"></i>
+              <span>{{ formatSalary(selectedJob()?.salary_min, selectedJob()?.salary_max) }}</span>
+            </div>
+          </div>
+        </div>
+      }
+
+      <!-- Cover Letter -->
+      <div class="field">
+        <label for="cover_letter" class="block text-sm font-semibold text-aman-text-primary dark:text-aman-text-primary-dark mb-2">
+          Cover Letter <span class="text-gray-500 text-xs">(Optional)</span>
+        </label>
+        <textarea 
+          pTextarea 
+          id="cover_letter"
+          formControlName="cover_letter"
+          rows="8"
+          placeholder="Explain why you're a great fit for this position... (Optional)"
+          class="w-full">
+        </textarea>
+        @if (applyForm.get('cover_letter')?.invalid && applyForm.get('cover_letter')?.touched) {
+          <small class="text-red-500 mt-1 block">
+            Cover letter must be at least 50 characters if provided
+          </small>
+        }
+      </div>
+
+      <p-message severity="info" text="Make sure your profile is complete before applying." styleClass="w-full"></p-message>
+    </div>
+
+    <div class="flex justify-end gap-3 mt-6">
+      <button 
+        pButton 
+        label="Cancel" 
+        [text]="true"
+        type="button"
+        (click)="showApplyDialog.set(false)"
+        class="text-aman-text-secondary dark:text-aman-text-secondary-dark hover:text-aman-accent dark:hover:text-aman-accent transition-colors duration-200">
+      </button>
+      <button 
+        pButton 
+        label="Submit Application" 
+        icon="pi pi-send"
+        type="submit"
+        [loading]="isApplying()"
+        [disabled]="applyForm.invalid"
+        class="bg-aman-accent hover:bg-aman-accent-hover dark:hover:bg-aman-accent-hoverDark border-0 text-white font-semibold px-6 py-3 rounded-lg transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed">
+      </button>
+    </div>
+  </form>
+</p-dialog>
+
+<p-toast></p-toast>

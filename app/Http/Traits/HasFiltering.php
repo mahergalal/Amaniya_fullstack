@@ -153,6 +153,7 @@ trait HasFiltering
     {
         $allowedFilters = [
             'type',
+            'category',
             'location',
             'salary_min',
             'salary_max',
@@ -239,6 +240,7 @@ trait HasFiltering
         $filterMappings = [
             'company_id' => 'company_id',
             'type' => 'type',
+            'category' => 'category',
             'location' => 'location',
             'status' => 'status',
             'experience_level' => 'experience_level',

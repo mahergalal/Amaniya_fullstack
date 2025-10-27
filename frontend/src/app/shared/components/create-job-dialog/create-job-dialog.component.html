@@ -62,7 +62,7 @@
             </div>
           </div>
 
-          <!-- Type and Location Row -->
+          <!-- Type and Category Row -->
           <div class="location-details">
             <div class="detail-item">
               <label class="detail-label">Job Type</label>
@@ -74,6 +74,19 @@
               </p-dropdown>
             </div>
 
+            <div class="detail-item">
+              <label class="detail-label">Job Category</label>
+              <p-dropdown 
+                formControlName="category"
+                [options]="jobCategories"
+                placeholder="Select category"
+                styleClass="detail-dropdown">
+              </p-dropdown>
+            </div>
+          </div>
+
+          <!-- Location Row -->
+          <div class="location-details">
             <div class="detail-item">
               <label class="detail-label">Location</label>
               <input 

@@ -45,7 +45,7 @@ class CreateApplicationRequest extends FormRequest
     {
         return [
             'cover_letter' => [
-                'sometimes',
+                'nullable',
                 'string',
                 'min:50',
                 'max:2000'
@@ -80,7 +80,7 @@ class CreateApplicationRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'cover_letter.min' => 'Cover letter must be at least 50 characters long.',
+            'cover_letter.min' => 'Cover letter must be at least 50 characters long if provided.',
             'cover_letter.max' => 'Cover letter cannot exceed 2000 characters.',
             'job_id.exists' => 'The selected job is not available for applications.',
         ];
