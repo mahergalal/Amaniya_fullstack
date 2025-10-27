@@ -14,6 +14,7 @@ use App\Domain\Entities\WorkerProfile;
 use App\Domain\Entities\Company;
 use App\Domain\Entities\Application;
 use App\Enums\Gender;
+use App\Enums\UserStatus;
 
 /**
  * User Model
@@ -36,6 +37,7 @@ class User extends Authenticatable implements JWTSubject
         'email',
         'password',
         'role',
+        'status',
         'company_id',
         'google_id',
         'avatar',
@@ -61,6 +63,7 @@ class User extends Authenticatable implements JWTSubject
         return [
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
+            'status' => UserStatus::class,
         ];
     }
 
@@ -94,6 +97,25 @@ class User extends Authenticatable implements JWTSubject
     public function applications(): HasMany
     {
         return $this->hasMany(Application::class, 'worker_id');
+    }
+
+    /**
+     * Get all subscriptions for this user.
+     */
+    public function subscriptions(): HasMany
+    {
+        return $this->hasMany(UserSubscription::class);
+    }
+
+    /**
+     * Get the current active subscription for this user.
+     */
+    public function activeSubscription(): HasOne
+    {
+        return $this->hasOne(UserSubscription::class)
+                    ->where('status', 'active')
+                    ->where('expires_at', '>', now())
+                    ->latest();
     }
 
     /**
@@ -143,6 +165,62 @@ class User extends Authenticatable implements JWTSubject
     public function isCompanyRole(): bool
     {
         return $this->isCompanyAdmin() || $this->isHRCompany();
+    }
+
+    /**
+     * Check if the user account is active.
+     */
+    public function isActive(): bool
+    {
+        return $this->status === UserStatus::ACTIVE;
+    }
+
+    /**
+     * Check if the user account is inactive.
+     */
+    public function isInactive(): bool
+    {
+        return $this->status === UserStatus::INACTIVE;
+    }
+
+    /**
+     * Check if the user account is pending approval.
+     */
+    public function isPending(): bool
+    {
+        return $this->status === UserStatus::PENDING;
+    }
+
+    /**
+     * Check if the user can access the system based on their status.
+     */
+    public function canAccessSystem(): bool
+    {
+        return $this->status->canAccessSystem();
+    }
+
+    /**
+     * Activate the user account.
+     */
+    public function activate(): void
+    {
+        $this->update(['status' => UserStatus::ACTIVE]);
+    }
+
+    /**
+     * Deactivate the user account.
+     */
+    public function deactivate(): void
+    {
+        $this->update(['status' => UserStatus::INACTIVE]);
+    }
+
+    /**
+     * Set the user account to pending status.
+     */
+    public function setPending(): void
+    {
+        $this->update(['status' => UserStatus::PENDING]);
     }
 
     /**

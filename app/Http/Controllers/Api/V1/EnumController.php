@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api\V1;
 use App\Http\Controllers\Controller;
 use App\Http\Traits\HasApiResponse;
 use App\Enums\UserRole;
+use App\Enums\UserStatus;
 use App\Enums\JobType;
 use App\Enums\JobStatus;
 use App\Enums\ApplicationStatus;
@@ -98,6 +99,7 @@ class EnumController extends Controller
     {
         $enums = [
             'user_roles' => $this->formatEnumOptions(UserRole::cases()),
+            'user_statuses' => $this->formatEnumOptions(UserStatus::cases()),
             'job_types' => $this->formatEnumOptions(JobType::cases()),
             'job_statuses' => $this->formatEnumOptions(JobStatus::cases()),
             'application_statuses' => $this->formatEnumOptions(ApplicationStatus::cases()),
@@ -140,6 +142,32 @@ class EnumController extends Controller
     public function userRoles(): JsonResponse
     {
         return $this->success($this->formatEnumOptions(UserRole::cases()), 'User roles retrieved successfully');
+    }
+
+    /**
+     * @OA\Get(
+     *     path="/api/v1/enums/user-statuses",
+     *     summary="Get user statuses enum",
+     *     description="Retrieve all available user statuses",
+     *     tags={"Enums"},
+     *     @OA\Response(
+     *         response=200,
+     *         description="Successfully retrieved user statuses",
+     *         @OA\JsonContent(
+     *             @OA\Property(property="success", type="boolean", example=true),
+     *             @OA\Property(property="message", type="string", example="User statuses retrieved successfully"),
+     *             @OA\Property(
+     *                 property="data",
+     *                 type="array",
+     *                 @OA\Items(ref="#/components/schemas/UserStatusOption")
+     *             )
+     *         )
+     *     )
+     * )
+     */
+    public function userStatuses(): JsonResponse
+    {
+        return $this->success($this->formatEnumOptions(UserStatus::cases()), 'User statuses retrieved successfully');
     }
 
     /**

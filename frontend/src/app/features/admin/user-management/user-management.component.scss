@@ -104,6 +104,223 @@
     }
   }
 
+  // Enhanced User Dialog Styling
+  .modern-user-dialog {
+    .p-dialog {
+      border-radius: 20px;
+      box-shadow: 0 32px 64px rgba(0, 0, 0, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      backdrop-filter: blur(10px);
+      
+      .p-dialog-header {
+        background: linear-gradient(135deg, #ffffff 0%, #f8fafc 100%);
+        border-bottom: 1px solid #e2e8f0;
+        border-radius: 20px 20px 0 0;
+        padding: 1.5rem 2rem;
+        
+        .p-dialog-title {
+          font-weight: 600;
+          color: #1e293b;
+        }
+        
+        .p-dialog-header-icon {
+          color: #64748b;
+          transition: all 0.2s ease;
+          
+          &:hover {
+            color: #ef4444;
+            background: rgba(239, 68, 68, 0.1);
+            border-radius: 50%;
+          }
+        }
+      }
+      
+      .p-dialog-content {
+        background: #ffffff;
+        border-radius: 0 0 20px 20px;
+        padding: 0;
+        overflow: hidden;
+        
+        .dialog-content {
+          padding: 2rem;
+          max-height: 70vh;
+          overflow-y: auto;
+          
+          // Custom scrollbar
+          &::-webkit-scrollbar {
+            width: 6px;
+          }
+          
+          &::-webkit-scrollbar-track {
+            background: #f1f5f9;
+            border-radius: 3px;
+          }
+          
+          &::-webkit-scrollbar-thumb {
+            background: linear-gradient(135deg, #C4A76A 0%, #D3B678 100%);
+            border-radius: 3px;
+            
+            &:hover {
+              background: linear-gradient(135deg, #D3B678 0%, #E5C685 100%);
+            }
+          }
+        }
+      }
+      
+      .p-dialog-footer {
+        background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%);
+        border-top: 1px solid #e2e8f0;
+        border-radius: 0 0 20px 20px;
+        padding: 1.5rem 2rem;
+      }
+    }
+  }
+
+  // Modern form controls
+  .modern-input {
+    border-radius: 12px;
+    border: 2px solid #e2e8f0;
+    padding: 0.75rem 1rem;
+    font-size: 0.875rem;
+    transition: all 0.3s ease;
+    background: #ffffff;
+    
+    &:focus {
+      border-color: #C4A76A;
+      box-shadow: 0 0 0 4px rgba(196, 167, 106, 0.1);
+      outline: none;
+    }
+    
+    &:hover {
+      border-color: #cbd5e1;
+    }
+  }
+
+  .modern-dropdown {
+    .p-dropdown {
+      border-radius: 12px;
+      border: 2px solid #e2e8f0;
+      transition: all 0.3s ease;
+      
+      &:not(.p-disabled):hover {
+        border-color: #cbd5e1;
+      }
+      
+      &:not(.p-disabled).p-focus {
+        border-color: #C4A76A;
+        box-shadow: 0 0 0 4px rgba(196, 167, 106, 0.1);
+      }
+      
+      .p-dropdown-label {
+        padding: 0.75rem 1rem;
+        font-size: 0.875rem;
+      }
+    }
+  }
+
+  .modern-checkbox {
+    .p-checkbox-box {
+      border-radius: 8px;
+      border: 2px solid #d1d5db;
+      width: 1.25rem;
+      height: 1.25rem;
+      transition: all 0.2s ease;
+      
+      &.p-highlight {
+        background: linear-gradient(135deg, #C4A76A 0%, #D3B678 100%);
+        border-color: #C4A76A;
+        box-shadow: 0 2px 8px rgba(196, 167, 106, 0.3);
+      }
+      
+      &:hover {
+        border-color: #C4A76A;
+      }
+    }
+  }
+
+  .modern-button {
+    border-radius: 10px;
+    font-weight: 500;
+    padding: 0.75rem 1.5rem;
+    transition: all 0.2s ease;
+    border: 2px solid transparent;
+    
+    &:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+    }
+  }
+
+  .modern-button-primary {
+    background: linear-gradient(135deg, #C4A76A 0%, #D3B678 100%);
+    border: none;
+    border-radius: 10px;
+    font-weight: 500;
+    padding: 0.75rem 1.5rem;
+    transition: all 0.2s ease;
+    box-shadow: 0 2px 8px rgba(196, 167, 106, 0.3);
+    
+    &:hover:not(:disabled) {
+      background: linear-gradient(135deg, #D3B678 0%, #E5C685 100%);
+      transform: translateY(-1px);
+      box-shadow: 0 4px 16px rgba(196, 167, 106, 0.4);
+    }
+    
+    &:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+  }
+
+  // Modern User Dialog Global Overrides
+  .modern-user-dialog {
+    .p-dialog {
+      .p-dialog-header {
+        background: linear-gradient(135deg, #ffffff 0%, #f8fafc 100%);
+        border-bottom: 1px solid #e2e8f0;
+        border-radius: 20px 20px 0 0;
+        padding: 1.5rem 2rem;
+        
+        .p-dialog-title {
+          font-weight: 600;
+          color: #1e293b;
+          font-size: 1.5rem;
+        }
+        
+        .p-dialog-header-icon {
+          color: #64748b;
+          transition: all 0.2s ease;
+          width: 2rem;
+          height: 2rem;
+          border-radius: 50%;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          
+          &:hover {
+            color: #ef4444;
+            background: rgba(239, 68, 68, 0.1);
+          }
+        }
+      }
+      
+      .p-dialog-content {
+        background: #ffffff;
+        border-radius: 0 0 20px 20px;
+        padding: 0;
+        overflow: hidden;
+      }
+      
+      .p-dialog-footer {
+        background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%);
+        border-top: 1px solid #e2e8f0;
+        border-radius: 0 0 20px 20px;
+        padding: 1.5rem 2rem;
+      }
+    }
+  }
+
+
   // Enhanced button styles
   .p-button {
     border-radius: 8px;
@@ -289,6 +506,1018 @@
 
 // Global PrimeNG overrides for professional look
 :host ::ng-deep {
+  // User Edit Dialog - Company Profile Style (Global)
+  .modern-user-dialog-v2 {
+    .p-dialog {
+      border-radius: 12px !important;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.15) !important;
+      border: 1px solid rgba(255, 255, 255, 0.1) !important;
+      backdrop-filter: blur(10px);
+      overflow: hidden;
+      
+      .p-dialog-header {
+        background: linear-gradient(135deg, #C4A76A 0%, #D3B678 100%) !important;
+        color: white !important;
+        border-radius: 12px 12px 0 0 !important;
+        padding: 1.25rem 1.5rem !important;
+        
+        .p-dialog-title {
+          font-size: 1.25rem !important;
+          font-weight: 600 !important;
+          color: white !important;
+        }
+        
+        .p-dialog-header-icon {
+          color: white !important;
+          width: 2rem !important;
+          height: 2rem !important;
+          border-radius: 6px !important;
+          transition: all 0.3s ease;
+          
+          &:hover {
+            background: rgba(255, 255, 255, 0.2) !important;
+          }
+        }
+
+        // Custom close button styling
+        .close-header-btn {
+          color: white !important;
+          background: transparent !important;
+          border: none !important;
+          width: 2rem !important;
+          height: 2rem !important;
+          border-radius: 6px !important;
+          transition: all 0.3s ease !important;
+          display: flex !important;
+          align-items: center !important;
+          justify-content: center !important;
+          
+          &:hover {
+            background: rgba(255, 255, 255, 0.2) !important;
+            color: white !important;
+          }
+          
+          &:focus {
+            outline: none !important;
+            box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.3) !important;
+          }
+        }
+      }
+      
+      .p-dialog-content {
+        padding: 1.5rem !important;
+        background: #fafafa !important;
+        border-radius: 0 0 12px 12px !important;
+        max-height: 70vh;
+        overflow-y: auto;
+        
+        // Custom scrollbar
+        &::-webkit-scrollbar {
+          width: 8px;
+        }
+        
+        &::-webkit-scrollbar-track {
+          background: #f1f1f1;
+          border-radius: 4px;
+        }
+        
+        &::-webkit-scrollbar-thumb {
+          background: linear-gradient(135deg, #C4A76A 0%, #D3B678 100%);
+          border-radius: 4px;
+          
+          &:hover {
+            background: linear-gradient(135deg, #D3B678 0%, #E5C685 100%);
+          }
+        }
+      }
+      
+      .p-dialog-footer {
+        display: none !important; // Hide default footer, we have custom actions
+      }
+    }
+    
+    // Dark mode styles
+    .dark & {
+      .p-dialog {
+        .p-dialog-content {
+          background: #1e293b !important;
+          
+          &::-webkit-scrollbar-track {
+            background: #334155;
+          }
+        }
+      }
+    }
+  }
+
+  // User Edit Dialog Content Styling
+  .user-edit-dialog {
+    padding: 0;
+    max-height: 80vh;
+    overflow-y: auto;
+
+    // Custom scrollbar
+    &::-webkit-scrollbar {
+      width: 8px;
+    }
+
+    &::-webkit-scrollbar-track {
+      background: #f1f1f1;
+      border-radius: 4px;
+    }
+
+    &::-webkit-scrollbar-thumb {
+      background: linear-gradient(135deg, #C4A76A 0%, #D3B678 100%);
+      border-radius: 4px;
+
+      &:hover {
+        background: linear-gradient(135deg, #D3B678 0%, #E5C685 100%);
+      }
+    }
+
+    form {
+      display: flex;
+      flex-direction: column;
+      gap: 1.5rem;
+    }
+
+    // Section Styling
+    .dialog-section {
+      background: white;
+      border-radius: 12px;
+      padding: 1.5rem;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+      border: 1px solid #f3f4f6;
+      transition: all 0.3s ease;
+
+      &:hover {
+        box-shadow: 0 4px 12px rgba(196, 167, 106, 0.1);
+        border-color: #f3e8ff;
+      }
+    }
+
+    .section-title {
+      font-size: 1.125rem;
+      font-weight: 600;
+      color: #1f2937;
+      margin: 0 0 1.25rem 0;
+      padding-bottom: 0.75rem;
+      border-bottom: 2px solid transparent;
+      border-image: linear-gradient(90deg, #C4A76A 0%, #D3B678 100%);
+      border-image-slice: 1;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+
+      i {
+        color: #C4A76A;
+        font-size: 1.25rem;
+      }
+    }
+
+    // Form Rows
+    .form-row {
+      display: flex;
+      gap: 1rem;
+      margin-bottom: 1rem;
+
+      &:last-child {
+        margin-bottom: 0;
+      }
+
+      &.two-columns {
+        .form-field {
+          flex: 1;
+        }
+      }
+    }
+
+    // Form Fields
+    .form-field {
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+
+      &.full-width {
+        width: 100%;
+      }
+
+      label {
+        font-size: 0.875rem;
+        font-weight: 500;
+        color: #374151;
+        display: flex;
+        align-items: center;
+        gap: 0.25rem;
+
+        .required {
+          color: #C4A76A;
+          font-weight: 600;
+        }
+
+        .optional {
+          color: #6b7280;
+          font-weight: 400;
+          font-size: 0.8rem;
+        }
+
+        .super-admin-note {
+          color: #d97706;
+          font-weight: 500;
+          font-size: 0.8rem;
+          background: #fef3c7;
+          padding: 0.25rem 0.5rem;
+          border-radius: 6px;
+          margin-left: 0.5rem;
+        }
+      }
+
+      .form-control {
+        width: 100%;
+        padding: 0.625rem 0.875rem;
+        border: 2px solid #e5e7eb;
+        border-radius: 8px;
+        font-size: 0.9375rem;
+        transition: all 0.3s ease;
+        background: white;
+
+        &:hover {
+          border-color: #f3e8ff;
+        }
+
+        &:focus {
+          outline: none;
+          border-color: #C4A76A;
+          box-shadow: 0 0 0 3px rgba(196, 167, 106, 0.1);
+        }
+
+        &::placeholder {
+          color: #9ca3af;
+        }
+      }
+
+      .error-message {
+        color: #dc2626;
+        font-size: 0.8125rem;
+        margin-top: -0.25rem;
+        display: block;
+      }
+    }
+
+    // PrimeNG Dropdown Custom Styling
+    ::ng-deep {
+      .form-dropdown {
+        width: 100%;
+
+        .p-dropdown {
+          border: 2px solid #e5e7eb;
+          border-radius: 8px;
+          transition: all 0.3s ease;
+          background: white;
+
+          &:hover {
+            border-color: #f3e8ff;
+          }
+
+          &.p-focus {
+            border-color: #C4A76A;
+            box-shadow: 0 0 0 3px rgba(196, 167, 106, 0.1);
+          }
+
+          .p-dropdown-label {
+            padding: 0.625rem 0.875rem;
+            font-size: 0.9375rem;
+          }
+
+          .p-dropdown-trigger {
+            color: #C4A76A;
+          }
+        }
+      }
+
+      // Dropdown panel
+      .p-dropdown-panel {
+        border-radius: 8px;
+        box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);
+        border: 1px solid #f3e8ff;
+
+        .p-dropdown-items {
+          .p-dropdown-item {
+            padding: 0.625rem 0.875rem;
+            transition: all 0.2s ease;
+
+            &:hover {
+              background: linear-gradient(135deg, #fef7ff 0%, #f3e8ff 100%);
+              color: #C4A76A;
+            }
+
+            &.p-highlight {
+              background: linear-gradient(135deg, #C4A76A 0%, #D3B678 100%);
+              color: white;
+            }
+          }
+        }
+      }
+    }
+
+    // Action Buttons
+    .dialog-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 0.75rem;
+      padding-top: 1rem;
+      border-top: 2px solid #f3f4f6;
+      margin-top: 0.5rem;
+
+      button {
+        font-weight: 500;
+        border-radius: 8px;
+        padding: 0.625rem 1.5rem;
+        transition: all 0.3s ease;
+        font-size: 0.9375rem;
+
+        &.cancel-btn {
+          color: #6b7280;
+
+          &:hover {
+            background: #f3f4f6;
+            color: #374151;
+          }
+        }
+
+        &.save-btn {
+          background: linear-gradient(135deg, #C4A76A 0%, #D3B678 100%);
+          border: none;
+          color: white;
+          box-shadow: 0 2px 8px rgba(196, 167, 106, 0.3);
+
+          &:hover:not(:disabled) {
+            background: linear-gradient(135deg, #D3B678 0%, #E5C685 100%);
+            box-shadow: 0 4px 12px rgba(196, 167, 106, 0.4);
+            transform: translateY(-1px);
+          }
+
+          &:active:not(:disabled) {
+            transform: translateY(0);
+            box-shadow: 0 2px 6px rgba(196, 167, 106, 0.3);
+          }
+
+          &:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+          }
+        }
+      }
+    }
+
+    // Responsive Design
+    @media (max-width: 768px) {
+      .form-row {
+        &.two-columns {
+          flex-direction: column;
+        }
+      }
+
+      .dialog-section {
+        padding: 1rem;
+      }
+
+      .section-title {
+        font-size: 1rem;
+      }
+    }
+  }
+
+  // Dark mode styles for dialog content
+  .dark & {
+    .user-edit-dialog {
+      &::-webkit-scrollbar-track {
+        background: #334155;
+      }
+
+      .dialog-section {
+        background: #334155;
+        border: 1px solid #475569;
+
+        &:hover {
+          border-color: #6b7280;
+        }
+      }
+
+      .section-title {
+        color: #f1f5f9;
+
+        i {
+          color: #C4A76A;
+        }
+      }
+
+      .form-field {
+        label {
+          color: #cbd5e1;
+        }
+
+        .form-control {
+          background: #475569;
+          border: 2px solid #64748b;
+          color: #f1f5f9;
+
+          &:hover {
+            border-color: #94a3b8;
+          }
+
+          &:focus {
+            border-color: #C4A76A;
+            box-shadow: 0 0 0 3px rgba(196, 167, 106, 0.2);
+          }
+
+          &::placeholder {
+            color: #94a3b8;
+          }
+        }
+
+        .error-message {
+          color: #f87171;
+        }
+      }
+
+      ::ng-deep {
+        .form-dropdown {
+          .p-dropdown {
+            background: #475569;
+            border: 2px solid #64748b;
+
+            &:hover {
+              border-color: #94a3b8;
+            }
+
+            &.p-focus {
+              border-color: #C4A76A;
+              box-shadow: 0 0 0 3px rgba(196, 167, 106, 0.2);
+            }
+
+            .p-dropdown-label {
+              color: #f1f5f9;
+            }
+          }
+        }
+
+        .p-dropdown-panel {
+          background: #475569;
+          border: 1px solid #64748b;
+
+          .p-dropdown-items {
+            .p-dropdown-item {
+              color: #f1f5f9;
+
+              &:hover {
+                background: #64748b;
+                color: #C4A76A;
+              }
+
+              &.p-highlight {
+                background: linear-gradient(135deg, #C4A76A 0%, #D3B678 100%);
+                color: white;
+              }
+            }
+          }
+        }
+      }
+
+      .dialog-actions {
+        border-top: 2px solid #475569;
+
+        button {
+          &.cancel-btn {
+            color: #94a3b8;
+
+            &:hover {
+              background: #475569;
+              color: #f1f5f9;
+            }
+          }
+        }
+      }
+    }
+  }
+
+  // Role Dialog - Company Profile Style (Global)
+  .modern-role-dialog {
+    .p-dialog {
+      border-radius: 12px !important;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.15) !important;
+      border: 1px solid rgba(255, 255, 255, 0.1) !important;
+      backdrop-filter: blur(10px);
+      overflow: hidden;
+      
+      .p-dialog-header {
+        background: linear-gradient(135deg, #8B5CF6 0%, #A855F7 100%) !important;
+        color: white !important;
+        border-radius: 12px 12px 0 0 !important;
+        padding: 1.25rem 1.5rem !important;
+        
+        .p-dialog-title {
+          font-size: 1.25rem !important;
+          font-weight: 600 !important;
+          color: white !important;
+        }
+        
+        .p-dialog-header-icon {
+          color: white !important;
+          width: 2rem !important;
+          height: 2rem !important;
+          border-radius: 6px !important;
+          transition: all 0.3s ease;
+          
+          &:hover {
+            background: rgba(255, 255, 255, 0.2) !important;
+          }
+        }
+
+        // Custom close button styling for role dialog
+        .close-header-btn {
+          color: white !important;
+          background: transparent !important;
+          border: none !important;
+          width: 2rem !important;
+          height: 2rem !important;
+          border-radius: 6px !important;
+          transition: all 0.3s ease !important;
+          display: flex !important;
+          align-items: center !important;
+          justify-content: center !important;
+          
+          &:hover {
+            background: rgba(255, 255, 255, 0.2) !important;
+            color: white !important;
+          }
+          
+          &:focus {
+            outline: none !important;
+            box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.3) !important;
+          }
+        }
+      }
+      
+      .p-dialog-content {
+        padding: 1.5rem !important;
+        background: #fafafa !important;
+        border-radius: 0 0 12px 12px !important;
+        max-height: 70vh;
+        overflow-y: auto;
+        
+        // Custom scrollbar
+        &::-webkit-scrollbar {
+          width: 8px;
+        }
+        
+        &::-webkit-scrollbar-track {
+          background: #f1f1f1;
+          border-radius: 4px;
+        }
+        
+        &::-webkit-scrollbar-thumb {
+          background: linear-gradient(135deg, #8B5CF6 0%, #A855F7 100%);
+          border-radius: 4px;
+          
+          &:hover {
+            background: linear-gradient(135deg, #A855F7 0%, #C084FC 100%);
+          }
+        }
+      }
+      
+      .p-dialog-footer {
+        display: none !important; // Hide default footer, we have custom actions
+      }
+    }
+    
+    // Dark mode styles
+    .dark & {
+      .p-dialog {
+        .p-dialog-content {
+          background: #1e293b !important;
+          
+          &::-webkit-scrollbar-track {
+            background: #334155;
+          }
+        }
+      }
+    }
+  }
+
+  // Role Edit Dialog Content Styling
+  .role-edit-dialog {
+    padding: 0;
+    max-height: 80vh;
+    overflow-y: auto;
+
+    // Custom scrollbar
+    &::-webkit-scrollbar {
+      width: 8px;
+    }
+
+    &::-webkit-scrollbar-track {
+      background: #f1f1f1;
+      border-radius: 4px;
+    }
+
+    &::-webkit-scrollbar-thumb {
+      background: linear-gradient(135deg, #8B5CF6 0%, #A855F7 100%);
+      border-radius: 4px;
+
+      &:hover {
+        background: linear-gradient(135deg, #A855F7 0%, #C084FC 100%);
+      }
+    }
+
+    form {
+      display: flex;
+      flex-direction: column;
+      gap: 1.5rem;
+    }
+
+    // Section Styling
+    .dialog-section {
+      background: white;
+      border-radius: 12px;
+      padding: 1.5rem;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+      border: 1px solid #f3f4f6;
+      transition: all 0.3s ease;
+
+      &:hover {
+        box-shadow: 0 4px 12px rgba(139, 92, 246, 0.1);
+        border-color: #f3e8ff;
+      }
+    }
+
+    .section-title {
+      font-size: 1.125rem;
+      font-weight: 600;
+      color: #1f2937;
+      margin: 0 0 1.25rem 0;
+      padding-bottom: 0.75rem;
+      border-bottom: 2px solid transparent;
+      border-image: linear-gradient(90deg, #8B5CF6 0%, #A855F7 100%);
+      border-image-slice: 1;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+
+      i {
+        color: #8B5CF6;
+        font-size: 1.25rem;
+      }
+    }
+
+    // Form Rows
+    .form-row {
+      display: flex;
+      gap: 1rem;
+      margin-bottom: 1rem;
+
+      &:last-child {
+        margin-bottom: 0;
+      }
+
+      &.two-columns {
+        .form-field {
+          flex: 1;
+        }
+      }
+    }
+
+    // Form Fields
+    .form-field {
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+
+      &.full-width {
+        width: 100%;
+      }
+
+      label {
+        font-size: 0.875rem;
+        font-weight: 500;
+        color: #374151;
+        display: flex;
+        align-items: center;
+        gap: 0.25rem;
+
+        .required {
+          color: #8B5CF6;
+          font-weight: 600;
+        }
+
+        .optional {
+          color: #6b7280;
+          font-weight: 400;
+          font-size: 0.8rem;
+        }
+      }
+
+      // User info display styling
+      .user-info-display {
+        padding: 0.75rem 1rem;
+        background: #f8fafc;
+        border: 2px solid #e2e8f0;
+        border-radius: 8px;
+        font-size: 0.9375rem;
+        color: #1e293b;
+        transition: all 0.3s ease;
+
+        &:hover {
+          border-color: #cbd5e1;
+          background: #f1f5f9;
+        }
+      }
+
+      // Current role display styling
+      .current-role-display {
+        padding: 0.5rem 0;
+      }
+
+      .form-control {
+        width: 100%;
+        padding: 0.625rem 0.875rem;
+        border: 2px solid #e5e7eb;
+        border-radius: 8px;
+        font-size: 0.9375rem;
+        transition: all 0.3s ease;
+        background: white;
+
+        &:hover {
+          border-color: #f3e8ff;
+        }
+
+        &:focus {
+          outline: none;
+          border-color: #8B5CF6;
+          box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.1);
+        }
+
+        &::placeholder {
+          color: #9ca3af;
+        }
+      }
+
+      .error-message {
+        color: #dc2626;
+        font-size: 0.8125rem;
+        margin-top: -0.25rem;
+        display: block;
+      }
+    }
+
+    // PrimeNG Dropdown Custom Styling
+    ::ng-deep {
+      .form-dropdown {
+        width: 100%;
+
+        .p-dropdown {
+          border: 2px solid #e5e7eb;
+          border-radius: 8px;
+          transition: all 0.3s ease;
+          background: white;
+
+          &:hover {
+            border-color: #f3e8ff;
+          }
+
+          &.p-focus {
+            border-color: #8B5CF6;
+            box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.1);
+          }
+
+          .p-dropdown-label {
+            padding: 0.625rem 0.875rem;
+            font-size: 0.9375rem;
+          }
+
+          .p-dropdown-trigger {
+            color: #8B5CF6;
+          }
+        }
+      }
+
+      // Dropdown panel
+      .p-dropdown-panel {
+        border-radius: 8px;
+        box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);
+        border: 1px solid #f3e8ff;
+
+        .p-dropdown-items {
+          .p-dropdown-item {
+            padding: 0.625rem 0.875rem;
+            transition: all 0.2s ease;
+
+            &:hover {
+              background: linear-gradient(135deg, #fef7ff 0%, #f3e8ff 100%);
+              color: #8B5CF6;
+            }
+
+            &.p-highlight {
+              background: linear-gradient(135deg, #8B5CF6 0%, #A855F7 100%);
+              color: white;
+            }
+          }
+        }
+      }
+    }
+
+    // Action Buttons
+    .dialog-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 0.75rem;
+      padding-top: 1rem;
+      border-top: 2px solid #f3f4f6;
+      margin-top: 0.5rem;
+
+      button {
+        font-weight: 500;
+        border-radius: 8px;
+        padding: 0.625rem 1.5rem;
+        transition: all 0.3s ease;
+        font-size: 0.9375rem;
+
+        &.cancel-btn {
+          color: #6b7280;
+
+          &:hover {
+            background: #f3f4f6;
+            color: #374151;
+          }
+        }
+
+        &.save-btn {
+          background: linear-gradient(135deg, #8B5CF6 0%, #A855F7 100%);
+          border: none;
+          color: white;
+          box-shadow: 0 2px 8px rgba(139, 92, 246, 0.3);
+
+          &:hover:not(:disabled) {
+            background: linear-gradient(135deg, #A855F7 0%, #C084FC 100%);
+            box-shadow: 0 4px 12px rgba(139, 92, 246, 0.4);
+            transform: translateY(-1px);
+          }
+
+          &:active:not(:disabled) {
+            transform: translateY(0);
+            box-shadow: 0 2px 6px rgba(139, 92, 246, 0.3);
+          }
+
+          &:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+          }
+        }
+      }
+    }
+
+    // Responsive Design
+    @media (max-width: 768px) {
+      .form-row {
+        &.two-columns {
+          flex-direction: column;
+        }
+      }
+
+      .dialog-section {
+        padding: 1rem;
+      }
+
+      .section-title {
+        font-size: 1rem;
+      }
+    }
+  }
+
+  // Dark mode styles for role dialog content
+  .dark & {
+    .role-edit-dialog {
+      &::-webkit-scrollbar-track {
+        background: #334155;
+      }
+
+      .dialog-section {
+        background: #334155;
+        border: 1px solid #475569;
+
+        &:hover {
+          border-color: #6b7280;
+        }
+      }
+
+      .section-title {
+        color: #f1f5f9;
+
+        i {
+          color: #8B5CF6;
+        }
+      }
+
+      .form-field {
+        label {
+          color: #cbd5e1;
+        }
+
+        .user-info-display {
+          background: #475569;
+          border: 2px solid #64748b;
+          color: #f1f5f9;
+
+          &:hover {
+            border-color: #94a3b8;
+            background: #4a5568;
+          }
+        }
+
+        .form-control {
+          background: #475569;
+          border: 2px solid #64748b;
+          color: #f1f5f9;
+
+          &:hover {
+            border-color: #94a3b8;
+          }
+
+          &:focus {
+            border-color: #8B5CF6;
+            box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.2);
+          }
+
+          &::placeholder {
+            color: #94a3b8;
+          }
+        }
+
+        .error-message {
+          color: #f87171;
+        }
+      }
+
+      ::ng-deep {
+        .form-dropdown {
+          .p-dropdown {
+            background: #475569;
+            border: 2px solid #64748b;
+
+            &:hover {
+              border-color: #94a3b8;
+            }
+
+            &.p-focus {
+              border-color: #8B5CF6;
+              box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.2);
+            }
+
+            .p-dropdown-label {
+              color: #f1f5f9;
+            }
+          }
+        }
+
+        .p-dropdown-panel {
+          background: #475569;
+          border: 1px solid #64748b;
+
+          .p-dropdown-items {
+            .p-dropdown-item {
+              color: #f1f5f9;
+
+              &:hover {
+                background: #64748b;
+                color: #8B5CF6;
+              }
+
+              &.p-highlight {
+                background: linear-gradient(135deg, #8B5CF6 0%, #A855F7 100%);
+                color: white;
+              }
+            }
+          }
+        }
+      }
+
+      .dialog-actions {
+        border-top: 2px solid #475569;
+
+        button {
+          &.cancel-btn {
+            color: #94a3b8;
+
+            &:hover {
+              background: #475569;
+              color: #f1f5f9;
+            }
+          }
+        }
+      }
+    }
+  }
+
   // Table overrides
   .p-datatable {
     .p-datatable-header {
@@ -426,6 +1655,39 @@
           color: #334155;
           font-size: 1rem;
         }
+      }
+    }
+  }
+
+  // Paginator styling with rows per page dropdown
+  .p-paginator {
+    background: transparent;
+    border: none;
+    padding: 1rem 0;
+    
+    .p-paginator-left-content {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      
+      .p-dropdown {
+        min-width: 80px;
+      }
+    }
+    
+    .p-paginator-page,
+    .p-paginator-first,
+    .p-paginator-prev,
+    .p-paginator-next,
+    .p-paginator-last {
+      margin: 2px;
+      border-radius: 6px;
+      transition: all 0.2s ease;
+      
+      &.p-highlight {
+        background: linear-gradient(135deg, #C4A76A 0%, #D3B678 100%);
+        color: white;
+        box-shadow: 0 2px 8px rgba(196, 167, 106, 0.3);
       }
     }
   }

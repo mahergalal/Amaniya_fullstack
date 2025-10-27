@@ -57,6 +57,7 @@
     </div>
   </section>
 
+
   <!-- Main Content -->
   <section class="py-8">
     <div class="container mx-auto px-6">
@@ -305,13 +306,16 @@
           <!-- Professional PrimeNG DataTable -->
           <div class="p-6">
             <p-table 
-              [value]="filteredUsers()" 
+              [value]="users()" 
               [loading]="isLoading()"
               [paginator]="tableConfig.paginator"
               [rows]="tableConfig.rows"
+              [rowsPerPageOptions]="tableConfig.rowsPerPageOptions"
               [totalRecords]="totalRecords()"
               [lazy]="tableConfig.lazy"
+              [first]="tableConfig.first"
               (onLazyLoad)="onLazyLoad($event)"
+              (onPage)="onPageChange($event)"
               [showCurrentPageReport]="tableConfig.showCurrentPageReport"
               [currentPageReportTemplate]="tableConfig.currentPageReportTemplate"
               [selectionMode]="tableConfig.selectionMode"
@@ -411,10 +415,11 @@
                   <td>
                     <div class="flex items-center gap-2">
                       <div class="w-2 h-2 rounded-full" 
-                           [class]="user.email_verified_at ? 'bg-green-500' : 'bg-amber-500'"></div>
+                           [class]="getStatusBadgeSeverity(user.status) === 'success' ? 'bg-green-500' : 
+                                    getStatusBadgeSeverity(user.status) === 'warning' ? 'bg-amber-500' : 'bg-red-500'"></div>
                       <p-tag 
-                        [value]="user.email_verified_at ? 'Active' : 'Pending'"
-                        [severity]="user.email_verified_at ? 'success' : 'warning'"
+                        [value]="getStatusDisplayName(user.status)"
+                        [severity]="getStatusBadgeSeverity(user.status)"
                         [rounded]="true">
                       </p-tag>
                     </div>
@@ -440,12 +445,37 @@
                         pTooltip="Edit User"
                         (click)="openUserDialog(user)">
                       </button>
-                      <button 
+                     <!-- <button 
                         pButton 
                         icon="pi pi-key" 
                         class="p-button-sm p-button-outlined p-button-warning"
                         pTooltip="Manage Roles"
                         (click)="openUserRoleDialog(user)">
+                      </button> -->
+                      <!-- Status Management Buttons -->
+                      <button 
+                        *ngIf="user.status !== 'active' && user.role !== 'super_admin'"
+                        pButton 
+                        icon="pi pi-check" 
+                        class="p-button-sm p-button-outlined p-button-success"
+                        pTooltip="Activate User"
+                        (click)="activateUser(user)">
+                      </button>
+                      <button 
+                        *ngIf="user.status !== 'inactive' && user.role !== 'super_admin'"
+                        pButton 
+                        icon="pi pi-times" 
+                        class="p-button-sm p-button-outlined p-button-danger"
+                        pTooltip="Deactivate User"
+                        (click)="deactivateUser(user)">
+                      </button>
+                      <button 
+                        *ngIf="user.status !== 'pending' && user.role !== 'super_admin'"
+                        pButton 
+                        icon="pi pi-clock" 
+                        class="p-button-sm p-button-outlined p-button-warning"
+                        pTooltip="Set Pending"
+                        (click)="setUserPending(user)">
                       </button>
                       <button 
                         pButton 
@@ -531,201 +561,284 @@
 <!-- Context Menu -->
 <p-contextMenu #contextMenu [model]="contextMenuItems"></p-contextMenu>
 
-<!-- Enhanced User Dialog -->
+<!-- Modern User Dialog -->
 <p-dialog 
   [visible]="showUserDialog()" 
   [modal]="true" 
-  [closable]="true"
+  [closable]="false"
   [draggable]="false"
   [resizable]="false"
-  [style]="{width: '600px'}"
-  (onHide)="showUserDialog.set(false)"
-  styleClass="modern-dialog">
+  [style]="{width: '800px', maxWidth: '95vw'}"
+  (onHide)="closeUserDialog()"
+  styleClass="modern-user-dialog-v2"
+  [dismissableMask]="true">
   
   <ng-template pTemplate="header">
-    <div class="flex items-center gap-3">
-      <div class="w-10 h-10 bg-gradient-to-br from-blue-500 to-blue-600 rounded-lg flex items-center justify-center">
-        <i class="pi pi-user text-white"></i>
+    <div class="flex items-center justify-between w-full">
+      <div class="inline-flex items-center gap-2">
+        <p-avatar 
+          [label]="selectedUser() ? selectedUser()!.name.charAt(0).toUpperCase() : 'U'" 
+          shape="circle"
+          styleClass="p-avatar-sm"
+          [style]="{'background-color': selectedUser() ? getAvatarColor(selectedUser()!.role) : '#C4A76A', 'color': 'white'}">
+        </p-avatar>
+        <span class="font-bold whitespace-nowrap">
+          {{ selectedUser() ? 'Edit ' + selectedUser()!.name : 'Create New User' }}
+        </span>
       </div>
-      <div>
-        <h2 class="text-xl font-bold text-slate-900 dark:text-white">
-          {{ selectedUser() ? 'Edit User' : 'Add New User' }}
-        </h2>
-        <p class="text-sm text-slate-600 dark:text-slate-400">
-          {{ selectedUser() ? 'Update user information and settings' : 'Create a new user account' }}
-        </p>
-      </div>
-    </div>
-  </ng-template>
-
-  <form [formGroup]="userForm" (ngSubmit)="saveUser()" class="space-y-6">
-    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-      <div>
-        <label class="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-2">
-          Full Name *
-        </label>
-        <input 
-          pInputText 
-          formControlName="name"
-          placeholder="Enter full name"
-          class="w-full" />
-      </div>
-
-      <div>
-        <label class="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-2">
-          Email Address *
-        </label>
-        <input 
-          pInputText 
-          formControlName="email"
-          type="email"
-          placeholder="Enter email address"
-          class="w-full" />
-      </div>
-    </div>
-
-    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-      <div>
-        <label class="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-2">
-          Password {{ selectedUser() ? '(leave empty to keep current)' : '*' }}
-        </label>
-        <input 
-          pInputText 
-          formControlName="password"
-          type="password"
-          placeholder="Enter password"
-          class="w-full" />
-      </div>
-
-      <div>
-        <label class="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-2">
-          Role *
-        </label>
-        <p-dropdown 
-          formControlName="role"
-          [options]="roleOptions.slice(1)"
-          placeholder="Select role"
-          styleClass="w-full">
-        </p-dropdown>
-      </div>
-    </div>
-
-    <!-- Additional User Settings -->
-    <div class="bg-slate-50 dark:bg-slate-700/50 rounded-lg p-4">
-      <h4 class="font-semibold text-slate-900 dark:text-white mb-3">Additional Settings</h4>
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-        <div class="flex items-center gap-3">
-          <p-checkbox 
-            formControlName="emailVerified"
-            [binary]="true"
-            inputId="emailVerified">
-          </p-checkbox>
-          <label for="emailVerified" class="text-sm text-slate-700 dark:text-slate-300">
-            Email Verified
-          </label>
-        </div>
-        <div class="flex items-center gap-3">
-          <p-checkbox 
-            formControlName="isActive"
-            [binary]="true"
-            inputId="isActive">
-          </p-checkbox>
-          <label for="isActive" class="text-sm text-slate-700 dark:text-slate-300">
-            Account Active
-          </label>
-        </div>
-      </div>
-    </div>
-  </form>
-
-  <ng-template pTemplate="footer">
-    <div class="flex justify-end gap-3">
       <button 
         pButton 
-        label="Cancel" 
-        class="p-button-outlined p-button-sm"
-        (click)="showUserDialog.set(false)">
-      </button>
-      <button 
-        pButton 
-        label="{{ selectedUser() ? 'Update User' : 'Create User' }}" 
-        class="p-button-sm"
-        [disabled]="userForm.invalid || isLoading()"
-        [loading]="isLoading()"
-        (click)="saveUser()">
+        icon="pi pi-times" 
+        class="p-button-text p-button-sm close-header-btn"
+        pTooltip="Close"
+        (click)="closeUserDialog()">
       </button>
     </div>
   </ng-template>
+
+  <div class="user-edit-dialog">
+    <form [formGroup]="userForm" (ngSubmit)="saveUser()">
+      
+      <!-- Personal Information Section -->
+      <div class="dialog-section">
+        <h3 class="section-title">
+          <i class="pi pi-user"></i>
+          Personal Information
+        </h3>
+        
+        <div class="form-row two-columns">
+          <div class="form-field">
+            <label for="name">Full Name <span class="required">*</span></label>
+            <input 
+              pInputText 
+              id="name"
+              formControlName="name"
+              placeholder="Enter full name"
+              class="form-control">
+            <small class="error-message" *ngIf="userForm.get('name')?.invalid && userForm.get('name')?.touched">
+              Full name is required (minimum 3 characters)
+            </small>
+          </div>
+
+          <div class="form-field">
+            <label for="email">Email Address <span class="required">*</span></label>
+            <input 
+              pInputText 
+              id="email"
+              formControlName="email"
+              type="email"
+              placeholder="Enter email address"
+              class="form-control">
+            <small class="error-message" *ngIf="userForm.get('email')?.invalid && userForm.get('email')?.touched">
+              Please enter a valid email address
+            </small>
+          </div>
+        </div>
+      </div>
+
+      <!-- Account Settings Section -->
+      <div class="dialog-section">
+        <h3 class="section-title">
+          <i class="pi pi-cog"></i>
+          Account Settings
+        </h3>
+
+        <div class="form-row two-columns">
+          <div class="form-field">
+            <label for="password">
+              Password 
+              <span *ngIf="!selectedUser()" class="required">*</span>
+              <span *ngIf="selectedUser()" class="optional">(leave empty to keep current)</span>
+            </label>
+            <input 
+              pInputText 
+              id="password"
+              formControlName="password"
+              type="password"
+              placeholder="{{ selectedUser() ? 'Leave empty to keep current' : 'Enter password' }}"
+              class="form-control">
+            <small class="error-message" *ngIf="userForm.get('password')?.invalid && userForm.get('password')?.touched">
+              Password must be at least 8 characters
+            </small>
+          </div>
+
+          <div class="form-field">
+            <label for="role">User Role <span class="required">*</span></label>
+            <p-dropdown
+              id="role"
+              formControlName="role"
+              [options]="roleOptions.slice(1)"
+              placeholder="Select user role"
+              styleClass="form-dropdown">
+            </p-dropdown>
+            <small class="error-message" *ngIf="userForm.get('role')?.invalid && userForm.get('role')?.touched">
+              Please select a role
+            </small>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-field">
+            <label for="status">
+              Account Status <span class="required">*</span>
+              <span *ngIf="selectedUser()?.role === 'super_admin'" class="super-admin-note">
+                (Super admin status cannot be changed)
+              </span>
+            </label>
+            <p-dropdown
+              id="status"
+              formControlName="status"
+              [options]="statusOptions.slice(1)"
+              placeholder="Select account status"
+              styleClass="form-dropdown"
+              [disabled]="selectedUser()?.role === 'super_admin'">
+            </p-dropdown>
+            <small class="error-message" *ngIf="userForm.get('status')?.invalid && userForm.get('status')?.touched">
+              Please select a status
+            </small>
+          </div>
+        </div>
+      </div>
+
+      <!-- Action Buttons -->
+      <div class="dialog-actions">
+        <button 
+          pButton 
+          type="button"
+          label="Cancel" 
+          icon="pi pi-times"
+          class="p-button-text cancel-btn"
+          (click)="closeUserDialog()"
+          [disabled]="isLoading()">
+        </button>
+        <button 
+          pButton 
+          type="submit"
+          label="{{ selectedUser() ? 'Update User' : 'Create User' }}" 
+          icon="{{ selectedUser() ? 'pi pi-check' : 'pi pi-plus' }}"
+          class="save-btn"
+          [disabled]="userForm.invalid || isLoading()"
+          [loading]="isLoading()">
+        </button>
+      </div>
+    </form>
+  </div>
+
+ 
 </p-dialog>
 
 <!-- User Role Dialog -->
 <p-dialog 
   [visible]="showUserRoleDialog()" 
   [modal]="true" 
-  [closable]="true"
+  [closable]="false"
   [draggable]="false"
   [resizable]="false"
-  [style]="{width: '400px'}"
+  [style]="{width: '500px'}"
   (onHide)="showUserRoleDialog.set(false)"
-  styleClass="modern-dialog">
+  styleClass="modern-role-dialog">
   
   <ng-template pTemplate="header">
-    <div class="flex items-center gap-3">
-      <div class="w-10 h-10 bg-gradient-to-br from-purple-500 to-purple-600 rounded-lg flex items-center justify-center">
-        <i class="pi pi-key text-white"></i>
-      </div>
-      <div>
-        <h2 class="text-xl font-bold text-slate-900 dark:text-white">
+    <div class="flex items-center justify-between w-full">
+      <div class="inline-flex items-center gap-2">
+        <div class="w-8 h-8 bg-gradient-to-br from-purple-500 to-purple-600 rounded-lg flex items-center justify-center">
+          <i class="pi pi-key text-white text-sm"></i>
+        </div>
+        <span class="font-bold whitespace-nowrap">
           Manage User Role
-        </h2>
-        <p class="text-sm text-slate-600 dark:text-slate-400">
-          Update user role and permissions
-        </p>
+        </span>
       </div>
-    </div>
-  </ng-template>
-
-  <div class="mb-4">
-    <div class="text-sm text-slate-600 dark:text-slate-400 mb-2">
-      User: <strong>{{ selectedUser()?.name }}</strong>
-    </div>
-    <div class="text-sm text-slate-600 dark:text-slate-400">
-      Current Role: <p-tag [value]="getRoleDisplayName(selectedUser()?.role || '')" [severity]="getRoleBadgeSeverity(selectedUser()?.role || '')"></p-tag>
-    </div>
-  </div>
-
-  <form [formGroup]="userRoleForm" (ngSubmit)="updateUserRole()" class="space-y-4">
-    <div>
-      <label class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-2">
-        New Role
-      </label>
-      <p-dropdown 
-        formControlName="role"
-        [options]="roleOptions.slice(1)"
-        placeholder="Select new role"
-        styleClass="w-full">
-      </p-dropdown>
-    </div>
-  </form>
-
-  <ng-template pTemplate="footer">
-    <div class="flex justify-end gap-3">
       <button 
         pButton 
-        label="Cancel" 
-        class="p-button-outlined p-button-sm"
+        icon="pi pi-times" 
+        class="p-button-text p-button-sm close-header-btn"
+        pTooltip="Close"
         (click)="showUserRoleDialog.set(false)">
       </button>
-      <button 
-        pButton 
-        label="Update Role" 
-        class="p-button-sm"
-        [disabled]="userRoleForm.invalid || isLoading()"
-        [loading]="isLoading()"
-        (click)="updateUserRole()">
-      </button>
     </div>
   </ng-template>
+
+  <div class="role-edit-dialog">
+    <form [formGroup]="userRoleForm" (ngSubmit)="updateUserRole()">
+      
+      <!-- User Information Section -->
+      <div class="dialog-section">
+        <h3 class="section-title">
+          <i class="pi pi-user"></i>
+          User Information
+        </h3>
+        
+        <div class="form-row">
+          <div class="form-field full-width">
+            <label>User Name</label>
+            <div class="user-info-display">
+              <strong>{{ selectedUser()?.name }}</strong>
+            </div>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-field full-width">
+            <label>Current Role</label>
+            <div class="current-role-display">
+              <p-tag 
+                [value]="getRoleDisplayName(selectedUser()?.role || '')" 
+                [severity]="getRoleBadgeSeverity(selectedUser()?.role || '')"
+                [rounded]="true">
+              </p-tag>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Role Management Section -->
+      <div class="dialog-section">
+        <h3 class="section-title">
+          <i class="pi pi-key"></i>
+          Role Management
+        </h3>
+
+        <div class="form-row">
+          <div class="form-field full-width">
+            <label for="newRole">New Role <span class="required">*</span></label>
+            <p-dropdown
+              id="newRole"
+              formControlName="role"
+              [options]="roleOptions.slice(1)"
+              placeholder="Select new role"
+              styleClass="form-dropdown"
+              [appendTo]="'body'">
+            </p-dropdown>
+            <small class="error-message" *ngIf="userRoleForm.get('role')?.invalid && userRoleForm.get('role')?.touched">
+              Please select a role
+            </small>
+          </div>
+        </div>
+      </div>
+
+      <!-- Action Buttons -->
+      <div class="dialog-actions">
+        <button 
+          pButton 
+          type="button"
+          label="Cancel" 
+          icon="pi pi-times"
+          class="p-button-text cancel-btn"
+          (click)="showUserRoleDialog.set(false)"
+          [disabled]="isLoading()">
+        </button>
+        <button 
+          pButton 
+          type="submit"
+          label="Update Role" 
+          icon="pi pi-check"
+          class="save-btn"
+          [disabled]="userRoleForm.invalid || isLoading()"
+          [loading]="isLoading()">
+        </button>
+      </div>
+    </form>
+  </div>
 </p-dialog>
 
 <!-- Toast Messages -->

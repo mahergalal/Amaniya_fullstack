@@ -7,6 +7,8 @@ use Illuminate\Validation\ValidationException;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Str;
+use App\Models\User;
+use App\Enums\UserStatus;
 
 /**
  * Login Request
@@ -63,6 +65,25 @@ class LoginRequest extends FormRequest
 
             throw ValidationException::withMessages([
                 'email' => __('auth.failed'),
+            ]);
+        }
+
+        // Check if the authenticated user has an active status
+        $user = Auth::user();
+        if ($user && !$user->canAccessSystem()) {
+            // Log out the user immediately
+            Auth::logout();
+            
+            RateLimiter::hit($this->throttleKey());
+
+            $statusMessage = match($user->status) {
+                UserStatus::INACTIVE => 'Your account has been deactivated. Please contact support.',
+                UserStatus::PENDING => 'Your account is pending approval. Please wait for admin approval.',
+                default => 'Your account is not active. Please contact support.'
+            };
+
+            throw ValidationException::withMessages([
+                'email' => $statusMessage,
             ]);
         }
 

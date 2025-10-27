@@ -15,6 +15,7 @@ use Illuminate\Http\Resources\Json\JsonResource;
  *     @OA\Property(property="name", type="string", example="John Doe"),
  *     @OA\Property(property="email", type="string", format="email", example="john@example.com"),
  *     @OA\Property(property="role", type="string", enum={"worker", "company_admin", "hr_company", "super_admin"}, example="worker"),
+ *     @OA\Property(property="status", type="string", enum={"active", "inactive", "pending"}, example="active"),
  *     @OA\Property(property="first_name", type="string", example="John"),
  *     @OA\Property(property="last_name", type="string", example="Doe"),
  *     @OA\Property(property="birth_date", type="string", format="date", example="1990-05-15"),
@@ -44,6 +45,7 @@ class UserResource extends JsonResource
             'name' => $this->name,
             'email' => $this->email,
             'role' => $role,
+            'status' => $this->status?->value ?? 'pending',
             
             // Personal Information (now from worker profile)
             'first_name' => $this->workerProfile?->first_name,

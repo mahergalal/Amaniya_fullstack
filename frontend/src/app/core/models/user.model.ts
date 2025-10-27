@@ -5,11 +5,18 @@ export enum UserRole {
   SUPER_ADMIN = 'super_admin'
 }
 
+export enum UserStatus {
+  ACTIVE = 'active',
+  INACTIVE = 'inactive',
+  PENDING = 'pending'
+}
+
 export interface User {
   id: number;
   name: string;
   email: string;
   role: UserRole;
+  status: UserStatus;
   email_verified_at?: string;
   created_at: string;
   updated_at: string;

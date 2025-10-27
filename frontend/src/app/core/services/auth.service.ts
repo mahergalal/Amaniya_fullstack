@@ -195,7 +195,7 @@ export class AuthService {
     console.log('Navigating to dashboard for user role:', user.role);
     switch (user.role) {
       case UserRole.SUPER_ADMIN:
-        this.router.navigate(['/admin/dashboard']);
+        this.router.navigate(['/superadmin/dashboard']);
         break;
       case UserRole.COMPANY_ADMIN:
       case UserRole.HR_COMPANY:

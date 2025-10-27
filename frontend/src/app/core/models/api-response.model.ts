@@ -3,6 +3,10 @@ export interface ApiResponse<T = any> {
   message: string;
   data?: T;
   errors?: Record<string, string[]>;
+  pagination?: {
+    total: number;
+    cursor?: string;
+  };
   meta?: {
     current_page?: number;
     per_page?: number;

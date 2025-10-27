@@ -7,6 +7,7 @@ use App\Http\Resources\UserResource;
 use App\Http\Traits\HasApiResponse;
 use App\Application\Interfaces\AuthServiceInterface;
 use App\Models\User;
+use App\Enums\UserStatus;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -137,6 +138,22 @@ class GoogleAuthController extends Controller
             $isNewUser = false;
 
             if ($user) {
+                // Check if user can access system (active status)
+                if (!$user->canAccessSystem()) {
+                    $statusMessage = match($user->status) {
+                        UserStatus::INACTIVE => 'Your account has been deactivated. Please contact support.',
+                        UserStatus::PENDING => 'Your account is pending approval. Please wait for admin approval.',
+                        default => 'Your account is not active. Please contact support.'
+                    };
+
+                    return $this->singleError(
+                        $statusMessage,
+                        'ACCOUNT_INACTIVE',
+                        'Authentication failed',
+                        403
+                    );
+                }
+
                 // Existing user - update Google ID if not set
                 if (!$user->google_id) {
                     $user->update(['google_id' => $googleUser->getId()]);

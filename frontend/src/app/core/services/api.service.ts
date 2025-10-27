@@ -30,19 +30,6 @@ export class ApiService {
 
   post<T>(endpoint: string, data: any): Observable<ApiResponse<T>> {
     const isFormData = data instanceof FormData;
-    console.log('API POST Request:', {
-      url: `${this.baseUrl}${endpoint}`,
-      data: isFormData ? '[FormData]' : data,
-      isFormData: isFormData
-    });
-    
-    // Log FormData contents if available
-    if (isFormData) {
-      console.log('FormData contents:');
-      (data as FormData).forEach((value, key) => {
-        console.log(`  ${key}:`, value);
-      });
-    }
     
     // Handle FormData differently to allow file uploads
     if (isFormData) {

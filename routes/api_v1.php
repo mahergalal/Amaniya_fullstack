@@ -218,14 +218,24 @@ Route::middleware('auth:api')->group(function () {
 Route::prefix('users')->middleware(['auth:api', 'permission:system:manage'])->group(function () {
     // User CRUD operations (super admin only)
     Route::get('/', [UserController::class, 'index'])->name('users.index');
-    Route::get('{id}', [UserController::class, 'show'])->name('users.show');
     Route::post('/', [UserController::class, 'store'])->name('users.store');
+    
+    // User role-specific listings (must come before {id} route)
+    Route::get('company-admins', [UserController::class, 'companyAdmins'])->name('users.company-admins');
+    Route::get('workers', [UserController::class, 'workers'])->name('users.workers');
+    
+    // User status management routes (must come before {id} route)
+    Route::get('by-status/{status}', [UserController::class, 'getByStatus'])->name('users.by-status');
+    
+    // Individual user operations (must come after specific routes)
+    Route::get('{id}', [UserController::class, 'show'])->name('users.show');
     Route::put('{id}', [UserController::class, 'update'])->name('users.update');
     Route::delete('{id}', [UserController::class, 'destroy'])->name('users.destroy');
     
-    // User role-specific listings
-    Route::get('company-admins', [UserController::class, 'companyAdmins'])->name('users.company-admins');
-    Route::get('workers', [UserController::class, 'workers'])->name('users.workers');
+    // User status management
+    Route::patch('{id}/status', [UserController::class, 'updateStatus'])->name('users.update-status');
+    Route::patch('{id}/activate', [UserController::class, 'activate'])->name('users.activate');
+    Route::patch('{id}/deactivate', [UserController::class, 'deactivate'])->name('users.deactivate');
 });
 
 /*
@@ -300,6 +310,7 @@ Route::prefix('notifications')->middleware(['auth:api'])->group(function () {
 Route::prefix('enums')->name('enums.')->group(function () {
     Route::get('/', [EnumController::class, 'index'])->name('index');
     Route::get('user-roles', [EnumController::class, 'userRoles'])->name('user-roles');
+    Route::get('user-statuses', [EnumController::class, 'userStatuses'])->name('user-statuses');
     Route::get('job-types', [EnumController::class, 'jobTypes'])->name('job-types');
     Route::get('job-statuses', [EnumController::class, 'jobStatuses'])->name('job-statuses');
     Route::get('application-statuses', [EnumController::class, 'applicationStatuses'])->name('application-statuses');

@@ -2,6 +2,7 @@ import { Component, OnInit, inject, signal, computed } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterModule, Router } from '@angular/router';
 import { FormsModule, ReactiveFormsModule, FormBuilder, FormGroup, Validators } from '@angular/forms';
+import { firstValueFrom } from 'rxjs';
 import { CardModule } from 'primeng/card';
 import { ButtonModule } from 'primeng/button';
 import { TableModule } from 'primeng/table';
@@ -22,7 +23,7 @@ import { AuthService } from '../../../core/services/auth.service';
 import { ApiService } from '../../../core/services/api.service';
 import { UserService } from '../../../core/services/user.service';
 import { PermissionService } from '../../../core/services/permission.service';
-import { User, UserRole } from '../../../core/models';
+import { User, UserRole, UserStatus } from '../../../core/models';
 import { HeaderComponent } from '../../../shared/components/header/header.component';
 import { FooterComponent } from '../../../shared/components/footer/footer.component';
 
@@ -134,9 +135,25 @@ export class UserManagementComponent implements OnInit {
   tableConfig = {
     paginator: true,
     rows: 15,
+    rowsPerPageOptions: [5, 10, 15, 25, 50, 100],
     showCurrentPageReport: true,
     currentPageReportTemplate: 'Showing {first} to {last} of {totalRecords} users',
     lazy: true,
+    selectionMode: 'multiple' as const,
+    dataKey: 'id',
+    sortField: 'created_at',
+    sortOrder: -1,
+    globalFilterFields: ['name', 'email', 'role'],
+    first: 0
+  };
+
+  // Alternative table configuration for testing
+  tableConfigAlt = {
+    paginator: true,
+    rows: 15,
+    showCurrentPageReport: true,
+    currentPageReportTemplate: 'Showing {first} to {last} of {totalRecords} users',
+    lazy: false, // Try without lazy loading first
     selectionMode: 'multiple' as const,
     dataKey: 'id',
     sortField: 'created_at',
@@ -161,11 +178,7 @@ export class UserManagementComponent implements OnInit {
     }
     
     if (this.selectedStatusFilter()) {
-      if (this.selectedStatusFilter() === 'active') {
-        filtered = filtered.filter(user => user.email_verified_at);
-      } else if (this.selectedStatusFilter() === 'inactive') {
-        filtered = filtered.filter(user => !user.email_verified_at);
-      }
+      filtered = filtered.filter(user => user.status === this.selectedStatusFilter());
     }
     
     return filtered;
@@ -182,7 +195,8 @@ export class UserManagementComponent implements OnInit {
   statusOptions = [
     { label: 'All Status', value: '' },
     { label: 'Active', value: 'active' },
-    { label: 'Inactive', value: 'inactive' }
+    { label: 'Inactive', value: 'inactive' },
+    { label: 'Pending', value: 'pending' }
   ];
 
   sortOptions = [
@@ -220,6 +234,25 @@ export class UserManagementComponent implements OnInit {
     },
     { separator: true },
     {
+      label: 'Activate User',
+      icon: 'pi pi-check',
+      styleClass: 'text-green-600',
+      command: () => this.activateUser(this.selectedUser()!)
+    },
+    {
+      label: 'Deactivate User',
+      icon: 'pi pi-times',
+      styleClass: 'text-red-600',
+      command: () => this.deactivateUser(this.selectedUser()!)
+    },
+    {
+      label: 'Set Pending',
+      icon: 'pi pi-clock',
+      styleClass: 'text-amber-600',
+      command: () => this.setUserPending(this.selectedUser()!)
+    },
+    { separator: true },
+    {
       label: 'Delete User',
       icon: 'pi pi-trash',
       styleClass: 'text-red-500',
@@ -233,8 +266,7 @@ export class UserManagementComponent implements OnInit {
       email: ['', [Validators.required, Validators.email]],
       password: ['', Validators.minLength(8)],
       role: ['worker', Validators.required],
-      emailVerified: [false],
-      isActive: [true]
+      status: ['pending', Validators.required]
     });
 
     this.userRoleForm = this.fb.group({
@@ -250,6 +282,7 @@ export class UserManagementComponent implements OnInit {
     this.isLoading.set(true);
     this.isUsingMockData.set(false);
     
+    
     try {
       await Promise.all([
         this.loadUsers(),
@@ -259,8 +292,15 @@ export class UserManagementComponent implements OnInit {
       
       this.loadUserStats();
       
+      
+      // Check if we got any users from the API
+      if (this.users().length === 0) {
+        this.isUsingMockData.set(true);
+        this.loadMockData();
+      } else {
+      }
+      
     } catch (error) {
-      console.error('Error loading dashboard data:', error);
       this.messageService.add({
         severity: 'warn',
         summary: 'Warning',
@@ -283,13 +323,13 @@ export class UserManagementComponent implements OnInit {
         role: this.selectedRoleFilter() || undefined
       };
       
-      const response = await this.apiService.get<any>('/users', { params }).toPromise();
-      console.log('Users API Response:', response);
+      const response = await firstValueFrom(this.apiService.get<any>('/users', params));
       
       if (response?.data) {
         if (Array.isArray(response.data)) {
           this.users.set(response.data);
-          this.totalRecords.set(response.data.length);
+          // Get total from pagination metadata
+          this.totalRecords.set(response.pagination?.total || response.data.length);
         } else if (response.data.data) {
           this.users.set(response.data.data);
           this.totalRecords.set(response.data.total || response.data.meta?.total || 0);
@@ -302,7 +342,6 @@ export class UserManagementComponent implements OnInit {
         this.totalRecords.set(0);
       }
     } catch (error) {
-      console.error('Error loading users:', error);
       this.users.set([]);
       this.totalRecords.set(0);
       throw error;
@@ -314,8 +353,8 @@ export class UserManagementComponent implements OnInit {
       const users = this.users();
       const stats: UserStats = {
         total: users.length,
-        active: users.filter(u => u.email_verified_at).length,
-        inactive: users.filter(u => !u.email_verified_at).length,
+        active: users.filter(u => u.status === UserStatus.ACTIVE).length,
+        inactive: users.filter(u => u.status === UserStatus.INACTIVE || u.status === UserStatus.PENDING).length,
         byRole: {
           worker: users.filter(u => u.role === 'worker').length,
           company_admin: users.filter(u => u.role === 'company_admin').length,
@@ -325,15 +364,13 @@ export class UserManagementComponent implements OnInit {
       };
       this.userStats.set(stats);
     } catch (error) {
-      console.error('Error loading user stats:', error);
       throw error;
     }
   }
 
   async loadRoles(): Promise<void> {
     try {
-      const response = await this.apiService.get<any>('/permissions/roles').toPromise();
-      console.log('Roles API Response:', response);
+      const response = await firstValueFrom(this.apiService.get<any>('/permissions/roles'));
       
       if (response?.data) {
         if (Array.isArray(response.data)) {
@@ -347,7 +384,6 @@ export class UserManagementComponent implements OnInit {
         this.roles.set([]);
       }
     } catch (error) {
-      console.error('Error loading roles:', error);
       this.roles.set([]);
       throw error;
     }
@@ -355,8 +391,7 @@ export class UserManagementComponent implements OnInit {
 
   async loadPermissions(): Promise<void> {
     try {
-      const response = await this.apiService.get<any>('/permissions/permissions').toPromise();
-      console.log('Permissions API Response:', response);
+      const response = await firstValueFrom(this.apiService.get<any>('/permissions/permissions'));
       
       if (response?.data) {
         if (Array.isArray(response.data)) {
@@ -370,7 +405,6 @@ export class UserManagementComponent implements OnInit {
         this.permissions.set([]);
       }
     } catch (error) {
-      console.error('Error loading permissions:', error);
       this.permissions.set([]);
       throw error;
     }
@@ -384,33 +418,68 @@ export class UserManagementComponent implements OnInit {
         name: user.name,
         email: user.email,
         role: user.role,
-        password: '',
-        emailVerified: !!user.email_verified_at,
-        isActive: true
+        status: user.status,
+        password: ''
       });
     } else {
       this.selectedUser.set(null);
-      this.userForm.reset({ role: 'worker', emailVerified: false, isActive: true });
+      this.userForm.reset({ role: 'worker', status: 'pending' });
     }
     this.showUserDialog.set(true);
   }
 
-  async saveUser(): Promise<void> {
-    if (this.userForm.invalid) return;
+  // Dialog Management Methods
+  closeUserDialog(): void {
+    this.showUserDialog.set(false);
+    this.selectedUser.set(null);
+    this.userForm.reset({ role: 'worker', status: 'pending' });
+  }
+
+  async saveUser(event?: Event): Promise<void> {
+    if (event) {
+      event.preventDefault();
+    }
+    
+    if (this.userForm.invalid) {
+      this.markFormGroupTouched();
+      return;
+    }
 
     this.isLoading.set(true);
     try {
       const formData = this.userForm.value;
       
       if (this.selectedUser()) {
-        await this.apiService.put(`/users/${this.selectedUser()!.id}`, formData);
+        // Update existing user
+        const response = await firstValueFrom(this.apiService.put(`/users/${this.selectedUser()!.id}`, formData));
+        
+        // Update the user in the local array without reloading the page
+        const users = this.users();
+        const userIndex = users.findIndex(u => u.id === this.selectedUser()!.id);
+        if (userIndex !== -1 && response?.data) {
+          const updatedUserData = response.data as Partial<User>;
+          users[userIndex] = { ...users[userIndex], ...updatedUserData };
+          this.users.set([...users]);
+        }
+        
         this.messageService.add({
           severity: 'success',
           summary: 'Success',
           detail: 'User updated successfully'
         });
       } else {
-        await this.apiService.post('/users', formData);
+        // Create new user
+        const response = await firstValueFrom(this.apiService.post('/users', formData));
+        
+        // Add the new user to the local array without reloading the page
+        if (response?.data) {
+          const users = this.users();
+          const newUser = response.data as User;
+          users.unshift(newUser);
+          this.users.set([...users]);
+          this.totalRecords.set(this.totalRecords() + 1);
+        }
+        
         this.messageService.add({
           severity: 'success',
           summary: 'Success',
@@ -418,11 +487,9 @@ export class UserManagementComponent implements OnInit {
         });
       }
       
-      this.showUserDialog.set(false);
-      await this.loadUsers();
-      await this.loadUserStats();
+      this.closeUserDialog();
+      await this.loadUserStats(); // Only reload stats, not the entire user list
     } catch (error) {
-      console.error('Error saving user:', error);
       this.messageService.add({
         severity: 'error',
         summary: 'Error',
@@ -431,6 +498,13 @@ export class UserManagementComponent implements OnInit {
     } finally {
       this.isLoading.set(false);
     }
+  }
+
+  private markFormGroupTouched(): void {
+    Object.keys(this.userForm.controls).forEach(key => {
+      const control = this.userForm.get(key);
+      control?.markAsTouched();
+    });
   }
 
   async deleteUser(user: User): Promise<void> {
@@ -450,7 +524,6 @@ export class UserManagementComponent implements OnInit {
           await this.loadUsers();
           await this.loadUserStats();
         } catch (error) {
-          console.error('Error deleting user:', error);
           this.messageService.add({
             severity: 'error',
             summary: 'Error',
@@ -490,7 +563,6 @@ export class UserManagementComponent implements OnInit {
       await this.loadUsers();
       await this.loadUserStats();
     } catch (error) {
-      console.error('Error updating user role:', error);
       this.messageService.add({
         severity: 'error',
         summary: 'Error',
@@ -501,9 +573,26 @@ export class UserManagementComponent implements OnInit {
     }
   }
 
+
+  onPageChange(event: any): void {
+    // Handle undefined page - use first/rows calculation instead
+    if (event.page === undefined && event.first !== undefined) {
+      const calculatedPage = Math.floor(event.first / event.rows) + 1;
+      this.currentPage.set(calculatedPage);
+    } else {
+      this.currentPage.set((event.page || 0) + 1); // PrimeNG uses 0-based indexing
+    }
+    
+    this.pageSize.set(event.rows);
+    this.tableConfig.rows = event.rows;
+    this.tableConfig.first = event.first;
+    this.loadUsers();
+  }
+
   // Table Events
   onLazyLoad(event: any): void {
-    this.currentPage.set(event.first / event.rows + 1);
+    const newPage = event.first / event.rows + 1;
+    this.currentPage.set(newPage);
     this.pageSize.set(event.rows);
     this.loadUsers();
   }
@@ -593,6 +682,85 @@ export class UserManagementComponent implements OnInit {
     return Math.round((stats.active / stats.total) * 100);
   }
 
+  // Status Management Methods
+  async updateUserStatus(user: User, status: UserStatus): Promise<void> {
+    // Prevent super admin status changes
+    if (user.role === UserRole.SUPER_ADMIN) {
+      this.messageService.add({
+        severity: 'warn',
+        summary: 'Access Denied',
+        detail: 'Super admin status cannot be changed for security reasons'
+      });
+      return;
+    }
+
+    this.isLoading.set(true);
+    try {
+      console.log('Updating user status:', { userId: user.id, currentStatus: user.status, newStatus: status });
+      
+      const response = await firstValueFrom(this.apiService.patch(`/users/${user.id}/status`, { status }));
+      
+      console.log('API Response:', response);
+      
+      // Update the user in the local array without reloading the page
+      const users = this.users();
+      const userIndex = users.findIndex(u => u.id === user.id);
+      if (userIndex !== -1) {
+        console.log('Updating local user at index:', userIndex, 'from', users[userIndex].status, 'to', status);
+        users[userIndex] = { ...users[userIndex], status: status };
+        this.users.set([...users]);
+        console.log('Updated users array:', this.users());
+      }
+      
+      this.messageService.add({
+        severity: 'success',
+        summary: 'Success',
+        detail: `User status updated to ${this.getStatusDisplayName(status)}`
+      });
+      
+      await this.loadUserStats(); // Only reload stats, not the entire user list
+    } catch (error) {
+      console.error('Error updating user status:', error);
+      this.messageService.add({
+        severity: 'error',
+        summary: 'Error',
+        detail: 'Failed to update user status'
+      });
+    } finally {
+      this.isLoading.set(false);
+    }
+  }
+
+  async activateUser(user: User): Promise<void> {
+    await this.updateUserStatus(user, UserStatus.ACTIVE);
+  }
+
+  async deactivateUser(user: User): Promise<void> {
+    await this.updateUserStatus(user, UserStatus.INACTIVE);
+  }
+
+  async setUserPending(user: User): Promise<void> {
+    await this.updateUserStatus(user, UserStatus.PENDING);
+  }
+
+  getStatusBadgeSeverity(status: UserStatus): "success" | "info" | "warning" | "danger" | "secondary" | "contrast" | undefined {
+    switch (status) {
+      case UserStatus.ACTIVE: return 'success';
+      case UserStatus.INACTIVE: return 'danger';
+      case UserStatus.PENDING: return 'warning';
+      default: return 'secondary';
+    }
+  }
+
+  getStatusDisplayName(status: UserStatus): string {
+    switch (status) {
+      case UserStatus.ACTIVE: return 'Active';
+      case UserStatus.INACTIVE: return 'Inactive';
+      case UserStatus.PENDING: return 'Pending';
+      default: return status;
+    }
+  }
+
   // Bulk Operations
   bulkActivateUsers(): void {
     if (this.selectedUsers.length === 0) {
@@ -604,17 +772,64 @@ export class UserManagementComponent implements OnInit {
       return;
     }
 
+    // Filter out super admins from bulk operations
+    const nonSuperAdminUsers = this.selectedUsers.filter(user => user.role !== UserRole.SUPER_ADMIN);
+    
+    if (nonSuperAdminUsers.length === 0) {
+      this.messageService.add({
+        severity: 'warn',
+        summary: 'No Valid Users',
+        detail: 'Super admins cannot have their status changed. Please select other users.'
+      });
+      return;
+    }
+
+    if (nonSuperAdminUsers.length < this.selectedUsers.length) {
+      this.messageService.add({
+        severity: 'info',
+        summary: 'Partial Selection',
+        detail: `${this.selectedUsers.length - nonSuperAdminUsers.length} super admin(s) excluded from bulk operation`
+      });
+    }
+
     this.confirmationService.confirm({
-      message: `Are you sure you want to activate ${this.selectedUsers.length} users?`,
+      message: `Are you sure you want to activate ${nonSuperAdminUsers.length} users?`,
       header: 'Confirm Activation',
       icon: 'pi pi-check',
-      accept: () => {
-        this.messageService.add({
-          severity: 'success',
-          summary: 'Success',
-          detail: `${this.selectedUsers.length} users activated successfully`
-        });
-        this.selectedUsers = [];
+      accept: async () => {
+        this.isLoading.set(true);
+        try {
+          const promises = nonSuperAdminUsers.map(user => 
+            firstValueFrom(this.apiService.patch(`/users/${user.id}/activate`, {}))
+          );
+          await Promise.all(promises);
+          
+          // Update local state for all selected users
+          const users = this.users();
+          nonSuperAdminUsers.forEach(selectedUser => {
+            const userIndex = users.findIndex(u => u.id === selectedUser.id);
+            if (userIndex !== -1) {
+              users[userIndex] = { ...users[userIndex], status: UserStatus.ACTIVE };
+            }
+          });
+          this.users.set([...users]);
+          
+          this.messageService.add({
+            severity: 'success',
+            summary: 'Success',
+            detail: `${nonSuperAdminUsers.length} users activated successfully`
+          });
+          this.selectedUsers = [];
+          await this.loadUserStats();
+        } catch (error) {
+          this.messageService.add({
+            severity: 'error',
+            summary: 'Error',
+            detail: 'Failed to activate some users'
+          });
+        } finally {
+          this.isLoading.set(false);
+        }
       }
     });
   }
@@ -629,17 +844,64 @@ export class UserManagementComponent implements OnInit {
       return;
     }
 
+    // Filter out super admins from bulk operations
+    const nonSuperAdminUsers = this.selectedUsers.filter(user => user.role !== UserRole.SUPER_ADMIN);
+    
+    if (nonSuperAdminUsers.length === 0) {
+      this.messageService.add({
+        severity: 'warn',
+        summary: 'No Valid Users',
+        detail: 'Super admins cannot have their status changed. Please select other users.'
+      });
+      return;
+    }
+
+    if (nonSuperAdminUsers.length < this.selectedUsers.length) {
+      this.messageService.add({
+        severity: 'info',
+        summary: 'Partial Selection',
+        detail: `${this.selectedUsers.length - nonSuperAdminUsers.length} super admin(s) excluded from bulk operation`
+      });
+    }
+
     this.confirmationService.confirm({
-      message: `Are you sure you want to deactivate ${this.selectedUsers.length} users?`,
+      message: `Are you sure you want to deactivate ${nonSuperAdminUsers.length} users?`,
       header: 'Confirm Deactivation',
       icon: 'pi pi-times',
-      accept: () => {
-        this.messageService.add({
-          severity: 'success',
-          summary: 'Success',
-          detail: `${this.selectedUsers.length} users deactivated successfully`
-        });
-        this.selectedUsers = [];
+      accept: async () => {
+        this.isLoading.set(true);
+        try {
+          const promises = nonSuperAdminUsers.map(user => 
+            firstValueFrom(this.apiService.patch(`/users/${user.id}/deactivate`, {}))
+          );
+          await Promise.all(promises);
+          
+          // Update local state for all selected users
+          const users = this.users();
+          nonSuperAdminUsers.forEach(selectedUser => {
+            const userIndex = users.findIndex(u => u.id === selectedUser.id);
+            if (userIndex !== -1) {
+              users[userIndex] = { ...users[userIndex], status: UserStatus.INACTIVE };
+            }
+          });
+          this.users.set([...users]);
+          
+          this.messageService.add({
+            severity: 'success',
+            summary: 'Success',
+            detail: `${nonSuperAdminUsers.length} users deactivated successfully`
+          });
+          this.selectedUsers = [];
+          await this.loadUserStats();
+        } catch (error) {
+          this.messageService.add({
+            severity: 'error',
+            summary: 'Error',
+            detail: 'Failed to deactivate some users'
+          });
+        } finally {
+          this.isLoading.set(false);
+        }
       }
     });
   }
@@ -712,50 +974,119 @@ export class UserManagementComponent implements OnInit {
 
   loadMockUsers(): void {
     const mockUsers: User[] = [
+      // Workers
       {
         id: 1,
         name: 'John Doe',
         email: 'john@example.com',
         role: UserRole.WORKER,
+        status: UserStatus.ACTIVE,
         email_verified_at: '2024-01-15T10:30:00Z',
         created_at: '2024-01-01T00:00:00Z',
         updated_at: '2024-01-15T10:30:00Z'
       },
       {
         id: 2,
+        name: 'Sarah Wilson',
+        email: 'sarah@example.com',
+        role: UserRole.WORKER,
+        status: UserStatus.PENDING,
+        email_verified_at: undefined,
+        created_at: '2024-01-20T00:00:00Z',
+        updated_at: '2024-01-20T00:00:00Z'
+      },
+      {
+        id: 6,
+        name: 'Ahmed Hassan',
+        email: 'ahmed@worker.com',
+        role: UserRole.WORKER,
+        status: UserStatus.ACTIVE,
+        email_verified_at: '2024-01-18T11:00:00Z',
+        created_at: '2024-01-15T00:00:00Z',
+        updated_at: '2024-01-18T11:00:00Z'
+      },
+      {
+        id: 7,
+        name: 'Fatima Ali',
+        email: 'fatima@worker.com',
+        role: UserRole.WORKER,
+        status: UserStatus.ACTIVE,
+        email_verified_at: '2024-01-22T14:30:00Z',
+        created_at: '2024-01-18T00:00:00Z',
+        updated_at: '2024-01-22T14:30:00Z'
+      },
+      {
+        id: 8,
+        name: 'Mohammed Saleh',
+        email: 'mohammed@worker.com',
+        role: UserRole.WORKER,
+        status: UserStatus.INACTIVE,
+        email_verified_at: '2024-01-25T09:15:00Z',
+        created_at: '2024-01-22T00:00:00Z',
+        updated_at: '2024-01-25T09:15:00Z'
+      },
+      // Company Admins
+      {
+        id: 3,
         name: 'Jane Smith',
         email: 'jane@company.com',
         role: UserRole.COMPANY_ADMIN,
+        status: UserStatus.ACTIVE,
         email_verified_at: '2024-01-10T09:15:00Z',
         created_at: '2024-01-05T00:00:00Z',
         updated_at: '2024-01-10T09:15:00Z'
       },
       {
-        id: 3,
+        id: 9,
+        name: 'Khalid Ibrahim',
+        email: 'khalid@construction.com',
+        role: UserRole.COMPANY_ADMIN,
+        status: UserStatus.ACTIVE,
+        email_verified_at: '2024-01-12T16:45:00Z',
+        created_at: '2024-01-08T00:00:00Z',
+        updated_at: '2024-01-12T16:45:00Z'
+      },
+      {
+        id: 10,
+        name: 'Noura Al-Mansouri',
+        email: 'noura@tech.com',
+        role: UserRole.COMPANY_ADMIN,
+        status: UserStatus.PENDING,
+        email_verified_at: '2024-01-20T10:00:00Z',
+        created_at: '2024-01-15T00:00:00Z',
+        updated_at: '2024-01-20T10:00:00Z'
+      },
+      // HR Companies
+      {
+        id: 4,
         name: 'Mike Johnson',
         email: 'mike@hr.com',
         role: UserRole.HR_COMPANY,
+        status: UserStatus.ACTIVE,
         email_verified_at: '2024-01-12T14:20:00Z',
         created_at: '2024-01-08T00:00:00Z',
         updated_at: '2024-01-12T14:20:00Z'
       },
       {
-        id: 4,
+        id: 11,
+        name: 'Sara Al-Dosari',
+        email: 'sara@hr-solutions.com',
+        role: UserRole.HR_COMPANY,
+        status: UserStatus.INACTIVE,
+        email_verified_at: '2024-01-14T13:30:00Z',
+        created_at: '2024-01-10T00:00:00Z',
+        updated_at: '2024-01-14T13:30:00Z'
+      },
+      // Super Admin
+      {
+        id: 5,
         name: 'Admin User',
         email: 'admin@amaniya.com',
         role: UserRole.SUPER_ADMIN,
+        status: UserStatus.ACTIVE,
         email_verified_at: '2024-01-01T00:00:00Z',
         created_at: '2024-01-01T00:00:00Z',
         updated_at: '2024-01-01T00:00:00Z'
-      },
-      {
-        id: 5,
-        name: 'Sarah Wilson',
-        email: 'sarah@example.com',
-        role: UserRole.WORKER,
-        email_verified_at: undefined,
-        created_at: '2024-01-20T00:00:00Z',
-        updated_at: '2024-01-20T00:00:00Z'
       }
     ];
     

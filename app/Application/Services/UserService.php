@@ -5,6 +5,7 @@ namespace App\Application\Services;
 use App\Application\Interfaces\UserServiceInterface;
 use App\Domain\Repositories\UserRepositoryInterface;
 use App\Models\User;
+use App\Enums\UserStatus;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
@@ -20,7 +21,7 @@ class UserService implements UserServiceInterface
         private readonly UserRepositoryInterface $userRepository
     ) {}
 
-    public function getUsersPaginated(array $filters, int $perPage = 15): LengthAwarePaginator
+    public function getUsersPaginated(array $filters, int $perPage = 15, int $page = 1): LengthAwarePaginator
     {
         // Build base query with optional filters
         /** @var Builder $query */
@@ -42,7 +43,7 @@ class UserService implements UserServiceInterface
         $sortDirection = strtolower($filters['sort_direction'] ?? 'desc') === 'asc' ? 'asc' : 'desc';
         $query->orderBy($sortBy, $sortDirection);
 
-        return $query->paginate($perPage);
+        return $query->paginate($perPage, ['*'], 'page', $page);
     }
 
     public function getUserById(int $id): ?User
@@ -87,9 +88,58 @@ class UserService implements UserServiceInterface
         return $this->userRepository->getCompanyAdmins();
     }
 
+    public function getCompanyAdminsPaginated(array $filters = [], int $perPage = 15, int $page = 1): LengthAwarePaginator
+    {
+        return $this->userRepository->getCompanyAdminsPaginated($filters, $perPage, $page);
+    }
+
     public function getWorkers(): Collection
     {
         return $this->userRepository->getWorkers();
+    }
+
+    public function getWorkersPaginated(array $filters = [], int $perPage = 15, int $page = 1): LengthAwarePaginator
+    {
+        return $this->userRepository->getWorkersPaginated($filters, $perPage, $page);
+    }
+
+    public function getUsersByStatus(UserStatus $status): Collection
+    {
+        return $this->userRepository->getByStatus($status);
+    }
+
+    public function getActiveUsers(): Collection
+    {
+        return $this->userRepository->getActiveUsers();
+    }
+
+    public function getInactiveUsers(): Collection
+    {
+        return $this->userRepository->getInactiveUsers();
+    }
+
+    public function getPendingUsers(): Collection
+    {
+        return $this->userRepository->getPendingUsers();
+    }
+
+    public function updateUserStatus(int $id, UserStatus $status): ?User
+    {
+        $user = $this->userRepository->findById($id);
+        if (!$user) {
+            return null;
+        }
+        return $this->userRepository->updateStatus($user, $status);
+    }
+
+    public function activateUser(int $id): ?User
+    {
+        return $this->updateUserStatus($id, UserStatus::ACTIVE);
+    }
+
+    public function deactivateUser(int $id): ?User
+    {
+        return $this->updateUserStatus($id, UserStatus::INACTIVE);
     }
 }
 

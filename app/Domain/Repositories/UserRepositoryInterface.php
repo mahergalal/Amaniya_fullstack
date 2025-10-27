@@ -3,7 +3,9 @@
 namespace App\Domain\Repositories;
 
 use App\Models\User;
+use App\Enums\UserStatus;
 use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 
 /**
  * User Repository Interface
@@ -64,7 +66,42 @@ interface UserRepositoryInterface
     public function getWorkers(): Collection;
 
     /**
+     * Get workers with pagination (users with worker role).
+     */
+    public function getWorkersPaginated(array $filters = [], int $perPage = 15, int $page = 1): LengthAwarePaginator;
+
+    /**
      * Get company admins (users with company_admin role).
      */
     public function getCompanyAdmins(): Collection;
+
+    /**
+     * Get company admins with pagination (users with company_admin role).
+     */
+    public function getCompanyAdminsPaginated(array $filters = [], int $perPage = 15, int $page = 1): LengthAwarePaginator;
+
+    /**
+     * Get users by status.
+     */
+    public function getByStatus(UserStatus $status): Collection;
+
+    /**
+     * Get active users.
+     */
+    public function getActiveUsers(): Collection;
+
+    /**
+     * Get inactive users.
+     */
+    public function getInactiveUsers(): Collection;
+
+    /**
+     * Get pending users.
+     */
+    public function getPendingUsers(): Collection;
+
+    /**
+     * Update user status.
+     */
+    public function updateStatus(User $user, UserStatus $status): User;
 }

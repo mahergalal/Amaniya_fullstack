@@ -29,13 +29,14 @@ class PermissionMiddleware
         $user = auth($guard)->user();
 
         // System:manage permission bypass - grants access to everything
-        // Use hasPermissionTo with explicit guard since Spatie uses 'web' by default
-        if ($user->hasPermissionTo('system:manage', 'web')) {
+        // Use the specified guard or default to 'api' for API routes
+        $checkGuard = $guard ?? 'api';
+        if ($user->hasPermissionTo('system:manage', $checkGuard)) {
             return $next($request);
         }
 
         // Check if user has the required permission
-        if (!$user->hasPermissionTo($permission, 'web')) {
+        if (!$user->hasPermissionTo($permission, $checkGuard)) {
             // Get permission details for better error reporting
             $permissionDetails = $this->getPermissionDetails($permission);
             
@@ -45,7 +46,7 @@ class PermissionMiddleware
                 'error' => 'Access denied',
                 'required_permission' => $permission,
                 'permission_details' => $permissionDetails,
-                'user_permissions' => $user->getAllPermissions('web')->pluck('name')->toArray(),
+                'user_permissions' => $user->getAllPermissions($checkGuard)->pluck('name')->toArray(),
                 'user_roles' => $user->getRoleNames()->toArray()
             ], 403);
         }

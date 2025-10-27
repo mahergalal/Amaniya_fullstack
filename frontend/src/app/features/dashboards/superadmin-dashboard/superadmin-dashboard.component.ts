@@ -2,6 +2,7 @@ import { Component, OnInit, inject, signal, computed } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterModule, Router } from '@angular/router';
 import { FormsModule, ReactiveFormsModule, FormBuilder, FormGroup, Validators } from '@angular/forms';
+import { firstValueFrom } from 'rxjs';
 import { CardModule } from 'primeng/card';
 import { ButtonModule } from 'primeng/button';
 import { TableModule } from 'primeng/table';
@@ -25,7 +26,9 @@ import { AuthService } from '../../../core/services/auth.service';
 import { ApiService } from '../../../core/services/api.service';
 import { UserService } from '../../../core/services/user.service';
 import { PermissionService } from '../../../core/services/permission.service';
-import { User, UserRole } from '../../../core/models';
+import { User, UserRole, UserStatus } from '../../../core/models';
+import { HeaderComponent } from '../../../shared/components/header/header.component';
+import { FooterComponent } from '../../../shared/components/footer/footer.component';
 
 interface UserStats {
   total: number;
@@ -80,7 +83,9 @@ interface Permission {
     ToastModule,
     CalendarModule,
     CheckboxModule,
-    TooltipModule
+    TooltipModule,
+    HeaderComponent,
+    FooterComponent
   ],
   templateUrl: './superadmin-dashboard.component.html',
   styleUrl: './superadmin-dashboard.component.scss',
@@ -250,7 +255,6 @@ export class SuperadminDashboardComponent implements OnInit {
       this.initializeCharts();
       
     } catch (error) {
-      console.error('Error loading dashboard data:', error);
       this.messageService.add({
         severity: 'warn',
         summary: 'Warning',
@@ -274,15 +278,15 @@ export class SuperadminDashboardComponent implements OnInit {
         role: this.selectedRoleFilter() || undefined
       };
       
-      const response = await this.apiService.get<any>('/users', { params }).toPromise();
-      console.log('Users API Response:', response);
+      const response = await firstValueFrom(this.apiService.get<any>('/users', params));
       
       // Handle different response structures
       if (response?.data) {
         if (Array.isArray(response.data)) {
           // Direct array response
           this.users.set(response.data);
-          this.totalRecords.set(response.data.length);
+          // Get total from pagination metadata
+          this.totalRecords.set(response.pagination?.total || response.data.length);
         } else if (response.data.data) {
           // Paginated response
           this.users.set(response.data.data);
@@ -297,7 +301,6 @@ export class SuperadminDashboardComponent implements OnInit {
         this.totalRecords.set(0);
       }
     } catch (error) {
-      console.error('Error loading users:', error);
       this.users.set([]);
       this.totalRecords.set(0);
       throw error;
@@ -321,15 +324,13 @@ export class SuperadminDashboardComponent implements OnInit {
       };
       this.userStats.set(stats);
     } catch (error) {
-      console.error('Error loading user stats:', error);
       throw error;
     }
   }
 
   async loadRoles(): Promise<void> {
     try {
-      const response = await this.apiService.get<any>('/permissions/roles').toPromise();
-      console.log('Roles API Response:', response);
+      const response = await firstValueFrom(this.apiService.get<any>('/permissions/roles'));
       
       // Handle different response structures
       if (response?.data) {
@@ -344,7 +345,6 @@ export class SuperadminDashboardComponent implements OnInit {
         this.roles.set([]);
       }
     } catch (error) {
-      console.error('Error loading roles:', error);
       this.roles.set([]);
       throw error;
     }
@@ -352,8 +352,7 @@ export class SuperadminDashboardComponent implements OnInit {
 
   async loadPermissions(): Promise<void> {
     try {
-      const response = await this.apiService.get<any>('/permissions/permissions').toPromise();
-      console.log('Permissions API Response:', response);
+      const response = await firstValueFrom(this.apiService.get<any>('/permissions/permissions'));
       
       // Handle different response structures
       if (response?.data) {
@@ -368,7 +367,6 @@ export class SuperadminDashboardComponent implements OnInit {
         this.permissions.set([]);
       }
     } catch (error) {
-      console.error('Error loading permissions:', error);
       this.permissions.set([]);
       throw error;
     }
@@ -453,7 +451,6 @@ export class SuperadminDashboardComponent implements OnInit {
       await this.loadUserStats();
       this.initializeCharts();
     } catch (error) {
-      console.error('Error saving user:', error);
       this.messageService.add({
         severity: 'error',
         summary: 'Error',
@@ -482,7 +479,6 @@ export class SuperadminDashboardComponent implements OnInit {
           await this.loadUserStats();
           this.initializeCharts();
         } catch (error) {
-          console.error('Error deleting user:', error);
           this.messageService.add({
             severity: 'error',
             summary: 'Error',
@@ -523,7 +519,6 @@ export class SuperadminDashboardComponent implements OnInit {
       await this.loadUserStats();
       this.initializeCharts();
     } catch (error) {
-      console.error('Error updating user role:', error);
       this.messageService.add({
         severity: 'error',
         summary: 'Error',
@@ -536,7 +531,8 @@ export class SuperadminDashboardComponent implements OnInit {
 
   // Utility Methods
   getRoleBadgeSeverity(role: string): "success" | "info" | "warning" | "danger" | "secondary" | "contrast" | undefined {
-    switch (role) {
+    const roleStr = typeof role === 'string' ? role : String(role);
+    switch (roleStr) {
       case 'super_admin': return 'danger';
       case 'company_admin': return 'success';
       case 'hr_company': return 'warning';
@@ -546,12 +542,13 @@ export class SuperadminDashboardComponent implements OnInit {
   }
 
   getRoleDisplayName(role: string): string {
-    switch (role) {
+    const roleStr = typeof role === 'string' ? role : String(role);
+    switch (roleStr) {
       case 'super_admin': return 'Super Admin';
       case 'company_admin': return 'Company Admin';
       case 'hr_company': return 'HR Company';
       case 'worker': return 'Worker';
-      default: return role;
+      default: return roleStr;
     }
   }
 
@@ -590,7 +587,8 @@ export class SuperadminDashboardComponent implements OnInit {
   }
 
   getAvatarColor(role: string): string {
-    switch (role) {
+    const roleStr = typeof role === 'string' ? role : String(role);
+    switch (roleStr) {
       case 'super_admin': return '#ef4444';
       case 'company_admin': return '#10b981';
       case 'hr_company': return '#f59e0b';
@@ -615,6 +613,7 @@ export class SuperadminDashboardComponent implements OnInit {
         name: 'John Doe',
         email: 'john@example.com',
         role: UserRole.WORKER,
+        status: UserStatus.ACTIVE,
         email_verified_at: '2024-01-15T10:30:00Z',
         created_at: '2024-01-01T00:00:00Z',
         updated_at: '2024-01-15T10:30:00Z'
@@ -624,6 +623,7 @@ export class SuperadminDashboardComponent implements OnInit {
         name: 'Jane Smith',
         email: 'jane@company.com',
         role: UserRole.COMPANY_ADMIN,
+        status: UserStatus.ACTIVE,
         email_verified_at: '2024-01-10T09:15:00Z',
         created_at: '2024-01-05T00:00:00Z',
         updated_at: '2024-01-10T09:15:00Z'
@@ -633,6 +633,7 @@ export class SuperadminDashboardComponent implements OnInit {
         name: 'Mike Johnson',
         email: 'mike@hr.com',
         role: UserRole.HR_COMPANY,
+        status: UserStatus.ACTIVE,
         email_verified_at: '2024-01-12T14:20:00Z',
         created_at: '2024-01-08T00:00:00Z',
         updated_at: '2024-01-12T14:20:00Z'
@@ -642,6 +643,7 @@ export class SuperadminDashboardComponent implements OnInit {
         name: 'Admin User',
         email: 'admin@amaniya.com',
         role: UserRole.SUPER_ADMIN,
+        status: UserStatus.ACTIVE,
         email_verified_at: '2024-01-01T00:00:00Z',
         created_at: '2024-01-01T00:00:00Z',
         updated_at: '2024-01-01T00:00:00Z'
@@ -651,6 +653,7 @@ export class SuperadminDashboardComponent implements OnInit {
         name: 'Sarah Wilson',
         email: 'sarah@example.com',
         role: UserRole.WORKER,
+        status: UserStatus.PENDING,
         email_verified_at: undefined,
         created_at: '2024-01-20T00:00:00Z',
         updated_at: '2024-01-20T00:00:00Z'

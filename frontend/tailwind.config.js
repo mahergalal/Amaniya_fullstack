@@ -37,10 +37,15 @@ module.exports = {
             },
             'secondary-dark': '#B0B0B0',
           },
-          accent: {
+          primary: {
             DEFAULT: '#C4A76A',
             hover: '#B69657',
-            hoverDark: '#D3B678',
+            dark: '#D3B678',
+          },
+          accent: {
+            DEFAULT: '#D3B678',
+            hover: '#E5C685',
+            dark: '#C4A76A',
           },
           dark: '#2E2E2E',
         },
