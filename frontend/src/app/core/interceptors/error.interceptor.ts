@@ -25,11 +25,12 @@ export const errorInterceptor: HttpInterceptorFn = (req, next) => {
           connectivityService.checkConnectivity().subscribe();
           errorMessage = 'Server is currently unavailable. Please try again later.';
         } else if (error.status === 401) {
-          // Unauthorized - clear auth and redirect to home page
-          // Skip if this is already a logout request to avoid infinite loop
-          if (!req.url.includes('/auth/logout')) {
-            authService.logout().subscribe();
-            router.navigate(['/']);
+          // Unauthorized - clear auth and redirect to login
+          // Skip if this is already a logout request or auth-related request to avoid infinite loop
+          if (!req.url.includes('/auth/logout') && !req.url.includes('/auth/login') && !req.url.includes('/auth/register')) {
+            console.log('ErrorInterceptor: 401 Unauthorized - clearing auth and redirecting to login');
+            authService.clearAuth();
+            router.navigate(['/auth/login']);
             errorMessage = 'Session expired. Please login again.';
           }
         } else if (error.status === 403) {

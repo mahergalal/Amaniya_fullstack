@@ -12,6 +12,8 @@ use App\Http\Controllers\Api\V1\PermissionController;
 use App\Http\Controllers\Api\V1\NotificationController;
 use App\Http\Controllers\Api\V1\UserController;
 use App\Http\Controllers\Api\V1\EnumController;
+use App\Http\Controllers\Api\V1\PaymentController;
+use App\Http\Controllers\Api\V1\ProfessionalPaymentController;
 
 /**
  * Amaniya Job Platform API Routes - Version 1
@@ -352,6 +354,34 @@ Route::prefix('subscriptions')->middleware(['auth:api'])->group(function () {
         return app(App\Http\Controllers\Api\V1\UserSubscriptionController::class)->getUserSubscriptions($userId);
     })->name('subscriptions.my-subscriptions');
 });
+
+/*
+|--------------------------------------------------------------------------
+| Payment Routes
+|--------------------------------------------------------------------------
+*/
+Route::prefix('payments')->middleware('auth:api')->name('payments.')->group(function () {
+    // Professional Payment Gateway Routes
+    Route::post('stripe/create', [ProfessionalPaymentController::class, 'createStripePayment'])->name('stripe.create');
+    Route::post('paypal/create', [ProfessionalPaymentController::class, 'createPayPalPayment'])->name('paypal.create');
+    Route::get('methods', [ProfessionalPaymentController::class, 'getPaymentMethods'])->name('methods');
+    Route::post('verify', [ProfessionalPaymentController::class, 'verifyPayment'])->name('verify');
+    Route::get('history', [ProfessionalPaymentController::class, 'getPaymentHistory'])->name('history');
+    
+    // Legacy routes (keeping for backward compatibility)
+    Route::get('test', [PaymentController::class, 'test'])->name('test');
+    Route::post('process', [PaymentController::class, 'processPayment'])->name('process');
+    Route::post('cancel-subscription', [PaymentController::class, 'cancelSubscription'])->name('cancel-subscription');
+});
+
+// PayPal Callback Routes (no auth required)
+Route::prefix('payments/paypal')->name('payments.paypal.')->group(function () {
+    Route::get('success', [ProfessionalPaymentController::class, 'paypalSuccess'])->name('success');
+    Route::get('cancel', [ProfessionalPaymentController::class, 'paypalCancel'])->name('cancel');
+});
+
+// Stripe Webhook Route (no auth required)
+Route::post('stripe/webhook', [ProfessionalPaymentController::class, 'stripeWebhook'])->name('stripe.webhook');
 
 /*
 |--------------------------------------------------------------------------

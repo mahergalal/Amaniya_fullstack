@@ -16,6 +16,7 @@ import { DividerModule } from 'primeng/divider';
 import { TabViewModule } from 'primeng/tabview';
 import { HeaderComponent } from '../../../shared/components/header/header.component';
 import { FooterComponent } from '../../../shared/components/footer/footer.component';
+import { ProfessionalSubscriptionCardsComponent } from '../../worker/professional-subscription-cards/professional-subscription-cards.component';
 import { AuthService } from '../../../core/services/auth.service';
 import { JobService } from '../../../core/services/job.service';
 import { ApplicationService } from '../../../core/services/application.service';
@@ -44,7 +45,8 @@ import { FormattingUtil } from '../../../core/utils/formatting.util';
     DividerModule,
     TabViewModule,
     HeaderComponent,
-    FooterComponent
+    FooterComponent,
+    ProfessionalSubscriptionCardsComponent
   ],
   templateUrl: './worker-dashboard.component.html',
   styleUrl: './worker-dashboard.component.scss'

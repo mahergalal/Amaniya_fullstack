@@ -1,0 +1,298 @@
+// Professional Subscription Cards Styles
+.professional-subscription-cards {
+  .cards-header {
+    text-align: center;
+    
+    h2 {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+  }
+
+  // Subscription Plan Cards
+  .subscription-plan-card {
+    @apply relative bg-white dark:bg-gray-800 rounded-2xl shadow-lg border border-gray-200 dark:border-gray-700 p-6 transition-all duration-300;
+    
+    &:hover {
+      @apply shadow-2xl transform -translate-y-2;
+      border-color: #3b82f6;
+    }
+
+    .plan-badge {
+      @apply absolute top-0 right-0 z-10;
+    }
+
+    .plan-header {
+      @apply text-center mb-6;
+      
+      .plan-icon {
+        @apply mb-4;
+        
+        i {
+          @apply text-4xl;
+          
+          &.text-platinum {
+            color: #E5E4E2;
+          }
+          
+          &.text-gold {
+            color: #FFD700;
+          }
+        }
+      }
+
+      .plan-name {
+        @apply text-2xl font-bold text-gray-800 dark:text-white mb-2;
+      }
+
+      .plan-price {
+        @apply flex items-center justify-center gap-1;
+        
+        .currency {
+          @apply text-lg font-medium text-gray-600 dark:text-gray-300;
+        }
+        
+        .amount {
+          @apply text-4xl font-bold text-gray-800 dark:text-white;
+        }
+        
+        .period {
+          @apply text-sm text-gray-500 dark:text-gray-400;
+        }
+      }
+    }
+
+    .plan-description {
+      @apply mb-6;
+      
+      p {
+        @apply text-gray-600 dark:text-gray-300 text-center leading-relaxed;
+      }
+    }
+
+    .plan-features {
+      @apply mb-6;
+      
+      .features-list {
+        @apply space-y-3;
+        
+        .feature-item {
+          @apply flex items-center gap-3;
+          
+          i {
+            @apply text-sm;
+          }
+          
+          span {
+            @apply text-gray-700 dark:text-gray-300;
+          }
+        }
+      }
+    }
+
+    .plan-action {
+      .subscribe-btn {
+        @apply bg-gradient-to-r from-blue-500 to-blue-600 hover:from-blue-600 hover:to-blue-700 text-white font-semibold py-3 px-6 rounded-lg transition-all duration-300;
+        
+        &:hover {
+          @apply shadow-lg transform scale-105;
+        }
+      }
+    }
+
+    // Platinum Plan Special Styling
+    &:has(.plan-name:contains("Platinum")) {
+      @apply border-blue-300 bg-gradient-to-br from-blue-50 to-indigo-50 dark:from-blue-900/20 dark:to-indigo-900/20;
+      
+      .subscribe-btn {
+        @apply bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700;
+      }
+    }
+
+    // Gold Plan Special Styling
+    &:has(.plan-name:contains("Gold")) {
+      @apply border-yellow-300 bg-gradient-to-br from-yellow-50 to-orange-50 dark:from-yellow-900/20 dark:to-orange-900/20;
+      
+      .subscribe-btn {
+        @apply bg-gradient-to-r from-yellow-500 to-orange-500 hover:from-yellow-600 hover:to-orange-600;
+      }
+    }
+  }
+
+  // Additional Information Cards
+  .additional-info {
+    @apply grid grid-cols-1 md:grid-cols-3 gap-6 mt-8;
+    
+    .info-card {
+      @apply bg-white dark:bg-gray-800 rounded-xl p-6 shadow-md border border-gray-200 dark:border-gray-700;
+      
+      .info-title {
+        @apply flex items-center gap-3 text-lg font-semibold text-gray-800 dark:text-white mb-3;
+        
+        i {
+          @apply text-xl;
+        }
+      }
+      
+      .info-text {
+        @apply text-gray-600 dark:text-gray-300 leading-relaxed;
+      }
+    }
+  }
+}
+
+// Payment Method Selection Dialog
+.payment-methods {
+  .methods-header {
+    @apply text-center;
+  }
+  
+  .methods-grid {
+    @apply space-y-4;
+    
+    .payment-method-card {
+      @apply flex items-center gap-4 p-4 border-2 border-gray-200 dark:border-gray-700 rounded-lg cursor-pointer transition-all duration-300 hover:border-blue-400 hover:bg-blue-50 dark:hover:bg-blue-900/20;
+      
+      .method-icon {
+        @apply w-12 h-12 bg-gray-100 dark:bg-gray-700 rounded-lg flex items-center justify-center;
+        
+        i {
+          @apply text-2xl text-gray-600 dark:text-gray-300;
+        }
+      }
+      
+      .method-info {
+        @apply flex-1;
+        
+        .method-name {
+          @apply text-lg font-semibold text-gray-800 dark:text-white mb-1;
+        }
+        
+        .method-description {
+          @apply text-sm text-gray-600 dark:text-gray-300;
+        }
+      }
+      
+      .method-arrow {
+        @apply text-gray-400;
+        
+        i {
+          @apply text-lg;
+        }
+      }
+      
+      &:hover {
+        .method-icon {
+          @apply bg-blue-100 dark:bg-blue-800;
+          
+          i {
+            @apply text-blue-600 dark:text-blue-300;
+          }
+        }
+        
+        .method-arrow {
+          @apply text-blue-500;
+        }
+      }
+    }
+  }
+}
+
+// Payment Form Dialog
+.payment-form {
+  .payment-summary {
+    @apply text-center p-4 bg-gray-50 dark:bg-gray-700 rounded-lg;
+  }
+  
+  .stripe-payment-form {
+    .card-element {
+      @apply space-y-4;
+      
+      h4 {
+        @apply text-lg font-semibold text-gray-800 dark:text-white;
+      }
+      
+      .card-fields {
+        @apply space-y-4;
+        
+        .field-group {
+          @apply space-y-2;
+          
+          label {
+            @apply block text-sm font-medium text-gray-700 dark:text-gray-300;
+          }
+        }
+        
+        .field-row {
+          @apply grid grid-cols-2 gap-4;
+        }
+      }
+    }
+  }
+  
+  .paypal-payment-form {
+    .paypal-info {
+      @apply text-center p-4 bg-blue-50 dark:bg-blue-900/20 rounded-lg border border-blue-200 dark:border-blue-800;
+    }
+    
+    .paypal-fields {
+      @apply space-y-4;
+      
+      .field-group {
+        @apply space-y-2;
+        
+        label {
+          @apply block text-sm font-medium text-gray-700 dark:text-gray-300;
+        }
+      }
+    }
+  }
+  
+  .payment-actions {
+    @apply flex gap-3;
+  }
+}
+
+// Dark mode adjustments
+@media (prefers-color-scheme: dark) {
+  .professional-subscription-cards {
+    .subscription-plan-card {
+      &:hover {
+        border-color: #60a5fa;
+      }
+    }
+  }
+}
+
+// Responsive adjustments
+@media (max-width: 768px) {
+  .professional-subscription-cards {
+    .additional-info {
+      @apply grid-cols-1;
+    }
+    
+    .subscription-plan-card {
+      @apply p-4;
+      
+      .plan-header {
+        .plan-price {
+          .amount {
+            @apply text-3xl;
+          }
+        }
+      }
+    }
+  }
+  
+  .stripe-payment-form {
+    .payment-actions {
+      @apply flex-col;
+      
+      button {
+        @apply w-full;
+      }
+    }
+  }
+}

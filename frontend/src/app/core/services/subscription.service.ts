@@ -100,4 +100,30 @@ export class SubscriptionService {
   getExpiringSubscriptions(days: number = 7): Observable<ApiResponse<UserSubscription[]>> {
     return this.apiService.get('/subscriptions/user-subscriptions/expiring', { days });
   }
+
+  // Professional Payment Methods
+  createStripePayment(subscriptionPlanId: number): Observable<ApiResponse<{client_secret: string, payment_intent_id: string}>> {
+    return this.apiService.post('/payments/stripe/create', { subscription_plan_id: subscriptionPlanId });
+  }
+
+  createPayPalPayment(subscriptionPlanId: number): Observable<ApiResponse<{approval_url: string, payment_id: string}>> {
+    return this.apiService.post('/payments/paypal/create', { subscription_plan_id: subscriptionPlanId });
+  }
+
+  getPaymentMethods(): Observable<ApiResponse<any[]>> {
+    return this.apiService.get('/payments/methods');
+  }
+
+  verifyPayment(transactionId: string, paymentMethod: string): Observable<ApiResponse<any>> {
+    return this.apiService.post('/payments/verify', { transaction_id: transactionId, payment_method: paymentMethod });
+  }
+
+  getPaymentHistory(): Observable<ApiResponse<UserSubscription[]>> {
+    return this.apiService.get('/payments/history');
+  }
+
+  // Legacy payment method (keeping for backward compatibility)
+  processPayment(paymentData: any): Observable<ApiResponse<unknown>> {
+    return this.apiService.post('/payments/process', paymentData);
+  }
 }
