@@ -14,6 +14,9 @@ use App\Http\Controllers\Api\V1\UserController;
 use App\Http\Controllers\Api\V1\EnumController;
 use App\Http\Controllers\Api\V1\PaymentController;
 use App\Http\Controllers\Api\V1\ProfessionalPaymentController;
+use App\Http\Controllers\Api\V1\CompanySubscriptionPlanController;
+use App\Http\Controllers\Api\V1\CompanySubscriptionController;
+use App\Http\Middleware\CheckCompanySubscription;
 
 /**
  * Amaniya Job Platform API Routes - Version 1
@@ -60,7 +63,12 @@ Route::prefix('worker-profiles')->group(function () {
     Route::get('/', [WorkerProfileController::class, 'index'])->name('worker-profiles.index');
     Route::get('search-options', [WorkerProfileController::class, 'getSearchOptions'])->name('worker-profiles.search-options');
     Route::get('debug-locations', [WorkerProfileController::class, 'debugLocations'])->name('worker-profiles.debug-locations');
-    Route::get('{id}', [WorkerProfileController::class, 'show'])->name('worker-profiles.show');
+    Route::get('{id}', [WorkerProfileController::class, 'show'])
+        ->middleware(CheckCompanySubscription::class . ':view_profile')
+        ->name('worker-profiles.show');
+    Route::get('{id}/download-cv', [WorkerProfileController::class, 'downloadCV'])
+        ->middleware(['auth:api', CheckCompanySubscription::class . ':download_cv'])
+        ->name('worker-profiles.download-cv');
 });
 
 Route::prefix('worker')->group(function () {
@@ -171,7 +179,9 @@ Route::prefix('jobs')->group(function () {
     // Protected routes
     Route::middleware('auth:api')->group(function () {
         // Job management (company_admin only)
-        Route::post('/', [JobController::class, 'store'])->middleware('permission:jobs:create')->name('jobs.store');
+        Route::post('/', [JobController::class, 'store'])
+            ->middleware(['permission:jobs:create', CheckCompanySubscription::class . ':post_job'])
+            ->name('jobs.store');
         Route::put('{id}', [JobController::class, 'update'])->middleware('permission:jobs:edit-own')->name('jobs.update');
         Route::delete('{id}', [JobController::class, 'destroy'])->middleware('permission:jobs:delete-own')->name('jobs.destroy');
         Route::patch('{id}/status', [JobController::class, 'updateStatus'])->middleware('permission:jobs:publish')->name('jobs.update-status');
@@ -460,3 +470,47 @@ Route::get('health', function () {
         'queue' => 'operational',
     ]);
 })->name('api.health');
+
+/*
+||--------------------------------------------------------------------------
+|| Company Subscription Management Routes
+||--------------------------------------------------------------------------
+*/
+// Public company subscription plans (for companies to view)
+Route::prefix('company-subscriptions')->group(function () {
+    Route::get('plans/active', [CompanySubscriptionPlanController::class, 'active'])->name('company-subscriptions.plans.active');
+});
+
+Route::prefix('company-subscriptions')->middleware(['auth:api'])->group(function () {
+    // Company Subscription Plans (super admin only)
+    Route::middleware('permission:admin:manage-settings')->group(function () {
+        Route::get('plans', [CompanySubscriptionPlanController::class, 'index'])->name('company-subscriptions.plans.index');
+        Route::post('plans', [CompanySubscriptionPlanController::class, 'store'])->name('company-subscriptions.plans.store');
+        Route::get('plans/{id}', [CompanySubscriptionPlanController::class, 'show'])->name('company-subscriptions.plans.show');
+        Route::put('plans/{id}', [CompanySubscriptionPlanController::class, 'update'])->name('company-subscriptions.plans.update');
+        Route::delete('plans/{id}', [CompanySubscriptionPlanController::class, 'destroy'])->name('company-subscriptions.plans.destroy');
+        Route::patch('plans/{id}/toggle-status', [CompanySubscriptionPlanController::class, 'toggleStatus'])->name('company-subscriptions.plans.toggle-status');
+        Route::patch('plans/{id}/update-limits', [CompanySubscriptionPlanController::class, 'updateLimits'])->name('company-subscriptions.plans.update-limits');
+        Route::get('plans-stats', [CompanySubscriptionPlanController::class, 'stats'])->name('company-subscriptions.plans.stats');
+        Route::get('plans/search', [CompanySubscriptionPlanController::class, 'search'])->name('company-subscriptions.plans.search');
+    });
+    
+    // Company Subscriptions (super admin only)
+    Route::middleware('permission:admin:manage-settings')->group(function () {
+        Route::get('subscriptions', [CompanySubscriptionController::class, 'index'])->name('company-subscriptions.subscriptions.index');
+        Route::post('subscriptions', [CompanySubscriptionController::class, 'store'])->name('company-subscriptions.subscriptions.store');
+        Route::get('subscriptions/{id}', [CompanySubscriptionController::class, 'show'])->name('company-subscriptions.subscriptions.show');
+        Route::put('subscriptions/{id}', [CompanySubscriptionController::class, 'update'])->name('company-subscriptions.subscriptions.update');
+        Route::patch('subscriptions/{id}/cancel', [CompanySubscriptionController::class, 'cancel'])->name('company-subscriptions.subscriptions.cancel');
+        Route::patch('subscriptions/{id}/renew', [CompanySubscriptionController::class, 'renew'])->name('company-subscriptions.subscriptions.renew');
+        Route::get('subscriptions-stats', [CompanySubscriptionController::class, 'stats'])->name('company-subscriptions.subscriptions.stats');
+        Route::get('subscriptions/expiring-soon', [CompanySubscriptionController::class, 'expiringSoon'])->name('company-subscriptions.subscriptions.expiring-soon');
+    });
+    
+    // Company-specific subscription management
+    Route::get('company/{companyId}/subscriptions', [CompanySubscriptionController::class, 'companySubscriptions'])->name('company-subscriptions.company.subscriptions');
+    Route::get('company/{companyId}/active-subscription', [CompanySubscriptionController::class, 'companyActiveSubscription'])->name('company-subscriptions.company.active-subscription');
+    Route::get('company/{companyId}/usage-stats', [CompanySubscriptionController::class, 'usageStats'])->name('company-subscriptions.company.usage-stats');
+    Route::get('company/{companyId}/check-permission', [CompanySubscriptionController::class, 'checkPermission'])->name('company-subscriptions.company.check-permission');
+    Route::post('company/{companyId}/record-usage', [CompanySubscriptionController::class, 'recordUsage'])->name('company-subscriptions.company.record-usage');
+});

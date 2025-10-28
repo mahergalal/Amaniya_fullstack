@@ -1,0 +1,195 @@
+<div class="subscription-page">
+  <div class="container mx-auto px-6 py-12">
+    <div class="max-w-6xl mx-auto">
+      
+      <!-- Header -->
+      <div class="text-center mb-12">
+        <h1 class="text-4xl font-bold text-slate-900 dark:text-white mb-4">
+          Choose Your Subscription Plan
+        </h1>
+        <p class="text-xl text-slate-600 dark:text-slate-400 max-w-3xl mx-auto">
+          Unlock the full potential of our platform with premium features designed for growing companies
+        </p>
+      </div>
+
+      <!-- Current Usage Stats -->
+      <div class="mb-12" *ngIf="usageStats() && usageStats()!.has_subscription">
+        <p-card styleClass="usage-card">
+          <ng-template pTemplate="header">
+            <div class="usage-header">
+              <h3>Current Usage - {{ usageStats()!.plan_name }}</h3>
+              <p-tag 
+                [value]="usageStats()!.plan_name" 
+                [severity]="usageStats()!.plan_slug === 'platinum' ? 'success' : 'info'">
+              </p-tag>
+            </div>
+          </ng-template>
+
+          <div class="usage-content">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+              <!-- Job Posts Usage -->
+              <div class="usage-item">
+                <div class="usage-label">
+                  <i class="pi pi-briefcase text-blue-500"></i>
+                  <span>Job Posts</span>
+                </div>
+                <div class="usage-progress">
+                  <div class="usage-text">
+                    {{ usageStats()!.usage!.jobs_posted }} / {{ usageStats()!.usage!.jobs_limit }}
+                  </div>
+                  <p-progressBar 
+                    [value]="getUsagePercentage(usageStats()!.usage!.jobs_posted, usageStats()!.usage!.jobs_limit)"
+                    [showValue]="false"
+                    [ngClass]="'progress-' + getUsageSeverity(usageStats()!.usage!.jobs_posted, usageStats()!.usage!.jobs_limit)">
+                  </p-progressBar>
+                </div>
+              </div>
+
+              <!-- Profile Views Usage -->
+              <div class="usage-item">
+                <div class="usage-label">
+                  <i class="pi pi-eye text-green-500"></i>
+                  <span>Profile Views</span>
+                </div>
+                <div class="usage-progress">
+                  <div class="usage-text">
+                    {{ usageStats()!.usage!.profile_views }} / {{ usageStats()!.usage!.profile_views_limit }}
+                  </div>
+                  <p-progressBar 
+                    [value]="getUsagePercentage(usageStats()!.usage!.profile_views, usageStats()!.usage!.profile_views_limit)"
+                    [showValue]="false"
+                    [ngClass]="'progress-' + getUsageSeverity(usageStats()!.usage!.profile_views, usageStats()!.usage!.profile_views_limit)">
+                  </p-progressBar>
+                </div>
+              </div>
+
+              <!-- CV Downloads Usage -->
+              <div class="usage-item">
+                <div class="usage-label">
+                  <i class="pi pi-download text-purple-500"></i>
+                  <span>CV Downloads</span>
+                </div>
+                <div class="usage-progress">
+                  <div class="usage-text">
+                    {{ usageStats()!.usage!.cv_downloads }} / {{ usageStats()!.usage!.cv_downloads_limit }}
+                  </div>
+                  <p-progressBar 
+                    [value]="getUsagePercentage(usageStats()!.usage!.cv_downloads, usageStats()!.usage!.cv_downloads_limit)"
+                    [showValue]="false"
+                    [ngClass]="'progress-' + getUsageSeverity(usageStats()!.usage!.cv_downloads, usageStats()!.usage!.cv_downloads_limit)">
+                  </p-progressBar>
+                </div>
+              </div>
+            </div>
+          </div>
+        </p-card>
+      </div>
+
+      <!-- Subscription Plans -->
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-12">
+        <div 
+          *ngFor="let plan of plans()" 
+          class="plan-card"
+          [class.selected]="selectedPlan()?.id === plan.id"
+          [class.current-plan]="isCurrentPlan(plan)"
+          (click)="selectPlan(plan)">
+          
+          <p-card styleClass="plan-card-inner">
+            <ng-template pTemplate="header">
+              <div class="plan-header" [style.background-color]="getPlanColor(plan) + '20'">
+                <div class="plan-icon" [style.color]="getPlanColor(plan)">
+                  <i class="pi pi-star-fill"></i>
+                </div>
+                <div class="plan-title">
+                  <h3>{{ plan.name }}</h3>
+                  <p>{{ plan.description }}</p>
+                </div>
+                <div class="plan-badge" *ngIf="isCurrentPlan(plan)">
+                  <p-tag value="Current Plan" severity="success"></p-tag>
+                </div>
+              </div>
+            </ng-template>
+
+            <div class="plan-content">
+              <div class="plan-price">
+                <span class="price">{{ plan.formatted_price }}</span>
+                <span class="period">per month</span>
+              </div>
+
+              <div class="plan-features">
+                <div class="feature-item">
+                  <i class="pi pi-check text-green-500"></i>
+                  <span>{{ plan.job_posts_limit }} Job Posts</span>
+                </div>
+                <div class="feature-item">
+                  <i class="pi pi-check text-green-500"></i>
+                  <span>{{ plan.profile_views_limit }} Profile Views</span>
+                </div>
+                <div class="feature-item">
+                  <i class="pi pi-check text-green-500"></i>
+                  <span>{{ plan.cv_downloads_limit }} CV Downloads</span>
+                </div>
+                <div class="feature-item" *ngFor="let feature of plan.features">
+                  <i class="pi pi-check text-green-500"></i>
+                  <span>{{ feature }}</span>
+                </div>
+              </div>
+
+              <div class="plan-actions">
+                <button 
+                  pButton 
+                  [label]="isCurrentPlan(plan) ? 'Current Plan' : 'Select Plan'"
+                  [disabled]="isCurrentPlan(plan)"
+                  [class]="isCurrentPlan(plan) ? 'p-button-secondary' : 'p-button-primary'"
+                  class="w-full">
+                </button>
+              </div>
+            </div>
+          </p-card>
+        </div>
+      </div>
+
+      <!-- Upgrade Prompt for Non-Subscribers -->
+      <div *ngIf="!usageStats() || !usageStats()!.has_subscription">
+        <app-subscription-upgrade-prompt 
+          feature="all premium features"
+          currentPlan="Free">
+        </app-subscription-upgrade-prompt>
+      </div>
+
+      <!-- Selected Plan Details -->
+      <div *ngIf="selectedPlan()" class="selected-plan-details">
+        <p-card>
+          <ng-template pTemplate="header">
+            <h3>Selected Plan: {{ selectedPlan()!.name }}</h3>
+          </ng-template>
+          
+          <div class="plan-comparison">
+            <div class="comparison-item">
+              <strong>Job Posts:</strong> {{ selectedPlan()!.job_posts_limit }} per month
+            </div>
+            <div class="comparison-item">
+              <strong>Profile Views:</strong> {{ selectedPlan()!.profile_views_limit }} per month
+            </div>
+            <div class="comparison-item">
+              <strong>CV Downloads:</strong> {{ selectedPlan()!.cv_downloads_limit }} per month
+            </div>
+            <div class="comparison-item">
+              <strong>Price:</strong> {{ selectedPlan()!.formatted_price }}
+            </div>
+          </div>
+
+          <div class="plan-cta">
+            <button 
+              pButton 
+              label="Upgrade Now" 
+              icon="pi pi-arrow-up"
+              class="p-button-success p-button-lg"
+              [disabled]="isCurrentPlan(selectedPlan()!)">
+            </button>
+          </div>
+        </p-card>
+      </div>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,202 @@
+import { Injectable, inject } from '@angular/core';
+import { HttpClient, HttpParams } from '@angular/common/http';
+import { Observable } from 'rxjs';
+import { map } from 'rxjs/operators';
+import { environment } from '../../../environments/environment';
+import {
+  CompanySubscriptionPlan,
+  CompanySubscription,
+  CompanySubscriptionStats,
+  CompanySubscriptionPlanStats,
+  CompanyUsageStats,
+  CompanySubscriptionResponse,
+  CompanySubscriptionPlanResponse,
+  CompanySubscriptionStatsResponse,
+  CompanySubscriptionPlanStatsResponse,
+  CompanyUsageStatsResponse,
+  CreateCompanySubscriptionRequest,
+  UpdateCompanySubscriptionRequest,
+  CreateCompanySubscriptionPlanRequest,
+  UpdateCompanySubscriptionPlanRequest,
+  UpdateCompanySubscriptionPlanLimitsRequest,
+  CheckPermissionRequest,
+  RecordUsageRequest
+} from '../models/company-subscription.model';
+
+@Injectable({
+  providedIn: 'root'
+})
+export class CompanySubscriptionService {
+  private http = inject(HttpClient);
+  private baseUrl = `${environment.apiUrl}/company-subscriptions`;
+
+  // Company Subscription Plans
+  getActivePlans(): Observable<CompanySubscriptionPlan[]> {
+    return this.http.get<{data: CompanySubscriptionPlan[]}>(`${this.baseUrl}/plans/active`)
+      .pipe(map(response => response.data));
+  }
+
+  getAllPlans(): Observable<CompanySubscriptionPlan[]> {
+    return this.http.get<CompanySubscriptionPlan[]>(`${this.baseUrl}/plans`);
+  }
+
+  getPlanById(id: number): Observable<CompanySubscriptionPlanResponse> {
+    return this.http.get<CompanySubscriptionPlanResponse>(`${this.baseUrl}/plans/${id}`);
+  }
+
+  createPlan(plan: CreateCompanySubscriptionPlanRequest): Observable<CompanySubscriptionPlanResponse> {
+    return this.http.post<CompanySubscriptionPlanResponse>(`${this.baseUrl}/plans`, plan);
+  }
+
+  updatePlan(id: number, plan: UpdateCompanySubscriptionPlanRequest): Observable<CompanySubscriptionPlanResponse> {
+    return this.http.put<CompanySubscriptionPlanResponse>(`${this.baseUrl}/plans/${id}`, plan);
+  }
+
+  deletePlan(id: number): Observable<CompanySubscriptionPlanResponse> {
+    return this.http.delete<CompanySubscriptionPlanResponse>(`${this.baseUrl}/plans/${id}`);
+  }
+
+  togglePlanStatus(id: number): Observable<CompanySubscriptionPlanResponse> {
+    return this.http.patch<CompanySubscriptionPlanResponse>(`${this.baseUrl}/plans/${id}/toggle-status`, {});
+  }
+
+  updatePlanLimits(id: number, limits: UpdateCompanySubscriptionPlanLimitsRequest): Observable<CompanySubscriptionPlanResponse> {
+    return this.http.patch<CompanySubscriptionPlanResponse>(`${this.baseUrl}/plans/${id}/update-limits`, limits);
+  }
+
+  getPlanStats(): Observable<CompanySubscriptionPlanStatsResponse> {
+    return this.http.get<CompanySubscriptionPlanStatsResponse>(`${this.baseUrl}/plans-stats`);
+  }
+
+  searchPlans(query: string): Observable<CompanySubscriptionPlan[]> {
+    const params = new HttpParams().set('q', query);
+    return this.http.get<CompanySubscriptionPlan[]>(`${this.baseUrl}/plans/search`, { params });
+  }
+
+  // Company Subscriptions
+  getAllSubscriptions(page: number = 1, perPage: number = 15): Observable<CompanySubscription[]> {
+    const params = new HttpParams()
+      .set('page', page.toString())
+      .set('per_page', perPage.toString());
+    return this.http.get<CompanySubscription[]>(`${this.baseUrl}/subscriptions`, { params });
+  }
+
+  getActiveSubscriptions(): Observable<CompanySubscription[]> {
+    return this.http.get<CompanySubscription[]>(`${this.baseUrl}/subscriptions/active`);
+  }
+
+  getSubscriptionById(id: number): Observable<CompanySubscriptionResponse> {
+    return this.http.get<CompanySubscriptionResponse>(`${this.baseUrl}/subscriptions/${id}`);
+  }
+
+  createSubscription(subscription: CreateCompanySubscriptionRequest): Observable<CompanySubscriptionResponse> {
+    return this.http.post<CompanySubscriptionResponse>(`${this.baseUrl}/subscriptions`, subscription);
+  }
+
+  updateSubscription(id: number, subscription: UpdateCompanySubscriptionRequest): Observable<CompanySubscriptionResponse> {
+    return this.http.put<CompanySubscriptionResponse>(`${this.baseUrl}/subscriptions/${id}`, subscription);
+  }
+
+  cancelSubscription(id: number, reason?: string): Observable<CompanySubscriptionResponse> {
+    const body = reason ? { reason } : {};
+    return this.http.patch<CompanySubscriptionResponse>(`${this.baseUrl}/subscriptions/${id}/cancel`, body);
+  }
+
+  renewSubscription(id: number): Observable<CompanySubscriptionResponse> {
+    return this.http.patch<CompanySubscriptionResponse>(`${this.baseUrl}/subscriptions/${id}/renew`, {});
+  }
+
+  getSubscriptionStats(): Observable<CompanySubscriptionStatsResponse> {
+    return this.http.get<CompanySubscriptionStatsResponse>(`${this.baseUrl}/subscriptions-stats`);
+  }
+
+  getExpiringSoon(days: number = 7): Observable<CompanySubscription[]> {
+    const params = new HttpParams().set('days', days.toString());
+    return this.http.get<CompanySubscription[]>(`${this.baseUrl}/subscriptions/expiring-soon`, { params });
+  }
+
+  // Company-specific subscription management
+  getCompanySubscriptions(companyId: number): Observable<CompanySubscription[]> {
+    return this.http.get<CompanySubscription[]>(`${this.baseUrl}/company/${companyId}/subscriptions`);
+  }
+
+  getCompanyActiveSubscription(companyId: number): Observable<CompanySubscriptionResponse> {
+    return this.http.get<CompanySubscriptionResponse>(`${this.baseUrl}/company/${companyId}/active-subscription`);
+  }
+
+  getCompanyUsageStats(companyId: number): Observable<CompanyUsageStatsResponse> {
+    return this.http.get<CompanyUsageStatsResponse>(`${this.baseUrl}/company/${companyId}/usage-stats`);
+  }
+
+  checkCompanyPermission(companyId: number, request: CheckPermissionRequest): Observable<{ success: boolean; data: { can_perform: boolean; action: string } }> {
+    const params = new HttpParams()
+      .set('action', request.action)
+      .set('worker_id', request.worker_id?.toString() || '');
+    return this.http.get<{ success: boolean; data: { can_perform: boolean; action: string } }>(`${this.baseUrl}/company/${companyId}/check-permission`, { params });
+  }
+
+  recordCompanyUsage(companyId: number, request: RecordUsageRequest): Observable<{ success: boolean; message: string }> {
+    return this.http.post<{ success: boolean; message: string }>(`${this.baseUrl}/company/${companyId}/record-usage`, request);
+  }
+
+  // Helper methods
+  canCompanyPostJob(companyId: number): Observable<boolean> {
+    return new Observable(observer => {
+      this.checkCompanyPermission(companyId, { action: 'post_job' }).subscribe({
+        next: (response) => observer.next(response.data.can_perform),
+        error: () => observer.next(false),
+        complete: () => observer.complete()
+      });
+    });
+  }
+
+  canCompanyViewProfile(companyId: number): Observable<boolean> {
+    return new Observable(observer => {
+      this.checkCompanyPermission(companyId, { action: 'view_profile' }).subscribe({
+        next: (response) => observer.next(response.data.can_perform),
+        error: () => observer.next(false),
+        complete: () => observer.complete()
+      });
+    });
+  }
+
+  canCompanyDownloadCV(companyId: number, workerId: number): Observable<boolean> {
+    return new Observable(observer => {
+      this.checkCompanyPermission(companyId, { action: 'download_cv', worker_id: workerId }).subscribe({
+        next: (response) => observer.next(response.data.can_perform),
+        error: () => observer.next(false),
+        complete: () => observer.complete()
+      });
+    });
+  }
+
+  recordJobPost(companyId: number): Observable<boolean> {
+    return new Observable(observer => {
+      this.recordCompanyUsage(companyId, { action: 'job_post' }).subscribe({
+        next: (response) => observer.next(response.success),
+        error: () => observer.next(false),
+        complete: () => observer.complete()
+      });
+    });
+  }
+
+  recordProfileView(companyId: number): Observable<boolean> {
+    return new Observable(observer => {
+      this.recordCompanyUsage(companyId, { action: 'profile_view' }).subscribe({
+        next: (response) => observer.next(response.success),
+        error: () => observer.next(false),
+        complete: () => observer.complete()
+      });
+    });
+  }
+
+  recordCvDownload(companyId: number, workerId: number): Observable<boolean> {
+    return new Observable(observer => {
+      this.recordCompanyUsage(companyId, { action: 'cv_download', worker_id: workerId }).subscribe({
+        next: (response) => observer.next(response.success),
+        error: () => observer.next(false),
+        complete: () => observer.complete()
+      });
+    });
+  }
+}

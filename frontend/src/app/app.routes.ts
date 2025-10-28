@@ -2,6 +2,7 @@ import { Routes } from '@angular/router';
 import { authGuard } from './core/guards/auth.guard';
 import { guestGuard } from './core/guards/guest.guard';
 import { workerGuard, companyGuard, companyAdminGuard, adminGuard } from './core/guards/role.guard';
+import { CompanySubscriptionGuard } from './core/guards/company-subscription.guard';
 
 export const routes: Routes = [
   // Public Routes
@@ -132,28 +133,37 @@ export const routes: Routes = [
         loadComponent: () => import('./features/company/profile/company-profile.component').then(m => m.CompanyProfileComponent)
       },
       {
+        path: 'subscription',
+        loadComponent: () => import('./features/company/subscription/subscription.component').then(m => m.SubscriptionComponent)
+      },
+      {
         path: 'applications',
         loadComponent: () => import('./features/company/applications/company-applications.component').then(m => m.CompanyApplicationsComponent)
       },
       {
         path: 'workers',
-        loadComponent: () => import('./features/company/workers/company-workers.component').then(m => m.CompanyWorkersComponent)
+        loadComponent: () => import('./features/company/workers/company-workers.component').then(m => m.CompanyWorkersComponent),
+        canActivate: [CompanySubscriptionGuard]
       },
       {
         path: 'workers/view/:id',
-        loadComponent: () => import('./features/company/workers/view-worker-profile/view-worker-profile.component').then(m => m.ViewWorkerProfileComponent)
+        loadComponent: () => import('./features/company/workers/view-worker-profile/view-worker-profile.component').then(m => m.ViewWorkerProfileComponent),
+        canActivate: [CompanySubscriptionGuard]
       },
       {
         path: 'tawteen',
-        loadComponent: () => import('./features/tawteen/tawteen.component').then(m => m.TawteenComponent)
+        loadComponent: () => import('./features/tawteen/tawteen.component').then(m => m.TawteenComponent),
+        canActivate: [CompanySubscriptionGuard]
       },
       {
         path: 'freelancers',
-        loadComponent: () => import('./features/company/workers/freelancer-workers/freelancer-workers.component').then(m => m.FreelancerWorkersComponent)
+        loadComponent: () => import('./features/company/workers/freelancer-workers/freelancer-workers.component').then(m => m.FreelancerWorkersComponent),
+        canActivate: [CompanySubscriptionGuard]
       },
       {
         path: 'professionals',
-        loadComponent: () => import('./features/company/workers/professional-workers/professional-workers.component').then(m => m.ProfessionalWorkersComponent)
+        loadComponent: () => import('./features/company/workers/professional-workers/professional-workers.component').then(m => m.ProfessionalWorkersComponent),
+        canActivate: [CompanySubscriptionGuard]
       },
       {
         path: 'jobs',
@@ -168,7 +178,8 @@ export const routes: Routes = [
           },
           {
             path: 'create',
-            loadComponent: () => import('./features/company/jobs/create-job/create-job.component').then(m => m.CreateJobComponent)
+            loadComponent: () => import('./features/company/jobs/create-job/create-job.component').then(m => m.CreateJobComponent),
+            canActivate: [CompanySubscriptionGuard]
           },
           {
             path: 'edit/:id',
@@ -221,6 +232,10 @@ export const routes: Routes = [
       {
         path: 'subscriptions',
         loadComponent: () => import('./features/admin/subscription-management/subscription-management.component').then(m => m.SubscriptionManagementComponent)
+      },
+      {
+        path: 'company-subscriptions',
+        loadComponent: () => import('./features/admin/company-subscription-management/company-subscription-management.component').then(m => m.CompanySubscriptionManagementComponent)
       },
       {
         path: '',

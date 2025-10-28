@@ -431,13 +431,20 @@ class WorkerProfileController extends Controller
      * @param int $id
      * @return JsonResponse
      */
-    public function show(int $id): JsonResponse
+    public function show(Request $request, int $id): JsonResponse
     {
         try {
             $profile = $this->workerProfileService->getProfileById($id);
 
             if (!$profile) {
                 return $this->notFound('Worker profile');
+            }
+
+            // Record profile view usage (middleware already checked subscription)
+            $companyId = $request->input('company_id');
+            if ($companyId) {
+                $subscriptionService = app(\App\Application\Services\CompanySubscriptionService::class);
+                $subscriptionService->recordProfileView($companyId);
             }
 
             return $this->success(
@@ -1495,6 +1502,74 @@ class WorkerProfileController extends Controller
 
         } catch (\Exception $e) {
             return $this->serverError('Failed to delete worker profile', $e->getMessage());
+        }
+    }
+
+    /**
+     * Download CV for a worker profile (company subscription required).
+     *
+     * @OA\Get(
+     *     path="/api/v1/worker-profiles/{id}/download-cv",
+     *     tags={"Worker Profiles"},
+     *     summary="Download worker CV",
+     *     description="Download CV for a specific worker profile. Requires company subscription.",
+     *     security={{"bearerAuth": {}}},
+     *     @OA\Parameter(
+     *         name="id",
+     *         in="path",
+     *         required=true,
+     *         description="Worker profile ID",
+     *         @OA\Schema(type="integer")
+     *     ),
+     *     @OA\Response(
+     *         response=200,
+     *         description="CV downloaded successfully",
+     *         @OA\MediaType(
+     *             mediaType="application/pdf",
+     *             @OA\Schema(type="string", format="binary")
+     *         )
+     *     ),
+     *     @OA\Response(
+     *         response=403,
+     *         description="Subscription required or limit reached",
+     *         @OA\JsonContent(@OA\Property(property="message", type="string", example="Subscription required"))
+     *     ),
+     *     @OA\Response(
+     *         response=404,
+     *         description="Worker profile or CV not found",
+     *         @OA\JsonContent(@OA\Property(property="message", type="string", example="CV not found"))
+     *     )
+     * )
+     */
+    public function downloadCV(Request $request, int $id): JsonResponse|\Symfony\Component\HttpFoundation\BinaryFileResponse
+    {
+        try {
+            $workerProfile = $this->workerProfileService->getProfileById($id);
+            
+            if (!$workerProfile) {
+                return $this->notFound('Worker profile');
+            }
+
+            // Check if worker has a CV uploaded
+            if (!$workerProfile->cv_path || !file_exists(storage_path('app/' . $workerProfile->cv_path))) {
+                return $this->notFound('CV not found for this worker');
+            }
+
+            // Record CV download usage (middleware already checked subscription)
+            $companyId = $request->input('company_id');
+            if ($companyId) {
+                $subscriptionService = app(\App\Application\Services\CompanySubscriptionService::class);
+                $subscriptionService->recordCvDownload($companyId, $id);
+            }
+
+            // Return file download
+            return response()->download(
+                storage_path('app/' . $workerProfile->cv_path),
+                $workerProfile->user->name . '_CV.pdf'
+            );
+
+        } catch (\Exception $e) {
+            return $this->serverError('Failed to download CV', $e->getMessage());
         }
     }
 }

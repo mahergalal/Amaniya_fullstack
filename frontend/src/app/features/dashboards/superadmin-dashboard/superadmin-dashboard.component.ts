@@ -762,6 +762,10 @@ export class SuperadminDashboardComponent implements OnInit {
     this.router.navigate(['/superadmin/subscriptions']);
   }
 
+  openCompanySubscriptionManagement(): void {
+    this.router.navigate(['/superadmin/company-subscriptions']);
+  }
+
   // Advanced Filter Methods
   toggleAdvancedFilters(): void {
     this.showAdvancedFilters.set(!this.showAdvancedFilters());

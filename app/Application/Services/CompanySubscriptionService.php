@@ -1,0 +1,263 @@
+<?php
+
+namespace App\Application\Services;
+
+use App\Models\CompanySubscription;
+use App\Models\CompanySubscriptionPlan;
+use App\Models\Company;
+use App\Application\Interfaces\CompanySubscriptionRepositoryInterface;
+use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Pagination\LengthAwarePaginator;
+use Carbon\Carbon;
+
+class CompanySubscriptionService
+{
+    public function __construct(
+        private CompanySubscriptionRepositoryInterface $repository
+    ) {}
+
+    /**
+     * Get all company subscriptions.
+     */
+    public function getAllSubscriptions(): Collection
+    {
+        return $this->repository->getAll();
+    }
+
+    /**
+     * Get active subscriptions.
+     */
+    public function getActiveSubscriptions(): Collection
+    {
+        return $this->repository->getActive();
+    }
+
+    /**
+     * Get subscriptions for a specific company.
+     */
+    public function getCompanySubscriptions(int $companyId): Collection
+    {
+        return $this->repository->getByCompany($companyId);
+    }
+
+    /**
+     * Get active subscription for a company.
+     */
+    public function getCompanyActiveSubscription(int $companyId): ?CompanySubscription
+    {
+        return $this->repository->getActiveByCompany($companyId);
+    }
+
+    /**
+     * Create a new subscription for a company.
+     */
+    public function createSubscription(int $companyId, int $planId, array $data = []): CompanySubscription
+    {
+        $plan = CompanySubscriptionPlan::findOrFail($planId);
+        
+        $subscriptionData = array_merge([
+            'company_id' => $companyId,
+            'company_subscription_plan_id' => $planId,
+            'starts_at' => now(),
+            'expires_at' => now()->addMonth(),
+            'status' => 'active',
+            'amount_paid' => $plan->price,
+            'jobs_posted_count' => 0,
+            'profile_views_count' => 0,
+            'cv_downloads_count' => 0,
+            'downloaded_cv_ids' => []
+        ], $data);
+
+        return $this->repository->create($subscriptionData);
+    }
+
+    /**
+     * Update a subscription.
+     */
+    public function updateSubscription(int $id, array $data): ?CompanySubscription
+    {
+        return $this->repository->update($id, $data);
+    }
+
+    /**
+     * Cancel a subscription.
+     */
+    public function cancelSubscription(int $id, string $reason = null): ?CompanySubscription
+    {
+        $subscription = $this->repository->findById($id);
+        if (!$subscription) {
+            return null;
+        }
+
+        $subscription->update([
+            'status' => 'cancelled',
+            'cancelled_at' => now(),
+            'cancellation_reason' => $reason
+        ]);
+
+        return $subscription;
+    }
+
+    /**
+     * Renew a subscription.
+     */
+    public function renewSubscription(int $id): ?CompanySubscription
+    {
+        $subscription = $this->repository->findById($id);
+        if (!$subscription) {
+            return null;
+        }
+
+        $subscription->update([
+            'starts_at' => now(),
+            'expires_at' => now()->addMonth(),
+            'status' => 'active',
+            'cancelled_at' => null,
+            'cancellation_reason' => null,
+            'jobs_posted_count' => 0,
+            'profile_views_count' => 0,
+            'cv_downloads_count' => 0,
+            'downloaded_cv_ids' => []
+        ]);
+
+        return $subscription;
+    }
+
+    /**
+     * Check if company can post a job.
+     */
+    public function canCompanyPostJob(int $companyId): bool
+    {
+        $subscription = $this->getCompanyActiveSubscription($companyId);
+        return $subscription ? $subscription->canPostJob() : false;
+    }
+
+    /**
+     * Check if company can view a profile.
+     */
+    public function canCompanyViewProfile(int $companyId): bool
+    {
+        $subscription = $this->getCompanyActiveSubscription($companyId);
+        return $subscription ? $subscription->canViewProfile() : false;
+    }
+
+    /**
+     * Check if company can download a CV.
+     */
+    public function canCompanyDownloadCV(int $companyId, int $workerId): bool
+    {
+        $subscription = $this->getCompanyActiveSubscription($companyId);
+        return $subscription ? $subscription->canDownloadCV($workerId) : false;
+    }
+
+    /**
+     * Record job post.
+     */
+    public function recordJobPost(int $companyId): bool
+    {
+        $subscription = $this->getCompanyActiveSubscription($companyId);
+        if (!$subscription || !$subscription->canPostJob()) {
+            return false;
+        }
+
+        $subscription->incrementJobPosts();
+        return true;
+    }
+
+    /**
+     * Record profile view.
+     */
+    public function recordProfileView(int $companyId): bool
+    {
+        $subscription = $this->getCompanyActiveSubscription($companyId);
+        if (!$subscription || !$subscription->canViewProfile()) {
+            return false;
+        }
+
+        $subscription->incrementProfileViews();
+        return true;
+    }
+
+    /**
+     * Record CV download.
+     */
+    public function recordCvDownload(int $companyId, int $workerId): bool
+    {
+        $subscription = $this->getCompanyActiveSubscription($companyId);
+        if (!$subscription || !$subscription->canDownloadCV($workerId)) {
+            return false;
+        }
+
+        $subscription->addCvDownload($workerId);
+        return true;
+    }
+
+    /**
+     * Get subscription statistics.
+     */
+    public function getSubscriptionStats(): array
+    {
+        $total = $this->repository->count();
+        $active = $this->repository->countActive();
+        $expired = $this->repository->countExpired();
+        $cancelled = $this->repository->countCancelled();
+
+        return [
+            'total' => $total,
+            'active' => $active,
+            'expired' => $expired,
+            'cancelled' => $cancelled
+        ];
+    }
+
+    /**
+     * Get paginated subscriptions.
+     */
+    public function getPaginatedSubscriptions(int $perPage = 15): LengthAwarePaginator
+    {
+        return $this->repository->paginate($perPage);
+    }
+
+    /**
+     * Get subscriptions expiring soon.
+     */
+    public function getExpiringSoon(int $days = 7): Collection
+    {
+        return $this->repository->getExpiringSoon($days);
+    }
+
+    /**
+     * Get subscription usage statistics for a company.
+     */
+    public function getCompanyUsageStats(int $companyId): array
+    {
+        $subscription = $this->getCompanyActiveSubscription($companyId);
+        if (!$subscription) {
+            return [
+                'has_subscription' => false,
+                'plan_name' => null,
+                'usage' => null
+            ];
+        }
+
+        $plan = $subscription->subscriptionPlan;
+
+        return [
+            'has_subscription' => true,
+            'plan_name' => $plan->name,
+            'plan_slug' => $plan->slug,
+            'expires_at' => $subscription->expires_at,
+            'usage' => [
+                'jobs_posted' => $subscription->jobs_posted_count,
+                'jobs_limit' => $plan->job_posts_limit,
+                'jobs_remaining' => $subscription->remaining_job_posts,
+                'profile_views' => $subscription->profile_views_count,
+                'profile_views_limit' => $plan->profile_views_limit,
+                'profile_views_remaining' => $subscription->remaining_profile_views,
+                'cv_downloads' => $subscription->cv_downloads_count,
+                'cv_downloads_limit' => $plan->cv_downloads_limit,
+                'cv_downloads_remaining' => $subscription->remaining_cv_downloads
+            ]
+        ];
+    }
+}

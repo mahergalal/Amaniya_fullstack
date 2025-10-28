@@ -1,0 +1,67 @@
+<div class="subscription-upgrade-prompt">
+  <p-card styleClass="upgrade-card">
+    <ng-template pTemplate="header">
+      <div class="upgrade-header">
+        <div class="upgrade-icon">
+          <i class="pi pi-star-fill"></i>
+        </div>
+        <div class="upgrade-title">
+          <h3>Upgrade Required</h3>
+          <p>Access {{ feature }} with a premium subscription</p>
+        </div>
+      </div>
+    </ng-template>
+
+    <div class="upgrade-content">
+      <div class="current-plan">
+        <p-tag 
+          [value]="currentPlan" 
+          severity="warning" 
+          icon="pi pi-info-circle">
+        </p-tag>
+        <span class="plan-text">Current Plan</span>
+      </div>
+
+      <div class="upgrade-benefits">
+        <h4>Upgrade to unlock:</h4>
+        <ul>
+          <li><i class="pi pi-check text-green-500"></i> Post unlimited jobs</li>
+          <li><i class="pi pi-check text-green-500"></i> View worker profiles</li>
+          <li><i class="pi pi-check text-green-500"></i> Download CVs</li>
+          <li><i class="pi pi-check text-green-500"></i> Priority support</li>
+          <li><i class="pi pi-check text-green-500"></i> Advanced analytics</li>
+        </ul>
+      </div>
+
+      <div class="upgrade-actions">
+        <button 
+          pButton 
+          label="Upgrade Now" 
+          icon="pi pi-arrow-up"
+          class="p-button-success p-button-lg"
+          (click)="onUpgradeClick()">
+        </button>
+        
+        <button 
+          pButton 
+          label="Learn More" 
+          icon="pi pi-info-circle"
+          class="p-button-text p-button-lg"
+          (click)="onUpgradeClick()">
+        </button>
+      </div>
+    </div>
+
+    <ng-template pTemplate="footer" *ngIf="showClose">
+      <div class="upgrade-footer">
+        <button 
+          pButton 
+          label="Maybe Later" 
+          icon="pi pi-times"
+          class="p-button-text"
+          (click)="onCloseClick()">
+        </button>
+      </div>
+    </ng-template>
+  </p-card>
+</div>

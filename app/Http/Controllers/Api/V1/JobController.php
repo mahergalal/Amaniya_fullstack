@@ -178,6 +178,13 @@ class JobController extends BaseController
             $dto = CreateJobDTO::fromArray($request->validated());
             $job = $this->jobService->createJob($dto);
 
+            // Record job posting usage (middleware already checked subscription)
+            $companyId = $request->input('company_id');
+            if ($companyId) {
+                $subscriptionService = app(\App\Application\Services\CompanySubscriptionService::class);
+                $subscriptionService->recordJobPost($companyId);
+            }
+
             return $this->created(
                 new JobResource($job),
                 'Job created successfully'
