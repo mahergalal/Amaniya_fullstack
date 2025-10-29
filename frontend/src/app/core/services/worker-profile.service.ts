@@ -36,10 +36,10 @@ export class WorkerProfileService {
 
   /**
    * Get single worker profile by ID (string version for route params)
-   * Uses the list endpoint with ID filtering
+   * Calls the RESTful show endpoint /worker-profiles/{id}
    */
-  getWorkerProfileById(id: string): Observable<ApiResponse<WorkerProfile[]>> {
-    return this.apiService.get<WorkerProfile[]>(`/worker-profiles`, { id: id });
+  getWorkerProfileById(id: string): Observable<ApiResponse<WorkerProfile>> {
+    return this.apiService.get<WorkerProfile>(`/worker-profiles/${id}`);
   }
 
   /**

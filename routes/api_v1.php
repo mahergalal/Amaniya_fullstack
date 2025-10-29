@@ -64,7 +64,7 @@ Route::prefix('worker-profiles')->group(function () {
     Route::get('search-options', [WorkerProfileController::class, 'getSearchOptions'])->name('worker-profiles.search-options');
     Route::get('debug-locations', [WorkerProfileController::class, 'debugLocations'])->name('worker-profiles.debug-locations');
     Route::get('{id}', [WorkerProfileController::class, 'show'])
-        ->middleware(CheckCompanySubscription::class . ':view_profile')
+        ->middleware(['auth:api', CheckCompanySubscription::class . ':view_profile'])
         ->name('worker-profiles.show');
     Route::get('{id}/download-cv', [WorkerProfileController::class, 'downloadCV'])
         ->middleware(['auth:api', CheckCompanySubscription::class . ':download_cv'])

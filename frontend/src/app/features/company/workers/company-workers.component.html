@@ -752,6 +752,7 @@
                 <button 
                   class="action-btn primary-btn whatsapp-btn"
                   (click)="contactViaWhatsApp(worker, $event)"
+                  [disabled]="!canViewProfiles()"
                   [title]="'Contact via WhatsApp'"
                   type="button"
                 >
@@ -761,6 +762,7 @@
                 <button 
                   class="action-btn secondary-btn"
                   (click)="viewProfile(worker)"
+                  [disabled]="!canViewProfiles()"
                   type="button"
                 >
                   <i class="pi pi-eye"></i>

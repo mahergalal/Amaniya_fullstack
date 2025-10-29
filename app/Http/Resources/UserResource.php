@@ -47,6 +47,15 @@ class UserResource extends JsonResource
             'role' => $role,
             'status' => $this->status?->value ?? 'pending',
             
+            // Company information (for company admins)
+            'company_id' => $this->company_id,
+            'company' => $this->whenLoaded('company', function () {
+                return [
+                    'id' => $this->company->id,
+                    'name' => $this->company->name,
+                ];
+            }),
+            
             // Personal Information (now from worker profile)
             'first_name' => $this->workerProfile?->first_name,
             'last_name' => $this->workerProfile?->last_name,

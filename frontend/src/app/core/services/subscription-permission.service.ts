@@ -11,17 +11,21 @@ export class SubscriptionPermissionService {
   private subscriptionService = inject(CompanySubscriptionService);
   private authService = inject(AuthService);
 
+  private getCompanyId(): number | undefined {
+    const user = this.authService.currentUser();
+    return user?.company_id || user?.company?.id;
+  }
+
   /**
    * Check if company can post jobs
    */
   canPostJob(): Observable<boolean> {
-    const user = this.authService.currentUser();
-    
-    if (!user?.company?.id) {
+    const companyId = this.getCompanyId();
+    if (!companyId) {
       return of(false);
     }
 
-    return this.subscriptionService.canCompanyPostJob(user.company.id).pipe(
+    return this.subscriptionService.canCompanyPostJob(companyId).pipe(
       catchError(() => of(false))
     );
   }
@@ -30,13 +34,12 @@ export class SubscriptionPermissionService {
    * Check if company can view worker profiles
    */
   canViewProfiles(): Observable<boolean> {
-    const user = this.authService.currentUser();
-    
-    if (!user?.company?.id) {
+    const companyId = this.getCompanyId();
+    if (!companyId) {
       return of(false);
     }
 
-    return this.subscriptionService.canCompanyViewProfile(user.company.id).pipe(
+    return this.subscriptionService.canCompanyViewProfile(companyId).pipe(
       catchError(() => of(false))
     );
   }
@@ -45,13 +48,12 @@ export class SubscriptionPermissionService {
    * Check if company can download CVs
    */
   canDownloadCV(workerId: number): Observable<boolean> {
-    const user = this.authService.currentUser();
-    
-    if (!user?.company?.id) {
+    const companyId = this.getCompanyId();
+    if (!companyId) {
       return of(false);
     }
 
-    return this.subscriptionService.canCompanyDownloadCV(user.company.id, workerId).pipe(
+    return this.subscriptionService.canCompanyDownloadCV(companyId, workerId).pipe(
       catchError(() => of(false))
     );
   }
@@ -60,13 +62,12 @@ export class SubscriptionPermissionService {
    * Get company usage statistics
    */
   getUsageStats(): Observable<any> {
-    const user = this.authService.currentUser();
-    
-    if (!user?.company?.id) {
+    const companyId = this.getCompanyId();
+    if (!companyId) {
       return of(null);
     }
 
-    return this.subscriptionService.getCompanyUsageStats(user.company.id).pipe(
+    return this.subscriptionService.getCompanyUsageStats(companyId).pipe(
       map(response => response.data),
       catchError(() => of(null))
     );
@@ -76,13 +77,12 @@ export class SubscriptionPermissionService {
    * Record job post usage
    */
   recordJobPost(): Observable<boolean> {
-    const user = this.authService.currentUser();
-    
-    if (!user?.company?.id) {
+    const companyId = this.getCompanyId();
+    if (!companyId) {
       return of(false);
     }
 
-    return this.subscriptionService.recordJobPost(user.company.id).pipe(
+    return this.subscriptionService.recordJobPost(companyId).pipe(
       catchError(() => of(false))
     );
   }
@@ -91,13 +91,12 @@ export class SubscriptionPermissionService {
    * Record profile view usage
    */
   recordProfileView(): Observable<boolean> {
-    const user = this.authService.currentUser();
-    
-    if (!user?.company?.id) {
+    const companyId = this.getCompanyId();
+    if (!companyId) {
       return of(false);
     }
 
-    return this.subscriptionService.recordProfileView(user.company.id).pipe(
+    return this.subscriptionService.recordProfileView(companyId).pipe(
       catchError(() => of(false))
     );
   }
@@ -106,13 +105,12 @@ export class SubscriptionPermissionService {
    * Record CV download usage
    */
   recordCvDownload(workerId: number): Observable<boolean> {
-    const user = this.authService.currentUser();
-    
-    if (!user?.company?.id) {
+    const companyId = this.getCompanyId();
+    if (!companyId) {
       return of(false);
     }
 
-    return this.subscriptionService.recordCvDownload(user.company.id, workerId).pipe(
+    return this.subscriptionService.recordCvDownload(companyId, workerId).pipe(
       catchError(() => of(false))
     );
   }
@@ -129,7 +127,6 @@ export class SubscriptionPermissionService {
    * Check if user has company
    */
   hasCompany(): boolean {
-    const user = this.authService.currentUser();
-    return !!user?.company?.id;
+    return !!this.getCompanyId();
   }
 }

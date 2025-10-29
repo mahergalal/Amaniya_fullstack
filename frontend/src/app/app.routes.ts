@@ -142,8 +142,7 @@ export const routes: Routes = [
       },
       {
         path: 'workers',
-        loadComponent: () => import('./features/company/workers/company-workers.component').then(m => m.CompanyWorkersComponent),
-        canActivate: [CompanySubscriptionGuard]
+        loadComponent: () => import('./features/company/workers/company-workers.component').then(m => m.CompanyWorkersComponent)
       },
       {
         path: 'workers/view/:id',
@@ -152,18 +151,15 @@ export const routes: Routes = [
       },
       {
         path: 'tawteen',
-        loadComponent: () => import('./features/tawteen/tawteen.component').then(m => m.TawteenComponent),
-        canActivate: [CompanySubscriptionGuard]
+        loadComponent: () => import('./features/tawteen/tawteen.component').then(m => m.TawteenComponent)
       },
       {
         path: 'freelancers',
-        loadComponent: () => import('./features/company/workers/freelancer-workers/freelancer-workers.component').then(m => m.FreelancerWorkersComponent),
-        canActivate: [CompanySubscriptionGuard]
+        loadComponent: () => import('./features/company/workers/freelancer-workers/freelancer-workers.component').then(m => m.FreelancerWorkersComponent)
       },
       {
         path: 'professionals',
-        loadComponent: () => import('./features/company/workers/professional-workers/professional-workers.component').then(m => m.ProfessionalWorkersComponent),
-        canActivate: [CompanySubscriptionGuard]
+        loadComponent: () => import('./features/company/workers/professional-workers/professional-workers.component').then(m => m.ProfessionalWorkersComponent)
       },
       {
         path: 'jobs',

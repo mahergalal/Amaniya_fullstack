@@ -28,6 +28,7 @@
             label="Post New Job" 
             icon="pi pi-plus"
             (click)="onCreateJob()"
+            [disabled]="!canPostJobs()"
             class="cta-primary">
           </button>
         </div>
@@ -148,6 +149,7 @@
               label="Post New Job" 
               icon="pi pi-plus" 
               (click)="onCreateJob()"
+              [disabled]="!canPostJobs()"
               class="create-job-btn">
             </button>
           </div>
@@ -328,6 +330,7 @@
                   label="Post Your First Job" 
                   icon="pi pi-plus"
                   (click)="onCreateJob()"
+                  [disabled]="!canPostJobs()"
                   class="create-first-job-btn">
                 </button>
               }

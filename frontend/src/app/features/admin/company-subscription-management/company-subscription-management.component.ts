@@ -153,44 +153,52 @@ export class CompanySubscriptionManagementComponent implements OnInit {
 
   async loadSubscriptions(): Promise<void> {
     try {
-      // TODO: Add proper super admin authentication for subscription management
-      // For now, we'll show an empty state since this requires admin authentication
-      this.subscriptions.set([]);
-      this.expiredSubscriptions.set([]);
+      const subscriptions = await this.subscriptionService.getAllSubscriptions(1, 100).toPromise();
+      this.subscriptions.set(subscriptions || []);
+      this.expiredSubscriptions.set((subscriptions || []).filter(s => s.status === 'expired'));
     } catch (error) {
       console.error('Failed to load subscriptions:', error);
+      // Show error but continue - user might not be authenticated
       this.messageService.add({
-        severity: 'error',
-        summary: 'Error',
-        detail: 'Failed to load subscriptions. Admin authentication required.'
+        severity: 'warn',
+        summary: 'Warning',
+        detail: 'Could not load subscriptions. Please check your authentication.'
       });
+      this.subscriptions.set([]);
+      this.expiredSubscriptions.set([]);
     }
   }
 
   async loadPlanStats(): Promise<void> {
     try {
-      // TODO: Add proper super admin authentication for stats
-      // For now, calculate stats from loaded plans
+      const stats = await this.subscriptionService.getPlanStats().toPromise();
+      this.planStats.set(stats?.data || { total: 0, active: 0, inactive: 0 });
+    } catch (error) {
+      console.error('Failed to load plan stats:', error);
+      // Calculate stats from loaded plans as fallback
       const plans = this.plans();
       this.planStats.set({
         total: plans.length,
         active: plans.filter(p => p.is_active).length,
         inactive: plans.filter(p => !p.is_active).length
       });
-    } catch (error) {
-      console.error('Failed to load plan stats:', error);
-      this.planStats.set({ total: 0, active: 0, inactive: 0 });
     }
   }
 
   async loadSubscriptionStats(): Promise<void> {
     try {
-      // TODO: Add proper super admin authentication for subscription stats
-      // For now, show empty stats
-      this.subscriptionStats.set({ total: 0, active: 0, expired: 0, cancelled: 0 });
+      const stats = await this.subscriptionService.getSubscriptionStats().toPromise();
+      this.subscriptionStats.set(stats?.data || { total: 0, active: 0, expired: 0, cancelled: 0 });
     } catch (error) {
       console.error('Failed to load subscription stats:', error);
-      this.subscriptionStats.set({ total: 0, active: 0, expired: 0, cancelled: 0 });
+      // Calculate stats from loaded subscriptions as fallback
+      const subscriptions = this.subscriptions();
+      this.subscriptionStats.set({
+        total: subscriptions.length,
+        active: subscriptions.filter(s => s.status === 'active').length,
+        expired: subscriptions.filter(s => s.status === 'expired').length,
+        cancelled: subscriptions.filter(s => s.status === 'cancelled').length
+      });
     }
   }
 

@@ -19,6 +19,7 @@ import { FooterComponent } from '../../../shared/components/footer/footer.compon
 import { JobDetailsDialogComponent } from '../../../shared/components/job-details-dialog/job-details-dialog.component';
 import { CreateJobDialogComponent } from '../../../shared/components/create-job-dialog/create-job-dialog.component';
 import { JobService } from '../../../core/services/job.service';
+import { SubscriptionPermissionService } from '../../../core/services/subscription-permission.service';
 import { AuthService } from '../../../core/services/auth.service';
 import { Job, JobType, JobStatus } from '../../../core/models';
 
@@ -53,6 +54,7 @@ import { Job, JobType, JobStatus } from '../../../core/models';
 export class CompanyJobsComponent implements OnInit {
   private fb = inject(FormBuilder);
   private jobService = inject(JobService);
+  private subscriptionPermissionService = inject(SubscriptionPermissionService);
   private authService = inject(AuthService);
   private router = inject(Router);
   private confirmationService = inject(ConfirmationService);
@@ -76,6 +78,7 @@ export class CompanyJobsComponent implements OnInit {
   showJobDialog = signal<boolean>(false);
   selectedJob = signal<Job | null>(null);
   showCreateJobDialog = signal<boolean>(false);
+  canPostJobs = signal<boolean>(true);
 
   jobTypes = [
     { label: 'All Types', value: null },
@@ -109,6 +112,10 @@ export class CompanyJobsComponent implements OnInit {
     }
     
     this.loadJobs();
+    // Check posting permission and cache result
+    this.subscriptionPermissionService.canPostJob().subscribe(canPost => {
+      this.canPostJobs.set(!!canPost);
+    });
     
     // Watch for filter changes
     this.filterForm.valueChanges.subscribe(() => {
@@ -325,6 +332,14 @@ export class CompanyJobsComponent implements OnInit {
   }
 
   onCreateJob(): void {
+    if (!this.canPostJobs()) {
+      this.messageService.add({
+        severity: 'warn',
+        summary: 'Limit reached',
+        detail: 'Limit reached posting jobs'
+      });
+      return;
+    }
     this.showCreateJobDialog.set(true);
   }
 

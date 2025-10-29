@@ -35,8 +35,12 @@ export const errorInterceptor: HttpInterceptorFn = (req, next) => {
           }
         } else if (error.status === 403) {
           // Forbidden
-          errorMessage = 'You do not have permission to access this resource.';
-          router.navigate(['/unauthorized']);
+          const errorCode = (error.error as any)?.error_code;
+          errorMessage = (error.error as any)?.message || 'You do not have permission to access this resource.';
+          // For subscription-related limits, let calling components handle UX (disable buttons, show toasts)
+          if (errorCode !== 'SUBSCRIPTION_REQUIRED' && errorCode !== 'FEATURE_LIMIT_REACHED') {
+            router.navigate(['/unauthorized']);
+          }
         } else if (error.status === 404) {
           errorMessage = 'Resource not found.';
         } else if (error.status === 422) {

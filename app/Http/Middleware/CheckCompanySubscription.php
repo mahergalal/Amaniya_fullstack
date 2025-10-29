@@ -54,10 +54,17 @@ class CheckCompanySubscription
 
         // Check specific feature permissions if provided
         if ($feature) {
+            // Infer worker id from request (supports both query/body and route params)
+            $inferredWorkerId = $request->input('worker_id')
+                ?? $request->route('worker_id')
+                ?? $request->route('id');
+
             $hasPermission = match($feature) {
                 'post_job' => $this->subscriptionService->canCompanyPostJob($user->company_id),
                 'view_profile' => $this->subscriptionService->canCompanyViewProfile($user->company_id),
-                'download_cv' => $this->subscriptionService->canCompanyDownloadCV($user->company_id, $request->input('worker_id')),
+                'download_cv' => $inferredWorkerId
+                    ? $this->subscriptionService->canCompanyDownloadCV($user->company_id, (int) $inferredWorkerId)
+                    : false,
                 default => true
             };
 

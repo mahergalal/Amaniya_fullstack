@@ -14,6 +14,8 @@ import { TagModule } from 'primeng/tag';
 import { AvatarModule } from 'primeng/avatar';
 import { ProgressSpinnerModule } from 'primeng/progressspinner';
 import { MessageModule } from 'primeng/message';
+import { ToastModule } from 'primeng/toast';
+import { MessageService } from 'primeng/api';
 import { DividerModule } from 'primeng/divider';
 import { PanelModule } from 'primeng/panel';
 import { ChipsModule } from 'primeng/chips';
@@ -25,6 +27,7 @@ import { FooterComponent } from '../../shared/components/footer/footer.component
 
 // Services
 import { WorkerProfileService } from '../../core/services/worker-profile.service';
+import { SubscriptionPermissionService } from '../../core/services/subscription-permission.service';
 import { ThemeService } from '../../core/services/theme.service';
 
 // Models
@@ -75,15 +78,19 @@ interface PaginationInfo {
     PanelModule,
     ChipsModule,
     PaginatorModule,
+    ToastModule,
     HeaderComponent,
     FooterComponent
   ],
+  providers: [MessageService],
   templateUrl: './tawteen.component.html',
   styleUrl: './tawteen.component.scss'
 })
 export class TawteenComponent implements OnInit, AfterViewInit {
   private workerProfileService = inject(WorkerProfileService);
   public themeService = inject(ThemeService);
+  private subscriptionPermissionService = inject(SubscriptionPermissionService);
+  private messageService = inject(MessageService);
   private fb = inject(FormBuilder);
   private route = inject(ActivatedRoute);
   private router = inject(Router);
@@ -95,6 +102,7 @@ export class TawteenComponent implements OnInit, AfterViewInit {
   isLoading = signal<boolean>(false);
   error = signal<string | null>(null);
   totalWorkers = signal<number>(0);
+  canViewProfiles = signal<boolean>(true);
 
   // Pagination
   currentPage = signal<number>(1);
@@ -165,6 +173,7 @@ export class TawteenComponent implements OnInit, AfterViewInit {
   }
 
   ngOnInit(): void {
+    this.subscriptionPermissionService.canViewProfiles().subscribe(can => this.canViewProfiles.set(!!can));
     this.loadSearchOptions();
     
     // Get initial query params and apply filters
@@ -712,6 +721,10 @@ export class TawteenComponent implements OnInit, AfterViewInit {
   }
 
   contactViaWhatsApp(worker: WorkerProfile, event: Event): void {
+    if (!this.canViewProfiles()) {
+      this.messageService.add({ severity: 'warn', summary: 'Limit reached', detail: 'Profile view limit reached' });
+      return;
+    }
     console.log('Tawteen WhatsApp contact initiated for worker:', worker);
     console.log('Event:', event);
     console.log('Button clicked successfully!');
@@ -1034,6 +1047,10 @@ export class TawteenComponent implements OnInit, AfterViewInit {
 
   // Navigate to worker profile view
   viewProfile(worker: WorkerProfile): void {
+    if (!this.canViewProfiles()) {
+      this.messageService.add({ severity: 'warn', summary: 'Limit reached', detail: 'Profile view limit reached' });
+      return;
+    }
     console.log('Tawteen View Profile clicked for worker:', worker);
     console.log('View Profile button clicked successfully!');
     if (worker.id) {

@@ -78,7 +78,19 @@ export class CompanySubscriptionService {
     const params = new HttpParams()
       .set('page', page.toString())
       .set('per_page', perPage.toString());
-    return this.http.get<CompanySubscription[]>(`${this.baseUrl}/subscriptions`, { params });
+    return this.http.get<{data: CompanySubscription[]} | CompanySubscription[]>(`${this.baseUrl}/subscriptions`, { params })
+      .pipe(
+        map(response => {
+          // Handle Laravel paginated response or direct array
+          if (Array.isArray(response)) {
+            return response;
+          }
+          if (response && 'data' in response && Array.isArray(response.data)) {
+            return response.data;
+          }
+          return [];
+        })
+      );
   }
 
   getActiveSubscriptions(): Observable<CompanySubscription[]> {

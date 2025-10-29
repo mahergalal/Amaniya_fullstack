@@ -77,8 +77,8 @@ export class ViewWorkerProfileComponent implements OnInit {
         console.log('Response success:', response.success);
         console.log('Response data:', response.data);
         
-        if (response.success && response.data && Array.isArray(response.data) && response.data.length > 0) {
-          const workerData = response.data[0]; // Get the first (and should be only) worker
+        if (response.success && response.data) {
+          const workerData = response.data; // REST show returns single object
           console.log('Setting worker data:', workerData);
           console.log('User object in response:', workerData.user);
           console.log('Email in response:', workerData.user?.email);
@@ -97,7 +97,13 @@ export class ViewWorkerProfileComponent implements OnInit {
       },
       error: (error) => {
         console.error('Error loading worker profile:', error);
-        this.error.set(`Error loading worker profile: ${error.message || 'Unknown error'}`);
+        // Handle subscription limit (403) distinctly
+        if (error?.status === 403) {
+          this.error.set('You have reached your plan limit for viewing profiles. Please upgrade your subscription.');
+          this.router.navigate(['/company/subscription']);
+        } else {
+          this.error.set(`Error loading worker profile: ${error.message || 'Unknown error'}`);
+        }
         this.isLoading.set(false);
       }
     });
