@@ -1,0 +1,65 @@
+<app-header></app-header>
+
+<div class="notifications-page">
+  <div class="container">
+    <div class="notifications-header">
+      <h1>Notifications</h1>
+      @if (unreadNotificationsCount > 0) {
+        <button 
+          pButton 
+          label="Mark All as Read" 
+          icon="pi pi-check"
+          (click)="markAllAsRead()"
+          [outlined]="true"
+          severity="secondary">
+        </button>
+      }
+    </div>
+
+    @if (isLoading()) {
+      <!-- Loading Skeleton -->
+      <div class="notifications-list">
+        @for (item of [1,2,3,4,5]; track $index) {
+          <p-card class="notification-card">
+            <p-skeleton height="60px"></p-skeleton>
+          </p-card>
+        }
+      </div>
+    } @else if (notifications().length === 0) {
+      <!-- Empty State -->
+      <div class="empty-state">
+        <i class="pi pi-bell-empty" style="font-size: 4rem; opacity: 0.3;"></i>
+        <h2>No Notifications</h2>
+        <p>You're all caught up! You don't have any notifications at the moment.</p>
+      </div>
+    } @else {
+      <!-- Notifications List -->
+      <div class="notifications-list">
+        @for (notification of notifications(); track notification.id) {
+          <p-card 
+            class="notification-card"
+            [class.unread]="!notification.is_read"
+            (click)="markAsRead(notification)">
+            <div class="notification-content">
+              <div class="notification-icon">
+                <i [class]="'pi ' + getNotificationIcon(notification.type)"></i>
+              </div>
+              <div class="notification-body">
+                <h3>{{ notification.title }}</h3>
+                <p>{{ notification.message }}</p>
+                <span class="notification-time">{{ formatDate(notification.created_at) }}</span>
+              </div>
+              @if (!notification.is_read) {
+                <span class="unread-badge"></span>
+              }
+            </div>
+          </p-card>
+        }
+      </div>
+    }
+  </div>
+</div>
+
+<app-footer></app-footer>
+<p-toast></p-toast>
+

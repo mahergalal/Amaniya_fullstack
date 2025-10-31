@@ -22,6 +22,7 @@ enum NotificationType: string
     case JOB_APPLICATION = 'job_application';
     case APPLICATION_STATUS_UPDATE = 'application_status_update';
     case NEW_JOB_POSTING = 'new_job_posting';
+    case JOB_MATCH = 'job_match';
     case JOB_CLOSED = 'job_closed';
     case SYSTEM_MAINTENANCE = 'system_maintenance';
 
@@ -43,6 +44,7 @@ enum NotificationType: string
             self::JOB_APPLICATION => 'Job Application',
             self::APPLICATION_STATUS_UPDATE => 'Application Status Update',
             self::NEW_JOB_POSTING => 'New Job Posting',
+            self::JOB_MATCH => 'Job Match',
             self::JOB_CLOSED => 'Job Closed',
             self::SYSTEM_MAINTENANCE => 'System Maintenance',
         };
@@ -58,6 +60,7 @@ enum NotificationType: string
             self::JOB_APPLICATION => 'Notification when a new job application is received',
             self::APPLICATION_STATUS_UPDATE => 'Notification when application status changes',
             self::NEW_JOB_POSTING => 'Notification about new job opportunities',
+            self::JOB_MATCH => 'Notification when a new job matches worker profile',
             self::JOB_CLOSED => 'Notification when a job posting is closed',
             self::SYSTEM_MAINTENANCE => 'System maintenance and update notifications',
         };
@@ -73,6 +76,7 @@ enum NotificationType: string
             self::JOB_APPLICATION => 'New Job Application',
             self::APPLICATION_STATUS_UPDATE => 'Application Status Update',
             self::NEW_JOB_POSTING => 'New Job Opportunity',
+            self::JOB_MATCH => 'New Job Match',
             self::JOB_CLOSED => 'Job Posting Closed',
             self::SYSTEM_MAINTENANCE => 'System Maintenance Notice',
         };
@@ -88,6 +92,7 @@ enum NotificationType: string
             self::JOB_APPLICATION => 'A new application has been submitted for your job posting.',
             self::APPLICATION_STATUS_UPDATE => 'Your job application status has been updated.',
             self::NEW_JOB_POSTING => 'A new job that matches your profile has been posted.',
+            self::JOB_MATCH => 'A new job matches your skills and preferences.',
             self::JOB_CLOSED => 'The job you applied to has been closed.',
             self::SYSTEM_MAINTENANCE => 'Scheduled system maintenance will occur tonight.',
         };

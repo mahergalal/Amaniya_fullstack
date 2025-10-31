@@ -39,8 +39,8 @@ return new class extends Migration
             if (!Schema::hasColumn('company_subscriptions', 'cancellation_reason')) {
                 $table->string('cancellation_reason')->nullable();
             }
-            if (!Schema::hasColumn('company_subscriptions', 'job_posts_count')) {
-                $table->integer('job_posts_count')->default(0);
+            if (!Schema::hasColumn('company_subscriptions', 'jobs_posted_count')) {
+                $table->integer('jobs_posted_count')->default(0);
             }
             if (!Schema::hasColumn('company_subscriptions', 'profile_views_count')) {
                 $table->integer('profile_views_count')->default(0);

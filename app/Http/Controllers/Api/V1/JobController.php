@@ -17,8 +17,10 @@ use App\Application\DTOs\CreateJobDTO;
 use App\Application\DTOs\UpdateJobDTO;
 use App\Application\DTOs\JobSearchDTO;
 use App\Enums\JobStatus;
+use App\Events\NewJobPosted;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Event;
 
 /**
  * Job Controller
@@ -183,6 +185,16 @@ class JobController extends BaseController
             if ($companyId) {
                 $subscriptionService = app(\App\Application\Services\CompanySubscriptionService::class);
                 $subscriptionService->recordJobPost($companyId);
+            }
+
+            // Load relationships for the event
+            $job->load(['company', 'user']);
+
+            // Fire NewJobPosted event for matching workers - this will be handled asynchronously
+            // The event itself will find matching workers and dispatch to each of them
+            if ($job->status === JobStatus::ACTIVE) {
+                // Note: We'll fire individual events for each worker in the listener
+                Event::dispatch(new NewJobPosted($job, $request->user()));
             }
 
             return $this->created(

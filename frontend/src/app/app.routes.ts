@@ -59,6 +59,13 @@ export const routes: Routes = [
     loadComponent: () => import('./features/admin-auth/login/admin-login.component').then(m => m.AdminLoginComponent)
   },
 
+  // Notifications Route (Authenticated users only)
+  {
+    path: 'notifications',
+    canActivate: [authGuard],
+    loadComponent: () => import('./features/notifications/list/list.component').then(m => m.NotificationsListComponent)
+  },
+
   // Jobs Routes (Public)
   {
     path: 'jobs',

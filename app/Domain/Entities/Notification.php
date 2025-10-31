@@ -29,7 +29,7 @@ class Notification extends Model
     /**
      * The table associated with the model.
      */
-    protected $table = 'notifications';
+    protected $table = 'user_notifications';
 
     /**
      * The attributes that are mass assignable.

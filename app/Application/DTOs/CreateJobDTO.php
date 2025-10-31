@@ -13,7 +13,7 @@ class CreateJobDTO
         public readonly int $companyId,
         public readonly int $userId,
         public readonly string $title,
-        public readonly string $description,
+        public readonly ?string $description = null,
         public readonly ?string $requirements = null,
         public readonly ?float $salaryMin = null,
         public readonly ?float $salaryMax = null,
@@ -21,7 +21,8 @@ class CreateJobDTO
         public readonly ?string $country = null,
         public readonly ?string $city = null,
         public readonly string $type = 'full_time',
-        public readonly string $status = 'active'
+        public readonly string $status = 'active',
+        public readonly ?string $category = null
     ) {}
 
     /**
@@ -33,7 +34,7 @@ class CreateJobDTO
             companyId: $data['company_id'],
             userId: $data['user_id'],
             title: $data['title'],
-            description: $data['description'],
+            description: $data['description'] ?? null,
             requirements: $data['requirements'] ?? null,
             salaryMin: $data['salary_min'] ?? null,
             salaryMax: $data['salary_max'] ?? null,
@@ -41,7 +42,8 @@ class CreateJobDTO
             country: $data['country'] ?? null,
             city: $data['city'] ?? null,
             type: $data['type'] ?? 'full_time',
-            status: $data['status'] ?? 'active'
+            status: $data['status'] ?? 'active',
+            category: $data['category'] ?? null
         );
     }
 
@@ -63,6 +65,7 @@ class CreateJobDTO
             'city' => $this->city,
             'type' => $this->type,
             'status' => $this->status,
+            'category' => $this->category,
         ];
     }
 }

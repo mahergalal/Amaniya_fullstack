@@ -5,9 +5,13 @@ namespace App\Providers;
 use App\Events\JobApplicationSubmitted;
 use App\Events\ApplicationStatusUpdated;
 use App\Events\UserRegistered;
+use App\Events\NewJobPosted;
+use App\Events\NewJobApplication;
 use App\Listeners\SendJobApplicationNotification;
 use App\Listeners\SendApplicationStatusUpdateNotification;
 use App\Listeners\SendWelcomeNotification;
+use App\Listeners\SendJobMatchNotification;
+use App\Listeners\NotifyCompanyOfApplication;
 use Illuminate\Foundation\Support\Providers\EventServiceProvider as ServiceProvider;
 
 class EventServiceProvider extends ServiceProvider
@@ -28,6 +32,14 @@ class EventServiceProvider extends ServiceProvider
         
         UserRegistered::class => [
             SendWelcomeNotification::class,
+        ],
+
+        NewJobPosted::class => [
+            SendJobMatchNotification::class,
+        ],
+
+        NewJobApplication::class => [
+            NotifyCompanyOfApplication::class,
         ],
     ];
 

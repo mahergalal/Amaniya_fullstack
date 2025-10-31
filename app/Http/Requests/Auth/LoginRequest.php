@@ -53,6 +53,19 @@ class LoginRequest extends FormRequest
     }
 
     /**
+     * Prepare the data for validation.
+     */
+    protected function prepareForValidation(): void
+    {
+        // Map rememberMe to remember for frontend compatibility
+        if ($this->has('rememberMe')) {
+            $this->merge([
+                'remember' => $this->input('rememberMe')
+            ]);
+        }
+    }
+
+    /**
      * Attempt to authenticate the request's credentials.
      */
     public function authenticate(): void

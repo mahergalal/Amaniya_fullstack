@@ -85,7 +85,9 @@ class ApplicationRepository implements ApplicationRepositoryInterface
      */
     public function create(array $data): Application
     {
-        return Application::create($data);
+        $application = Application::create($data);
+        // Reload with relationships for notification system
+        return $application->load(['job.company.user', 'worker']);
     }
 
     /**

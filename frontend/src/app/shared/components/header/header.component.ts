@@ -1,4 +1,4 @@
-import { Component, inject, computed, HostListener } from '@angular/core';
+import { Component, inject, computed, HostListener, OnInit, OnDestroy, effect, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterModule, Router } from '@angular/router';
 import { ButtonModule } from 'primeng/button';
@@ -6,12 +6,15 @@ import { MenubarModule } from 'primeng/menubar';
 import { BadgeModule } from 'primeng/badge';
 import { AvatarModule } from 'primeng/avatar';
 import { MenuModule } from 'primeng/menu';
+import { OverlayPanelModule } from 'primeng/overlaypanel';
+import { MessageService } from 'primeng/api';
 import { MenuItem } from 'primeng/api';
 import { AuthService } from '../../../core/services/auth.service';
-import { NotificationService } from '../../../core/services/notification.service';
+import { NotificationService, Notification } from '../../../core/services/notification.service';
 import { ThemeToggleComponent } from '../theme-toggle/theme-toggle.component';
 import { ConnectivityStatusComponent } from '../connectivity-status/connectivity-status.component';
 import { ConnectivityTestComponent } from '../connectivity-test/connectivity-test.component';
+import { ToastModule } from 'primeng/toast';
 
 @Component({
   selector: 'app-header',
@@ -24,21 +27,45 @@ import { ConnectivityTestComponent } from '../connectivity-test/connectivity-tes
     BadgeModule,
     AvatarModule,
     MenuModule,
+    OverlayPanelModule,
+    ToastModule,
     ThemeToggleComponent,
     ConnectivityStatusComponent,
     ConnectivityTestComponent
   ],
+  providers: [MessageService],
   templateUrl: './header.component.html',
   styleUrl: './header.component.scss'
 })
-export class HeaderComponent {
+export class HeaderComponent implements OnInit, OnDestroy {
   authService = inject(AuthService);
   notificationService = inject(NotificationService);
   router = inject(Router);
+  messageService = inject(MessageService);
 
   user = this.authService.currentUser;
   isAuthenticated = this.authService.isAuthenticated;
   unreadNotifications = this.notificationService.unreadCount;
+  
+  // Notification dropdown state
+  recentNotifications = signal<Notification[]>([]);
+  isNotificationPanelOpen = signal<boolean>(false);
+
+  constructor() {
+    // Watch for authentication changes
+    effect(() => {
+      const authenticated = this.isAuthenticated();
+      if (authenticated) {
+        // User just logged in - load notifications
+        this.loadNotifications();
+        this.initializeRealTimeNotifications();
+      } else {
+        // User just logged out - clean up
+        this.notificationService.disconnect();
+        this.notificationService.unreadCount.set(0);
+      }
+    });
+  }
 
   // Dynamic home route based on user role
   homeRoute = computed<string>(() => {
@@ -247,6 +274,9 @@ export class HeaderComponent {
   }
 
   logout(): void {
+    // Disconnect Echo before logout
+    this.notificationService.disconnect();
+    
     this.authService.logout().subscribe({
       next: () => {
         // User is logged out, navigate to home page
@@ -258,6 +288,146 @@ export class HeaderComponent {
         this.router.navigate(['/']);
       }
     });
+  }
+
+  ngOnInit(): void {
+    // Listen for real-time notification events
+    window.addEventListener('notification-received', this.onNotificationReceived.bind(this));
+  }
+
+  ngOnDestroy(): void {
+    // Clean up Echo connection
+    this.notificationService.disconnect();
+    
+    // Remove event listener
+    window.removeEventListener('notification-received', this.onNotificationReceived.bind(this));
+  }
+
+  onNotificationReceived(event: Event): void {
+    const customEvent = event as CustomEvent;
+    const notification = customEvent.detail;
+    
+    // Show toast notification using PrimeNG MessageService
+    this.messageService.add({
+      severity: notification.type === 'job_match' ? 'info' : 'success',
+      summary: notification.title,
+      detail: notification.message,
+      life: 5000,
+      icon: notification.type === 'job_match' ? 'pi pi-bell' : 'pi pi-check-circle'
+    });
+    
+    // Update unread count
+    this.notificationService.unreadCount.update(count => count + 1);
+    
+    // Reload notifications to get fresh data
+    this.loadNotifications();
+  }
+
+  loadNotifications(): void {
+    // Only load if authenticated
+    if (!this.isAuthenticated()) {
+      return;
+    }
+
+    this.notificationService.getNotifications({ per_page: 10 }).subscribe({
+      next: (response) => {
+        if (response.data) {
+          // Store recent notifications
+          this.recentNotifications.set(response.data);
+          
+          // Update unread count based on fetched notifications
+          const unreadCount = response.data.filter(n => !n.is_read).length;
+          this.notificationService.unreadCount.set(unreadCount);
+        }
+      },
+      error: (error) => {
+        // Only log error if it's not a 401 (session expired)
+        if (error.status !== 401) {
+          console.error('Failed to load notifications:', error);
+        }
+      }
+    });
+  }
+
+  toggleNotificationPanel(event: Event): void {
+    this.loadNotifications();
+    // The overlay panel will be toggled by the button click
+  }
+
+  viewAllNotifications(): void {
+    this.router.navigate(['/notifications']);
+  }
+
+  markAsRead(notification: Notification, event: Event): void {
+    event.stopPropagation(); // Prevent panel from closing
+    
+    if (notification.is_read) return;
+
+    this.notificationService.markAsRead(notification.id).subscribe({
+      next: () => {
+        // Update local state
+        this.recentNotifications.update((notifications: Notification[]) => 
+          notifications.map((n: Notification) => n.id === notification.id ? { ...n, is_read: true } : n)
+        );
+        
+        // Update unread count
+        const unread = this.recentNotifications().filter((n: Notification) => !n.is_read).length;
+        this.notificationService.unreadCount.set(unread);
+      },
+      error: (error) => {
+        console.error('Failed to mark as read:', error);
+      }
+    });
+  }
+
+  formatNotificationTime(dateString: string): string {
+    const date = new Date(dateString);
+    const now = new Date();
+    const diffInSeconds = Math.floor((now.getTime() - date.getTime()) / 1000);
+    
+    if (diffInSeconds < 60) {
+      return 'Just now';
+    } else if (diffInSeconds < 3600) {
+      const minutes = Math.floor(diffInSeconds / 60);
+      return `${minutes}m ago`;
+    } else if (diffInSeconds < 86400) {
+      const hours = Math.floor(diffInSeconds / 3600);
+      return `${hours}h ago`;
+    } else {
+      return date.toLocaleDateString();
+    }
+  }
+
+  getNotificationIcon(type: string): string {
+    switch (type) {
+      case 'job_match':
+      case 'new_job_posting':
+        return 'pi pi-briefcase';
+      case 'job_application':
+        return 'pi pi-user-plus';
+      case 'application_status_update':
+        return 'pi pi-check-circle';
+      default:
+        return 'pi pi-bell';
+    }
+  }
+
+  initializeRealTimeNotifications(): void {
+    // Only initialize if authenticated
+    if (!this.isAuthenticated()) {
+      return;
+    }
+
+    const user = this.user();
+    const token = localStorage.getItem('token');
+    
+    if (user && token) {
+      this.notificationService.initializeEcho(token, user.id).then(() => {
+        console.log('Real-time notifications initialized');
+      }).catch((error) => {
+        console.error('Failed to initialize real-time notifications:', error);
+      });
+    }
   }
 }
 

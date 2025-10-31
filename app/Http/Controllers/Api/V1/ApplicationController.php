@@ -13,8 +13,10 @@ use App\Application\Interfaces\ApplicationServiceInterface;
 use App\Application\DTOs\CreateApplicationDTO;
 use App\Application\DTOs\UpdateApplicationStatusDTO;
 use App\Enums\ApplicationStatus;
+use App\Events\NewJobApplication;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Event;
 
 /**
  * Application Controller
@@ -268,6 +270,37 @@ class ApplicationController extends Controller
 
             $dto = CreateApplicationDTO::fromArray($data);
             $application = $this->applicationService->submitApplication($dto);
+
+            // Load relationships for the event
+            $application->load(['job.company', 'job.company.user', 'worker']);
+            
+            // Log for debugging
+            \Log::info('Application submitted - preparing notification', [
+                'application_id' => $application->id,
+                'job_id' => $application->job_id,
+                'company_id' => $application->job->company?->id,
+                'job_user_id' => $application->job->user_id,
+                'company_user_id' => $application->job->company?->user_id
+            ]);
+
+            // Get company user to notify (company_admin who owns the company)
+            $companyUser = $application->job->company?->user;
+            
+            // Fire NewJobApplication event for real-time notification
+            if ($companyUser) {
+                Event::dispatch(new NewJobApplication($application, $companyUser));
+                
+                \Log::info('NewJobApplication event dispatched', [
+                    'application_id' => $application->id,
+                    'company_user_id' => $companyUser->id
+                ]);
+            } else {
+                \Log::warning('No company user found for notification', [
+                    'application_id' => $application->id,
+                    'job_id' => $application->job_id,
+                    'company_id' => $application->job->company?->id
+                ]);
+            }
 
             return $this->created(
                 new ApplicationResource($application),
