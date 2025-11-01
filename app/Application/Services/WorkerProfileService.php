@@ -191,18 +191,24 @@ class WorkerProfileService implements WorkerProfileServiceInterface
     }
 
     /**
-     * Get matching jobs for a worker based on their skills.
+     * Get matching jobs for a worker based on their skills and profession.
      */
     public function getMatchingJobs(int $userId): Collection
     {
         try {
             $profile = $this->getProfileByUserId($userId);
             
-            if (!$profile || empty($profile->skills)) {
+            if (!$profile) {
                 return new Collection();
             }
             
-            return $this->jobRepository->getMatchingJobs($profile->skills);
+            // Get skills (can be empty, we'll still match by profession)
+            $skills = $profile->skills ?? [];
+            
+            // Get profession for category matching
+            $profession = $profile->profession ?? null;
+            
+            return $this->jobRepository->getMatchingJobs($skills, $profession);
         } catch (\Exception $e) {
             Log::error('Failed to get matching jobs for worker', [
                 'user_id' => $userId,

@@ -1,4 +1,4 @@
-import { Component, inject, computed, HostListener, OnInit, OnDestroy, effect, signal } from '@angular/core';
+import { Component, inject, computed, HostListener, OnInit, OnDestroy, effect, signal, ViewChild } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterModule, Router } from '@angular/router';
 import { ButtonModule } from 'primeng/button';
@@ -6,7 +6,7 @@ import { MenubarModule } from 'primeng/menubar';
 import { BadgeModule } from 'primeng/badge';
 import { AvatarModule } from 'primeng/avatar';
 import { MenuModule } from 'primeng/menu';
-import { OverlayPanelModule } from 'primeng/overlaypanel';
+import { OverlayPanelModule, OverlayPanel } from 'primeng/overlaypanel';
 import { MessageService } from 'primeng/api';
 import { MenuItem } from 'primeng/api';
 import { AuthService } from '../../../core/services/auth.service';
@@ -42,6 +42,8 @@ export class HeaderComponent implements OnInit, OnDestroy {
   notificationService = inject(NotificationService);
   router = inject(Router);
   messageService = inject(MessageService);
+
+  @ViewChild('notificationPanel') notificationPanel!: OverlayPanel;
 
   user = this.authService.currentUser;
   isAuthenticated = this.authService.isAuthenticated;
@@ -361,23 +363,80 @@ export class HeaderComponent implements OnInit, OnDestroy {
   markAsRead(notification: Notification, event: Event): void {
     event.stopPropagation(); // Prevent panel from closing
     
-    if (notification.is_read) return;
-
-    this.notificationService.markAsRead(notification.id).subscribe({
-      next: () => {
-        // Update local state
-        this.recentNotifications.update((notifications: Notification[]) => 
-          notifications.map((n: Notification) => n.id === notification.id ? { ...n, is_read: true } : n)
-        );
-        
-        // Update unread count
-        const unread = this.recentNotifications().filter((n: Notification) => !n.is_read).length;
-        this.notificationService.unreadCount.set(unread);
-      },
-      error: (error) => {
-        console.error('Failed to mark as read:', error);
+    // Mark as read if not already read (async, don't wait)
+    if (!notification.is_read) {
+      this.notificationService.markAsRead(notification.id).subscribe({
+        next: () => {
+          // Update local state
+          this.recentNotifications.update((notifications: Notification[]) => 
+            notifications.map((n: Notification) => n.id === notification.id ? { ...n, is_read: true } : n)
+          );
+          
+          // Update unread count
+          const unread = this.recentNotifications().filter((n: Notification) => !n.is_read).length;
+          this.notificationService.unreadCount.set(unread);
+        },
+        error: (error) => {
+          console.error('Failed to mark as read:', error);
+        }
+      });
+    }
+    
+    // Determine navigation URL based on notification type and data
+    let navigationUrl: string | null = null;
+    
+    // For job_application notifications (company admin), always navigate to company job view
+    if (notification.type === 'job_application' && notification.data?.job_id) {
+      navigationUrl = `/company/jobs/view/${notification.data.job_id}`;
+    }
+    // For other notifications, use action_url if it exists
+    else if (notification.action_url) {
+      navigationUrl = notification.action_url;
+    }
+    
+    // Navigate if we have a URL
+    if (navigationUrl) {
+      // Close notification panel
+      if (this.notificationPanel) {
+        this.notificationPanel.hide();
       }
-    });
+      
+      // Parse the action URL and navigate
+      let actionUrl = navigationUrl.trim();
+      
+      // Remove leading slash if present for parsing
+      if (actionUrl.startsWith('/')) {
+        actionUrl = actionUrl.slice(1);
+      }
+      
+      // Check if it's a company job view URL (e.g., "company/jobs/view/71")
+      if (actionUrl.startsWith('company/jobs/view/')) {
+        // Extract job ID from "company/jobs/view/71"
+        const parts = actionUrl.split('/');
+        if (parts.length >= 4) {
+          const jobId = parts[3];
+          // Navigate to company job view page
+          this.router.navigate(['/company/jobs/view', jobId]).then(() => {
+            console.log('Navigated to company job view:', jobId);
+          });
+        }
+      }
+      // Check if it's a worker job URL (e.g., "jobs/73" or "/jobs/73")
+      else if (actionUrl.startsWith('jobs/')) {
+        // Extract job ID from "jobs/73"
+        const parts = actionUrl.split('/');
+        if (parts.length >= 2) {
+          const jobId = parts[1];
+          // Navigate to job details page
+          this.router.navigate(['/jobs', jobId]).then(() => {
+            console.log('Navigated to job:', jobId);
+          });
+        }
+      } else {
+        // Navigate to other URLs
+        this.router.navigateByUrl('/' + actionUrl);
+      }
+    }
   }
 
   formatNotificationTime(dateString: string): string {

@@ -329,17 +329,201 @@ class JobRepository implements JobRepositoryInterface
     }
 
     /**
-     * Get jobs that match worker skills.
+     * Get jobs that match worker skills and profession.
      */
-    public function getMatchingJobs(array $skills): Collection
+    public function getMatchingJobs(array $skills, ?string $profession = null): Collection
     {
         $query = Job::active()->with(['company', 'applications']);
 
-        foreach ($skills as $skill) {
-            $query->orWhere('requirements', 'like', '%' . $skill . '%')
-                  ->orWhere('description', 'like', '%' . $skill . '%');
-        }
+        // Build matching conditions
+        $query->where(function ($q) use ($skills, $profession) {
+            // Match by skills
+            if (!empty($skills)) {
+                $q->where(function ($skillQuery) use ($skills) {
+                    foreach ($skills as $skill) {
+                        $skillQuery->orWhere('requirements', 'like', '%' . $skill . '%')
+                                  ->orWhere('description', 'like', '%' . $skill . '%')
+                                  ->orWhere('title', 'like', '%' . $skill . '%');
+                    }
+                });
+            }
+            
+            // Match by profession/category
+            if ($profession) {
+                $professionCategories = $this->getProfessionCategories($profession);
+                if (!empty($professionCategories)) {
+                    $q->orWhereIn('category', $professionCategories);
+                }
+            }
+        });
 
         return $query->orderBy('created_at', 'desc')->get();
+    }
+
+    /**
+     * Map worker profession to relevant job categories.
+     */
+    private function getProfessionCategories(string $profession): array
+    {
+        $profession = strtolower($profession);
+        $categories = [];
+        
+        // IT & Software professions -> IT_SOFTWARE category
+        $itProfessions = [
+            'programmer', 'developer', 'software', 'web_developer', 'software_developer',
+            'computer_programmer', 'systems_analyst', 'system_administrator',
+            'database_designer', 'database_administrator', 'network_administrator',
+            'computer_network_analyst', 'ict_security', 'information_technology',
+            'full_stack', 'frontend', 'backend', 'devops', 'qa_engineer', 'testing',
+            'data_scientist', 'data_analyst', 'ai_engineer', 'cybersecurity',
+            'cloud_architect', 'solutions_architect', 'technical_architect',
+            'ict_operations', 'ict_user_support', 'multimedia_developer'
+        ];
+        
+        // Engineering professions -> ENGINEERING category
+        $engineeringProfessions = [
+            'engineer', 'electrical_engineer', 'electronic_engineer', 'mechanical_engineer',
+            'civil_engineer', 'chemical_engineer', 'quality_engineer', 'quantity_surveyor',
+            'computer_engineer', 'telecommunication_engineer'
+        ];
+        
+        // Construction professions -> CONSTRUCTION category
+        $constructionProfessions = [
+            'construction', 'civil', 'building_architect', 'landscape_architect',
+            'surveyor', 'urban_planner', 'traffic_planner'
+        ];
+        
+        // Accounting & Finance -> ACCOUNTS_TAX category
+        $accountingProfessions = [
+            'accountant', 'finance', 'tax', 'finance_director', 'financial_advisor',
+            'government_tax', 'auditor'
+        ];
+        
+        // Banking & Financial -> BANKING_FINANCIAL category
+        $bankingProfessions = [
+            'banking', 'investment', 'financial_services', 'banker', 'loan_officer'
+        ];
+        
+        // Healthcare -> HEALTHCARE category
+        $healthcareProfessions = [
+            'doctor', 'nurse', 'medical', 'healthcare', 'dentist', 'pharmacist',
+            'veterinarian', 'health_affairs', 'medical_practitioner'
+        ];
+        
+        // Education -> EDUCATION category
+        $educationProfessions = [
+            'teacher', 'education', 'professor', 'instructor', 'trainer', 'education_affairs'
+        ];
+        
+        // Marketing & Sales
+        $marketingProfessions = [
+            'marketing', 'advertising', 'public_relations', 'marketing_specialist'
+        ];
+        
+        $salesProfessions = [
+            'sales', 'business_development', 'sales_representative', 'commercial'
+        ];
+        
+        // HR & Management
+        $hrProfessions = [
+            'hr', 'human_resources', 'personnel', 'recruiter'
+        ];
+        
+        $managementProfessions = [
+            'manager', 'director', 'executive', 'ceo', 'chief', 'supervisor',
+            'admin', 'general_manager', 'operations_manager'
+        ];
+        
+        // Customer Service
+        $customerServiceProfessions = [
+            'customer_service', 'support', 'customer_support', 'service_representative'
+        ];
+        
+        // Check which categories the profession belongs to
+        foreach ($itProfessions as $itProf) {
+            if (str_contains($profession, $itProf)) {
+                $categories[] = \App\Enums\JobCategory::IT_SOFTWARE->value;
+                break;
+            }
+        }
+        
+        foreach ($engineeringProfessions as $engProf) {
+            if (str_contains($profession, $engProf)) {
+                $categories[] = \App\Enums\JobCategory::ENGINEERING->value;
+                break;
+            }
+        }
+        
+        foreach ($constructionProfessions as $constProf) {
+            if (str_contains($profession, $constProf)) {
+                $categories[] = \App\Enums\JobCategory::CONSTRUCTION->value;
+                break;
+            }
+        }
+        
+        foreach ($accountingProfessions as $accProf) {
+            if (str_contains($profession, $accProf)) {
+                $categories[] = \App\Enums\JobCategory::ACCOUNTS_TAX->value;
+                break;
+            }
+        }
+        
+        foreach ($bankingProfessions as $bankProf) {
+            if (str_contains($profession, $bankProf)) {
+                $categories[] = \App\Enums\JobCategory::BANKING_FINANCIAL->value;
+                break;
+            }
+        }
+        
+        foreach ($healthcareProfessions as $healthProf) {
+            if (str_contains($profession, $healthProf)) {
+                $categories[] = \App\Enums\JobCategory::HEALTHCARE->value;
+                break;
+            }
+        }
+        
+        foreach ($educationProfessions as $eduProf) {
+            if (str_contains($profession, $eduProf)) {
+                $categories[] = \App\Enums\JobCategory::EDUCATION->value;
+                break;
+            }
+        }
+        
+        foreach ($marketingProfessions as $markProf) {
+            if (str_contains($profession, $markProf)) {
+                $categories[] = \App\Enums\JobCategory::MARKETING->value;
+                break;
+            }
+        }
+        
+        foreach ($salesProfessions as $salesProf) {
+            if (str_contains($profession, $salesProf)) {
+                $categories[] = \App\Enums\JobCategory::SALES_BUSINESS->value;
+                break;
+            }
+        }
+        
+        foreach ($hrProfessions as $hrProf) {
+            if (str_contains($profession, $hrProf)) {
+                $categories[] = \App\Enums\JobCategory::HR_INDUSTRIAL->value;
+                break;
+            }
+        }
+        
+        foreach ($managementProfessions as $mgmtProf) {
+            if (str_contains($profession, $mgmtProf)) {
+                $categories[] = \App\Enums\JobCategory::TOP_MANAGEMENT->value;
+                break;
+            }
+        }
+        
+        foreach ($customerServiceProfessions as $csProf) {
+            if (str_contains($profession, $csProf)) {
+                $categories[] = \App\Enums\JobCategory::CUSTOMER_SERVICE->value;
+                break;
+            }
+        }
+        
+        return array_unique($categories);
     }
 }

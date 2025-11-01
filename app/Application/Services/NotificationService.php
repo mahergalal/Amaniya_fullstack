@@ -116,7 +116,7 @@ class NotificationService
                     'worker_name' => $worker->name,
                     'job_title' => $job->title,
                 ],
-                "/applications/{$application->id}"
+                "/company/jobs/view/{$job->id}"
             );
         }
     }

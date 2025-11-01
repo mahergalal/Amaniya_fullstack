@@ -203,7 +203,7 @@ export class WorkerApplicationsComponent implements OnInit {
       case ApplicationStatus.ACCEPTED:
         return 'Accepted';
       case ApplicationStatus.REJECTED:
-        return 'Rejected';
+        return 'Cancelled'; // Display as "Cancelled" in UI for better UX
       default:
         return status;
     }
@@ -314,6 +314,37 @@ export class WorkerApplicationsComponent implements OnInit {
    */
   canWithdraw(status: ApplicationStatus): boolean {
     return status === ApplicationStatus.APPLIED || status === ApplicationStatus.UNDER_REVIEW;
+  }
+
+  /**
+   * Get current step for status tracker (1-3)
+   */
+  getCurrentStep(status: ApplicationStatus): number {
+    switch (status) {
+      case ApplicationStatus.APPLIED:
+        return 1;
+      case ApplicationStatus.UNDER_REVIEW:
+        return 2;
+      case ApplicationStatus.REJECTED:
+        return 3;
+      default:
+        return 1;
+    }
+  }
+
+  /**
+   * Check if step is completed
+   */
+  isStepCompleted(status: ApplicationStatus, step: number): boolean {
+    const currentStep = this.getCurrentStep(status);
+    return step < currentStep;
+  }
+
+  /**
+   * Check if step is active (current)
+   */
+  isStepActive(status: ApplicationStatus, step: number): boolean {
+    return this.getCurrentStep(status) === step;
   }
 
   /**
