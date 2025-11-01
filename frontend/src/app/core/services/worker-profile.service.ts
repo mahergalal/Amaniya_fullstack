@@ -1,6 +1,7 @@
 import { Injectable, inject, signal } from '@angular/core';
 import { Observable, tap } from 'rxjs';
 import { ApiService } from './api.service';
+import { ViewTrackingService } from './view-tracking.service';
 import { WorkerProfile, ApiResponse } from '../models';
 
 @Injectable({
@@ -8,6 +9,7 @@ import { WorkerProfile, ApiResponse } from '../models';
 })
 export class WorkerProfileService {
   private apiService = inject(ApiService);
+  private viewTrackingService = inject(ViewTrackingService);
 
   // Signals for reactive state
   profile = signal<WorkerProfile | null>(null);
@@ -37,8 +39,31 @@ export class WorkerProfileService {
   /**
    * Get single worker profile by ID (string version for route params)
    * Calls the RESTful show endpoint /worker-profiles/{id}
+   * This will increment the view count on the backend if not already viewed
    */
   getWorkerProfileById(id: string): Observable<ApiResponse<WorkerProfile>> {
+    const profileId = parseInt(id, 10);
+    
+    // Check if profile has already been viewed
+    const alreadyViewed = this.viewTrackingService.hasViewedProfile(profileId);
+    
+    // Mark as viewed before making the API call (to prevent duplicate increments)
+    if (!alreadyViewed) {
+      this.viewTrackingService.markProfileAsViewed(profileId);
+    }
+    
+    // The backend will increment the count, but only the first time should count
+    // Note: We still make the API call to get the profile data
+    return this.apiService.get<WorkerProfile>(`/worker-profiles/${id}`);
+  }
+  
+  /**
+   * Get worker profile by ID without incrementing view count
+   * This can be used when the profile has already been viewed
+   */
+  getWorkerProfileByIdWithoutIncrement(id: string): Observable<ApiResponse<WorkerProfile>> {
+    // Note: The backend currently always increments on show(), so this is just
+    // a placeholder method that can be used if the backend is modified
     return this.apiService.get<WorkerProfile>(`/worker-profiles/${id}`);
   }
 

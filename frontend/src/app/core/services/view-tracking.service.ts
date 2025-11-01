@@ -5,6 +5,7 @@ import { Injectable } from '@angular/core';
 })
 export class ViewTrackingService {
   private readonly STORAGE_KEY = 'viewed_jobs';
+  private readonly PROFILE_STORAGE_KEY = 'viewed_profiles';
 
   /**
    * Check if a job has already been viewed by the current user
@@ -61,5 +62,62 @@ export class ViewTrackingService {
    */
   getViewedJobsCount(): number {
     return this.getViewedJobs().length;
+  }
+
+  /**
+   * Check if a worker profile has already been viewed by the current user
+   */
+  hasViewedProfile(profileId: number): boolean {
+    const viewedProfiles = this.getViewedProfiles();
+    return viewedProfiles.includes(profileId);
+  }
+
+  /**
+   * Mark a worker profile as viewed
+   */
+  markProfileAsViewed(profileId: number): void {
+    const viewedProfiles = this.getViewedProfiles();
+    if (!viewedProfiles.includes(profileId)) {
+      viewedProfiles.push(profileId);
+      this.saveViewedProfiles(viewedProfiles);
+    }
+  }
+
+  /**
+   * Get all viewed profile IDs from local storage
+   */
+  private getViewedProfiles(): number[] {
+    try {
+      const stored = localStorage.getItem(this.PROFILE_STORAGE_KEY);
+      return stored ? JSON.parse(stored) : [];
+    } catch (error) {
+      console.error('Error reading viewed profiles from localStorage:', error);
+      return [];
+    }
+  }
+
+  /**
+   * Save viewed profile IDs to local storage
+   */
+  private saveViewedProfiles(profileIds: number[]): void {
+    try {
+      localStorage.setItem(this.PROFILE_STORAGE_KEY, JSON.stringify(profileIds));
+    } catch (error) {
+      console.error('Error saving viewed profiles to localStorage:', error);
+    }
+  }
+
+  /**
+   * Clear all viewed profiles (useful for testing or user logout)
+   */
+  clearViewedProfiles(): void {
+    localStorage.removeItem(this.PROFILE_STORAGE_KEY);
+  }
+
+  /**
+   * Get the count of viewed profiles
+   */
+  getViewedProfilesCount(): number {
+    return this.getViewedProfiles().length;
   }
 }

@@ -442,10 +442,12 @@ class WorkerProfileController extends Controller
             }
 
             // Record profile view usage (middleware already checked subscription)
-            $companyId = $request->input('company_id');
+            // Only increment once per company-profile pair
+            $user = $request->user();
+            $companyId = $request->input('company_id') ?? $user?->company_id;
             if ($companyId) {
                 $subscriptionService = app(\App\Application\Services\CompanySubscriptionService::class);
-                $subscriptionService->recordProfileView($companyId);
+                $subscriptionService->recordProfileView($companyId, $id);
             }
 
             return $this->success(

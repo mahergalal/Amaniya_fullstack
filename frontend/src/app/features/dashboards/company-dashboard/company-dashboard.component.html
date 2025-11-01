@@ -27,9 +27,9 @@
             <div class="stat-content">
               <div class="stat-number text-3xl font-bold text-gray-900 mb-1">{{ totalJobs() }}</div>
               <div class="stat-label text-gray-600 mb-2">Total Jobs</div>
-              <div class="stat-change positive flex items-center text-sm text-green-600">
-                <i class="pi pi-arrow-up mr-1"></i>
-                <span>+12% this month</span>
+              <div class="stat-change" [class.positive]="jobsChangePercent() >= 0" [class.negative]="jobsChangePercent() < 0" class="flex items-center text-sm" [class.text-green-600]="jobsChangePercent() >= 0" [class.text-red-600]="jobsChangePercent() < 0">
+                <i [class.pi-arrow-up]="jobsChangePercent() >= 0" [class.pi-arrow-down]="jobsChangePercent() < 0" class="mr-1"></i>
+                <span>{{ jobsChangePercent() >= 0 ? '+' : '' }}{{ jobsChangePercent() }}% this month</span>
               </div>
             </div>
           </div>
@@ -41,9 +41,9 @@
             <div class="stat-content">
               <div class="stat-number text-3xl font-bold text-gray-900 mb-1">{{ totalApplications() }}</div>
               <div class="stat-label text-gray-600 mb-2">Applications</div>
-              <div class="stat-change positive flex items-center text-sm text-green-600">
-                <i class="pi pi-arrow-up mr-1"></i>
-                <span>+8% this week</span>
+              <div class="stat-change" [class.positive]="applicationsChangePercent() >= 0" [class.negative]="applicationsChangePercent() < 0" class="flex items-center text-sm" [class.text-green-600]="applicationsChangePercent() >= 0" [class.text-red-600]="applicationsChangePercent() < 0">
+                <i [class.pi-arrow-up]="applicationsChangePercent() >= 0" [class.pi-arrow-down]="applicationsChangePercent() < 0" class="mr-1"></i>
+                <span>{{ applicationsChangePercent() >= 0 ? '+' : '' }}{{ applicationsChangePercent() }}% this week</span>
               </div>
             </div>
           </div>
@@ -67,11 +67,11 @@
               <i class="pi pi-chart-line text-white text-xl"></i>
             </div>
             <div class="stat-content">
-              <div class="stat-number text-3xl font-bold text-gray-900 mb-1">95%</div>
+              <div class="stat-number text-3xl font-bold text-gray-900 mb-1">{{ successRate() }}%</div>
               <div class="stat-label text-gray-600 mb-2">Success Rate</div>
               <div class="stat-change positive flex items-center text-sm text-green-600">
                 <i class="pi pi-check-circle mr-1"></i>
-                <span>Excellent performance</span>
+                <span>{{ successRatePerformance() }}</span>
               </div>
             </div>
           </div>
@@ -135,7 +135,9 @@
                 <div class="skeleton-item h-20 bg-gray-200 rounded-lg animate-pulse" *ngFor="let item of [1,2,3]"></div>
               </div>
               <div *ngIf="!isLoading()" class="jobs-list space-y-4">
-                <div *ngFor="let job of recentJobs()" class="job-item bg-gray-50 rounded-lg p-4 border border-gray-200 hover:border-gray-300 hover:bg-gray-100 transition-all duration-300 shadow-sm hover:shadow-md">
+                <div *ngFor="let job of recentJobs()" 
+                     class="job-item bg-gray-50 rounded-lg p-4 border border-gray-200 hover:border-gray-300 hover:bg-gray-100 transition-all duration-300 shadow-sm hover:shadow-md cursor-pointer"
+                     (click)="onJobClick(job)">
                   <div class="job-info flex-1">
                     <h4 class="job-title text-lg font-semibold text-gray-900 mb-2">{{ job.title }}</h4>
                     <p class="job-location flex items-center gap-2 text-gray-600 mb-3">
@@ -251,30 +253,30 @@
                 <div class="flex flex-col gap-2">
                   <div class="flex justify-between items-center">
                     <span class="text-sm font-semibold text-gray-600">Job Views</span>
-                    <span class="text-lg font-bold text-gray-900">2.5K</span>
+                    <span class="text-lg font-bold text-gray-900">{{ formatNumber(jobViews()) }}</span>
                   </div>
                   <p-progressBar [value]="100" [showValue]="false" class="w-full"></p-progressBar>
                 </div>
                 <div class="flex flex-col gap-2">
                   <div class="flex justify-between items-center">
                     <span class="text-sm font-semibold text-gray-600">Applications</span>
-                    <span class="text-lg font-bold text-gray-900">150</span>
+                    <span class="text-lg font-bold text-gray-900">{{ totalApplications() }}</span>
                   </div>
-                  <p-progressBar [value]="60" [showValue]="false" class="w-full"></p-progressBar>
+                  <p-progressBar [value]="applicationsProgress()" [showValue]="false" class="w-full"></p-progressBar>
                 </div>
                 <div class="flex flex-col gap-2">
                   <div class="flex justify-between items-center">
                     <span class="text-sm font-semibold text-gray-600">Interviews</span>
-                    <span class="text-lg font-bold text-gray-900">45</span>
+                    <span class="text-lg font-bold text-gray-900">{{ interviews() }}</span>
                   </div>
-                  <p-progressBar [value]="18" [showValue]="false" class="w-full"></p-progressBar>
+                  <p-progressBar [value]="interviewsProgress()" [showValue]="false" class="w-full"></p-progressBar>
                 </div>
                 <div class="flex flex-col gap-2">
                   <div class="flex justify-between items-center">
                     <span class="text-sm font-semibold text-gray-600">Hires</span>
-                    <span class="text-lg font-bold text-gray-900">12</span>
+                    <span class="text-lg font-bold text-gray-900">{{ hires() }}</span>
                   </div>
-                  <p-progressBar [value]="5" [showValue]="false" class="w-full"></p-progressBar>
+                  <p-progressBar [value]="hiresProgress()" [showValue]="false" class="w-full"></p-progressBar>
                 </div>
               </div>
             </div>

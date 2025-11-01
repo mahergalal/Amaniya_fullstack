@@ -4,6 +4,7 @@ namespace App\Application\Services;
 
 use App\Application\Interfaces\CompanyServiceInterface;
 use App\Domain\Entities\Company;
+use App\Domain\Entities\Application;
 use App\Domain\Repositories\CompanyRepositoryInterface;
 use App\Application\DTOs\CreateCompanyDTO;
 use App\Application\DTOs\UpdateCompanyDTO;
@@ -338,6 +339,155 @@ class CompanyService implements CompanyServiceInterface
         } catch (\Exception $e) {
             Log::error('Failed to get companies by industry', [
                 'industry' => $industry,
+                'error' => $e->getMessage()
+            ]);
+            
+            throw $e;
+        }
+    }
+
+    /**
+     * Get dashboard statistics for a company with percentage changes and success rate.
+     */
+    public function getDashboardStatistics(int $companyId): array
+    {
+        $company = $this->getCompanyById($companyId);
+        
+        if (!$company) {
+            throw new \Exception("Company with ID {$companyId} not found");
+        }
+
+        try {
+            $now = now();
+            
+            // Calculate date ranges
+            $currentMonthStart = $now->copy()->startOfMonth();
+            $lastMonthStart = $now->copy()->subMonth()->startOfMonth();
+            $lastMonthEnd = $now->copy()->subMonth()->endOfMonth();
+            
+            $currentWeekStart = $now->copy()->startOfWeek();
+            $lastWeekStart = $now->copy()->subWeek()->startOfWeek();
+            $lastWeekEnd = $now->copy()->subWeek()->endOfWeek();
+
+            // Total jobs
+            $totalJobs = $company->jobs()->count();
+            $jobsThisMonth = $company->jobs()
+                ->where('created_at', '>=', $currentMonthStart)
+                ->count();
+            $jobsLastMonth = $company->jobs()
+                ->whereBetween('created_at', [$lastMonthStart, $lastMonthEnd])
+                ->count();
+            
+            // Calculate jobs percentage change (month-over-month)
+            $jobsChangePercent = 0;
+            if ($jobsLastMonth > 0) {
+                $jobsChangePercent = round((($jobsThisMonth - $jobsLastMonth) / $jobsLastMonth) * 100, 1);
+            } elseif ($jobsThisMonth > 0) {
+                $jobsChangePercent = 100; // Infinite growth from 0
+            }
+
+            // Total applications - get all job IDs first, then count applications
+            $jobIds = $company->jobs()->pluck('id');
+            $totalApplications = Application::whereIn('job_id', $jobIds)->count();
+            
+            // Applications this week
+            $applicationsThisWeek = Application::whereIn('job_id', $jobIds)
+                ->where('created_at', '>=', $currentWeekStart)
+                ->count();
+            
+            // Applications last week
+            $applicationsLastWeek = Application::whereIn('job_id', $jobIds)
+                ->whereBetween('created_at', [$lastWeekStart, $lastWeekEnd])
+                ->count();
+            
+            // Calculate applications percentage change (week-over-week)
+            $applicationsChangePercent = 0;
+            if ($applicationsLastWeek > 0) {
+                $applicationsChangePercent = round((($applicationsThisWeek - $applicationsLastWeek) / $applicationsLastWeek) * 100, 1);
+            } elseif ($applicationsThisWeek > 0) {
+                $applicationsChangePercent = 100; // Infinite growth from 0
+            }
+
+            // Pending applications
+            $pendingApplications = Application::whereIn('job_id', $jobIds)
+                ->where('status', 'applied')
+                ->count();
+
+            // Success rate calculation (accepted applications / total applications)
+            $acceptedApplications = Application::whereIn('job_id', $jobIds)
+                ->where('status', 'accepted')
+                ->count();
+            
+            $successRate = 0;
+            if ($totalApplications > 0) {
+                $successRate = round(($acceptedApplications / $totalApplications) * 100, 1);
+            }
+
+            // Determine success rate performance text
+            $successRatePerformance = 'Needs improvement';
+            if ($successRate >= 90) {
+                $successRatePerformance = 'Excellent performance';
+            } elseif ($successRate >= 70) {
+                $successRatePerformance = 'Good performance';
+            } elseif ($successRate >= 50) {
+                $successRatePerformance = 'Average performance';
+            }
+
+            // Hiring Funnel Data
+            $jobViews = $company->jobs()->sum('views_count');
+            $interviews = Application::whereIn('job_id', $jobIds)
+                ->where('status', 'under_review')
+                ->count();
+            $hires = $acceptedApplications; // Already calculated above
+
+            // Calculate progress percentages for funnel (relative to job views)
+            $viewsProgress = 100; // Job views is the base (100%)
+            $applicationsProgress = $jobViews > 0 ? round(($totalApplications / $jobViews) * 100, 1) : 0;
+            $interviewsProgress = $jobViews > 0 ? round(($interviews / $jobViews) * 100, 1) : 0;
+            $hiresProgress = $jobViews > 0 ? round(($hires / $jobViews) * 100, 1) : 0;
+
+            // Application Trends - Last 6 months
+            $applicationTrends = [];
+            for ($i = 5; $i >= 0; $i--) {
+                $monthStart = $now->copy()->subMonths($i)->startOfMonth();
+                $monthEnd = $now->copy()->subMonths($i)->endOfMonth();
+                
+                $monthApplications = Application::whereIn('job_id', $jobIds)
+                    ->whereBetween('created_at', [$monthStart, $monthEnd])
+                    ->count();
+                
+                $applicationTrends[] = [
+                    'label' => $monthStart->format('M'),
+                    'count' => $monthApplications
+                ];
+            }
+
+            return [
+                'total_jobs' => $totalJobs,
+                'jobs_change_percent' => $jobsChangePercent,
+                'total_applications' => $totalApplications,
+                'applications_change_percent' => $applicationsChangePercent,
+                'pending_applications' => $pendingApplications,
+                'success_rate' => $successRate,
+                'success_rate_performance' => $successRatePerformance,
+                'accepted_applications' => $acceptedApplications,
+                'active_jobs' => $company->jobs()->where('status', 'active')->count(),
+                // Hiring Funnel
+                'hiring_funnel' => [
+                    'job_views' => $jobViews,
+                    'applications' => $totalApplications,
+                    'interviews' => $interviews,
+                    'hires' => $hires,
+                    'applications_progress' => $applicationsProgress,
+                    'interviews_progress' => $interviewsProgress,
+                    'hires_progress' => $hiresProgress,
+                ],
+                // Application Trends
+                'application_trends' => $applicationTrends,
+            ];
+        } catch (\Exception $e) {
+            Log::error('Failed to get dashboard statistics', [
+                'company_id' => $companyId,
                 'error' => $e->getMessage()
             ]);
             

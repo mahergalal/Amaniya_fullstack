@@ -1181,4 +1181,66 @@ class CompanyController extends Controller
             return $this->serverError('Failed to retrieve company jobs', $e->getMessage());
         }
     }
+
+    /**
+     * Get dashboard statistics for the authenticated user's company.
+     *
+     * @OA\Get(
+     *     path="/api/v1/me/company/statistics",
+     *     tags={"Companies", "Dashboard"},
+     *     summary="Get company dashboard statistics",
+     *     description="Retrieve dashboard statistics for the authenticated user's company including percentage changes and success rate",
+     *     security={{"bearerAuth": {}}},
+     *     @OA\Response(
+     *         response=200,
+     *         description="Dashboard statistics retrieved successfully",
+     *         @OA\JsonContent(
+     *             @OA\Property(property="success", type="boolean", example=true),
+     *             @OA\Property(property="message", type="string", example="Dashboard statistics retrieved successfully"),
+     *             @OA\Property(property="data", type="object",
+     *                 @OA\Property(property="total_jobs", type="integer", example=25),
+     *                 @OA\Property(property="jobs_change_percent", type="number", format="float", example=12.5),
+     *                 @OA\Property(property="total_applications", type="integer", example=150),
+     *                 @OA\Property(property="applications_change_percent", type="number", format="float", example=8.3),
+     *                 @OA\Property(property="pending_applications", type="integer", example=15),
+     *                 @OA\Property(property="success_rate", type="number", format="float", example=95.2),
+     *                 @OA\Property(property="success_rate_performance", type="string", example="Excellent performance"),
+     *                 @OA\Property(property="accepted_applications", type="integer", example=143),
+     *                 @OA\Property(property="active_jobs", type="integer", example=20)
+     *             )
+     *         )
+     *     ),
+     *     @OA\Response(
+     *         response=401,
+     *         description="Unauthenticated",
+     *         @OA\JsonContent(@OA\Property(property="message", type="string", example="Unauthenticated"))
+     *     ),
+     *     @OA\Response(
+     *         response=404,
+     *         description="Company not found",
+     *         @OA\JsonContent(@OA\Property(property="message", type="string", example="Company not found"))
+     *     )
+     * )
+     */
+    public function statistics(Request $request): JsonResponse
+    {
+        try {
+            $user = $request->user();
+            $company = $user->company;
+
+            if (!$company) {
+                return $this->notFound('Company');
+            }
+
+            $statistics = $this->companyService->getDashboardStatistics($company->id);
+
+            return $this->success(
+                $statistics,
+                'Dashboard statistics retrieved successfully'
+            );
+
+        } catch (\Exception $e) {
+            return $this->serverError('Failed to retrieve dashboard statistics', $e->getMessage());
+        }
+    }
 }

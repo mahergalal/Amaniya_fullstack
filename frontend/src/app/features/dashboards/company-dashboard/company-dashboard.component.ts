@@ -19,6 +19,7 @@ import { FooterComponent } from '../../../shared/components/footer/footer.compon
 import { AuthService } from '../../../core/services/auth.service';
 import { JobService } from '../../../core/services/job.service';
 import { ApplicationService } from '../../../core/services/application.service';
+import { CompanyService } from '../../../core/services/company.service';
 import { Job, Application } from '../../../core/models';
 
 @Component({
@@ -50,6 +51,7 @@ export class CompanyDashboardComponent implements OnInit {
   private authService = inject(AuthService);
   private jobService = inject(JobService);
   private applicationService = inject(ApplicationService);
+  private companyService = inject(CompanyService);
   private router = inject(Router);
 
   // Dashboard Data
@@ -60,6 +62,20 @@ export class CompanyDashboardComponent implements OnInit {
   recentJobs = signal<Job[]>([]);
   recentApplications = signal<Application[]>([]);
   isLoading = signal<boolean>(true);
+
+  // Statistics
+  jobsChangePercent = signal<number>(0);
+  applicationsChangePercent = signal<number>(0);
+  successRate = signal<number>(0);
+  successRatePerformance = signal<string>('Needs improvement');
+  
+  // Hiring Funnel
+  jobViews = signal<number>(0);
+  interviews = signal<number>(0);
+  hires = signal<number>(0);
+  applicationsProgress = signal<number>(0);
+  interviewsProgress = signal<number>(0);
+  hiresProgress = signal<number>(0);
 
   // Chart Data
   applicationTrendData: any;
@@ -180,21 +196,116 @@ export class CompanyDashboardComponent implements OnInit {
     try {
       this.isLoading.set(true);
       
-      // Load jobs - using the correct method name
-      const jobsResponse = await this.jobService.getJobs().toPromise();
-      const jobs = jobsResponse?.data || [];
-      this.recentJobs.set(jobs?.slice(0, 5) || []);
-      this.totalJobs.set(jobs?.length || 0);
-      this.activeJobs.set(jobs?.filter((job: Job) => job.status === 'active').length || 0);
+      // Load dashboard statistics
+      try {
+        const statsResponse = await this.companyService.getCompanyStatistics().toPromise();
+        if (statsResponse?.success && statsResponse?.data) {
+          const stats = statsResponse.data;
+          this.totalJobs.set(stats.total_jobs || 0);
+          this.totalApplications.set(stats.total_applications || 0);
+          this.pendingApplications.set(stats.pending_applications || 0);
+          this.activeJobs.set(stats.active_jobs || 0);
+          this.jobsChangePercent.set(stats.jobs_change_percent || 0);
+          this.applicationsChangePercent.set(stats.applications_change_percent || 0);
+          this.successRate.set(stats.success_rate || 0);
+          this.successRatePerformance.set(stats.success_rate_performance || 'Needs improvement');
+          
+          // Hiring Funnel
+          if (stats.hiring_funnel) {
+            this.jobViews.set(stats.hiring_funnel.job_views || 0);
+            this.interviews.set(stats.hiring_funnel.interviews || 0);
+            this.hires.set(stats.hiring_funnel.hires || 0);
+            this.applicationsProgress.set(stats.hiring_funnel.applications_progress || 0);
+            this.interviewsProgress.set(stats.hiring_funnel.interviews_progress || 0);
+            this.hiresProgress.set(stats.hiring_funnel.hires_progress || 0);
+          }
+          
+          // Application Trends Chart
+          if (stats.application_trends && Array.isArray(stats.application_trends)) {
+            this.updateApplicationTrendsChart(stats.application_trends);
+          }
+        }
+      } catch (statsError) {
+        console.warn('Error loading statistics, using fallback:', statsError);
+      }
       
-      // Load applications - using the correct method name
-      const applicationsResponse = await this.applicationService.getApplications().toPromise();
-      const applications = Array.isArray(applicationsResponse?.data) 
-        ? applicationsResponse.data 
-        : applicationsResponse?.data?.applications || [];
-      this.recentApplications.set(applications?.slice(0, 5) || []);
-      this.totalApplications.set(applications?.length || 0);
-      this.pendingApplications.set(applications?.filter((app: Application) => app.status === 'applied').length || 0);
+      // Load jobs - use getCompanyJobsWithCursor same as company/jobs page
+      try {
+        const jobsResponse = await this.jobService.getCompanyJobsWithCursor({ per_page: 10 }).toPromise();
+        if (jobsResponse && jobsResponse.data) {
+          // Handle nested data structure from API (same as company-jobs component)
+          let jobsData: Job[] = [];
+          
+          // Check if data is directly an array
+          if (Array.isArray(jobsResponse.data)) {
+            jobsData = jobsResponse.data;
+          }
+          // Check if data is an object with a data property (nested structure)
+          else if (jobsResponse.data && typeof jobsResponse.data === 'object' && 'data' in jobsResponse.data) {
+            const dataObj = jobsResponse.data as any;
+            if (Array.isArray(dataObj.data)) {
+              jobsData = dataObj.data;
+            }
+          }
+          
+          if (jobsData.length > 0) {
+            // Sort by created_at descending to get most recent first
+            const sortedJobs = jobsData.sort((a: Job, b: Job) => {
+              const dateA = new Date(a.created_at || 0).getTime();
+              const dateB = new Date(b.created_at || 0).getTime();
+              return dateB - dateA;
+            });
+            // Get the last 5 posted jobs (most recent)
+            this.recentJobs.set(sortedJobs.slice(0, 5));
+            
+            // Only update totalJobs if statistics API didn't return it
+            if (!this.totalJobs()) {
+              this.totalJobs.set(jobsData.length || 0);
+              this.activeJobs.set(jobsData.filter((job: Job) => job.status === 'active').length || 0);
+            }
+          }
+        }
+      } catch (jobsError) {
+        console.error('Error loading company jobs:', jobsError);
+      }
+      
+      // Load applications - use getCompanyApplications for company users
+      try {
+        const applicationsResponse = await this.applicationService.getCompanyApplications({ per_page: 10 }).toPromise();
+        if (applicationsResponse && applicationsResponse.data) {
+          // Handle different response structures
+          let applications: Application[] = [];
+          
+          // Check if data is directly an array
+          if (Array.isArray(applicationsResponse.data)) {
+            applications = applicationsResponse.data;
+          } 
+          // Check if data is an object with applications property
+          else if (applicationsResponse.data && typeof applicationsResponse.data === 'object' && 'applications' in applicationsResponse.data) {
+            const dataObj = applicationsResponse.data as { applications: Application[]; job_id?: number; count?: number };
+            if (Array.isArray(dataObj.applications)) {
+              applications = dataObj.applications;
+            }
+          }
+          
+          // Sort by created_at descending to get most recent first
+          const sortedApplications = applications.sort((a: Application, b: Application) => {
+            const dateA = new Date(a.created_at || 0).getTime();
+            const dateB = new Date(b.created_at || 0).getTime();
+            return dateB - dateA;
+          });
+          
+          this.recentApplications.set(sortedApplications.slice(0, 5));
+          
+          // Only update totalApplications if statistics API didn't return it
+          if (!this.totalApplications()) {
+            this.totalApplications.set(applications.length || 0);
+            this.pendingApplications.set(applications.filter((app: Application) => app.status === 'applied').length || 0);
+          }
+        }
+      } catch (applicationsError) {
+        console.error('Error loading company applications:', applicationsError);
+      }
       
     } catch (error) {
       console.error('Error loading dashboard data:', error);
@@ -204,16 +315,17 @@ export class CompanyDashboardComponent implements OnInit {
   }
 
   private initializeCharts(): void {
-    // Application Trend Chart
+    // Application Trend Chart - will be updated with real data
     this.applicationTrendData = {
       labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'],
       datasets: [
         {
           label: 'Applications',
-          data: [65, 59, 80, 81, 56, 55],
+          data: [0, 0, 0, 0, 0, 0],
           borderColor: '#667eea',
           backgroundColor: 'rgba(102, 126, 234, 0.1)',
-          tension: 0.4
+          tension: 0.4,
+          fill: true
         }
       ]
     };
@@ -241,7 +353,34 @@ export class CompanyDashboardComponent implements OnInit {
         legend: {
           display: false
         }
+      },
+      scales: {
+        y: {
+          beginAtZero: true,
+          ticks: {
+            precision: 0
+          }
+        }
       }
+    };
+  }
+
+  private updateApplicationTrendsChart(trends: any[]): void {
+    const labels = trends.map(t => t.label);
+    const data = trends.map(t => t.count);
+    
+    this.applicationTrendData = {
+      labels: labels,
+      datasets: [
+        {
+          label: 'Applications',
+          data: data,
+          borderColor: '#667eea',
+          backgroundColor: 'rgba(102, 126, 234, 0.1)',
+          tension: 0.4,
+          fill: true
+        }
+      ]
     };
   }
 
@@ -276,6 +415,17 @@ export class CompanyDashboardComponent implements OnInit {
       default:
         return 'info';
     }
+  }
+
+  formatNumber(num: number): string {
+    if (num >= 1000) {
+      return (num / 1000).toFixed(1) + 'K';
+    }
+    return num.toString();
+  }
+
+  onJobClick(job: Job): void {
+    this.router.navigate(['/company/jobs/view', job.id]);
   }
 }
 

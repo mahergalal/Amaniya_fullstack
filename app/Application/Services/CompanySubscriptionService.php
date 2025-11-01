@@ -166,12 +166,33 @@ class CompanySubscriptionService
 
     /**
      * Record profile view.
+     * Only increments count once per company-profile pair.
+     * 
+     * @param int $companyId The company ID
+     * @param int|null $profileId The profile ID (optional for backward compatibility)
+     * @return bool
      */
-    public function recordProfileView(int $companyId): bool
+    public function recordProfileView(int $companyId, ?int $profileId = null): bool
     {
         $subscription = $this->getCompanyActiveSubscription($companyId);
         if (!$subscription || !$subscription->canViewProfile()) {
             return false;
+        }
+
+        // If profile ID is provided, check if already viewed
+        if ($profileId !== null) {
+            // Check if this company has already viewed this profile
+            $cacheKey = "company_{$companyId}_viewed_profile_{$profileId}";
+            
+            // Use cache to track viewed profiles (expires after 1 year - effectively permanent)
+            // This ensures each profile is counted only once per company
+            if (\Cache::has($cacheKey)) {
+                // Already viewed, don't increment count
+                return true;
+            }
+
+            // Mark as viewed and increment count
+            \Cache::put($cacheKey, true, now()->addYear());
         }
 
         $subscription->incrementProfileViews();
