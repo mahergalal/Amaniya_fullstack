@@ -21,12 +21,13 @@ class JobApplicationNotification extends Notification implements ShouldQueue
 
     /**
      * Get the notification's delivery channels.
+     * Only sending email - database notifications are handled separately.
      *
      * @return array<int, string>
      */
     public function via(object $notifiable): array
     {
-        return ['database'];
+        return ['mail'];
     }
 
     /**
@@ -34,11 +35,20 @@ class JobApplicationNotification extends Notification implements ShouldQueue
      */
     public function toMail(object $notifiable): MailMessage
     {
+        // Ensure relationships are loaded
+        if (!$this->application->relationLoaded('job')) {
+            $this->application->load('job');
+        }
+        if (!$this->application->relationLoaded('worker')) {
+            $this->application->load('worker');
+        }
+
         return (new MailMessage)
+            ->subject('New Job Application Received')
             ->line('You have received a new job application!')
             ->line("Job: {$this->application->job->title}")
             ->line("Applicant: {$this->application->worker->name}")
-            ->action('View Application', url("/applications/{$this->application->id}"))
+            ->action('View Application', url("/company/jobs/view/{$this->application->job_id}"))
             ->line('Thank you for using our application!');
     }
 

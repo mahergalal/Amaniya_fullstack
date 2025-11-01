@@ -5,6 +5,7 @@ namespace App\Listeners;
 use App\Events\NewJobPosted;
 use App\Application\Services\JobMatchingService;
 use App\Application\Services\NotificationService;
+use App\Notifications\JobMatchNotification;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Queue\InteractsWithQueue;
 use Illuminate\Support\Facades\Log;
@@ -71,6 +72,7 @@ class SendJobMatchNotification implements ShouldQueue
             // Send notification to each matching worker using NotificationService
             foreach ($matchingWorkers as $profile) {
                 if ($profile->user) {
+                    // Create database notification
                     $this->notificationService->createNotification(
                         $profile->user,
                         'new_job_posting',
@@ -86,6 +88,25 @@ class SendJobMatchNotification implements ShouldQueue
                         ],
                         "/jobs/{$job->id}"
                     );
+                    
+                    // Send email notification using Laravel's notification system
+                    try {
+                        if ($profile->user->email) {
+                            $profile->user->notify(new JobMatchNotification($job));
+                            Log::info('Job match email notification sent', [
+                                'job_id' => $job->id,
+                                'worker_id' => $profile->user_id,
+                                'worker_email' => $profile->user->email,
+                            ]);
+                        }
+                    } catch (\Exception $e) {
+                        Log::error('Failed to send job match email notification', [
+                            'job_id' => $job->id,
+                            'worker_id' => $profile->user_id,
+                            'error' => $e->getMessage(),
+                        ]);
+                        // Don't throw - we still want the database notification to be created
+                    }
                     
                     Log::info('Job match notification sent', [
                         'job_id' => $job->id,

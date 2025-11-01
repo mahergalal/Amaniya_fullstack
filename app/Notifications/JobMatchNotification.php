@@ -21,12 +21,13 @@ class JobMatchNotification extends Notification implements ShouldQueue
 
     /**
      * Get the notification's delivery channels.
+     * Only sending email - database notifications are handled separately.
      *
      * @return array<int, string>
      */
     public function via(object $notifiable): array
     {
-        return ['database'];
+        return ['mail'];
     }
 
     /**
@@ -34,9 +35,16 @@ class JobMatchNotification extends Notification implements ShouldQueue
      */
     public function toMail(object $notifiable): MailMessage
     {
+        // Ensure relationships are loaded
+        if (!$this->job->relationLoaded('company')) {
+            $this->job->load('company');
+        }
+
         return (new MailMessage)
+            ->subject('New Job Match Found')
             ->line('A new job that matches your profile has been posted!')
             ->line("Job: {$this->job->title}")
+            ->line("Company: " . ($this->job->company->name ?? 'Unknown Company'))
             ->action('View Job', url("/jobs/{$this->job->id}"))
             ->line('Thank you for using our application!');
     }

@@ -7,8 +7,11 @@ use App\Domain\Entities\Notification;
 use App\Domain\Entities\Job;
 use App\Domain\Entities\Application;
 use App\Domain\Repositories\NotificationRepositoryInterface;
+use App\Notifications\JobApplicationNotification;
+use App\Notifications\JobMatchNotification;
 use Illuminate\Support\Collection;
 use Illuminate\Pagination\LengthAwarePaginator;
+use Illuminate\Support\Facades\Log;
 
 class NotificationService
 {
@@ -104,6 +107,7 @@ class NotificationService
         $worker = $application->worker;
 
         if ($company && $company->user) {
+            // Create database notification
             $this->createNotification(
                 $company->user,
                 'job_application',
@@ -118,6 +122,25 @@ class NotificationService
                 ],
                 "/company/jobs/view/{$job->id}"
             );
+
+            // Send email notification using Laravel's notification system
+            try {
+                if ($company->user->email) {
+                    $company->user->notify(new JobApplicationNotification($application));
+                    Log::info('Job application email notification sent', [
+                        'company_user_id' => $company->user->id,
+                        'company_user_email' => $company->user->email,
+                        'application_id' => $application->id,
+                    ]);
+                }
+            } catch (\Exception $e) {
+                Log::error('Failed to send job application email notification', [
+                    'company_user_id' => $company->user->id,
+                    'application_id' => $application->id,
+                    'error' => $e->getMessage(),
+                ]);
+                // Don't throw - we still want the database notification to be created
+            }
         }
     }
 
