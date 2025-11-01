@@ -122,7 +122,7 @@ class UserRepository implements UserRepositoryInterface
         $sortDirection = strtolower($filters['sort_direction'] ?? 'desc') === 'asc' ? 'asc' : 'desc';
         $query->orderBy($sortBy, $sortDirection);
 
-        return $query->paginate($perPage, ['*'], 'page', $page);
+        return $query->distinct()->paginate($perPage, ['*'], 'page', $page);
     }
 
     /**
@@ -157,7 +157,7 @@ class UserRepository implements UserRepositoryInterface
         $sortDirection = strtolower($filters['sort_direction'] ?? 'desc') === 'asc' ? 'asc' : 'desc';
         $query->orderBy($sortBy, $sortDirection);
 
-        return $query->paginate($perPage, ['*'], 'page', $page);
+        return $query->distinct()->paginate($perPage, ['*'], 'page', $page);
     }
 
     /**

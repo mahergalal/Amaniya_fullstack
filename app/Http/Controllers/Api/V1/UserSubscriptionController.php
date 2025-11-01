@@ -33,7 +33,11 @@ class UserSubscriptionController extends Controller
             return response()->json([
                 'success' => true,
                 'data' => UserSubscriptionResource::collection($subscriptions),
-                'message' => 'User subscriptions retrieved successfully'
+                'message' => 'User subscriptions retrieved successfully',
+                'pagination' => [
+                    'total' => $subscriptions->total(),
+                    'cursor' => $subscriptions->hasMorePages() ? $subscriptions->nextPageUrl() : null
+                ]
             ]);
         } catch (\Exception $e) {
             return response()->json([

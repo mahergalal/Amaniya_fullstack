@@ -159,10 +159,31 @@ export class SubscriptionManagementComponent implements OnInit {
 
   async loadPlans(): Promise<void> {
     try {
-      const response = await firstValueFrom(this.subscriptionService.getAllPlans());
-      if (response.success && response.data) {
-        this.plans.set(response.data);
+      // Fetch plans with pagination to get all plans
+      let allPlans: SubscriptionPlan[] = [];
+      let page = 1;
+      let hasMore = true;
+      const limit = 100; // Backend max is 100 per page
+      
+      while (hasMore) {
+        const response = await firstValueFrom(this.subscriptionService.getAllPlans(page, limit));
+        if (response.success && response.data) {
+          const plans = response.data;
+          allPlans = [...allPlans, ...plans];
+          
+          // Check if there are more pages
+          const total = response.pagination?.total || 0;
+          hasMore = allPlans.length < total;
+          
+          if (hasMore) {
+            page++;
+          }
+        } else {
+          hasMore = false;
+        }
       }
+      
+      this.plans.set(allPlans);
     } catch (error) {
       throw error;
     }
@@ -170,10 +191,31 @@ export class SubscriptionManagementComponent implements OnInit {
 
   async loadUserSubscriptions(): Promise<void> {
     try {
-      const response = await firstValueFrom(this.subscriptionService.getAllUserSubscriptions());
-      if (response.success && response.data) {
-        this.userSubscriptions.set(response.data);
+      // Fetch subscriptions with pagination to get all subscriptions
+      let allSubscriptions: UserSubscription[] = [];
+      let page = 1;
+      let hasMore = true;
+      const limit = 100; // Backend max is 100 per page
+      
+      while (hasMore) {
+        const response = await firstValueFrom(this.subscriptionService.getAllUserSubscriptions(page, limit));
+        if (response.success && response.data) {
+          const subscriptions = response.data;
+          allSubscriptions = [...allSubscriptions, ...subscriptions];
+          
+          // Check if there are more pages
+          const total = response.pagination?.total || 0;
+          hasMore = allSubscriptions.length < total;
+          
+          if (hasMore) {
+            page++;
+          }
+        } else {
+          hasMore = false;
+        }
       }
+      
+      this.userSubscriptions.set(allSubscriptions);
     } catch (error) {
       throw error;
     }
@@ -181,10 +223,37 @@ export class SubscriptionManagementComponent implements OnInit {
 
   async loadUsers(): Promise<void> {
     try {
-      const response = await firstValueFrom(this.userService.getUsers({ limit: 100 }));
-      if (response?.data) {
-        this.users.set(response.data);
+      // Fetch users with pagination to get all users
+      let allUsers: User[] = [];
+      let page = 1;
+      let hasMore = true;
+      const limit = 100; // Backend max is 100 per page
+      let maxPages = 10; // Safety limit to prevent infinite loops
+      
+      while (hasMore && page <= maxPages) {
+        const response = await firstValueFrom(this.userService.getUsers({ page, limit }));
+        if (response?.data) {
+          const users = response.data;
+          allUsers = [...allUsers, ...users];
+          
+          // Check if there are more pages
+          const total = response.pagination?.total || 0;
+          hasMore = allUsers.length < total && total > 0;
+          
+          // If no pagination total, assume single page unless we got less than limit
+          if (total === 0 && users.length < limit) {
+            hasMore = false;
+          }
+          
+          if (hasMore) {
+            page++;
+          }
+        } else {
+          hasMore = false;
+        }
       }
+      
+      this.users.set(allUsers);
     } catch (error) {
       throw error;
     }

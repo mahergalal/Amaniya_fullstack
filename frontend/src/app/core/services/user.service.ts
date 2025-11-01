@@ -48,7 +48,7 @@ export class UserService {
    * Get paginated list of users
    */
   getUsers(params?: UserListParams): Observable<any> {
-    return this.apiService.get('/users', { params });
+    return this.apiService.get('/users', params);
   }
 
   /**

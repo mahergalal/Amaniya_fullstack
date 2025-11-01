@@ -30,17 +30,27 @@ class SubscriptionPlanController extends Controller
             
             if ($activeOnly) {
                 $plans = $this->subscriptionPlanService->getActivePlans();
+                
+                return response()->json([
+                    'success' => true,
+                    'data' => SubscriptionPlanResource::collection($plans),
+                    'message' => 'Subscription plans retrieved successfully'
+                ]);
             } else {
                 $page = $request->integer('page', 1);
                 $limit = $request->integer('limit', 15);
                 $plans = $this->subscriptionPlanService->getAllPlans($page, $limit);
-            }
 
-            return response()->json([
-                'success' => true,
-                'data' => SubscriptionPlanResource::collection($plans),
-                'message' => 'Subscription plans retrieved successfully'
-            ]);
+                return response()->json([
+                    'success' => true,
+                    'data' => SubscriptionPlanResource::collection($plans),
+                    'message' => 'Subscription plans retrieved successfully',
+                    'pagination' => [
+                        'total' => $plans->total(),
+                        'cursor' => $plans->hasMorePages() ? $plans->nextPageUrl() : null
+                    ]
+                ]);
+            }
         } catch (\Exception $e) {
             return response()->json([
                 'success' => false,

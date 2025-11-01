@@ -44,7 +44,7 @@ class UserService implements UserServiceInterface
         $sortDirection = strtolower($filters['sort_direction'] ?? 'desc') === 'asc' ? 'asc' : 'desc';
         $query->orderBy($sortBy, $sortDirection);
 
-        $users = $query->paginate($perPage, ['*'], 'page', $page);
+        $users = $query->distinct()->paginate($perPage);
 
         // Add subscription information to each user
         $users->getCollection()->transform(function ($user) {
