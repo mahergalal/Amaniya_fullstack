@@ -151,10 +151,10 @@
           
           <div class="p-8">
             <p-tabView styleClass="modern-tabs">
-              <p-tabPanel header="Recommended ({{ getProfileBasedJobsCount() }})">
+              <p-tabPanel header="Matching Jobs ({{ getProfileBasedJobsCount() }})">
                 <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                   @for (job of profileBasedJobs(); track job.id) {
-                    <div class="group theme-card rounded-xl p-6 hover:shadow-xl hover:border-gold transition-all duration-300 cursor-pointer transform hover:-translate-y-1">
+                    <div class="group theme-card rounded-xl p-6 hover:shadow-xl hover:border-gold transition-all duration-300 cursor-pointer transform hover:-translate-y-1" (click)="viewJobDetails(job.id)">
                       <div class="flex items-start justify-between mb-4">
                         <div class="w-12 h-12 bg-primary-gold rounded-lg flex items-center justify-center">
                           <span class="text-white font-bold text-sm">{{ job.company?.name?.charAt(0) || 'J' }}</span>
@@ -165,7 +165,7 @@
                       <p class="text-gray-600 mb-3 font-medium">{{ job.company?.name }}</p>
                       <div class="space-y-2 mb-4">
                         <p class="text-sm text-gray-500 flex items-center">
-                          <i class="pi pi-briefcase mr-2"></i>{{ job.experience_required }}
+                          <i class="pi pi-briefcase mr-2"></i>{{ job.experience_required || 'Not specified' }}
                         </p>
                         <p class="text-sm text-gray-500 flex items-center">
                           <i class="pi pi-map-marker mr-2"></i>{{ job.location }}
@@ -175,7 +175,24 @@
                         pButton 
                         label="View Details" 
                         [text]="true"
+                        (click)="viewJobDetails(job.id); $event.stopPropagation()"
                         class="text-primary-gold hover:text-primary-gold-hover font-semibold p-0">
+                      </button>
+                    </div>
+                  }
+                  @if (profileBasedJobs().length === 0) {
+                    <div class="col-span-full text-center py-12">
+                      <div class="w-20 h-20 bg-primary-gold rounded-full flex items-center justify-center mx-auto mb-6">
+                        <i class="pi pi-briefcase text-white text-2xl"></i>
+                      </div>
+                      <h3 class="text-xl font-bold text-gray-900 dark:text-aman-text-primary-dark mb-2">No Matching Jobs Found</h3>
+                      <p class="text-gray-600 dark:text-aman-text-secondary-dark mb-6 max-w-md mx-auto">We couldn't find any jobs matching your profile. Try updating your skills and preferences to get better matches!</p>
+                      <button 
+                        pButton 
+                        label="Update Profile" 
+                        icon="pi pi-user-edit"
+                        routerLink="/worker/profile"
+                        class="bg-primary-gold text-white px-8 py-3 rounded-xl font-semibold shadow-lg hover:shadow-xl transition-all duration-200 transform hover:-translate-y-0.5">
                       </button>
                     </div>
                   }

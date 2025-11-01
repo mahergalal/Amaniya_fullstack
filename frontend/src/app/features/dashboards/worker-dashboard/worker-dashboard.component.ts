@@ -180,7 +180,7 @@ export class WorkerDashboardComponent implements OnInit {
   loadDashboardData(): void {
     this.isLoading.set(true);
     let completedRequests = 0;
-    const totalRequests = 4;
+    const totalRequests = 5;
 
     const checkCompletion = () => {
       completedRequests++;
@@ -224,13 +224,36 @@ export class WorkerDashboardComponent implements OnInit {
       next: (response) => {
         if (response.success && response.data) {
           this.recommendedJobs.set(response.data.slice(0, 3));
-          this.profileBasedJobs.set(response.data.slice(0, 5));
           console.log('Recommended jobs loaded:', response.data);
         }
         checkCompletion();
       },
       error: (error) => {
         console.error('Error loading recommended jobs:', error);
+        checkCompletion();
+      }
+    });
+
+    // Load matching jobs for personalized recommendations
+    this.profileService.getMatchingJobs().subscribe({
+      next: (response) => {
+        if (response.success && response.data) {
+          const matchingJobs = Array.isArray(response.data) ? response.data : [];
+          this.profileBasedJobs.set(matchingJobs);
+          console.log('Matching jobs loaded:', matchingJobs);
+        }
+        checkCompletion();
+      },
+      error: (error) => {
+        console.error('Error loading matching jobs:', error);
+        // Fallback to recommended jobs if matching jobs fail
+        this.jobService.getRecommendedJobs().subscribe({
+          next: (fallbackResponse) => {
+            if (fallbackResponse.success && fallbackResponse.data) {
+              this.profileBasedJobs.set(fallbackResponse.data.slice(0, 5));
+            }
+          }
+        });
         checkCompletion();
       }
     });
@@ -274,6 +297,10 @@ export class WorkerDashboardComponent implements OnInit {
         checkCompletion();
       }
     });
+  }
+
+  viewJobDetails(jobId: number): void {
+    this.router.navigate(['/jobs', jobId]);
   }
 
   onSearch(): void {

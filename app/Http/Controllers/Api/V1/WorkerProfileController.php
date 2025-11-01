@@ -11,6 +11,7 @@ use App\Http\Requests\WorkerProfile\UpdateWorkExperienceRequest;
 use App\Http\Requests\WorkerProfile\UpdateJobPreferencesRequest;
 use App\Http\Requests\WorkerProfile\UpdateProfileSummaryRequest;
 use App\Http\Resources\WorkerProfileResource;
+use App\Http\Resources\JobResource;
 use App\Http\Traits\HasApiResponse;
 use App\Http\Traits\HasPagination;
 use App\Http\Traits\HasFiltering;
@@ -637,7 +638,7 @@ class WorkerProfileController extends Controller
             $jobs = $this->workerProfileService->getMatchingJobs($user->id);
 
             return $this->success(
-                $jobs,
+                JobResource::collection($jobs),
                 'Matching jobs retrieved successfully'
             );
 
