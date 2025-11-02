@@ -53,6 +53,9 @@ export interface RegistrationData {
   password_confirmation: string;
   birth_date?: Date;
   gender?: string;
+  nationality: string;
+  profession: string;
+  experience?: number;
   agreeToTerms: boolean;
   
   // Step 2: Education
@@ -62,10 +65,7 @@ export interface RegistrationData {
   work_experiences: WorkExperience[];
   
   // Step 4: Personal Details
-  nationality: string;
   currentCountry: string;
-  profession: string;
-  experience?: number;
   keyskills: string[];
   interests?: string[];
   languages?: string[];
@@ -1365,6 +1365,9 @@ export class MultiStepRegisterComponent implements OnDestroy {
       phoneNumber: ['', [Validators.required, Validators.pattern(/^[0-9]+$/)]],
       birth_date: [''],
       gender: [''],
+      nationality: ['', [Validators.required]],
+      profession: ['', [Validators.required]],
+      experience: [null, [Validators.min(0), Validators.max(50)]],
       password: ['', [
         Validators.required, 
         Validators.minLength(8),
@@ -1388,10 +1391,7 @@ export class MultiStepRegisterComponent implements OnDestroy {
 
     // Step 4: Personal Details
     this.step4Form = this.fb.group({
-      nationality: ['', [Validators.required]],
       currentCountry: ['', [Validators.required]],
-      profession: ['', [Validators.required]],
-      experience: [null, [Validators.min(0), Validators.max(50)]],
       keyskills: [[], this.keyskillsValidator.bind(this)],
       interests: [[]],
       bio: ['', [Validators.maxLength(500)]]

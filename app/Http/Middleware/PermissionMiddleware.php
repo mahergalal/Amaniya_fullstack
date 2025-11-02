@@ -29,14 +29,15 @@ class PermissionMiddleware
         $user = auth($guard)->user();
 
         // System:manage permission bypass - grants access to everything
-        // Use the specified guard or default to 'api' for API routes
-        $checkGuard = $guard ?? 'api';
-        if ($user->hasPermissionTo('system:manage', $checkGuard)) {
+        // Use 'web' guard for permission checks since permissions are stored with guard_name='web'
+        // Both 'web' and 'api' guards use the same 'users' provider, so permissions work across guards
+        $permissionGuard = 'web';
+        if ($user->hasPermissionTo('system:manage', $permissionGuard)) {
             return $next($request);
         }
 
         // Check if user has the required permission
-        if (!$user->hasPermissionTo($permission, $checkGuard)) {
+        if (!$user->hasPermissionTo($permission, $permissionGuard)) {
             // Get permission details for better error reporting
             $permissionDetails = $this->getPermissionDetails($permission);
             
@@ -46,7 +47,7 @@ class PermissionMiddleware
                 'error' => 'Access denied',
                 'required_permission' => $permission,
                 'permission_details' => $permissionDetails,
-                'user_permissions' => $user->getAllPermissions($checkGuard)->pluck('name')->toArray(),
+                'user_permissions' => $user->getAllPermissions($permissionGuard)->pluck('name')->toArray(),
                 'user_roles' => $user->getRoleNames()->toArray()
             ], 403);
         }

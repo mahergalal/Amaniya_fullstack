@@ -220,6 +220,69 @@
                 </div>
               </div>
 
+              <!-- Nationality, Profession, and Experience -->
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div class="field">
+                  <label for="nationality" class="block text-sm font-medium text-gray-700 mb-2">
+                    Nationality <span class="text-red-500">*</span>
+                  </label>
+                  <p-dropdown 
+                    id="nationality"
+                    formControlName="nationality"
+                    [options]="nationalities"
+                    placeholder="Select / type your passport issuing country"
+                    [filter]="true"
+                    [showClear]="true"
+                    [class.ng-invalid]="isFieldInvalid(step1Form, 'nationality')"
+                    styleClass="w-full">
+                  </p-dropdown>
+                  @if (isFieldInvalid(step1Form, 'nationality')) {
+                    <small class="text-red-500 mt-1 block">{{ getFieldError(step1Form, 'nationality') }}</small>
+                  }
+                </div>
+
+                <div class="field">
+                  <label for="profession" class="block text-sm font-medium text-gray-700 mb-2">
+                    Profession (المهنة) <span class="text-red-500">*</span>
+                  </label>
+                  <p-dropdown 
+                    id="profession"
+                    formControlName="profession"
+                    [options]="professions"
+                    optionLabel="label"
+                    optionValue="value"
+                    placeholder="Select your profession"
+                    [filter]="true"
+                    [showClear]="true"
+                    [class.ng-invalid]="isFieldInvalid(step1Form, 'profession')"
+                    styleClass="w-full">
+                  </p-dropdown>
+                  @if (isFieldInvalid(step1Form, 'profession')) {
+                    <small class="text-red-500 mt-1 block">{{ getFieldError(step1Form, 'profession') }}</small>
+                  }
+                </div>
+              </div>
+
+              <div class="field">
+                <label for="experience" class="block text-sm font-medium text-gray-700 mb-2">
+                  Years of Experience <span class="text-gray-400">(Optional)</span>
+                </label>
+                <p-inputNumber 
+                  id="experience"
+                  formControlName="experience"
+                  placeholder="Enter years of experience"
+                  [min]="0"
+                  [max]="50"
+                  [showButtons]="true"
+                  [class.ng-invalid]="isFieldInvalid(step1Form, 'experience')"
+                  styleClass="w-full">
+                </p-inputNumber>
+                @if (isFieldInvalid(step1Form, 'experience')) {
+                  <small class="text-red-500 mt-1 block">{{ getFieldError(step1Form, 'experience') }}</small>
+                }
+                <small class="text-gray-500 mt-1 block">Enter 0 if you have no experience</small>
+              </div>
+
               <!-- Password -->
               <div class="field">
                 <label for="password" class="block text-sm font-medium text-gray-700 mb-2">
@@ -547,24 +610,6 @@
               </div>
 
               <div class="field">
-                <label for="nationality" class="block text-sm font-medium text-gray-700 mb-2">
-                  Nationality <span class="text-red-500">*</span>
-                </label>
-                <p-dropdown 
-                  id="nationality"
-                  formControlName="nationality"
-                  [options]="nationalities"
-                  placeholder="Select / type your passport issuing country"
-                  [filter]="true"
-                  [showClear]="true"
-                  styleClass="w-full">
-                </p-dropdown>
-                @if (isFieldInvalid(step4Form, 'nationality')) {
-                  <small class="text-red-500 mt-1 block">{{ getFieldError(step4Form, 'nationality') }}</small>
-                }
-              </div>
-
-              <div class="field">
                 <label for="currentCountry" class="block text-sm font-medium text-gray-700 mb-2">
                   Current Country <span class="text-red-500">*</span>
                 </label>
@@ -580,49 +625,6 @@
                 @if (isFieldInvalid(step4Form, 'currentCountry')) {
                   <small class="text-red-500 mt-1 block">{{ getFieldError(step4Form, 'currentCountry') }}</small>
                 }
-              </div>
-
-              <div class="field">
-                <label for="profession" class="block text-sm font-medium text-gray-700 mb-2">
-                  Profession (المهنة) <span class="text-red-500">*</span>
-                </label>
-                <p class="text-sm text-gray-600 mb-3">Select your current profession or field of work</p>
-                <p-dropdown 
-                  id="profession"
-                  formControlName="profession"
-                  [options]="professions"
-                  optionLabel="label"
-                  optionValue="value"
-                  placeholder="Select your profession"
-                  [filter]="true"
-                  [showClear]="true"
-                  [class.ng-invalid]="isFieldInvalid(step4Form, 'profession')"
-                  styleClass="w-full">
-                </p-dropdown>
-                @if (isFieldInvalid(step4Form, 'profession')) {
-                  <small class="text-red-500 mt-1 block">{{ getFieldError(step4Form, 'profession') }}</small>
-                }
-              </div>
-
-              <div class="field">
-                <label for="experience" class="block text-sm font-medium text-gray-700 mb-2">
-                  Years of Experience <span class="text-gray-400">(Optional)</span>
-                </label>
-                <p class="text-sm text-gray-600 mb-3">Total years of professional work experience</p>
-                <p-inputNumber 
-                  id="experience"
-                  formControlName="experience"
-                  placeholder="Enter years of experience"
-                  [min]="0"
-                  [max]="50"
-                  [showButtons]="true"
-                  [class.ng-invalid]="isFieldInvalid(step4Form, 'experience')"
-                  styleClass="w-full">
-                </p-inputNumber>
-                @if (isFieldInvalid(step4Form, 'experience')) {
-                  <small class="text-red-500 mt-1 block">{{ getFieldError(step4Form, 'experience') }}</small>
-                }
-                <small class="text-gray-500 mt-1 block">Enter 0 if you have no experience</small>
               </div>
 
               <div class="field">

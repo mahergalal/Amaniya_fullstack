@@ -1,17 +1,28 @@
+:host {
+  display: block;
+}
+
+.subscription-plans {
+  min-height: calc(100vh - 200px);
+}
+
 .subscription-plan-card {
   transition: all 0.3s ease;
-  border: 2px solid transparent;
+  border: 2px solid var(--color-border) !important;
   position: relative;
   overflow: hidden;
+  background: var(--color-surface) !important;
+  color: var(--color-text-primary) !important;
 
   &:hover {
     transform: translateY(-8px);
     box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+    border-color: var(--color-accent) !important;
   }
 
   &.featured {
-    border-color: #8b5cf6;
-    background: linear-gradient(135deg, #faf5ff 0%, #f3e8ff 100%);
+    border-color: #8b5cf6 !important;
+    background: linear-gradient(135deg, rgba(139, 92, 246, 0.1) 0%, rgba(163, 85, 247, 0.15) 100%) !important;
     
     &::before {
       content: '';
@@ -25,8 +36,8 @@
   }
 
   &.popular {
-    border-color: #f59e0b;
-    background: linear-gradient(135deg, #fffbeb 0%, #fef3c7 100%);
+    border-color: var(--color-accent) !important;
+    background: linear-gradient(135deg, rgba(196, 167, 106, 0.1) 0%, rgba(196, 167, 106, 0.15) 100%) !important;
     
     &::before {
       content: '';
@@ -35,7 +46,7 @@
       left: 0;
       right: 0;
       height: 4px;
-      background: linear-gradient(90deg, #f59e0b, #fbbf24, #fcd34d);
+      background: linear-gradient(90deg, var(--color-accent), var(--color-accent-hover));
     }
   }
 
@@ -44,6 +55,7 @@
     height: 100%;
     display: flex;
     flex-direction: column;
+    background: transparent !important;
   }
 
   .p-card-content {
@@ -53,15 +65,79 @@
   }
 }
 
+// Override PrimeNG Card styles to use theme
+::ng-deep .subscription-plan-card {
+  background-color: var(--color-surface) !important;
+  border-color: var(--color-border) !important;
+  color: var(--color-text-primary) !important;
+}
+
+::ng-deep .subscription-plan-card .p-card-body {
+  background-color: transparent !important;
+  color: var(--color-text-primary) !important;
+}
+
 // Dark mode adjustments
-.dark {
+.dark,
+[data-dark-mode="true"] {
   .subscription-plan-card {
     &.featured {
-      background: linear-gradient(135deg, #1e1b4b 0%, #312e81 100%);
+      background: linear-gradient(135deg, rgba(139, 92, 246, 0.15) 0%, rgba(139, 92, 246, 0.2) 100%) !important;
     }
 
     &.popular {
-      background: linear-gradient(135deg, #451a03 0%, #78350f 100%);
+      background: linear-gradient(135deg, rgba(196, 167, 106, 0.15) 0%, rgba(196, 167, 106, 0.2) 100%) !important;
+    }
+  }
+}
+
+// Ensure text colors use theme variables within subscription plans
+.subscription-plans {
+  .text-aman-text-primary {
+    color: var(--color-text-primary) !important;
+  }
+  
+  .text-aman-text-secondary {
+    color: var(--color-text-secondary) !important;
+  }
+  
+  h1, h2, h3, h4, h5, h6 {
+    color: var(--color-text-primary) !important;
+  }
+  
+  p, span {
+    color: var(--color-text-secondary) !important;
+  }
+}
+
+// Button styling to match theme
+::ng-deep .subscription-plan-card .p-button {
+  font-weight: 600;
+  transition: all 0.2s ease;
+  
+  &.p-button-outlined {
+    border-color: var(--color-accent) !important;
+    color: var(--color-accent) !important;
+    background: transparent !important;
+    
+    &:hover {
+      background: var(--color-accent) !important;
+      color: #fff !important;
+      transform: translateY(-1px);
+      box-shadow: 0 4px 12px rgba(196, 167, 106, 0.3);
+    }
+  }
+  
+  &:not(.p-button-outlined) {
+    background: var(--color-accent) !important;
+    border-color: var(--color-accent) !important;
+    color: #ffffff !important;
+    
+    &:hover {
+      background: var(--color-accent-hover) !important;
+      border-color: var(--color-accent-hover) !important;
+      transform: translateY(-1px);
+      box-shadow: 0 4px 12px rgba(196, 167, 106, 0.3);
     }
   }
 }

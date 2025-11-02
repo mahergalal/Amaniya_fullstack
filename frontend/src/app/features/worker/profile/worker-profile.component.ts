@@ -2062,10 +2062,17 @@ export class WorkerProfileComponent implements OnInit, AfterViewInit {
             errors: error?.error?.errors,
             fullError: error
           });
+          
+          // Provide helpful message for permission errors
+          let errorMessage = error?.error?.message || 'Failed to upload profile photo';
+          if (error?.status === 403 && errorMessage.toLowerCase().includes('permission')) {
+            errorMessage = 'You don\'t have permission to upload photos. Please logout and login again to refresh your permissions.';
+          }
+          
           this.messageService.add({
             severity: 'error',
             summary: 'Error',
-            detail: error?.error?.message || 'Failed to upload profile photo'
+            detail: errorMessage
           });
         }
       });

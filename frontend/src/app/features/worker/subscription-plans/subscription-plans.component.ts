@@ -7,6 +7,8 @@ import { TagModule } from 'primeng/tag';
 import { MessageService } from 'primeng/api';
 import { SubscriptionService } from '../../../core/services/subscription.service';
 import { SubscriptionPlan } from '../../../core/models/subscription.model';
+import { HeaderComponent } from '../../../shared/components/header/header.component';
+import { FooterComponent } from '../../../shared/components/footer/footer.component';
 
 @Component({
   selector: 'app-subscription-plans',
@@ -15,7 +17,9 @@ import { SubscriptionPlan } from '../../../core/models/subscription.model';
     CommonModule,
     CardModule,
     ButtonModule,
-    TagModule
+    TagModule,
+    HeaderComponent,
+    FooterComponent
   ],
   templateUrl: './subscription-plans.component.html',
   styleUrl: './subscription-plans.component.scss',
