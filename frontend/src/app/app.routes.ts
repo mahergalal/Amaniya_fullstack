@@ -248,6 +248,16 @@ export const routes: Routes = [
     ]
   },
 
+  // Public Legal Pages
+  {
+    path: 'terms',
+    loadComponent: () => import('./features/terms/terms.component').then(m => m.TermsComponent)
+  },
+  {
+    path: 'privacy',
+    loadComponent: () => import('./features/privacy/privacy.component').then(m => m.PrivacyComponent)
+  },
+
   // Error Routes
   {
     path: 'unauthorized',
