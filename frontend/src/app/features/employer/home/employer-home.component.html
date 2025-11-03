@@ -48,7 +48,7 @@
         </div>
 
         <!-- Modern Glassmorphism Form -->
-        <div class="demo-form-container">
+        <div class="demo-form-container" id="request-demo">
           <div class="demo-form-card">
             <div class="form-header">
               <div class="form-icon">
@@ -75,6 +75,20 @@
                 <i class="pi pi-map-marker input-icon"></i>
               </div>
               <div class="form-group">
+                <i class="pi pi-globe input-icon"></i>
+                <p-dropdown 
+                  formControlName="country" 
+                  [options]="countryOptions" 
+                  optionLabel="label" 
+                  optionValue="value"
+                  placeholder="Select Country"
+                  [filter]="true"
+                  [showClear]="true"
+                  filterPlaceholder="Search countries..."
+                  class="modern-select-dropdown">
+                </p-dropdown>
+              </div>
+              <div class="form-group">
                 <input pInputText formControlName="company" placeholder="Organization Name" class="modern-input">
                 <i class="pi pi-building input-icon"></i>
               </div>
@@ -84,9 +98,10 @@
                 </select>
                 <i class="pi pi-briefcase input-icon"></i>
               </div>
-              <button pButton type="submit" class="demo-submit-btn">
-                <i class="pi pi-rocket"></i>
-                <span>Request Free Demo</span>
+              <button pButton type="submit" class="demo-submit-btn" [disabled]="isLoading()">
+                <i class="pi pi-rocket" *ngIf="!isLoading()"></i>
+                <i class="pi pi-spin pi-spinner" *ngIf="isLoading()"></i>
+                <span>{{ isLoading() ? 'Submitting...' : 'Request Free Demo' }}</span>
               </button>
             </form>
           </div>
@@ -228,7 +243,7 @@
         <h2 class="cta-title">Ready to Transform Your Hiring?</h2>
         <p class="cta-subtitle">Join thousands of companies already using our platform</p>
         <div class="cta-actions">
-          <a routerLink="/company/auth/register" class="cta-primary large">
+          <a (click)="scrollToDemoForm()" class="cta-primary large" style="cursor: pointer;">
             <i class="pi pi-rocket"></i>
             <span>Start Free Trial</span>
           </a>
@@ -243,5 +258,6 @@
 </main>
 
 <app-footer></app-footer>
+<p-toast></p-toast>
 
 

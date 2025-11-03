@@ -15,6 +15,11 @@ export const routes: Routes = [
     path: 'employer-home',
     loadComponent: () => import('./features/employer/home/employer-home.component').then(m => m.EmployerHomeComponent)
   },
+  // Public Company Products Page
+  {
+    path: 'company/products',
+    loadComponent: () => import('./features/company/products/products.component').then(m => m.CompanyProductsComponent)
+  },
   
   // Worker Authentication Routes (Guest only)
   {

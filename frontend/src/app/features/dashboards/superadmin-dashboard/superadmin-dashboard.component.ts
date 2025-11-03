@@ -58,6 +58,24 @@ interface Permission {
   created_at: string;
 }
 
+interface DemoRequest {
+  id: number;
+  full_name: string;
+  contact_number: string;
+  email: string;
+  city: string | null;
+  country: string | null;
+  country_label: string | null;
+  organization_name: string;
+  industry: string;
+  industry_label: string;
+  status: string;
+  status_label: string;
+  notes: string | null;
+  created_at: string;
+  created_ago: string;
+}
+
 @Component({
   selector: 'app-superadmin-dashboard',
   standalone: true,
@@ -113,8 +131,10 @@ export class SuperadminDashboardComponent implements OnInit {
   });
   roles = signal<Role[]>([]);
   permissions = signal<Permission[]>([]);
+  demoRequests = signal<DemoRequest[]>([]);
   selectedUser = signal<User | null>(null);
   selectedRole = signal<Role | null>(null);
+  selectedDemoRequest = signal<DemoRequest | null>(null);
 
   // Dialog states
   showUserDialog = signal(false);
@@ -124,6 +144,8 @@ export class SuperadminDashboardComponent implements OnInit {
   showBulkActionsDialog = signal(false);
   showRBACDialog = signal(false);
   showAdvancedFilters = signal(false);
+  showDemoRequestDialog = signal(false);
+  isLoadingDemoRequests = signal(false);
 
   // Selection and bulk operations
   selectedUsers: User[] = [];
@@ -142,6 +164,13 @@ export class SuperadminDashboardComponent implements OnInit {
   currentPage = signal(1);
   pageSize = signal(15);
   totalRecords = signal(0);
+  
+  // Demo Requests filters
+  demoRequestSearchTerm = signal('');
+  demoRequestStatusFilter = signal<string>('');
+  demoRequestCurrentPage = signal(1);
+  demoRequestPageSize = signal(15);
+  demoRequestTotalRecords = signal(0);
 
   // Chart data
   userRoleChartData: any;
@@ -247,7 +276,8 @@ export class SuperadminDashboardComponent implements OnInit {
       await Promise.all([
         this.loadUsers(),
         this.loadRoles(),
-        this.loadPermissions()
+        this.loadPermissions(),
+        this.loadDemoRequests()
       ]);
       
       // Calculate stats after loading users
@@ -961,5 +991,91 @@ export class SuperadminDashboardComponent implements OnInit {
       summary: 'Permission Details',
       detail: `Viewing details for permission: ${permission.name}`
     });
+  }
+
+  // Demo Requests Methods
+  async loadDemoRequests(): Promise<void> {
+    this.isLoadingDemoRequests.set(true);
+    try {
+      const params: any = {
+        page: this.demoRequestCurrentPage(),
+        per_page: this.demoRequestPageSize(),
+        sort_by: 'created_at',
+        sort_direction: 'desc'
+      };
+
+      if (this.demoRequestSearchTerm()) {
+        params.search = this.demoRequestSearchTerm();
+      }
+
+      if (this.demoRequestStatusFilter()) {
+        params.status = this.demoRequestStatusFilter();
+      }
+
+      const response = await firstValueFrom(this.apiService.get<any>('/demo-requests', params));
+      
+      if (response?.data) {
+        if (Array.isArray(response.data)) {
+          this.demoRequests.set(response.data);
+          this.demoRequestTotalRecords.set(response.pagination?.total || response.data.length);
+        } else if (response.data.data) {
+          this.demoRequests.set(response.data.data);
+          this.demoRequestTotalRecords.set(response.data.total || response.data.meta?.total || 0);
+        }
+      } else {
+        this.demoRequests.set([]);
+        this.demoRequestTotalRecords.set(0);
+      }
+    } catch (error) {
+      this.demoRequests.set([]);
+      this.demoRequestTotalRecords.set(0);
+      console.error('Error loading demo requests:', error);
+    } finally {
+      this.isLoadingDemoRequests.set(false);
+    }
+  }
+
+  viewDemoRequest(demoRequest: DemoRequest): void {
+    this.selectedDemoRequest.set(demoRequest);
+    this.showDemoRequestDialog.set(true);
+  }
+
+  async updateDemoRequestStatus(id: number, status: string, notes?: string): Promise<void> {
+    try {
+      const payload: any = { status };
+      if (notes) {
+        payload.notes = notes;
+      }
+
+      const response = await firstValueFrom(
+        this.apiService.patch<any>(`/demo-requests/${id}/status`, payload)
+      );
+
+      if (response.success) {
+        this.messageService.add({
+          severity: 'success',
+          summary: 'Success',
+          detail: 'Demo request status updated successfully'
+        });
+        await this.loadDemoRequests();
+        this.showDemoRequestDialog.set(false);
+      }
+    } catch (error: any) {
+      this.messageService.add({
+        severity: 'error',
+        summary: 'Error',
+        detail: error?.error?.message || 'Failed to update demo request status'
+      });
+    }
+  }
+
+  getStatusSeverity(status: string): "success" | "secondary" | "info" | "warning" | "danger" | "contrast" | undefined {
+    const statusMap: { [key: string]: "success" | "secondary" | "info" | "warning" | "danger" } = {
+      pending: 'warning',
+      contacted: 'info',
+      completed: 'success',
+      cancelled: 'danger'
+    };
+    return statusMap[status] || 'secondary';
   }
 }

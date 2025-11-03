@@ -16,6 +16,7 @@ use App\Http\Controllers\Api\V1\PaymentController;
 use App\Http\Controllers\Api\V1\ProfessionalPaymentController;
 use App\Http\Controllers\Api\V1\CompanySubscriptionPlanController;
 use App\Http\Controllers\Api\V1\CompanySubscriptionController;
+use App\Http\Controllers\Api\V1\DemoRequestController;
 use App\Http\Middleware\CheckCompanySubscription;
 
 /**
@@ -392,6 +393,23 @@ Route::prefix('payments/paypal')->name('payments.paypal.')->group(function () {
 
 // Stripe Webhook Route (no auth required)
 Route::post('stripe/webhook', [ProfessionalPaymentController::class, 'stripeWebhook'])->name('stripe.webhook');
+
+/*
+|--------------------------------------------------------------------------
+| Demo Request Routes
+|--------------------------------------------------------------------------
+*/
+Route::prefix('demo-requests')->name('demo-requests.')->group(function () {
+    // Public route for submitting demo requests
+    Route::post('/', [DemoRequestController::class, 'store'])->name('store');
+    
+    // SuperAdmin routes for managing demo requests
+    Route::middleware(['auth:api', 'permission:system:manage'])->group(function () {
+        Route::get('/', [DemoRequestController::class, 'index'])->name('index');
+        Route::get('{id}', [DemoRequestController::class, 'show'])->name('show');
+        Route::patch('{id}/status', [DemoRequestController::class, 'updateStatus'])->name('update-status');
+    });
+});
 
 /*
 |--------------------------------------------------------------------------
