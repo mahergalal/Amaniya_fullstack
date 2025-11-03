@@ -48,7 +48,7 @@ main {
     height: 4px;
     background: linear-gradient(90deg, #f59e0b, #d97706, #b45309);
     
-    .dark-theme & {
+    .dark & {
       background: linear-gradient(90deg, #f59e0b, #fbbf24, #fde68a);
       box-shadow: 0 0 10px rgba(245, 158, 11, 0.4);
     }
@@ -60,7 +60,7 @@ main {
   padding: 2rem 2rem 1rem;
   border-bottom: 1px solid var(--border-primary);
   
-  .dark-theme & {
+  .dark & {
     border-bottom-color: rgba(245, 158, 11, 0.2) !important;
     background: linear-gradient(135deg, rgba(245, 158, 11, 0.05) 0%, transparent 100%) !important;
   }
@@ -74,7 +74,7 @@ main {
     color: var(--text-primary);
     margin: 0 0 0.5rem 0;
     
-    .dark-theme & {
+    .dark & {
       color: #f8fafc;
       text-shadow: 0 0 10px rgba(245, 158, 11, 0.15);
     }
@@ -83,7 +83,7 @@ main {
       color: #d97706;
       font-size: 1.1rem;
       
-      .dark-theme & {
+      .dark & {
         color: #f59e0b;
         text-shadow: 0 0 8px rgba(245, 158, 11, 0.3);
       }
@@ -96,7 +96,7 @@ main {
     margin: 0;
     font-weight: 500;
     
-    .dark-theme & {
+    .dark & {
       color: #cbd5e1;
     }
   }
@@ -142,8 +142,8 @@ main {
     transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
     outline: none;
     
-    .dark-theme & {
-      background: linear-gradient(135deg, #1e2433 0%, #252b3d 100%);
+    .dark & {
+      background: var(--color-bg) !important;
       border: 2px solid rgba(245, 158, 11, 0.2);
       color: #f8fafc;
     }
@@ -153,7 +153,7 @@ main {
       transform: translateY(-1px);
       box-shadow: 0 4px 12px var(--shadow-light);
       
-      .dark-theme & {
+      .dark & {
         border-color: rgba(245, 158, 11, 0.3);
         box-shadow: 0 4px 12px rgba(245, 158, 11, 0.1);
       }
@@ -166,8 +166,8 @@ main {
         0 4px 12px var(--shadow-colored),
         0 0 0 3px var(--shadow-colored);
       
-      .dark-theme & {
-        background: linear-gradient(135deg, #252b3d 0%, #2a3142 100%);
+      .dark & {
+        background: var(--color-surface) !important;
         border-color: #f59e0b;
         box-shadow: 
           0 4px 12px rgba(245, 158, 11, 0.2),
@@ -180,7 +180,7 @@ main {
       color: var(--text-tertiary);
       font-weight: 400;
       
-      .dark-theme & {
+      .dark & {
         color: #94a3b8;
       }
     }
@@ -197,7 +197,7 @@ main {
     transform: scaleX(0);
     transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
     
-    .dark-theme & {
+    .dark & {
       background: linear-gradient(90deg, #f59e0b, #d97706);
       box-shadow: 0 0 10px rgba(245, 158, 11, 0.3);
     }
@@ -218,8 +218,8 @@ main {
     background: var(--bg-primary);
     transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
     
-    .dark-theme & {
-      background: linear-gradient(135deg, #1e2433 0%, #252b3d 100%);
+    .dark & {
+      background: var(--color-bg) !important;
       border: 2px solid rgba(245, 158, 11, 0.2);
     }
     
@@ -228,7 +228,7 @@ main {
       transform: translateY(-1px);
       box-shadow: 0 4px 12px var(--shadow-light);
       
-      .dark-theme & {
+      .dark & {
         border-color: rgba(245, 158, 11, 0.3);
         box-shadow: 0 4px 12px rgba(245, 158, 11, 0.1);
       }
@@ -241,7 +241,7 @@ main {
         0 4px 12px var(--shadow-colored),
         0 0 0 3px var(--shadow-colored);
       
-      .dark-theme & {
+      .dark & {
         border-color: #f59e0b;
         box-shadow: 
           0 4px 12px rgba(245, 158, 11, 0.2),
@@ -255,7 +255,7 @@ main {
       color: var(--text-primary);
       font-weight: 500;
       
-      .dark-theme & {
+      .dark & {
         color: #f8fafc;
       }
     }
@@ -264,7 +264,7 @@ main {
       padding: 0.875rem;
       color: var(--text-secondary);
       
-      .dark-theme & {
+      .dark & {
         color: #cbd5e1;
       }
     }
@@ -277,8 +277,8 @@ main {
     box-shadow: 0 10px 25px var(--shadow-medium);
     margin-top: 0.5rem;
     
-    .dark-theme & {
-      background: linear-gradient(135deg, #1e2433 0%, #252b3d 100%);
+    .dark & {
+      background: var(--color-bg) !important;
       border: 1px solid rgba(245, 158, 11, 0.2);
       box-shadow: 
         0 10px 25px rgba(0, 0, 0, 0.4),
@@ -297,7 +297,7 @@ main {
           background: var(--bg-secondary);
           color: var(--primary-color);
           
-          .dark-theme & {
+          .dark & {
             background: rgba(245, 158, 11, 0.1);
             color: #fbbf24;
           }
@@ -307,7 +307,7 @@ main {
           background: var(--primary-100);
           color: var(--primary-color);
           
-          .dark-theme & {
+          .dark & {
             background: rgba(245, 158, 11, 0.2);
             color: #f59e0b;
           }
@@ -324,8 +324,8 @@ main {
   .p-slider {
     background: var(--bg-tertiary) !important;
     
-    .dark-theme & {
-      background: #475569 !important;
+    .dark & {
+      background: var(--color-border) !important;
     }
   }
   
@@ -335,7 +335,7 @@ main {
     border-radius: 6px !important;
     height: 6px !important;
     
-    .dark-theme & {
+    .dark & {
       background: linear-gradient(90deg, #fbbf24, #f59e0b) !important;
     }
   }
@@ -350,8 +350,8 @@ main {
       0 0 0 1px rgba(245, 158, 11, 0.2) !important;
     transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1) !important;
     
-    .dark-theme & {
-      border-color: #1e293b !important;
+    .dark & {
+      border-color: var(--color-bg) !important;
       background: linear-gradient(135deg, #fbbf24, #f59e0b) !important;
       box-shadow: 
         0 4px 12px rgba(245, 158, 11, 0.3),
@@ -364,7 +364,7 @@ main {
         0 6px 16px rgba(245, 158, 11, 0.4),
         0 0 0 2px rgba(245, 158, 11, 0.3) !important;
       
-      .dark-theme & {
+      .dark & {
         box-shadow: 
           0 6px 16px rgba(245, 158, 11, 0.5),
           0 0 0 2px rgba(245, 158, 11, 0.4) !important;
@@ -392,9 +392,9 @@ main {
     border: 1px solid var(--border-primary);
     border-radius: 12px;
     
-    .dark-theme & {
-      background: linear-gradient(135deg, #334155, #3b4a5e);
-      border-color: #475569;
+    .dark & {
+      background: var(--color-border) !important;
+      border-color: var(--color-border);
     }
     
     .salary-min,
@@ -464,8 +464,8 @@ main {
     position: relative;
     overflow: hidden;
     
-    .dark-theme & {
-      background: linear-gradient(135deg, #1e2433 0%, #252b3d 100%);
+    .dark & {
+      background: var(--color-bg) !important;
       border: 1px solid rgba(245, 158, 11, 0.2);
       color: #cbd5e1;
       backdrop-filter: blur(8px);
@@ -481,7 +481,7 @@ main {
       background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
       transition: left 0.5s ease;
       
-      .dark-theme & {
+      .dark & {
         background: linear-gradient(90deg, transparent, rgba(245, 158, 11, 0.2), transparent);
       }
     }
@@ -492,7 +492,7 @@ main {
       transform: translateY(-2px);
       box-shadow: 0 4px 12px var(--shadow-colored);
       
-      .dark-theme & {
+      .dark & {
         background: rgba(245, 158, 11, 0.1);
         border-color: #f59e0b;
         color: #fbbf24;
@@ -511,7 +511,7 @@ main {
       transform: translateY(-2px);
       box-shadow: 0 4px 12px var(--shadow-colored);
       
-      .dark-theme & {
+      .dark & {
         background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
         border-color: transparent;
         box-shadow: 
@@ -523,7 +523,7 @@ main {
         transform: translateY(-3px);
         box-shadow: 0 6px 16px var(--shadow-colored);
         
-        .dark-theme & {
+        .dark & {
           box-shadow: 
             0 6px 16px rgba(245, 158, 11, 0.4),
             0 0 30px rgba(245, 158, 11, 0.15);
@@ -572,17 +572,17 @@ main {
       color: #ffffff;
       box-shadow: 0 4px 12px var(--shadow-colored);
       
-      .dark-theme & {
-        background: linear-gradient(135deg, #60a5fa, #3b82f6);
-        box-shadow: 0 4px 12px rgba(96, 165, 250, 0.3);
+      .dark & {
+        background: var(--color-accent) !important;
+        box-shadow: 0 4px 12px rgba(196, 167, 106, 0.3);
       }
       
       &:hover:not(:disabled) {
         transform: translateY(-2px);
         box-shadow: 0 8px 20px var(--shadow-colored);
         
-        .dark-theme & {
-          box-shadow: 0 8px 20px rgba(96, 165, 250, 0.4);
+        .dark & {
+          box-shadow: 0 8px 20px rgba(196, 167, 106, 0.4);
           filter: brightness(1.1);
         }
       }
@@ -602,9 +602,9 @@ main {
       border: 2px solid var(--border-primary);
       color: var(--text-secondary);
       
-      .dark-theme & {
-        background: rgba(51, 65, 85, 0.5);
-        border-color: #475569;
+      .dark & {
+        background: var(--color-bg) !important;
+        border-color: var(--color-border);
         color: #cbd5e1;
       }
       
@@ -614,11 +614,11 @@ main {
         transform: translateY(-2px);
         box-shadow: 0 4px 12px var(--shadow-light);
         
-        .dark-theme & {
-          background: rgba(71, 85, 105, 0.6);
-          border-color: #60a5fa;
-          color: #60a5fa;
-          box-shadow: 0 4px 12px rgba(96, 165, 250, 0.15);
+        .dark & {
+          background: var(--color-surface) !important;
+          border-color: var(--color-accent);
+          color: var(--color-accent);
+          box-shadow: 0 4px 12px rgba(196, 167, 106, 0.15);
         }
       }
     }
@@ -627,9 +627,9 @@ main {
 
 // Premium Results Header
 .premium-results-header {
-  background: rgba(255, 255, 255, 0.8);
+  background: var(--color-surface);
   backdrop-filter: blur(20px);
-  border: 1px solid rgba(255, 255, 255, 0.3);
+  border: 1px solid var(--color-border);
   border-radius: 20px;
   padding: 2rem;
   margin-bottom: 2rem;
@@ -637,12 +637,12 @@ main {
     0 10px 40px rgba(0, 0, 0, 0.08),
     0 0 0 1px rgba(255, 255, 255, 0.1);
   
-  .dark-theme & {
-    background: rgba(30, 41, 59, 0.8);
-    border-color: rgba(139, 92, 246, 0.2);
+  .dark & {
+    background: #242424 !important;
+    border-color: rgba(196, 167, 106, 0.2);
     box-shadow: 
       0 10px 40px rgba(0, 0, 0, 0.3),
-      0 0 0 1px rgba(139, 92, 246, 0.1);
+      0 0 0 1px rgba(196, 167, 106, 0.1);
   }
 }
 
@@ -655,21 +655,21 @@ main {
 }
 
 .job-skeleton {
-  background: rgba(255, 255, 255, 0.8);
+  background: var(--color-surface);
   backdrop-filter: blur(20px);
-  border: 1px solid rgba(255, 255, 255, 0.3);
+  border: 1px solid var(--color-border);
   border-radius: 20px;
   padding: 1.5rem;
   box-shadow: 
     0 10px 40px rgba(0, 0, 0, 0.08),
     0 0 0 1px rgba(255, 255, 255, 0.1);
   
-  .dark-theme & {
-    background: rgba(30, 41, 59, 0.8);
-    border-color: rgba(139, 92, 246, 0.2);
+  .dark & {
+    background: #242424 !important;
+    border-color: rgba(196, 167, 106, 0.2);
     box-shadow: 
       0 10px 40px rgba(0, 0, 0, 0.3),
-      0 0 0 1px rgba(139, 92, 246, 0.1);
+      0 0 0 1px rgba(196, 167, 106, 0.1);
   }
 }
 
@@ -696,34 +696,34 @@ main {
     0 10px 40px rgba(0, 0, 0, 0.08),
     0 0 0 1px rgba(255, 255, 255, 0.1);
   
-  .dark-theme & {
-    background: rgba(30, 41, 59, 0.8);
-    border-color: rgba(139, 92, 246, 0.2);
+  .dark & {
+    background: #242424 !important;
+    border-color: var(--color-border) !important;
     box-shadow: 
       0 10px 40px rgba(0, 0, 0, 0.3),
-      0 0 0 1px rgba(139, 92, 246, 0.1);
+      0 0 0 1px rgba(196, 167, 106, 0.1);
   }
   
   &:hover {
     transform: translateY(-8px);
     box-shadow: 
       0 20px 60px rgba(0, 0, 0, 0.12),
-      0 0 0 1px rgba(139, 92, 246, 0.2);
-    border-color: rgba(139, 92, 246, 0.3);
+      0 0 0 1px rgba(196, 167, 106, 0.2);
+    border-color: var(--color-accent);
     
-    .dark-theme & {
+    .dark & {
       box-shadow: 
         0 20px 60px rgba(0, 0, 0, 0.4), 
-        0 0 40px rgba(139, 92, 246, 0.15);
-      border-color: rgba(139, 92, 246, 0.4);
+        0 0 40px rgba(196, 167, 106, 0.15);
+      border-color: var(--color-accent-hover);
     }
     
     .view-btn {
       background: linear-gradient(135deg, var(--primary-color), var(--primary-600));
       color: white;
       
-      .dark-theme & {
-        background: linear-gradient(135deg, #60a5fa, #3b82f6);
+      .dark & {
+        background: linear-gradient(135deg, var(--color-accent), var(--color-accent-hover));
       }
     }
   }
@@ -731,8 +731,8 @@ main {
 
 .job-header {
   background: linear-gradient(135deg, 
-    rgba(139, 92, 246, 0.05) 0%, 
-    rgba(59, 130, 246, 0.05) 100%);
+    rgba(196, 167, 106, 0.05) 0%, 
+    rgba(211, 182, 120, 0.05) 100%);
   padding: 2rem;
   display: flex;
   align-items: center;
@@ -749,14 +749,14 @@ main {
     right: 0;
     bottom: 0;
     background: 
-      radial-gradient(circle at 20% 20%, rgba(139, 92, 246, 0.1) 0%, transparent 50%),
-      radial-gradient(circle at 80% 80%, rgba(59, 130, 246, 0.1) 0%, transparent 50%);
+      radial-gradient(circle at 20% 20%, rgba(196, 167, 106, 0.1) 0%, transparent 50%),
+      radial-gradient(circle at 80% 80%, rgba(211, 182, 120, 0.1) 0%, transparent 50%);
   }
   
-  .dark-theme & {
+  .dark & {
     background: linear-gradient(135deg, 
-      rgba(139, 92, 246, 0.1) 0%, 
-      rgba(59, 130, 246, 0.1) 100%);
+      rgba(196, 167, 106, 0.1) 0%, 
+      rgba(211, 182, 120, 0.1) 100%);
   }
 }
 
@@ -771,8 +771,8 @@ main {
   position: relative;
   z-index: 1;
   
-  .dark-theme & {
-    background: #1e293b;
+  .dark & {
+    background: var(--color-bg);
     box-shadow: 0 8px 25px rgba(0, 0, 0, 0.3);
   }
 }
@@ -780,20 +780,20 @@ main {
 .company-logo-placeholder {
   width: 120px;
   height: 120px;
-  background: linear-gradient(135deg, #8b5cf6 0%, #7c3aed 100%);
+  background: linear-gradient(135deg, var(--color-accent) 0%, var(--color-accent-hover) 100%);
   border-radius: 16px;
   display: flex;
   align-items: center;
   justify-content: center;
   color: white;
   font-size: 3rem;
-  box-shadow: 0 8px 25px rgba(139, 92, 246, 0.3);
+  box-shadow: 0 8px 25px rgba(196, 167, 106, 0.3);
   position: relative;
   z-index: 1;
   
-  .dark-theme & {
-    background: linear-gradient(135deg, #60a5fa 0%, #3b82f6 100%);
-    box-shadow: 0 8px 25px rgba(96, 165, 250, 0.3);
+  .dark & {
+    background: linear-gradient(135deg, var(--color-accent) 0%, var(--color-accent-hover) 100%);
+    box-shadow: 0 8px 25px rgba(196, 167, 106, 0.3);
   }
 }
 
@@ -811,7 +811,7 @@ main {
   color: var(--text-primary);
   margin: 0;
   
-  .dark-theme & {
+  .dark & {
     color: #f8fafc;
   }
 }
@@ -832,8 +832,8 @@ main {
       color: var(--primary-color);
       font-size: 0.75rem;
       
-      .dark-theme & {
-        color: #60a5fa;
+      .dark & {
+        color: var(--color-accent);
       }
     }
   }
@@ -845,7 +845,7 @@ main {
   line-height: 1.6;
   margin: 0;
   
-  .dark-theme & {
+  .dark & {
     color: #cbd5e1;
   }
 }
@@ -857,8 +857,8 @@ main {
   padding-top: 1rem;
   border-top: 1px solid rgba(0, 0, 0, 0.05);
   
-  .dark-theme & {
-    border-top-color: rgba(139, 92, 246, 0.2);
+  .dark & {
+    border-top-color: rgba(196, 167, 106, 0.2);
   }
   
   .applications-count {
@@ -872,8 +872,8 @@ main {
     i {
       color: var(--primary-color);
       
-      .dark-theme & {
-        color: #60a5fa;
+      .dark & {
+        color: var(--color-accent);
       }
     }
   }
@@ -885,8 +885,8 @@ main {
   padding: 1rem;
   border-top: 1px solid rgba(0, 0, 0, 0.05);
   
-  .dark-theme & {
-    border-top-color: rgba(139, 92, 246, 0.2);
+  .dark & {
+    border-top-color: rgba(196, 167, 106, 0.2);
   }
   
   .apply-btn {
@@ -1016,9 +1016,9 @@ main {
 
 // Empty State
 .empty-state-modern {
-  background: rgba(255, 255, 255, 0.8);
+  background: var(--color-surface);
   backdrop-filter: blur(20px);
-  border: 1px solid rgba(255, 255, 255, 0.3);
+  border: 1px solid var(--color-border);
   border-radius: 20px;
   padding: 3rem 2rem;
   text-align: center;
@@ -1026,12 +1026,12 @@ main {
     0 10px 40px rgba(0, 0, 0, 0.08),
     0 0 0 1px rgba(255, 255, 255, 0.1);
   
-  .dark-theme & {
-    background: rgba(30, 41, 59, 0.8);
-    border-color: rgba(139, 92, 246, 0.2);
+  .dark & {
+    background: #242424 !important;
+    border-color: rgba(196, 167, 106, 0.2);
     box-shadow: 
       0 10px 40px rgba(0, 0, 0, 0.3),
-      0 0 0 1px rgba(139, 92, 246, 0.1);
+      0 0 0 1px rgba(196, 167, 106, 0.1);
   }
 }
 
@@ -1041,9 +1041,9 @@ main {
   border: 1px solid var(--border-primary);
   transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
   
-  .dark-theme & {
-    background: linear-gradient(135deg, #1e293b 0%, #1a2332 100%) !important;
-    border-color: #334155 !important;
+  .dark & {
+    background: var(--color-bg) !important;
+    border-color: var(--color-border) !important;
     box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
   }
   
@@ -1051,9 +1051,9 @@ main {
     box-shadow: 0 4px 12px var(--shadow-medium);
     transform: translateY(-2px);
     
-    .dark-theme & {
+    .dark & {
       box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3), 0 0 30px rgba(96, 165, 250, 0.08) !important;
-      border-color: #475569 !important;
+      border-color: var(--color-border) !important;
     }
   }
 }
@@ -1150,7 +1150,7 @@ main {
     justify-content: center;
     backdrop-filter: blur(2px);
     
-    .dark-theme & {
+    .dark & {
       background: rgba(15, 23, 42, 0.9);
     }
   }
@@ -1166,15 +1166,15 @@ main {
     display: flex;
     align-items: center;
     gap: 0.5rem;
-    background: linear-gradient(135deg, #ffffff 0%, #f8fafc 100%) !important;
+   // background: linear-gradient(135deg, #ffffff 0%, #f8fafc 100%) !important;
     border: 1px solid var(--border-primary) !important;
     border-radius: 12px !important;
     padding: 0.5rem 1rem !important;
     box-shadow: 0 4px 6px var(--shadow-light) !important;
     transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1) !important;
     
-    .dark-theme & {
-      background: linear-gradient(135deg, #1e2433 0%, #252b3d 100%) !important;
+    .dark & {
+      background: var(--color-bg) !important;
       border: 1px solid rgba(245, 158, 11, 0.2) !important;
       box-shadow: 
         0 4px 6px rgba(0, 0, 0, 0.3),
@@ -1199,7 +1199,7 @@ main {
       align-items: center !important;
       justify-content: center !important;
       
-      .dark-theme & {
+      .dark & {
         color: #cbd5e1 !important;
         
         &:hover {
@@ -1210,7 +1210,7 @@ main {
         
         &.p-highlight {
           background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%) !important;
-          color: #ffffff !important;
+          //color: #ffffff !important;
           box-shadow: 0 2px 8px rgba(245, 158, 11, 0.3) !important;
         }
       }
@@ -1230,7 +1230,7 @@ main {
   }
   
   .p-dropdown {
-    background: linear-gradient(135deg, #1e2433 0%, #252b3d 100%) !important;
+    background: var(--color-bg) !important;
     border: 1px solid rgba(245, 158, 11, 0.2) !important;
     border-radius: 8px !important;
     padding: 0.5rem 0.75rem !important;
@@ -1239,7 +1239,7 @@ main {
     transition: all 0.2s ease !important;
     
     .p-dropdown-label {
-      color: #f8fafc !important;
+      //color: #f8fafc !important;
       font-weight: 500 !important;
       font-size: 0.875rem !important;
     }
@@ -1263,7 +1263,7 @@ main {
   }
   
   .p-dropdown-panel {
-    background: linear-gradient(135deg, #1e2433 0%, #252b3d 100%) !important;
+    background: var(--color-bg) !important;
     border: 1px solid rgba(245, 158, 11, 0.2) !important;
     border-radius: 8px !important;
     box-shadow: 0 8px 25px rgba(0, 0, 0, 0.4) !important;
@@ -1334,37 +1334,49 @@ main {
 
 // Force override job card backgrounds
 :host ::ng-deep .job-card {
-  background: #F8F3E7 !important; /* Force cream color */
+  background: var(--color-surface) !important; /* Use theme variable for light mode */
 }
 
-:host ::ng-deep .dark .job-card {
+// Dark mode - only override when in dark mode
+:host ::ng-deep .dark .job-card,
+:host ::ng-deep html.dark .job-card,
+:host ::ng-deep body.dark .job-card {
   background: #242424 !important; /* Force dark color */
 }
 
 // Force override premium results header background
 :host ::ng-deep .premium-results-header {
-  background: #F8F3E7 !important; /* Force cream color */
+  background: var(--color-surface) !important; /* Use theme variable for light mode */
 }
 
-:host ::ng-deep .dark .premium-results-header {
+// Dark mode - only override when in dark mode
+:host ::ng-deep .dark .premium-results-header,
+:host ::ng-deep html.dark .premium-results-header,
+:host ::ng-deep body.dark .premium-results-header {
   background: #242424 !important; /* Force dark color */
 }
 
 // Force override empty state background
 :host ::ng-deep .empty-state-modern {
-  background: #F8F3E7 !important; /* Force cream color */
+  background: var(--color-surface) !important; /* Use theme variable for light mode */
 }
 
-:host ::ng-deep .dark .empty-state-modern {
+// Dark mode - only override when in dark mode
+:host ::ng-deep .dark .empty-state-modern,
+:host ::ng-deep html.dark .empty-state-modern,
+:host ::ng-deep body.dark .empty-state-modern {
   background: #242424 !important; /* Force dark color */
 }
 
 // Force override job skeleton background
 :host ::ng-deep .job-skeleton {
-  background: #F8F3E7 !important; /* Force cream color */
+  background: var(--color-surface) !important; /* Use theme variable for light mode */
 }
 
-:host ::ng-deep .dark .job-skeleton {
+// Dark mode - only override when in dark mode
+:host ::ng-deep .dark .job-skeleton,
+:host ::ng-deep html.dark .job-skeleton,
+:host ::ng-deep body.dark .job-skeleton {
   background: #242424 !important; /* Force dark color */
 }
 

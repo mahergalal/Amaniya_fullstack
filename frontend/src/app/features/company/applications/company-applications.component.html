@@ -25,7 +25,7 @@
               <i class="pi pi-users text-white text-xl"></i>
             </div>
             <div class="stat-content">
-              <div class="stat-number text-3xl font-bold text-gray-900 mb-1">{{ totalLoaded() }}</div>
+              <div class="stat-number text-3xl font-bold text-gray-900 mb-1">{{ totalRecords() }}</div>
               <div class="stat-label text-gray-600 mb-2">Total Applications</div>
               <div class="stat-change positive flex items-center text-sm text-green-600">
                 <i class="pi pi-arrow-up mr-1"></i>
@@ -165,10 +165,7 @@
               <div class="flex items-center gap-4">
                 @if (!isLoading()) {
                   <span class="text-sm text-gray-600">
-                    Showing {{ totalLoaded() }} applications
-                    @if (hasMore()) {
-                      (more available)
-                    }
+                    Showing {{ applications().length }} of {{ totalRecords() }} applications
                   </span>
                 }
               </div>
@@ -218,18 +215,16 @@
               }
             </div>
 
-            <!-- Load More Button -->
-            @if (hasMore()) {
-              <div class="flex justify-center mt-8">
-                <button 
-                  pButton 
-                  label="Load More Applications" 
-                  icon="pi pi-chevron-down"
-                  [loading]="isLoading()"
-                  [disabled]="isLoading()"
-                  (click)="loadMoreApplications()"
-                  class="px-8 py-3">
-                </button>
+            <!-- Pagination -->
+            @if (totalRecords() > 0 && (totalRecords() > perPage() || applications().length >= perPage())) {
+              <div class="flex justify-center">
+                <p-paginator 
+                  [first]="(currentPage() - 1) * perPage()"
+                  [rows]="perPage()"
+                  [totalRecords]="totalRecords() || applications().length"
+                  [rowsPerPageOptions]="[12, 24, 48]"
+                  (onPageChange)="onPageChange($event)">
+                </p-paginator>
               </div>
             }
           } @else {

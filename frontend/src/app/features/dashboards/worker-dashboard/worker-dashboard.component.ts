@@ -21,7 +21,8 @@ import { AuthService } from '../../../core/services/auth.service';
 import { JobService } from '../../../core/services/job.service';
 import { ApplicationService } from '../../../core/services/application.service';
 import { WorkerProfileService } from '../../../core/services/worker-profile.service';
-import { Job, Application, WorkerProfile } from '../../../core/models';
+import { NotificationService, Notification } from '../../../core/services/notification.service';
+import { Job, Application, WorkerProfile, JobCategoryOptions } from '../../../core/models';
 import { FormattingUtil } from '../../../core/utils/formatting.util';
 
 @Component({
@@ -58,6 +59,7 @@ export class WorkerDashboardComponent implements OnInit {
   jobService = inject(JobService);
   applicationService = inject(ApplicationService);
   profileService = inject(WorkerProfileService);
+  notificationService = inject(NotificationService);
 
   user = this.authService.currentUser;
   profile = this.profileService.profile;
@@ -66,6 +68,7 @@ export class WorkerDashboardComponent implements OnInit {
   profileBasedJobs = signal<Job[]>([]);
   appliedJobs = signal<Job[]>([]);
   alertJobs = signal<Job[]>([]);
+  notifications = signal<Notification[]>([]);
   statistics = signal<any>(null);
   isLoading = signal<boolean>(false);
   
@@ -75,8 +78,13 @@ export class WorkerDashboardComponent implements OnInit {
   
   // Popular locations for dropdown
   popularLocations = [
-    'UAE', 'Saudi Arabia', 'Qatar', 'Kuwait', 'Oman', 'Bahrain',
-    'Abu Dhabi', 'Dubai', 'Sharjah', 'Riyadh', 'Doha', 'Kuwait City'
+    'UAE', 'Saudi Arabia', 'Qatar', 'Kuwait', 'Oman', 'Bahrain','Yemen'
+  ];
+
+  // Job categories for dropdown
+  jobCategories = [
+    { label: 'All Categories', value: null },
+    ...JobCategoryOptions
   ];
   
   // Mock data for demonstration
@@ -173,14 +181,15 @@ export class WorkerDashboardComponent implements OnInit {
   initializeForm(): void {
     this.searchForm = this.fb.group({
       keyword: [''],
-      location: ['']
+      location: [''],
+      category: [null]
     });
   }
 
   loadDashboardData(): void {
     this.isLoading.set(true);
     let completedRequests = 0;
-    const totalRequests = 5;
+    const totalRequests = 6;
 
     const checkCompletion = () => {
       completedRequests++;
@@ -297,6 +306,26 @@ export class WorkerDashboardComponent implements OnInit {
         checkCompletion();
       }
     });
+
+    // Load notifications
+    this.notificationService.getNotifications({ per_page: 50 }).subscribe({
+      next: (response) => {
+        if (response.success && response.data) {
+          const notifications = Array.isArray(response.data) ? response.data : [];
+          this.notifications.set(notifications);
+          this.notificationService.notifications.set(notifications);
+          // Update unread count
+          const unreadCount = notifications.filter(n => !n.is_read).length;
+          this.notificationService.unreadCount.set(unreadCount);
+          console.log('Notifications loaded:', notifications);
+        }
+        checkCompletion();
+      },
+      error: (error) => {
+        console.error('Error loading notifications:', error);
+        checkCompletion();
+      }
+    });
   }
 
   viewJobDetails(jobId: number): void {
@@ -306,15 +335,21 @@ export class WorkerDashboardComponent implements OnInit {
   onSearch(): void {
     if (this.searchForm.valid) {
       const searchData = this.searchForm.value;
+      const queryParams: any = {};
+      
       if (searchData.keyword?.trim()) {
-        // Navigate to job search with query parameters
+        queryParams.q = searchData.keyword;
+      }
+      if (searchData.location) {
+        queryParams.location = searchData.location;
+      }
+      if (searchData.category) {
+        queryParams.category = searchData.category;
+      }
+      
+      if (Object.keys(queryParams).length > 0) {
         console.log('Searching for:', searchData);
-        this.router.navigate(['/jobs'], { 
-          queryParams: { 
-            q: searchData.keyword, 
-            location: searchData.location || ''
-          } 
-        });
+        this.router.navigate(['/jobs'], { queryParams });
       }
     }
   }
@@ -707,6 +742,74 @@ export class WorkerDashboardComponent implements OnInit {
 
   formatIndustry(industry: string | undefined): string {
     return FormattingUtil.formatIndustry(industry);
+  }
+
+  getNotificationsCount(): number {
+    return this.notifications().length;
+  }
+
+  getUnreadNotificationsCount(): number {
+    return this.notifications().filter(n => !n.is_read).length;
+  }
+
+  markNotificationAsRead(notification: Notification): void {
+    if (!notification.is_read) {
+      this.notificationService.markAsRead(notification.id).subscribe({
+        next: () => {
+          // Update local state
+          this.notifications.update(notifications => 
+            notifications.map(n => n.id === notification.id ? { ...n, is_read: true } : n)
+          );
+          // Update service state
+          this.notificationService.notifications.update(notifications => 
+            notifications.map(n => n.id === notification.id ? { ...n, is_read: true } : n)
+          );
+          // Update unread count
+          const unreadCount = this.notifications().filter(n => !n.is_read).length;
+          this.notificationService.unreadCount.set(unreadCount);
+        },
+        error: (error) => {
+          console.error('Error marking notification as read:', error);
+        }
+      });
+    }
+  }
+
+  getNotificationIcon(type: string): string {
+    const iconMap: { [key: string]: string } = {
+      'application_status_update': 'pi-check-circle',
+      'new_job_posting': 'pi-briefcase',
+      'job_match': 'pi-star',
+      'welcome': 'pi-info-circle',
+      'system_maintenance': 'pi-cog',
+      'job_closed': 'pi-times-circle'
+    };
+    return iconMap[type] || 'pi-bell';
+  }
+
+  formatNotificationType(type: string): string {
+    return type
+      .replace(/_/g, ' ')
+      .replace(/\b\w/g, (char) => char.toUpperCase());
+  }
+
+  getNotificationSeverity(type: string): 'success' | 'info' | 'warning' | 'danger' | 'secondary' | 'contrast' {
+    const severityMap: { [key: string]: 'success' | 'info' | 'warning' | 'danger' | 'secondary' | 'contrast' } = {
+      'application_status_update': 'success',
+      'new_job_posting': 'info',
+      'job_match': 'warning',
+      'welcome': 'info',
+      'system_maintenance': 'warning',
+      'job_closed': 'danger'
+    };
+    return severityMap[type] || 'secondary';
+  }
+
+  handleNotificationClick(notification: Notification): void {
+    this.markNotificationAsRead(notification);
+    if (notification.action_url) {
+      this.router.navigateByUrl(notification.action_url);
+    }
   }
 }
 

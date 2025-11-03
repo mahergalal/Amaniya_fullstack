@@ -62,11 +62,10 @@ export class CompanyApplicationsComponent implements OnInit {
   applications = signal<Application[]>([]);
   isLoading = signal<boolean>(false);
   
-  // Cursor-based pagination (like company jobs)
-  nextCursor = signal<number | null>(null);
-  hasMore = signal<boolean>(true);
+  // Page-based pagination (like jobs page)
+  currentPage = signal<number>(1);
   perPage = signal<number>(12);
-  totalLoaded = signal<number>(0);
+  totalRecords = signal<number>(0);
 
   // Company info
   currentUser = this.authService.currentUser;
@@ -107,21 +106,21 @@ export class CompanyApplicationsComponent implements OnInit {
     });
   }
 
-  loadApplications(reset: boolean = true): void {
+  loadApplications(): void {
     this.isLoading.set(true);
     
     const formValue = this.filterForm.value;
     
-    // Use cursor-based pagination (like company jobs)
-    const params = {
+    // Use page-based pagination (like jobs page)
+    const params: any = {
       search: formValue.search ? formValue.search.trim() : undefined,
       status: formValue.status,
       job_id: formValue.job_id,
-      per_page: this.perPage(),
-      cursor: reset ? undefined : this.nextCursor()
+      page: this.currentPage(),
+      per_page: this.perPage()
     };
 
-    // Remove empty values and handle null cursor
+    // Remove empty values
     Object.keys(params).forEach(key => {
       const typedKey = key as keyof typeof params;
       if (params[typedKey] === null || params[typedKey] === '' || params[typedKey] === undefined) {
@@ -137,23 +136,23 @@ export class CompanyApplicationsComponent implements OnInit {
         if (response && response.data) {
           // Handle nested data structure from API
           const applicationsData = response.data.data || response.data;
+          this.applications.set(applicationsData);
           
-          if (reset) {
-            // Reset the applications list
-            this.applications.set(applicationsData);
-            this.totalLoaded.set(applicationsData.length);
+          // Handle pagination metadata - check multiple possible locations
+          const meta = response.data.meta || response.meta;
+          const pagination = response.pagination || response.data.pagination;
+          
+          // Prioritize pagination.total as it contains the actual total record count
+          if (pagination && pagination.total) {
+            this.totalRecords.set(pagination.total);
+            console.log('Setting total records from pagination:', pagination.total);
+          } else if (meta) {
+            // Fallback to meta-based pagination
+            this.totalRecords.set(meta.total || meta.total_applications || applicationsData.length || 0);
+            this.currentPage.set(meta.current_page || 1);
           } else {
-            // Append to existing applications
-            const currentApplications = this.applications();
-            this.applications.set([...currentApplications, ...applicationsData]);
-            this.totalLoaded.set(this.totalLoaded() + applicationsData.length);
-          }
-          
-          // Handle cursor-based pagination metadata
-          const meta = response.meta;
-          if (meta) {
-            this.nextCursor.set(meta.next_cursor || null);
-            this.hasMore.set(meta.has_more || false);
+            // If no pagination info, use the length of data as fallback
+            this.totalRecords.set(applicationsData.length);
           }
         }
         this.isLoading.set(false);
@@ -171,11 +170,9 @@ export class CompanyApplicationsComponent implements OnInit {
   }
 
   onSearch(): void {
-    // Reset cursor-based pagination
-    this.nextCursor.set(null);
-    this.hasMore.set(true);
-    this.totalLoaded.set(0);
-    this.loadApplications(true);
+    // Reset to first page
+    this.currentPage.set(1);
+    this.loadApplications();
   }
 
   onClearFilters(): void {
@@ -187,10 +184,11 @@ export class CompanyApplicationsComponent implements OnInit {
     this.onSearch();
   }
 
-  loadMoreApplications(): void {
-    if (this.hasMore() && !this.isLoading()) {
-      this.loadApplications(false);
-    }
+  onPageChange(event: PaginatorState): void {
+    this.currentPage.set((event.page || 0) + 1);
+    this.perPage.set(event.rows || 12);
+    this.loadApplications();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
   onViewApplication(application: Application): void {

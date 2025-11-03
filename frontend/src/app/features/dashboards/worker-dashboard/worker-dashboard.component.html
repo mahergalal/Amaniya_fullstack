@@ -24,7 +24,7 @@
             <div class="flex flex-col md:flex-row gap-4">
               <div class="flex-1">
                 <div class="relative">
-                  <i class="pi pi-search absolute left-4 top-1/2 transform -translate-y-1/2 text-aman-text-secondary dark:text-aman-text-secondary-dark"></i>
+                  <i class="pi pi-search absolute left-4 top-1/2 transform -translate-y-1/2 text-aman-text-secondary dark:text-aman-text-secondary-dark z-10"></i>
                   <input 
                     pInputText 
                     formControlName="keyword"
@@ -32,13 +32,58 @@
                     class="w-full h-14 pl-12 pr-4 text-aman-text-primary dark:text-aman-text-primary-dark text-lg rounded-xl border-2 border-aman-border dark:border-aman-border-dark focus:border-aman-accent focus:ring-4 focus:ring-aman-accent/20 bg-aman-surface dark:bg-aman-surface-dark placeholder-aman-text-secondary dark:placeholder-aman-text-secondary-dark transition-all duration-200" />
                 </div>
               </div>
-              <div class="md:w-48 " >
+              <div class="md:w-56">
+                <p-dropdown 
+                  [options]="jobCategories"
+                  optionLabel="label"
+                  optionValue="value"
+                  placeholder="All Categories"
+                  formControlName="category"
+                  [showClear]="true"
+                  [appendTo]="'body'"
+                  class="modern-search-dropdown category-dropdown">
+                  <ng-template pTemplate="selectedItem" let-selectedOption>
+                    @if (selectedOption) {
+                      <div class="flex items-center gap-2">
+                        <i class="pi pi-tags text-aman-text-secondary"></i>
+                        <span>{{ selectedOption.label }}</span>
+                      </div>
+                    } @else {
+                      <span>All Categories</span>
+                    }
+                  </ng-template>
+                  <ng-template pTemplate="item" let-option>
+                    <div class="flex items-center gap-2 py-2">
+                      <i class="pi pi-tags text-aman-text-secondary"></i>
+                      <span>{{ option.label }}</span>
+                    </div>
+                  </ng-template>
+                </p-dropdown>
+              </div>
+              <div class="md:w-48">
                 <p-dropdown 
                   [options]="popularLocations"
                   placeholder="Location"
                   formControlName="location"
-                  styleClass="w-full h-14 bg-aman-surface dark:bg-aman-surface-dark border-aman-border dark:border-aman-border-dark text-aman-text-primary dark:text-aman-text-primary-dark"
-                  class="location-dropdown">
+                  [showClear]="true"
+                  [appendTo]="'body'"
+                  class="modern-search-dropdown location-dropdown">
+                  <ng-template pTemplate="selectedItem" let-selectedOption>
+                    @if (selectedOption) {
+                      <div class="flex items-center gap-2">
+                        <i class="pi pi-map-marker text-aman-text-secondary"></i>
+                        <span>{{ selectedOption }}</span>
+                      </div>
+                    } @else {
+                      <span>Location</span>
+                    }
+                  </ng-template>
+                  <ng-template pTemplate="item" let-option>
+                    <div class="flex items-center gap-2 py-2">
+                      <i class="pi pi-map-marker text-aman-text-secondary"></i>
+                      <span>{{ option }}</span>
+                    </div>
+                  </ng-template>
                 </p-dropdown>
               </div>
               <button 
@@ -230,19 +275,47 @@
                 </div>
               </p-tabPanel>
               
-              <p-tabPanel header="Alerts (0)">
-                <div class="text-center py-12">
-                  <div class="w-20 h-20 bg-primary-gold rounded-full flex items-center justify-center mx-auto mb-6">
-                    <i class="pi pi-bell text-white text-2xl"></i>
-                  </div>
-                  <h3 class="text-xl font-bold text-gray-900 dark:text-aman-text-primary-dark mb-2">No Job Alerts Yet</h3>
-                  <p class="text-gray-600 dark:text-aman-text-secondary-dark mb-6 max-w-md mx-auto">Set up personalized job alerts to get notified about new opportunities that match your criteria.</p>
-                  <button 
-                    pButton 
-                    label="Create Job Alert" 
-                    icon="pi pi-plus"
-                    class="bg-primary-gold text-white px-8 py-3 rounded-xl font-semibold shadow-lg hover:shadow-xl transition-all duration-200 transform hover:-translate-y-0.5">
-                  </button>
+              <p-tabPanel [header]="'Alerts (' + getNotificationsCount() + ')'">
+                <div class="space-y-4">
+                  @if (notifications().length === 0) {
+                    <div class="text-center py-12">
+                      <div class="w-20 h-20 bg-primary-gold rounded-full flex items-center justify-center mx-auto mb-6">
+                        <i class="pi pi-bell text-white text-2xl"></i>
+                      </div>
+                      <h3 class="text-xl font-bold text-gray-900 dark:text-aman-text-primary-dark mb-2">No Notifications Yet</h3>
+                      <p class="text-gray-600 dark:text-aman-text-secondary-dark mb-6 max-w-md mx-auto">You'll see notifications here when there are updates about your applications or new job opportunities.</p>
+                    </div>
+                  } @else {
+                    @for (notification of notifications(); track notification.id) {
+                      <div 
+                        class="theme-card rounded-xl p-6 hover:shadow-xl hover:border-gold transition-all duration-300 cursor-pointer transform hover:-translate-y-1"
+                        [class.opacity-75]="notification.is_read"
+                        (click)="handleNotificationClick(notification)">
+                        <div class="flex items-start gap-4">
+                          <div class="w-12 h-12 bg-primary-gold rounded-lg flex items-center justify-center flex-shrink-0">
+                            <i [class]="getNotificationIcon(notification.type) + ' text-white text-lg'"></i>
+                          </div>
+                          <div class="flex-1 min-w-0">
+                            <div class="flex items-start justify-between mb-2">
+                              <h3 class="font-bold text-lg text-gray-900 dark:text-aman-text-primary-dark">{{ notification.title }}</h3>
+                              @if (!notification.is_read) {
+                                <span class="w-2 h-2 bg-primary-gold rounded-full flex-shrink-0 mt-2"></span>
+                              }
+                            </div>
+                            <p class="text-gray-600 dark:text-aman-text-secondary-dark mb-3">{{ notification.message }}</p>
+                            <div class="flex items-center justify-between">
+                              <span class="text-xs text-gray-500 dark:text-aman-text-secondary-dark">{{ notification.created_at | date:'dd MMM yyyy, h:mm a' }}</span>
+                              <p-tag 
+                                [value]="formatNotificationType(notification.type)" 
+                                [severity]="getNotificationSeverity(notification.type)"
+                                styleClass="text-xs">
+                              </p-tag>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    }
+                  }
                 </div>
               </p-tabPanel>
             </p-tabView>
@@ -256,16 +329,16 @@
         <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
           <div class="group  dark:bg-aman-surface-dark rounded-2xl shadow-lg border border-gray-200 dark:border-aman-border-dark p-8 text-center hover:shadow-xl transition-all duration-300 transform hover:-translate-y-1">
             <div class="w-16 h-16 bg-gradient-to-r from-yellow-500 to-yellow-600 rounded-2xl flex items-center justify-center mx-auto mb-6 group-hover:scale-110 transition-transform duration-300">
-              <i class="pi pi-lightbulb text-white text-2xl"></i>
+              <i class="pi pi-bell text-white text-2xl"></i>
             </div>
-            <h3 class="text-xl font-bold text-gray-900 dark:text-aman-text-primary-dark mb-3">Create Job Alert</h3>
-            <p class="text-gray-600 dark:text-aman-text-secondary-dark mb-6">Get notified about new opportunities that match your criteria</p>
-              <button 
-                pButton 
-              label="Set Up Alert" 
-                icon="pi pi-plus"
-              class="compact-icon w-full bg-gradient-to-r from-yellow-500 to-yellow-600 hover:from-yellow-600 hover:to-yellow-700 text-white py-3 rounded-xl font-semibold shadow-lg hover:shadow-xl transition-all duration-200">
-              </button>
+            <h3 class="text-xl font-bold text-gray-900 dark:text-aman-text-primary-dark mb-3">Notifications</h3>
+            <div class="text-3xl font-bold text-yellow-600 dark:text-yellow-400 mb-2">{{ getNotificationsCount() }}</div>
+            <p class="text-gray-600 dark:text-aman-text-secondary-dark mb-2">Total notifications</p>
+            @if (getUnreadNotificationsCount() > 0) {
+              <p class="text-sm text-primary-gold font-semibold mb-6">{{ getUnreadNotificationsCount() }} unread</p>
+            } @else {
+              <p class="text-sm text-gray-500 mb-6">All read</p>
+            }
            </div>
           
           <div class="group  dark:bg-aman-surface-dark rounded-2xl shadow-lg border border-gray-200 dark:border-aman-border-dark p-8 text-center hover:shadow-xl transition-all duration-300 transform hover:-translate-y-1">

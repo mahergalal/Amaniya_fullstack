@@ -43,11 +43,11 @@
     left: 0;
     right: 0;
     height: 4px;
-    background: linear-gradient(90deg, #3b82f6, #8b5cf6, #06b6d4);
+    background: linear-gradient(90deg, var(--color-accent), var(--color-accent-hover), var(--color-accent));
     
-    .dark-theme & {
-      background: linear-gradient(90deg, #8b5cf6, #a78bfa, #06b6d4);
-      box-shadow: 0 0 10px rgba(139, 92, 246, 0.3);
+    .dark & {
+      background: linear-gradient(90deg, var(--color-accent), var(--color-accent-hover), var(--color-accent));
+      box-shadow: 0 0 10px rgba(196, 167, 106, 0.3);
     }
   }
 }
@@ -56,9 +56,9 @@
   padding: 2rem 2rem 1rem;
   border-bottom: 1px solid var(--border-primary);
   
-  .dark-theme & {
-    border-bottom-color: rgba(139, 92, 246, 0.3);
-    background: linear-gradient(135deg, rgba(139, 92, 246, 0.08) 0%, transparent 100%);
+  .dark & {
+    border-bottom-color: rgba(196, 167, 106, 0.3);
+    background: linear-gradient(135deg, rgba(196, 167, 106, 0.08) 0%, transparent 100%);
   }
   
   .filter-title {
@@ -70,18 +70,18 @@
     color: var(--text-primary);
     margin: 0 0 0.5rem 0;
     
-    .dark-theme & {
+    .dark & {
       color: #f8fafc;
-      text-shadow: 0 0 10px rgba(139, 92, 246, 0.2);
+      text-shadow: 0 0 10px rgba(196, 167, 106, 0.2);
     }
     
     i {
       color: var(--primary-color);
       font-size: 1.1rem;
       
-      .dark-theme & {
-        color: #8b5cf6;
-        text-shadow: 0 0 8px rgba(139, 92, 246, 0.4);
+      .dark & {
+        color: var(--color-accent);
+        text-shadow: 0 0 8px rgba(196, 167, 106, 0.4);
       }
     }
   }
@@ -92,7 +92,7 @@
     margin: 0;
     font-weight: 500;
     
-    .dark-theme & {
+    .dark & {
       color: #cbd5e1;
     }
   }
@@ -135,9 +135,9 @@
     transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
     outline: none;
     
-    .dark-theme & {
-      background: linear-gradient(135deg, #1e2433 0%, #252b3d 100%);
-      border: 2px solid rgba(139, 92, 246, 0.2);
+    .dark & {
+      background: var(--color-bg) !important;
+      border: 2px solid rgba(196, 167, 106, 0.2);
       color: #f8fafc;
     }
     
@@ -146,9 +146,9 @@
       transform: translateY(-1px);
       box-shadow: 0 4px 12px var(--shadow-light);
       
-      .dark-theme & {
-        border-color: rgba(139, 92, 246, 0.3);
-        box-shadow: 0 4px 12px rgba(139, 92, 246, 0.1);
+      .dark & {
+        border-color: rgba(196, 167, 106, 0.3);
+        box-shadow: 0 4px 12px rgba(196, 167, 106, 0.1);
       }
     }
     
@@ -159,13 +159,13 @@
         0 4px 12px var(--shadow-colored),
         0 0 0 3px var(--shadow-colored);
       
-      .dark-theme & {
-        background: linear-gradient(135deg, #252b3d 0%, #2a3142 100%);
-        border-color: #8b5cf6;
+      .dark & {
+        background: var(--color-surface) !important;
+        border-color: var(--color-accent);
         box-shadow: 
-          0 4px 12px rgba(139, 92, 246, 0.2),
-          0 0 0 3px rgba(139, 92, 246, 0.15),
-          0 0 20px rgba(139, 92, 246, 0.1);
+          0 4px 12px rgba(196, 167, 106, 0.2),
+          0 0 0 3px rgba(196, 167, 106, 0.15),
+          0 0 20px rgba(196, 167, 106, 0.1);
       }
     }
     
@@ -173,7 +173,7 @@
       color: var(--text-tertiary);
       font-weight: 400;
       
-      .dark-theme & {
+      .dark & {
         color: #94a3b8;
       }
     }
@@ -190,9 +190,9 @@
     transform: scaleX(0);
     transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
     
-    .dark-theme & {
-      background: linear-gradient(90deg, #8b5cf6, #7c3aed);
-      box-shadow: 0 0 10px rgba(139, 92, 246, 0.3);
+    .dark & {
+      background: linear-gradient(90deg, var(--color-accent), var(--color-accent-hover));
+      box-shadow: 0 0 10px rgba(196, 167, 106, 0.3);
     }
   }
   
@@ -222,17 +222,17 @@
       color: #ffffff;
       box-shadow: 0 4px 12px var(--shadow-colored);
       
-      .dark-theme & {
-        background: linear-gradient(135deg, #60a5fa, #3b82f6);
-        box-shadow: 0 4px 12px rgba(96, 165, 250, 0.3);
+      .dark & {
+        background: var(--color-accent) !important;
+        box-shadow: 0 4px 12px rgba(196, 167, 106, 0.3);
       }
       
       &:hover:not(:disabled) {
         transform: translateY(-2px);
         box-shadow: 0 8px 20px var(--shadow-colored);
         
-        .dark-theme & {
-          box-shadow: 0 8px 20px rgba(96, 165, 250, 0.4);
+        .dark & {
+          box-shadow: 0 8px 20px rgba(196, 167, 106, 0.4);
           filter: brightness(1.1);
         }
       }
@@ -248,9 +248,9 @@
       border: 2px solid var(--border-primary);
       color: var(--text-secondary);
       
-      .dark-theme & {
-        background: rgba(51, 65, 85, 0.5);
-        border-color: #475569;
+      .dark & {
+        background: var(--color-bg) !important;
+        border-color: var(--color-border);
         color: #cbd5e1;
       }
       
@@ -260,11 +260,11 @@
         transform: translateY(-2px);
         box-shadow: 0 4px 12px var(--shadow-light);
         
-        .dark-theme & {
-          background: rgba(71, 85, 105, 0.6);
-          border-color: #60a5fa;
-          color: #60a5fa;
-          box-shadow: 0 4px 12px rgba(96, 165, 250, 0.15);
+        .dark & {
+          background: var(--color-surface) !important;
+          border-color: var(--color-accent);
+          color: var(--color-accent);
+          box-shadow: 0 4px 12px rgba(196, 167, 106, 0.15);
         }
       }
     }
@@ -273,9 +273,9 @@
 
 // Premium Results Header
 .premium-results-header {
-  //background: rgba(255, 255, 255, 0.8);
+  background: var(--color-surface);
   backdrop-filter: blur(20px);
-  border: 1px solid rgba(255, 255, 255, 0.3);
+  border: 1px solid var(--color-border);
   border-radius: 20px;
   padding: 2rem;
   margin-bottom: 2rem;
@@ -283,12 +283,12 @@
     0 10px 40px rgba(0, 0, 0, 0.08),
     0 0 0 1px rgba(255, 255, 255, 0.1);
   
-  .dark-theme & {
-    background: rgba(30, 41, 59, 0.8);
-    border-color: rgba(139, 92, 246, 0.2);
+  .dark & {
+    background: #242424 !important;
+    border-color: rgba(196, 167, 106, 0.2);
     box-shadow: 
       0 10px 40px rgba(0, 0, 0, 0.3),
-      0 0 0 1px rgba(139, 92, 246, 0.1);
+      0 0 0 1px rgba(196, 167, 106, 0.1);
   }
 }
 
@@ -301,21 +301,21 @@
 }
 
 .company-skeleton {
-  background: rgba(255, 255, 255, 0.8);
+  background: var(--color-surface);
   backdrop-filter: blur(20px);
-  border: 1px solid rgba(255, 255, 255, 0.3);
+  border: 1px solid var(--color-border);
   border-radius: 20px;
   padding: 1.5rem;
   box-shadow: 
     0 10px 40px rgba(0, 0, 0, 0.08),
     0 0 0 1px rgba(255, 255, 255, 0.1);
   
-  .dark-theme & {
-    background: rgba(30, 41, 59, 0.8);
-    border-color: rgba(139, 92, 246, 0.2);
+  .dark & {
+    background: #242424 !important;
+    border-color: rgba(196, 167, 106, 0.2);
     box-shadow: 
       0 10px 40px rgba(0, 0, 0, 0.3),
-      0 0 0 1px rgba(139, 92, 246, 0.1);
+      0 0 0 1px rgba(196, 167, 106, 0.1);
   }
 }
 
@@ -342,34 +342,34 @@
     0 10px 40px rgba(0, 0, 0, 0.08),
     0 0 0 1px rgba(255, 255, 255, 0.1);
   
-  .dark-theme & {
-    background: rgba(30, 41, 59, 0.8);
-    border-color: rgba(139, 92, 246, 0.2);
+  .dark & {
+    background: #242424 !important;
+    border-color: var(--color-border) !important;
     box-shadow: 
       0 10px 40px rgba(0, 0, 0, 0.3),
-      0 0 0 1px rgba(139, 92, 246, 0.1);
+      0 0 0 1px rgba(196, 167, 106, 0.1);
   }
   
   &:hover {
     transform: translateY(-8px);
     box-shadow: 
       0 20px 60px rgba(0, 0, 0, 0.12),
-      0 0 0 1px rgba(139, 92, 246, 0.2);
-    border-color: rgba(139, 92, 246, 0.3);
+      0 0 0 1px rgba(196, 167, 106, 0.2);
+    border-color: var(--color-accent);
     
-    .dark-theme & {
+    .dark & {
       box-shadow: 
         0 20px 60px rgba(0, 0, 0, 0.4), 
-        0 0 40px rgba(139, 92, 246, 0.15);
-      border-color: rgba(139, 92, 246, 0.4);
+        0 0 40px rgba(196, 167, 106, 0.15);
+      border-color: var(--color-accent-hover);
     }
     
     .view-btn {
       background: linear-gradient(135deg, var(--primary-color), var(--primary-600));
       color: white;
       
-      .dark-theme & {
-        background: linear-gradient(135deg, #60a5fa, #3b82f6);
+      .dark & {
+        background: linear-gradient(135deg, var(--color-accent), var(--color-accent-hover));
       }
     }
   }
@@ -377,8 +377,8 @@
 
 .company-header {
   background: linear-gradient(135deg, 
-    rgba(139, 92, 246, 0.05) 0%, 
-    rgba(59, 130, 246, 0.05) 100%);
+    rgba(196, 167, 106, 0.05) 0%, 
+    rgba(211, 182, 120, 0.05) 100%);
   padding: 2rem;
   display: flex;
   align-items: center;
@@ -395,14 +395,14 @@
     right: 0;
     bottom: 0;
     background: 
-      radial-gradient(circle at 20% 20%, rgba(139, 92, 246, 0.1) 0%, transparent 50%),
-      radial-gradient(circle at 80% 80%, rgba(59, 130, 246, 0.1) 0%, transparent 50%);
+      radial-gradient(circle at 20% 20%, rgba(196, 167, 106, 0.1) 0%, transparent 50%),
+      radial-gradient(circle at 80% 80%, rgba(211, 182, 120, 0.1) 0%, transparent 50%);
   }
   
-  .dark-theme & {
+  .dark & {
     background: linear-gradient(135deg, 
-      rgba(139, 92, 246, 0.1) 0%, 
-      rgba(59, 130, 246, 0.1) 100%);
+      rgba(196, 167, 106, 0.1) 0%, 
+      rgba(211, 182, 120, 0.1) 100%);
   }
 }
 
@@ -417,8 +417,8 @@
   position: relative;
   z-index: 1;
   
-  .dark-theme & {
-    background: #1e293b;
+  .dark & {
+    background: var(--color-bg);
     box-shadow: 0 8px 25px rgba(0, 0, 0, 0.3);
   }
 }
@@ -426,20 +426,20 @@
 .company-logo-placeholder {
   width: 120px;
   height: 120px;
-  background: linear-gradient(135deg, #8b5cf6 0%, #7c3aed 100%);
+  background: linear-gradient(135deg, var(--color-accent) 0%, var(--color-accent-hover) 100%);
   border-radius: 16px;
   display: flex;
   align-items: center;
   justify-content: center;
   color: white;
   font-size: 3rem;
-  box-shadow: 0 8px 25px rgba(139, 92, 246, 0.3);
+  box-shadow: 0 8px 25px rgba(196, 167, 106, 0.3);
   position: relative;
   z-index: 1;
   
-  .dark-theme & {
-    background: linear-gradient(135deg, #60a5fa 0%, #3b82f6 100%);
-    box-shadow: 0 8px 25px rgba(96, 165, 250, 0.3);
+  .dark & {
+    background: linear-gradient(135deg, var(--color-accent) 0%, var(--color-accent-hover) 100%);
+    box-shadow: 0 8px 25px rgba(196, 167, 106, 0.3);
   }
 }
 
@@ -457,7 +457,7 @@
   color: var(--text-primary);
   margin: 0;
   
-  .dark-theme & {
+  .dark & {
     color: #f8fafc;
   }
 }
@@ -478,8 +478,8 @@
       color: var(--primary-color);
       font-size: 0.75rem;
       
-      .dark-theme & {
-        color: #60a5fa;
+      .dark & {
+        color: var(--color-accent);
       }
     }
   }
@@ -491,7 +491,7 @@
   line-height: 1.6;
   margin: 0;
   
-  .dark-theme & {
+  .dark & {
     color: #cbd5e1;
   }
 }
@@ -503,8 +503,8 @@
   padding-top: 1rem;
   border-top: 1px solid rgba(0, 0, 0, 0.05);
   
-  .dark-theme & {
-    border-top-color: rgba(139, 92, 246, 0.2);
+  .dark & {
+    border-top-color: rgba(196, 167, 106, 0.2);
   }
   
   .jobs-count {
@@ -518,8 +518,8 @@
     i {
       color: var(--primary-color);
       
-      .dark-theme & {
-        color: #60a5fa;
+      .dark & {
+        color: var(--color-accent);
       }
     }
   }
@@ -554,9 +554,9 @@
 
 // Empty State
 .empty-state-modern {
-  background: rgba(255, 255, 255, 0.8);
+  background: var(--color-surface);
   backdrop-filter: blur(20px);
-  border: 1px solid rgba(255, 255, 255, 0.3);
+  border: 1px solid var(--color-border);
   border-radius: 20px;
   padding: 3rem 2rem;
   text-align: center;
@@ -564,12 +564,12 @@
     0 10px 40px rgba(0, 0, 0, 0.08),
     0 0 0 1px rgba(255, 255, 255, 0.1);
   
-  .dark-theme & {
-    background: rgba(30, 41, 59, 0.8);
-    border-color: rgba(139, 92, 246, 0.2);
+  .dark & {
+    background: #242424 !important;
+    border-color: rgba(196, 167, 106, 0.2);
     box-shadow: 
       0 10px 40px rgba(0, 0, 0, 0.3),
-      0 0 0 1px rgba(139, 92, 246, 0.1);
+      0 0 0 1px rgba(196, 167, 106, 0.1);
   }
 }
 
@@ -602,12 +602,12 @@
     box-shadow: 0 4px 6px var(--shadow-light);
     transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
     
-    .dark-theme & {
-      background: linear-gradient(135deg, #1e2433 0%, #252b3d 100%);
-      border: 1px solid rgba(139, 92, 246, 0.2);
+    .dark & {
+      background: var(--color-bg) !important;
+      border: 1px solid rgba(196, 167, 106, 0.2);
       box-shadow: 
         0 4px 6px rgba(0, 0, 0, 0.3),
-        0 0 20px rgba(139, 92, 246, 0.1);
+        0 0 20px rgba(196, 167, 106, 0.1);
     }
     
     .p-paginator-page,
@@ -625,18 +625,18 @@
       min-width: 2.5rem;
       height: 2.5rem;
       
-      .dark-theme & {
+      .dark & {
         color: #cbd5e1;
         
         &:hover {
-          background: rgba(139, 92, 246, 0.1);
-          color: #a78bfa;
+          background: rgba(196, 167, 106, 0.1);
+          color: var(--color-accent-hover);
         }
         
         &.p-highlight {
-          background: linear-gradient(135deg, #8b5cf6 0%, #7c3aed 100%);
-          color: #ffffff;
-          box-shadow: 0 2px 8px rgba(139, 92, 246, 0.3);
+          background: linear-gradient(135deg, var(--color-accent) 0%, var(--color-accent-hover) 100%);
+          color: #1A1A1A;
+          box-shadow: 0 2px 8px rgba(196, 167, 106, 0.3);
         }
       }
       
@@ -685,19 +685,25 @@
 
 // Force override company card backgrounds
 :host ::ng-deep .company-card {
-  background: #F8F3E7 !important; /* Force cream color */
+  background: var(--color-surface) !important; /* Use theme variable for light mode */
 }
 
-:host ::ng-deep .dark .company-card {
+// Dark mode - only override when in dark mode
+:host ::ng-deep .dark .company-card,
+:host ::ng-deep html.dark .company-card,
+:host ::ng-deep body.dark .company-card {
   background: #242424 !important; /* Force dark color */
 }
 
 // Force override premium results header background
 :host ::ng-deep .premium-results-header {
-  background: #F8F3E7 !important; /* Force cream color */
+  background: var(--color-surface) !important; /* Use theme variable for light mode */
 }
 
-:host ::ng-deep .dark .premium-results-header {
+// Dark mode - only override when in dark mode
+:host ::ng-deep .dark .premium-results-header,
+:host ::ng-deep html.dark .premium-results-header,
+:host ::ng-deep body.dark .premium-results-header {
   background: #242424 !important; /* Force dark color */
 }
 

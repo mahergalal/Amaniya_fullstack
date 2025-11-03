@@ -19,7 +19,7 @@ import { MessageService } from 'primeng/api';
 import { DividerModule } from 'primeng/divider';
 import { PanelModule } from 'primeng/panel';
 import { ChipsModule } from 'primeng/chips';
-import { PaginatorModule } from 'primeng/paginator';
+import { PaginatorModule, PaginatorState } from 'primeng/paginator';
 
 // Components
 import { HeaderComponent } from '../../shared/components/header/header.component';
@@ -107,6 +107,8 @@ export class TawteenComponent implements OnInit, AfterViewInit {
   // Pagination
   currentPage = signal<number>(1);
   pageSize = signal<number>(12);
+  perPage = signal<number>(12);
+  totalRecords = signal<number>(0);
   paginationInfo = signal<PaginationInfo | null>(null);
 
   // Form
@@ -384,8 +386,10 @@ export class TawteenComponent implements OnInit, AfterViewInit {
           if (response.pagination) {
             this.paginationInfo.set(response.pagination);
             this.totalWorkers.set(response.pagination.total);
+            this.totalRecords.set(response.pagination.total);
           } else {
             this.totalWorkers.set(workerData.length);
+            this.totalRecords.set(workerData.length);
           }
           
           console.log('Tawteen workers set:', this.workers());
@@ -500,10 +504,12 @@ export class TawteenComponent implements OnInit, AfterViewInit {
     return category ? category.label : value;
   }
 
-  onPageChange(event: any): void {
-    this.currentPage.set(event.page + 1); // PrimeNG paginator is 0-based
-    this.pageSize.set(event.rows);
+  onPageChange(event: PaginatorState): void {
+    this.currentPage.set((event.page || 0) + 1); // PrimeNG paginator is 0-based
+    this.pageSize.set(event.rows || 12);
+    this.perPage.set(event.rows || 12);
     this.loadWorkers();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
   getWorkerDisplayName(worker: WorkerProfile): string {

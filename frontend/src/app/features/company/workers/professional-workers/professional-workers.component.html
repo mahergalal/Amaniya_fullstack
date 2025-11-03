@@ -584,52 +584,18 @@
             </div>
           </div>
 
-          <!-- Numbered Pagination -->
-          <div class="pagination-container" *ngIf="!isLoading() && !error() && workers().length > 0">
-            <div class="pagination-info">
-              <p class="results-count">
-                Showing {{ workers().length }} of {{ totalWorkers() }} skilled professionals
-              </p>
-              <p class="page-info">
-                Page {{ getCurrentPage() }} of {{ getLastPage() }}
-              </p>
+          <!-- Pagination -->
+          @if (totalRecords() > perPage()) {
+            <div class="flex justify-center">
+              <p-paginator 
+                [first]="(currentPage() - 1) * perPage()"
+                [rows]="perPage()"
+                [totalRecords]="totalRecords()"
+                [rowsPerPageOptions]="[12, 24, 48]"
+                (onPageChange)="onPageChange($event)">
+              </p-paginator>
             </div>
-            
-            <div class="pagination-controls" *ngIf="getLastPage() > 1">
-              <!-- Previous Button -->
-              <button 
-                class="pagination-btn prev-btn"
-                (click)="goToPage(getCurrentPage() - 1)"
-                [disabled]="getCurrentPage() <= 1 || isLoading()"
-                title="Previous page"
-              >
-                <i class="pi pi-chevron-left"></i>
-              </button>
-              
-              <!-- Page Numbers -->
-              <div class="page-numbers">
-                <button 
-                  *ngFor="let page of getPageNumbers()"
-                  class="pagination-btn page-btn"
-                  [class.active]="page === getCurrentPage()"
-                  [disabled]="isLoading()"
-                  (click)="goToPage(page)"
-                >
-                  {{ page }}
-                </button>
-              </div>
-              
-              <!-- Next Button -->
-              <button 
-                class="pagination-btn next-btn"
-                (click)="goToPage(getCurrentPage() + 1)"
-                [disabled]="getCurrentPage() >= getLastPage() || isLoading()"
-                title="Next page"
-              >
-                <i class="pi pi-chevron-right"></i>
-              </button>
-            </div>
-          </div>
+          }
         </div>
         </div>
       </div>

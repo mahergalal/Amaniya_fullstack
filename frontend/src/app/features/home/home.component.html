@@ -40,7 +40,26 @@
                   optionLabel="label"
                   optionValue="value"
                   placeholder="Category"
+                  [showClear]="true"
+                  [appendTo]="'body'"
+                  class="modern-search-dropdown category-dropdown"
                   styleClass="h-14 min-w-[180px]">
+                  <ng-template pTemplate="selectedItem" let-selectedOption>
+                    @if (selectedOption) {
+                      <div class="flex items-center gap-2">
+                        <i class="pi pi-tags text-aman-text-secondary"></i>
+                        <span>{{ selectedOption.label }}</span>
+                      </div>
+                    } @else {
+                      <span>Category</span>
+                    }
+                  </ng-template>
+                  <ng-template pTemplate="item" let-option>
+                    <div class="flex items-center gap-2 py-2">
+                      <i class="pi pi-tags text-aman-text-secondary"></i>
+                      <span>{{ option.label }}</span>
+                    </div>
+                  </ng-template>
                 </p-dropdown>
                 <button 
                   pButton 

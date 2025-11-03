@@ -285,3 +285,164 @@ button[type="button"] {
 .loading {
   animation: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
 }
+
+// Modern Search Dropdown Styling - Amaniya Workers Theme
+// Maximum specificity to override global styles
+:host ::ng-deep .modern-search-dropdown.p-dropdown,
+:host ::ng-deep .modern-search-dropdown .p-dropdown,
+::ng-deep .modern-search-dropdown.p-dropdown,
+::ng-deep .modern-search-dropdown .p-dropdown {
+  height: 3.5rem !important;
+  border: 2px solid var(--color-border) !important;
+  border-radius: 0.75rem !important;
+  background: var(--color-surface) !important;
+  color: var(--color-text-primary) !important;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1) !important;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05) !important;
+  
+  &:hover {
+    border-color: var(--color-accent) !important;
+    box-shadow: 0 4px 8px rgba(196, 167, 106, 0.15) !important;
+    transform: translateY(-1px) !important;
+  }
+  
+  &.p-focus,
+  &:focus-within {
+    border-color: var(--color-accent) !important;
+    box-shadow: 0 0 0 4px rgba(196, 167, 106, 0.15), 0 4px 12px rgba(196, 167, 106, 0.2) !important;
+    transform: translateY(-1px) !important;
+  }
+  
+  .p-dropdown-label {
+    color: var(--color-text-primary) !important;
+    font-weight: 500 !important;
+    padding: 0.875rem 1rem !important;
+    font-size: 1rem !important;
+  }
+  
+  .p-dropdown-trigger {
+    color: var(--color-text-secondary) !important;
+    width: 3rem !important;
+    
+    .p-dropdown-trigger-icon {
+      transition: transform 0.3s ease !important;
+    }
+  }
+  
+  &.p-dropdown-open {
+    .p-dropdown-trigger-icon {
+      transform: rotate(180deg) !important;
+    }
+  }
+}
+
+// Dropdown panel styling - Maximum specificity
+:host ::ng-deep .p-dropdown-panel,
+::ng-deep body .p-dropdown-panel {
+  border: 2px solid var(--color-border) !important;
+  border-radius: 0.75rem !important;
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15), 0 4px 6px rgba(0, 0, 0, 0.1) !important;
+  margin-top: 0.5rem !important;
+  background: var(--color-surface) !important;
+  overflow: hidden !important;
+  
+  .p-dropdown-items-wrapper {
+    max-height: 300px !important;
+    overflow-y: auto !important;
+    
+    // Custom scrollbar
+    &::-webkit-scrollbar {
+      width: 8px !important;
+    }
+    
+    &::-webkit-scrollbar-track {
+      background: var(--color-bg) !important;
+      border-radius: 4px !important;
+    }
+    
+    &::-webkit-scrollbar-thumb {
+      background: var(--color-border) !important;
+      border-radius: 4px !important;
+      
+      &:hover {
+        background: var(--color-text-secondary) !important;
+      }
+    }
+  }
+  
+  .p-dropdown-items {
+    padding: 0.5rem !important;
+    
+    .p-dropdown-item {
+      margin: 0.25rem 0 !important;
+      padding: 0.75rem 1rem !important;
+      border-radius: 0.5rem !important;
+      transition: all 0.2s ease !important;
+      color: var(--color-text-primary) !important;
+      font-weight: 500 !important;
+      
+      &:not(.p-highlight):not(:hover) {
+        background: transparent !important;
+      }
+      
+      &:hover {
+        background: rgba(196, 167, 106, 0.1) !important;
+        color: var(--color-accent) !important;
+        transform: translateX(4px) !important;
+      }
+      
+      &.p-highlight {
+        background: linear-gradient(135deg, rgba(196, 167, 106, 0.15) 0%, rgba(196, 167, 106, 0.25) 100%) !important;
+        color: var(--color-accent) !important;
+        font-weight: 600 !important;
+      }
+      
+      .pi {
+        margin-right: 0.5rem !important;
+        font-size: 0.875rem !important;
+      }
+    }
+    
+    .p-dropdown-empty-message {
+      padding: 1.5rem !important;
+      text-align: center !important;
+      color: var(--color-text-secondary) !important;
+      font-style: italic !important;
+    }
+  }
+  
+  // Filter input styling
+  .p-dropdown-filter-container {
+    padding: 0.75rem !important;
+    border-bottom: 1px solid var(--color-border) !important;
+    
+    .p-dropdown-filter {
+      width: 100% !important;
+      padding: 0.625rem 1rem !important;
+      border: 2px solid var(--color-border) !important;
+      border-radius: 0.5rem !important;
+      background: var(--color-bg) !important;
+      color: var(--color-text-primary) !important;
+      font-size: 0.875rem !important;
+      transition: all 0.2s ease !important;
+      
+      &:focus {
+        border-color: var(--color-accent) !important;
+        box-shadow: 0 0 0 3px rgba(196, 167, 106, 0.1) !important;
+        outline: none !important;
+      }
+    }
+  }
+}
+
+// Category Dropdown specific styling
+.category-dropdown {
+  .p-dropdown {
+    .p-dropdown-label {
+      .pi-tags {
+        margin-right: 0.5rem !important;
+        color: var(--color-accent) !important;
+      }
+    }
+  }
+}
