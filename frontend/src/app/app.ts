@@ -2,6 +2,7 @@ import { Component, OnInit, inject } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
 import { ThemeInitializerService } from './core/services/theme-initializer.service';
 import { ConnectivityService } from './core/services/connectivity.service';
+import { environment } from '../environments/environment';
 
 @Component({
   selector: 'app-root',
@@ -21,6 +22,8 @@ export class App implements OnInit {
     
     // Initialize server connectivity monitoring
     // This will automatically start health checks and clear localStorage when server is offline
-    console.log('App: Initializing connectivity monitoring');
+    if (!environment.production) {
+      console.log('App: Initializing connectivity monitoring');
+    }
   }
 }

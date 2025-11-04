@@ -221,11 +221,37 @@
       font-size: 1.125rem;
     }
     
+    .card-title-wrapper {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+    
     .card-title {
       font-size: 1.25rem;
       font-weight: 700;
       color: #1e293b;
       margin: 0;
+    }
+    
+    // Support for cards without card-title-wrapper
+    > .card-title {
+      flex: 1;
+    }
+    
+    .last-modified {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-size: 0.875rem;
+      color: #64748b;
+      font-weight: 500;
+      
+      i {
+        color: #ef4444;
+        font-size: 0.875rem;
+      }
     }
   }
   
@@ -644,6 +670,57 @@
   }
 }
 
+// CV Display Section
+.cv-content {
+  padding: 0 !important;
+}
+
+.cv-actions {
+  padding: 1.5rem;
+  padding-bottom: 1rem;
+  border-bottom: 1px solid #e2e8f0;
+  display: flex;
+  justify-content: flex-end;
+}
+
+.cv-viewer {
+  width: 100%;
+  height: 800px;
+  border: none;
+  overflow: hidden;
+  background: #f8fafc;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.cv-iframe {
+  width: 100%;
+  height: 100%;
+  border: none;
+  display: block;
+}
+
+.cv-image-container {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #f8fafc;
+  padding: 2rem;
+  overflow: auto;
+}
+
+.cv-image {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+  border-radius: 8px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+  background: white;
+}
+
 // Error Card
 .error-card {
   background: white;
@@ -705,6 +782,14 @@
     width: 30px;
     height: 30px;
   }
+  
+  .cv-viewer {
+    height: 600px;
+  }
+  
+  .cv-image-container {
+    padding: 1rem;
+  }
 }
 
 // Dark Theme Support
@@ -763,5 +848,30 @@
     .info-value {
       color: #f1f5f9;
     }
+  }
+  
+  .last-modified {
+    color: #94a3b8;
+    
+    i {
+      color: #ef4444;
+    }
+  }
+  
+  .cv-viewer {
+    background: #1e293b;
+  }
+  
+  .cv-actions {
+    border-color: #475569;
+  }
+  
+  .cv-image-container {
+    background: #1e293b;
+  }
+  
+  .cv-image {
+    background: #334155;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
   }
 }

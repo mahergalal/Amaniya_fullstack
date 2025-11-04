@@ -1,6 +1,6 @@
-import { Component, inject, signal, OnDestroy } from '@angular/core';
+import { Component, inject, signal, OnDestroy, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { FormBuilder, FormGroup, Validators, ReactiveFormsModule, FormArray } from '@angular/forms';
+import { FormBuilder, FormGroup, Validators, ReactiveFormsModule, FormArray, AbstractControl, ValidationErrors } from '@angular/forms';
 import { Router, RouterModule } from '@angular/router';
 import { CardModule } from 'primeng/card';
 import { InputTextModule } from 'primeng/inputtext';
@@ -21,6 +21,8 @@ import { InputNumberModule } from 'primeng/inputnumber';
 import { AuthService } from '../../../../core/services/auth.service';
 import { WorkerProfileService } from '../../../../core/services/worker-profile.service';
 import { UserRole } from '../../../../core/models';
+import { ActivatedRoute } from '@angular/router';
+import { environment } from '../../../../../environments/environment';
 
 export interface EducationRecord {
   education_level: string;
@@ -106,11 +108,15 @@ export interface RegistrationData {
   templateUrl: './multi-step-register.component.html',
   styleUrl: './multi-step-register.component.scss'
 })
-export class MultiStepRegisterComponent implements OnDestroy {
+export class MultiStepRegisterComponent implements OnInit, OnDestroy {
   private fb = inject(FormBuilder);
   private authService = inject(AuthService);
   private workerProfileService = inject(WorkerProfileService);
   private router = inject(Router);
+  private route = inject(ActivatedRoute);
+  
+  // Store Google OAuth data if coming from Google
+  googleOAuthData: any = null;
 
   currentStep = signal(1);
   totalSteps = 6;
@@ -1355,6 +1361,58 @@ export class MultiStepRegisterComponent implements OnDestroy {
     this.initializeForms();
   }
 
+  ngOnInit(): void {
+    // Check if coming from Google OAuth
+    this.route.queryParams.subscribe(params => {
+      if (params['google'] === '1' && params['email']) {
+        // Pre-fill form with Google data
+        this.googleOAuthData = {
+          email: decodeURIComponent(params['email'] || ''),
+          first_name: decodeURIComponent(params['first_name'] || ''),
+          last_name: decodeURIComponent(params['last_name'] || '')
+        };
+        
+        // Pre-fill Step 1 form
+        this.step1Form.patchValue({
+          email: this.googleOAuthData.email,
+          first_name: this.googleOAuthData.first_name,
+          last_name: this.googleOAuthData.last_name,
+          // Make password optional for Google OAuth users
+          password: '',
+          password_confirmation: ''
+        });
+        
+        // Remove password validators for Google OAuth users
+        this.step1Form.get('password')?.clearValidators();
+        this.step1Form.get('password_confirmation')?.clearValidators();
+        this.step1Form.get('password')?.setValidators([]);
+        this.step1Form.get('password_confirmation')?.setValidators([]);
+        this.step1Form.get('password')?.updateValueAndValidity();
+        this.step1Form.get('password_confirmation')?.updateValueAndValidity();
+        
+        // Update password match validator to skip when Google OAuth
+        // Create a new validator function that handles Google OAuth
+        const customPasswordMatchValidator = (control: AbstractControl): ValidationErrors | null => {
+          if (this.googleOAuthData) {
+            return null; // Skip validation for Google OAuth
+          }
+          const group = control as FormGroup;
+          return this.passwordMatchValidator(group);
+        };
+        
+        this.step1Form.setValidators([customPasswordMatchValidator]);
+        this.step1Form.updateValueAndValidity();
+        
+        // Clear query params
+        this.router.navigate([], {
+          relativeTo: this.route,
+          queryParams: {},
+          replaceUrl: true
+        });
+      }
+    });
+  }
+
   private initializeForms(): void {
     // Step 1: Basic Information
     this.step1Form = this.fb.group({
@@ -1376,7 +1434,7 @@ export class MultiStepRegisterComponent implements OnDestroy {
       password_confirmation: ['', [Validators.required]],
       agreeToTerms: [false, [Validators.requiredTrue]]
     }, {
-      validators: this.passwordMatchValidator
+      validators: (group: FormGroup) => this.passwordMatchValidator(group)
     });
 
     // Step 2: Education
@@ -1579,14 +1637,12 @@ export class MultiStepRegisterComponent implements OnDestroy {
       : null;
     
     // Prepare registration data as JSON
-    const registrationPayload = {
+    const registrationPayload: any = {
       // Basic info
       first_name: this.registrationData.first_name!,
       last_name: this.registrationData.last_name!,
       email: this.registrationData.email!,
       phoneNumber: (this.registrationData.phoneCountryCode || '') + (this.registrationData.phoneNumber || ''),
-      password: this.registrationData.password!,
-      password_confirmation: this.registrationData.password_confirmation!,
       birth_date: birthDateFormatted,
       gender: this.registrationData.gender || null,
       role: UserRole.WORKER,
@@ -1633,6 +1689,15 @@ export class MultiStepRegisterComponent implements OnDestroy {
       desired_job_titles: this.registrationData.desired_job_titles || [],
       desired_countries: this.registrationData.desired_countries || [],
     };
+
+    // Add password fields only if not from Google OAuth
+    if (!this.googleOAuthData) {
+      registrationPayload.password = this.registrationData.password!;
+      registrationPayload.password_confirmation = this.registrationData.password_confirmation!;
+    } else {
+      // For Google OAuth, indicate this is a Google registration
+      registrationPayload.google_oauth = true;
+    }
 
     console.log('Submitting registration payload:', registrationPayload);
     
@@ -1844,8 +1909,53 @@ export class MultiStepRegisterComponent implements OnDestroy {
   }
 
   /**
+   * Handle Google Sign Up - redirects to Google OAuth with multi-step flag
+   * This is a secure OAuth flow - the URL is controlled by the application, not user input
+   */
+  onGoogleSignUp(event?: Event): void {
+    if (event) {
+      event.preventDefault();
+      event.stopPropagation();
+    }
+    
+    try {
+      // Verify environment API URL is set (security check)
+      if (!environment.apiUrl) {
+        console.error('Environment API URL is not set!');
+        this.errorMessage = 'Configuration error. Please contact support.';
+        return;
+      }
+
+      // Validate that the API URL is from a trusted source (not user input)
+      // This prevents open redirect vulnerabilities
+      const apiUrl = environment.apiUrl.trim();
+      
+      // Basic URL validation - ensure it's a valid URL format
+      try {
+        new URL(apiUrl);
+      } catch {
+        console.error('Invalid API URL format!');
+        this.errorMessage = 'Configuration error. Please contact support.';
+        return;
+      }
+
+      // Construct OAuth URL - all parts are controlled by the application
+      // role=worker and from_multi_step=1 are safe, predefined values
+      const googleOAuthUrl = `${apiUrl}/auth/google?role=worker&from_multi_step=1`;
+      
+      // Use window.location.assign() instead of .href for better security
+      // This is the recommended way for programmatic navigation
+      window.location.assign(googleOAuthUrl);
+    } catch (error) {
+      console.error('Error initiating Google OAuth:', error);
+      this.errorMessage = 'Failed to initiate Google sign up. Please try again.';
+    }
+  }
+
+  /**
    * Upload profile photo after successful registration
    */
+
   private uploadProfilePhotoAfterRegistration(): void {
     if (!this.registrationData.profilePhoto) {
       console.warn('No profile photo to upload');

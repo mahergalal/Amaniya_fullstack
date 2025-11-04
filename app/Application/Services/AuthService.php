@@ -13,6 +13,7 @@ use App\Enums\UserRole;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 use Tymon\JWTAuth\Facades\JWTAuth;
 
 /**
@@ -52,7 +53,24 @@ class AuthService implements AuthServiceInterface
     {
         // Create user with phone number information
         $userData = $dto->toUserArray();
-        $userData['password'] = Hash::make($userData['password']); // Hash the password
+        
+        // Check if this is from Google OAuth
+        $googleOAuthData = session('google_oauth_data');
+        if ($googleOAuthData) {
+            // Link Google account to user
+            $userData['google_id'] = $googleOAuthData['google_id'] ?? null;
+            $userData['avatar'] = $googleOAuthData['avatar'] ?? null;
+            $userData['email_verified_at'] = now(); // Google users are verified
+            // Generate random password for Google OAuth users
+            $userData['password'] = Hash::make(Str::random(32));
+            // Clear session data
+            session()->forget('google_oauth_data');
+        } else {
+            // Hash the password for regular registration
+            if (isset($userData['password']) && $userData['password']) {
+                $userData['password'] = Hash::make($userData['password']);
+            }
+        }
         
         $user = User::create($userData);
 

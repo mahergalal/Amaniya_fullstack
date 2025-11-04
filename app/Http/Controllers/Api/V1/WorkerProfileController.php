@@ -444,10 +444,55 @@ class WorkerProfileController extends Controller
             // Record profile view usage (middleware already checked subscription)
             // Only increment once per company-profile pair
             $user = $request->user();
-            $companyId = $request->input('company_id') ?? $user?->company_id;
+            
+            // Get company_id - check multiple sources for company admin users
+            $companyId = null;
+            if ($user) {
+                // First try: direct company_id on user (for HR users who belong to a company)
+                $companyId = $user->company_id;
+                
+                // Second try: if user owns a company (company admin)
+                if (!$companyId && ($user->isCompanyAdmin() || $user->isHRCompany())) {
+                    // Check if user owns a company (company.user_id = user.id)
+                    $ownedCompany = \App\Domain\Entities\Company::where('user_id', $user->id)->first();
+                    if ($ownedCompany) {
+                        $companyId = $ownedCompany->id;
+                    } else {
+                        // Check the company relationship (for company admins)
+                        $company = $user->company;
+                        if ($company) {
+                            $companyId = $company->id;
+                        }
+                    }
+                }
+            }
+            
+            // Fallback: try request input
+            if (!$companyId) {
+                $companyId = $request->input('company_id');
+            }
+            
+            // Log for debugging
+            \Log::info('Recording profile view', [
+                'profile_id' => $id,
+                'user_id' => $user?->id,
+                'company_id' => $companyId,
+                'user_role' => $user?->getRoleNames()->first(),
+            ]);
+            
             if ($companyId) {
                 $subscriptionService = app(\App\Application\Services\CompanySubscriptionService::class);
-                $subscriptionService->recordProfileView($companyId, $id);
+                $result = $subscriptionService->recordProfileView($companyId, $id);
+                \Log::info('Profile view recorded', [
+                    'profile_id' => $id,
+                    'company_id' => $companyId,
+                    'result' => $result,
+                ]);
+            } else {
+                \Log::warning('Could not record profile view - no company_id found', [
+                    'profile_id' => $id,
+                    'user_id' => $user?->id,
+                ]);
             }
 
             return $this->success(

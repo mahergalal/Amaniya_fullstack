@@ -20,6 +20,17 @@ export const routes: Routes = [
     path: 'company/products',
     loadComponent: () => import('./features/company/products/products.component').then(m => m.CompanyProductsComponent)
   },
+  // Public Employers Speak Page
+  {
+    path: 'company/employers-speak',
+    loadComponent: () => import('./features/company/employers-speak/employers-speak.component').then(m => m.EmployersSpeakComponent)
+  },
+  
+  // OAuth Callback (no guard - allows authentication)
+  {
+    path: 'auth/oauth/callback',
+    loadComponent: () => import('./features/auth/oauth-callback/oauth-callback.component').then(m => m.OAuthCallbackComponent)
+  },
   
   // Worker Authentication Routes (Guest only)
   {
@@ -261,6 +272,11 @@ export const routes: Routes = [
   {
     path: 'privacy',
     loadComponent: () => import('./features/privacy/privacy.component').then(m => m.PrivacyComponent)
+  },
+  // Public Contact Page
+  {
+    path: 'contact',
+    loadComponent: () => import('./features/contact/contact.component').then(m => m.ContactComponent)
   },
 
   // Error Routes

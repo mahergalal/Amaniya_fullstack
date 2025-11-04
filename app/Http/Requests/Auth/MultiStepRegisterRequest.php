@@ -50,11 +50,16 @@ class MultiStepRegisterRequest extends FormRequest
                 'unique:users,email'
             ],
             'password' => [
-                'required',
+                'required_without:google_oauth',
+                'nullable',
                 'string',
                 'confirmed',
                 'min:8',
                 'regex:/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]/'
+            ],
+            'google_oauth' => [
+                'nullable',
+                'boolean'
             ],
             'role' => [
                 'required',

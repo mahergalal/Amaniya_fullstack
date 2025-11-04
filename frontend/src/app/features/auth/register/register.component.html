@@ -141,10 +141,13 @@
       <!-- Google Sign Up -->
       <button 
         pButton 
+        type="button"
         label="Sign up with Google" 
         icon="pi pi-google"
         [outlined]="true"
         severity="secondary"
+        (click)="onGoogleSignUp()"
+        [disabled]="isLoading()"
         class="w-full border-2 border-gray-300 hover:border-gray-400 text-gray-700 hover:text-gray-900 font-semibold py-3 px-6 rounded-lg transition-all duration-200 hover:bg-gray-50">
       </button>
 

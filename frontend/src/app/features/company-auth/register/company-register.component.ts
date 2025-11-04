@@ -112,4 +112,11 @@ export class CompanyRegisterComponent {
       word.charAt(0).toUpperCase() + word.slice(1)
     ).join(' ');
   }
+
+  /**
+   * Handle Google Sign Up for Company
+   */
+  onGoogleSignUp(): void {
+    this.authService.registerWithGoogle('company_admin');
+  }
 }

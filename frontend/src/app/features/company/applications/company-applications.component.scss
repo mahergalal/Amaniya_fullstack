@@ -1,6 +1,6 @@
 // Professional Company Applications - Matching Dashboard Theme
 .company-applications {
-  background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%);
+  background: var(--color-bg);
   overflow-x: hidden;
 }
 
@@ -145,7 +145,7 @@
 
 // Main Content
 .applications-content {
-  background: white;
+  background: var(--color-bg);
 }
 
 // Modern Filter Panel (matching dashboard theme)

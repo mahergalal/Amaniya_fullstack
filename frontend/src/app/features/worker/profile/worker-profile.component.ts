@@ -1245,10 +1245,24 @@ export class WorkerProfileComponent implements OnInit, AfterViewInit {
       },
       error: (error: any) => {
         console.error('WorkerProfileComponent: Error loading profile:', error);
+        
+        // Handle 404 (profile not found) as a normal case for new users
+        // The error interceptor wraps errors as { message: string, error: HttpErrorResponse }
+        const httpError = error?.error || error;
+        if (httpError?.status === 404) {
+          console.log('WorkerProfileComponent: Profile not found - user needs to create profile');
+          // Ensure loading state is cleared so the form displays
+          this.workerProfileService.isLoading.set(false);
+          // Don't show error message for 404 - this is expected for new users
+          // The form will be empty and ready for the user to fill in
+          return;
+        }
+        
+        // For other errors, show error message
         this.messageService.add({
           severity: 'error',
           summary: 'Error',
-          detail: 'Failed to load profile'
+          detail: error?.message || httpError?.error?.message || 'Failed to load profile'
         });
       }
     });

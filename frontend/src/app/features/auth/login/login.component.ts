@@ -1,7 +1,7 @@
 import { Component, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormBuilder, FormGroup, Validators, ReactiveFormsModule } from '@angular/forms';
-import { Router, RouterModule } from '@angular/router';
+import { Router, RouterModule, ActivatedRoute } from '@angular/router';
 import { CardModule } from 'primeng/card';
 import { InputTextModule } from 'primeng/inputtext';
 import { ButtonModule } from 'primeng/button';
@@ -33,6 +33,7 @@ export class LoginComponent {
   private fb = inject(FormBuilder);
   private authService = inject(AuthService);
   private router = inject(Router);
+  private route = inject(ActivatedRoute);
 
   loginForm: FormGroup;
   isLoading = this.authService.isLoading;
@@ -43,6 +44,20 @@ export class LoginComponent {
       email: ['', [Validators.required, Validators.email]],
       password: ['', [Validators.required, Validators.minLength(6)]],
       rememberMe: [false]
+    });
+
+    // Check for OAuth error in query parameters
+    this.route.queryParams.subscribe(params => {
+      if (params['error']) {
+        this.errorMessage = decodeURIComponent(params['error']);
+        // Clear the error query parameter from URL to clean up the address bar
+        this.router.navigate([], {
+          relativeTo: this.route,
+          queryParams: { error: null },
+          queryParamsHandling: 'merge',
+          replaceUrl: true
+        });
+      }
     });
   }
 
@@ -110,6 +125,13 @@ export class LoginComponent {
 
   private capitalize(str: string): string {
     return str.charAt(0).toUpperCase() + str.slice(1);
+  }
+
+  /**
+   * Handle Google Sign In
+   */
+  onGoogleSignIn(): void {
+    this.authService.loginWithGoogle('worker');
   }
 }
 

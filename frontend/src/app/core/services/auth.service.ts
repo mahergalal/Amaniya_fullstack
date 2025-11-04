@@ -3,6 +3,14 @@ import { Router } from '@angular/router';
 import { Observable, tap } from 'rxjs';
 import { ApiService } from './api.service';
 import { User, AuthResponse, LoginRequest, RegisterRequest, UserRole } from '../models';
+import { environment } from '../../../environments/environment';
+
+// Helper function for conditional logging
+const log = (...args: any[]) => {
+  if (!environment.production) {
+    console.log(...args);
+  }
+};
 
 @Injectable({
   providedIn: 'root'
@@ -30,14 +38,26 @@ export class AuthService {
     const token = this.getToken();
     const userStr = localStorage.getItem(this.USER_KEY);
     
-    console.log('AuthService: Loading user from storage. Token:', !!token, 'UserData:', !!userStr);
+    log('AuthService: Loading user from storage. Token:', !!token, 'UserData:', !!userStr);
     
     if (token && userStr) {
       try {
-        const user = JSON.parse(userStr);
-        console.log('AuthService: Loaded user from storage:', user);
-        this.currentUser.set(user);
-        this.isAuthenticated.set(true);
+        const storedData = JSON.parse(userStr);
+        log('AuthService: Loaded data from storage:', storedData);
+        
+        // Handle both old format (full response with user property) and new format (user object)
+        // If the stored data has a 'user' property, extract it
+        const user = storedData.user || storedData;
+        
+        // Validate that user has required properties
+        if (user && user.id && user.email && user.role) {
+          log('AuthService: Setting user from storage:', user);
+          this.currentUser.set(user);
+          this.isAuthenticated.set(true);
+        } else {
+          console.warn('AuthService: Invalid user data in storage, clearing auth');
+          this.clearAuth();
+        }
       } catch (error) {
         console.error('AuthService: Error parsing user data from storage:', error);
         this.clearAuth();
@@ -52,15 +72,15 @@ export class AuthService {
    */
   login(credentials: LoginRequest): Observable<AuthResponse> {
     this.isLoading.set(true);
-    console.log('AuthService: Starting login with credentials:', credentials);
+    log('AuthService: Starting login with credentials:', credentials);
     
     return this.apiService.post<AuthResponse>('/auth/login', credentials).pipe(
       tap((response: any) => {
-        console.log('AuthService: Login response received:', response);
+        log('AuthService: Login response received:', response);
         if (response.data && response.data.user && response.data.token) {
-          console.log('AuthService: Setting auth for user:', response.data.user);
+          log('AuthService: Setting auth for user:', response.data.user);
           this.setAuth(response.data.user, response.data.token);
-          console.log('AuthService: Current user after setAuth:', this.currentUser());
+          log('AuthService: Current user after setAuth:', this.currentUser());
           this.navigateToDashboard(response.data.user);
         } else {
           console.error('AuthService: Login failed - invalid response structure:', response);
@@ -123,11 +143,13 @@ export class AuthService {
     return this.apiService.post('/auth/logout', {}).pipe(
       tap({
         next: () => {
-          console.log('AuthService: Logout successful - token invalidated on backend');
+          log('AuthService: Logout successful - token invalidated on backend');
         },
         error: (error) => {
           // Even if backend logout fails, user is already logged out on frontend
-          console.warn('AuthService: Backend logout failed, but user is logged out on frontend:', error);
+          if (!environment.production) {
+            console.warn('AuthService: Backend logout failed, but user is logged out on frontend:', error);
+          }
         }
       })
     );
@@ -140,8 +162,11 @@ export class AuthService {
     return this.apiService.get('/auth/me').pipe(
       tap((response: any) => {
         if (response.success && response.data) {
-          this.currentUser.set(response.data);
-          localStorage.setItem(this.USER_KEY, JSON.stringify(response.data));
+          // The /auth/me endpoint returns { user: {...}, profile_type: 'worker', ... }
+          // Extract the user object from the response
+          const user = response.data.user || response.data;
+          this.currentUser.set(user);
+          localStorage.setItem(this.USER_KEY, JSON.stringify(user));
         }
       })
     );
@@ -151,7 +176,7 @@ export class AuthService {
    * Set authentication data
    */
   private setAuth(user: User, token: string): void {
-    console.log('AuthService: setAuth called with user:', user, 'token:', token);
+    log('AuthService: setAuth called with user:', user, 'token:', token);
     this.currentUser.set(user);
     this.isAuthenticated.set(true);
     localStorage.setItem(this.TOKEN_KEY, token);
@@ -160,7 +185,7 @@ export class AuthService {
     // Store login timestamp to help connectivity service reset failure counter
     localStorage.setItem('last_login_time', Date.now().toString());
     
-    console.log('AuthService: Auth data set. Current user:', this.currentUser(), 'isAuthenticated:', this.isAuthenticated());
+    log('AuthService: Auth data set. Current user:', this.currentUser(), 'isAuthenticated:', this.isAuthenticated());
   }
 
   /**
@@ -192,7 +217,7 @@ export class AuthService {
    * Navigate to appropriate dashboard based on role
    */
   private navigateToDashboard(user: User): void {
-    console.log('Navigating to dashboard for user role:', user.role);
+    log('Navigating to dashboard for user role:', user.role);
     switch (user.role) {
       case UserRole.SUPER_ADMIN:
         this.router.navigate(['/superadmin/dashboard']);
@@ -205,9 +230,33 @@ export class AuthService {
         this.router.navigate(['/worker/dashboard']);
         break;
       default:
-        console.warn('Unknown user role:', user.role);
+        if (!environment.production) {
+          console.warn('Unknown user role:', user.role);
+        }
         this.router.navigate(['/']);
     }
+  }
+
+  /**
+   * Initiate Google OAuth authentication
+   * @param role User role for registration (defaults to 'worker')
+   */
+  loginWithGoogle(role: string = 'worker'): void {
+    log('AuthService: Initiating Google OAuth with role:', role);
+    // Redirect to backend Google OAuth endpoint
+    // The backend will handle the OAuth flow and redirect back
+    window.location.href = `${environment.apiUrl}/auth/google?role=${role}`;
+  }
+
+  /**
+   * Register with Google OAuth
+   * @param role User role for registration (defaults to 'worker')
+   */
+  registerWithGoogle(role: string = 'worker'): void {
+    log('AuthService: Initiating Google OAuth registration with role:', role);
+    // Redirect to backend Google OAuth endpoint
+    // The backend will handle the OAuth flow and redirect back
+    window.location.href = `${environment.apiUrl}/auth/google?role=${role}`;
   }
 }
 

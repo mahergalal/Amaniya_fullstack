@@ -316,6 +316,19 @@ export class UserManagementComponent implements OnInit {
     }
   }
 
+  /**
+   * Remove duplicate users based on user ID
+   */
+  private deduplicateUsers(users: User[]): User[] {
+    const seen = new Map<number, User>();
+    for (const user of users) {
+      if (user.id && !seen.has(user.id)) {
+        seen.set(user.id, user);
+      }
+    }
+    return Array.from(seen.values());
+  }
+
   async loadUsers(): Promise<void> {
     try {
       const params = {
@@ -328,17 +341,22 @@ export class UserManagementComponent implements OnInit {
       const response = await firstValueFrom(this.apiService.get<any>('/users', params));
       
       if (response?.data) {
+        let usersToSet: User[] = [];
         if (Array.isArray(response.data)) {
-          this.users.set(response.data);
+          usersToSet = response.data;
           // Get total from pagination metadata
           this.totalRecords.set(response.pagination?.total || response.data.length);
         } else if (response.data.data) {
-          this.users.set(response.data.data);
+          usersToSet = response.data.data;
           this.totalRecords.set(response.data.total || response.data.meta?.total || 0);
         } else {
-          this.users.set([response.data]);
+          usersToSet = [response.data];
           this.totalRecords.set(1);
         }
+        
+        // Deduplicate users before setting
+        const uniqueUsers = this.deduplicateUsers(usersToSet);
+        this.users.set(uniqueUsers);
       } else {
         this.users.set([]);
         this.totalRecords.set(0);
@@ -461,7 +479,9 @@ export class UserManagementComponent implements OnInit {
         if (userIndex !== -1 && response?.data) {
           const updatedUserData = response.data as Partial<User>;
           users[userIndex] = { ...users[userIndex], ...updatedUserData };
-          this.users.set([...users]);
+          // Deduplicate to ensure no duplicates
+          const uniqueUsers = this.deduplicateUsers(users);
+          this.users.set(uniqueUsers);
         }
         
         this.messageService.add({
@@ -477,9 +497,22 @@ export class UserManagementComponent implements OnInit {
         if (response?.data) {
           const users = this.users();
           const newUser = response.data as User;
-          users.unshift(newUser);
-          this.users.set([...users]);
-          this.totalRecords.set(this.totalRecords() + 1);
+          
+          // Check if user already exists (prevent duplicates)
+          const existingIndex = users.findIndex(u => u.id === newUser.id);
+          if (existingIndex === -1) {
+            // User doesn't exist, add it
+            users.unshift(newUser);
+            // Deduplicate to ensure no duplicates
+            const uniqueUsers = this.deduplicateUsers(users);
+            this.users.set(uniqueUsers);
+            this.totalRecords.set(this.totalRecords() + 1);
+          } else {
+            // User already exists, update it instead
+            users[existingIndex] = newUser;
+            const uniqueUsers = this.deduplicateUsers(users);
+            this.users.set(uniqueUsers);
+          }
         }
         
         this.messageService.add({
@@ -562,6 +595,7 @@ export class UserManagementComponent implements OnInit {
       });
       
       this.showUserRoleDialog.set(false);
+      // Reload users to get updated role from server
       await this.loadUsers();
       await this.loadUserStats();
     } catch (error) {
@@ -710,7 +744,9 @@ export class UserManagementComponent implements OnInit {
       if (userIndex !== -1) {
         console.log('Updating local user at index:', userIndex, 'from', users[userIndex].status, 'to', status);
         users[userIndex] = { ...users[userIndex], status: status };
-        this.users.set([...users]);
+        // Deduplicate to ensure no duplicates
+        const uniqueUsers = this.deduplicateUsers(users);
+        this.users.set(uniqueUsers);
         console.log('Updated users array:', this.users());
       }
       
@@ -814,7 +850,9 @@ export class UserManagementComponent implements OnInit {
               users[userIndex] = { ...users[userIndex], status: UserStatus.ACTIVE };
             }
           });
-          this.users.set([...users]);
+          // Deduplicate to ensure no duplicates
+          const uniqueUsers = this.deduplicateUsers(users);
+          this.users.set(uniqueUsers);
           
           this.messageService.add({
             severity: 'success',
@@ -886,7 +924,9 @@ export class UserManagementComponent implements OnInit {
               users[userIndex] = { ...users[userIndex], status: UserStatus.INACTIVE };
             }
           });
-          this.users.set([...users]);
+          // Deduplicate to ensure no duplicates
+          const uniqueUsers = this.deduplicateUsers(users);
+          this.users.set(uniqueUsers);
           
           this.messageService.add({
             severity: 'success',
@@ -1092,8 +1132,10 @@ export class UserManagementComponent implements OnInit {
       }
     ];
     
-    this.users.set(mockUsers);
-    this.totalRecords.set(mockUsers.length);
+    // Deduplicate mock users before setting
+    const uniqueMockUsers = this.deduplicateUsers(mockUsers);
+    this.users.set(uniqueMockUsers);
+    this.totalRecords.set(uniqueMockUsers.length);
   }
 
   loadMockRoles(): void {
@@ -1204,7 +1246,9 @@ export class UserManagementComponent implements OnInit {
             ...updatedUsers[userIndex],
             subscription_status: newStatus
           };
-          this.users.set(updatedUsers);
+          // Deduplicate to ensure no duplicates
+          const uniqueUsers = this.deduplicateUsers(updatedUsers);
+          this.users.set(uniqueUsers);
         }
 
         this.messageService.add({

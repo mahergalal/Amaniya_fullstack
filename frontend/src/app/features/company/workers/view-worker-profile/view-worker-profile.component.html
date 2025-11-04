@@ -128,7 +128,13 @@
               <div class="header-icon">
                 <i class="pi pi-user"></i>
               </div>
-              <h3 class="card-title">Professional Summary</h3>
+              <div class="card-title-wrapper">
+                <h3 class="card-title">Professional Summary</h3>
+                <div class="last-modified">
+                  <i class="pi pi-clock"></i>
+                  <span>Last modified: {{ getLastModifiedDate() }}</span>
+                </div>
+              </div>
             </div>
             <div class="card-content">
               <p class="bio-text">{{ getHumanReadableBio() }}</p>
@@ -310,6 +316,72 @@
               }
             </div>
           </div>
+
+          <!-- CV Display -->
+          @if (hasCV()) {
+            <div class="modern-card">
+              <div class="card-header">
+                <div class="header-icon">
+                  @if (isCVPDF()) {
+                    <i class="pi pi-file-pdf"></i>
+                  } @else if (isCVWord()) {
+                    <i class="pi pi-file-word"></i>
+                  } @else if (isCVImage()) {
+                    <i class="pi pi-image"></i>
+                  } @else {
+                    <i class="pi pi-file"></i>
+                  }
+                </div>
+                <h3 class="card-title">Curriculum Vitae (CV)</h3>
+              </div>
+              <div class="card-content cv-content">
+                <div class="cv-actions">
+                  <button 
+                    pButton 
+                    label="Download CV" 
+                    icon="pi pi-download"
+                    severity="secondary"
+                    [outlined]="true"
+                    class="modern-btn secondary"
+                    (click)="downloadCV()">
+                  </button>
+                </div>
+                <div class="cv-viewer">
+                  @if (isCVPDF()) {
+                    <!-- PDF Viewer -->
+                    <iframe 
+                      [src]="getCVViewerUrl()" 
+                      class="cv-iframe"
+                      title="Worker CV PDF">
+                    </iframe>
+                  } @else if (isCVWord()) {
+                    <!-- Word Document Viewer -->
+                    <iframe 
+                      [src]="getCVViewerUrl()" 
+                      class="cv-iframe"
+                      title="Worker CV Word Document">
+                    </iframe>
+                  } @else if (isCVImage()) {
+                    <!-- Image Viewer -->
+                    <div class="cv-image-container">
+                      <img 
+                        [src]="getCVUrl()" 
+                        [alt]="getWorkerDisplayName() + ' CV'"
+                        class="cv-image"
+                        (error)="onImageError($event)">
+                    </div>
+                  } @else {
+                    <!-- Fallback: Generic Viewer -->
+                    <iframe 
+                      [src]="getCVViewerUrl()" 
+                      class="cv-iframe"
+                      title="Worker CV">
+                    </iframe>
+                  }
+                </div>
+              </div>
+            </div>
+          }
 
         </div>
 

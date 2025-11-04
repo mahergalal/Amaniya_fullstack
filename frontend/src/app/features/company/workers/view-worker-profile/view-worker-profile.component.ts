@@ -1,6 +1,7 @@
 import { Component, OnInit, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ActivatedRoute, Router } from '@angular/router';
+import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
 
 // PrimeNG Modules
 import { CardModule } from 'primeng/card';
@@ -51,6 +52,7 @@ export class ViewWorkerProfileComponent implements OnInit {
   public themeService = inject(ThemeService);
   private route = inject(ActivatedRoute);
   private router = inject(Router);
+  private sanitizer = inject(DomSanitizer);
 
   // Signals
   worker = signal<WorkerProfile | null>(null);
@@ -792,6 +794,95 @@ export class ViewWorkerProfileComponent implements OnInit {
     
     console.log('Returning "Not provided"');
     return 'Not provided';
+  }
+
+  getLastModifiedDate(): string {
+    const worker = this.worker();
+    if (!worker?.updated_at) return 'Not available';
+    
+    try {
+      const dateObj = new Date(worker.updated_at);
+      return dateObj.toLocaleString('en-US', { 
+        year: 'numeric', 
+        month: 'long', 
+        day: 'numeric',
+        hour: '2-digit',
+        minute: '2-digit',
+        hour12: true
+      });
+    } catch {
+      return worker.updated_at;
+    }
+  }
+
+  getCVUrl(): string | null {
+    const worker = this.worker();
+    if (!worker) return null;
+
+    if (worker.cv_url) {
+      return worker.cv_url;
+    } else if (worker.cv_path) {
+      return `http://localhost:8000/storage/${worker.cv_path}`;
+    }
+    
+    return null;
+  }
+
+  hasCV(): boolean {
+    const worker = this.worker();
+    if (!worker) return false;
+    
+    return !!(worker.has_cv || worker.cv_url || worker.cv_path);
+  }
+
+  getCVFileType(): string | null {
+    const cvUrl = this.getCVUrl();
+    if (!cvUrl) return null;
+
+    const urlLower = cvUrl.toLowerCase();
+    
+    // Check file extension
+    if (urlLower.endsWith('.pdf')) {
+      return 'pdf';
+    } else if (urlLower.endsWith('.doc') || urlLower.endsWith('.docx')) {
+      return 'word';
+    } else if (urlLower.endsWith('.jpg') || urlLower.endsWith('.jpeg') || 
+               urlLower.endsWith('.png') || urlLower.endsWith('.gif') || 
+               urlLower.endsWith('.webp') || urlLower.endsWith('.bmp')) {
+      return 'image';
+    }
+    
+    // Try to detect from content-type if available
+    // Default to pdf if unknown
+    return 'pdf';
+  }
+
+  isCVPDF(): boolean {
+    return this.getCVFileType() === 'pdf';
+  }
+
+  isCVWord(): boolean {
+    return this.getCVFileType() === 'word';
+  }
+
+  isCVImage(): boolean {
+    return this.getCVFileType() === 'image';
+  }
+
+  getCVViewerUrl(): SafeResourceUrl | null {
+    const cvUrl = this.getCVUrl();
+    if (!cvUrl) return null;
+
+    const fileType = this.getCVFileType();
+    
+    // For Word documents, use Google Docs Viewer
+    if (fileType === 'word') {
+      const viewerUrl = `https://docs.google.com/viewer?url=${encodeURIComponent(cvUrl)}&embedded=true`;
+      return this.sanitizer.bypassSecurityTrustResourceUrl(viewerUrl);
+    }
+    
+    // For PDFs, return the direct URL (sanitized)
+    return this.sanitizer.bypassSecurityTrustResourceUrl(cvUrl);
   }
 
 }

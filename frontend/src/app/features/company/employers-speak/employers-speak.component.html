@@ -1,0 +1,148 @@
+<app-company-header></app-company-header>
+
+<main class="min-h-screen modern-employers-speak-page">
+  <!-- Hero Section with Glassmorphism -->
+  <section class="hero-section">
+    <div class="hero-bg">
+      <div class="hero-overlay"></div>
+      <div class="hero-pattern"></div>
+    </div>
+
+    <div class="container mx-auto px-4 relative z-10">
+      <div class="hero-content">
+        <div class="hero-text">
+          <div class="hero-badge">
+            <i class="pi pi-star-fill"></i>
+            <span>Trusted by 10,000+ Companies</span>
+          </div>
+          <h1 class="hero-title">
+            Employers <span class="gradient-text">Speak</span>
+          </h1>
+          <p class="hero-subtitle">
+            Discover what leading companies across the region have to say about their experience with Amaniya Workers. 
+            See how we've helped transform their recruitment processes and enabled them to find exceptional talent.
+          </p>
+          <div class="hero-stats">
+            <div class="stat-item">
+              <div class="stat-number">10,000+</div>
+              <div class="stat-label">Companies Trust Us</div>
+            </div>
+            <div class="stat-item">
+              <div class="stat-number">95%</div>
+              <div class="stat-label">Satisfaction Rate</div>
+            </div>
+            <div class="stat-item">
+              <div class="stat-number">60%</div>
+              <div class="stat-label">Faster Hiring</div>
+            </div>
+          </div>
+          <div class="hero-actions">
+            <a routerLink="/company/auth/register" class="cta-primary">
+              <i class="pi pi-rocket"></i>
+              <span>Get Started</span>
+            </a>
+            <a routerLink="/company/products" class="cta-secondary">
+              <i class="pi pi-shopping-cart"></i>
+              <span>View Products</span>
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Testimonials Section -->
+  <section class="testimonials-section">
+    <div class="container mx-auto px-4">
+      <div class="section-header">
+        <h2 class="section-title">What Employers Say</h2>
+        <p class="section-subtitle">Real testimonials from companies that trust Amaniya Workers</p>
+      </div>
+      
+      <div class="testimonials-grid">
+        @for (testimonial of testimonials; track testimonial.id) {
+          <div class="testimonial-card">
+            <div class="testimonial-header">
+              <div class="company-info">
+                @if (testimonial.companyLogo) {
+                  <img [src]="testimonial.companyLogo" [alt]="testimonial.companyName" class="company-logo" />
+                } @else {
+                  <div class="company-logo-placeholder">
+                    <i class="pi pi-building"></i>
+                  </div>
+                }
+                <div class="company-details">
+                  <h3 class="company-name">{{ testimonial.companyName }}</h3>
+                  <div class="company-meta">
+                    <span class="meta-item">
+                      <i class="pi pi-tag"></i>
+                      {{ testimonial.industry }}
+                    </span>
+                    <span class="meta-item">
+                      <i class="pi pi-map-marker"></i>
+                      {{ testimonial.location }}
+                    </span>
+                  </div>
+                </div>
+              </div>
+              
+              <!-- Rating -->
+              <div class="rating">
+                @for (star of getStars(testimonial.rating); track $index) {
+                  <i class="pi pi-star-fill"></i>
+                }
+              </div>
+            </div>
+
+            <!-- Testimonial Content -->
+            <div class="testimonial-body">
+              <p class="testimonial-text">{{ testimonial.testimonial }}</p>
+            </div>
+
+            <!-- Card Footer -->
+            <div class="testimonial-footer">
+              <div class="author-info">
+                <p-avatar 
+                  [label]="testimonial.authorName.charAt(0)" 
+                  shape="circle" 
+                  styleClass="mr-3"
+                  [style]="{'background-color': '#ef4444', 'color': '#fff'}">
+                </p-avatar>
+                <div>
+                  <div class="author-name">{{ testimonial.authorName }}</div>
+                  <div class="author-position">{{ testimonial.authorPosition }}</div>
+                </div>
+              </div>
+              <div class="testimonial-date">
+                <i class="pi pi-calendar"></i>
+                <span>{{ formatDate(testimonial.date) }}</span>
+              </div>
+            </div>
+          </div>
+        }
+      </div>
+    </div>
+  </section>
+
+  <!-- CTA Section -->
+  <section class="cta-section">
+    <div class="container mx-auto px-4">
+      <div class="cta-content">
+        <h2 class="cta-title">Ready to Transform Your Hiring?</h2>
+        <p class="cta-subtitle">Join thousands of companies already using our platform</p>
+        <div class="cta-actions">
+          <a routerLink="/company/auth/register" class="cta-primary large">
+            <i class="pi pi-rocket"></i>
+            <span>Start Free Trial</span>
+          </a>
+          <a routerLink="/company/auth/login" class="cta-secondary large">
+            <i class="pi pi-sign-in"></i>
+            <span>Login to Dashboard</span>
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<app-footer></app-footer>

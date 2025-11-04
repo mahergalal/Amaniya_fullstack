@@ -108,6 +108,12 @@ class CompanySubscriptionService
             return null;
         }
 
+        $companyId = $subscription->company_id;
+        
+        // Clear all cache entries for viewed profiles for this company
+        // This allows profiles to be counted again after renewal
+        $this->clearCompanyViewCache($companyId);
+
         $subscription->update([
             'starts_at' => now(),
             'expires_at' => now()->addMonth(),
@@ -120,7 +126,71 @@ class CompanySubscriptionService
             'downloaded_cv_ids' => []
         ]);
 
+        // Refresh the subscription to ensure updated data is available
+        $subscription->refresh();
+        $subscription->load('subscriptionPlan');
+
+        \Log::info('Subscription renewed', [
+            'subscription_id' => $id,
+            'company_id' => $companyId,
+            'counters_reset' => true,
+            'profile_views_count' => $subscription->profile_views_count,
+            'jobs_posted_count' => $subscription->jobs_posted_count
+        ]);
+
         return $subscription;
+    }
+    
+    /**
+     * Clear all view cache entries for a company.
+     * This allows profiles to be counted again after subscription renewal.
+     */
+    private function clearCompanyViewCache(int $companyId): void
+    {
+        try {
+            $cache = \Cache::getStore();
+            
+            // Try Redis-based cache first (most common in production)
+            if (method_exists($cache, 'getRedis')) {
+                try {
+                    $redis = $cache->getRedis();
+                    $pattern = "laravel_cache:company_{$companyId}_viewed_profile_*";
+                    $keys = $redis->keys($pattern);
+                    if (!empty($keys)) {
+                        $redis->del($keys);
+                        \Log::info('Cleared view cache for company (Redis)', [
+                            'company_id' => $companyId,
+                            'keys_cleared' => count($keys)
+                        ]);
+                        return;
+                    }
+                } catch (\Exception $e) {
+                    // Fall through to other methods
+                }
+            }
+            
+            // Try file-based cache by clearing specific pattern
+            // Since we can't easily list all keys, we'll track them in a separate cache key
+            $trackingKey = "company_{$companyId}_viewed_profiles_list";
+            $viewedProfiles = \Cache::get($trackingKey, []);
+            
+            if (!empty($viewedProfiles)) {
+                foreach ($viewedProfiles as $profileId) {
+                    $cacheKey = "company_{$companyId}_viewed_profile_{$profileId}";
+                    \Cache::forget($cacheKey);
+                }
+                \Cache::forget($trackingKey);
+                \Log::info('Cleared view cache for company (tracked)', [
+                    'company_id' => $companyId,
+                    'profiles_cleared' => count($viewedProfiles)
+                ]);
+            }
+        } catch (\Exception $e) {
+            \Log::warning('Could not clear view cache for company', [
+                'company_id' => $companyId,
+                'error' => $e->getMessage()
+            ]);
+        }
     }
 
     /**
@@ -175,7 +245,21 @@ class CompanySubscriptionService
     public function recordProfileView(int $companyId, ?int $profileId = null): bool
     {
         $subscription = $this->getCompanyActiveSubscription($companyId);
-        if (!$subscription || !$subscription->canViewProfile()) {
+        if (!$subscription) {
+            \Log::warning('No active subscription found for company', [
+                'company_id' => $companyId,
+                'profile_id' => $profileId
+            ]);
+            return false;
+        }
+        
+        if (!$subscription->canViewProfile()) {
+            \Log::warning('Company cannot view profile - limit reached', [
+                'company_id' => $companyId,
+                'profile_id' => $profileId,
+                'current_views' => $subscription->profile_views_count,
+                'limit' => $subscription->subscriptionPlan->profile_views_limit ?? 0
+            ]);
             return false;
         }
 
@@ -184,18 +268,59 @@ class CompanySubscriptionService
             // Check if this company has already viewed this profile
             $cacheKey = "company_{$companyId}_viewed_profile_{$profileId}";
             
-            // Use cache to track viewed profiles (expires after 1 year - effectively permanent)
-            // This ensures each profile is counted only once per company
+            // If subscription was recently renewed (within last 24 hours), clear old cache entries
+            // This handles cases where subscription was renewed before cache clearing was implemented
+            $recentlyRenewed = $subscription->starts_at && $subscription->starts_at->isAfter(now()->subDay());
+            
             if (\Cache::has($cacheKey)) {
-                // Already viewed, don't increment count
-                return true;
+                // If subscription was recently renewed, ignore old cache and allow new view
+                if ($recentlyRenewed && $subscription->profile_views_count === 0) {
+                    \Log::info('Ignoring old cache entry after renewal', [
+                        'company_id' => $companyId,
+                        'profile_id' => $profileId,
+                        'subscription_starts_at' => $subscription->starts_at
+                    ]);
+                    \Cache::forget($cacheKey);
+                } else {
+                    // Already viewed, don't increment count
+                    \Log::info('Profile already viewed by company', [
+                        'company_id' => $companyId,
+                        'profile_id' => $profileId
+                    ]);
+                    return true;
+                }
             }
 
             // Mark as viewed and increment count
             \Cache::put($cacheKey, true, now()->addYear());
+            
+            // Track this profile ID for cache clearing on renewal
+            $trackingKey = "company_{$companyId}_viewed_profiles_list";
+            $viewedProfiles = \Cache::get($trackingKey, []);
+            if (!in_array($profileId, $viewedProfiles)) {
+                $viewedProfiles[] = $profileId;
+                \Cache::put($trackingKey, $viewedProfiles, now()->addYear());
+            }
         }
 
+        // Get current count before increment
+        $oldCount = $subscription->profile_views_count;
+        
+        // Increment the profile views count
         $subscription->incrementProfileViews();
+        
+        // Refresh the subscription to ensure updated data is available
+        $subscription->refresh();
+        
+        \Log::info('Profile view recorded successfully', [
+            'company_id' => $companyId,
+            'profile_id' => $profileId,
+            'subscription_id' => $subscription->id,
+            'old_count' => $oldCount,
+            'new_count' => $subscription->profile_views_count,
+            'limit' => $subscription->subscriptionPlan->profile_views_limit ?? 0
+        ]);
+        
         return true;
     }
 

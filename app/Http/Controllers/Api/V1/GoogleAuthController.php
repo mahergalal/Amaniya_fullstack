@@ -60,8 +60,14 @@ class GoogleAuthController extends Controller
             $role = 'worker';
         }
 
-        // Store the intended role in the session for later use
-        session(['google_oauth_role' => $role]);
+        // Check if this is from multi-step registration
+        $fromMultiStep = $request->query('from_multi_step', false);
+
+        // Store the intended role and source in the session for later use
+        session([
+            'google_oauth_role' => $role,
+            'google_oauth_from_multi_step' => $fromMultiStep
+        ]);
 
         return Socialite::driver('google')
             ->scopes(['openid', 'profile', 'email'])
@@ -114,23 +120,43 @@ class GoogleAuthController extends Controller
      *     )
      * )
      */
-    public function callback(Request $request): JsonResponse
+    public function callback(Request $request)
     {
         try {
+            // Check if there's an error from Google
+            if ($request->has('error')) {
+                $errorMessage = $request->get('error_description', $request->get('error'));
+                $frontendUrl = env('FRONTEND_URL', 'http://localhost:4200');
+                return redirect($frontendUrl . '/auth/login?error=' . urlencode($errorMessage));
+            }
+            
+            // Check if we have the required OAuth code parameter
+            if (!$request->has('code')) {
+                \Log::error('Google OAuth callback missing code parameter', [
+                    'request_params' => $request->all(),
+                    'request_uri' => $request->fullUrl()
+                ]);
+                
+                $frontendUrl = env('FRONTEND_URL', 'http://localhost:4200');
+                return redirect($frontendUrl . '/auth/login?error=' . urlencode('Missing OAuth authorization code. Please try again.'));
+            }
+            
             $googleUser = Socialite::driver('google')->user();
             
             if (!$googleUser || !$googleUser->getEmail()) {
-                return $this->singleError(
-                    'Invalid OAuth response from Google',
-                    'OAUTH_ERROR',
-                    'Authentication failed',
-                    422
-                );
+                \Log::error('Google OAuth callback - invalid user data', [
+                    'has_google_user' => !!$googleUser,
+                    'has_email' => $googleUser ? !!$googleUser->getEmail() : false
+                ]);
+                
+                $frontendUrl = env('FRONTEND_URL', 'http://localhost:4200');
+                return redirect($frontendUrl . '/auth/login?error=' . urlencode('Invalid OAuth response from Google. Please try again.'));
             }
 
-            // Get the intended role from session
+            // Get the intended role and source from session
             $role = session('google_oauth_role', 'worker');
-            session()->forget('google_oauth_role');
+            $fromMultiStep = session('google_oauth_from_multi_step', false);
+            session()->forget(['google_oauth_role', 'google_oauth_from_multi_step']);
 
             // Check if user already exists
             $user = User::where('email', $googleUser->getEmail())->first();
@@ -138,6 +164,13 @@ class GoogleAuthController extends Controller
             $isNewUser = false;
 
             if ($user) {
+                // Existing user - check if this is from multi-step registration
+                if ($fromMultiStep) {
+                    // If from multi-step and user exists, redirect to login
+                    $frontendUrl = env('FRONTEND_URL', 'http://localhost:4200');
+                    return redirect($frontendUrl . '/auth/login?error=' . urlencode('An account with this email already exists. Please login instead.'));
+                }
+
                 // Check if user can access system (active status)
                 if (!$user->canAccessSystem()) {
                     $statusMessage = match($user->status) {
@@ -146,12 +179,8 @@ class GoogleAuthController extends Controller
                         default => 'Your account is not active. Please contact support.'
                     };
 
-                    return $this->singleError(
-                        $statusMessage,
-                        'ACCOUNT_INACTIVE',
-                        'Authentication failed',
-                        403
-                    );
+                    $frontendUrl = env('FRONTEND_URL', 'http://localhost:4200');
+                    return redirect($frontendUrl . '/auth/login?error=' . urlencode($statusMessage));
                 }
 
                 // Existing user - update Google ID if not set
@@ -164,10 +193,41 @@ class GoogleAuthController extends Controller
                     $user->update(['avatar' => $googleUser->getAvatar()]);
                 }
             } else {
-                // Create new user
+                // New user
                 $isNewUser = true;
+
+                // If from multi-step registration, redirect to form with pre-filled data
+                if ($fromMultiStep) {
+                    $googleName = $googleUser->getName() ?: $googleUser->getNickname() ?: '';
+                    $nameParts = explode(' ', $googleName, 2);
+                    $firstName = $nameParts[0] ?? '';
+                    $lastName = $nameParts[1] ?? '';
+
+                    // Store Google data in session for multi-step registration
+                    session([
+                        'google_oauth_data' => [
+                            'email' => $googleUser->getEmail(),
+                            'first_name' => $firstName,
+                            'last_name' => $lastName,
+                            'google_id' => $googleUser->getId(),
+                            'avatar' => $googleUser->getAvatar(),
+                            'role' => $role
+                        ]
+                    ]);
+
+                    // Redirect to multi-step registration with pre-filled data
+                    $frontendUrl = env('FRONTEND_URL', 'http://localhost:4200');
+                    $redirectUrl = $frontendUrl . '/auth/register/step-by-step?google=1&email=' . urlencode($googleUser->getEmail()) . 
+                                   '&first_name=' . urlencode($firstName) . 
+                                   '&last_name=' . urlencode($lastName);
+                    
+                    return redirect($redirectUrl);
+                }
+
+                // Not from multi-step - create user normally
+                $googleName = $googleUser->getName() ?: $googleUser->getNickname();
                 $user = User::create([
-                    'name' => $googleUser->getName() ?: $googleUser->getNickname(),
+                    'name' => $googleName,
                     'email' => $googleUser->getEmail(),
                     'google_id' => $googleUser->getId(),
                     'avatar' => $googleUser->getAvatar(),
@@ -194,13 +254,28 @@ class GoogleAuthController extends Controller
             $message = $isNewUser ? 'Registration successful' : 'Login successful';
             $statusCode = $isNewUser ? 201 : 200;
 
-            return $this->success($data, $message, $statusCode);
+            // Redirect to frontend OAuth callback page with token
+            $frontendUrl = env('FRONTEND_URL', 'http://localhost:4200');
+            $redirectUrl = $frontendUrl . '/auth/oauth/callback?token=' . urlencode($token) . '&success=true';
+            
+            return redirect($redirectUrl);
 
         } catch (\Exception $e) {
-            return $this->serverError(
-                'OAuth authentication error: ' . $e->getMessage(),
-                'Authentication failed'
-            );
+            // Log the full error for debugging
+            \Log::error('Google OAuth callback error', [
+                'message' => $e->getMessage(),
+                'code' => $e->getCode(),
+                'file' => $e->getFile(),
+                'line' => $e->getLine(),
+                'trace' => $e->getTraceAsString(),
+                'request_params' => $request->all()
+            ]);
+            
+            $errorMessage = $e->getMessage() ?: 'Unknown error occurred during OAuth authentication';
+            
+            // Redirect to frontend with error
+            $frontendUrl = env('FRONTEND_URL', 'http://localhost:4200');
+            return redirect($frontendUrl . '/auth/login?error=' . urlencode($errorMessage));
         }
     }
 

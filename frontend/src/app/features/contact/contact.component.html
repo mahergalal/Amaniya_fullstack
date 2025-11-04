@@ -1,0 +1,151 @@
+<app-company-header></app-company-header>
+
+<main class="min-h-screen modern-contact-page">
+  <!-- Hero Section with Glassmorphism -->
+  <section class="hero-section">
+    <div class="hero-bg">
+      <div class="hero-overlay"></div>
+      <div class="hero-pattern"></div>
+    </div>
+
+    <div class="container mx-auto px-4 relative z-10">
+      <div class="hero-content">
+        <div class="hero-text">
+          <div class="hero-badge">
+            <i class="pi pi-comments"></i>
+            <span>We're Here to Help</span>
+          </div>
+          <h1 class="hero-title">
+            Get in <span class="gradient-text">Touch</span>
+          </h1>
+          <p class="hero-subtitle">
+            Have questions? We'd love to hear from you. Send us a message and we'll respond as soon as possible.
+          </p>
+          <div class="hero-actions">
+            <a (click)="scrollToContactForm()" class="cta-primary" style="cursor: pointer;">
+              <i class="pi pi-send"></i>
+              <span>Send Message</span>
+            </a>
+            <a href="mailto:info@amaniyaworkers.com" class="cta-secondary">
+              <i class="pi pi-envelope"></i>
+              <span>Email Us</span>
+            </a>
+          </div>
+        </div>
+
+        <!-- Modern Glassmorphism Form -->
+        <div class="contact-form-container" id="contact-form">
+          <div class="contact-form-card">
+            <div class="form-header">
+              <div class="form-icon">
+                <i class="pi pi-envelope"></i>
+              </div>
+              <h3 class="form-title">Contact Us</h3>
+              <p class="form-subtitle">Fill out the form below and we'll get back to you</p>
+            </div>
+            <form [formGroup]="contactForm" (ngSubmit)="submitContactForm()" class="contact-form">
+              <div class="form-group">
+                <input pInputText formControlName="name" placeholder="Your Full Name" class="modern-input">
+                <i class="pi pi-user input-icon"></i>
+              </div>
+              <div class="form-group">
+                <input pInputText formControlName="email" type="email" placeholder="Email Address" class="modern-input">
+                <i class="pi pi-envelope input-icon"></i>
+              </div>
+              <div class="form-group">
+                <input pInputText formControlName="phone" placeholder="Contact Number" class="modern-input">
+                <i class="pi pi-phone input-icon"></i>
+              </div>
+              <div class="form-group">
+                <i class="pi pi-globe input-icon"></i>
+                <p-dropdown 
+                  formControlName="country" 
+                  [options]="countryOptions" 
+                  optionLabel="label" 
+                  optionValue="value"
+                  placeholder="Select Country"
+                  [filter]="true"
+                  [showClear]="true"
+                  filterPlaceholder="Search countries..."
+                  class="modern-select-dropdown">
+                </p-dropdown>
+              </div>
+              <div class="form-group">
+                <select formControlName="subject" class="modern-select">
+                  <option *ngFor="let opt of subjectOptions" [value]="opt.value">{{opt.label}}</option>
+                </select>
+                <i class="pi pi-tag input-icon"></i>
+              </div>
+              <div class="form-group">
+                <textarea 
+                  pInputTextarea 
+                  formControlName="message" 
+                  placeholder="Your Message" 
+                  rows="5"
+                  class="modern-textarea">
+                </textarea>
+                <i class="pi pi-comment input-icon textarea-icon"></i>
+              </div>
+              <button pButton type="submit" class="contact-submit-btn" [disabled]="isLoading()">
+                <i class="pi pi-send" *ngIf="!isLoading()"></i>
+                <i class="pi pi-spin pi-spinner" *ngIf="isLoading()"></i>
+                <span>{{ isLoading() ? 'Sending...' : 'Send Message' }}</span>
+              </button>
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Contact Info Section -->
+  <section class="contact-info-section">
+    <div class="container mx-auto px-4">
+      <div class="section-header">
+        <h2 class="section-title">Contact Information</h2>
+        <p class="section-subtitle">Reach out to us through any of these channels</p>
+      </div>
+      
+      <div class="contact-info-grid">
+        @for (info of contactInfo; track info.title) {
+          <div class="contact-info-card">
+            <div class="info-icon">
+              <i [class]="info.icon"></i>
+            </div>
+            <h3 class="info-title">{{ info.title }}</h3>
+            @if (info.link) {
+              <a [href]="info.link" class="info-content">{{ info.content }}</a>
+            } @else {
+              <p class="info-content">{{ info.content }}</p>
+            }
+          </div>
+        }
+      </div>
+    </div>
+  </section>
+
+  <!-- CTA Section -->
+  <section class="cta-section">
+    <div class="container mx-auto px-4">
+      <div class="cta-content">
+        <h2 class="cta-title">Ready to Get Started?</h2>
+        <p class="cta-subtitle">Join thousands of companies already using our platform</p>
+        <div class="cta-actions">
+          <a routerLink="/company/auth/register" class="cta-primary large">
+            <i class="pi pi-rocket"></i>
+            <span>Start Free Trial</span>
+          </a>
+          <a routerLink="/company/auth/login" class="cta-secondary large">
+            <i class="pi pi-sign-in"></i>
+            <span>Login to Dashboard</span>
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<app-footer></app-footer>
+<p-toast></p-toast>
+
+

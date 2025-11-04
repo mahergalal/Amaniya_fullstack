@@ -85,6 +85,15 @@ export class WorkerProfileService {
           this.loadUserDataAndCreateProfile();
         }
         this.isLoading.set(false);
+      }),
+      tap({
+        error: (error: any) => {
+          // Handle errors - ensure loading state is cleared even on error
+          console.log('WorkerProfileService: Error loading profile:', error);
+          // For 404 errors (profile not found), this is expected for new users
+          // Clear loading state so the form can display
+          this.isLoading.set(false);
+        }
       })
     );
   }

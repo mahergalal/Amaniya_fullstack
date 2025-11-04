@@ -110,5 +110,12 @@ export class RegisterComponent {
       word.charAt(0).toUpperCase() + word.slice(1)
     ).join(' ');
   }
+
+  /**
+   * Handle Google Sign Up
+   */
+  onGoogleSignUp(): void {
+    this.authService.registerWithGoogle('worker');
+  }
 }
 

@@ -13,7 +13,7 @@ class MultiStepRegisterUserDTO
         public readonly string $first_name,
         public readonly string $last_name,
         public readonly string $email,
-        public readonly string $password,
+        public readonly ?string $password = null,
         public readonly string $role = 'worker',
         public readonly ?string $phoneNumber = null,
         public readonly ?string $phoneCountryCode = null,
@@ -85,7 +85,7 @@ class MultiStepRegisterUserDTO
             first_name: $data['first_name'],
             last_name: $data['last_name'],
             email: $data['email'],
-            password: $data['password'],
+            password: $data['password'] ?? null,
             role: $data['role'] ?? 'worker',
             phoneNumber: $phoneNumber,
             phoneCountryCode: $phoneCountryCode,
@@ -117,14 +117,20 @@ class MultiStepRegisterUserDTO
     public function toUserArray(): array
     {
         $name = trim($this->first_name . ' ' . $this->last_name);
-        return [
+        $data = [
             'name' => $name,
             'email' => $this->email,
-            'password' => $this->password,
             'role' => $this->role,
             'phone_number' => $this->phoneNumber,
             'phone_country_code' => $this->phoneCountryCode,
         ];
+        
+        // Only include password if it's provided (not for Google OAuth)
+        if ($this->password) {
+            $data['password'] = $this->password;
+        }
+        
+        return $data;
     }
 
     /**
