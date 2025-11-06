@@ -1153,6 +1153,23 @@ export class WorkerProfileComponent implements OnInit, AfterViewInit {
         if (response.success && response.data) {
           this.professions = response.data;
           console.log('Loaded professions:', this.professions.length);
+          
+          // If profile is already loaded, update profession fields in forms
+          if (this.profile() && this.profile()?.profession) {
+            const professionValue = this.convertProfessionLabelToValue(this.profile()!.profession || '');
+            // Update personal information form if it exists
+            const personalInfoArray = this.personalInformationForm.get('personal_information') as FormArray;
+            if (personalInfoArray && personalInfoArray.length > 0) {
+              const firstRecord = personalInfoArray.at(0);
+              if (firstRecord && firstRecord.get('profession')) {
+                firstRecord.get('profession')?.setValue(professionValue, { emitEvent: false });
+              }
+            }
+            // Update personal info form if it exists
+            if (this.personalInfoForm.get('profession')) {
+              this.personalInfoForm.get('profession')?.setValue(professionValue, { emitEvent: false });
+            }
+          }
         }
       },
       error: (error) => {
@@ -1336,11 +1353,59 @@ export class WorkerProfileComponent implements OnInit, AfterViewInit {
       location: this.getCountryDropdownValue(profile.country_of_residence || ''),
       phone_number: profile.phone_number,
       phone_country_code: profile.phone_country_code || '+967',
+      profession: this.convertProfessionLabelToValue(profile.profession || ''),
+      worker_type: this.convertWorkerTypeLabelToValue(profile.worker_type || ''),
       languages: this.convertLanguageDisplayNamesToValues(profile.languages || [])
     }];
     this.populatePersonalInformationForm(personalInfo);
 
     // Profile completion percentage will be updated in ngAfterViewInit
+  }
+
+  // Helper method to convert profession label to value
+  private convertProfessionLabelToValue(professionLabel: string): string {
+    if (!professionLabel) return '';
+    
+    // If professions array is not loaded yet, return the original value
+    // The form will be updated when professions are loaded
+    if (!this.professions || this.professions.length === 0) {
+      return professionLabel;
+    }
+    
+    // First try to find by label (API returns labels)
+    const option = this.professions.find(prof => 
+      prof.label.toLowerCase() === professionLabel.toLowerCase()
+    );
+    
+    // If not found by label, try by value (in case API returns value directly)
+    if (!option) {
+      const valueOption = this.professions.find(prof => 
+        prof.value.toLowerCase() === professionLabel.toLowerCase()
+      );
+      return valueOption ? valueOption.value : professionLabel;
+    }
+    
+    return option.value;
+  }
+
+  // Helper method to convert worker type label to value
+  private convertWorkerTypeLabelToValue(workerTypeLabel: string): string {
+    if (!workerTypeLabel) return '';
+    
+    // Find the worker type option that matches the label
+    const option = this.workerTypes.find(wt => 
+      wt.label.toLowerCase() === workerTypeLabel.toLowerCase()
+    );
+    
+    // If not found by label, try by value (in case API returns value directly)
+    if (!option) {
+      const valueOption = this.workerTypes.find(wt => 
+        wt.value.toLowerCase() === workerTypeLabel.toLowerCase()
+      );
+      return valueOption ? valueOption.value : workerTypeLabel;
+    }
+    
+    return option.value;
   }
 
   // Helper method to convert country name to dropdown value
@@ -2195,6 +2260,35 @@ export class WorkerProfileComponent implements OnInit, AfterViewInit {
     return workerType ? workerType.label : profile.worker_type;
   }
 
+  // Helper method to get worker type display from a value
+  getWorkerTypeDisplayFromValue(workerTypeValue: string): string {
+    if (!workerTypeValue) return 'Not specified';
+    
+    // First try to find by value
+    const workerType = this.workerTypes.find(wt => wt.value === workerTypeValue);
+    if (workerType) return workerType.label;
+    
+    // If not found by value, try by label (in case it's already a label)
+    const labelOption = this.workerTypes.find(wt => wt.label.toLowerCase() === workerTypeValue.toLowerCase());
+    return labelOption ? labelOption.label : workerTypeValue;
+  }
+
+  // Helper method to get profession display from a value
+  getProfessionDisplayFromValue(professionValue: string): string {
+    if (!professionValue) return 'Not specified';
+    
+    // First try to find by value
+    const profession = this.professions.find(prof => prof.value === professionValue);
+    if (profession) return profession.label;
+    
+    // If not found by value, try by label (in case it's already a label)
+    const labelOption = this.professions.find(prof => prof.label.toLowerCase() === professionValue.toLowerCase());
+    if (labelOption) return labelOption.label;
+    
+    // Fallback to formatting the value
+    return this.formatProfessionLabel(professionValue);
+  }
+
   // Display methods for work experience enum values
   getJobTitleDisplay(jobTitle: string): string {
     if (!jobTitle) return 'Not specified';
@@ -2996,7 +3090,8 @@ export class WorkerProfileComponent implements OnInit, AfterViewInit {
   hasPersonalInformation(): boolean {
     const profile = this.profile();
     return !!(profile?.personal_information || 
-             (profile?.birth_date || profile?.gender || profile?.nationality || profile?.country_of_residence));
+             (profile?.birth_date || profile?.gender || profile?.nationality || profile?.country_of_residence || 
+              profile?.worker_type || profile?.profession));
   }
 
   getPersonalInformationRecords(): any[] {
@@ -3013,11 +3108,13 @@ export class WorkerProfileComponent implements OnInit, AfterViewInit {
       gender: profile?.gender,
       nationality: profile?.nationality,
       country_of_residence: profile?.country_of_residence,
+      worker_type: profile?.worker_type,
+      profession: profile?.profession,
       languages: profile?.personal_information?.languages || [] // Use the languages field from personal_information
     };
     
     // Only return if we have at least one field
-    if (record.date_of_birth || record.gender || record.nationality || record.country_of_residence) {
+    if (record.date_of_birth || record.gender || record.nationality || record.country_of_residence || record.worker_type || record.profession) {
       return [record];
     }
     

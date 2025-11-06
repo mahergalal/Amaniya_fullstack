@@ -94,7 +94,7 @@ export class ConnectivityService {
    */
   private checkServerHealth(): Observable<boolean> {
     return this.http.get(`${this.apiUrl}/health`, { 
-      timeout: 10000 // Increased to 10 second timeout
+      timeout: 10000 // 10 second timeout
     }).pipe(
       tap(() => {
         // Server is online - reset failure counter
@@ -110,7 +110,11 @@ export class ConnectivityService {
       catchError((error) => {
         // Increment failure counter
         this.consecutiveFailures++;
-        console.warn(`ConnectivityService: Server check failed (${this.consecutiveFailures}/${this.MAX_FAILURES}):`, error);
+        
+        // Only log warnings if we're accumulating failures or if it's a significant change
+        if (this.consecutiveFailures >= this.MAX_FAILURES || !this.serverOnlineSubject.value) {
+          console.warn(`ConnectivityService: Server check failed (${this.consecutiveFailures}/${this.MAX_FAILURES})`);
+        }
         
         // Only trigger logout after multiple consecutive failures
         if (this.consecutiveFailures >= this.MAX_FAILURES) {

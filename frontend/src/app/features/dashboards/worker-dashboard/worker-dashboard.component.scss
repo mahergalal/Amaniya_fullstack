@@ -390,6 +390,92 @@
   overflow: hidden;
 }
 
+// Modern Card Styles
+.stat-card-modern {
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  
+  &:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 16px rgba(0, 0, 0, 0.08);
+  }
+}
+
+.action-card-modern {
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  
+  &:hover {
+    transform: translateY(-2px);
+  }
+}
+
+.job-card-modern {
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  
+  &:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 16px rgba(0, 0, 0, 0.08);
+  }
+}
+
+// Modern Button Styles
+.btn-outline-modern {
+  border: 2px solid var(--color-accent) !important;
+  color: var(--color-accent) !important;
+  background: transparent !important;
+  transition: all 0.2s ease;
+  
+  &:hover {
+    background: var(--color-accent) !important;
+    color: #fff !important;
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px rgba(196, 167, 106, 0.25);
+  }
+}
+
+// Modern Tab Styling
+::ng-deep .modern-tabs {
+  .p-tabview-nav {
+    background: transparent;
+    border: none;
+    border-bottom: 1px solid var(--color-border);
+    padding: 0;
+    
+    .p-tabview-nav-link {
+      padding: 0.75rem 1.25rem;
+      font-weight: 500;
+      color: var(--color-text-secondary);
+      border: none;
+      background: transparent;
+      border-radius: 0.5rem 0.5rem 0 0;
+      margin-right: 0.5rem;
+      transition: all 0.2s ease;
+      font-size: 0.875rem;
+      
+      &:hover {
+        color: var(--color-accent);
+        background: rgba(196, 167, 106, 0.08);
+      }
+      
+      &.p-highlight {
+        color: var(--color-accent);
+        border-bottom: 2px solid var(--color-accent);
+        background: transparent;
+        font-weight: 600;
+      }
+    }
+  }
+  
+  .p-tabview-panels {
+    padding: 0 !important;
+    background: transparent !important;
+  }
+  
+  .p-tabview-panel {
+    padding: 1.5rem 0 0 0 !important;
+    background: transparent !important;
+  }
+}
+
 // Theme helpers for gold/beige instead of bright yellow
 .bg-primary-gold {
   background: var(--color-accent) !important;
@@ -432,6 +518,89 @@
 .theme-card {
   background: rgba(196, 167, 106, 0.06);
   border: 1px solid rgba(196, 167, 106, 0.28);
+}
+
+// Remove old card styles that are no longer needed
+.recommendations-card {
+  background: transparent;
+  border: none;
+}
+
+.recommendations-header {
+  background: transparent;
+  border-color: var(--color-border);
+}
+
+// Modern Employer Card
+.employer-card-modern {
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  
+  &:hover {
+    transform: translateY(-2px);
+  }
+}
+
+// Modern Career Tip Card
+.career-tip-card-modern {
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  
+  &:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 16px rgba(0, 0, 0, 0.08);
+  }
+}
+
+// CV Builder Modern
+.cv-builder-modern {
+  background: linear-gradient(135deg, rgba(196, 167, 106, 0.03) 0%, rgba(196, 167, 106, 0.08) 100%) !important;
+  border: 1px solid rgba(196, 167, 106, 0.15) !important;
+}
+
+// Company Hiring Card Modern
+.company-hiring-card-modern {
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  
+  &:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 16px rgba(0, 0, 0, 0.08);
+  }
+}
+
+// Featured Item Modern
+.featured-item-modern {
+  transition: all 0.2s ease;
+  
+  &:hover {
+    transform: translateX(4px);
+  }
+}
+
+// Job Hunt Tool Modern
+.job-hunt-tool-modern {
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  
+  &:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 16px rgba(0, 0, 0, 0.08);
+  }
+}
+
+// FAQ Item Modern
+.faq-item-modern {
+  transition: all 0.2s ease;
+  
+  &:hover {
+    transform: translateX(4px);
+  }
+}
+
+// Poll Option Modern
+.poll-option-modern {
+  transition: all 0.2s ease;
+  
+  &:hover {
+    transform: translateX(4px);
+  }
 }
 
 // Modern Tab Styling - Amaniya Workers Theme
@@ -651,36 +820,43 @@
   }
 }
 
-// Enhanced card hover effects - Amaniya Workers Theme
+// Enhanced card hover effects - Modern Style
 .p-card {
-  transition: all 0.3s ease;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
   background: var(--color-surface) !important;
   border: 1px solid var(--color-border) !important;
   color: var(--color-text-primary) !important;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
   
   &:hover {
     transform: translateY(-2px);
-    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
-    border-color: var(--color-border);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+    border-color: var(--color-accent) / 30;
   }
   
   .p-card-header {
-    background: var(--color-bg) !important;
+    background: transparent !important;
     border-bottom: 1px solid var(--color-border) !important;
     color: var(--color-text-primary) !important;
+    padding: 1.25rem 1.5rem;
   }
   
   .p-card-body {
-    background: var(--color-surface) !important;
+    background: transparent !important;
     color: var(--color-text-primary) !important;
+    padding: 1.5rem;
   }
   
   .p-card-title {
     color: var(--color-text-primary) !important;
+    font-size: 1.25rem;
+    font-weight: 700;
+    margin-bottom: 0.5rem;
   }
   
   .p-card-subtitle {
     color: var(--color-text-secondary) !important;
+    font-size: 0.875rem;
   }
 }
 
@@ -719,18 +895,40 @@
   background: linear-gradient(135deg, var(--color-accent) 0%, var(--color-accent-hover) 100%);
 }
 
-// Search bar enhancements
+// Search bar enhancements - Modern Style
 .search-container {
   .p-inputtext {
-    font-size: 1.125rem;
-    padding: 1rem 1.5rem;
-    border-radius: 0.5rem;
-    border: none;
-    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+    font-size: 1rem;
+    padding: 0.875rem 1.25rem;
+    border-radius: 0.75rem;
+    border: 1.5px solid var(--color-border);
+    transition: all 0.2s ease;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
     
     &:focus {
-      box-shadow: 0 0 0 3px rgba(196, 167, 106, 0.1);
+      border-color: var(--color-accent);
+      box-shadow: 0 0 0 4px rgba(196, 167, 106, 0.1), 0 4px 12px rgba(0, 0, 0, 0.08);
+      outline: none;
     }
+    
+    &:hover {
+      border-color: var(--color-accent) / 50;
+    }
+  }
+}
+
+// Modern input styling
+input.p-inputtext {
+  font-size: 1rem;
+  padding: 0.875rem 1rem;
+  border-radius: 0.75rem;
+  border: 1.5px solid var(--color-border);
+  transition: all 0.2s ease;
+  
+  &:focus {
+    border-color: var(--color-accent);
+    box-shadow: 0 0 0 4px rgba(196, 167, 106, 0.1);
+    outline: none;
   }
 }
 
@@ -771,17 +969,19 @@
   box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
 }
 
-// Button enhancements - Amaniya Workers Theme
+// Button enhancements - Modern Style
 .p-button {
-  font-weight: 600;
-  transition: all 0.2s ease;
+  font-weight: 500;
+  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+  border-radius: 0.5rem;
+  font-size: 0.875rem;
   
   &.p-button-outlined {
-    border-width: 2px;
+    border-width: 1.5px;
     
     &:hover {
       transform: translateY(-1px);
-      box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+      box-shadow: 0 4px 8px rgba(0, 0, 0, 0.08);
     }
   }
   
@@ -790,12 +990,17 @@
     background: var(--color-accent);
     border-color: var(--color-accent);
     color: #ffffff;
+    box-shadow: 0 2px 4px rgba(196, 167, 106, 0.2);
     
     &:hover {
       background: var(--color-accent-hover);
       border-color: var(--color-accent-hover);
       transform: translateY(-1px);
       box-shadow: 0 4px 12px rgba(196, 167, 106, 0.3);
+    }
+    
+    &:active {
+      transform: translateY(0);
     }
   }
   
@@ -815,9 +1020,10 @@
   // Text button
   &.p-button-text {
     color: var(--color-accent);
+    font-weight: 500;
     
     &:hover {
-      background: rgba(196, 167, 106, 0.1);
+      background: rgba(196, 167, 106, 0.08);
       color: var(--color-accent-hover);
     }
   }
@@ -884,22 +1090,59 @@
   }
 }
 
-// Responsive adjustments
+// Responsive adjustments - Enhanced
 @media (max-width: 768px) {
   .search-container {
     .p-inputtext {
-      font-size: 1rem;
-      padding: 0.875rem 1rem;
+      font-size: 0.9375rem;
+      padding: 0.75rem 1rem;
     }
   }
   
-  .stat-card {
-    .stat-number {
-      font-size: 2rem;
+  .stat-card-modern {
+    padding: 1rem;
+    
+    .text-2xl {
+      font-size: 1.75rem;
     }
     
-    .stat-icon {
+    .text-3xl {
       font-size: 2rem;
+    }
+  }
+  
+  .action-card-modern {
+    padding: 1.25rem;
+  }
+  
+  .job-card-modern {
+    padding: 1rem;
+  }
+  
+  .p-card {
+    .p-card-header {
+      padding: 1rem;
+    }
+    
+    .p-card-body {
+      padding: 1rem;
+    }
+  }
+}
+
+@media (max-width: 640px) {
+  .hero-section {
+    padding: 2rem 0;
+  }
+  
+  h1 {
+    font-size: 1.875rem;
+  }
+  
+  .stat-card-modern {
+    .text-2xl,
+    .text-3xl {
+      font-size: 1.5rem;
     }
   }
 }

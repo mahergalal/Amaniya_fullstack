@@ -122,8 +122,21 @@ export class ProfessionalSubscriptionCardsComponent implements OnInit {
         console.log('No active subscription found');
         this.currentSubscription.set(null);
       }
-    } catch (error) {
-      console.error('Error loading current subscription:', error);
+    } catch (error: any) {
+      // Check if error is a 401 (session expired) - don't log or show error
+      // The error interceptor will handle clearing auth and redirecting
+      const httpError = error?.error || error;
+      const isUnauthorized = httpError?.status === 401;
+      
+      if (!isUnauthorized) {
+        console.error('Error loading current subscription:', error);
+        // Only show error message for non-auth errors
+        this.messageService.add({
+          severity: 'error',
+          summary: 'Error',
+          detail: 'Failed to load current subscription'
+        });
+      }
       this.currentSubscription.set(null);
     }
   }
@@ -511,16 +524,16 @@ export class ProfessionalSubscriptionCardsComponent implements OnInit {
   }
 
   // TEST METHOD
-  testShowDialog(): void {
-    console.log('TEST: Manual dialog trigger');
-    console.log('Before - showPaymentFormDialog:', this.showPaymentFormDialog());
-    this.showPaymentFormDialog.set(true);
-    console.log('After - showPaymentFormDialog:', this.showPaymentFormDialog());
-    
-    // Set some test data
-    this.selectedPlan.set({ id: 1, name: 'Test Plan', price: 99 } as any);
-    this.selectedPaymentMethod.set({ id: 'stripe', name: 'Test Payment' });
-  }
+  // testShowDialog(): void {
+  //   console.log('TEST: Manual dialog trigger');
+  //   console.log('Before - showPaymentFormDialog:', this.showPaymentFormDialog());
+  //   this.showPaymentFormDialog.set(true);
+  //   console.log('After - showPaymentFormDialog:', this.showPaymentFormDialog());
+  //   
+  //   // Set some test data
+  //   this.selectedPlan.set({ id: 1, name: 'Test Plan', price: 99 } as any);
+  //   this.selectedPaymentMethod.set({ id: 'stripe', name: 'Test Payment' });
+  // }
 
   // Subscription Status Methods
   getCurrentSubscriptionPlan(): SubscriptionPlan | null {

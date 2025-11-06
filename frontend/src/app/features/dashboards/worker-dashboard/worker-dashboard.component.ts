@@ -175,7 +175,21 @@ export class WorkerDashboardComponent implements OnInit {
 
   ngOnInit(): void {
     this.initializeForm();
-    this.loadDashboardData();
+    
+    // Load dashboard data after a delay to allow cookie propagation
+    // Session validation will happen naturally through API calls
+    // If session is invalid, error interceptor will handle it
+    if (this.authService.isAuthenticated()) {
+      // Delay to allow cookie propagation after login
+      // The interceptor will retry automatically if cookies aren't ready yet
+      // This initial delay gives cookies time to be set by the browser
+      setTimeout(() => {
+        this.loadDashboardData();
+      }, 500);
+    } else {
+      // Not authenticated, auth guard should redirect
+      console.warn('Dashboard: User not authenticated');
+    }
   }
 
   initializeForm(): void {
@@ -199,13 +213,18 @@ export class WorkerDashboardComponent implements OnInit {
     };
 
     // Load user profile (service handles this automatically)
+    // The interceptor will automatically retry if cookies aren't ready yet
     this.profileService.getMyProfile().subscribe({
       next: (response) => {
         console.log('Profile loaded in dashboard:', response.data);
         checkCompletion();
       },
       error: (error) => {
-        console.error('Error loading profile:', error);
+        // Only log non-initialization errors
+        const errorMessage = error?.message || '';
+        if (!errorMessage.includes('Session may be initializing')) {
+          console.error('Error loading profile:', error);
+        }
         checkCompletion();
       }
     });
@@ -255,14 +274,26 @@ export class WorkerDashboardComponent implements OnInit {
       },
       error: (error) => {
         console.error('Error loading matching jobs:', error);
-        // Fallback to recommended jobs if matching jobs fail
-        this.jobService.getRecommendedJobs().subscribe({
-          next: (fallbackResponse) => {
-            if (fallbackResponse.success && fallbackResponse.data) {
-              this.profileBasedJobs.set(fallbackResponse.data.slice(0, 5));
+        // Check if error is a 401 (session expired) - don't retry in that case
+        // The error interceptor will handle clearing auth and redirecting
+        const httpError = error?.error || error;
+        const isUnauthorized = httpError?.status === 401;
+        
+        // Only fallback to recommended jobs if it's not an auth error
+        // For auth errors, the error interceptor will handle logout/redirect
+        if (!isUnauthorized) {
+          // Fallback to recommended jobs if matching jobs fail (non-auth errors)
+          this.jobService.getRecommendedJobs().subscribe({
+            next: (fallbackResponse) => {
+              if (fallbackResponse.success && fallbackResponse.data) {
+                this.profileBasedJobs.set(fallbackResponse.data.slice(0, 5));
+              }
+            },
+            error: (fallbackError) => {
+              console.error('Error loading fallback recommended jobs:', fallbackError);
             }
-          }
-        });
+          });
+        }
         checkCompletion();
       }
     });
