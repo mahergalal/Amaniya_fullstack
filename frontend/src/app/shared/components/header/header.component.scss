@@ -300,6 +300,11 @@
 // Notification
 .notification-wrapper {
   position: relative;
+  display: flex;
+  align-items: center;
+  // Add padding to accommodate badge without encroaching
+  padding: 0.25rem;
+  margin: -0.25rem;
 }
 
 .notification-btn {
@@ -308,30 +313,70 @@
   height: 44px;
   border-radius: 0.75rem;
   transition: all 0.25s ease;
+  // Ensure button has proper z-index
+  z-index: 1;
+  // Add padding to prevent badge from overlapping button content
+  padding: 0.5rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 
   &:hover {
     transform: translateY(-2px);
     box-shadow: 0 6px 12px -2px rgba(0, 0, 0, 0.1);
   }
+  
+  // Ensure icon is centered
+  ::ng-deep .p-button-icon {
+    margin: 0;
+  }
 }
 
 .notification-badge {
   position: absolute;
-  top: -6px;
-  right: -6px;
+  top: -2px;
+  right: -2px;
   background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
   color: white;
-  font-size: 0.75rem;
-  font-weight: 600;
+  font-size: 0.6875rem;
+  font-weight: 700;
   border-radius: 9999px;
-  min-width: 22px;
-  height: 22px;
+  min-width: 18px;
+  height: 18px;
   display: flex;
   align-items: center;
   justify-content: center;
   padding: 0 0.375rem;
-  box-shadow: 0 2px 8px rgba(239, 68, 68, 0.4);
+  box-shadow: 0 2px 8px rgba(239, 68, 68, 0.4), 0 0 0 2px rgba(255, 255, 255, 0.95);
   animation: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+  z-index: 10;
+  // Ensure badge doesn't get cut off
+  overflow: visible;
+  // Better spacing for larger numbers
+  line-height: 1;
+  // Prevent text wrapping
+  white-space: nowrap;
+  
+  // For numbers 10-99, make it slightly larger
+  // Use a more flexible approach - badge will adapt to content
+  // Numbers 10-99 will naturally be wider due to content
+  // For numbers 100+, show "99+" and make it wider
+  &[data-count="99+"] {
+    min-width: 28px;
+    padding: 0 0.5rem;
+    font-size: 0.625rem;
+  }
+  
+  // For 2-digit numbers (10-99), ensure proper sizing
+  &[data-count]:not([data-count="1"]):not([data-count="2"]):not([data-count="3"]):not([data-count="4"]):not([data-count="5"]):not([data-count="6"]):not([data-count="7"]):not([data-count="8"]):not([data-count="9"]):not([data-count="99+"]) {
+    min-width: 22px;
+    padding: 0 0.4375rem;
+  }
+  
+  // Dark theme badge border
+  .dark-theme & {
+    box-shadow: 0 2px 8px rgba(239, 68, 68, 0.5), 0 0 0 2px rgba(15, 23, 42, 0.95);
+  }
 }
 
 @keyframes pulse {

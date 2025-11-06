@@ -1,16 +1,16 @@
-<div class="min-h-screen flex items-center justify-center bg-gradient-to-br from-blue-50 to-indigo-100 py-12 px-4 sm:px-6 lg:px-8">
+<div class="login-container min-h-screen flex items-center justify-center py-12 px-4 sm:px-6 lg:px-8">
   <div class="max-w-md w-full">
     <div class="text-center mb-8">
       <div class="flex justify-center mb-6">
-        <div class="bg-blue-600 p-4 rounded-full shadow-lg">
-          <i class="pi pi-building text-4xl text-white"></i>
+        <div class="login-icon-wrapper">
+          <i class="pi pi-building login-icon"></i>
         </div>
       </div>
-      <h2 class="text-3xl font-bold text-gray-900 mb-2">Register Your Company</h2>
-      <p class="text-gray-600">Create your employer account and start hiring</p>
+      <h2 class="text-3xl font-bold login-title mb-2">Register Your Company</h2>
+      <p class="login-subtitle">Create your employer account and start hiring</p>
     </div>
 
-    <p-card class="shadow-xl border-0 rounded-2xl overflow-hidden">
+    <div class="login-card shadow-xl border-0 rounded-2xl overflow-hidden">
       @if (errorMessage) {
         <p-message severity="error" [text]="errorMessage" styleClass="mb-4 w-full"></p-message>
       }
@@ -152,9 +152,9 @@
           </p-checkbox>
           <label for="agreeToTerms" class="ml-2 text-sm text-gray-700 cursor-pointer">
             I agree to the 
-            <a routerLink="/terms" class="text-blue-600 hover:text-blue-700">Terms of Service</a> 
+            <a routerLink="/terms" class="text-[#A38B5D] hover:text-[#B09265] font-medium transition-colors">Terms of Service</a> 
             and 
-            <a routerLink="/privacy" class="text-blue-600 hover:text-blue-700">Privacy Policy</a>
+            <a routerLink="/privacy" class="text-[#A38B5D] hover:text-[#B09265] font-medium transition-colors">Privacy Policy</a>
           </label>
         </div>
         @if (isFieldInvalid('agreeToTerms')) {
@@ -195,17 +195,17 @@
       <div class="text-center mt-6">
         <p class="text-sm text-gray-600">
           Already have a company account? 
-          <a routerLink="/company/auth/login" class="text-blue-600 hover:text-blue-700 font-medium">
+          <a routerLink="/company/auth/login" class="text-[#A38B5D] hover:text-[#B09265] font-medium transition-colors">
             Sign in here
           </a>
         </p>
         <p class="text-xs text-gray-500 mt-2">
           Are you a job seeker? 
-          <a routerLink="/auth/register" class="text-blue-600 hover:text-blue-700 font-medium">
+          <a routerLink="/auth/register/step-by-step" class="text-[#A38B5D] hover:text-[#B09265] font-medium transition-colors">
             Job Seeker Registration
           </a>
         </p>
       </div>
-    </p-card>
+    </div>
   </div>
 </div>

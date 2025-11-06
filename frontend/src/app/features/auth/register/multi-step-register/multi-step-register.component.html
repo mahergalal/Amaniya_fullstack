@@ -1,9 +1,14 @@
-<div class="min-h-screen bg-gray-50 py-12 px-4">
+<div class="min-h-screen registration-container py-12 px-4">
   <div class="max-w-4xl mx-auto">
     <!-- Header -->
     <div class="text-center mb-12">
-      <h1 class="text-4xl font-bold text-gray-900 mb-3">Create your account!</h1>
-      <p class="text-lg text-gray-600">Get explored by employers & apply to jobs in one click</p>
+      <div class="flex justify-center mb-6">
+        <div class="header-icon-wrapper">
+          <i class="pi pi-briefcase header-icon"></i>
+        </div>
+      </div>
+      <h1 class="text-4xl font-bold header-title mb-3">Create your account!</h1>
+      <p class="text-lg header-subtitle">Get explored by employers & apply to jobs in one click</p>
     </div>
 
     <!-- Progress Indicator -->
@@ -12,8 +17,10 @@
         @for (step of [1,2,3,4,5,6]; track step) {
           <div class="flex items-center">
             <div class="flex flex-col items-center">
-              <div class="w-10 h-10 lg:w-12 lg:h-12 rounded-full flex items-center justify-center text-sm lg:text-base font-bold transition-all duration-300 shadow-md"
-                   [class]="step <= currentStep() ? 'bg-blue-600 text-white shadow-blue-200' : 'bg-gray-200 text-gray-500'">
+              <div class="progress-step-circle"
+                   [class.active]="step === currentStep()"
+                   [class.completed]="step < currentStep()"
+                   [class.pending]="step > currentStep()">
                 @if (step < currentStep()) {
                   <i class="pi pi-check text-sm lg:text-lg"></i>
                 } @else {
@@ -33,8 +40,8 @@
               </span>
             </div>
             @if (step < 6) {
-              <div class="w-8 lg:w-12 h-1 mx-1 lg:mx-2 rounded-full"
-                   [class]="step < currentStep() ? 'bg-blue-600' : 'bg-gray-300'"></div>
+              <div class="progress-connector"
+                   [class.completed]="step < currentStep()"></div>
             }
           </div>
         }
@@ -44,58 +51,58 @@
     <!-- Progress Bar -->
     <div class="mb-8 max-w-2xl mx-auto">
       <div class="flex justify-center mb-2">
-        <span class="text-sm text-blue-600 font-medium">{{ getProgressPercentage() }}% Profile Completed</span>
+        <span class="progress-text">{{ getProgressPercentage() }}% Profile Completed</span>
       </div>
       <p-progressBar [value]="getProgressPercentage()" styleClass="h-1 bg-gray-200"></p-progressBar>
     </div>
 
     <!-- Main Content -->
     <div class="max-w-3xl mx-auto">
-      <div class="bg-white rounded-2xl shadow-xl border border-gray-100 overflow-hidden">
+      <div class="registration-card">
         <!-- Step Header -->
-        <div class="bg-gradient-to-r from-blue-600 to-blue-700 px-8 py-6 text-white">
+        <div class="step-header">
           @switch (currentStep()) {
             @case (1) {
               <h2 class="text-2xl font-bold mb-2">Create Your Account</h2>
-              <p class="text-blue-100">Get started with your job search journey</p>
+              <p>Get started with your job search journey</p>
             }
             @case (2) {
               <h2 class="text-2xl font-bold mb-2">Education Details</h2>
-              <p class="text-blue-100">Tell us about your educational background</p>
+              <p>Tell us about your educational background</p>
             }
             @case (3) {
               <h2 class="text-2xl font-bold mb-2">Work Experience</h2>
-              <p class="text-blue-100">Share your professional experience</p>
+              <p>Share your professional experience</p>
             }
             @case (4) {
               <h2 class="text-2xl font-bold mb-2">Personal Information</h2>
-              <p class="text-blue-100">Complete your profile with personal details</p>
+              <p>Complete your profile with personal details</p>
             }
             @case (5) {
               <h2 class="text-2xl font-bold mb-2">Job Preferences</h2>
-              <p class="text-blue-100">Tell us what you're looking for</p>
+              <p>Tell us what you're looking for</p>
             }
             @case (6) {
               <h2 class="text-2xl font-bold mb-2">Profile Photo</h2>
-              <p class="text-blue-100">Add a professional photo to your profile</p>
+              <p>Add a professional photo to your profile</p>
             }
           }
         </div>
 
         <!-- Form Content -->
-        <div class="p-8">
+        <div class="form-content">
           @if (errorMessage) {
             <p-message severity="error" [text]="errorMessage" styleClass="mb-6 w-full"></p-message>
           }
 
           <!-- Step 1: Basic Account Creation -->
           @if (currentStep() === 1) {
-            <form [formGroup]="step1Form" class="space-y-6">
+            <form [formGroup]="step1Form" class="registration-form">
               <!-- First Name & Last Name -->
-              <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <div class="field">
-                  <label for="first_name" class="block text-sm font-medium text-gray-700 mb-2">
-                    First Name <span class="text-red-500">*</span>
+              <div class="form-row">
+                <div class="form-field">
+                  <label for="first_name" class="field-label">
+                    First Name <span class="required">*</span>
                   </label>
                   <input 
                     pInputText 
@@ -104,15 +111,15 @@
                     formControlName="first_name"
                     placeholder="Enter your first name"
                     [class.ng-invalid]="isFieldInvalid(step1Form, 'first_name')"
-                    class="w-full" />
+                    class="form-input" />
                   @if (isFieldInvalid(step1Form, 'first_name')) {
-                    <small class="text-red-500 mt-1 block">{{ getFieldError(step1Form, 'first_name') }}</small>
+                    <small class="field-error">{{ getFieldError(step1Form, 'first_name') }}</small>
                   }
                 </div>
 
-                <div class="field">
-                  <label for="last_name" class="block text-sm font-medium text-gray-700 mb-2">
-                    Last Name <span class="text-red-500">*</span>
+                <div class="form-field">
+                  <label for="last_name" class="field-label">
+                    Last Name <span class="required">*</span>
                   </label>
                   <input 
                     pInputText 
@@ -121,17 +128,17 @@
                     formControlName="last_name"
                     placeholder="Enter your last name"
                     [class.ng-invalid]="isFieldInvalid(step1Form, 'last_name')"
-                    class="w-full" />
+                    class="form-input" />
                   @if (isFieldInvalid(step1Form, 'last_name')) {
-                    <small class="text-red-500 mt-1 block">{{ getFieldError(step1Form, 'last_name') }}</small>
+                    <small class="field-error">{{ getFieldError(step1Form, 'last_name') }}</small>
                   }
                 </div>
               </div>
 
               <!-- Email with Domain Suggestions -->
-              <div class="field">
-                <label for="email" class="block text-sm font-medium text-gray-700 mb-2">
-                  Email ID <span class="text-red-500">*</span>
+              <div class="form-field full-width">
+                <label for="email" class="field-label">
+                  Email ID <span class="required">*</span>
                 </label>
                 <input 
                   pInputText 
@@ -140,14 +147,14 @@
                   formControlName="email"
                   placeholder="Enter your personal Email ID"
                   [class.ng-invalid]="isFieldInvalid(step1Form, 'email')"
-                  class="w-full" />
+                  class="form-input" />
                 
                 <!-- Email Domain Suggestions -->
-                <div class="mt-2 flex flex-wrap gap-2">
+                <div class="email-domain-suggestions">
                   @for (domain of emailDomains; track domain) {
                     <button 
                       type="button"
-                      class="px-3 py-1 text-xs bg-gray-100 hover:bg-gray-200 rounded-full transition-colors border border-gray-200"
+                      class="email-domain-btn"
                       (click)="updateEmailDomain(domain)">
                       {{ domain }}
                     </button>
@@ -155,22 +162,22 @@
                 </div>
                 
                 @if (isFieldInvalid(step1Form, 'email')) {
-                  <small class="text-red-500 mt-1 block">{{ getFieldError(step1Form, 'email') }}</small>
+                  <small class="field-error">{{ getFieldError(step1Form, 'email') }}</small>
                 }
               </div>
 
               <!-- Mobile Number -->
-              <div class="field">
-                <label for="phoneNumber" class="block text-sm font-medium text-gray-700 mb-2">
-                  Mobile Number <span class="text-red-500">*</span>
+              <div class="form-field full-width">
+                <label for="phoneNumber" class="field-label">
+                  Mobile Number <span class="required">*</span>
                 </label>
-                <div class="flex gap-2">
+                <div class="phone-input-group">
                   <p-dropdown 
                     id="phoneCountryCode"
                     formControlName="phoneCountryCode"
                     [options]="countryCodes"
                     placeholder="Code"
-                    styleClass="w-24">
+                    styleClass="phone-code-dropdown">
                   </p-dropdown>
                   <input 
                     pInputText 
@@ -179,18 +186,18 @@
                     formControlName="phoneNumber"
                     placeholder="Enter your mobile number"
                     [class.ng-invalid]="isFieldInvalid(step1Form, 'phoneNumber')"
-                    class="flex-1" />
+                    class="form-input phone-number-input" />
                 </div>
                 @if (isFieldInvalid(step1Form, 'phoneNumber')) {
-                  <small class="text-red-500 mt-1 block">{{ getFieldError(step1Form, 'phoneNumber') }}</small>
+                  <small class="field-error">{{ getFieldError(step1Form, 'phoneNumber') }}</small>
                 }
               </div>
 
               <!-- Birth Date & Gender (Optional) -->
-              <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <div class="field">
-                  <label for="birth_date" class="block text-sm font-medium text-gray-700 mb-2">
-                    Birth Date <span class="text-gray-400">(Optional)</span>
+              <div class="form-row">
+                <div class="form-field">
+                  <label for="birth_date" class="field-label">
+                    Birth Date <span class="optional">(Optional)</span>
                   </label>
                   <p-calendar 
                     id="birth_date"
@@ -199,13 +206,13 @@
                     [showIcon]="true"
                     dateFormat="yy-mm-dd"
                     [maxDate]="maxDate"
-                    styleClass="w-full">
+                    styleClass="form-input">
                   </p-calendar>
                 </div>
 
-                <div class="field">
-                  <label for="gender" class="block text-sm font-medium text-gray-700 mb-2">
-                    Gender <span class="text-gray-400">(Optional)</span>
+                <div class="form-field">
+                  <label for="gender" class="field-label">
+                    Gender <span class="optional">(Optional)</span>
                   </label>
                   <p-dropdown 
                     id="gender"
@@ -215,16 +222,16 @@
                     optionLabel="label"
                     optionValue="value"
                     [showClear]="true"
-                    styleClass="w-full">
+                    styleClass="form-input">
                   </p-dropdown>
                 </div>
               </div>
 
-              <!-- Nationality, Profession, and Experience -->
-              <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <div class="field">
-                  <label for="nationality" class="block text-sm font-medium text-gray-700 mb-2">
-                    Nationality <span class="text-red-500">*</span>
+              <!-- Nationality & Profession -->
+              <div class="form-row">
+                <div class="form-field">
+                  <label for="nationality" class="field-label">
+                    Nationality <span class="required">*</span>
                   </label>
                   <p-dropdown 
                     id="nationality"
@@ -234,16 +241,16 @@
                     [filter]="true"
                     [showClear]="true"
                     [class.ng-invalid]="isFieldInvalid(step1Form, 'nationality')"
-                    styleClass="w-full">
+                    styleClass="form-input">
                   </p-dropdown>
                   @if (isFieldInvalid(step1Form, 'nationality')) {
-                    <small class="text-red-500 mt-1 block">{{ getFieldError(step1Form, 'nationality') }}</small>
+                    <small class="field-error">{{ getFieldError(step1Form, 'nationality') }}</small>
                   }
                 </div>
 
-                <div class="field">
-                  <label for="profession" class="block text-sm font-medium text-gray-700 mb-2">
-                    Profession (المهنة) <span class="text-red-500">*</span>
+                <div class="form-field">
+                  <label for="profession" class="field-label">
+                    Profession  <span class="required">*</span>
                   </label>
                   <p-dropdown 
                     id="profession"
@@ -255,17 +262,18 @@
                     [filter]="true"
                     [showClear]="true"
                     [class.ng-invalid]="isFieldInvalid(step1Form, 'profession')"
-                    styleClass="w-full">
+                    styleClass="form-input">
                   </p-dropdown>
                   @if (isFieldInvalid(step1Form, 'profession')) {
-                    <small class="text-red-500 mt-1 block">{{ getFieldError(step1Form, 'profession') }}</small>
+                    <small class="field-error">{{ getFieldError(step1Form, 'profession') }}</small>
                   }
                 </div>
               </div>
 
-              <div class="field">
-                <label for="experience" class="block text-sm font-medium text-gray-700 mb-2">
-                  Years of Experience <span class="text-gray-400">(Optional)</span>
+              <!-- Years of Experience -->
+              <div class="form-field full-width">
+                <label for="experience" class="field-label">
+                  Years of Experience <span class="optional">(Optional)</span>
                 </label>
                 <p-inputNumber 
                   id="experience"
@@ -275,48 +283,72 @@
                   [max]="50"
                   [showButtons]="true"
                   [class.ng-invalid]="isFieldInvalid(step1Form, 'experience')"
-                  styleClass="w-full">
+                  styleClass="form-input">
                 </p-inputNumber>
                 @if (isFieldInvalid(step1Form, 'experience')) {
-                  <small class="text-red-500 mt-1 block">{{ getFieldError(step1Form, 'experience') }}</small>
+                  <small class="field-error">{{ getFieldError(step1Form, 'experience') }}</small>
                 }
-                <small class="text-gray-500 mt-1 block">Enter 0 if you have no experience</small>
+                <small class="field-hint">Enter 0 if you have no experience</small>
               </div>
 
               <!-- Password (only show if not from Google OAuth) -->
               @if (!googleOAuthData) {
                 <!-- Password -->
-                <div class="field">
-                  <label for="password" class="block text-sm font-medium text-gray-700 mb-2">
-                    Create Password <span class="text-red-500">*</span>
-                  </label>
-                  <input 
-                    pInputText 
-                    id="password" 
-                    type="password"
-                    formControlName="password"
-                    placeholder="Create a password for your account"
-                    [class.ng-invalid]="isFieldInvalid(step1Form, 'password')"
-                    class="w-full" />
+                <div class="form-field full-width">
+                  <div class="password-label-row">
+                    <label for="password" class="field-label">
+                      Create Password <span class="required">*</span>
+                    </label>
+                    <button 
+                      type="button"
+                      class="suggest-password-btn"
+                      (click)="suggestPassword()"
+                      title="Click to generate a new secure password (you can click multiple times for different passwords)">
+                      <i class="pi pi-refresh"></i>
+                      <span>Generate New Password</span>
+                    </button>
+                  </div>
+                  <div class="password-input-wrapper">
+                    <input 
+                      pInputText 
+                      id="password" 
+                      [type]="showPassword() ? 'text' : 'password'"
+                      formControlName="password"
+                      placeholder="Create a password for your account"
+                      [class.ng-invalid]="isFieldInvalid(step1Form, 'password')"
+                      class="form-input password-input" />
+                    <button 
+                      type="button"
+                      class="password-toggle-btn"
+                      (click)="togglePasswordVisibility()"
+                      [title]="showPassword() ? 'Hide password' : 'Show password'">
+                      <i [class]="showPassword() ? 'pi pi-eye-slash' : 'pi pi-eye'"></i>
+                    </button>
+                  </div>
                   @if (isFieldInvalid(step1Form, 'password')) {
-                    <small class="text-red-500 mt-1 block">{{ getPasswordError(step1Form, 'password') }}</small>
+                    <small class="field-error">{{ getPasswordError(step1Form, 'password') }}</small>
                   }
-                  <div class="mt-2 text-xs text-gray-600">
-                    <p class="mb-1">Password must contain:</p>
-                    <ul class="list-disc list-inside space-y-1">
-                      <li [class]="hasMinLength() ? 'text-green-600' : 'text-gray-500'">
+                  <div class="password-requirements">
+                    <p class="requirements-title">Password must contain:</p>
+                    <ul class="requirements-list">
+                      <li [class.valid]="hasMinLength()" [class.invalid]="!hasMinLength()">
+                        <i [class]="hasMinLength() ? 'pi pi-check-circle' : 'pi pi-circle'"></i>
                         At least 8 characters
                       </li>
-                      <li [class]="hasLowercase() ? 'text-green-600' : 'text-gray-500'">
+                      <li [class.valid]="hasLowercase()" [class.invalid]="!hasLowercase()">
+                        <i [class]="hasLowercase() ? 'pi pi-check-circle' : 'pi pi-circle'"></i>
                         At least one lowercase letter
                       </li>
-                      <li [class]="hasUppercase() ? 'text-green-600' : 'text-gray-500'">
+                      <li [class.valid]="hasUppercase()" [class.invalid]="!hasUppercase()">
+                        <i [class]="hasUppercase() ? 'pi pi-check-circle' : 'pi pi-circle'"></i>
                         At least one uppercase letter
                       </li>
-                      <li [class]="hasNumber() ? 'text-green-600' : 'text-gray-500'">
+                      <li [class.valid]="hasNumber()" [class.invalid]="!hasNumber()">
+                        <i [class]="hasNumber() ? 'pi pi-check-circle' : 'pi pi-circle'"></i>
                         At least one number
                       </li>
-                      <li [class]="hasSpecialChar() ? 'text-green-600' : 'text-gray-500'">
+                      <li [class.valid]="hasSpecialChar()" [class.invalid]="!hasSpecialChar()">
+                        <i [class]="hasSpecialChar() ? 'pi pi-check-circle' : 'pi pi-circle'"></i>
                         At least one special character (@$!%*?&)
                       </li>
                     </ul>
@@ -324,20 +356,29 @@
                 </div>
 
                 <!-- Confirm Password -->
-                <div class="field">
-                  <label for="password_confirmation" class="block text-sm font-medium text-gray-700 mb-2">
-                    Confirm Password <span class="text-red-500">*</span>
+                <div class="form-field full-width">
+                  <label for="password_confirmation" class="field-label">
+                    Confirm Password <span class="required">*</span>
                   </label>
-                  <input 
-                    pInputText 
-                    id="password_confirmation" 
-                    type="password"
-                    formControlName="password_confirmation"
-                    placeholder="Re-enter your password"
-                    [class.ng-invalid]="isFieldInvalid(step1Form, 'password_confirmation')"
-                    class="w-full" />
+                  <div class="password-input-wrapper">
+                    <input 
+                      pInputText 
+                      id="password_confirmation" 
+                      [type]="showConfirmPassword() ? 'text' : 'password'"
+                      formControlName="password_confirmation"
+                      placeholder="Re-enter your password"
+                      [class.ng-invalid]="isFieldInvalid(step1Form, 'password_confirmation')"
+                      class="form-input password-input" />
+                    <button 
+                      type="button"
+                      class="password-toggle-btn"
+                      (click)="toggleConfirmPasswordVisibility()"
+                      [title]="showConfirmPassword() ? 'Hide password' : 'Show password'">
+                      <i [class]="showConfirmPassword() ? 'pi pi-eye-slash' : 'pi pi-eye'"></i>
+                    </button>
+                  </div>
                   @if (isFieldInvalid(step1Form, 'password_confirmation')) {
-                    <small class="text-red-500 mt-1 block">{{ getFieldError(step1Form, 'password_confirmation') }}</small>
+                    <small class="field-error">{{ getFieldError(step1Form, 'password_confirmation') }}</small>
                   }
                 </div>
               } @else {
@@ -352,24 +393,43 @@
               }
 
               <!-- Terms & Conditions -->
-              <div class="flex items-start">
-                <p-checkbox 
-                  formControlName="agreeToTerms" 
-                  [binary]="true" 
-                  inputId="agreeToTerms">
-                </p-checkbox>
-                <label for="agreeToTerms" class="ml-2 text-sm text-gray-700 cursor-pointer">
-                  I agree to 
-                  <a routerLink="/terms" target="_blank" class="text-primary-600 hover:text-primary-700 underline">Terms And Conditions</a> 
-                  & 
-                  <a routerLink="/privacy" target="_blank" class="text-primary-600 hover:text-primary-700 underline">Privacy Policy</a> 
-                  governing the use of this platform.
-                </label>
+              <div class="form-field full-width terms-field">
+                <div class="terms-checkbox-wrapper">
+                  <p-checkbox 
+                    formControlName="agreeToTerms" 
+                    [binary]="true" 
+                    inputId="agreeToTerms">
+                  </p-checkbox>
+                  <label for="agreeToTerms" class="terms-label">
+                    I agree to 
+                    <a routerLink="/terms" target="_blank" class="terms-link">Terms And Conditions</a> 
+                    & 
+                    <a routerLink="/privacy" target="_blank" class="terms-link">Privacy Policy</a> 
+                    governing the use of this platform.
+                  </label>
+                </div>
+                @if (isFieldInvalid(step1Form, 'agreeToTerms')) {
+                  <small class="field-error">You must agree to the terms and conditions</small>
+                }
               </div>
-              @if (isFieldInvalid(step1Form, 'agreeToTerms')) {
-                <small class="text-red-500 block">You must agree to the terms and conditions</small>
-              }
             </form>
+
+            <!-- Register Now Button -->
+            <div class="mt-6">
+              <button 
+                pButton 
+                type="button"
+                label="Register Now and Complete Profile Later" 
+                icon="pi pi-check-circle"
+                (click)="registerNowCompleteLater()"
+                [disabled]="!isStep1Valid() || isLoading()"
+                [loading]="isLoading()"
+                class="w-full px-6 py-3 bg-gradient-to-r from-green-600 to-green-700 hover:from-green-700 hover:to-green-800 text-white font-semibold rounded-lg shadow-lg hover:shadow-xl transition-all duration-200">
+              </button>
+              <p class="text-sm text-gray-500 text-center mt-2">
+                Complete your profile later from your dashboard
+              </p>
+            </div>
 
             <!-- Google Sign Up Section (Outside form) -->
             <div class="mt-6">

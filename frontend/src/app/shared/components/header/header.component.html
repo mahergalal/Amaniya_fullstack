@@ -89,8 +89,10 @@
               (click)="toggleNotificationPanel($event)"
               class="notification-btn">
               @if (unreadNotifications() > 0) {
-                <span class="notification-badge">
-                  {{ unreadNotifications() }}
+                <span 
+                  class="notification-badge"
+                  [attr.data-count]="unreadNotifications() > 99 ? '99+' : unreadNotifications()">
+                  {{ unreadNotifications() > 99 ? '99+' : unreadNotifications() }}
                 </span>
               }
             </button>

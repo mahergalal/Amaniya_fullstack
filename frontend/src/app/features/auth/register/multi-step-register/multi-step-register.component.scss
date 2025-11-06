@@ -3,41 +3,745 @@
   display: block;
 }
 
-// Clean, modern styling
-.max-w-3xl {
-  .bg-white {
-    box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+// Modern gradient background
+.registration-container {
+  background: linear-gradient(135deg, #F8F5ED 0%, #E8E5D5 50%, #F0EDE0 100%);
+  min-height: 100vh;
+  position: relative;
+  
+  // Add subtle pattern overlay
+  &::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background-image: 
+      radial-gradient(circle at 20% 50%, rgba(163, 139, 93, 0.03) 0%, transparent 50%),
+      radial-gradient(circle at 80% 80%, rgba(199, 167, 110, 0.03) 0%, transparent 50%);
+    pointer-events: none;
+  }
+  
+  // Dark theme support
+  .dark-theme & {
+    background: linear-gradient(135deg, #0f172a 0%, #1e293b 50%, #334155 100%);
+    
+    &::before {
+      background-image: 
+        radial-gradient(circle at 20% 50%, rgba(163, 139, 93, 0.05) 0%, transparent 50%),
+        radial-gradient(circle at 80% 80%, rgba(199, 167, 110, 0.05) 0%, transparent 50%);
+    }
   }
 }
 
-// Progress indicator styles
-.progress-step {
+// Header Icon
+.header-icon-wrapper {
+  width: 80px;
+  height: 80px;
+  background: linear-gradient(135deg, #A38B5D 0%, #B09265 100%);
+  border-radius: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 10px 30px -5px rgba(163, 139, 93, 0.4);
   transition: all 0.3s ease;
   
-  &.active {
-    transform: scale(1.05);
+  &:hover {
+    transform: translateY(-4px) rotate(5deg);
+    box-shadow: 0 15px 40px -5px rgba(163, 139, 93, 0.5);
   }
   
-  &.completed {
-    background: #2563eb;
+  .header-icon {
+    font-size: 2.5rem;
     color: white;
   }
 }
 
-// Progress bar styling
-::ng-deep .p-progressbar {
-  background-color: #e5e7eb !important;
-  border-radius: 0.5rem;
-  height: 4px !important;
-  overflow: hidden;
+.header-title {
+  background: linear-gradient(135deg, #1e293b 0%, #475569 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
   
-  .p-progressbar-value {
-    background: #2563eb !important;
-    border-radius: 0.5rem;
+  .dark-theme & {
+    background: linear-gradient(135deg, #f1f5f9 0%, #cbd5e1 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
   }
 }
 
-// Form field styles
+.header-subtitle {
+  color: #64748b;
+  
+  .dark-theme & {
+    color: #94a3b8;
+  }
+}
+
+// Modern Registration Card
+.registration-card {
+  background: rgba(255, 255, 255, 0.95);
+  backdrop-filter: blur(20px);
+  border-radius: 24px;
+  box-shadow: 
+    0 20px 60px -12px rgba(0, 0, 0, 0.15),
+    0 0 0 1px rgba(163, 139, 93, 0.1);
+  border: 1px solid rgba(163, 139, 93, 0.15);
+  overflow: hidden;
+  transition: all 0.3s ease;
+  
+  &:hover {
+    box-shadow: 
+      0 25px 70px -12px rgba(0, 0, 0, 0.2),
+      0 0 0 1px rgba(163, 139, 93, 0.2);
+    transform: translateY(-2px);
+  }
+  
+  .dark-theme & {
+    background: rgba(30, 41, 59, 0.95);
+    border-color: rgba(71, 85, 105, 0.3);
+    box-shadow: 
+      0 20px 60px -12px rgba(0, 0, 0, 0.4),
+      0 0 0 1px rgba(71, 85, 105, 0.3);
+  }
+}
+
+// Step Header
+.step-header {
+  background: linear-gradient(135deg, #A38B5D 0%, #B09265 50%, #C7A76E 100%);
+  padding: 2rem 2.5rem;
+  color: white;
+  position: relative;
+  overflow: hidden;
+  
+  &::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><defs><pattern id="grain" width="100" height="100" patternUnits="userSpaceOnUse"><circle cx="25" cy="25" r="1" fill="rgba(255,255,255,0.1)"/><circle cx="75" cy="75" r="1" fill="rgba(255,255,255,0.1)"/></pattern></defs><rect width="100" height="100" fill="url(%23grain)"/></svg>');
+    opacity: 0.3;
+  }
+  
+  h2 {
+    position: relative;
+    z-index: 1;
+    font-size: 1.875rem;
+    font-weight: 700;
+    margin-bottom: 0.5rem;
+    text-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+  }
+  
+  p {
+    position: relative;
+    z-index: 1;
+    color: rgba(255, 255, 255, 0.95);
+    font-size: 1rem;
+  }
+}
+
+// Form Content
+.form-content {
+  padding: 2.5rem;
+  background: white;
+  
+  .dark-theme & {
+    background: rgba(30, 41, 59, 0.5);
+  }
+}
+
+// Modern Progress Step Circle
+.progress-step-circle {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1rem;
+  font-weight: 700;
+  transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+  position: relative;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+  
+  // Pending state
+  &.pending {
+    background: #e2e8f0;
+    color: #94a3b8;
+    border: 2px solid #cbd5e1;
+  }
+  
+  // Active state
+  &.active {
+    background: linear-gradient(135deg, #A38B5D 0%, #B09265 100%);
+    color: white;
+    border: 3px solid rgba(255, 255, 255, 0.3);
+    transform: scale(1.1);
+    box-shadow: 0 8px 20px rgba(163, 139, 93, 0.4);
+    animation: pulse-glow 2s ease-in-out infinite;
+  }
+  
+  // Completed state
+  &.completed {
+    background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+    color: white;
+    border: 2px solid rgba(255, 255, 255, 0.2);
+    box-shadow: 0 4px 12px rgba(16, 185, 129, 0.3);
+  }
+  
+  @media (max-width: 1024px) {
+    width: 40px;
+    height: 40px;
+    font-size: 0.875rem;
+  }
+}
+
+@keyframes pulse-glow {
+  0%, 100% {
+    box-shadow: 0 8px 20px rgba(163, 139, 93, 0.4);
+  }
+  50% {
+    box-shadow: 0 8px 25px rgba(163, 139, 93, 0.6);
+  }
+}
+
+// Progress Connector
+.progress-connector {
+  width: 48px;
+  height: 3px;
+  border-radius: 2px;
+  background: #e2e8f0;
+  transition: all 0.4s ease;
+  margin: 0 0.5rem;
+  
+  &.completed {
+    background: linear-gradient(90deg, #10b981 0%, #059669 100%);
+    box-shadow: 0 2px 8px rgba(16, 185, 129, 0.3);
+  }
+  
+  @media (max-width: 1024px) {
+    width: 32px;
+    margin: 0 0.25rem;
+  }
+}
+
+// Progress Text
+.progress-text {
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: #A38B5D;
+  letter-spacing: 0.025em;
+  
+  .dark-theme & {
+    color: #C7A76E;
+  }
+}
+
+// Modern Progress Bar
+::ng-deep .p-progressbar {
+  background-color: #e2e8f0 !important;
+  border-radius: 12px !important;
+  height: 8px !important;
+  overflow: hidden;
+  box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.06);
+  
+  .p-progressbar-value {
+    background: linear-gradient(90deg, #A38B5D 0%, #B09265 50%, #C7A76E 100%) !important;
+    border-radius: 12px !important;
+    box-shadow: 0 2px 8px rgba(163, 139, 93, 0.3);
+    transition: width 0.5s ease;
+  }
+}
+
+// Registration Form
+.registration-form {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+// Form Row - ensures equal height and alignment
+.form-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1.5rem;
+  align-items: start;
+  
+  @media (max-width: 768px) {
+    grid-template-columns: 1fr;
+    gap: 1.5rem;
+  }
+}
+
+// Form Field - ensures consistent sizing
+.form-field {
+  display: flex;
+  flex-direction: column;
+  min-height: 100%;
+  
+  &.full-width {
+    grid-column: 1 / -1;
+  }
+  
+  // Ensure all fields in a row have the same height
+  .form-row & {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+  }
+}
+
+// Field Label
+.field-label {
+  display: block;
+  margin-bottom: 0.625rem;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  color: #1e293b;
+  line-height: 1.5;
+  
+  .dark-theme & {
+    color: #f1f5f9;
+  }
+  
+  .required {
+    color: #ef4444;
+    font-weight: 700;
+    margin-left: 0.125rem;
+  }
+  
+  .optional {
+    color: #64748b;
+    font-weight: 400;
+    font-size: 0.875rem;
+    margin-left: 0.25rem;
+    
+    .dark-theme & {
+      color: #94a3b8;
+    }
+  }
+}
+
+// Form Input - consistent styling
+.form-input {
+  width: 100% !important;
+  min-height: 3rem !important;
+  
+  // Ensure all inputs in a row have the same height
+  .form-row & {
+    flex: 1;
+  }
+}
+
+// Field Error
+.field-error {
+  color: #ef4444;
+  font-size: 0.8125rem;
+  margin-top: 0.5rem;
+  display: block;
+  font-weight: 500;
+}
+
+// Field Hint
+.field-hint {
+  color: #64748b;
+  font-size: 0.8125rem;
+  margin-top: 0.5rem;
+  display: block;
+  
+  .dark-theme & {
+    color: #94a3b8;
+  }
+}
+
+// Phone Input Group
+.phone-input-group {
+  display: flex;
+  gap: 0.75rem;
+  align-items: stretch;
+  
+  .phone-code-dropdown {
+    width: 120px !important;
+    min-width: 120px !important;
+    flex-shrink: 0;
+    
+    ::ng-deep .p-dropdown {
+      height: 3rem !important;
+      min-height: 3rem !important;
+    }
+  }
+  
+  .phone-number-input {
+    flex: 1;
+    min-width: 0;
+  }
+}
+
+// Email Domain Suggestions
+.email-domain-suggestions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 0.75rem;
+}
+
+.email-domain-btn {
+  padding: 0.5rem 1rem;
+  font-size: 0.8125rem;
+  background: rgba(163, 139, 93, 0.1);
+  border: 1.5px solid rgba(163, 139, 93, 0.2);
+  border-radius: 8px;
+  color: #A38B5D;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  font-weight: 500;
+  
+  &:hover {
+    background: rgba(163, 139, 93, 0.15);
+    border-color: #A38B5D;
+    transform: translateY(-1px);
+    box-shadow: 0 2px 6px rgba(163, 139, 93, 0.2);
+  }
+  
+  &:active {
+    transform: translateY(0);
+  }
+}
+
+// Password Label Row
+.password-label-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 0.625rem;
+  gap: 1rem;
+  
+  .field-label {
+    margin-bottom: 0;
+    flex: 1;
+  }
+}
+
+// Password Input Wrapper
+.password-input-wrapper {
+  position: relative;
+  display: flex;
+  align-items: center;
+  width: 100%;
+  
+  .password-input {
+    padding-right: 3rem !important;
+  }
+}
+
+// Password Toggle Button
+.password-toggle-btn {
+  position: absolute;
+  right: 0.75rem;
+  top: 50%;
+  transform: translateY(-50%);
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  padding: 0.5rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #64748b;
+  transition: all 0.2s ease;
+  z-index: 10;
+  border-radius: 6px;
+  
+  i {
+    font-size: 1rem;
+    transition: all 0.2s ease;
+  }
+  
+  &:hover {
+    color: #A38B5D;
+    background: rgba(163, 139, 93, 0.1);
+    
+    i {
+      transform: scale(1.1);
+    }
+  }
+  
+  &:active {
+    transform: translateY(-50%) scale(0.95);
+    background: rgba(163, 139, 93, 0.15);
+  }
+  
+  &:focus {
+    outline: none;
+    box-shadow: 0 0 0 3px rgba(163, 139, 93, 0.2);
+  }
+  
+  .dark-theme & {
+    color: #94a3b8;
+    
+    &:hover {
+      color: #C7A76E;
+      background: rgba(163, 139, 93, 0.15);
+    }
+  }
+}
+
+// Suggest Password Button
+.suggest-password-btn {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.5rem 1rem;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: #A38B5D;
+  background: rgba(163, 139, 93, 0.1);
+  border: 1.5px solid #A38B5D;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  white-space: nowrap;
+  flex-shrink: 0;
+  position: relative;
+  
+  i {
+    font-size: 0.875rem;
+    transition: transform 0.3s ease;
+  }
+  
+  &:hover {
+    background: rgba(163, 139, 93, 0.15);
+    border-color: #B09265;
+    color: #B09265;
+    transform: translateY(-1px);
+    box-shadow: 0 2px 8px rgba(163, 139, 93, 0.2);
+    
+    i {
+      transform: rotate(90deg);
+    }
+  }
+  
+  &:active {
+    transform: translateY(0) scale(0.98);
+    box-shadow: 0 1px 4px rgba(163, 139, 93, 0.2);
+    
+    i {
+      transform: rotate(180deg);
+    }
+  }
+  
+  // Animation for password generation
+  &.generating {
+    i {
+      animation: spin 0.6s ease-in-out;
+    }
+  }
+  
+  .dark-theme & {
+    background: rgba(163, 139, 93, 0.15);
+    border-color: rgba(163, 139, 93, 0.6);
+    color: #C7A76E;
+    
+    &:hover {
+      background: rgba(163, 139, 93, 0.2);
+      border-color: #A38B5D;
+      color: #B09265;
+    }
+  }
+  
+  @media (max-width: 640px) {
+    padding: 0.4375rem 0.75rem;
+    font-size: 0.75rem;
+    
+    span {
+      display: none;
+    }
+    
+    i {
+      margin: 0;
+    }
+  }
+}
+
+// Spin animation for refresh icon
+@keyframes spin {
+  0% {
+    transform: rotate(0deg);
+  }
+  100% {
+    transform: rotate(360deg);
+  }
+}
+
+// Password Requirements
+.password-requirements {
+  margin-top: 0.75rem;
+  padding: 1rem;
+  background: rgba(163, 139, 93, 0.05);
+  border-radius: 12px;
+  border: 1px solid rgba(163, 139, 93, 0.1);
+  
+  .dark-theme & {
+    background: rgba(163, 139, 93, 0.1);
+    border-color: rgba(163, 139, 93, 0.2);
+  }
+}
+
+.requirements-title {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: #475569;
+  margin-bottom: 0.75rem;
+  
+  .dark-theme & {
+    color: #cbd5e1;
+  }
+}
+
+.requirements-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  
+  li {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.8125rem;
+    transition: all 0.2s ease;
+    
+    i {
+      font-size: 0.875rem;
+      transition: all 0.2s ease;
+    }
+    
+    &.valid {
+      color: #10b981;
+      
+      i {
+        color: #10b981;
+      }
+    }
+    
+    &.invalid {
+      color: #64748b;
+      
+      i {
+        color: #94a3b8;
+      }
+      
+      .dark-theme & {
+        color: #94a3b8;
+      }
+    }
+  }
+}
+
+// General Checkbox Styling (for all checkboxes in the form)
+::ng-deep .p-checkbox {
+  .p-checkbox-box {
+    width: 1.25rem;
+    height: 1.25rem;
+    border: 2px solid #A38B5D;
+    border-radius: 6px;
+    background: white;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    
+    &:hover {
+      border-color: #B09265;
+      background: rgba(163, 139, 93, 0.05);
+    }
+    
+    &.p-highlight {
+      background: linear-gradient(135deg, #A38B5D 0%, #B09265 100%);
+      border-color: #A38B5D;
+      
+      .p-checkbox-icon {
+        color: white;
+        font-size: 0.75rem;
+        font-weight: 700;
+      }
+    }
+    
+    .p-checkbox-icon {
+      color: white;
+      font-size: 0.75rem;
+      font-weight: 700;
+    }
+    
+    // Focus state
+    &.p-focus {
+      box-shadow: 0 0 0 4px rgba(163, 139, 93, 0.2);
+      border-color: #B09265;
+    }
+    
+    // Dark theme
+    .dark-theme & {
+      background: rgba(30, 41, 59, 0.8);
+      border-color: rgba(163, 139, 93, 0.6);
+      
+      &:hover {
+        border-color: #A38B5D;
+        background: rgba(30, 41, 59, 0.9);
+      }
+      
+      &.p-highlight {
+        background: linear-gradient(135deg, #A38B5D 0%, #B09265 100%);
+        border-color: #A38B5D;
+      }
+    }
+  }
+}
+
+// Terms Field
+.terms-field {
+  margin-top: 0.5rem;
+}
+
+.terms-checkbox-wrapper {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+  
+  ::ng-deep .p-checkbox {
+    margin-top: 0.125rem;
+    flex-shrink: 0;
+  }
+}
+
+.terms-label {
+  font-size: 0.875rem;
+  color: #475569;
+  line-height: 1.6;
+  cursor: pointer;
+  flex: 1;
+  
+  .dark-theme & {
+    color: #cbd5e1;
+  }
+}
+
+.terms-link {
+  color: #A38B5D;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  transition: all 0.2s ease;
+  
+  &:hover {
+    color: #B09265;
+    text-decoration-thickness: 2px;
+  }
+}
+
+// Form field styles (legacy support)
 .field {
   margin-bottom: 1.5rem;
   
@@ -52,66 +756,102 @@
   .p-dropdown,
   .p-chips {
     width: 100%;
-    border-radius: 0.5rem;
-    border: 1px solid #d1d5db;
-    transition: all 0.2s ease;
-    padding: 0.75rem 1rem;
-    font-size: 0.875rem;
+    border-radius: 12px;
+    border: 2px solid #e2e8f0;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    padding: 0.875rem 1.25rem;
+    font-size: 0.9375rem;
     background: white;
-    min-height: 2.75rem;
+    min-height: 3rem;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
     
     &:focus {
-      border-color: #2563eb;
-      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+      border-color: #A38B5D;
+      box-shadow: 0 0 0 4px rgba(163, 139, 93, 0.1), 0 4px 12px rgba(0, 0, 0, 0.08);
       outline: none;
+      transform: translateY(-1px);
     }
     
     &:hover {
-      border-color: #9ca3af;
+      border-color: #cbd5e1;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
     }
     
     &.ng-invalid.ng-touched {
       border-color: #ef4444;
-      box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.1);
+      box-shadow: 0 0 0 4px rgba(239, 68, 68, 0.1);
+    }
+    
+    .dark-theme & {
+      background: rgba(30, 41, 59, 0.8);
+      border-color: rgba(71, 85, 105, 0.5);
+      color: #f1f5f9;
+      
+      &:focus {
+        border-color: #A38B5D;
+        background: rgba(30, 41, 59, 0.95);
+      }
     }
   }
 
   // Clean dropdown styling to match input fields
   .p-dropdown {
-    height: 2.75rem;
-    border-radius: 0.5rem;
-    border: 1px solid #d1d5db;
+    height: 3rem !important;
+    min-height: 3rem !important;
+    border-radius: 12px;
+    border: 2px solid #e2e8f0;
     background: white;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
     
     .p-dropdown-label {
-      padding: 0.75rem 1rem;
+      padding: 0.875rem 1.25rem;
       line-height: 1.25rem;
-      font-size: 0.875rem;
+      font-size: 0.9375rem;
       color: #374151;
+      min-height: 3rem;
+      display: flex;
+      align-items: center;
     }
     
     .p-dropdown-trigger {
-      height: 2.75rem;
-      width: 2.75rem;
+      height: 3rem !important;
+      width: 3rem !important;
       color: #6b7280;
       
       .p-dropdown-trigger-icon {
         color: #6b7280;
+        font-size: 0.875rem;
       }
     }
     
     &:not(.p-disabled):hover {
-      border-color: #9ca3af;
+      border-color: #cbd5e1;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
     }
     
     &:not(.p-disabled).p-focus {
-      border-color: #2563eb;
-      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+      border-color: #A38B5D;
+      box-shadow: 0 0 0 4px rgba(163, 139, 93, 0.1), 0 4px 12px rgba(0, 0, 0, 0.08);
+      transform: translateY(-1px);
     }
     
     &.ng-invalid.ng-touched {
       border-color: #ef4444;
-      box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.1);
+      box-shadow: 0 0 0 4px rgba(239, 68, 68, 0.1);
+    }
+    
+    .dark-theme & {
+      background: rgba(30, 41, 59, 0.8);
+      border-color: rgba(71, 85, 105, 0.5);
+      
+      .p-dropdown-label {
+        color: #f1f5f9;
+      }
+      
+      &:not(.p-disabled).p-focus {
+        border-color: #A38B5D;
+        background: rgba(30, 41, 59, 0.95);
+      }
     }
   }
 
@@ -173,12 +913,77 @@
     }
   }
   
+  // Calendar styling to match input height
+  .p-calendar {
+    width: 100%;
+    
+    ::ng-deep .p-inputtext {
+      height: 3rem !important;
+      min-height: 3rem !important;
+      border-radius: 12px;
+      border: 2px solid #e2e8f0;
+      padding: 0.875rem 1.25rem;
+      font-size: 0.9375rem;
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      
+      &:focus {
+        border-color: #A38B5D;
+        box-shadow: 0 0 0 4px rgba(163, 139, 93, 0.1), 0 4px 12px rgba(0, 0, 0, 0.08);
+        transform: translateY(-1px);
+      }
+      
+      &:hover {
+        border-color: #cbd5e1;
+        box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+      }
+    }
+    
+    ::ng-deep .p-datepicker-trigger {
+      height: 3rem !important;
+      width: 3rem !important;
+      border-left: none;
+      border-radius: 0 12px 12px 0;
+    }
+  }
+  
+  // Input Number styling to match input height
+  .p-inputnumber {
+    width: 100%;
+    
+    ::ng-deep .p-inputtext {
+      height: 3rem !important;
+      min-height: 3rem !important;
+      border-radius: 12px;
+      border: 2px solid #e2e8f0;
+      padding: 0.875rem 1.25rem;
+      font-size: 0.9375rem;
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      
+      &:focus {
+        border-color: #A38B5D;
+        box-shadow: 0 0 0 4px rgba(163, 139, 93, 0.1), 0 4px 12px rgba(0, 0, 0, 0.08);
+        transform: translateY(-1px);
+      }
+      
+      &:hover {
+        border-color: #cbd5e1;
+        box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+      }
+    }
+    
+    ::ng-deep .p-inputnumber-button {
+      height: 3rem;
+      width: 2.5rem;
+    }
+  }
+  
   .p-chips {
-    min-height: 2.75rem;
-    border: 1px solid #d1d5db;
-    border-radius: 0.5rem;
+    min-height: 3rem !important;
+    border: 2px solid #e2e8f0;
+    border-radius: 12px;
     background: white;
-    padding: 0.75rem;
+    padding: 0.5rem 0.875rem;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
     
     .p-chips-multiple-container {
       padding: 0;
@@ -236,46 +1041,81 @@
     }
     
     &:not(.p-disabled):hover {
-      border-color: #9ca3af;
+      border-color: #cbd5e1;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
     }
     
     &:not(.p-disabled).p-focus {
-      border-color: #2563eb;
-      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+      border-color: #A38B5D;
+      box-shadow: 0 0 0 4px rgba(163, 139, 93, 0.1), 0 4px 12px rgba(0, 0, 0, 0.08);
+      transform: translateY(-1px);
     }
     
     &.ng-invalid.ng-touched {
       border-color: #ef4444;
-      box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.1);
+      box-shadow: 0 0 0 4px rgba(239, 68, 68, 0.1);
+    }
+    
+    .dark-theme & {
+      background: rgba(30, 41, 59, 0.8);
+      border-color: rgba(71, 85, 105, 0.5);
+      
+      &:not(.p-disabled).p-focus {
+        border-color: #A38B5D;
+        background: rgba(30, 41, 59, 0.95);
+      }
     }
   }
 }
 
-// Button styles
+// Modern Button Styles
 .p-button {
-  border-radius: 0.5rem;
+  border-radius: 12px;
   font-weight: 600;
-  transition: all 0.2s ease;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  padding: 0.75rem 1.5rem;
+  font-size: 0.9375rem;
   
-  &.p-button-primary {
-    background: #2563eb;
+  &.p-button-primary,
+  &[class*="bg-blue-600"],
+  &[class*="bg-green-600"] {
+    background: linear-gradient(135deg, #A38B5D 0%, #B09265 100%);
     border: none;
     color: white;
+    box-shadow: 0 4px 12px rgba(163, 139, 93, 0.3);
     
     &:hover {
-      background: #1d4ed8;
+      background: linear-gradient(135deg, #B09265 0%, #C7A76E 100%);
+      box-shadow: 0 6px 16px rgba(163, 139, 93, 0.4);
+      transform: translateY(-2px);
+    }
+    
+    &:active {
+      transform: translateY(0);
+      box-shadow: 0 2px 8px rgba(163, 139, 93, 0.3);
     }
   }
   
   &.p-button-outlined {
-    border: 1px solid #d1d5db;
-    background: white;
-    color: #6b7280;
+    border: 2px solid #A38B5D;
+    background: transparent;
+    color: #A38B5D;
     
     &:hover {
-      border-color: #9ca3af;
-      background: #f9fafb;
-      color: #374151;
+      border-color: #B09265;
+      background: rgba(163, 139, 93, 0.1);
+      color: #B09265;
+      transform: translateY(-2px);
+    }
+  }
+  
+  &[class*="bg-green-600"] {
+    background: linear-gradient(135deg, #10b981 0%, #059669 100%) !important;
+    box-shadow: 0 4px 12px rgba(16, 185, 129, 0.3) !important;
+    
+    &:hover {
+      background: linear-gradient(135deg, #059669 0%, #047857 100%) !important;
+      box-shadow: 0 6px 16px rgba(16, 185, 129, 0.4) !important;
     }
   }
 }

@@ -1,16 +1,16 @@
-<div class="min-h-screen flex items-center justify-center bg-gradient-to-br from-blue-50 to-indigo-100 py-12 px-4 sm:px-6 lg:px-8">
+<div class="login-container min-h-screen flex items-center justify-center py-12 px-4 sm:px-6 lg:px-8">
   <div class="max-w-md w-full">
     <div class="text-center mb-8">
       <div class="flex justify-center mb-6">
-        <div class="bg-blue-600 p-4 rounded-full shadow-lg">
-          <i class="pi pi-building text-4xl text-white"></i>
+        <div class="login-icon-wrapper">
+          <i class="pi pi-building login-icon"></i>
         </div>
       </div>
-      <h2 class="text-3xl font-bold text-gray-900 mb-2">Company Login</h2>
-      <p class="text-gray-600">Sign in to your employer account</p>
+      <h2 class="text-3xl font-bold login-title mb-2">Company Login</h2>
+      <p class="login-subtitle">Sign in to your employer account</p>
     </div>
 
-    <p-card class="shadow-xl border-0 rounded-2xl overflow-hidden">
+    <div class="login-card shadow-xl border-0 rounded-2xl overflow-hidden">
       @if (errorMessage) {
         <p-message severity="error" [text]="errorMessage" styleClass="mb-4 w-full"></p-message>
       }
@@ -65,7 +65,7 @@
               Remember me
             </label>
           </div>
-          <a routerLink="/company/auth/forgot-password" class="text-sm text-blue-600 hover:text-blue-700">
+          <a routerLink="/company/auth/forgot-password" class="text-sm text-[#A38B5D] hover:text-[#B09265] font-medium transition-colors">
             Forgot password?
           </a>
         </div>
@@ -101,17 +101,17 @@
       <div class="text-center mt-6">
         <p class="text-sm text-gray-600">
           Don't have a company account? 
-          <a routerLink="/company/auth/register" class="text-blue-600 hover:text-blue-700 font-medium">
+          <a routerLink="/company/auth/register" class="text-[#A38B5D] hover:text-[#B09265] font-medium transition-colors">
             Register your company
           </a>
         </p>
         <p class="text-xs text-gray-500 mt-2">
           Are you a job seeker? 
-          <a routerLink="/auth/login" class="text-blue-600 hover:text-blue-700 font-medium">
+          <a routerLink="/auth/login" class="text-[#A38B5D] hover:text-[#B09265] font-medium transition-colors">
             Job Seeker Login
           </a>
         </p>
       </div>
-    </p-card>
+    </div>
   </div>
 </div>

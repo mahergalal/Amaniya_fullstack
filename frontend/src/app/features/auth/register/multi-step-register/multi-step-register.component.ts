@@ -127,6 +127,10 @@ export class MultiStepRegisterComponent implements OnInit, OnDestroy {
   imagePreviewUrl: string | null = null;
   maxDate = new Date(); // Current date for birth date validation
   
+  // Password visibility toggles
+  showPassword = signal(false);
+  showConfirmPassword = signal(false);
+  
   // Form groups for each step
   step1Form!: FormGroup;
   step2Form!: FormGroup;
@@ -1810,6 +1814,216 @@ export class MultiStepRegisterComponent implements OnInit, OnDestroy {
   hasSpecialChar(): boolean {
     const password = this.step1Form.get('password')?.value || '';
     return /[@$!%*?&]/.test(password);
+  }
+
+  /**
+   * Fisher-Yates shuffle algorithm for truly random shuffling
+   */
+  private shuffleArray<T>(array: T[]): T[] {
+    const shuffled = [...array];
+    for (let i = shuffled.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+    }
+    return shuffled;
+  }
+
+  /**
+   * Generate a secure password that meets all requirements
+   * Each password is unique with variable length (12-16 characters)
+   */
+  generateSecurePassword(): string {
+    const lowercase = 'abcdefghijklmnopqrstuvwxyz';
+    const uppercase = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+    const numbers = '0123456789';
+    const specialChars = '@$!%*?&';
+    const allChars = lowercase + uppercase + numbers + specialChars;
+    
+    // Variable password length between 12-16 characters for more variety
+    const passwordLength = 12 + Math.floor(Math.random() * 5); // 12, 13, 14, 15, or 16
+    
+    // Ensure at least one of each required character type
+    const requiredChars: string[] = [];
+    requiredChars.push(lowercase[Math.floor(Math.random() * lowercase.length)]);
+    requiredChars.push(uppercase[Math.floor(Math.random() * uppercase.length)]);
+    requiredChars.push(numbers[Math.floor(Math.random() * numbers.length)]);
+    requiredChars.push(specialChars[Math.floor(Math.random() * specialChars.length)]);
+    
+    // Fill the rest with random characters from all character sets
+    const remainingLength = passwordLength - requiredChars.length;
+    const randomChars: string[] = [];
+    for (let i = 0; i < remainingLength; i++) {
+      randomChars.push(allChars[Math.floor(Math.random() * allChars.length)]);
+    }
+    
+    // Combine required and random characters
+    const allPasswordChars = [...requiredChars, ...randomChars];
+    
+    // Use Fisher-Yates shuffle for truly random character positions
+    const shuffled = this.shuffleArray(allPasswordChars);
+    
+    return shuffled.join('');
+  }
+
+  /**
+   * Toggle password visibility for Create Password field
+   */
+  togglePasswordVisibility(): void {
+    this.showPassword.set(!this.showPassword());
+  }
+
+  /**
+   * Toggle password visibility for Confirm Password field
+   */
+  toggleConfirmPasswordVisibility(): void {
+    this.showConfirmPassword.set(!this.showConfirmPassword());
+  }
+
+  /**
+   * Check if Step 1 required fields are valid
+   */
+  isStep1Valid(): boolean {
+    return this.step1Form.valid;
+  }
+
+  /**
+   * Register with only Step 1 required fields and complete profile later
+   */
+  registerNowCompleteLater(): void {
+    this.errorMessage = '';
+    
+    // Validate Step 1 required fields
+    if (!this.step1Form.valid) {
+      this.errorMessage = 'Please fill all required fields before registering.';
+      this.markAllFieldsAsTouched();
+      return;
+    }
+    
+    // Save Step 1 data
+    this.saveCurrentStepData();
+    
+    // Format birth_date if provided
+    let birthDateFormatted = null;
+    if (this.registrationData.birth_date) {
+      const date = new Date(this.registrationData.birth_date);
+      birthDateFormatted = date.toISOString().split('T')[0]; // YYYY-MM-DD format
+    }
+    
+    // Prepare minimal registration payload with only Step 1 required fields
+    const registrationPayload: any = {
+      // Basic info (required)
+      first_name: this.registrationData.first_name!,
+      last_name: this.registrationData.last_name!,
+      email: this.registrationData.email!,
+      phoneNumber: (this.registrationData.phoneCountryCode || '') + (this.registrationData.phoneNumber || ''),
+      birth_date: birthDateFormatted,
+      gender: this.registrationData.gender || null,
+      role: UserRole.WORKER,
+      
+      // Required fields from Step 1
+      nationality: this.registrationData.nationality!,
+      profession: this.registrationData.profession!,
+      experience: this.registrationData.experience || 0,
+      
+      // Default values for required fields that will be completed later
+      highestEducation: 'high_school', // Default value
+      course: 'Not Specified',
+      specialization: 'Not Specified',
+      instituteLocation: 'Not Specified',
+      currentCountry: this.registrationData.nationality || 'Not Specified', // Use nationality as default
+      keyskills: ['communication'], // Default skill - user can update later
+      
+      // Empty arrays for optional fields
+      education_records: [],
+      work_experience: [],
+      interests: [],
+      languages: [],
+      bio: null,
+      desired_job_titles: [],
+      desired_countries: [],
+      
+      // Flag to indicate incomplete profile
+      complete_profile_later: true
+    };
+    
+    // Add password fields only if not from Google OAuth
+    if (!this.googleOAuthData) {
+      registrationPayload.password = this.registrationData.password!;
+      registrationPayload.password_confirmation = this.registrationData.password_confirmation!;
+    } else {
+      // For Google OAuth, indicate this is a Google registration
+      registrationPayload.google_oauth = true;
+    }
+    
+    console.log('Submitting minimal registration payload:', registrationPayload);
+    
+    this.authService.multiStepRegister(registrationPayload).subscribe({
+      next: (response) => {
+        console.log('Registration successful:', response);
+        
+        // Navigate to dashboard - user can complete profile later
+        this.router.navigate(['/worker/dashboard'], {
+          queryParams: { profile_incomplete: true }
+        });
+      },
+      error: (error) => {
+        console.error('Registration error:', error);
+        
+        // Handle validation errors
+        if (error.status === 422 && error.error?.errors) {
+          const validationErrors = error.error.errors;
+          const errorMessages: string[] = [];
+          
+          // Format validation errors
+          Object.keys(validationErrors).forEach(field => {
+            const messages = validationErrors[field];
+            if (Array.isArray(messages)) {
+              errorMessages.push(...messages);
+            }
+          });
+          
+          this.errorMessage = errorMessages.join(' ') || 'Validation failed. Please check your input.';
+        } else {
+          this.errorMessage = error.error?.message || error.message || 'Registration failed. Please try again.';
+        }
+        
+        // Scroll to top to show error
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+    });
+  }
+
+  /**
+   * Suggest a password and auto-fill both password fields
+   * Generates a new unique password each time it's called
+   */
+  suggestPassword(): void {
+    // Generate a new unique password each time
+    let suggestedPassword = this.generateSecurePassword();
+    
+    // Ensure the password is different from the current one (if any)
+    const currentPassword = this.step1Form.get('password')?.value || '';
+    let attempts = 0;
+    const maxAttempts = 10;
+    
+    // If there's a current password, try to generate a different one
+    while (suggestedPassword === currentPassword && attempts < maxAttempts) {
+      suggestedPassword = this.generateSecurePassword();
+      attempts++;
+    }
+    
+    // Set both password fields
+    this.step1Form.patchValue({
+      password: suggestedPassword,
+      password_confirmation: suggestedPassword
+    });
+    
+    // Mark fields as touched to trigger validation
+    this.step1Form.get('password')?.markAsTouched();
+    this.step1Form.get('password_confirmation')?.markAsTouched();
+    
+    // Update form validity
+    this.step1Form.updateValueAndValidity();
   }
 
   private capitalize(str: string): string {
