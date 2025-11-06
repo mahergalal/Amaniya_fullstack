@@ -1,7 +1,8 @@
-import { Component, inject, OnInit, signal } from '@angular/core';
+import { Component, inject, OnInit, OnDestroy, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterModule, Router } from '@angular/router';
 import { FormBuilder, FormGroup, ReactiveFormsModule, FormsModule } from '@angular/forms';
+import { Subject, debounceTime, takeUntil } from 'rxjs';
 import { InputTextModule } from 'primeng/inputtext';
 import { ButtonModule } from 'primeng/button';
 import { DropdownModule } from 'primeng/dropdown';
@@ -50,13 +51,17 @@ import { Application, ApplicationStatus } from '../../../core/models/application
   templateUrl: './company-applications.component.html',
   styleUrl: './company-applications.component.scss'
 })
-export class CompanyApplicationsComponent implements OnInit {
+export class CompanyApplicationsComponent implements OnInit, OnDestroy {
   private fb = inject(FormBuilder);
   private applicationService = inject(ApplicationService);
   private authService = inject(AuthService);
   private router = inject(Router);
   private confirmationService = inject(ConfirmationService);
   private messageService = inject(MessageService);
+
+  // For cleanup
+  private destroy$ = new Subject<void>();
+  private searchSubject$ = new Subject<void>();
 
   filterForm: FormGroup;
   applications = signal<Application[]>([]);
@@ -98,20 +103,52 @@ export class CompanyApplicationsComponent implements OnInit {
       this.companyName.set(user.company.name || 'Your Company');
     }
     
+    // Load applications
     this.loadApplications();
     
-    // Watch for filter changes
-    this.filterForm.valueChanges.subscribe(() => {
-      // Don't auto-search, wait for button click
+    // Setup debounced search
+    this.searchSubject$.pipe(
+      debounceTime(300),
+      takeUntil(this.destroy$)
+    ).subscribe(() => {
+      this.performSearch();
     });
+  }
+
+  ngOnDestroy(): void {
+    this.destroy$.next();
+    this.destroy$.complete();
   }
 
   loadApplications(): void {
     this.isLoading.set(true);
     
+    const params = this.buildSearchParams();
+
+    this.applicationService.getCompanyApplications(params).pipe(
+      takeUntil(this.destroy$)
+    ).subscribe({
+      next: (response: any) => {
+        this.handleApplicationsResponse(response);
+        this.isLoading.set(false);
+      },
+      error: (error) => {
+        console.error('Error loading company applications:', error);
+        this.isLoading.set(false);
+        this.messageService.add({
+          severity: 'error',
+          summary: 'Error',
+          detail: 'Failed to load applications. Please try again.'
+        });
+      }
+    });
+  }
+
+  /**
+   * Build search parameters from form and current state
+   */
+  private buildSearchParams(): any {
     const formValue = this.filterForm.value;
-    
-    // Use page-based pagination (like jobs page)
     const params: any = {
       search: formValue.search ? formValue.search.trim() : undefined,
       status: formValue.status,
@@ -128,50 +165,43 @@ export class CompanyApplicationsComponent implements OnInit {
       }
     });
 
-    console.log('Loading company applications with params:', params);
+    return params;
+  }
 
-    this.applicationService.getCompanyApplications(params).subscribe({
-      next: (response: any) => {
-        console.log('Company Applications API Response:', response);
-        if (response && response.data) {
-          // Handle nested data structure from API
-          const applicationsData = response.data.data || response.data;
-          this.applications.set(applicationsData);
-          
-          // Handle pagination metadata - check multiple possible locations
-          const meta = response.data.meta || response.meta;
-          const pagination = response.pagination || response.data.pagination;
-          
-          // Prioritize pagination.total as it contains the actual total record count
-          if (pagination && pagination.total) {
-            this.totalRecords.set(pagination.total);
-            console.log('Setting total records from pagination:', pagination.total);
-          } else if (meta) {
-            // Fallback to meta-based pagination
-            this.totalRecords.set(meta.total || meta.total_applications || applicationsData.length || 0);
-            this.currentPage.set(meta.current_page || 1);
-          } else {
-            // If no pagination info, use the length of data as fallback
-            this.totalRecords.set(applicationsData.length);
-          }
-        }
-        this.isLoading.set(false);
-      },
-      error: (error) => {
-        console.error('Error loading company applications:', error);
-        this.isLoading.set(false);
-        this.messageService.add({
-          severity: 'error',
-          summary: 'Error',
-          detail: 'Failed to load applications. Please try again.'
-        });
+  /**
+   * Handle applications API response
+   */
+  private handleApplicationsResponse(response: any): void {
+    if (response && response.data) {
+      const applicationsData = response.data.data || response.data;
+      this.applications.set(applicationsData);
+      
+      const meta = response.data.meta || response.meta;
+      const pagination = response.pagination || response.data.pagination;
+      
+      if (pagination && pagination.total) {
+        this.totalRecords.set(pagination.total);
+      } else if (meta) {
+        this.totalRecords.set(meta.total || meta.total_applications || applicationsData.length || 0);
+        this.currentPage.set(meta.current_page || 1);
+      } else {
+        this.totalRecords.set(applicationsData.length);
       }
-    });
+    }
   }
 
   onSearch(): void {
     // Reset to first page
     this.currentPage.set(1);
+    
+    // Use debounced search for better performance
+    this.searchSubject$.next();
+  }
+
+  /**
+   * Perform the actual search (called after debounce)
+   */
+  private performSearch(): void {
     this.loadApplications();
   }
 

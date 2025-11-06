@@ -1,7 +1,8 @@
-import { Component, inject, OnInit, signal } from '@angular/core';
+import { Component, inject, OnInit, OnDestroy, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterModule, Router } from '@angular/router';
 import { FormBuilder, FormGroup, ReactiveFormsModule, FormsModule } from '@angular/forms';
+import { forkJoin, Subject, debounceTime, takeUntil } from 'rxjs';
 import { InputTextModule } from 'primeng/inputtext';
 import { ButtonModule } from 'primeng/button';
 import { DropdownModule } from 'primeng/dropdown';
@@ -51,7 +52,7 @@ import { Job, JobType, JobStatus } from '../../../core/models';
   templateUrl: './company-jobs.component.html',
   styleUrl: './company-jobs.component.scss'
 })
-export class CompanyJobsComponent implements OnInit {
+export class CompanyJobsComponent implements OnInit, OnDestroy {
   private fb = inject(FormBuilder);
   private jobService = inject(JobService);
   private subscriptionPermissionService = inject(SubscriptionPermissionService);
@@ -59,6 +60,10 @@ export class CompanyJobsComponent implements OnInit {
   private router = inject(Router);
   private confirmationService = inject(ConfirmationService);
   private messageService = inject(MessageService);
+
+  // For cleanup
+  private destroy$ = new Subject<void>();
+  private searchSubject$ = new Subject<void>();
 
   filterForm: FormGroup;
   jobs = signal<Job[]>([]);
@@ -110,24 +115,60 @@ export class CompanyJobsComponent implements OnInit {
       this.companyName.set(user.company.name || 'Your Company');
     }
     
-    this.loadJobs();
-    // Check posting permission and cache result
-    this.subscriptionPermissionService.canPostJob().subscribe(canPost => {
-      this.canPostJobs.set(!!canPost);
-    });
+    // Load data in parallel for better performance
+    this.loadDataInParallel();
     
-    // Watch for filter changes
-    this.filterForm.valueChanges.subscribe(() => {
-      // Don't auto-search, wait for button click
+    // Setup debounced search
+    this.searchSubject$.pipe(
+      debounceTime(300),
+      takeUntil(this.destroy$)
+    ).subscribe(() => {
+      this.performSearch();
     });
   }
 
-  loadJobs(): void {
+  ngOnDestroy(): void {
+    this.destroy$.next();
+    this.destroy$.complete();
+  }
+
+  /**
+   * Load jobs and permissions in parallel for better performance
+   */
+  private loadDataInParallel(): void {
     this.isLoading.set(true);
     
+    forkJoin({
+      jobs: this.jobService.getCompanyJobs(this.buildSearchParams()),
+      permissions: this.subscriptionPermissionService.canPostJob()
+    }).pipe(
+      takeUntil(this.destroy$)
+    ).subscribe({
+      next: (results) => {
+        // Handle permissions
+        this.canPostJobs.set(!!results.permissions);
+        
+        // Handle jobs
+        this.handleJobsResponse(results.jobs);
+        this.isLoading.set(false);
+      },
+      error: (error) => {
+        console.error('Error loading data:', error);
+        this.isLoading.set(false);
+        this.messageService.add({
+          severity: 'error',
+          summary: 'Error',
+          detail: 'Failed to load data. Please try again.'
+        });
+      }
+    });
+  }
+
+  /**
+   * Build search parameters from form and current state
+   */
+  private buildSearchParams(): any {
     const formValue = this.filterForm.value;
-    
-    // Use page-based pagination (like jobs page)
     const params: any = {
       search: formValue.search ? formValue.search.trim() : undefined,
       type: formValue.type,
@@ -144,33 +185,39 @@ export class CompanyJobsComponent implements OnInit {
       }
     });
 
-    console.log('Loading company jobs with params:', params);
+    return params;
+  }
 
-    this.jobService.getCompanyJobs(params).subscribe({
+  /**
+   * Handle jobs API response
+   */
+  private handleJobsResponse(response: any): void {
+    if (response && response.data) {
+      const jobsData = response.data.data || response.data;
+      this.jobs.set(jobsData);
+      
+      const meta = response.data.meta || response.meta;
+      const pagination = response.pagination || response.data.pagination;
+      
+      if (pagination && pagination.total) {
+        this.totalRecords.set(pagination.total);
+      } else if (meta) {
+        this.totalRecords.set(meta.total || meta.total_jobs || jobsData.length || 0);
+        this.currentPage.set(meta.current_page || 1);
+      } else {
+        this.totalRecords.set(jobsData.length);
+      }
+    }
+  }
+
+  loadJobs(): void {
+    this.isLoading.set(true);
+
+    this.jobService.getCompanyJobs(this.buildSearchParams()).pipe(
+      takeUntil(this.destroy$)
+    ).subscribe({
       next: (response: any) => {
-        console.log('Company Jobs API Response:', response);
-        if (response && response.data) {
-          // Handle nested data structure from API
-          const jobsData = response.data.data || response.data;
-          this.jobs.set(jobsData);
-          
-          // Handle pagination metadata - check multiple possible locations
-          const meta = response.data.meta || response.meta;
-          const pagination = response.pagination || response.data.pagination;
-          
-          // Prioritize pagination.total as it contains the actual total record count
-          if (pagination && pagination.total) {
-            this.totalRecords.set(pagination.total);
-            console.log('Setting total records from pagination:', pagination.total);
-          } else if (meta) {
-            // Fallback to meta-based pagination
-            this.totalRecords.set(meta.total || meta.total_jobs || jobsData.length || 0);
-            this.currentPage.set(meta.current_page || 1);
-          } else {
-            // If no pagination info, use the length of data as fallback
-            this.totalRecords.set(jobsData.length);
-          }
-        }
+        this.handleJobsResponse(response);
         this.isLoading.set(false);
       },
       error: (error) => {
@@ -188,6 +235,15 @@ export class CompanyJobsComponent implements OnInit {
   onSearch(): void {
     // Reset to first page
     this.currentPage.set(1);
+    
+    // Use debounced search for better performance
+    this.searchSubject$.next();
+  }
+
+  /**
+   * Perform the actual search (called after debounce)
+   */
+  private performSearch(): void {
     this.loadJobs();
   }
 

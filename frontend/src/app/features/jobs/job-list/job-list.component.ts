@@ -1,7 +1,8 @@
-import { Component, inject, OnInit, signal } from '@angular/core';
+import { Component, inject, OnInit, OnDestroy, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterModule, ActivatedRoute, Router } from '@angular/router';
 import { FormBuilder, FormGroup, ReactiveFormsModule, FormsModule, Validators, AbstractControl, ValidationErrors } from '@angular/forms';
+import { forkJoin, Subject, debounceTime, takeUntil, of } from 'rxjs';
 import { InputTextModule } from 'primeng/inputtext';
 import { ButtonModule } from 'primeng/button';
 import { DropdownModule } from 'primeng/dropdown';
@@ -51,7 +52,7 @@ import { Job, JobType, JobsApiResponse, JobCategory, JobCategoryOptions, Popular
   templateUrl: './job-list.component.html',
   styleUrl: './job-list.component.scss'
 })
-export class JobListComponent implements OnInit {
+export class JobListComponent implements OnInit, OnDestroy {
   private fb = inject(FormBuilder);
   private jobService = inject(JobService);
   private applicationService = inject(ApplicationService);
@@ -59,6 +60,10 @@ export class JobListComponent implements OnInit {
   private route = inject(ActivatedRoute);
   private router = inject(Router);
   private messageService = inject(MessageService);
+
+  // For cleanup
+  private destroy$ = new Subject<void>();
+  private searchSubject$ = new Subject<void>();
 
   filterForm: FormGroup;
   jobs = signal<Job[]>([]);
@@ -119,13 +124,10 @@ export class JobListComponent implements OnInit {
   }
 
   ngOnInit(): void {
-    // Fetch user's applications first if authenticated
-    if (this.isAuthenticated()) {
-      this.fetchUserApplications();
-    }
-
     // Get query params and apply filters
-    this.route.queryParams.subscribe(params => {
+    this.route.queryParams.pipe(
+      takeUntil(this.destroy$)
+    ).subscribe(params => {
       // Handle both 'q' and 'keyword' query parameters for backward compatibility
       const keyword = params['q'] || params['keyword'];
       if (keyword) {
@@ -141,57 +143,72 @@ export class JobListComponent implements OnInit {
         this.filterForm.patchValue({ category: params['category'] });
       }
       
-      this.loadJobs();
+      // Load data in parallel for better performance
+      this.loadDataInParallel();
     });
 
-    // Load jobs initially (without filters)
-    this.loadJobs();
+    // Load data initially (without filters)
+    this.loadDataInParallel();
 
-    // Watch for filter changes
-    this.filterForm.valueChanges.subscribe(() => {
-      // Don't auto-search, wait for button click
+    // Setup debounced search
+    this.searchSubject$.pipe(
+      debounceTime(300),
+      takeUntil(this.destroy$)
+    ).subscribe(() => {
+      this.performSearch();
     });
   }
 
-  fetchUserApplications(): void {
-    this.applicationService.getMyApplications().subscribe({
-      next: (response: any) => {
-        console.log('User Applications:', response); // Debug log
-        if (response && response.data) {
-          const applications = Array.isArray(response.data) ? response.data : [];
-          const jobIds = new Set<number>(applications.map((app: any) => app.job_id as number));
-          this.appliedJobIds.set(jobIds);
-          
-          // Update jobs list to mark applied jobs
-          this.updateJobsAppliedStatus();
+  ngOnDestroy(): void {
+    this.destroy$.next();
+    this.destroy$.complete();
+  }
+
+  /**
+   * Load jobs and user applications in parallel for better performance
+   */
+  private loadDataInParallel(): void {
+    this.isLoading.set(true);
+    
+    // Prepare parallel requests
+    const requests: any = {
+      jobs: this.jobService.searchJobs(this.buildSearchParams())
+    };
+
+    // Add applications request only if authenticated
+    if (this.isAuthenticated()) {
+      requests.applications = this.applicationService.getMyApplications();
+    } else {
+      requests.applications = of({ success: true, data: [] });
+    }
+
+    forkJoin(requests).pipe(
+      takeUntil(this.destroy$)
+    ).subscribe({
+      next: (results: any) => {
+        // Handle jobs
+        this.handleJobsResponse(results.jobs);
+        
+        // Handle applications if authenticated
+        if (this.isAuthenticated() && results.applications?.data) {
+          this.handleApplicationsResponse(results.applications);
         }
+        
+        this.isLoading.set(false);
       },
       error: (error) => {
-        console.error('Error fetching applications:', error);
-        // Silently fail - user just won't see applied status
+        console.error('Error loading data:', error);
+        this.isLoading.set(false);
       }
     });
   }
 
-  updateJobsAppliedStatus(): void {
-    const currentJobs = this.jobs();
-    const appliedIds = this.appliedJobIds();
-    
-    const updatedJobs = currentJobs.map(job => ({
-      ...job,
-      user_has_applied: appliedIds.has(job.id)
-    }));
-    
-    this.jobs.set(updatedJobs);
-  }
-
-  loadJobs(): void {
-    this.isLoading.set(true);
-    
+  /**
+   * Build search parameters from form and current state
+   */
+  private buildSearchParams(): any {
     const formValue = this.filterForm.value;
     const params = {
-      // Map keyword to search parameter (API expects 'search', not 'keyword')
-      // Convert to title case for better backend search compatibility
       search: formValue.keyword ? this.toTitleCase(formValue.keyword.trim()) : undefined,
       location: formValue.location ? formValue.location.trim() : undefined,
       type: formValue.type,
@@ -210,40 +227,95 @@ export class JobListComponent implements OnInit {
       }
     });
 
-    console.log('Loading jobs with params:', params); // Debug log
-    console.log('Original form values:', formValue); // Debug log
+    return params;
+  }
 
-    this.jobService.searchJobs(params).subscribe({
+  /**
+   * Handle jobs API response
+   */
+  private handleJobsResponse(response: any): void {
+    if (response && response.data) {
+      const jobsData = response.data.data || response.data;
+      this.jobs.set(jobsData);
+      
+      // Update applied status for the loaded jobs
+      this.updateJobsAppliedStatus();
+      
+      const meta = response.data.meta || response.meta;
+      const pagination = response.pagination;
+      
+      if (pagination && pagination.total) {
+        this.totalRecords.set(pagination.total);
+      } else if (meta) {
+        this.totalRecords.set(meta.total || meta.total_jobs || 0);
+        this.currentPage.set(meta.current_page || 1);
+      }
+    }
+  }
+
+  /**
+   * Handle applications API response
+   */
+  private handleApplicationsResponse(response: any): void {
+    if (response && response.data) {
+      const applications = Array.isArray(response.data) ? response.data : [];
+      const jobIds = new Set<number>(applications.map((app: any) => app.job_id as number));
+      this.appliedJobIds.set(jobIds);
+      
+      // Update jobs list to mark applied jobs
+      this.updateJobsAppliedStatus();
+    }
+  }
+
+
+  updateJobsAppliedStatus(): void {
+    const currentJobs = this.jobs();
+    const appliedIds = this.appliedJobIds();
+    
+    const updatedJobs = currentJobs.map(job => ({
+      ...job,
+      user_has_applied: appliedIds.has(job.id)
+    }));
+    
+    this.jobs.set(updatedJobs);
+  }
+
+  loadJobs(): void {
+    this.isLoading.set(true);
+
+    this.jobService.searchJobs(this.buildSearchParams()).pipe(
+      takeUntil(this.destroy$)
+    ).subscribe({
       next: (response: any) => {
-        console.log('API Response:', response); // Debug log
-        console.log('Response data:', response?.data); // Debug log
-        if (response && response.data) {
-          // Handle nested data structure from API
-          const jobsData = response.data.data || response.data;
-          this.jobs.set(jobsData);
-          
-          // Update applied status for the loaded jobs
-          this.updateJobsAppliedStatus();
-          
-          // Handle pagination metadata - check multiple possible locations
-          const meta = response.data.meta || response.meta;
-          const pagination = response.pagination;
-          
-          // Prioritize pagination.total as it contains the actual total record count
-          if (pagination && pagination.total) {
-            this.totalRecords.set(pagination.total);
-            console.log('Setting total records from pagination:', pagination.total); // Debug log
-          } else if (meta) {
-            // Fallback to meta-based pagination
-            this.totalRecords.set(meta.total || meta.total_jobs || 0);
-            this.currentPage.set(meta.current_page || 1);
-          }
+        this.handleJobsResponse(response);
+        
+        // If authenticated, also fetch applications to update applied status
+        if (this.isAuthenticated()) {
+          this.fetchUserApplications();
         }
+        
         this.isLoading.set(false);
       },
       error: (error) => {
-        console.error('Error loading jobs:', error); // Debug log
+        console.error('Error loading jobs:', error);
         this.isLoading.set(false);
+      }
+    });
+  }
+
+  /**
+   * Fetch user applications (called after jobs are loaded)
+   */
+  private fetchUserApplications(): void {
+    this.applicationService.getMyApplications().pipe(
+      takeUntil(this.destroy$)
+    ).subscribe({
+      next: (response: any) => {
+        this.handleApplicationsResponse(response);
+      },
+      error: (error) => {
+        console.error('Error fetching applications:', error);
+        // Silently fail - user just won't see applied status
       }
     });
   }
@@ -251,7 +323,9 @@ export class JobListComponent implements OnInit {
   onSearch(): void {
     this.currentPage.set(1); // Reset to first page
     this.updateActiveFilters();
-    this.loadJobs();
+    
+    // Use debounced search for better performance
+    this.searchSubject$.next();
     
     // Update URL with search params
     this.router.navigate([], {
@@ -259,6 +333,13 @@ export class JobListComponent implements OnInit {
       queryParams: this.filterForm.value,
       queryParamsHandling: 'merge'
     });
+  }
+
+  /**
+   * Perform the actual search (called after debounce)
+   */
+  private performSearch(): void {
+    this.loadJobs();
   }
 
   onClearFilters(): void {

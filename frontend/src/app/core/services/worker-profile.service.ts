@@ -1,5 +1,5 @@
 import { Injectable, inject, signal } from '@angular/core';
-import { Observable, tap } from 'rxjs';
+import { Observable, tap, shareReplay, of } from 'rxjs';
 import { ApiService } from './api.service';
 import { ViewTrackingService } from './view-tracking.service';
 import { WorkerProfile, ApiResponse } from '../models';
@@ -15,6 +15,11 @@ export class WorkerProfileService {
   profile = signal<WorkerProfile | null>(null);
   isLoading = signal<boolean>(false);
 
+  // Cache for search options (cached for 5 minutes)
+  private searchOptionsCache$: Observable<ApiResponse<{nationalities: string[], locations: string[], professions: string[]}>> | null = null;
+  private searchOptionsCacheTime: number = 0;
+  private readonly CACHE_DURATION = 5 * 60 * 1000; // 5 minutes
+
   /**
    * Get all worker profiles (for company search)
    */
@@ -23,10 +28,23 @@ export class WorkerProfileService {
   }
 
   /**
-   * Get search options for dropdowns
+   * Get search options for dropdowns (with caching)
    */
   getSearchOptions(): Observable<ApiResponse<{nationalities: string[], locations: string[], professions: string[]}>> {
-    return this.apiService.get<{nationalities: string[], locations: string[], professions: string[]}>('/worker-profiles/search-options');
+    const now = Date.now();
+    
+    // Return cached data if still valid
+    if (this.searchOptionsCache$ && (now - this.searchOptionsCacheTime) < this.CACHE_DURATION) {
+      return this.searchOptionsCache$;
+    }
+    
+    // Fetch new data and cache it
+    this.searchOptionsCache$ = this.apiService.get<{nationalities: string[], locations: string[], professions: string[]}>('/worker-profiles/search-options').pipe(
+      shareReplay(1)
+    );
+    this.searchOptionsCacheTime = now;
+    
+    return this.searchOptionsCache$;
   }
 
   /**

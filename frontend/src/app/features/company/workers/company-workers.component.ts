@@ -1,7 +1,8 @@
-import { Component, OnInit, inject, signal, AfterViewInit, ElementRef, ViewChild } from '@angular/core';
+import { Component, OnInit, inject, signal, AfterViewInit, ElementRef, ViewChild, OnDestroy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule, ReactiveFormsModule, FormBuilder, FormGroup } from '@angular/forms';
 import { RouterModule, ActivatedRoute, Router } from '@angular/router';
+import { forkJoin, Subject, debounceTime, takeUntil } from 'rxjs';
 
 // PrimeNG Modules
 import { CardModule } from 'primeng/card';
@@ -87,7 +88,7 @@ interface PaginationInfo {
   templateUrl: './company-workers.component.html',
   styleUrl: './company-workers.component.scss'
 })
-export class CompanyWorkersComponent implements OnInit, AfterViewInit {
+export class CompanyWorkersComponent implements OnInit, AfterViewInit, OnDestroy {
   private workerProfileService = inject(WorkerProfileService);
   public themeService = inject(ThemeService);
   private subscriptionPermissionService = inject(SubscriptionPermissionService);
@@ -97,6 +98,10 @@ export class CompanyWorkersComponent implements OnInit, AfterViewInit {
   private router = inject(Router);
   
   @ViewChild('filterCard', { static: false }) filterCard!: ElementRef;
+
+  // For cleanup
+  private destroy$ = new Subject<void>();
+  private searchSubject$ = new Subject<void>();
 
   // Signals
   workers = signal<WorkerProfile[]>([]);
@@ -188,55 +193,151 @@ export class CompanyWorkersComponent implements OnInit, AfterViewInit {
   }
 
   ngOnInit(): void {
-    this.subscriptionPermissionService.canViewProfiles().subscribe(can => this.canViewProfiles.set(!!can));
-    this.loadSearchOptions();
-    
     // Get initial query params and apply filters
     const params = this.route.snapshot.queryParams;
-    let hasInitialParams = false;
     
     if (params['skills']) {
       this.searchForm.patchValue({ skills: params['skills'] });
-      hasInitialParams = true;
     }
     if (params['location']) {
       this.searchForm.patchValue({ location: params['location'] });
-      hasInitialParams = true;
     }
     if (params['nationality']) {
       this.searchForm.patchValue({ nationality: params['nationality'] });
-      hasInitialParams = true;
     }
     if (params['profession']) {
       this.searchForm.patchValue({ profession: params['profession'] });
-      hasInitialParams = true;
     }
     if (params['worker_type']) {
       this.searchForm.patchValue({ worker_type: params['worker_type'] });
-      hasInitialParams = true;
     }
     if (params['min_experience']) {
       this.searchForm.patchValue({ min_experience: parseInt(params['min_experience']) });
-      hasInitialParams = true;
     }
     if (params['max_experience']) {
       this.searchForm.patchValue({ max_experience: parseInt(params['max_experience']) });
-      hasInitialParams = true;
     }
     if (params['education']) {
       this.searchForm.patchValue({ education: params['education'] });
-      hasInitialParams = true;
     }
     if (params['search']) {
       this.generalSearch.set(params['search']);
-      hasInitialParams = true;
     }
     
-    // Load workers with initial params if they exist, otherwise load without filters
-    if (hasInitialParams) {
-      this.loadWorkers();
+    // Load data in parallel for better performance
+    this.loadDataInParallel();
+    
+    // Setup debounced search
+    this.searchSubject$.pipe(
+      debounceTime(300),
+      takeUntil(this.destroy$)
+    ).subscribe(() => {
+      this.performSearch();
+    });
+  }
+
+  ngOnDestroy(): void {
+    this.destroy$.next();
+    this.destroy$.complete();
+  }
+
+  /**
+   * Load search options and workers in parallel for better performance
+   */
+  private loadDataInParallel(): void {
+    this.isLoading.set(true);
+    
+    forkJoin({
+      searchOptions: this.workerProfileService.getSearchOptions(),
+      permissions: this.subscriptionPermissionService.canViewProfiles(),
+      workers: this.workerProfileService.getWorkerProfiles(this.buildSearchParams())
+    }).pipe(
+      takeUntil(this.destroy$)
+    ).subscribe({
+      next: (results) => {
+        // Handle search options
+        if (results.searchOptions.success && results.searchOptions.data) {
+          this.nationalities = results.searchOptions.data.nationalities;
+          this.locations = results.searchOptions.data.locations;
+          this.professions = results.searchOptions.data.professions;
+        }
+        
+        // Handle permissions
+        this.canViewProfiles.set(!!results.permissions);
+        
+        // Handle workers
+        this.handleWorkersResponse(results.workers);
+        this.isLoading.set(false);
+      },
+      error: (error) => {
+        console.error('Error loading data:', error);
+        this.error.set('Failed to load data. Please try again.');
+        this.isLoading.set(false);
+      }
+    });
+  }
+
+  /**
+   * Build search parameters from form and current state
+   */
+  private buildSearchParams(): WorkerSearchParams {
+    const formValue = this.searchForm.value;
+    const params: WorkerSearchParams = {
+      page: this.currentPage(),
+      per_page: this.pageSize()
+    };
+
+    if (this.generalSearch()) {
+      params.search = this.generalSearch();
+    }
+    if (formValue.skills?.trim()) {
+      params.skills = formValue.skills.trim();
+    }
+    if (formValue.nationality?.trim()) {
+      params.nationality = formValue.nationality.trim();
+    }
+    if (formValue.location?.trim()) {
+      params.location = formValue.location.trim();
+    }
+    if (formValue.profession?.trim()) {
+      params.profession = formValue.profession.trim();
+    }
+    if (formValue.worker_type?.trim()) {
+      params.worker_type = formValue.worker_type.trim();
+    }
+    if (formValue.min_experience !== null && formValue.min_experience !== '') {
+      params.min_experience = formValue.min_experience;
+    }
+    if (formValue.max_experience !== null && formValue.max_experience !== '') {
+      params.max_experience = formValue.max_experience;
+    }
+    if (formValue.education?.trim()) {
+      params.education = formValue.education.trim();
+    }
+    if (formValue.category) {
+      params.category = formValue.category;
+    }
+
+    return params;
+  }
+
+  /**
+   * Handle workers API response
+   */
+  private handleWorkersResponse(response: any): void {
+    if (response.data && Array.isArray(response.data)) {
+      this.workers.set(response.data);
+      
+      if (response.pagination) {
+        this.paginationInfo.set(response.pagination);
+        this.totalWorkers.set(response.pagination.total);
+        this.totalRecords.set(response.pagination.total);
+      } else {
+        this.totalWorkers.set(response.data.length);
+        this.totalRecords.set(response.data.length);
+      }
     } else {
-      this.loadWorkers();
+      this.error.set(response.message || 'Failed to load worker profiles');
     }
   }
 
@@ -322,81 +423,25 @@ export class CompanyWorkersComponent implements OnInit, AfterViewInit {
     });
   }
 
-  loadSearchOptions(): void {
-    this.workerProfileService.getSearchOptions().subscribe({
-      next: (response) => {
-        if (response.success && response.data) {
-          this.nationalities = response.data.nationalities;
-          this.locations = response.data.locations;
-          this.professions = response.data.professions;
-          console.log('Search options loaded:', {
-            nationalities: this.nationalities.length,
-            locations: this.locations.length,
-            professions: this.professions.length
-          });
-        }
-      },
-      error: (error) => {
-        console.error('Failed to load search options:', error);
-      }
-    });
-  }
-
-
   loadWorkers(params?: WorkerSearchParams): void {
     this.isLoading.set(true);
     this.error.set(null);
 
-    // Add pagination parameters and general search
+    // Build search params, merging with provided params
     const searchParams: WorkerSearchParams = {
-      ...params,
-      page: this.currentPage(),
-      per_page: this.pageSize()
+      ...this.buildSearchParams(),
+      ...params
     };
 
-    // Add general search if not already provided in params
-    if (!searchParams.search && this.generalSearch()) {
-      searchParams.search = this.generalSearch();
-    }
-
-    console.log('Loading workers with params:', searchParams);
-    console.log('API endpoint: /worker-profiles');
-    console.log('Full API URL: http://localhost:8000/api/v1/worker-profiles');
-
-    this.workerProfileService.getWorkerProfiles(searchParams).subscribe({
+    this.workerProfileService.getWorkerProfiles(searchParams).pipe(
+      takeUntil(this.destroy$)
+    ).subscribe({
       next: (response: any) => {
-        console.log('API Response:', response);
-        
-        // Check if we have data in the response
-        if (response.data && Array.isArray(response.data)) {
-          const workerData = response.data;
-          
-          // Always replace workers for proper pagination
-          this.workers.set(workerData);
-          
-          // Handle pagination info if available
-          if (response.pagination) {
-            this.paginationInfo.set(response.pagination);
-            this.totalWorkers.set(response.pagination.total);
-            this.totalRecords.set(response.pagination.total);
-          } else {
-            this.totalWorkers.set(workerData.length);
-            this.totalRecords.set(workerData.length);
-          }
-          
-          console.log('Workers set:', this.workers());
-          console.log('Total workers:', this.totalWorkers());
-        } else {
-          console.error('API returned no data or invalid data format');
-          this.error.set(response.message || 'Failed to load worker profiles');
-        }
+        this.handleWorkersResponse(response);
         this.isLoading.set(false);
       },
       error: (error) => {
         console.error('API Error:', error);
-        console.error('Error status:', error.status);
-        console.error('Error message:', error.message);
-        console.error('Error details:', error.error);
         
         if (error.status === 401) {
           this.error.set('Authentication required. Please log in again.');
@@ -413,47 +458,12 @@ export class CompanyWorkersComponent implements OnInit, AfterViewInit {
   }
 
   onSearch(): void {
-    const formValue = this.searchForm.value;
-    const params: WorkerSearchParams = {};
-
-    // Add general search if provided
-    if (this.generalSearch()?.trim()) {
-      params.search = this.generalSearch().trim();
-    }
-
-    // Only include non-empty values
-    if (formValue.skills?.trim()) {
-      params.skills = formValue.skills.trim();
-    }
-    if (formValue.nationality?.trim()) {
-      params.nationality = formValue.nationality.trim();
-    }
-    if (formValue.location?.trim()) {
-      params.location = formValue.location.trim();
-    }
-    if (formValue.profession?.trim()) {
-      params.profession = formValue.profession.trim();
-    }
-    if (formValue.worker_type?.trim()) {
-      params.worker_type = formValue.worker_type.trim();
-    }
-    if (formValue.min_experience !== null && formValue.min_experience !== '') {
-      params.min_experience = formValue.min_experience;
-    }
-    if (formValue.max_experience !== null && formValue.max_experience !== '') {
-      params.max_experience = formValue.max_experience;
-    }
-    if (formValue.education?.trim()) {
-      params.education = formValue.education.trim();
-    }
-    if (formValue.category) {
-      params.category = formValue.category;
-    }
-
     // Reset to first page when searching
     this.currentPage.set(1);
     this.updateActiveFilters();
-    this.loadWorkers(params);
+    
+    // Use debounced search for better performance
+    this.searchSubject$.next();
     
     // Update URL with search params
     const urlParams = { ...this.searchForm.value };
@@ -465,6 +475,13 @@ export class CompanyWorkersComponent implements OnInit, AfterViewInit {
       queryParams: urlParams,
       queryParamsHandling: 'merge'
     });
+  }
+
+  /**
+   * Perform the actual search (called after debounce)
+   */
+  private performSearch(): void {
+    this.loadWorkers();
   }
 
   onClearFilters(): void {
