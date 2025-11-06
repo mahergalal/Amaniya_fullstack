@@ -113,7 +113,7 @@
   align-items: center;
   gap: 0.5rem;
 
-  @media (min-width: 768px) {
+  @media (min-width: 1025px) {
     display: flex;
   }
 }
@@ -283,6 +283,17 @@
   app-theme-toggle {
     display: flex;
     align-items: center;
+  }
+}
+
+// Tablet/Mobile Menu Button (in actions section)
+.tablet-menu-wrapper {
+  display: none;
+  position: relative;
+
+  // Show in mobile and tablet views (up to 1024px)
+  @media (max-width: 1024px) {
+    display: block;
   }
 }
 
@@ -629,6 +640,81 @@
   }
 }
 
+.tablet-menu-btn {
+  width: 44px;
+  height: 44px;
+  border-radius: 0.75rem;
+  transition: all 0.25s ease;
+
+  &:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 12px -2px rgba(0, 0, 0, 0.1);
+  }
+}
+
+// Tablet Dropdown Menu Styling
+::ng-deep .tablet-dropdown-menu {
+  border-radius: 0.75rem;
+  box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+  border: 1px solid rgba(148, 163, 184, 0.1);
+  overflow: hidden;
+  min-width: 220px;
+  margin-top: 0.5rem;
+
+  .dark-theme & {
+    background: rgba(30, 41, 59, 0.95);
+    border-color: rgba(71, 85, 105, 0.5);
+    box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.5), 0 10px 10px -5px rgba(0, 0, 0, 0.3);
+    backdrop-filter: blur(12px);
+  }
+
+  .p-menuitem-link {
+    padding: 0.875rem 1.25rem;
+    transition: all 0.2s ease;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+
+    &:hover {
+      background: linear-gradient(135deg, rgba(163, 139, 93, 0.1) 0%, rgba(176, 146, 101, 0.1) 100%);
+      color: #A38B5D;
+      
+      .dark-theme & {
+        background: linear-gradient(135deg, rgba(96, 165, 250, 0.15) 0%, rgba(59, 130, 246, 0.15) 100%);
+        color: #60a5fa;
+      }
+    }
+  }
+
+  .p-menuitem-icon {
+    color: #64748b;
+    transition: all 0.2s ease;
+    font-size: 1rem;
+    
+    .dark-theme & {
+      color: #94a3b8;
+    }
+  }
+
+  .p-menuitem-link:hover .p-menuitem-icon {
+    color: #A38B5D;
+    transform: scale(1.1);
+    
+    .dark-theme & {
+      color: #60a5fa;
+    }
+  }
+
+  .p-menuitem-text {
+    font-weight: 500;
+    font-size: 0.9375rem;
+    
+    .dark-theme & {
+      color: #e2e8f0;
+    }
+  }
+}
+
 // Responsive adjustments
 @media (max-width: 767px) {
   .header-content {
@@ -656,6 +742,33 @@
   .auth-btn {
     padding: 0.5rem 1rem;
     font-size: 0.875rem;
+  }
+}
+
+// Tablet view adjustments
+@media (min-width: 768px) and (max-width: 1024px) {
+  .header-content {
+    gap: 1.5rem;
+  }
+}
+
+// Position tablet menu dropdown directly under the button
+// PrimeNG Menu with popup appends to body, so we target it there
+::ng-deep body .p-menu-overlay {
+  // Find the overlay that contains our tablet menu
+  &:has(.tablet-dropdown-menu) {
+    // The overlay is positioned by PrimeNG's positioning service
+    // We can adjust it to ensure it appears directly under the button
+    margin-top: 0.5rem !important;
+  }
+}
+
+// Alternative: Target the menu panel directly
+::ng-deep body .tablet-dropdown-menu {
+  margin-top: 0.5rem !important;
+  
+  .p-menu-list {
+    padding: 0.5rem 0 !important;
   }
 }
 

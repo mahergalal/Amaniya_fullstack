@@ -241,22 +241,18 @@
                 <div class="job-card-footer">
                   <div class="job-actions">
                     <button 
-                      pButton 
-                      label="View" 
-                      icon="pi pi-eye"
-                      [outlined]="true"
-                      size="small"
+                      class="action-btn secondary-btn"
                       (click)="onViewJob(job)"
-                      class="action-btn view-btn">
+                      type="button">
+                      <i class="pi pi-eye"></i>
+                      <span>View</span>
                     </button>
                     <button 
-                      pButton 
-                      label="Edit" 
-                      icon="pi pi-pencil"
-                      [outlined]="true"
-                      size="small"
+                      class="action-btn primary-btn"
                       (click)="onEditJob(job)"
-                      class="action-btn edit-btn">
+                      type="button">
+                      <i class="pi pi-pencil"></i>
+                      <span>Edit</span>
                     </button>
                     <!-- Delete button hidden as requested -->
                     <!-- <button 

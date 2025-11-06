@@ -139,6 +139,21 @@
             </p-overlayPanel>
           </div>
 
+          <!-- Tablet Menu Button -->
+          @if (isAuthenticated() && (user()?.role === 'company_admin' || user()?.role === 'hr_company')) {
+            <div class="tablet-menu-wrapper">
+              <button 
+                pButton 
+                icon="pi pi-bars" 
+                [outlined]="true"
+                severity="secondary"
+                (click)="toggleTabletMenu($event)"
+                class="tablet-menu-btn">
+              </button>
+              <p-menu #tabletMenu [model]="tabletMenuItems()" [popup]="true" [appendTo]="'body'" styleClass="tablet-dropdown-menu"></p-menu>
+            </div>
+          }
+
           <!-- User Menu -->
           <div class="user-menu-wrapper">
             <p-avatar 

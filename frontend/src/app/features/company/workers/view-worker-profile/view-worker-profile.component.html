@@ -65,10 +65,10 @@
               <div class="worker-details">
                 <div class="worker-badge">
                   <i class="pi pi-user"></i>
-                  <span>Professional Profile</span>
+                  <span>{{ getWorkerJobTitle() || 'Professional Profile' }}</span>
                 </div>
                 <h1 class="worker-name">{{ getWorkerDisplayName() }}</h1>
-                <p class="worker-title">{{ getHumanReadableJobTitle() }}</p>
+                <p class="worker-title">{{ getWorkerJobTitle() || 'Professional Worker' }}</p>
                 <div class="worker-meta">
                   <div class="meta-item">
                     <i class="pi pi-map-marker"></i>

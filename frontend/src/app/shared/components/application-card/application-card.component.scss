@@ -440,41 +440,111 @@
   }
 }
 
-// Dark theme support
-:host-context(.dark-theme) {
+// Dark theme support - Use system-wide dark theme selectors
+.dark,
+[data-dark-mode="true"],
+.dark-theme,
+html.dark,
+body.dark {
   .modern-application-card {
-    background: linear-gradient(135deg, #1f2937 0%, #111827 100%);
-    border-color: rgba(75, 85, 99, 0.3);
-    color: #f9fafb;
+    background: #242424 !important;
+    border-color: var(--color-border) !important;
+    box-shadow: 
+      0 10px 40px rgba(0, 0, 0, 0.3),
+      0 0 0 1px rgba(196, 167, 106, 0.1) !important;
+    color: #f8fafc !important;
     
     &:hover {
-      border-color: rgba(239, 68, 68, 0.5);
-      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.4);
+      border-color: var(--color-accent) !important;
+      box-shadow: 
+        0 20px 60px rgba(0, 0, 0, 0.4),
+        0 0 40px rgba(196, 167, 106, 0.15) !important;
     }
   }
   
   .card-header {
-    background: linear-gradient(135deg, #374151 0%, #1f2937 100%);
+    background: #242424 !important;
+    border-bottom-color: var(--color-border) !important;
+  }
+  
+  .card-body {
+    background: #242424 !important;
   }
   
   .candidate-name {
-    color: #f9fafb !important;
+    color: #f8fafc !important;
   }
   
   .candidate-email {
-    color: #d1d5db !important;
+    color: #cbd5e1 !important;
   }
   
   .detail-value {
-    color: #f9fafb !important;
+    color: #f8fafc !important;
   }
   
   .detail-label {
-    color: #9ca3af !important;
+    color: #cbd5e1 !important;
+  }
+  
+  .detail-item {
+    background: rgba(196, 167, 106, 0.1) !important;
+    border-color: var(--color-border) !important;
+    
+    &:hover {
+      background: rgba(196, 167, 106, 0.15) !important;
+    }
+  }
+  
+  .applied-time {
+    color: #cbd5e1 !important;
   }
   
   .card-footer {
-    background: linear-gradient(135deg, #374151 0%, #1f2937 100%);
-    border-top-color: #4b5563;
+    background: #242424 !important;
+    border-top-color: var(--color-border) !important;
+  }
+  
+  .section-header {
+    color: #cbd5e1 !important;
+  }
+  
+  .job-info {
+    background: rgba(196, 167, 106, 0.1) !important;
+    border-color: var(--color-accent) !important;
+    
+    .job-title {
+      color: var(--color-accent) !important;
+    }
+    
+    .job-location {
+      color: #cbd5e1 !important;
+    }
+  }
+  
+  .cover-letter-preview {
+    background: rgba(196, 167, 106, 0.05) !important;
+    border-color: var(--color-border) !important;
+    
+    .cover-letter-text {
+      color: #cbd5e1 !important;
+    }
+  }
+}
+
+// Additional host-context overrides
+:host-context(.dark),
+:host-context([data-dark-mode="true"]),
+:host-context(.dark-theme),
+:host-context(html.dark),
+:host-context(body.dark) {
+  .modern-application-card {
+    background: #242424 !important;
+    
+    .card-header,
+    .card-body,
+    .card-footer {
+      background: #242424 !important;
+    }
   }
 }

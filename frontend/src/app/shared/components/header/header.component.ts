@@ -44,6 +44,7 @@ export class HeaderComponent implements OnInit, OnDestroy {
   messageService = inject(MessageService);
 
   @ViewChild('notificationPanel') notificationPanel!: OverlayPanel;
+  @ViewChild('tabletMenu') tabletMenu: any;
 
   user = this.authService.currentUser;
   isAuthenticated = this.authService.isAuthenticated;
@@ -235,6 +236,65 @@ export class HeaderComponent implements OnInit, OnDestroy {
 
     return items;
   });
+
+  // Tablet menu items for company admin/HR users - includes all menu items
+  tabletMenuItems = computed<MenuItem[]>(() => {
+    const user = this.user();
+    if (!this.isAuthenticated() || !user) return [];
+    
+    if (user.role === 'company_admin' || user.role === 'hr_company') {
+      return [
+        {
+          label: 'Home',
+          icon: 'pi pi-home',
+          routerLink: this.homeRoute()
+        },
+        {
+          label: 'Jobs',
+          icon: 'pi pi-briefcase',
+          routerLink: '/jobs'
+        },
+        {
+          label: 'Tawteen',
+          icon: 'pi pi-users',
+          routerLink: '/company/tawteen'
+        },
+        {
+          label: 'Workers',
+          icon: 'pi pi-user',
+          routerLink: '/company/workers'
+        },
+        {
+          label: 'Freelancer',
+          icon: 'pi pi-users',
+          routerLink: '/company/freelancers'
+        },
+        {
+          label: 'Professional',
+          icon: 'pi pi-users',
+          routerLink: '/company/professionals'
+        },
+        {
+          label: 'Posted Jobs',
+          icon: 'pi pi-plus-circle',
+          routerLink: '/company/jobs'
+        },
+        {
+          label: 'Applications',
+          icon: 'pi pi-inbox',
+          routerLink: '/company/applications'
+        }
+      ];
+    }
+    
+    return [];
+  });
+
+  toggleTabletMenu(event: Event): void {
+    if (this.tabletMenu) {
+      this.tabletMenu.toggle(event);
+    }
+  }
 
   navigateToDashboard(): void {
     const user = this.user();
