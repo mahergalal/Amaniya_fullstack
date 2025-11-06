@@ -1,7 +1,7 @@
 import { Component, OnInit, AfterViewInit, inject, signal, ChangeDetectorRef, ViewChild, ElementRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule, ReactiveFormsModule, FormBuilder, FormGroup, Validators, FormArray } from '@angular/forms';
-import { RouterModule } from '@angular/router';
+import { RouterModule, Router } from '@angular/router';
 
 // PrimeNG Modules
 import { CardModule } from 'primeng/card';
@@ -77,6 +77,7 @@ export class WorkerProfileComponent implements OnInit, AfterViewInit {
   private fb = inject(FormBuilder);
   private messageService = inject(MessageService);
   private cdr = inject(ChangeDetectorRef);
+  private router = inject(Router);
 
   // Signals for reactive state
   profile = this.workerProfileService.profile; // Use service's profile signal
@@ -1001,6 +1002,7 @@ export class WorkerProfileComponent implements OnInit, AfterViewInit {
 
   // Profession options
   professions: any[] = [];
+  professionsLoading = signal<boolean>(false);
 
   // Country options
   countries: any[] = [];
@@ -1148,8 +1150,10 @@ export class WorkerProfileComponent implements OnInit, AfterViewInit {
 
   private loadProfessions(): void {
     console.log('WorkerProfileComponent: Loading professions...');
+    this.professionsLoading.set(true);
     this.enumService.getAllProfessions().subscribe({
       next: (response) => {
+        this.professionsLoading.set(false);
         if (response.success && response.data) {
           this.professions = response.data;
           console.log('Loaded professions:', this.professions.length);
@@ -1173,6 +1177,7 @@ export class WorkerProfileComponent implements OnInit, AfterViewInit {
         }
       },
       error: (error) => {
+        this.professionsLoading.set(false);
         console.error('Error loading professions:', error);
         // Fallback to empty array
         this.professions = [];
@@ -1471,6 +1476,49 @@ export class WorkerProfileComponent implements OnInit, AfterViewInit {
   }
 
   // Helper method to get display name for language
+  // Helper method to get language code (ISO 639-1)
+  getLanguageCode(languageValue: string): string {
+    if (!languageValue) return '';
+    
+    const languageCodeMap: { [key: string]: string } = {
+      'english': 'EN',
+      'arabic': 'AR',
+      'french': 'FR',
+      'german': 'DE',
+      'spanish': 'ES',
+      'italian': 'IT',
+      'portuguese': 'PT',
+      'russian': 'RU',
+      'chinese': 'ZH',
+      'japanese': 'JA',
+      'korean': 'KO',
+      'hindi': 'HI',
+      'urdu': 'UR',
+      'bengali': 'BN',
+      'punjabi': 'PA',
+      'tamil': 'TA',
+      'turkish': 'TR',
+      'dutch': 'NL',
+      'swedish': 'SV',
+      'norwegian': 'NO',
+      'danish': 'DA',
+      'finnish': 'FI',
+      'polish': 'PL',
+      'czech': 'CS',
+      'greek': 'EL',
+      'hebrew': 'HE',
+      'thai': 'TH',
+      'vietnamese': 'VI',
+      'indonesian': 'ID',
+      'malay': 'MS',
+      'tagalog': 'TL',
+      'swahili': 'SW',
+      'afrikaans': 'AF'
+    };
+    
+    return languageCodeMap[languageValue.toLowerCase()] || languageValue.substring(0, 2).toUpperCase();
+  }
+
   getLanguageDisplayName(languageValue: string): string {
     if (!languageValue) return 'Not specified';
     
@@ -3258,6 +3306,87 @@ export class WorkerProfileComponent implements OnInit, AfterViewInit {
 
   closeDialog(): void {
     this.cancelEditing();
+  }
+
+  // Quick Actions Methods
+  downloadCV(): void {
+    const profile = this.profile();
+    if (!profile) {
+      this.messageService.add({
+        severity: 'warn',
+        summary: 'No Profile',
+        detail: 'Profile not loaded yet'
+      });
+      return;
+    }
+
+    if (!profile.cv_path && !profile.has_cv) {
+      this.messageService.add({
+        severity: 'info',
+        summary: 'No CV Available',
+        detail: 'You have not uploaded a CV yet'
+      });
+      return;
+    }
+
+    try {
+      let cvUrl: string;
+      
+      if (profile.cv_url) {
+        cvUrl = profile.cv_url;
+      } else if (profile.cv_path) {
+        cvUrl = `http://localhost:8000/storage/${profile.cv_path}`;
+      } else {
+        this.messageService.add({
+          severity: 'error',
+          summary: 'Error',
+          detail: 'CV file not found'
+        });
+        return;
+      }
+
+      // Create a temporary anchor element to trigger download
+      const link = document.createElement('a');
+      link.href = cvUrl;
+      link.download = `CV_${this.getFullName().replace(/\s+/g, '_')}.pdf`;
+      link.target = '_blank';
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+
+      this.messageService.add({
+        severity: 'success',
+        summary: 'Download Started',
+        detail: 'Your CV download has started'
+      });
+    } catch (error) {
+      console.error('Error downloading CV:', error);
+      this.messageService.add({
+        severity: 'error',
+        summary: 'Error',
+        detail: 'Failed to download CV. Please try again.'
+      });
+    }
+  }
+
+  viewPublicProfile(): void {
+    this.showEmployerView.set(true);
+  }
+
+  matchingJobs(): void {
+    this.router.navigate(['/jobs']);
+  }
+
+  profileSettings(): void {
+    // Navigate to settings or open settings dialog
+    // For now, just show a message
+    this.messageService.add({
+      severity: 'info',
+      summary: 'Settings',
+      detail: 'Profile settings feature coming soon'
+    });
+    // TODO: Navigate to settings page when available
+    // this.router.navigate(['/worker/settings']);
   }
 }
 

@@ -20,15 +20,19 @@
     inset: 0;
     background: url('/assets/images/1.jpg') center/cover no-repeat;
     z-index: 1;
+    // Light theme: reduce image opacity for better text visibility
+    opacity: 0.4;
   }
   
   &::after {
     content: '';
     position: absolute;
     inset: 0;
-    background: linear-gradient(135deg, rgba(0, 0, 0, 0.7) 0%, rgba(0, 0, 0, 0.4) 100%);
+    // Light theme: use light overlay instead of dark
+    background: linear-gradient(135deg, rgba(255, 255, 255, 0.85) 0%, rgba(255, 255, 255, 0.75) 100%);
     z-index: 2;
   }
+  
 }
 
 .hero-section {
@@ -55,14 +59,16 @@
 }
 
 .welcome-title {
-  color: var(--color-text-primary);
+  // Light theme: use dark text for visibility on light overlay
+  color: #1a1a1a !important;
   font-size: 3.5rem;
   font-weight: 800;
   letter-spacing: -0.02em;
 }
 
 .welcome-subtitle {
-  color: var(--color-text-secondary);
+  // Light theme: use dark text for visibility on light overlay
+  color: #4a4a4a !important;
   font-size: 1.25rem;
   line-height: 1.6;
 }
@@ -271,5 +277,28 @@ button, .pricing-btn, .cta-primary, .demo-submit-btn {
   
   .stats-grid {
     grid-template-columns: 1fr 1fr !important;
+  }
+}
+
+// Global dark mode styles (applied when html has .dark class)
+::ng-deep {
+  .dark .welcome-section::before,
+  [data-dark-mode="true"] .welcome-section::before {
+    opacity: 1 !important;
+  }
+  
+  .dark .welcome-section::after,
+  [data-dark-mode="true"] .welcome-section::after {
+    background: linear-gradient(135deg, rgba(0, 0, 0, 0.7) 0%, rgba(0, 0, 0, 0.4) 100%) !important;
+  }
+  
+  .dark .welcome-title,
+  [data-dark-mode="true"] .welcome-title {
+    color: #ffffff !important;
+  }
+  
+  .dark .welcome-subtitle,
+  [data-dark-mode="true"] .welcome-subtitle {
+    color: rgba(255, 255, 255, 0.9) !important;
   }
 }

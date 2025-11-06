@@ -1,5 +1,6 @@
 import { Injectable } from '@angular/core';
-import { Observable } from 'rxjs';
+import { Observable, forkJoin, of } from 'rxjs';
+import { map, catchError, shareReplay } from 'rxjs/operators';
 import { ApiService } from './api.service';
 import { ApiResponse } from '../models';
 
@@ -23,6 +24,9 @@ export interface EnumOptions {
   providedIn: 'root'
 })
 export class EnumService {
+  // Cache for professions to avoid multiple API calls
+  private professionsCache$?: Observable<ApiResponse<EnumOption[]>>;
+
   constructor(private apiService: ApiService) {}
 
   /**
@@ -83,65 +87,47 @@ export class EnumService {
 
   /**
    * Get all professions (skilled + unskilled) combined
+   * Uses caching and parallel loading for better performance
    */
   getAllProfessions(): Observable<ApiResponse<EnumOption[]>> {
-    return new Observable(observer => {
-      // Fetch both skilled and unskilled professions
-      const skilled$ = this.getSkilledProfessionals();
-      const unskilled$ = this.getUnskilledWorkers();
-
-      // Combine both streams
-      const combined$ = new Observable<ApiResponse<EnumOption[]>>(subscriber => {
-        let skilledProfessions: EnumOption[] = [];
-        let unskilledWorkers: EnumOption[] = [];
-        let completed = 0;
-
-        const checkComplete = () => {
-          completed++;
-          if (completed === 2) {
-            // Combine and sort professions
-            const allProfessions = [
-              ...skilledProfessions.map(p => ({ ...p, category: 'Skilled Professional' })),
-              ...unskilledWorkers.map(p => ({ ...p, category: 'Unskilled Worker' }))
-            ].sort((a, b) => a.label.localeCompare(b.label));
-
-            subscriber.next({
-              success: true,
-              message: 'All professions retrieved successfully',
-              data: allProfessions
-            });
-            subscriber.complete();
-          }
-        };
-
-        skilled$.subscribe({
-          next: (response) => {
-            if (response.success && response.data) {
-              skilledProfessions = response.data;
-            }
-            checkComplete();
-          },
-          error: (error) => {
+    // Return cached observable if available
+    if (!this.professionsCache$) {
+      // Fetch both skilled and unskilled professions in parallel using forkJoin
+      this.professionsCache$ = forkJoin({
+        skilled: this.getSkilledProfessionals().pipe(
+          catchError(error => {
             console.error('Error fetching skilled professionals:', error);
-            checkComplete();
-          }
-        });
-
-        unskilled$.subscribe({
-          next: (response) => {
-            if (response.success && response.data) {
-              unskilledWorkers = response.data;
-            }
-            checkComplete();
-          },
-          error: (error) => {
+            return of<ApiResponse<EnumOption[]>>({ success: false, message: 'Error', data: [] });
+          })
+        ),
+        unskilled: this.getUnskilledWorkers().pipe(
+          catchError(error => {
             console.error('Error fetching unskilled workers:', error);
-            checkComplete();
-          }
-        });
-      });
+            return of<ApiResponse<EnumOption[]>>({ success: false, message: 'Error', data: [] });
+          })
+        )
+      }).pipe(
+        map(({ skilled, unskilled }) => {
+          // Combine and sort professions
+          const skilledProfessions = (skilled.success && skilled.data) ? skilled.data : [];
+          const unskilledWorkers = (unskilled.success && unskilled.data) ? unskilled.data : [];
+          
+          const allProfessions = [
+            ...skilledProfessions.map(p => ({ ...p, category: 'Skilled Professional' })),
+            ...unskilledWorkers.map(p => ({ ...p, category: 'Unskilled Worker' }))
+          ].sort((a, b) => a.label.localeCompare(b.label));
 
-      combined$.subscribe(observer);
-    });
+          return {
+            success: true,
+            message: 'All professions retrieved successfully',
+            data: allProfessions
+          };
+        }),
+        // Cache the result and share it with all subscribers
+        shareReplay(1)
+      );
+    }
+
+    return this.professionsCache$;
   }
 }

@@ -57,7 +57,12 @@
               <div>
                 <h1 class="text-3xl font-bold mb-2">{{ getFullName() }}</h1>
                 <p class="text-blue-100 text-lg mb-1">{{ getProfessionDisplay() }}</p>
-                <p class="text-blue-100 mb-2">{{ getLocationDisplay() }}</p>
+                <p class="text-blue-100 mb-1">{{ getLocationDisplay() }}</p>
+                @if ((profile()?.experience ?? 0) > 0) {
+                  <p class="text-blue-100 text-sm mb-2">
+                    <i class="pi pi-briefcase mr-2"></i>{{ getExperienceDisplay() }} of Experience
+                  </p>
+                }
                 @if (profile()?.phone_number) {
                   <p class="text-blue-100 text-sm mb-1">
                     <i class="pi pi-phone mr-2"></i>{{ profile()?.phone_number }}
@@ -421,6 +426,22 @@
             <div class="section-content">
               <div class="space-y-4">
               @if (hasWorkExperienceRecords()) {
+                @if ((profile()?.experience ?? 0) > 0) {
+                  <div class="mb-4 p-4 bg-gradient-to-r from-yellow-50 to-orange-50 rounded-lg border border-yellow-200">
+                    <div class="flex items-center justify-between">
+                      <div class="flex items-center gap-3">
+                        <i class="pi pi-briefcase text-2xl text-yellow-600"></i>
+                        <div>
+                          <h4 class="font-semibold text-gray-900">Years of Experience</h4>
+                          <p class="text-sm text-gray-600">Total professional experience</p>
+                        </div>
+                      </div>
+                      <div class="text-right">
+                        <p class="text-2xl font-bold text-yellow-700">{{ getExperienceDisplay() }}</p>
+                      </div>
+                    </div>
+                  </div>
+                }
                 @for (record of getWorkExperienceRecords(); track $index) {
                   <div class="border border-gray-200 rounded-lg p-4 bg-gray-50">
                     <div class="flex justify-between items-start mb-3">
@@ -763,25 +784,33 @@
                 label="Download CV" 
                 icon="pi pi-download"
                 class="quick-action-button outlined w-full"
-                [disabled]="!profile()?.cv_path && !profile()?.has_cv">
+                [disabled]="!profile()?.cv_path && !profile()?.has_cv"
+                (click)="downloadCV()"
+                pTooltip="Download your CV">
               </button>
               <button 
                 pButton 
                 label="View Public Profile" 
                 icon="pi pi-eye"
-                class="quick-action-button outlined w-full">
+                class="quick-action-button outlined w-full"
+                (click)="viewPublicProfile()"
+                pTooltip="Preview how employers see your profile">
               </button>
               <button 
                 pButton 
                 label="Matching Jobs" 
                 icon="pi pi-search"
-                class="quick-action-button outlined w-full">
+                class="quick-action-button outlined w-full"
+                (click)="matchingJobs()"
+                pTooltip="Find jobs that match your profile">
               </button>
               <button 
                 pButton 
                 label="Profile Settings" 
                 icon="pi pi-cog"
-                class="quick-action-button outlined w-full">
+                class="quick-action-button outlined w-full"
+                (click)="profileSettings()"
+                pTooltip="Manage your profile settings">
               </button>
             </div>
           </div>
@@ -899,24 +928,31 @@
                 </div>
                 <div class="form-field full-width">
                   <label for="profession" class="field-label">Profession</label>
-                  <p-dropdown 
-                    id="profession"
-                    formControlName="profession"
-                    [options]="professions"
-                    optionLabel="label"
-                    optionValue="value"
-                    placeholder="Select your profession..."
-                    [filter]="true"
-                    filterPlaceholder="Search professions"
-                    appendTo="body"
-                    styleClass="modern-dropdown">
-                    <ng-template pTemplate="item" let-option>
-                      <div class="flex items-center justify-between">
-                        <span>{{ option.label }}</span>
-                        <small class="text-gray-500 ml-2">{{ option.category }}</small>
-                      </div>
-                    </ng-template>
-                  </p-dropdown>
+                  @if (professionsLoading()) {
+                    <div class="flex items-center gap-2 text-gray-600">
+                      <i class="pi pi-spinner pi-spin"></i>
+                      <span>Loading professions...</span>
+                    </div>
+                  } @else {
+                    <p-dropdown 
+                      id="profession"
+                      formControlName="profession"
+                      [options]="professions"
+                      optionLabel="label"
+                      optionValue="value"
+                      placeholder="Select your profession..."
+                      [filter]="true"
+                      filterPlaceholder="Search professions"
+                      appendTo="body"
+                      styleClass="modern-dropdown">
+                      <ng-template pTemplate="item" let-option>
+                        <div class="flex items-center justify-between">
+                          <span>{{ option.label }}</span>
+                          <small class="text-gray-500 ml-2">{{ option.category }}</small>
+                        </div>
+                      </ng-template>
+                    </p-dropdown>
+                  }
                   <small class="field-help">Select your profession from the dropdown</small>
                 </div>
                 <div class="form-field full-width">
@@ -932,7 +968,8 @@
                     filterPlaceHolder="Search languages"
                     [showToggleAll]="false"
                     display="chip"
-                    styleClass="modern-multiselect">
+                    styleClass="modern-multiselect"
+                    appendTo="body">
                   </p-multiSelect>
                   <small class="field-help">Select multiple languages from the dropdown</small>
                 </div>
@@ -1245,8 +1282,8 @@
                 <h4 class="section-title">
                   <i class="pi pi-user mr-2 text-indigo-600"></i>Personal Information Records
                 </h4>
-                <button pButton type="button" label="+ Add Information" icon="pi pi-plus" size="small"
-                  class="add-button" (click)="addPersonalInformationRecord()"></button>
+              <!--  <<button pButton type="button" label="+ Add Information" icon="pi pi-plus" size="small"
+                  class="add-button" (click)="addPersonalInformationRecord()"></button>-->
               </div>
               
               <div formArrayName="personal_information" class="form-records">
@@ -1314,23 +1351,30 @@
                       </div>
                       <div class="form-field full-width">
                         <label [for]="'profession_' + i" class="field-label">Profession</label>
-                        <p-dropdown 
-                          [id]="'profession_' + i"
-                          formControlName="profession"
-                          [options]="professions"
-                          optionLabel="label"
-                          optionValue="value"
-                          placeholder="Select your profession..."
-                          [filter]="true"
-                          filterPlaceholder="Search professions"
-                          styleClass="modern-dropdown">
-                          <ng-template pTemplate="item" let-option>
-                            <div class="flex items-center justify-between">
-                              <span>{{ option.label }}</span>
-                              <small class="text-gray-500 ml-2">{{ option.category }}</small>
-                            </div>
-                          </ng-template>
-                        </p-dropdown>
+                        @if (professionsLoading()) {
+                          <div class="flex items-center gap-2 text-gray-600">
+                            <i class="pi pi-spinner pi-spin"></i>
+                            <span>Loading professions...</span>
+                          </div>
+                        } @else {
+                          <p-dropdown 
+                            [id]="'profession_' + i"
+                            formControlName="profession"
+                            [options]="professions"
+                            optionLabel="label"
+                            optionValue="value"
+                            placeholder="Select your profession..."
+                            [filter]="true"
+                            filterPlaceholder="Search professions"
+                            styleClass="modern-dropdown">
+                            <ng-template pTemplate="item" let-option>
+                              <div class="flex items-center justify-between">
+                                <span>{{ option.label }}</span>
+                                <small class="text-gray-500 ml-2">{{ option.category }}</small>
+                              </div>
+                            </ng-template>
+                          </p-dropdown>
+                        }
                         <small class="field-help">Select your profession from the dropdown</small>
                       </div>
                       <div class="form-field full-width">
@@ -1346,7 +1390,8 @@
                           filterPlaceHolder="Search languages"
                           [showToggleAll]="false"
                           display="chip"
-                          styleClass="modern-multiselect">
+                          styleClass="modern-multiselect"
+                          appendTo="body">
                         </p-multiSelect>
                         <small class="field-help">Select multiple languages from the dropdown</small>
                       </div>
