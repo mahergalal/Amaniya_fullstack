@@ -13,7 +13,10 @@ use App\Enums\UserRole;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
+use Throwable;
 use Tymon\JWTAuth\Facades\JWTAuth;
 
 /**
@@ -188,6 +191,108 @@ class AuthService implements AuthServiceInterface
         $hrUser->syncRoles([]);
         
         return $hrUser->delete();
+    }
+
+    /**
+     * Change the authenticated user's password.
+     */
+    public function changePassword(User $user, string $currentPassword, string $newPassword): bool
+    {
+        if (!Hash::check($currentPassword, $user->getAuthPassword())) {
+            return false;
+        }
+
+        $user->forceFill([
+            'password' => $newPassword,
+            'remember_token' => Str::random(60),
+        ])->save();
+
+        return true;
+    }
+
+    /**
+     * Permanently delete the authenticated user's account.
+     */
+    public function deleteAccount(User $user, string $password, ?string $reason = null, ?string $feedback = null): bool
+    {
+        if (!Hash::check($password, $user->getAuthPassword())) {
+            return false;
+        }
+
+        return DB::transaction(function () use ($user, $reason, $feedback) {
+            $user->load(['workerProfile', 'company']);
+
+            if ($reason || $feedback) {
+                Log::info('Account deletion requested', [
+                    'user_id' => $user->id,
+                    'email' => $user->email,
+                    'role' => $user->role,
+                    'reason' => $reason,
+                    'feedback' => $feedback,
+                ]);
+            }
+
+            // Remove uploaded assets for workers
+            if ($user->workerProfile) {
+                $profile = $user->workerProfile;
+                $filesToDelete = array_filter([
+                    $profile->profile_photo_path,
+                    $profile->cover_photo_path,
+                    $profile->cv_path,
+                ]);
+
+                foreach ($filesToDelete as $path) {
+                    try {
+                        Storage::disk('public')->delete($path);
+                    } catch (Throwable $exception) {
+                        Log::warning('Failed to delete worker asset during account deletion', [
+                            'user_id' => $user->id,
+                            'path' => $path,
+                            'error' => $exception->getMessage(),
+                        ]);
+                    }
+                }
+            }
+
+            // Remove uploaded assets for companies
+            if ($user->company) {
+                $company = $user->company;
+                $filesToDelete = array_filter([
+                    $company->logo_path,
+                    $company->cover_photo_path,
+                ]);
+
+                foreach ($filesToDelete as $path) {
+                    try {
+                        Storage::disk('public')->delete($path);
+                    } catch (Throwable $exception) {
+                        Log::warning('Failed to delete company asset during account deletion', [
+                            'user_id' => $user->id,
+                            'path' => $path,
+                            'error' => $exception->getMessage(),
+                        ]);
+                    }
+                }
+            }
+
+            // Detach roles and permissions before deletion
+            $user->syncRoles([]);
+            $user->permissions()->detach();
+
+            try {
+                $token = JWTAuth::getToken();
+                if ($token) {
+                    JWTAuth::invalidate($token);
+                }
+            } catch (Throwable $exception) {
+                Log::debug('Token invalidation failed during account deletion', [
+                    'user_id' => $user->id,
+                    'error' => $exception->getMessage(),
+                ]);
+            }
+
+            return (bool) $user->delete();
+        });
     }
 
     /**

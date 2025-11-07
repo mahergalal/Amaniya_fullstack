@@ -48,6 +48,10 @@ export const routes: Routes = [
       {
         path: 'register/step-by-step',
         loadComponent: () => import('./features/auth/register/multi-step-register/multi-step-register.component').then(m => m.MultiStepRegisterComponent)
+      },
+      {
+        path: 'forgot-password',
+        loadComponent: () => import('./features/auth/forgot-password/forgot-password.component').then(m => m.ForgotPasswordComponent)
       }
     ]
   },
@@ -80,6 +84,13 @@ export const routes: Routes = [
     path: 'notifications',
     canActivate: [authGuard],
     loadComponent: () => import('./features/notifications/list/list.component').then(m => m.NotificationsListComponent)
+  },
+
+  // Account Settings (Authenticated users only)
+  {
+    path: 'settings',
+    canActivate: [authGuard],
+    loadComponent: () => import('./features/settings/settings.component').then(m => m.SettingsComponent)
   },
 
   // Jobs Routes (Public)

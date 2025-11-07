@@ -2,6 +2,8 @@
 
 namespace App\Application\DTOs;
 
+use App\Enums\UserStatus;
+
 /**
  * Multi-Step Register User Data Transfer Object
  * 
@@ -35,7 +37,8 @@ class MultiStepRegisterUserDTO
         public readonly ?string $bio = null,
         public readonly ?array $desired_job_titles = null,
         public readonly ?array $desired_countries = null,
-        public readonly mixed $profilePhoto = null
+        public readonly mixed $profilePhoto = null,
+        public readonly bool $complete_profile_later = false
     ) {}
 
     /**
@@ -107,7 +110,8 @@ class MultiStepRegisterUserDTO
             bio: $data['bio'] ?? null,
             desired_job_titles: $data['desired_job_titles'] ?? null,
             desired_countries: $data['desired_countries'] ?? null,
-            profilePhoto: $data['profilePhoto'] ?? null
+            profilePhoto: $data['profilePhoto'] ?? null,
+            complete_profile_later: (bool) ($data['complete_profile_later'] ?? false)
         );
     }
 
@@ -123,6 +127,9 @@ class MultiStepRegisterUserDTO
             'role' => $this->role,
             'phone_number' => $this->phoneNumber,
             'phone_country_code' => $this->phoneCountryCode,
+            'status' => $this->complete_profile_later
+                ? UserStatus::ACTIVE->value
+                : UserStatus::PENDING->value,
         ];
         
         // Only include password if it's provided (not for Google OAuth)

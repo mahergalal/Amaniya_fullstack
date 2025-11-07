@@ -47,6 +47,16 @@ interface AuthServiceInterface
     public function getAuthenticatedUser(User $user): array;
 
     /**
+     * Change the authenticated user's password.
+     */
+    public function changePassword(User $user, string $currentPassword, string $newPassword): bool;
+
+    /**
+     * Permanently delete the authenticated user's account.
+     */
+    public function deleteAccount(User $user, string $password, ?string $reason = null, ?string $feedback = null): bool;
+
+    /**
      * Create HR user for a company.
      */
     public function createHRUser(CreateHRUserDTO $dto): User;

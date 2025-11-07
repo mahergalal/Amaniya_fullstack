@@ -3,6 +3,7 @@
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Api\V1\AuthController;
+use App\Http\Controllers\Api\V1\ForgotPasswordController;
 use App\Http\Controllers\Api\V1\GoogleAuthController;
 use App\Http\Controllers\Api\V1\WorkerProfileController;
 use App\Http\Controllers\Api\V1\CompanyController;
@@ -36,6 +37,8 @@ Route::prefix('auth')->group(function () {
     Route::post('register', [AuthController::class, 'register'])->name('auth.register');
     Route::post('register/multi-step', [AuthController::class, 'multiStepRegister'])->name('auth.multi-step-register');
     Route::post('login', [AuthController::class, 'login'])->name('auth.login');
+    Route::post('forgot-password/request', [ForgotPasswordController::class, 'sendOtp'])->name('auth.forgot-password.request');
+    Route::post('forgot-password/reset', [ForgotPasswordController::class, 'resetPassword'])->name('auth.forgot-password.reset');
     
     // Google OAuth routes (with session middleware for OAuth flow)
     Route::middleware(['web'])->group(function () {
@@ -47,6 +50,8 @@ Route::prefix('auth')->group(function () {
         Route::post('logout', [AuthController::class, 'logout'])->name('auth.logout');
         Route::get('me', [AuthController::class, 'me'])->name('auth.me');
         Route::post('refresh', [AuthController::class, 'refresh'])->name('auth.refresh');
+        Route::post('change-password', [AuthController::class, 'changePassword'])->name('auth.change-password');
+        Route::delete('delete-account', [AuthController::class, 'deleteAccount'])->name('auth.delete-account');
         
         // Google OAuth management routes
         Route::post('google/link', [GoogleAuthController::class, 'link'])->name('auth.google.link');

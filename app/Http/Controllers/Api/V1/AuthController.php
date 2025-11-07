@@ -6,6 +6,8 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Auth\RegisterRequest;
 use App\Http\Requests\Auth\MultiStepRegisterRequest;
 use App\Http\Requests\Auth\LoginRequest;
+use App\Http\Requests\Auth\ChangePasswordRequest;
+use App\Http\Requests\Auth\DeleteAccountRequest;
 use App\Http\Resources\UserResource;
 use App\Http\Traits\HasApiResponse;
 use App\Application\Interfaces\AuthServiceInterface;
@@ -443,6 +445,73 @@ class AuthController extends Controller
 
         } catch (\Exception $e) {
             return $this->serverError('Token refresh failed', $e->getMessage());
+        }
+    }
+
+    /**
+     * Update the authenticated user's password.
+     */
+    public function changePassword(ChangePasswordRequest $request): JsonResponse
+    {
+        try {
+            $user = $request->user();
+
+            if (!$user) {
+                return $this->unauthorized('No authenticated user found');
+            }
+
+            $validated = $request->validated();
+
+            $updated = $this->authService->changePassword(
+                $user,
+                $validated['current_password'],
+                $validated['new_password']
+            );
+
+            if (!$updated) {
+                return $this->validationError([
+                    'current_password' => ['The provided password does not match our records.'],
+                ], 'Password change failed');
+            }
+
+            return $this->success(null, 'Password updated successfully');
+
+        } catch (\Exception $e) {
+            return $this->serverError('Failed to update password', $e->getMessage());
+        }
+    }
+
+    /**
+     * Delete the authenticated user's account.
+     */
+    public function deleteAccount(DeleteAccountRequest $request): JsonResponse
+    {
+        try {
+            $user = $request->user();
+
+            if (!$user) {
+                return $this->unauthorized('No authenticated user found');
+            }
+
+            $validated = $request->validated();
+
+            $deleted = $this->authService->deleteAccount(
+                $user,
+                $validated['password'],
+                $validated['reason'] ?? null,
+                $validated['feedback'] ?? null
+            );
+
+            if (!$deleted) {
+                return $this->validationError([
+                    'password' => ['The provided password does not match our records.'],
+                ], 'Account deletion failed');
+            }
+
+            return $this->success(null, 'Your account has been deleted.');
+
+        } catch (\Exception $e) {
+            return $this->serverError('Failed to delete account', $e->getMessage());
         }
     }
 }

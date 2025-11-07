@@ -258,5 +258,18 @@ export class AuthService {
     // The backend will handle the OAuth flow and redirect back
     window.location.href = `${environment.apiUrl}/auth/google?role=${role}`;
   }
+
+  requestPasswordReset(email: string): Observable<any> {
+    return this.apiService.post('/auth/forgot-password/request', { email });
+  }
+
+  resetPasswordWithOtp(payload: { email: string; otp: string; password: string; password_confirmation: string }): Observable<any> {
+    return this.apiService.post('/auth/forgot-password/reset', {
+      email: payload.email,
+      otp: payload.otp,
+      password: payload.password,
+      password_confirmation: payload.password_confirmation
+    });
+  }
 }
 

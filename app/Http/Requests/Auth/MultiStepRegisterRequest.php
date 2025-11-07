@@ -61,6 +61,10 @@ class MultiStepRegisterRequest extends FormRequest
                 'nullable',
                 'boolean'
             ],
+            'complete_profile_later' => [
+                'nullable',
+                'boolean'
+            ],
             'role' => [
                 'required',
                 'string',
