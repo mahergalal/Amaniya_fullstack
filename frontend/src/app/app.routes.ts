@@ -68,6 +68,10 @@ export const routes: Routes = [
       {
         path: 'register',
         loadComponent: () => import('./features/company-auth/register/company-register.component').then(m => m.CompanyRegisterComponent)
+      },
+      {
+        path: 'forgot-password',
+        loadComponent: () => import('./features/company-auth/forgot-password/forgot-password.component').then(m => m.CompanyForgotPasswordComponent)
       }
     ]
   },
