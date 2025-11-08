@@ -6,6 +6,8 @@ use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\ValidationException;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
 use App\Models\User;
 use App\Enums\UserStatus;
@@ -71,10 +73,11 @@ class LoginRequest extends FormRequest
     public function authenticate(): void
     {
         $this->ensureIsNotRateLimited();
+        $this->ensureAccountNotLocked();
 
         // Use the default guard for authentication since JWT guard doesn't support attempt()
         if (!Auth::attempt($this->only('email', 'password'), $this->boolean('remember'))) {
-            RateLimiter::hit($this->throttleKey());
+            $this->handleFailedLogin();
 
             throw ValidationException::withMessages([
                 'email' => __('auth.failed'),
@@ -88,6 +91,15 @@ class LoginRequest extends FormRequest
             Auth::logout();
             
             RateLimiter::hit($this->throttleKey());
+            
+            // Log inactive account access attempt
+            Log::channel('security')->warning('Inactive account login attempt', [
+                'email' => $this->input('email'),
+                'status' => $user->status->value ?? 'unknown',
+                'ip' => $this->ip(),
+                'user_agent' => $this->userAgent(),
+                'timestamp' => now()->toISOString(),
+            ]);
 
             $statusMessage = match($user->status) {
                 UserStatus::INACTIVE => 'Your account has been deactivated. Please contact support.',
@@ -100,7 +112,87 @@ class LoginRequest extends FormRequest
             ]);
         }
 
+        // Successful login - clear rate limiters and log success
         RateLimiter::clear($this->throttleKey());
+        $this->clearFailedAttempts();
+        
+        Log::channel('security')->info('Successful login', [
+            'user_id' => $user->id,
+            'email' => $user->email,
+            'ip' => $this->ip(),
+            'user_agent' => $this->userAgent(),
+            'timestamp' => now()->toISOString(),
+        ]);
+    }
+    
+    /**
+     * Handle failed login attempt.
+     */
+    protected function handleFailedLogin(): void
+    {
+        RateLimiter::hit($this->throttleKey());
+        
+        $lockKey = $this->accountLockKey();
+        $attempts = (int) Cache::get($lockKey, 0);
+        $attempts++;
+        
+        // Store failed attempts for 30 minutes
+        Cache::put($lockKey, $attempts, now()->addMinutes(30));
+        
+        // Log failed login attempt
+        Log::channel('security')->warning('Failed login attempt', [
+            'email' => $this->input('email'),
+            'attempts' => $attempts,
+            'ip' => $this->ip(),
+            'user_agent' => $this->userAgent(),
+            'timestamp' => now()->toISOString(),
+        ]);
+        
+        // Lock account after 5 failed attempts for 15 minutes
+        if ($attempts >= 5) {
+            Cache::put($this->accountLockKey() . '_locked', true, now()->addMinutes(15));
+            
+            Log::channel('security')->alert('Account locked due to failed login attempts', [
+                'email' => $this->input('email'),
+                'attempts' => $attempts,
+                'ip' => $this->ip(),
+                'user_agent' => $this->userAgent(),
+                'locked_until' => now()->addMinutes(15)->toISOString(),
+            ]);
+        }
+    }
+    
+    /**
+     * Clear failed login attempts.
+     */
+    protected function clearFailedAttempts(): void
+    {
+        Cache::forget($this->accountLockKey());
+        Cache::forget($this->accountLockKey() . '_locked');
+    }
+    
+    /**
+     * Ensure account is not locked.
+     */
+    protected function ensureAccountNotLocked(): void
+    {
+        $lockKey = $this->accountLockKey() . '_locked';
+        
+        if (Cache::has($lockKey)) {
+            $remainingMinutes = ceil(Cache::get($lockKey, now())->diffInSeconds(now()) / 60);
+            
+            throw ValidationException::withMessages([
+                'email' => "Account is temporarily locked due to multiple failed login attempts. Please try again in {$remainingMinutes} minutes or contact support.",
+            ]);
+        }
+    }
+    
+    /**
+     * Get the account lock cache key.
+     */
+    protected function accountLockKey(): string
+    {
+        return 'login_attempts:' . Str::lower($this->input('email'));
     }
 
     /**

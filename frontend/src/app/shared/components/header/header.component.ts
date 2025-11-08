@@ -336,17 +336,40 @@ export class HeaderComponent implements OnInit, OnDestroy {
   }
 
   logout(): void {
-    // Disconnect Echo before logout
+    console.log('Header: Starting logout process');
+    
+    // Disconnect real-time notifications immediately
     this.notificationService.disconnect();
     
+    // Clear notification data
+    this.notificationService.unreadCount.set(0);
+    this.recentNotifications.set([]);
+    
+    // Call auth service to logout and clear session
     this.authService.logout().subscribe({
       next: () => {
-        // User is logged out, navigate to home page
+        console.log('Header: Logout successful');
+        // Show success message
+        this.messageService.add({
+          severity: 'success',
+          summary: 'Logged Out',
+          detail: 'You have been successfully logged out',
+          life: 3000
+        });
+        // Navigate to home page
         this.router.navigate(['/']);
       },
-      error: () => {
-        // Even if API fails, user is already logged out on frontend
-        // So we still navigate to home page
+      error: (error) => {
+        console.error('Header: Logout error (still clearing local session):', error);
+        // Even if API fails, user is logged out on frontend
+        // Session and localStorage are already cleared in finalize()
+        this.messageService.add({
+          severity: 'info',
+          summary: 'Logged Out',
+          detail: 'You have been logged out locally',
+          life: 3000
+        });
+        // Navigate to home page
         this.router.navigate(['/']);
       }
     });

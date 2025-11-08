@@ -46,7 +46,7 @@ export class LoginComponent {
       rememberMe: [false]
     });
 
-    // Check for OAuth error in query parameters
+    // Check for query parameters (OAuth errors, inactivity logout, etc.)
     this.route.queryParams.subscribe(params => {
       if (params['error']) {
         this.errorMessage = decodeURIComponent(params['error']);
@@ -54,6 +54,15 @@ export class LoginComponent {
         this.router.navigate([], {
           relativeTo: this.route,
           queryParams: { error: null },
+          queryParamsHandling: 'merge',
+          replaceUrl: true
+        });
+      } else if (params['reason'] === 'inactivity') {
+        this.errorMessage = 'Your session has expired due to inactivity. Please log in again.';
+        // Clear the reason query parameter
+        this.router.navigate([], {
+          relativeTo: this.route,
+          queryParams: { reason: null },
           queryParamsHandling: 'merge',
           replaceUrl: true
         });

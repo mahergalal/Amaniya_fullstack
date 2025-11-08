@@ -33,12 +33,20 @@ use App\Http\Middleware\CheckCompanySubscription;
 |--------------------------------------------------------------------------
 */
 Route::prefix('auth')->group(function () {
-    // Traditional authentication routes
-    Route::post('register', [AuthController::class, 'register'])->name('auth.register');
-    Route::post('register/multi-step', [AuthController::class, 'multiStepRegister'])->name('auth.multi-step-register');
-    Route::post('login', [AuthController::class, 'login'])->name('auth.login');
-    Route::post('forgot-password/request', [ForgotPasswordController::class, 'sendOtp'])->name('auth.forgot-password.request');
-    Route::post('forgot-password/reset', [ForgotPasswordController::class, 'resetPassword'])->name('auth.forgot-password.reset');
+    // Traditional authentication routes with rate limiting
+    Route::middleware('throttle:5,1')->group(function () {
+        Route::post('login', [AuthController::class, 'login'])->name('auth.login');
+        Route::post('forgot-password/request', [ForgotPasswordController::class, 'sendOtp'])->name('auth.forgot-password.request');
+    });
+    
+    Route::middleware('throttle:10,60')->group(function () {
+        Route::post('register', [AuthController::class, 'register'])->name('auth.register');
+        Route::post('register/multi-step', [AuthController::class, 'multiStepRegister'])->name('auth.multi-step-register');
+    });
+    
+    Route::middleware('throttle:3,1')->group(function () {
+        Route::post('forgot-password/reset', [ForgotPasswordController::class, 'resetPassword'])->name('auth.forgot-password.reset');
+    });
     
     // Google OAuth routes (with session middleware for OAuth flow)
     Route::middleware(['web'])->group(function () {

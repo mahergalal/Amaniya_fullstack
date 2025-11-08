@@ -1,6 +1,6 @@
-import { Injectable, inject, signal } from '@angular/core';
+import { Injectable, inject, signal, Injector } from '@angular/core';
 import { Router } from '@angular/router';
-import { Observable, tap } from 'rxjs';
+import { Observable, tap, finalize } from 'rxjs';
 import { ApiService } from './api.service';
 import { User, AuthResponse, LoginRequest, RegisterRequest, UserRole } from '../models';
 import { environment } from '../../../environments/environment';
@@ -18,6 +18,7 @@ const log = (...args: any[]) => {
 export class AuthService {
   private apiService = inject(ApiService);
   private router = inject(Router);
+  private injector = inject(Injector);
 
   // Signals for reactive state management
   currentUser = signal<User | null>(null);
@@ -132,24 +133,27 @@ export class AuthService {
   }
 
   /**
-   * Logout user
+   * Logout user - clears session and all stored data
    */
   logout(): Observable<any> {
-    // Clear auth data immediately (don't wait for API response)
-    // This ensures user is logged out on frontend even if API fails
-    this.clearAuth();
+    log('AuthService: Starting logout process');
     
-    // Call backend to invalidate token (best effort - don't block on failure)
+    // Call backend to invalidate token first (best effort)
     return this.apiService.post('/auth/logout', {}).pipe(
       tap({
         next: () => {
-          log('AuthService: Logout successful - token invalidated on backend');
+          log('AuthService: Backend logout successful - token invalidated');
         },
         error: (error) => {
-          // Even if backend logout fails, user is already logged out on frontend
+          // Continue with frontend logout even if backend fails
           if (!environment.production) {
-            console.warn('AuthService: Backend logout failed, but user is logged out on frontend:', error);
+            console.warn('AuthService: Backend logout failed, continuing with frontend logout:', error);
           }
+        },
+        finalize: () => {
+          // Always clear auth data on frontend, regardless of backend response
+          this.clearAuth();
+          log('AuthService: Logout complete - all session data cleared');
         }
       })
     );
@@ -186,23 +190,112 @@ export class AuthService {
     localStorage.setItem('last_login_time', Date.now().toString());
     
     log('AuthService: Auth data set. Current user:', this.currentUser(), 'isAuthenticated:', this.isAuthenticated());
+    
+    // Start inactivity monitoring after successful login
+    this.startInactivityMonitoring();
+  }
+  
+  /**
+   * Start inactivity monitoring
+   */
+  private startInactivityMonitoring(): void {
+    // Use setTimeout to avoid circular dependency issues during initialization
+    setTimeout(() => {
+      try {
+        import('./inactivity.service').then(({ InactivityService }) => {
+          const inactivityService = this.injector.get(InactivityService);
+          inactivityService.startMonitoring();
+          log('AuthService: Started inactivity monitoring');
+        });
+      } catch (error) {
+        console.error('AuthService: Failed to start inactivity monitoring:', error);
+      }
+    }, 0);
   }
 
   /**
-   * Clear authentication data
+   * Clear authentication data and session
    */
   public clearAuth(): void {
+    log('AuthService: Clearing all auth data and session');
+    
+    // Clear signals
     this.currentUser.set(null);
     this.isAuthenticated.set(false);
+    
+    // Stop inactivity monitoring first
+    try {
+      import('./inactivity.service').then(({ InactivityService }) => {
+        const inactivityService = this.injector.get(InactivityService);
+        inactivityService.stopMonitoring();
+        log('AuthService: Stopped inactivity monitoring');
+      });
+    } catch (error) {
+      console.error('AuthService: Failed to stop inactivity monitoring:', error);
+    }
+    
+    // Clear all authentication-related localStorage items
     localStorage.removeItem(this.TOKEN_KEY);
     localStorage.removeItem(this.USER_KEY);
+    localStorage.removeItem('last_login_time');
+    localStorage.removeItem('last_activity_time');
+    
+    // Clear any other session-related data
+    // Note: We keep theme preference and other non-sensitive settings
+    const itemsToRemove = [];
+    for (let i = 0; i < localStorage.length; i++) {
+      const key = localStorage.key(i);
+      if (key && (
+        key.startsWith('auth_') || 
+        key.startsWith('user_') || 
+        key.startsWith('token_') ||
+        key.startsWith('session_') ||
+        key === 'current_user' ||
+        key === 'last_activity_time' ||
+        key === 'last_login_time'
+      )) {
+        itemsToRemove.push(key);
+      }
+    }
+    
+    // Remove collected items
+    itemsToRemove.forEach(key => localStorage.removeItem(key));
+    
+    log('AuthService: Session cleared, localStorage cleaned');
   }
 
   /**
-   * Get stored token
+   * Get stored token with expiration validation
    */
   getToken(): string | null {
-    return localStorage.getItem(this.TOKEN_KEY);
+    const token = localStorage.getItem(this.TOKEN_KEY);
+    
+    if (!token) {
+      return null;
+    }
+    
+    // Validate token expiration
+    try {
+      const payload = JSON.parse(atob(token.split('.')[1]));
+      
+      // Check if token has expired
+      if (payload.exp && payload.exp * 1000 < Date.now()) {
+        console.warn('AuthService: Token has expired, clearing auth');
+        this.clearAuth();
+        return null;
+      }
+      
+      // Check if token will expire in less than 5 minutes
+      if (payload.exp && payload.exp * 1000 - Date.now() < 5 * 60 * 1000) {
+        console.warn('AuthService: Token expires soon, consider refreshing');
+      }
+      
+      return token;
+    } catch (error) {
+      console.error('AuthService: Invalid token format, clearing auth');
+      this.clearAuth();
+      return null;
+    }
   }
 
   /**
