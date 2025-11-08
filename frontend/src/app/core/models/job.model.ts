@@ -20,8 +20,8 @@ export interface Job {
   company_id: number;
   user_id: number;
   title: string;
-  description: string;
-  requirements: string;
+  description: string | null;
+  requirements: string | null;
   salary_min?: number;
   salary_max?: number;
   location: string;
