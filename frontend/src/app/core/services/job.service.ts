@@ -2,7 +2,8 @@ import { Injectable, inject, signal } from '@angular/core';
 import { Observable } from 'rxjs';
 import { ApiService } from './api.service';
 import { ViewTrackingService } from './view-tracking.service';
-import { Job, JobsResponse, JobSearchParams, ApiResponse } from '../models';
+import { AuthService } from './auth.service';
+import { Job, JobsResponse, JobSearchParams, ApiResponse, UserRole } from '../models';
 
 @Injectable({
   providedIn: 'root'
@@ -10,6 +11,7 @@ import { Job, JobsResponse, JobSearchParams, ApiResponse } from '../models';
 export class JobService {
   private apiService = inject(ApiService);
   private viewTrackingService = inject(ViewTrackingService);
+  private authService = inject(AuthService);
 
   // Signals for reactive state
   jobs = signal<Job[]>([]);
@@ -57,7 +59,8 @@ export class JobService {
    */
   getCompanyJobs(params?: JobSearchParams): Observable<ApiResponse<Job[]>> {
     this.isLoading.set(true);
-    return this.apiService.get<Job[]>('/me/company/jobs', params);
+    const endpoint = this.getCompanyJobsEndpoint();
+    return this.apiService.get<Job[]>(endpoint, params);
   }
 
   /**
@@ -65,7 +68,8 @@ export class JobService {
    */
   getCompanyJobsWithCursor(params?: JobSearchParams & { cursor?: number | null }): Observable<ApiResponse<Job[]>> {
     this.isLoading.set(true);
-    return this.apiService.get<Job[]>('/me/company/jobs', params);
+    const endpoint = this.getCompanyJobsEndpoint();
+    return this.apiService.get<Job[]>(endpoint, params);
   }
 
   /**
@@ -135,6 +139,27 @@ export class JobService {
    */
   getViewedJobsCount(): number {
     return this.viewTrackingService.getViewedJobsCount();
+  }
+
+  /**
+   * Resolve the appropriate endpoint for fetching company jobs. Prefer the explicit
+   * company-based endpoint when we know the company ID (available for company users),
+   * otherwise fall back to the legacy "me/company/jobs" endpoint.
+   */
+  private getCompanyJobsEndpoint(): string {
+    const currentUser = this.authService.currentUser();
+    const companyId = currentUser?.company?.id || currentUser?.company_id;
+    const role = currentUser?.role;
+
+    if (role === UserRole.COMPANY_ADMIN || role === UserRole.HR_COMPANY) {
+      return '/me/company/jobs';
+    }
+
+    if (companyId) {
+      return `/companies/${companyId}/jobs`;
+    }
+
+    return '/me/company/jobs';
   }
 }
 

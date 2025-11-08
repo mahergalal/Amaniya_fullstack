@@ -552,8 +552,10 @@ class JobController extends BaseController
                 return $this->forbidden('Only company users can access company jobs');
             }
 
-            // Get company ID from user
-            $companyId = $user->company_id;
+            // Resolve company ID for the authenticated user
+            $companyId = $user->company?->id
+                ?? $user->company_id
+                ?? $user->belongsToCompany?->id;
             if (!$companyId) {
                 return $this->notFound('Company not found for this user');
             }

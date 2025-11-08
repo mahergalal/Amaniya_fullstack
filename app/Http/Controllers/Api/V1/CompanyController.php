@@ -22,6 +22,7 @@ use App\Application\DTOs\UpdateHRUserDTO;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use App\Domain\Repositories\JobRepositoryInterface;
+use App\Enums\JobStatus;
 
 /**
  * Company Controller
@@ -1166,8 +1167,28 @@ class CompanyController extends Controller
             $perPage = $request->get('per_page', 12);
             $perPage = min(max(1, $perPage), 100); // Limit to 100 items per page
 
+            // Determine if the authenticated user is viewing their own company
+            $authUser = auth('api')->user();
+            $userCompanyId = $authUser?->company_id
+                ?? $authUser?->company?->id
+                ?? $authUser?->belongsToCompany?->id;
+            $isCompanyUser = $authUser
+                && $userCompanyId === $id
+                && ($authUser->isCompanyAdmin() || $authUser->isHRCompany() || $authUser->isSuperAdmin());
+
             // Get jobs for the company
-            $filters = ['company_id' => $id, 'status' => 'active'];
+            $filters = ['company_id' => $id];
+
+            // Only filter to active jobs for public requests.
+            // Company users (or super admins viewing their own company) can see all statuses.
+            $requestedStatus = $request->get('status');
+            if ($isCompanyUser) {
+                if ($requestedStatus && in_array($requestedStatus, JobStatus::values(), true)) {
+                    $filters['status'] = $requestedStatus;
+                }
+            } else {
+                $filters['status'] = JobStatus::ACTIVE->value;
+            }
             $jobs = $this->jobRepository->getPaginatedJobs($filters, $perPage);
 
             return $this->success(

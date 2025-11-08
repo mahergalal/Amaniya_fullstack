@@ -44,9 +44,23 @@ class NotificationService
     /**
      * Get paginated notifications for a user.
      */
-    public function getUserNotifications(User $user, int $perPage = 15): LengthAwarePaginator
+    public function getUserNotifications(
+        User $user,
+        int $perPage = 15,
+        string $sortBy = 'created_at',
+        string $sortDirection = 'desc'
+    ): LengthAwarePaginator
     {
-        return $this->notificationRepository->getUserNotifications($user->id, $perPage);
+        $allowedSortColumns = ['created_at', 'is_read', 'type', 'title'];
+        $sortBy = in_array($sortBy, $allowedSortColumns, true) ? $sortBy : 'created_at';
+        $sortDirection = strtolower($sortDirection) === 'asc' ? 'asc' : 'desc';
+
+        return $this->notificationRepository->getUserNotifications(
+            $user->id,
+            $perPage,
+            $sortBy,
+            $sortDirection
+        );
     }
 
     /**

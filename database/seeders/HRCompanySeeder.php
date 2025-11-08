@@ -6,6 +6,7 @@ use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Hash;
 use App\Models\User;
 use App\Enums\UserRole;
+use App\Enums\UserStatus;
 use Spatie\Permission\Models\Role;
 
 class HRCompanySeeder extends Seeder
@@ -32,11 +33,13 @@ class HRCompanySeeder extends Seeder
                 'password' => Hash::make('hrcompany123'),
                 'email_verified_at' => now(),
                 'role' => UserRole::HR_COMPANY,
+                'status' => UserStatus::ACTIVE,
                 'company_id' => $company->id, // Assign to the first company
                 'created_at' => now(),
                 'updated_at' => now(),
             ]
         );
+        $hrCompany->forceFill(['status' => UserStatus::ACTIVE])->save();
 
         // Update company_id if it wasn't set during creation
         if (!$hrCompany->company_id) {

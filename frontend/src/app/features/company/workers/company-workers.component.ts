@@ -263,7 +263,9 @@ export class CompanyWorkersComponent implements OnInit, AfterViewInit, OnDestroy
         }
         
         // Handle permissions
+        console.log('CompanyWorkers - Permission result from service:', results.permissions);
         this.canViewProfiles.set(!!results.permissions);
+        console.log('CompanyWorkers - canViewProfiles set to:', this.canViewProfiles());
         
         // Handle workers
         this.handleWorkersResponse(results.workers);
@@ -740,8 +742,17 @@ export class CompanyWorkersComponent implements OnInit, AfterViewInit, OnDestroy
   }
 
   contactViaWhatsApp(worker: WorkerProfile, event: Event): void {
+    console.log('CompanyWorkers - contactViaWhatsApp called');
+    console.log('CompanyWorkers - canViewProfiles value:', this.canViewProfiles());
+    
     if (!this.canViewProfiles()) {
-      this.messageService.add({ severity: 'warn', summary: 'Limit reached', detail: 'Profile view limit reached' });
+      console.log('CompanyWorkers - Profile view limit reached, showing toast');
+      this.messageService.add({ 
+        severity: 'warn', 
+        summary: 'Limit reached', 
+        detail: 'Profile view limit reached',
+        life: 5000 
+      });
       return;
     }
     console.log('WhatsApp contact initiated for worker:', worker);
@@ -1119,8 +1130,17 @@ export class CompanyWorkersComponent implements OnInit, AfterViewInit, OnDestroy
 
   // Navigate to worker profile view
   viewProfile(worker: WorkerProfile): void {
+    console.log('CompanyWorkers - viewProfile called');
+    console.log('CompanyWorkers - canViewProfiles value:', this.canViewProfiles());
+    
     if (!this.canViewProfiles()) {
-      this.messageService.add({ severity: 'warn', summary: 'Limit reached', detail: 'Profile view limit reached' });
+      console.log('CompanyWorkers - Profile view limit reached, showing toast');
+      this.messageService.add({ 
+        severity: 'warn', 
+        summary: 'Limit reached', 
+        detail: 'Profile view limit reached',
+        life: 5000 
+      });
       return;
     }
     console.log('View Profile clicked for worker:', worker);
@@ -1130,6 +1150,17 @@ export class CompanyWorkersComponent implements OnInit, AfterViewInit, OnDestroy
       console.error('Worker ID not available');
       alert('Unable to view profile: Worker ID not available');
     }
+  }
+
+  // Test method to force toast notification (for debugging)
+  testToastNotification(): void {
+    console.log('Testing toast notification...');
+    this.messageService.add({ 
+      severity: 'warn', 
+      summary: 'Test Toast', 
+      detail: 'This is a test toast notification',
+      life: 5000 
+    });
   }
 
   // Test method for API connection

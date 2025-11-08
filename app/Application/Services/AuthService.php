@@ -10,6 +10,8 @@ use App\Application\DTOs\CreateHRUserDTO;
 use App\Application\DTOs\UpdateHRUserDTO;
 use App\Models\User;
 use App\Enums\UserRole;
+use App\Enums\UserStatus;
+use App\Domain\Entities\Company;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Storage;
@@ -31,22 +33,55 @@ class AuthService implements AuthServiceInterface
      */
     public function register(RegisterUserDTO $dto): array
     {
-        $user = User::create([
-            'name' => $dto->name,
-            'email' => $dto->email,
-            'password' => Hash::make($dto->password),
-            'role' => $dto->role,
-        ]);
+        return DB::transaction(function () use ($dto) {
+            // Prepare user data
+            $userData = [
+                'name' => $dto->name,
+                'email' => $dto->email,
+                'password' => Hash::make($dto->password),
+                'role' => $dto->role,
+            ];
 
-        // Assign role to user
-        $user->assignRole($dto->role);
+            // For company admins, set status to active and create company
+            if ($dto->role === UserRole::COMPANY_ADMIN->value) {
+                $userData['status'] = UserStatus::ACTIVE;
+                
+                // Create user first
+                $user = User::create($userData);
+                
+                // Assign role to user
+                $user->assignRole($dto->role);
+                
+                // Create company for the user
+                $company = Company::create([
+                    'user_id' => $user->id,
+                    'name' => $dto->name . ' Company', // Use user's name as company name
+                    'industry' => 'Not Specified',
+                    'size' => null,
+                    'location' => null,
+                    'description' => null,
+                ]);
+                
+                // Update user with company_id
+                $user->update(['company_id' => $company->id]);
+                
+                // Refresh user to get updated data
+                $user = $user->fresh();
+            } else {
+                // For other roles (like workers), create user normally
+                $user = User::create($userData);
+                
+                // Assign role to user
+                $user->assignRole($dto->role);
+            }
 
-        $token = JWTAuth::fromUser($user);
+            $token = JWTAuth::fromUser($user);
 
-        return [
-            'user' => $user,
-            'token' => $token,
-        ];
+            return [
+                'user' => $user,
+                'token' => $token,
+            ];
+        });
     }
 
     /**

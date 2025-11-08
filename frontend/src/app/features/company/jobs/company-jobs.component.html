@@ -177,8 +177,28 @@
           }
         </div>
 
-        <!-- Jobs Grid -->
-        @if (isLoading()) {
+        <!-- Jobs Grid / States -->
+        @if (requiresCompanyProfile()) {
+          <div class="empty-state mt-6">
+            <div class="empty-state-content">
+              <i class="pi pi-building empty-state-icon"></i>
+              <h3 class="empty-state-title">Create your company profile</h3>
+              <p class="empty-state-description">
+                You're signed in as a company administrator, but your account isn't linked to a company yet.
+                Create or associate a company profile to start posting jobs and managing applications.
+              </p>
+              <div class="empty-state-actions">
+                <a 
+                  pButton 
+                  label="Go to Company Profile" 
+                  icon="pi pi-arrow-right" 
+                  class="search-btn"
+                  routerLink="/company/profile">
+                </a>
+              </div>
+            </div>
+          </div>
+        } @else if (isLoading()) {
           <div class="jobs-grid">
             @for (item of [1,2,3,4,5,6]; track item) {
               <div class="job-card">
@@ -224,7 +244,7 @@
                     </div>
                   </div>
                   
-                  <p class="job-description">{{ job.description | slice:0:150 }}{{ job.description.length > 150 ? '...' : '' }}</p>
+                  <p class="job-description">{{ job.description | slice:0:150 }}{{ (job.description?.length || 0) > 150 ? '...' : '' }}</p>
                   
                   <div class="job-stats">
                     <div class="stat-item">

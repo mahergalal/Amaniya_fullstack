@@ -51,10 +51,19 @@ class NotificationRepository implements NotificationRepositoryInterface
     /**
      * Get paginated notifications for a user.
      */
-    public function getUserNotifications(int $userId, int $perPage = 15): LengthAwarePaginator
+    public function getUserNotifications(
+        int $userId,
+        int $perPage = 15,
+        string $sortBy = 'created_at',
+        string $sortDirection = 'desc'
+    ): LengthAwarePaginator
     {
+        $allowedSortColumns = ['created_at', 'is_read', 'type', 'title'];
+        $sortBy = in_array($sortBy, $allowedSortColumns, true) ? $sortBy : 'created_at';
+        $sortDirection = strtolower($sortDirection) === 'asc' ? 'asc' : 'desc';
+
         return Notification::where('user_id', $userId)
-            ->orderBy('created_at', 'desc')
+            ->orderBy($sortBy, $sortDirection)
             ->paginate($perPage);
     }
 

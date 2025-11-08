@@ -610,21 +610,56 @@
   <form [formGroup]="subscriptionForm" (ngSubmit)="saveSubscription()">
     <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
       <div class="form-group">
-        <label for="company_id" class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-2">Company ID</label>
-        <p-inputNumber 
+        <label for="company_id" class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-2">Company</label>
+        <p-dropdown 
           id="company_id" 
           formControlName="company_id" 
+          [options]="companies()"
+          optionLabel="name"
+          optionValue="id"
+          placeholder="Select a company"
+          [filter]="true"
+          filterBy="name"
           class="w-full">
-        </p-inputNumber>
+          <ng-template pTemplate="selectedItem" let-selectedOption>
+            <div class="flex items-center gap-2" *ngIf="selectedOption">
+              <span>{{ selectedOption.name }}</span>
+            </div>
+          </ng-template>
+          <ng-template pTemplate="item" let-company>
+            <div class="flex flex-col">
+              <span class="font-semibold">{{ company.name }}</span>
+              <span class="text-xs text-slate-500">ID: {{ company.id }}</span>
+            </div>
+          </ng-template>
+        </p-dropdown>
       </div>
       
       <div class="form-group">
-        <label for="company_subscription_plan_id" class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-2">Plan ID</label>
-        <p-inputNumber 
+        <label for="company_subscription_plan_id" class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-2">Subscription Plan</label>
+        <p-dropdown 
           id="company_subscription_plan_id" 
           formControlName="company_subscription_plan_id" 
+          [options]="plans()"
+          optionLabel="name"
+          optionValue="id"
+          placeholder="Select a plan"
+          [filter]="true"
+          filterBy="name"
           class="w-full">
-        </p-inputNumber>
+          <ng-template pTemplate="selectedItem" let-selectedOption>
+            <div class="flex items-center gap-2" *ngIf="selectedOption">
+              <span>{{ selectedOption.name }}</span>
+              <span class="text-xs text-slate-500">({{ selectedOption.formatted_price }})</span>
+            </div>
+          </ng-template>
+          <ng-template pTemplate="item" let-plan>
+            <div class="flex flex-col">
+              <span class="font-semibold">{{ plan.name }}</span>
+              <span class="text-xs text-slate-500">{{ plan.formatted_price }} - {{ plan.job_posts_limit }} jobs, {{ plan.profile_views_limit }} views</span>
+            </div>
+          </ng-template>
+        </p-dropdown>
       </div>
       
       <div class="form-group">

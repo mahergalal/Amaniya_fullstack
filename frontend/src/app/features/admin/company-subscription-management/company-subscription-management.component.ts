@@ -19,6 +19,8 @@ import { MessageService, ConfirmationService } from 'primeng/api';
 import { CompanySubscriptionService } from '../../../core/services/company-subscription.service';
 import { AuthService } from '../../../core/services/auth.service';
 import { UserService } from '../../../core/services/user.service';
+import { CompanyService } from '../../../core/services/company.service';
+import { Company } from '../../../core/models';
 import {
   CompanySubscriptionPlan,
   CompanySubscription,
@@ -62,6 +64,7 @@ import { FooterComponent } from '../../../shared/components/footer/footer.compon
 })
 export class CompanySubscriptionManagementComponent implements OnInit {
   private subscriptionService = inject(CompanySubscriptionService);
+  private companyService = inject(CompanyService);
   private userService = inject(UserService);
   private authService = inject(AuthService);
   private fb = inject(FormBuilder);
@@ -70,6 +73,7 @@ export class CompanySubscriptionManagementComponent implements OnInit {
 
   // Signals
   isLoading = signal(false);
+  companies = signal<Company[]>([]);
   plans = signal<CompanySubscriptionPlan[]>([]);
   subscriptions = signal<CompanySubscription[]>([]);
   planStats = signal<CompanySubscriptionPlanStats>({ total: 0, active: 0, inactive: 0 });
@@ -125,6 +129,7 @@ export class CompanySubscriptionManagementComponent implements OnInit {
   loadData(): void {
     this.isLoading.set(true);
     Promise.all([
+      this.loadCompanies(),
       this.loadPlans(),
       this.loadSubscriptions(),
       this.loadPlanStats(),
@@ -132,6 +137,20 @@ export class CompanySubscriptionManagementComponent implements OnInit {
     ]).finally(() => {
       this.isLoading.set(false);
     });
+  }
+
+  async loadCompanies(): Promise<void> {
+    try {
+      const response = await this.companyService.getCompanies().toPromise();
+      this.companies.set(response?.data || []);
+    } catch (error) {
+      console.error('Failed to load companies:', error);
+      this.messageService.add({
+        severity: 'error',
+        summary: 'Error',
+        detail: 'Failed to load companies'
+      });
+    }
   }
 
   async loadPlans(): Promise<void> {

@@ -2,7 +2,7 @@ import { Component, inject, OnInit, OnDestroy, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterModule, Router } from '@angular/router';
 import { FormBuilder, FormGroup, ReactiveFormsModule, FormsModule } from '@angular/forms';
-import { forkJoin, Subject, debounceTime, takeUntil } from 'rxjs';
+import { forkJoin, Subject, debounceTime, takeUntil, take } from 'rxjs';
 import { InputTextModule } from 'primeng/inputtext';
 import { ButtonModule } from 'primeng/button';
 import { DropdownModule } from 'primeng/dropdown';
@@ -77,6 +77,7 @@ export class CompanyJobsComponent implements OnInit, OnDestroy {
   // Company info
   currentUser = this.authService.currentUser;
   companyName = signal<string>('');
+  requiresCompanyProfile = signal<boolean>(false);
 
   // Dialog state
   showJobDialog = signal<boolean>(false);
@@ -109,22 +110,52 @@ export class CompanyJobsComponent implements OnInit, OnDestroy {
   }
 
   ngOnInit(): void {
-    // Get company name from current user
-    const user = this.currentUser();
-    if (user?.company) {
-      this.companyName.set(user.company.name || 'Your Company');
-    }
-    
-    // Load data in parallel for better performance
-    this.loadDataInParallel();
-    
-    // Setup debounced search
+    this.setupSearchSubscription();
+    this.refreshUserAndInitialize();
+  }
+
+  private setupSearchSubscription(): void {
     this.searchSubject$.pipe(
       debounceTime(300),
       takeUntil(this.destroy$)
     ).subscribe(() => {
       this.performSearch();
     });
+  }
+
+  /**
+   * Ensure we have the freshest user data (including company relation) before loading content.
+   */
+  private refreshUserAndInitialize(): void {
+    const user = this.currentUser();
+
+    if (user && !user.company) {
+      this.authService.getCurrentUser().pipe(
+        take(1),
+        takeUntil(this.destroy$)
+      ).subscribe({
+        next: () => this.initializeFromUser(),
+        error: () => this.initializeFromUser()
+      });
+    } else {
+      this.initializeFromUser();
+    }
+  }
+
+  /**
+   * Initialize component state from the (possibly refreshed) current user.
+   */
+  private initializeFromUser(): void {
+    const user = this.currentUser();
+
+    if (user?.company) {
+      this.companyName.set(user.company.name || 'Your Company');
+      this.requiresCompanyProfile.set(false);
+    } else {
+      this.companyName.set('Your Company');
+    }
+
+    this.loadDataInParallel();
   }
 
   ngOnDestroy(): void {
@@ -137,6 +168,18 @@ export class CompanyJobsComponent implements OnInit, OnDestroy {
    */
   private loadDataInParallel(): void {
     this.isLoading.set(true);
+
+    const user = this.currentUser();
+    const hasCompany = !!(user?.company?.id || user?.company_id);
+
+    if (!hasCompany) {
+      this.requiresCompanyProfile.set(true);
+      this.canPostJobs.set(false);
+      this.jobs.set([]);
+      this.totalRecords.set(0);
+      this.isLoading.set(false);
+      return;
+    }
     
     forkJoin({
       jobs: this.jobService.getCompanyJobs(this.buildSearchParams()),
@@ -211,6 +254,11 @@ export class CompanyJobsComponent implements OnInit, OnDestroy {
   }
 
   loadJobs(): void {
+    if (this.requiresCompanyProfile()) {
+      this.isLoading.set(false);
+      return;
+    }
+
     this.isLoading.set(true);
 
     this.jobService.getCompanyJobs(this.buildSearchParams()).pipe(
@@ -386,6 +434,15 @@ export class CompanyJobsComponent implements OnInit, OnDestroy {
   }
 
   onCreateJob(): void {
+    if (this.requiresCompanyProfile()) {
+      this.messageService.add({
+        severity: 'warn',
+        summary: 'Create company profile',
+        detail: 'You need to create your company profile before posting jobs.'
+      });
+      return;
+    }
+
     if (!this.canPostJobs()) {
       this.messageService.add({
         severity: 'warn',

@@ -25,7 +25,7 @@ export class CompanySubscriptionGuard implements CanActivate {
     }
 
     // Get company ID from user (check both company_id field and company object)
-    let companyId = user?.company_id || user?.company?.id;
+    let companyId = user?.company?.id || user?.company_id;
     
     // If company_id is missing, try to fetch fresh user data from API
     if (!companyId && user) {
@@ -35,7 +35,7 @@ export class CompanySubscriptionGuard implements CanActivate {
           if (freshUser) {
             // Update the current user with fresh data
             this.authService.currentUser.set(freshUser);
-            companyId = freshUser.company_id || freshUser.company?.id;
+            companyId = freshUser.company?.id || freshUser.company_id;
           }
           
           return this.checkSubscriptionAndProceed(companyId);

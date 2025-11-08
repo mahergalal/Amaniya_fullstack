@@ -17,16 +17,16 @@ class DatabaseSeeder extends Seeder
         // First, set up roles and permissions
         $this->call(RolesAndPermissionsSeeder::class);
 
+        // Seed development data first in local environment so dependent seeders have data
+        if (app()->environment('local')) {
+            $this->call(DevelopmentDataSeeder::class);
+        }
+
         // Create HR Company user account
         $this->call(HRCompanySeeder::class);
 
         // Update companies with new contact fields
         $this->call(UpdateCompanyContactFieldsSeeder::class);
-
-        // Then seed development data if in local environment
-        if (app()->environment('local')) {
-            $this->call(DevelopmentDataSeeder::class);
-        }
 
         // Seed UAE workers (always run this seeder)
         $this->call(UAEWorkersSeeder::class);

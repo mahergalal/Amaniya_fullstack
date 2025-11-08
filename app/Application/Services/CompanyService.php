@@ -35,7 +35,12 @@ class CompanyService implements CompanyServiceInterface
             DB::beginTransaction();
             
             $company = $this->companyRepository->create($dto->toArray());
-            
+
+            // Ensure the owning user references this company (needed for frontend routing & permissions)
+            if ($company->user && $company->user->company_id !== $company->id) {
+                $company->user->forceFill(['company_id' => $company->id])->save();
+            }
+
             DB::commit();
             
             Log::info('Company created successfully', [

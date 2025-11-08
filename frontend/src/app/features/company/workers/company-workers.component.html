@@ -1,4 +1,5 @@
 <app-header></app-header>
+<p-toast position="top-right" [baseZIndex]="99999"></p-toast>
 
 <main class="company-workers-page min-h-screen">
   <!-- Modern Hero Section - COMMENTED OUT -->
@@ -786,7 +787,6 @@
                     <button
                       class="action-btn primary-btn whatsapp-btn"
                       (click)="contactViaWhatsApp(worker, $event)"
-                      [disabled]="!canViewProfiles()"
                       [title]="'Contact via WhatsApp'"
                       type="button"
                     >
@@ -796,7 +796,6 @@
                     <button
                       class="action-btn secondary-btn"
                       (click)="viewProfile(worker)"
-                      [disabled]="!canViewProfiles()"
                       type="button"
                     >
                       <i class="pi pi-eye"></i>

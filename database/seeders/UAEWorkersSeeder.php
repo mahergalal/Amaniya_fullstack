@@ -10,6 +10,7 @@ use App\Enums\SkilledProfessional;
 use App\Enums\UnskilledWorker;
 use App\Enums\ProfessionalLevel;
 use App\Enums\WorkerType;
+use App\Enums\UserStatus;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Hash;
 
@@ -56,9 +57,11 @@ class UAEWorkersSeeder extends Seeder
                     'name' => "{$firstName} {$lastName}",
                     'password' => Hash::make('password'),
                     'role' => 'worker',
+                    'status' => UserStatus::ACTIVE,
                 ]
             );
             $worker->syncRoles(['worker']);
+            $worker->forceFill(['status' => UserStatus::ACTIVE])->save();
 
             // Determine if this worker should be skilled (50% chance)
             $isSkilled = $i <= 15; // First 15 are skilled, last 15 are unskilled

@@ -78,10 +78,9 @@ class JobResource extends JsonResource
             ),
             
             // Application statistics
-            'applications_count' => $this->when(
-                $this->relationLoaded('applications') || isset($this->applications_count),
-                $this->applications_count ?? $this->applications()->count()
-            ),
+            'applications_count' => $this->relationLoaded('applications') 
+                ? $this->applications->count() 
+                : ($this->applications_count ?? 0),
             
             // View statistics
             'views_count' => $this->views_count ?? 0,

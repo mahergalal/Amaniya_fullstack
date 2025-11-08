@@ -1,7 +1,7 @@
 import { Injectable, inject } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
-import { Observable } from 'rxjs';
-import { map } from 'rxjs/operators';
+import { Observable, of } from 'rxjs';
+import { map, catchError } from 'rxjs/operators';
 import { environment } from '../../../environments/environment';
 import {
   CompanySubscriptionPlan,
@@ -153,62 +153,44 @@ export class CompanySubscriptionService {
 
   // Helper methods
   canCompanyPostJob(companyId: number): Observable<boolean> {
-    return new Observable(observer => {
-      this.checkCompanyPermission(companyId, { action: 'post_job' }).subscribe({
-        next: (response) => observer.next(response.data.can_perform),
-        error: () => observer.next(false),
-        complete: () => observer.complete()
-      });
-    });
+    return this.checkCompanyPermission(companyId, { action: 'post_job' }).pipe(
+      map(response => !!response?.data?.can_perform),
+      catchError(() => of(false))
+    );
   }
 
   canCompanyViewProfile(companyId: number): Observable<boolean> {
-    return new Observable(observer => {
-      this.checkCompanyPermission(companyId, { action: 'view_profile' }).subscribe({
-        next: (response) => observer.next(response.data.can_perform),
-        error: () => observer.next(false),
-        complete: () => observer.complete()
-      });
-    });
+    return this.checkCompanyPermission(companyId, { action: 'view_profile' }).pipe(
+      map(response => !!response?.data?.can_perform),
+      catchError(() => of(false))
+    );
   }
 
   canCompanyDownloadCV(companyId: number, workerId: number): Observable<boolean> {
-    return new Observable(observer => {
-      this.checkCompanyPermission(companyId, { action: 'download_cv', worker_id: workerId }).subscribe({
-        next: (response) => observer.next(response.data.can_perform),
-        error: () => observer.next(false),
-        complete: () => observer.complete()
-      });
-    });
+    return this.checkCompanyPermission(companyId, { action: 'download_cv', worker_id: workerId }).pipe(
+      map(response => !!response?.data?.can_perform),
+      catchError(() => of(false))
+    );
   }
 
   recordJobPost(companyId: number): Observable<boolean> {
-    return new Observable(observer => {
-      this.recordCompanyUsage(companyId, { action: 'job_post' }).subscribe({
-        next: (response) => observer.next(response.success),
-        error: () => observer.next(false),
-        complete: () => observer.complete()
-      });
-    });
+    return this.recordCompanyUsage(companyId, { action: 'job_post' }).pipe(
+      map(response => !!response?.success),
+      catchError(() => of(false))
+    );
   }
 
   recordProfileView(companyId: number): Observable<boolean> {
-    return new Observable(observer => {
-      this.recordCompanyUsage(companyId, { action: 'profile_view' }).subscribe({
-        next: (response) => observer.next(response.success),
-        error: () => observer.next(false),
-        complete: () => observer.complete()
-      });
-    });
+    return this.recordCompanyUsage(companyId, { action: 'profile_view' }).pipe(
+      map(response => !!response?.success),
+      catchError(() => of(false))
+    );
   }
 
   recordCvDownload(companyId: number, workerId: number): Observable<boolean> {
-    return new Observable(observer => {
-      this.recordCompanyUsage(companyId, { action: 'cv_download', worker_id: workerId }).subscribe({
-        next: (response) => observer.next(response.success),
-        error: () => observer.next(false),
-        complete: () => observer.complete()
-      });
-    });
+    return this.recordCompanyUsage(companyId, { action: 'cv_download', worker_id: workerId }).pipe(
+      map(response => !!response?.success),
+      catchError(() => of(false))
+    );
   }
 }

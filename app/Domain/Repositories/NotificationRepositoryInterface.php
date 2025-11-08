@@ -37,7 +37,12 @@ interface NotificationRepositoryInterface
     /**
      * Get paginated notifications for a user.
      */
-    public function getUserNotifications(int $userId, int $perPage = 15): LengthAwarePaginator;
+    public function getUserNotifications(
+        int $userId,
+        int $perPage = 15,
+        string $sortBy = 'created_at',
+        string $sortDirection = 'desc'
+    ): LengthAwarePaginator;
 
     /**
      * Get unread notifications for a user.

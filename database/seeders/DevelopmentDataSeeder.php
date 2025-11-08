@@ -3,6 +3,8 @@
 namespace Database\Seeders;
 
 use App\Models\User;
+use App\Enums\Gender;
+use App\Enums\UserStatus;
 use App\Domain\Entities\WorkerProfile;
 use App\Domain\Entities\Company;
 use App\Domain\Entities\Job;
@@ -10,6 +12,7 @@ use App\Domain\Entities\Application;
 use App\Domain\Entities\Notification;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Schema;
 
 class DevelopmentDataSeeder extends Seeder
 {
@@ -27,8 +30,10 @@ class DevelopmentDataSeeder extends Seeder
                 'name' => 'Super Admin User',
                 'password' => Hash::make('password'),
                 'role' => 'super_admin',
+                'status' => UserStatus::ACTIVE,
             ]
         );
+        $superAdmin->forceFill(['status' => UserStatus::ACTIVE])->save();
         $superAdmin->syncRoles(['super_admin']);
         $this->command->info('✓ Created super admin user (admin@amaniya.com / password)');
 
@@ -44,17 +49,21 @@ class DevelopmentDataSeeder extends Seeder
                     'name' => "Company Admin {$i}",
                     'password' => Hash::make('password'),
                     'role' => 'company_admin',
+                    'status' => UserStatus::ACTIVE,
                 ]
             );
+            $companyAdmin->forceFill(['status' => UserStatus::ACTIVE])->save();
             $companyAdmin->syncRoles(['company_admin']);
             $companyAdmins[] = $companyAdmin;
 
             $company = Company::factory()->create([
                 'user_id' => $companyAdmin->id,
             ]);
+            // Ensure the company admin references their company
+            $companyAdmin->forceFill(['company_id' => $company->id])->save();
             $companies[] = $company;
         }
-        $this->command->info("✓ Created {$i} company admins and companies");
+        $this->command->info('✓ Created ' . count($companies) . ' company admins and companies');
 
         // Create worker users with profiles
         $this->command->info('Creating workers and profiles...');
@@ -62,30 +71,38 @@ class DevelopmentDataSeeder extends Seeder
         $workerProfiles = [];
         
         for ($i = 1; $i <= 15; $i++) {
+            $firstName = fake()->firstName();
+            $lastName = fake()->lastName();
+            $birthDate = fake()->dateTimeBetween('-50 years', '-18 years');
+            $gender = fake()->randomElement(Gender::values());
+            $phoneNumber = fake()->numerify('##########');
+            $phoneCountryCode = fake()->randomElement(['+1', '+44', '+33', '+49', '+81', '+86', '+91']);
+
             $worker = User::firstOrCreate(
                 ['email' => "worker{$i}@example.com"],
                 [
                     'name' => "Worker {$i}",
                     'password' => Hash::make('password'),
                     'role' => 'worker',
-                    'first_name' => fake()->firstName(),
-                    'last_name' => fake()->lastName(),
-                    'birth_date' => fake()->dateTimeBetween('-50 years', '-18 years'),
-                    'country_of_residence' => fake()->country(),
-                    'gender' => fake()->randomElement(['male', 'female']),
-                    'phone_number' => fake()->numerify('##########'),
-                    'phone_country_code' => fake()->randomElement(['+1', '+44', '+33', '+49', '+81', '+86', '+91']),
+                    'status' => UserStatus::ACTIVE,
                 ]
             );
+            $worker->forceFill(['status' => UserStatus::ACTIVE])->save();
             $worker->syncRoles(['worker']);
             $workers[] = $worker;
 
             $profile = WorkerProfile::factory()->create([
                 'user_id' => $worker->id,
+                'first_name' => $firstName,
+                'last_name' => $lastName,
+                'birth_date' => $birthDate,
+                'gender' => $gender,
+                'phone_number' => $phoneNumber,
+                'phone_country_code' => $phoneCountryCode,
             ]);
             $workerProfiles[] = $profile;
         }
-        $this->command->info("✓ Created {$i} workers and profiles");
+        $this->command->info('✓ Created ' . count($workers) . ' workers and profiles');
 
         // Create jobs for each company
         $this->command->info('Creating jobs...');
@@ -129,19 +146,23 @@ class DevelopmentDataSeeder extends Seeder
         $this->command->info('✓ Created ' . count($applications) . ' applications');
 
         // Create notifications for users
-        $this->command->info('Creating notifications...');
-        $allUsers = array_merge([$superAdmin], $companyAdmins, $workers);
-        
-        foreach ($allUsers as $user) {
-            $notificationCount = rand(3, 10);
+        if (Schema::hasTable('user_notifications') && Schema::hasColumn('user_notifications', 'user_id')) {
+            $this->command->info('Creating notifications...');
+            $allUsers = array_merge([$superAdmin], $companyAdmins, $workers);
             
-            for ($n = 0; $n < $notificationCount; $n++) {
-                Notification::factory()->create([
-                    'user_id' => $user->id,
-                ]);
+            foreach ($allUsers as $user) {
+                $notificationCount = rand(3, 10);
+                
+                for ($n = 0; $n < $notificationCount; $n++) {
+                    Notification::factory()->create([
+                        'user_id' => $user->id,
+                    ]);
+                }
             }
+            $this->command->info('✓ Created notifications for all users');
+        } else {
+            $this->command->warn('Skipping notification seeding because user_notifications table is missing required columns.');
         }
-        $this->command->info('✓ Created notifications for all users');
 
         // Create some specific demo scenarios
         $this->createDemoScenarios($workers, $companies, $jobs);
@@ -220,15 +241,17 @@ class DevelopmentDataSeeder extends Seeder
         }
 
         // Create success notification
-        Notification::factory()->statusUpdate()->create([
-            'user_id' => $workers[10]->id,
-            'message' => 'Congratulations! You have been hired for the position.',
-            'data' => [
-                'application_id' => $hiredApplication->id,
-                'new_status' => 'accepted',
-                'old_status' => 'under_review',
-            ],
-        ]);
+        if (Schema::hasTable('user_notifications') && Schema::hasColumn('user_notifications', 'user_id')) {
+            Notification::factory()->statusUpdate()->create([
+                'user_id' => $workers[10]->id,
+                'message' => 'Congratulations! You have been hired for the position.',
+                'data' => [
+                    'application_id' => $hiredApplication->id,
+                    'new_status' => 'accepted',
+                    'old_status' => 'under_review',
+                ],
+            ]);
+        }
 
         // Scenario 3: Company with urgent hiring needs
         $urgentCompany = $companies[1];
@@ -261,8 +284,10 @@ class DevelopmentDataSeeder extends Seeder
             [
                 'name' => 'Remote First Tech',
                 'password' => Hash::make('password'),
+                'status' => UserStatus::ACTIVE,
             ]
         );
+        $remoteUser->forceFill(['status' => UserStatus::ACTIVE])->save();
         $remoteUser->syncRoles(['company_admin']);
         
         $remoteCompany = Company::factory()->create([
@@ -270,6 +295,7 @@ class DevelopmentDataSeeder extends Seeder
             'name' => 'Remote First Technologies',
             'description' => 'We are a fully remote company building the future of work.',
         ]);
+        $remoteUser->forceFill(['company_id' => $remoteCompany->id])->save();
 
         Job::factory()->count(4)->create([
             'company_id' => $remoteCompany->id,

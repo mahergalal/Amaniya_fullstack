@@ -13,7 +13,7 @@ export class SubscriptionPermissionService {
 
   private getCompanyId(): number | undefined {
     const user = this.authService.currentUser();
-    return user?.company_id || user?.company?.id;
+    return user?.company?.id || user?.company_id;
   }
 
   /**

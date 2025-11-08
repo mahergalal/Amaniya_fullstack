@@ -63,6 +63,7 @@ class UpdateCompanyRequest extends FormRequest
             ],
             'description' => [
                 'sometimes',
+                'nullable',
                 'string',
                 'min:20',
                 'max:2000'
@@ -105,11 +106,13 @@ class UpdateCompanyRequest extends FormRequest
             ],
             'contact_email' => [
                 'sometimes',
+                'nullable',
                 'email',
                 'max:255'
             ],
             'website_url' => [
                 'sometimes',
+                'nullable',
                 'url',
                 'max:255'
             ],
