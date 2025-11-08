@@ -392,7 +392,12 @@ export class CompanyDashboardComponent implements OnInit {
   }
 
   getCurrentUser(): any {
-    return this.authService.getCurrentUser();
+    return this.authService.currentUser();
+  }
+
+  getCompanyName(): string {
+    const user = this.authService.currentUser();
+    return user?.company?.name || 'Company';
   }
 
   navigateTo(route: string): void {
