@@ -1,36 +1,51 @@
 <app-header></app-header>
 
-<main class="min-h-screen bg-aman-bg dark:bg-aman-bg-dark text-aman-text-primary dark:text-aman-text-primary-dark">
+<main
+  class="min-h-screen bg-aman-bg dark:bg-aman-bg-dark text-aman-text-primary dark:text-aman-text-primary-dark"
+>
   <!-- Modern Hero Section with Search -->
-  <section class="relative hero-section py-12 md:py-16 overflow-hidden bg-gradient-to-b from-aman-bg via-aman-bg to-transparent dark:from-aman-bg-dark dark:via-aman-bg-dark">
+  <section
+    class="relative hero-section py-12 md:py-16 overflow-hidden bg-gradient-to-b from-aman-bg via-aman-bg to-transparent dark:from-aman-bg-dark dark:via-aman-bg-dark"
+  >
     <div class="container mx-auto px-4 md:px-6 relative z-10">
       <div class="max-w-6xl mx-auto">
         <!-- Welcome Message -->
         <div class="mb-8 md:mb-12 text-center">
-          <h1 class="text-3xl md:text-4xl lg:text-5xl font-bold mb-3 md:mb-4 text-aman-text-primary dark:text-aman-text-primary-dark tracking-tight">
+          <h1
+            class="text-3xl md:text-4xl lg:text-5xl font-bold mb-3 md:mb-4 text-aman-text-primary dark:text-aman-text-primary-dark tracking-tight"
+          >
             Welcome Back, {{ getFullName() }}!
           </h1>
-          <p class="text-base md:text-lg text-aman-text-secondary dark:text-aman-text-secondary-dark max-w-2xl mx-auto leading-relaxed">
+          <p
+            class="text-base md:text-lg text-aman-text-secondary dark:text-aman-text-secondary-dark max-w-2xl mx-auto leading-relaxed"
+          >
             Discover your next career opportunity with our advanced job matching system
           </p>
         </div>
-        
+
         <!-- Enhanced Search Form -->
         <div class="max-w-5xl mx-auto">
-          <form [formGroup]="searchForm" (ngSubmit)="onSearch()" class=" dark:bg-aman-surface-dark rounded-2xl shadow-lg p-4 md:p-6 border border-gray-200 dark:border-aman-border-dark backdrop-blur-sm">
+          <form
+            [formGroup]="searchForm"
+            (ngSubmit)="onSearch()"
+            class="dark:bg-aman-surface-dark rounded-2xl shadow-lg p-4 md:p-6 border border-gray-200 dark:border-aman-border-dark backdrop-blur-sm"
+          >
             <div class="flex flex-col md:flex-row gap-4">
               <div class="flex-1">
                 <div class="relative">
-                  <i class="pi pi-search absolute left-4 top-1/2 transform -translate-y-1/2 text-aman-text-secondary dark:text-aman-text-secondary-dark z-10"></i>
-                  <input 
-                    pInputText 
+                  <i
+                    class="pi pi-search absolute left-4 top-1/2 transform -translate-y-1/2 text-aman-text-secondary dark:text-aman-text-secondary-dark z-10"
+                  ></i>
+                  <input
+                    pInputText
                     formControlName="keyword"
                     placeholder="Search by skills, job titles, or companies"
-                    class="w-full h-14 pl-12 pr-4 text-aman-text-primary dark:text-aman-text-primary-dark text-lg rounded-xl border-2 border-aman-border dark:border-aman-border-dark focus:border-aman-accent focus:ring-4 focus:ring-aman-accent/20 bg-aman-surface dark:bg-aman-surface-dark placeholder-aman-text-secondary dark:placeholder-aman-text-secondary-dark transition-all duration-200" />
+                    class="w-full h-14 pl-12 pr-4 text-aman-text-primary dark:text-aman-text-primary-dark text-lg rounded-xl border-2 border-aman-border dark:border-aman-border-dark focus:border-aman-accent focus:ring-4 focus:ring-aman-accent/20 bg-aman-surface dark:bg-aman-surface-dark placeholder-aman-text-secondary dark:placeholder-aman-text-secondary-dark transition-all duration-200"
+                  />
                 </div>
               </div>
               <div class="md:w-56">
-                <p-dropdown 
+                <p-dropdown
                   [options]="jobCategories"
                   optionLabel="label"
                   optionValue="value"
@@ -38,15 +53,16 @@
                   formControlName="category"
                   [showClear]="true"
                   [appendTo]="'body'"
-                  class="modern-search-dropdown category-dropdown">
+                  class="modern-search-dropdown category-dropdown"
+                >
                   <ng-template pTemplate="selectedItem" let-selectedOption>
                     @if (selectedOption) {
-                      <div class="flex items-center gap-2">
-                        <i class="pi pi-tags text-aman-text-secondary"></i>
-                        <span>{{ selectedOption.label }}</span>
-                      </div>
+                    <div class="flex items-center gap-2">
+                      <i class="pi pi-tags text-aman-text-secondary"></i>
+                      <span>{{ selectedOption.label }}</span>
+                    </div>
                     } @else {
-                      <span>All Categories</span>
+                    <span>All Categories</span>
                     }
                   </ng-template>
                   <ng-template pTemplate="item" let-option>
@@ -58,21 +74,22 @@
                 </p-dropdown>
               </div>
               <div class="md:w-48">
-                <p-dropdown 
+                <p-dropdown
                   [options]="popularLocations"
                   placeholder="Location"
                   formControlName="location"
                   [showClear]="true"
                   [appendTo]="'body'"
-                  class="modern-search-dropdown location-dropdown">
+                  class="modern-search-dropdown location-dropdown"
+                >
                   <ng-template pTemplate="selectedItem" let-selectedOption>
                     @if (selectedOption) {
-                      <div class="flex items-center gap-2">
-                        <i class="pi pi-map-marker text-aman-text-secondary"></i>
-                        <span>{{ selectedOption }}</span>
-                      </div>
+                    <div class="flex items-center gap-2">
+                      <i class="pi pi-map-marker text-aman-text-secondary"></i>
+                      <span>{{ selectedOption }}</span>
+                    </div>
                     } @else {
-                      <span>Location</span>
+                    <span>Location</span>
                     }
                   </ng-template>
                   <ng-template pTemplate="item" let-option>
@@ -83,45 +100,81 @@
                   </ng-template>
                 </p-dropdown>
               </div>
-              <button 
-                pButton 
+              <button
+                pButton
                 type="submit"
-                label="Search Jobs" 
+                label="Search Jobs"
                 icon="pi pi-search"
-                class="h-14 px-8 bg-aman-accent hover:bg-aman-accent-hover dark:hover:bg-aman-accent-hoverDark text-white rounded-xl font-semibold text-lg shadow-lg hover:shadow-xl transition-all duration-200 transform hover:-translate-y-0.5 gap-2">
-              </button>
+                class="h-14 px-8 bg-aman-accent hover:bg-aman-accent-hover dark:hover:bg-aman-accent-hoverDark text-white rounded-xl font-semibold text-lg shadow-lg hover:shadow-xl transition-all duration-200 transform hover:-translate-y-0.5 gap-2"
+              ></button>
             </div>
           </form>
         </div>
 
         <!-- Quick Stats -->
         <div class="mt-8 md:mt-12 grid grid-cols-1 md:grid-cols-3 gap-4 md:gap-6 max-w-5xl mx-auto">
-          <div class="stat-card-modern  dark:bg-aman-surface-dark rounded-xl p-5 md:p-6 border border-gray-200 dark:border-aman-border-dark hover:shadow-md hover:border-aman-accent/30 transition-all duration-300 group">
+          <div
+            class="stat-card-modern dark:bg-aman-surface-dark rounded-xl p-5 md:p-6 border border-gray-200 dark:border-aman-border-dark hover:shadow-md hover:border-aman-accent/30 transition-all duration-300 group"
+          >
             <div class="flex items-center justify-between mb-2">
-              <div class="w-10 h-10 rounded-lg bg-aman-accent/10 flex items-center justify-center group-hover:bg-aman-accent/20 transition-colors">
+              <div
+                class="w-10 h-10 rounded-lg bg-aman-accent/10 flex items-center justify-center group-hover:bg-aman-accent/20 transition-colors"
+              >
                 <i class="pi pi-send text-aman-accent text-lg"></i>
               </div>
             </div>
-            <div class="text-2xl md:text-3xl font-bold text-aman-text-primary dark:text-aman-text-primary-dark mb-1">{{ getTotalApplications() }}</div>
-            <div class="text-sm text-aman-text-secondary dark:text-aman-text-secondary-dark font-medium">Applications Sent</div>
+            <div
+              class="text-2xl md:text-3xl font-bold text-aman-text-primary dark:text-aman-text-primary-dark mb-1"
+            >
+              {{ getTotalApplications() }}
+            </div>
+            <div
+              class="text-sm text-aman-text-secondary dark:text-aman-text-secondary-dark font-medium"
+            >
+              Applications Sent
+            </div>
           </div>
-          <div class="stat-card-modern bg-white dark:bg-aman-surface-dark rounded-xl p-5 md:p-6 border border-gray-200 dark:border-aman-border-dark hover:shadow-md hover:border-aman-accent/30 transition-all duration-300 group">
+          <div
+            class="stat-card-modern bg-white dark:bg-aman-surface-dark rounded-xl p-5 md:p-6 border border-gray-200 dark:border-aman-border-dark hover:shadow-md hover:border-aman-accent/30 transition-all duration-300 group"
+          >
             <div class="flex items-center justify-between mb-2">
-              <div class="w-10 h-10 rounded-lg bg-aman-accent/10 flex items-center justify-center group-hover:bg-aman-accent/20 transition-colors">
+              <div
+                class="w-10 h-10 rounded-lg bg-aman-accent/10 flex items-center justify-center group-hover:bg-aman-accent/20 transition-colors"
+              >
                 <i class="pi pi-eye text-aman-accent text-lg"></i>
               </div>
             </div>
-            <div class="text-2xl md:text-3xl font-bold text-aman-text-primary dark:text-aman-text-primary-dark mb-1">{{ getSearchAppearances() }}</div>
-            <div class="text-sm text-aman-text-secondary dark:text-aman-text-secondary-dark font-medium">Profile Views</div>
+            <div
+              class="text-2xl md:text-3xl font-bold text-aman-text-primary dark:text-aman-text-primary-dark mb-1"
+            >
+              {{ getSearchAppearances() }}
+            </div>
+            <div
+              class="text-sm text-aman-text-secondary dark:text-aman-text-secondary-dark font-medium"
+            >
+              Profile Views
+            </div>
           </div>
-          <div class="stat-card-modern bg-white dark:bg-aman-surface-dark rounded-xl p-5 md:p-6 border border-gray-200 dark:border-aman-border-dark hover:shadow-md hover:border-aman-accent/30 transition-all duration-300 group">
+          <div
+            class="stat-card-modern bg-white dark:bg-aman-surface-dark rounded-xl p-5 md:p-6 border border-gray-200 dark:border-aman-border-dark hover:shadow-md hover:border-aman-accent/30 transition-all duration-300 group"
+          >
             <div class="flex items-center justify-between mb-2">
-              <div class="w-10 h-10 rounded-lg bg-aman-accent/10 flex items-center justify-center group-hover:bg-aman-accent/20 transition-colors">
+              <div
+                class="w-10 h-10 rounded-lg bg-aman-accent/10 flex items-center justify-center group-hover:bg-aman-accent/20 transition-colors"
+              >
                 <i class="pi pi-handshake text-aman-accent text-lg"></i>
               </div>
             </div>
-            <div class="text-2xl md:text-3xl font-bold text-aman-text-primary dark:text-aman-text-primary-dark mb-1">{{ getEmployerActions() }}</div>
-            <div class="text-sm text-aman-text-secondary dark:text-aman-text-secondary-dark font-medium">Employer Actions</div>
+            <div
+              class="text-2xl md:text-3xl font-bold text-aman-text-primary dark:text-aman-text-primary-dark mb-1"
+            >
+              {{ getEmployerActions() }}
+            </div>
+            <div
+              class="text-sm text-aman-text-secondary dark:text-aman-text-secondary-dark font-medium"
+            >
+              Employer Actions
+            </div>
           </div>
         </div>
       </div>
@@ -131,203 +184,322 @@
   <div class="container mx-auto px-4 py-12 bg-aman-bg dark:bg-aman-bg-dark">
     <!-- Modern Profile Completion Banner -->
     @if (profile() && getProfileCompletionPercentage() < 100) {
-      <div class="mb-8 bg-gradient-to-br from-aman-accent/5 via-aman-accent/10 to-aman-accent/5 dark:from-aman-accent/10 dark:via-aman-accent/15 dark:to-aman-accent/10 border border-aman-accent/20 rounded-2xl shadow-sm overflow-hidden backdrop-blur-sm">
-        <div class="p-6 md:p-8">
-          <div class="flex items-start justify-between gap-4">
-            <div class="flex-1">
-              <div class="flex items-center gap-4 mb-4">
-                <div class="w-12 h-12 bg-aman-accent rounded-xl flex items-center justify-center flex-shrink-0 shadow-sm">
-                  <i class="pi pi-user-plus text-white text-lg"></i>
-                </div>
-                <div>
-                  <h3 class="text-lg md:text-xl font-bold text-aman-text-primary dark:text-aman-text-primary-dark mb-1">Complete Your Profile</h3>
-                  <p class="text-sm text-aman-text-secondary dark:text-aman-text-secondary-dark">Boost your visibility to employers</p>
-                </div>
+    <div
+      class="mb-8 bg-gradient-to-br from-aman-accent/5 via-aman-accent/10 to-aman-accent/5 dark:from-aman-accent/10 dark:via-aman-accent/15 dark:to-aman-accent/10 border border-aman-accent/20 rounded-2xl shadow-sm overflow-hidden backdrop-blur-sm"
+    >
+      <div class="p-6 md:p-8">
+        <div class="flex items-start justify-between gap-4">
+          <div class="flex-1">
+            <div class="flex items-center gap-4 mb-4">
+              <div
+                class="w-12 h-12 bg-aman-accent rounded-xl flex items-center justify-center flex-shrink-0 shadow-sm"
+              >
+                <i class="pi pi-user-plus text-white text-lg"></i>
               </div>
-              <p class="text-aman-text-primary dark:text-aman-text-primary-dark mb-6 text-sm md:text-base leading-relaxed">
-                Your profile is <span class="font-semibold text-aman-accent">{{ getProfileCompletionPercentage() }}%</span> complete. 
-                A complete profile helps employers find you and increases your chances of landing your dream job!
-              </p>
-              <div class="mb-6">
-                <div class="flex justify-between items-center mb-2">
-                  <span class="text-xs md:text-sm font-semibold text-aman-text-primary dark:text-aman-text-primary-dark">Profile Progress</span>
-                  <span class="text-xs md:text-sm font-bold text-aman-accent">{{ getProfileCompletionPercentage() }}%</span>
-                </div>
-                <div class="w-full bg-gray-200 dark:bg-aman-border-dark rounded-full h-2.5 overflow-hidden">
-                  <div class="bg-gradient-to-r from-aman-accent to-aman-accent-hover h-2.5 rounded-full transition-all duration-500 ease-out" 
-                       [style.width.%]="getProfileCompletionPercentage()"></div>
-                </div>
+              <div>
+                <h3
+                  class="text-lg md:text-xl font-bold text-aman-text-primary dark:text-aman-text-primary-dark mb-1"
+                >
+                  Complete Your Profile
+                </h3>
+                <p class="text-sm text-aman-text-secondary dark:text-aman-text-secondary-dark">
+                  Boost your visibility to employers
+                </p>
               </div>
-              <button 
-                pButton 
-                label="Complete Profile Now" 
-                icon="pi pi-arrow-right"
-                iconPos="right"
-                routerLink="/worker/profile"
-                class="bg-aman-accent hover:bg-aman-accent-hover text-white px-6 py-2.5 rounded-lg font-semibold text-sm shadow-sm hover:shadow-md transition-all duration-200">
-              </button>
             </div>
-            <button 
-              pButton 
-              icon="pi pi-times" 
-              [text]="true"
-              [rounded]="true"
-              severity="secondary"
-              class="w-8 h-8 hover:bg-aman-accent/10 rounded-lg transition-colors flex-shrink-0">
-            </button>
+            <p
+              class="text-aman-text-primary dark:text-aman-text-primary-dark mb-6 text-sm md:text-base leading-relaxed"
+            >
+              Your profile is
+              <span class="font-semibold text-aman-accent"
+                >{{ getProfileCompletionPercentage() }}%</span
+              >
+              complete. A complete profile helps employers find you and increases your chances of
+              landing your dream job!
+            </p>
+            <div class="mb-6">
+              <div class="flex justify-between items-center mb-2">
+                <span
+                  class="text-xs md:text-sm font-semibold text-aman-text-primary dark:text-aman-text-primary-dark"
+                  >Profile Progress</span
+                >
+                <span class="text-xs md:text-sm font-bold text-aman-accent"
+                  >{{ getProfileCompletionPercentage() }}%</span
+                >
+              </div>
+              <div
+                class="w-full bg-gray-200 dark:bg-aman-border-dark rounded-full h-2.5 overflow-hidden"
+              >
+                <div
+                  class="bg-gradient-to-r from-aman-accent to-aman-accent-hover h-2.5 rounded-full transition-all duration-500 ease-out"
+                  [style.width.%]="getProfileCompletionPercentage()"
+                ></div>
+              </div>
+            </div>
+            <button
+              pButton
+              label="Complete Profile Now"
+              icon="pi pi-arrow-right"
+              iconPos="right"
+              routerLink="/worker/profile"
+              class="bg-aman-accent hover:bg-aman-accent-hover text-white px-6 py-2.5 rounded-lg font-semibold text-sm shadow-sm hover:shadow-md transition-all duration-200"
+            ></button>
           </div>
+          <button
+            pButton
+            icon="pi pi-times"
+            [text]="true"
+            [rounded]="true"
+            severity="secondary"
+            class="w-8 h-8 hover:bg-aman-accent/10 rounded-lg transition-colors flex-shrink-0"
+          ></button>
         </div>
       </div>
+    </div>
     }
 
     <!-- Main Content Grid -->
     <div class="grid grid-cols-1 lg:grid-cols-4 gap-8">
-      
       <!-- Left Column (3/4 width) -->
       <div class="lg:col-span-3 space-y-8">
-        
         <!-- Modern Jobs Based On Section -->
-        <div class="bg-white dark:bg-aman-surface-dark rounded-2xl shadow-sm border border-gray-200 dark:border-aman-border-dark overflow-hidden">
-          <div class="px-6 md:px-8 py-5 md:py-6 border-b border-gray-200 dark:border-aman-border-dark">
-            <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+        <div
+          class="bg-white dark:bg-aman-surface-dark rounded-2xl shadow-sm border border-gray-200 dark:border-aman-border-dark overflow-hidden"
+        >
+          <div
+            class="px-6 md:px-8 py-5 md:py-6 border-b border-gray-200 dark:border-aman-border-dark"
+          >
+            <div
+              class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4"
+            >
               <div>
-                <h2 class="text-xl md:text-2xl font-bold text-aman-text-primary dark:text-aman-text-primary-dark mb-1">Personalized Job Recommendations</h2>
-                <p class="text-sm text-aman-text-secondary dark:text-aman-text-secondary-dark">Jobs tailored to your profile and preferences</p>
+                <h2
+                  class="text-xl md:text-2xl font-bold text-aman-text-primary dark:text-aman-text-primary-dark mb-1"
+                >
+                  Personalized Job Recommendations
+                </h2>
+                <p class="text-sm text-aman-text-secondary dark:text-aman-text-secondary-dark">
+                  Jobs tailored to your profile and preferences
+                </p>
               </div>
-              <button 
-                pButton 
-                label="View All Jobs" 
+              <button
+                pButton
+                label="View All Jobs"
                 icon="pi pi-arrow-right"
                 iconPos="right"
                 [outlined]="true"
                 routerLink="/jobs"
-                class="btn-outline-modern px-4 py-2 rounded-lg font-semibold text-sm transition-all duration-200 gap-2">
-              </button>
+                class="btn-outline-modern px-4 py-2 rounded-lg font-semibold text-sm transition-all duration-200 gap-2"
+              ></button>
             </div>
           </div>
-          
+
           <div class="p-8">
             <p-tabView styleClass="modern-tabs">
               <p-tabPanel header="Matching Jobs ({{ getProfileBasedJobsCount() }})">
                 <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                   @for (job of profileBasedJobs(); track job.id) {
-                    <div class="group job-card-modern bg-white dark:bg-aman-surface-dark rounded-xl p-5 border border-gray-200 dark:border-aman-border-dark hover:shadow-md hover:border-aman-accent/30 transition-all duration-300 cursor-pointer" (click)="viewJobDetails(job.id)">
-                      <div class="flex items-start justify-between mb-4">
-                        <div class="w-12 h-12 bg-aman-accent rounded-lg flex items-center justify-center flex-shrink-0 shadow-sm">
-                          <span class="text-white font-bold text-sm">{{ job.company?.name?.charAt(0) || 'J' }}</span>
-                        </div>
-                        <span class="text-xs text-aman-text-secondary dark:text-aman-text-secondary-dark bg-gray-100 dark:bg-aman-border-dark px-2 py-1 rounded-md">{{ job.created_at | date:'dd MMM' }}</span>
+                  <div
+                    class="group job-card-modern bg-white dark:bg-aman-surface-dark rounded-xl p-5 border border-gray-200 dark:border-aman-border-dark hover:shadow-md hover:border-aman-accent/30 transition-all duration-300 cursor-pointer"
+                    (click)="viewJobDetails(job.id)"
+                  >
+                    <div class="flex items-start justify-between mb-4">
+                      <div
+                        class="w-12 h-12 bg-aman-accent rounded-lg flex items-center justify-center flex-shrink-0 shadow-sm"
+                      >
+                        <span class="text-white font-bold text-sm">{{
+                          job.company?.name?.charAt(0) || 'J'
+                        }}</span>
                       </div>
-                      <h3 class="font-bold text-base md:text-lg mb-2 text-aman-text-primary dark:text-aman-text-primary-dark group-hover:text-aman-accent transition-colors line-clamp-2">{{ job.title }}</h3>
-                      <p class="text-sm text-aman-text-secondary dark:text-aman-text-secondary-dark mb-3 font-medium">{{ job.company?.name }}</p>
-                      <div class="space-y-2 mb-4">
-                        <p class="text-xs text-aman-text-secondary dark:text-aman-text-secondary-dark flex items-center">
-                          <i class="pi pi-briefcase mr-2 text-aman-accent"></i>{{ job.experience_required || 'Not specified' }}
-                        </p>
-                        <p class="text-xs text-aman-text-secondary dark:text-aman-text-secondary-dark flex items-center">
-                          <i class="pi pi-map-marker mr-2 text-aman-accent"></i>{{ job.location }}
-                        </p>
-                      </div>
-                      <button 
-                        pButton 
-                        label="View Details" 
-                        [text]="true"
-                        (click)="viewJobDetails(job.id); $event.stopPropagation()"
-                        class="text-aman-accent hover:text-aman-accent-hover font-semibold text-sm p-0">
-                      </button>
+                      <span
+                        class="text-xs text-aman-text-secondary dark:text-aman-text-secondary-dark bg-gray-100 dark:bg-aman-border-dark px-2 py-1 rounded-md"
+                        >{{ job.created_at | date : 'dd MMM' }}</span
+                      >
                     </div>
-                  }
-                  @if (profileBasedJobs().length === 0) {
-                    <div class="col-span-full text-center py-12">
-                      <div class="w-20 h-20 bg-primary-gold rounded-full flex items-center justify-center mx-auto mb-6">
-                        <i class="pi pi-briefcase text-white text-2xl"></i>
-                      </div>
-                      <h3 class="text-xl font-bold text-gray-900 dark:text-aman-text-primary-dark mb-2">No Matching Jobs Found</h3>
-                      <p class="text-gray-600 dark:text-aman-text-secondary-dark mb-6 max-w-md mx-auto">We couldn't find any jobs matching your profile. Try updating your skills and preferences to get better matches!</p>
-                      <button 
-                        pButton 
-                        label="Update Profile" 
-                        icon="pi pi-user-edit"
-                        routerLink="/worker/profile"
-                        class="bg-primary-gold text-white px-8 py-3 rounded-xl font-semibold shadow-lg hover:shadow-xl transition-all duration-200 transform hover:-translate-y-0.5">
-                      </button>
+                    <h3
+                      class="font-bold text-base md:text-lg mb-2 text-aman-text-primary dark:text-aman-text-primary-dark group-hover:text-aman-accent transition-colors line-clamp-2"
+                    >
+                      {{ job.title }}
+                    </h3>
+                    <p
+                      class="text-sm text-aman-text-secondary dark:text-aman-text-secondary-dark mb-3 font-medium"
+                    >
+                      {{ job.company?.name }}
+                    </p>
+                    <div class="space-y-2 mb-4">
+                      <p
+                        class="text-xs text-aman-text-secondary dark:text-aman-text-secondary-dark flex items-center"
+                      >
+                        <i class="pi pi-briefcase mr-2 text-aman-accent"></i
+                        >{{ job.experience_required || 'Not specified' }}
+                      </p>
+                      <p
+                        class="text-xs text-aman-text-secondary dark:text-aman-text-secondary-dark flex items-center"
+                      >
+                        <i class="pi pi-map-marker mr-2 text-aman-accent"></i>{{ job.location }}
+                      </p>
                     </div>
+                    <button
+                      pButton
+                      label="View Details"
+                      [text]="true"
+                      (click)="viewJobDetails(job.id); $event.stopPropagation()"
+                      class="text-aman-accent hover:text-aman-accent-hover font-semibold text-sm p-0"
+                    ></button>
+                  </div>
+                  } @if (profileBasedJobs().length === 0) {
+                  <div class="col-span-full text-center py-12">
+                    <div
+                      class="w-20 h-20 bg-primary-gold rounded-full flex items-center justify-center mx-auto mb-6"
+                    >
+                      <i class="pi pi-briefcase text-white text-2xl"></i>
+                    </div>
+                    <h3
+                      class="text-xl font-bold text-gray-900 dark:text-aman-text-primary-dark mb-2"
+                    >
+                      No Matching Jobs Found
+                    </h3>
+                    <p
+                      class="text-gray-600 dark:text-aman-text-secondary-dark mb-6 max-w-md mx-auto"
+                    >
+                      We couldn't find any jobs matching your profile. Try updating your skills and
+                      preferences to get better matches!
+                    </p>
+                    <button
+                      pButton
+                      label="Update Profile"
+                      icon="pi pi-user-edit"
+                      routerLink="/worker/profile"
+                      class="bg-primary-gold text-white px-8 py-3 rounded-xl font-semibold shadow-lg hover:shadow-xl transition-all duration-200 transform hover:-translate-y-0.5"
+                    ></button>
+                  </div>
                   }
                 </div>
               </p-tabPanel>
-              
+
               <p-tabPanel header="Applied ({{ getTotalApplications() }})">
                 <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                   @for (job of appliedJobs(); track job.id) {
-                    <div class="group job-card-modern bg-white dark:bg-aman-surface-dark border border-green-200 dark:border-green-900/30 rounded-xl p-5 hover:shadow-md hover:border-green-400 dark:hover:border-green-500 transition-all duration-300 cursor-pointer">
-                      <div class="flex items-start justify-between mb-4">
-                        <div class="w-12 h-12 bg-green-500 dark:bg-green-600 rounded-lg flex items-center justify-center flex-shrink-0 shadow-sm">
-                          <span class="text-white font-bold text-sm">{{ job.company?.name?.charAt(0) || 'J' }}</span>
-                        </div>
-                        <span class="text-xs text-green-600 dark:text-green-400 bg-green-100 dark:bg-green-900/30 px-2 py-1 rounded-md font-semibold">Applied</span>
+                  <div
+                    class="group job-card-modern bg-white dark:bg-aman-surface-dark border border-green-200 dark:border-green-900/30 rounded-xl p-5 hover:shadow-md hover:border-green-400 dark:hover:border-green-500 transition-all duration-300 cursor-pointer"
+                  >
+                    <div class="flex items-start justify-between mb-4">
+                      <div
+                        class="w-12 h-12 bg-green-500 dark:bg-green-600 rounded-lg flex items-center justify-center flex-shrink-0 shadow-sm"
+                      >
+                        <span class="text-white font-bold text-sm">{{
+                          job.company?.name?.charAt(0) || 'J'
+                        }}</span>
                       </div>
-                      <h3 class="font-bold text-base md:text-lg mb-2 text-aman-text-primary dark:text-aman-text-primary-dark group-hover:text-green-600 dark:group-hover:text-green-400 transition-colors line-clamp-2">{{ job.title }}</h3>
-                      <p class="text-sm text-aman-text-secondary dark:text-aman-text-secondary-dark mb-3 font-medium">{{ job.company?.name }}</p>
-                      <div class="space-y-2 mb-4">
-                        <p class="text-xs text-aman-text-secondary dark:text-aman-text-secondary-dark flex items-center">
-                          <i class="pi pi-briefcase mr-2 text-green-600 dark:text-green-400"></i>{{ job.experience_required }}
-                        </p>
-                        <p class="text-xs text-aman-text-secondary dark:text-aman-text-secondary-dark flex items-center">
-                          <i class="pi pi-map-marker mr-2 text-green-600 dark:text-green-400"></i>{{ job.location }}
-                        </p>
-                      </div>
-                      <button 
-                        pButton 
-                        label="Track Application" 
-                        [text]="true"
-                        class="text-green-600 dark:text-green-400 hover:text-green-700 dark:hover:text-green-300 font-semibold text-sm p-0">
-                      </button>
+                      <span
+                        class="text-xs text-green-600 dark:text-green-400 bg-green-100 dark:bg-green-900/30 px-2 py-1 rounded-md font-semibold"
+                        >Applied</span
+                      >
                     </div>
+                    <h3
+                      class="font-bold text-base md:text-lg mb-2 text-aman-text-primary dark:text-aman-text-primary-dark group-hover:text-green-600 dark:group-hover:text-green-400 transition-colors line-clamp-2"
+                    >
+                      {{ job.title }}
+                    </h3>
+                    <p
+                      class="text-sm text-aman-text-secondary dark:text-aman-text-secondary-dark mb-3 font-medium"
+                    >
+                      {{ job.company?.name }}
+                    </p>
+                    <div class="space-y-2 mb-4">
+                      <p
+                        class="text-xs text-aman-text-secondary dark:text-aman-text-secondary-dark flex items-center"
+                      >
+                        <i class="pi pi-briefcase mr-2 text-green-600 dark:text-green-400"></i
+                        >{{ job.experience_required }}
+                      </p>
+                      <p
+                        class="text-xs text-aman-text-secondary dark:text-aman-text-secondary-dark flex items-center"
+                      >
+                        <i class="pi pi-map-marker mr-2 text-green-600 dark:text-green-400"></i
+                        >{{ job.location }}
+                      </p>
+                    </div>
+                    <button
+                      pButton
+                      label="Track Application"
+                      [text]="true"
+                      class="text-green-600 dark:text-green-400 hover:text-green-700 dark:hover:text-green-300 font-semibold text-sm p-0"
+                    ></button>
+                  </div>
                   }
                 </div>
               </p-tabPanel>
-              
+
               <p-tabPanel [header]="'Alerts (' + getNotificationsCount() + ')'">
                 <div class="space-y-4">
                   @if (notifications().length === 0) {
-                    <div class="text-center py-12">
-                      <div class="w-20 h-20 bg-primary-gold rounded-full flex items-center justify-center mx-auto mb-6">
-                        <i class="pi pi-bell text-white text-2xl"></i>
-                      </div>
-                      <h3 class="text-xl font-bold text-gray-900 dark:text-aman-text-primary-dark mb-2">No Notifications Yet</h3>
-                      <p class="text-gray-600 dark:text-aman-text-secondary-dark mb-6 max-w-md mx-auto">You'll see notifications here when there are updates about your applications or new job opportunities.</p>
+                  <div class="text-center py-12">
+                    <div
+                      class="w-20 h-20 bg-primary-gold rounded-full flex items-center justify-center mx-auto mb-6"
+                    >
+                      <i class="pi pi-bell text-white text-2xl"></i>
                     </div>
-                  } @else {
-                    @for (notification of notifications(); track notification.id) {
-                      <div 
-                        class="job-card-modern bg-white dark:bg-aman-surface-dark rounded-xl p-5 border border-gray-200 dark:border-aman-border-dark hover:shadow-md hover:border-aman-accent/30 transition-all duration-300 cursor-pointer"
-                        [class.opacity-75]="notification.is_read"
-                        (click)="handleNotificationClick(notification)">
-                        <div class="flex items-start gap-4">
-                          <div class="w-12 h-12 bg-aman-accent rounded-lg flex items-center justify-center flex-shrink-0 shadow-sm">
-                            <i [class]="getNotificationIcon(notification.type) + ' text-white text-lg'"></i>
-                          </div>
-                          <div class="flex-1 min-w-0">
-                            <div class="flex items-start justify-between mb-2">
-                              <h3 class="font-bold text-base md:text-lg text-aman-text-primary dark:text-aman-text-primary-dark line-clamp-2">{{ notification.title }}</h3>
-                              @if (!notification.is_read) {
-                                <span class="w-2 h-2 bg-aman-accent rounded-full flex-shrink-0 mt-2"></span>
-                              }
-                            </div>
-                            <p class="text-sm text-aman-text-secondary dark:text-aman-text-secondary-dark mb-3 line-clamp-2">{{ notification.message }}</p>
-                            <div class="flex items-center justify-between">
-                              <span class="text-xs text-aman-text-secondary dark:text-aman-text-secondary-dark">{{ notification.created_at | date:'dd MMM yyyy, h:mm a' }}</span>
-                              <p-tag 
-                                [value]="formatNotificationType(notification.type)" 
-                                [severity]="getNotificationSeverity(notification.type)"
-                                styleClass="text-xs">
-                              </p-tag>
-                            </div>
-                          </div>
+                    <h3
+                      class="text-xl font-bold text-gray-900 dark:text-aman-text-primary-dark mb-2"
+                    >
+                      No Notifications Yet
+                    </h3>
+                    <p
+                      class="text-gray-600 dark:text-aman-text-secondary-dark mb-6 max-w-md mx-auto"
+                    >
+                      You'll see notifications here when there are updates about your applications
+                      or new job opportunities.
+                    </p>
+                  </div>
+                  } @else { @for (notification of notifications(); track notification.id) {
+                  <div
+                    class="job-card-modern bg-white dark:bg-aman-surface-dark rounded-xl p-5 border border-gray-200 dark:border-aman-border-dark hover:shadow-md hover:border-aman-accent/30 transition-all duration-300 cursor-pointer"
+                    [class.opacity-75]="notification.is_read"
+                    (click)="handleNotificationClick(notification)"
+                  >
+                    <div class="flex items-start gap-4">
+                      <div
+                        class="w-12 h-12 bg-aman-accent rounded-lg flex items-center justify-center flex-shrink-0 shadow-sm"
+                      >
+                        <i
+                          [class]="getNotificationIcon(notification.type) + ' text-white text-lg'"
+                        ></i>
+                      </div>
+                      <div class="flex-1 min-w-0">
+                        <div class="flex items-start justify-between mb-2">
+                          <h3
+                            class="font-bold text-base md:text-lg text-aman-text-primary dark:text-aman-text-primary-dark line-clamp-2"
+                          >
+                            {{ notification.title }}
+                          </h3>
+                          @if (!notification.is_read) {
+                          <span
+                            class="w-2 h-2 bg-aman-accent rounded-full flex-shrink-0 mt-2"
+                          ></span>
+                          }
+                        </div>
+                        <p
+                          class="text-sm text-aman-text-secondary dark:text-aman-text-secondary-dark mb-3 line-clamp-2"
+                        >
+                          {{ notification.message }}
+                        </p>
+                        <div class="flex items-center justify-between">
+                          <span
+                            class="text-xs text-aman-text-secondary dark:text-aman-text-secondary-dark"
+                            >{{ notification.created_at | date : 'dd MMM yyyy, h:mm a' }}</span
+                          >
+                          <p-tag
+                            [value]="formatNotificationType(notification.type)"
+                            [severity]="getNotificationSeverity(notification.type)"
+                            styleClass="text-xs"
+                          >
+                          </p-tag>
                         </div>
                       </div>
-                    }
-                  }
+                    </div>
+                  </div>
+                  } }
                 </div>
               </p-tabPanel>
             </p-tabView>
@@ -339,48 +511,88 @@
 
         <!-- Modern Quick Actions -->
         <div class="grid grid-cols-1 md:grid-cols-3 gap-4 md:gap-6">
-          <div class="group action-card-modern bg-white dark:bg-aman-surface-dark rounded-xl border border-gray-200 dark:border-aman-border-dark p-6 text-center hover:shadow-md hover:border-aman-accent/30 transition-all duration-300">
-            <div class="w-14 h-14 bg-aman-accent/10 rounded-xl flex items-center justify-center mx-auto mb-4 group-hover:bg-aman-accent/20 transition-colors">
+          <div
+            class="group action-card-modern bg-white dark:bg-aman-surface-dark rounded-xl border border-gray-200 dark:border-aman-border-dark p-6 text-center hover:shadow-md hover:border-aman-accent/30 transition-all duration-300"
+          >
+            <div
+              class="w-14 h-14 bg-aman-accent/10 rounded-xl flex items-center justify-center mx-auto mb-4 group-hover:bg-aman-accent/20 transition-colors"
+            >
               <i class="pi pi-bell text-aman-accent text-xl"></i>
             </div>
-            <h3 class="text-base font-bold text-aman-text-primary dark:text-aman-text-primary-dark mb-2">Notifications</h3>
-            <div class="text-2xl md:text-3xl font-bold text-aman-accent mb-1">{{ getNotificationsCount() }}</div>
-            <p class="text-xs text-aman-text-secondary dark:text-aman-text-secondary-dark mb-2">Total notifications</p>
+            <h3
+              class="text-base font-bold text-aman-text-primary dark:text-aman-text-primary-dark mb-2"
+            >
+              Notifications
+            </h3>
+            <div class="text-2xl md:text-3xl font-bold text-aman-accent mb-1">
+              {{ getNotificationsCount() }}
+            </div>
+            <p class="text-xs text-aman-text-secondary dark:text-aman-text-secondary-dark mb-2">
+              Total notifications
+            </p>
             @if (getUnreadNotificationsCount() > 0) {
-              <p class="text-xs text-aman-accent font-semibold mb-4">{{ getUnreadNotificationsCount() }} unread</p>
+            <p class="text-xs text-aman-accent font-semibold mb-4">
+              {{ getUnreadNotificationsCount() }} unread
+            </p>
             } @else {
-              <p class="text-xs text-aman-text-secondary dark:text-aman-text-secondary-dark mb-4">All read</p>
+            <p class="text-xs text-aman-text-secondary dark:text-aman-text-secondary-dark mb-4">
+              All read
+            </p>
             }
-           </div>
-          
-          <div class="group action-card-modern bg-white dark:bg-aman-surface-dark rounded-xl border border-gray-200 dark:border-aman-border-dark p-6 text-center hover:shadow-md hover:border-aman-accent/30 transition-all duration-300">
-            <div class="w-14 h-14 bg-blue-100 dark:bg-blue-900/30 rounded-xl flex items-center justify-center mx-auto mb-4 group-hover:bg-blue-200 dark:group-hover:bg-blue-900/50 transition-colors">
+          </div>
+
+          <div
+            class="group action-card-modern bg-white dark:bg-aman-surface-dark rounded-xl border border-gray-200 dark:border-aman-border-dark p-6 text-center hover:shadow-md hover:border-aman-accent/30 transition-all duration-300"
+          >
+            <div
+              class="w-14 h-14 bg-blue-100 dark:bg-blue-900/30 rounded-xl flex items-center justify-center mx-auto mb-4 group-hover:bg-blue-200 dark:group-hover:bg-blue-900/50 transition-colors"
+            >
               <i class="pi pi-envelope text-blue-600 dark:text-blue-400 text-xl"></i>
             </div>
-            <h3 class="text-base font-bold text-aman-text-primary dark:text-aman-text-primary-dark mb-2">Messages</h3>
-            <div class="text-2xl md:text-3xl font-bold text-blue-600 dark:text-blue-400 mb-1">0</div>
-            <p class="text-xs text-aman-text-secondary dark:text-aman-text-secondary-dark mb-4">No new messages</p>
-            <button 
-              pButton 
-              label="View Messages" 
+            <h3
+              class="text-base font-bold text-aman-text-primary dark:text-aman-text-primary-dark mb-2"
+            >
+              Messages
+            </h3>
+            <div class="text-2xl md:text-3xl font-bold text-blue-600 dark:text-blue-400 mb-1">
+              0
+            </div>
+            <p class="text-xs text-aman-text-secondary dark:text-aman-text-secondary-dark mb-4">
+              No new messages
+            </p>
+            <button
+              pButton
+              label="View Messages"
               [outlined]="true"
-              class="w-full border-blue-600 dark:border-blue-400 text-blue-600 dark:text-blue-400 hover:bg-blue-600 dark:hover:bg-blue-500 hover:text-white py-2 rounded-lg font-semibold text-sm transition-all duration-200">
-            </button>
+              class="w-full border-blue-600 dark:border-blue-400 text-blue-600 dark:text-blue-400 hover:bg-blue-600 dark:hover:bg-blue-500 hover:text-white py-2 rounded-lg font-semibold text-sm transition-all duration-200"
+            ></button>
           </div>
-          
-          <div class="group action-card-modern bg-white dark:bg-aman-surface-dark rounded-xl border border-gray-200 dark:border-aman-border-dark p-6 text-center hover:shadow-md hover:border-aman-accent/30 transition-all duration-300">
-            <div class="w-14 h-14 bg-green-100 dark:bg-green-900/30 rounded-xl flex items-center justify-center mx-auto mb-4 group-hover:bg-green-200 dark:group-hover:bg-green-900/50 transition-colors">
+
+          <div
+            class="group action-card-modern bg-white dark:bg-aman-surface-dark rounded-xl border border-gray-200 dark:border-aman-border-dark p-6 text-center hover:shadow-md hover:border-aman-accent/30 transition-all duration-300"
+          >
+            <div
+              class="w-14 h-14 bg-green-100 dark:bg-green-900/30 rounded-xl flex items-center justify-center mx-auto mb-4 group-hover:bg-green-200 dark:group-hover:bg-green-900/50 transition-colors"
+            >
               <i class="pi pi-send text-green-600 dark:text-green-400 text-xl"></i>
             </div>
-            <h3 class="text-base font-bold text-aman-text-primary dark:text-aman-text-primary-dark mb-2">Applied Jobs</h3>
-            <div class="text-2xl md:text-3xl font-bold text-green-600 dark:text-green-400 mb-1">{{ getTotalApplications() }}</div>
-            <p class="text-xs text-aman-text-secondary dark:text-aman-text-secondary-dark mb-4">Track your applications</p>
-            <button 
-              pButton 
-              label="View Applications" 
+            <h3
+              class="text-base font-bold text-aman-text-primary dark:text-aman-text-primary-dark mb-2"
+            >
+              Applied Jobs
+            </h3>
+            <div class="text-2xl md:text-3xl font-bold text-green-600 dark:text-green-400 mb-1">
+              {{ getTotalApplications() }}
+            </div>
+            <p class="text-xs text-aman-text-secondary dark:text-aman-text-secondary-dark mb-4">
+              Track your applications
+            </p>
+            <button
+              pButton
+              label="View Applications"
               [outlined]="true"
-              class="w-full border-green-600 dark:border-green-400 text-green-600 dark:text-green-400 hover:bg-green-600 dark:hover:bg-green-500 hover:text-white py-2 rounded-lg font-semibold text-sm transition-all duration-200">
-            </button>
+              class="w-full border-green-600 dark:border-green-400 text-green-600 dark:text-green-400 hover:bg-green-600 dark:hover:bg-green-500 hover:text-white py-2 rounded-lg font-semibold text-sm transition-all duration-200"
+            ></button>
           </div>
         </div>
 
@@ -388,19 +600,32 @@
         <p-card>
           <ng-template pTemplate="header">
             <div class="px-6 py-5 border-b border-gray-200 dark:border-aman-border-dark">
-              <h2 class="text-xl md:text-2xl font-bold text-aman-text-primary dark:text-aman-text-primary-dark">Jobs By Top Employers</h2>
+              <h2
+                class="text-xl md:text-2xl font-bold text-aman-text-primary dark:text-aman-text-primary-dark"
+              >
+                Jobs By Top Employers
+              </h2>
             </div>
           </ng-template>
-          
+
           <div class="p-6">
             <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4 md:gap-6">
               @for (employer of topEmployers; track employer.name) {
-                <div class="text-center group cursor-pointer employer-card-modern">
-                  <div class="w-14 h-14 md:w-16 md:h-16 bg-aman-accent/10 dark:bg-aman-accent/20 rounded-xl flex items-center justify-center mx-auto mb-3 group-hover:bg-aman-accent transition-all duration-300 shadow-sm">
-                    <span class="text-base md:text-lg font-bold text-aman-accent dark:text-aman-accent group-hover:text-white transition-colors">{{ employer.name.split(' ')[0].charAt(0) }}</span>
-                  </div>
-                  <h3 class="text-xs md:text-sm font-semibold text-aman-text-primary dark:text-aman-text-primary-dark group-hover:text-aman-accent transition-colors line-clamp-2">{{ employer.name }}</h3>
+              <div class="text-center group cursor-pointer employer-card-modern">
+                <div
+                  class="w-14 h-14 md:w-16 md:h-16 bg-aman-accent/10 dark:bg-aman-accent/20 rounded-xl flex items-center justify-center mx-auto mb-3 group-hover:bg-aman-accent transition-all duration-300 shadow-sm"
+                >
+                  <span
+                    class="text-base md:text-lg font-bold text-aman-accent dark:text-aman-accent group-hover:text-white transition-colors"
+                    >{{ employer.name.split(' ')[0].charAt(0) }}</span
+                  >
                 </div>
+                <h3
+                  class="text-xs md:text-sm font-semibold text-aman-text-primary dark:text-aman-text-primary-dark group-hover:text-aman-accent transition-colors line-clamp-2"
+                >
+                  {{ employer.name }}
+                </h3>
+              </div>
               }
             </div>
           </div>
@@ -409,35 +634,51 @@
         <!-- Career Tips -->
         <p-card>
           <ng-template pTemplate="header">
-            <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 px-6 py-5 border-b border-gray-200 dark:border-aman-border-dark">
-              <h2 class="text-xl md:text-2xl font-bold text-aman-text-primary dark:text-aman-text-primary-dark">Career Tips</h2>
-              <button 
-                pButton 
-                label="View All" 
+            <div
+              class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 px-6 py-5 border-b border-gray-200 dark:border-aman-border-dark"
+            >
+              <h2
+                class="text-xl md:text-2xl font-bold text-aman-text-primary dark:text-aman-text-primary-dark"
+              >
+                Career Tips
+              </h2>
+              <button
+                pButton
+                label="View All"
                 icon="pi pi-arrow-right"
                 iconPos="right"
                 [text]="true"
-                class="text-aman-accent hover:text-aman-accent-hover text-sm font-semibold">
-              </button>
+                class="text-aman-accent hover:text-aman-accent-hover text-sm font-semibold"
+              ></button>
             </div>
           </ng-template>
-          
+
           <div class="p-6">
             <div class="grid grid-cols-1 md:grid-cols-3 gap-4 md:gap-6">
               @for (tip of careerTips; track tip.title) {
-                <div class="group career-tip-card-modern bg-white dark:bg-aman-surface-dark border border-gray-200 dark:border-aman-border-dark rounded-xl p-5 hover:shadow-md hover:border-aman-accent/30 transition-all duration-300 cursor-pointer">
-                  <div class="w-full h-28 bg-aman-accent/5 dark:bg-aman-accent/10 rounded-lg mb-4 flex items-center justify-center group-hover:bg-aman-accent/10 dark:group-hover:bg-aman-accent/15 transition-colors">
-                    <i class="pi pi-book text-2xl md:text-3xl text-aman-accent"></i>
-                  </div>
-                  <h3 class="font-bold text-base md:text-lg mb-3 text-aman-text-primary dark:text-aman-text-primary-dark group-hover:text-aman-accent transition-colors line-clamp-2">{{ tip.title }}</h3>
-                  <div class="flex items-center justify-between text-xs md:text-sm text-aman-text-secondary dark:text-aman-text-secondary-dark">
-                    <span class="flex items-center gap-1">
-                      <i class="pi pi-eye text-aman-accent"></i>
-                      {{ tip.views | number }}
-                    </span>
-                    <span>{{ tip.date }}</span>
-                  </div>
+              <div
+                class="group career-tip-card-modern bg-white dark:bg-aman-surface-dark border border-gray-200 dark:border-aman-border-dark rounded-xl p-5 hover:shadow-md hover:border-aman-accent/30 transition-all duration-300 cursor-pointer"
+              >
+                <div
+                  class="w-full h-28 bg-aman-accent/5 dark:bg-aman-accent/10 rounded-lg mb-4 flex items-center justify-center group-hover:bg-aman-accent/10 dark:group-hover:bg-aman-accent/15 transition-colors"
+                >
+                  <i class="pi pi-book text-2xl md:text-3xl text-aman-accent"></i>
                 </div>
+                <h3
+                  class="font-bold text-base md:text-lg mb-3 text-aman-text-primary dark:text-aman-text-primary-dark group-hover:text-aman-accent transition-colors line-clamp-2"
+                >
+                  {{ tip.title }}
+                </h3>
+                <div
+                  class="flex items-center justify-between text-xs md:text-sm text-aman-text-secondary dark:text-aman-text-secondary-dark"
+                >
+                  <span class="flex items-center gap-1">
+                    <i class="pi pi-eye text-aman-accent"></i>
+                    {{ tip.views | number }}
+                  </span>
+                  <span>{{ tip.date }}</span>
+                </div>
+              </div>
               }
             </div>
           </div>
@@ -446,34 +687,52 @@
         <!-- CV Builder -->
         <p-card class="cv-builder-modern">
           <div class="p-6 md:p-8">
-            <div class="flex flex-col md:flex-row items-center md:items-start justify-between gap-6">
+            <div
+              class="flex flex-col md:flex-row items-center md:items-start justify-between gap-6"
+            >
               <div class="flex-1">
-                <h2 class="text-xl md:text-2xl font-bold text-aman-text-primary dark:text-aman-text-primary-dark mb-2">Create your CV with us</h2>
-                <p class="text-sm md:text-base text-aman-accent dark:text-aman-accent font-semibold mb-4">It is AI enabled & faster!</p>
+                <h2
+                  class="text-xl md:text-2xl font-bold text-aman-text-primary dark:text-aman-text-primary-dark mb-2"
+                >
+                  Create your CV with us
+                </h2>
+                <p
+                  class="text-sm md:text-base text-aman-accent dark:text-aman-accent font-semibold mb-4"
+                >
+                  It is AI enabled & faster!
+                </p>
                 <ul class="space-y-2.5 mb-6">
-                  <li class="flex items-center text-sm text-aman-text-secondary dark:text-aman-text-secondary-dark">
+                  <li
+                    class="flex items-center text-sm text-aman-text-secondary dark:text-aman-text-secondary-dark"
+                  >
                     <i class="pi pi-check-circle text-green-500 mr-3 text-base"></i>
                     Choose from multiple templates
                   </li>
-                  <li class="flex items-center text-sm text-aman-text-secondary dark:text-aman-text-secondary-dark">
+                  <li
+                    class="flex items-center text-sm text-aman-text-secondary dark:text-aman-text-secondary-dark"
+                  >
                     <i class="pi pi-check-circle text-green-500 mr-3 text-base"></i>
                     Fill in your details & let AI assist you
                   </li>
-                  <li class="flex items-center text-sm text-aman-text-secondary dark:text-aman-text-secondary-dark">
+                  <li
+                    class="flex items-center text-sm text-aman-text-secondary dark:text-aman-text-secondary-dark"
+                  >
                     <i class="pi pi-check-circle text-green-500 mr-3 text-base"></i>
                     Download in PDF format
                   </li>
                 </ul>
-                <button 
-                  pButton 
-                  label="Create CV" 
+                <button
+                  pButton
+                  label="Create CV"
                   icon="pi pi-plus"
                   iconPos="right"
-                  class="bg-aman-accent hover:bg-aman-accent-hover text-white px-6 py-2.5 rounded-lg font-semibold text-sm shadow-sm hover:shadow-md transition-all duration-200">
-                </button>
+                  class="bg-aman-accent hover:bg-aman-accent-hover text-white px-6 py-2.5 rounded-lg font-semibold text-sm shadow-sm hover:shadow-md transition-all duration-200"
+                ></button>
               </div>
               <div class="ml-0 md:ml-8 flex-shrink-0">
-                <div class="w-32 h-24 md:w-48 md:h-32 bg-aman-accent/10 dark:bg-aman-accent/20 rounded-xl flex items-center justify-center border border-aman-accent/20 shadow-sm">
+                <div
+                  class="w-32 h-24 md:w-48 md:h-32 bg-aman-accent/10 dark:bg-aman-accent/20 rounded-xl flex items-center justify-center border border-aman-accent/20 shadow-sm"
+                >
                   <i class="pi pi-file-pdf text-3xl md:text-4xl text-aman-accent"></i>
                 </div>
               </div>
@@ -484,41 +743,69 @@
         <!-- Companies Hiring -->
         <p-card>
           <ng-template pTemplate="header">
-            <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 px-6 py-5 border-b border-gray-200 dark:border-aman-border-dark">
-              <h2 class="text-xl md:text-2xl font-bold text-aman-text-primary dark:text-aman-text-primary-dark">Companies hiring for</h2>
-              <p-dropdown 
-                [options]="['Full Stack Developer', 'Frontend Developer', 'Backend Developer', 'DevOps Engineer']"
+            <div
+              class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 px-6 py-5 border-b border-gray-200 dark:border-aman-border-dark"
+            >
+              <h2
+                class="text-xl md:text-2xl font-bold text-aman-text-primary dark:text-aman-text-primary-dark"
+              >
+                Companies hiring for
+              </h2>
+              <p-dropdown
+                [options]="[
+                  'Full Stack Developer',
+                  'Frontend Developer',
+                  'Backend Developer',
+                  'DevOps Engineer'
+                ]"
                 placeholder="Full Stack Developer"
-                styleClass="w-full sm:w-48 modern-search-dropdown">
+                styleClass="w-full sm:w-48 modern-search-dropdown"
+              >
               </p-dropdown>
             </div>
           </ng-template>
-          
+
           <div class="p-6">
             <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
               @for (company of companiesHiring; track company.name) {
-                <div class="company-hiring-card-modern bg-white dark:bg-aman-surface-dark border border-gray-200 dark:border-aman-border-dark rounded-xl p-4 hover:shadow-md hover:border-aman-accent/30 transition-all duration-300 cursor-pointer">
-                  <div class="flex items-center mb-3">
-                    <div class="w-12 h-12 bg-aman-accent/10 dark:bg-aman-accent/20 rounded-lg flex items-center justify-center mr-3 flex-shrink-0">
-                      <span class="text-xs font-bold text-aman-accent">{{ company.name.split(' ')[0].substring(0, 3).toUpperCase() }}</span>
-                    </div>
-                    <div class="min-w-0 flex-1">
-                      <h3 class="font-semibold text-sm text-aman-text-primary dark:text-aman-text-primary-dark truncate">{{ company.name }}</h3>
-                      <p class="text-xs text-aman-text-secondary dark:text-aman-text-secondary-dark truncate">{{ formatIndustry(company.industry) }}</p>
-                    </div>
+              <div
+                class="company-hiring-card-modern bg-white dark:bg-aman-surface-dark border border-gray-200 dark:border-aman-border-dark rounded-xl p-4 hover:shadow-md hover:border-aman-accent/30 transition-all duration-300 cursor-pointer"
+              >
+                <div class="flex items-center mb-3">
+                  <div
+                    class="w-12 h-12 bg-aman-accent/10 dark:bg-aman-accent/20 rounded-lg flex items-center justify-center mr-3 flex-shrink-0"
+                  >
+                    <span class="text-xs font-bold text-aman-accent">{{
+                      company.name.split(' ')[0].substring(0, 3).toUpperCase()
+                    }}</span>
                   </div>
-                  <p class="text-xs text-aman-text-secondary dark:text-aman-text-secondary-dark mb-3 flex items-center">
-                    <i class="pi pi-map-marker mr-1.5 text-aman-accent text-xs"></i>
-                    {{ company.location }}
-                  </p>
-                  <button 
-                    pButton 
-                    label="View Jobs" 
-                    size="small"
-                    [outlined]="true"
-                    class="w-full border-aman-accent text-aman-accent hover:bg-aman-accent hover:text-white text-sm py-2 rounded-lg font-semibold transition-all duration-200">
-                  </button>
+                  <div class="min-w-0 flex-1">
+                    <h3
+                      class="font-semibold text-sm text-aman-text-primary dark:text-aman-text-primary-dark truncate"
+                    >
+                      {{ company.name }}
+                    </h3>
+                    <p
+                      class="text-xs text-aman-text-secondary dark:text-aman-text-secondary-dark truncate"
+                    >
+                      {{ formatIndustry(company.industry) }}
+                    </p>
+                  </div>
                 </div>
+                <p
+                  class="text-xs text-aman-text-secondary dark:text-aman-text-secondary-dark mb-3 flex items-center"
+                >
+                  <i class="pi pi-map-marker mr-1.5 text-aman-accent text-xs"></i>
+                  {{ company.location }}
+                </p>
+                <button
+                  pButton
+                  label="View Jobs"
+                  size="small"
+                  [outlined]="true"
+                  class="w-full border-aman-accent text-aman-accent hover:bg-aman-accent hover:text-white text-sm py-2 rounded-lg font-semibold transition-all duration-200"
+                ></button>
+              </div>
               }
             </div>
           </div>
@@ -528,51 +815,77 @@
         <div class="grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-6">
           <p-card>
             <ng-template pTemplate="header">
-              <div class="flex justify-between items-center px-5 py-4 border-b border-gray-200 dark:border-aman-border-dark">
-                <h3 class="text-base md:text-lg font-bold text-aman-text-primary dark:text-aman-text-primary-dark">Featured Employers</h3>
-                <button 
-                  pButton 
-                  label="View All" 
+              <div
+                class="flex justify-between items-center px-5 py-4 border-b border-gray-200 dark:border-aman-border-dark"
+              >
+                <h3
+                  class="text-base md:text-lg font-bold text-aman-text-primary dark:text-aman-text-primary-dark"
+                >
+                  Featured Employers
+                </h3>
+                <button
+                  pButton
+                  label="View All"
                   [text]="true"
                   size="small"
-                  class="text-aman-accent hover:text-aman-accent-hover text-xs font-semibold">
-                </button>
+                  class="text-aman-accent hover:text-aman-accent-hover text-xs font-semibold"
+                ></button>
               </div>
             </ng-template>
-            
+
             <div class="p-4 md:p-5">
               <div class="space-y-1">
                 @for (employer of featuredEmployers; track employer) {
-                  <div class="flex items-center justify-between py-2.5 px-3 hover:bg-gray-50 dark:hover:bg-aman-surface-dark cursor-pointer rounded-lg transition-colors group featured-item-modern">
-                    <span class="text-sm text-aman-text-primary dark:text-aman-text-primary-dark group-hover:text-aman-accent transition-colors truncate pr-2">{{ employer }}</span>
-                    <i class="pi pi-arrow-right text-xs text-aman-text-secondary dark:text-aman-text-secondary-dark group-hover:text-aman-accent transition-colors flex-shrink-0"></i>
-                  </div>
+                <div
+                  class="flex items-center justify-between py-2.5 px-3 hover:bg-gray-50 dark:hover:bg-aman-surface-dark cursor-pointer rounded-lg transition-colors group featured-item-modern"
+                >
+                  <span
+                    class="text-sm text-aman-text-primary dark:text-aman-text-primary-dark group-hover:text-aman-accent transition-colors truncate pr-2"
+                    >{{ employer }}</span
+                  >
+                  <i
+                    class="pi pi-arrow-right text-xs text-aman-text-secondary dark:text-aman-text-secondary-dark group-hover:text-aman-accent transition-colors flex-shrink-0"
+                  ></i>
+                </div>
                 }
               </div>
             </div>
           </p-card>
-          
+
           <p-card>
             <ng-template pTemplate="header">
-              <div class="flex justify-between items-center px-5 py-4 border-b border-gray-200 dark:border-aman-border-dark">
-                <h3 class="text-base md:text-lg font-bold text-aman-text-primary dark:text-aman-text-primary-dark">Featured Consultants</h3>
-                <button 
-                  pButton 
-                  label="View All" 
+              <div
+                class="flex justify-between items-center px-5 py-4 border-b border-gray-200 dark:border-aman-border-dark"
+              >
+                <h3
+                  class="text-base md:text-lg font-bold text-aman-text-primary dark:text-aman-text-primary-dark"
+                >
+                  Featured Consultants
+                </h3>
+                <button
+                  pButton
+                  label="View All"
                   [text]="true"
                   size="small"
-                  class="text-aman-accent hover:text-aman-accent-hover text-xs font-semibold">
-                </button>
+                  class="text-aman-accent hover:text-aman-accent-hover text-xs font-semibold"
+                ></button>
               </div>
             </ng-template>
-            
+
             <div class="p-4 md:p-5">
               <div class="space-y-1">
                 @for (consultant of featuredConsultants; track consultant) {
-                  <div class="flex items-center justify-between py-2.5 px-3 hover:bg-gray-50 dark:hover:bg-aman-surface-dark cursor-pointer rounded-lg transition-colors group featured-item-modern">
-                    <span class="text-sm text-aman-text-primary dark:text-aman-text-primary-dark group-hover:text-aman-accent transition-colors truncate pr-2">{{ consultant }}</span>
-                    <i class="pi pi-arrow-right text-xs text-aman-text-secondary dark:text-aman-text-secondary-dark group-hover:text-aman-accent transition-colors flex-shrink-0"></i>
-                  </div>
+                <div
+                  class="flex items-center justify-between py-2.5 px-3 hover:bg-gray-50 dark:hover:bg-aman-surface-dark cursor-pointer rounded-lg transition-colors group featured-item-modern"
+                >
+                  <span
+                    class="text-sm text-aman-text-primary dark:text-aman-text-primary-dark group-hover:text-aman-accent transition-colors truncate pr-2"
+                    >{{ consultant }}</span
+                  >
+                  <i
+                    class="pi pi-arrow-right text-xs text-aman-text-secondary dark:text-aman-text-secondary-dark group-hover:text-aman-accent transition-colors flex-shrink-0"
+                  ></i>
+                </div>
                 }
               </div>
             </div>
@@ -582,111 +895,173 @@
         <!-- Employer's View of Profile -->
         <p-card>
           <ng-template pTemplate="header">
-            <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 px-6 py-5 border-b border-gray-200 dark:border-aman-border-dark">
-              <h2 class="text-xl md:text-2xl font-bold text-aman-text-primary dark:text-aman-text-primary-dark">Employer's View Of My Profile</h2>
-              <button 
-                pButton 
-                label="See Full View" 
+            <div
+              class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 px-6 py-5 border-b border-gray-200 dark:border-aman-border-dark"
+            >
+              <h2
+                class="text-xl md:text-2xl font-bold text-aman-text-primary dark:text-aman-text-primary-dark"
+              >
+                Employer's View Of My Profile
+              </h2>
+              <button
+                pButton
+                label="See Full View"
                 [text]="true"
-                class="text-aman-accent hover:text-aman-accent-hover text-sm font-semibold">
-              </button>
+                class="text-aman-accent hover:text-aman-accent-hover text-sm font-semibold"
+              ></button>
             </div>
           </ng-template>
-          
+
           <div class="p-6">
             <div class="flex flex-col sm:flex-row items-start gap-6 mb-6">
               <div class="flex-shrink-0">
                 @if (getProfilePhotoUrl()) {
-                  <img 
-                    [src]="getProfilePhotoUrl()" 
-                    [alt]="getFullName()"
-                    class="w-16 h-16 rounded-full border-2 border-gray-200 dark:border-aman-border-dark shadow-md object-cover"
-                    (error)="onImageError($event)">
+                <img
+                  [src]="getProfilePhotoUrl()"
+                  [alt]="getFullName()"
+                  class="w-16 h-16 rounded-full border-2 border-gray-200 dark:border-aman-border-dark shadow-md object-cover"
+                  (error)="onImageError($event)"
+                />
                 } @else {
-                  <div class="w-16 h-16 rounded-full border-2 border-gray-200 dark:border-aman-border-dark shadow-md bg-aman-accent flex items-center justify-center">
-                    <span class="text-white text-lg font-bold">{{ getUserInitials() }}</span>
-                  </div>
+                <div
+                  class="w-16 h-16 rounded-full border-2 border-gray-200 dark:border-aman-border-dark shadow-md bg-aman-accent flex items-center justify-center"
+                >
+                  <span class="text-white text-lg font-bold">{{ getUserInitials() }}</span>
+                </div>
                 }
               </div>
               <div class="flex-1 min-w-0">
-                <h3 class="text-base md:text-lg font-semibold mb-3 text-aman-text-primary dark:text-aman-text-primary-dark">
-                  {{ user()?.name }} - 
-                  @if (hasWorkExperience() && getFirstWorkExperience()) {
-                    Former {{ formatJobTitle(getFirstWorkExperience().job_title || getFirstWorkExperience().position) }} 
-                    ({{ getFirstWorkExperience().duration || 'N/A' }})
-                  } @else {
-                    Professional
-                  }
+                <h3
+                  class="text-base md:text-lg font-semibold mb-3 text-aman-text-primary dark:text-aman-text-primary-dark"
+                >
+                  {{ user()?.name }} - @if (hasWorkExperience() && getFirstWorkExperience()) {
+                  Former
+                  {{
+                    formatJobTitle(
+                      getFirstWorkExperience().job_title || getFirstWorkExperience().position
+                    )
+                  }}
+                  ({{ getFirstWorkExperience().duration || 'N/A' }}) } @else { Professional }
                 </h3>
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-3 mb-4">
                   @if (hasWorkExperience() && getFirstWorkExperience()) {
-                    <div class="flex items-start">
-                      <i class="pi pi-building mr-2 text-aman-accent mt-0.5 flex-shrink-0"></i>
-                      <div>
-                        <p class="text-xs text-aman-text-secondary dark:text-aman-text-secondary-dark mb-0.5">Previous Employer</p>
-                        <p class="text-sm text-aman-text-primary dark:text-aman-text-primary-dark font-medium">{{ getFirstWorkExperience().company_name || getFirstWorkExperience().company }}</p>
-                      </div>
+                  <div class="flex items-start">
+                    <i class="pi pi-building mr-2 text-aman-accent mt-0.5 flex-shrink-0"></i>
+                    <div>
+                      <p
+                        class="text-xs text-aman-text-secondary dark:text-aman-text-secondary-dark mb-0.5"
+                      >
+                        Previous Employer
+                      </p>
+                      <p
+                        class="text-sm text-aman-text-primary dark:text-aman-text-primary-dark font-medium"
+                      >
+                        {{
+                          getFirstWorkExperience().company_name || getFirstWorkExperience().company
+                        }}
+                      </p>
                     </div>
+                  </div>
                   }
                   <div class="flex items-start">
                     <i class="pi pi-map-marker mr-2 text-aman-accent mt-0.5 flex-shrink-0"></i>
                     <div>
-                      <p class="text-xs text-aman-text-secondary dark:text-aman-text-secondary-dark mb-0.5">Location</p>
-                      <p class="text-sm text-aman-text-primary dark:text-aman-text-primary-dark font-medium">{{ profile()?.personal_information?.location || 'Not specified' }}</p>
+                      <p
+                        class="text-xs text-aman-text-secondary dark:text-aman-text-secondary-dark mb-0.5"
+                      >
+                        Location
+                      </p>
+                      <p
+                        class="text-sm text-aman-text-primary dark:text-aman-text-primary-dark font-medium"
+                      >
+                        {{ profile()?.personal_information?.location || 'Not specified' }}
+                      </p>
                     </div>
                   </div>
                   <div class="flex items-start">
                     <i class="pi pi-dollar mr-2 text-aman-accent mt-0.5 flex-shrink-0"></i>
                     <div>
-                      <p class="text-xs text-aman-text-secondary dark:text-aman-text-secondary-dark mb-0.5">Monthly salary</p>
-                      <p class="text-sm text-aman-text-primary dark:text-aman-text-primary-dark font-medium">{{ profile()?.job_preferences?.expected_salary || 'Not specified' }}</p>
+                      <p
+                        class="text-xs text-aman-text-secondary dark:text-aman-text-secondary-dark mb-0.5"
+                      >
+                        Monthly salary
+                      </p>
+                      <p
+                        class="text-sm text-aman-text-primary dark:text-aman-text-primary-dark font-medium"
+                      >
+                        {{ profile()?.job_preferences?.expected_salary || 'Not specified' }}
+                      </p>
                     </div>
                   </div>
                   <div class="flex items-start">
                     <i class="pi pi-globe mr-2 text-aman-accent mt-0.5 flex-shrink-0"></i>
                     <div>
-                      <p class="text-xs text-aman-text-secondary dark:text-aman-text-secondary-dark mb-0.5">Languages</p>
-                      <p class="text-sm text-aman-text-primary dark:text-aman-text-primary-dark font-medium">{{ formatLanguages(profile()?.personal_information?.languages) }}</p>
+                      <p
+                        class="text-xs text-aman-text-secondary dark:text-aman-text-secondary-dark mb-0.5"
+                      >
+                        Languages
+                      </p>
+                      <p
+                        class="text-sm text-aman-text-primary dark:text-aman-text-primary-dark font-medium"
+                      >
+                        {{ formatLanguages(profile()?.personal_information?.languages) }}
+                      </p>
                     </div>
                   </div>
                 </div>
                 <div class="mb-4">
-                  <p class="text-sm font-semibold mb-2 text-aman-text-primary dark:text-aman-text-primary-dark">Keywords:</p>
+                  <p
+                    class="text-sm font-semibold mb-2 text-aman-text-primary dark:text-aman-text-primary-dark"
+                  >
+                    Keywords:
+                  </p>
                   <div class="flex flex-wrap gap-2">
-                    @if (hasSkills()) {
-                      @for (skill of getSkills().slice(0, 8); track skill) {
-                        <p-tag [value]="formatSkill(skill)" severity="secondary" styleClass="text-xs bg-aman-accent/10 text-aman-accent border border-aman-accent/20"></p-tag>
-                      }
-                    } @else {
-                      <span class="text-sm text-aman-text-secondary dark:text-aman-text-secondary-dark">No skills added yet</span>
+                    @if (hasSkills()) { @for (skill of getSkills().slice(0, 8); track skill) {
+                    <p-tag
+                      [value]="formatSkill(skill)"
+                      severity="secondary"
+                      styleClass="text-xs bg-aman-accent/10 text-aman-accent border border-aman-accent/20"
+                    ></p-tag>
+                    } } @else {
+                    <span
+                      class="text-sm text-aman-text-secondary dark:text-aman-text-secondary-dark"
+                      >No skills added yet</span
+                    >
                     }
                   </div>
                 </div>
-                <div class="flex flex-wrap gap-4 text-xs text-aman-text-secondary dark:text-aman-text-secondary-dark">
+                <div
+                  class="flex flex-wrap gap-4 text-xs text-aman-text-secondary dark:text-aman-text-secondary-dark"
+                >
                   <span class="flex items-center">
                     <i class="pi pi-clock mr-1.5 text-aman-accent"></i>
-                    Last Active: {{ user()?.updated_at | date:'dd MMM yy' }}
+                    Last Active: {{ user()?.updated_at | date : 'dd MMM yy' }}
                   </span>
                   <span class="flex items-center">
                     <i class="pi pi-calendar mr-1.5 text-aman-accent"></i>
-                    Last Modified: {{ profile()?.updated_at | date:'dd MMM yy' }}
+                    Last Modified: {{ profile()?.updated_at | date : 'dd MMM yy' }}
                   </span>
                 </div>
               </div>
             </div>
-            
-            <div class="p-4 bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-900/30 rounded-xl">
+
+            <div
+              class="p-4 bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-900/30 rounded-xl"
+            >
               <p class="text-sm text-green-800 dark:text-green-300 mb-3 flex items-start">
-                <i class="pi pi-check-circle mr-2 text-green-600 dark:text-green-400 mt-0.5 flex-shrink-0"></i>
-                Ensure that you have filled all your details correctly and the employer sees updated information.
+                <i
+                  class="pi pi-check-circle mr-2 text-green-600 dark:text-green-400 mt-0.5 flex-shrink-0"
+                ></i>
+                Ensure that you have filled all your details correctly and the employer sees updated
+                information.
               </p>
-              <button 
-                pButton 
-                label="View & Update Profile" 
+              <button
+                pButton
+                label="View & Update Profile"
                 [text]="true"
                 routerLink="/worker/profile"
-                class="text-aman-accent hover:text-aman-accent-hover text-sm font-semibold">
-              </button>
+                class="text-aman-accent hover:text-aman-accent-hover text-sm font-semibold"
+              ></button>
             </div>
           </div>
         </p-card>
@@ -694,161 +1069,269 @@
         <!-- Job Hunt Tools -->
         <div class="grid grid-cols-1 md:grid-cols-3 gap-4 md:gap-6">
           @for (tool of jobHuntTools; track tool.title) {
-            <p-card class="job-hunt-tool-modern">
-              <div class="p-5 md:p-6 text-center">
-                <div class="w-16 h-16 bg-aman-accent/10 dark:bg-aman-accent/20 rounded-xl flex items-center justify-center mx-auto mb-4 group-hover:bg-aman-accent/20 dark:group-hover:bg-aman-accent/30 transition-colors">
-                  <i [class]="tool.icon + ' text-2xl md:text-3xl text-aman-accent'"></i>
-                </div>
-                <h3 class="text-base md:text-lg font-semibold mb-2 text-aman-text-primary dark:text-aman-text-primary-dark">{{ tool.title }}</h3>
-                <p class="text-xs md:text-sm text-aman-text-secondary dark:text-aman-text-secondary-dark mb-4 leading-relaxed">{{ tool.description }}</p>
-                <button 
-                  pButton 
-                  [label]="tool.action" 
-                  [outlined]="true"
-                  class="w-full border-aman-accent text-aman-accent hover:bg-aman-accent hover:text-white text-sm py-2 rounded-lg font-semibold transition-all duration-200">
-                </button>
+          <p-card class="job-hunt-tool-modern">
+            <div class="p-5 md:p-6 text-center">
+              <div
+                class="w-16 h-16 bg-aman-accent/10 dark:bg-aman-accent/20 rounded-xl flex items-center justify-center mx-auto mb-4 group-hover:bg-aman-accent/20 dark:group-hover:bg-aman-accent/30 transition-colors"
+              >
+                <i [class]="tool.icon + ' text-2xl md:text-3xl text-aman-accent'"></i>
               </div>
-            </p-card>
+              <h3
+                class="text-base md:text-lg font-semibold mb-2 text-aman-text-primary dark:text-aman-text-primary-dark"
+              >
+                {{ tool.title }}
+              </h3>
+              <p
+                class="text-xs md:text-sm text-aman-text-secondary dark:text-aman-text-secondary-dark mb-4 leading-relaxed"
+              >
+                {{ tool.description }}
+              </p>
+              <button
+                pButton
+                [label]="tool.action"
+                [outlined]="true"
+                class="w-full border-aman-accent text-aman-accent hover:bg-aman-accent hover:text-white text-sm py-2 rounded-lg font-semibold transition-all duration-200"
+              ></button>
+            </div>
+          </p-card>
           }
         </div>
       </div>
 
       <!-- Right Column (1/4 width) -->
       <div class="space-y-6">
-        
         <!-- Modern Profile Summary Card -->
-        <div class="bg-white dark:bg-aman-surface-dark rounded-2xl shadow-sm border border-gray-200 dark:border-aman-border-dark overflow-hidden">
-          <div class="bg-gradient-to-br from-aman-accent/5 to-aman-accent/10 dark:from-aman-accent/10 dark:to-aman-accent/15 p-6 text-center">
+        <div
+          class="bg-white dark:bg-aman-surface-dark rounded-2xl shadow-sm border border-gray-200 dark:border-aman-border-dark overflow-hidden"
+        >
+          <div
+            class="bg-gradient-to-br from-aman-accent/5 to-aman-accent/10 dark:from-aman-accent/10 dark:to-aman-accent/15 p-6 text-center"
+          >
             <div class="relative inline-block mb-4">
               @if (getProfilePhotoUrl()) {
-                <img 
-                  [src]="getProfilePhotoUrl()" 
-                  [alt]="getFullName()"
-                    class="w-20 h-20 rounded-full border-2 border-white dark:border-aman-border-dark shadow-md object-cover"
-                  (error)="onImageError($event)">
-                <div class="absolute -bottom-1 -right-1 w-6 h-6 bg-green-500 rounded-full border-2 border-white dark:border-aman-surface-dark flex items-center justify-center shadow-sm">
-                  <i class="pi pi-check text-white text-xs"></i>
-                </div>
+              <img
+                [src]="getProfilePhotoUrl()"
+                [alt]="getFullName()"
+                class="w-20 h-20 rounded-full border-2 border-white dark:border-aman-border-dark shadow-md object-cover"
+                (error)="onImageError($event)"
+              />
+              <div
+                class="absolute -bottom-1 -right-1 w-6 h-6 bg-green-500 rounded-full border-2 border-white dark:border-aman-surface-dark flex items-center justify-center shadow-sm"
+              >
+                <i class="pi pi-check text-white text-xs"></i>
+              </div>
               } @else {
-                <div class="w-20 h-20 rounded-full border-2 border-white dark:border-aman-border-dark shadow-md bg-aman-accent flex items-center justify-center">
-                  <span class="text-white text-xl font-bold">{{ getUserInitials() }}</span>
-                </div>
-                <div class="absolute -bottom-1 -right-1 w-6 h-6 bg-aman-accent rounded-full border-2 border-white dark:border-aman-surface-dark flex items-center justify-center cursor-pointer hover:bg-aman-accent-hover transition-colors shadow-sm" (click)="onUploadPhoto()">
-                  <i class="pi pi-camera text-white text-xs"></i>
-                </div>
+              <div
+                class="w-20 h-20 rounded-full border-2 border-white dark:border-aman-border-dark shadow-md bg-aman-accent flex items-center justify-center"
+              >
+                <span class="text-white text-xl font-bold">{{ getUserInitials() }}</span>
+              </div>
+              <div
+                class="absolute -bottom-1 -right-1 w-6 h-6 bg-aman-accent rounded-full border-2 border-white dark:border-aman-surface-dark flex items-center justify-center cursor-pointer hover:bg-aman-accent-hover transition-colors shadow-sm"
+                (click)="onUploadPhoto()"
+              >
+                <i class="pi pi-camera text-white text-xs"></i>
+              </div>
               }
             </div>
-            <h3 class="text-lg font-bold mb-1 text-aman-text-primary dark:text-aman-text-primary-dark">{{ getFullName() }}</h3>
-            <p class="text-sm text-aman-text-secondary dark:text-aman-text-secondary-dark">{{ getProfession() }}</p>
+            <h3
+              class="text-lg font-bold mb-1 text-aman-text-primary dark:text-aman-text-primary-dark"
+            >
+              {{ getFullName() }}
+            </h3>
+            <p class="text-sm text-aman-text-secondary dark:text-aman-text-secondary-dark">
+              {{ getProfession() }}
+            </p>
           </div>
-          
+
           <div class="p-6 theme-surface">
-            
             <!-- Profile Completion Progress -->
             <div class="mb-6">
               <div class="flex justify-between items-center mb-2">
-                <span class="text-sm font-semibold text-aman-text-primary dark:text-aman-text-primary-dark">Profile Completion</span>
-                <span class="text-sm font-bold text-aman-accent">{{ getProfileCompletionPercentage() }}%</span>
+                <span
+                  class="text-sm font-semibold text-aman-text-primary dark:text-aman-text-primary-dark"
+                  >Profile Completion</span
+                >
+                <span class="text-sm font-bold text-aman-accent"
+                  >{{ getProfileCompletionPercentage() }}%</span
+                >
               </div>
-              <div class="w-full bg-gray-200 dark:bg-aman-border-dark rounded-full h-2.5 mb-2 overflow-hidden">
-                <div class="bg-gradient-to-r from-aman-accent to-aman-accent-hover h-2.5 rounded-full transition-all duration-500 ease-out" 
-                     [style.width.%]="getProfileCompletionPercentage()"></div>
+              <div
+                class="w-full bg-gray-200 dark:bg-aman-border-dark rounded-full h-2.5 mb-2 overflow-hidden"
+              >
+                <div
+                  class="bg-gradient-to-r from-aman-accent to-aman-accent-hover h-2.5 rounded-full transition-all duration-500 ease-out"
+                  [style.width.%]="getProfileCompletionPercentage()"
+                ></div>
               </div>
-              <p class="text-xs text-aman-text-secondary dark:text-aman-text-secondary-dark">Updated {{ user()?.updated_at | date:'MMM dd' }}</p>
+              <p class="text-xs text-aman-text-secondary dark:text-aman-text-secondary-dark">
+                Updated {{ user()?.updated_at | date : 'MMM dd' }}
+              </p>
             </div>
-            
+
             <!-- Email Verification -->
-            <div class="mb-4 p-4 bg-gray-50 dark:bg-aman-surface-dark rounded-xl border border-gray-200 dark:border-aman-border-dark">
+            <div
+              class="mb-4 p-4 bg-gray-50 dark:bg-aman-surface-dark rounded-xl border border-gray-200 dark:border-aman-border-dark"
+            >
               <div class="flex items-center justify-between">
                 <div class="flex items-center min-w-0 flex-1">
                   <i class="pi pi-envelope mr-3 text-aman-accent flex-shrink-0"></i>
                   <div class="min-w-0 flex-1">
-                    <p class="text-sm font-medium text-aman-text-primary dark:text-aman-text-primary-dark">Email</p>
-                    <p class="text-xs text-aman-text-secondary dark:text-aman-text-secondary-dark truncate">{{ user()?.email }}</p>
+                    <p
+                      class="text-sm font-medium text-aman-text-primary dark:text-aman-text-primary-dark"
+                    >
+                      Email
+                    </p>
+                    <p
+                      class="text-xs text-aman-text-secondary dark:text-aman-text-secondary-dark truncate"
+                    >
+                      {{ user()?.email }}
+                    </p>
                   </div>
                 </div>
-                <button 
-                  pButton 
-                  label="Verify" 
+                <button
+                  pButton
+                  label="Verify"
                   [text]="true"
                   size="small"
-                  class="text-aman-accent hover:bg-aman-accent/10 hover:text-aman-accent-hover px-3 py-1 rounded-lg text-xs font-semibold ml-2 flex-shrink-0">
-                </button>
+                  class="text-aman-accent hover:bg-aman-accent/10 hover:text-aman-accent-hover px-3 py-1 rounded-lg text-xs font-semibold ml-2 flex-shrink-0"
+                ></button>
               </div>
             </div>
-            
+
             <!-- CV Upload Section -->
-            <div class="mb-6 p-4 bg-gray-50 dark:bg-aman-surface-dark rounded-xl border border-gray-200 dark:border-aman-border-dark">
+            <div
+              class="mb-6 p-4 bg-gray-50 dark:bg-aman-surface-dark rounded-xl border border-gray-200 dark:border-aman-border-dark"
+            >
               <div class="flex items-center justify-between">
                 <div class="flex items-center min-w-0 flex-1">
                   <i class="pi pi-file mr-3 text-aman-accent flex-shrink-0"></i>
                   <div class="min-w-0 flex-1">
-                    <p class="text-sm font-medium text-aman-text-primary dark:text-aman-text-primary-dark">CV/Resume</p>
+                    <p
+                      class="text-sm font-medium text-aman-text-primary dark:text-aman-text-primary-dark"
+                    >
+                      CV/Resume
+                    </p>
                     @if (hasCV()) {
-                      <p class="text-xs text-green-600 dark:text-green-400 font-semibold flex items-center">
-                        <i class="pi pi-check-circle mr-1"></i>Uploaded
-                      </p>
+                    <p
+                      class="text-xs text-green-600 dark:text-green-400 font-semibold flex items-center"
+                    >
+                      <i class="pi pi-check-circle mr-1"></i>Uploaded
+                    </p>
                     } @else {
-                      <p class="text-xs text-red-600 dark:text-red-400 font-semibold flex items-center">
-                        <i class="pi pi-times-circle mr-1"></i>Missing
-                      </p>
+                    <p
+                      class="text-xs text-red-600 dark:text-red-400 font-semibold flex items-center"
+                    >
+                      <i class="pi pi-times-circle mr-1"></i>Missing
+                    </p>
                     }
                   </div>
                 </div>
-                  <button 
-                    pButton 
-                  [label]="hasCV() ? 'Update' : 'Upload'" 
-                    [text]="true"
-                    size="small"
+                <button
+                  pButton
+                  [label]="hasCV() ? 'Update' : 'Upload'"
+                  [text]="true"
+                  size="small"
                   class="text-aman-accent hover:bg-aman-accent/10 hover:text-aman-accent-hover px-3 py-1 rounded-lg text-xs font-semibold ml-2 flex-shrink-0"
-                    (click)="onUploadCV()">
-                  </button>
+                  (click)="onUploadCV()"
+                ></button>
               </div>
             </div>
-            
+
             <!-- View & Edit Profile Button -->
-            <button 
-              pButton 
-              label="View & Edit Profile" 
+            <button
+              pButton
+              label="View & Edit Profile"
               routerLink="/worker/profile"
-              class="w-full mb-6 bg-aman-accent hover:bg-aman-accent-hover text-white py-2.5 rounded-lg font-semibold text-sm shadow-sm hover:shadow-md transition-all duration-200">
-            </button>
-            
+              class="w-full mb-6 bg-aman-accent hover:bg-aman-accent-hover text-white py-2.5 rounded-lg font-semibold text-sm shadow-sm hover:shadow-md transition-all duration-200"
+            ></button>
+
             <!-- Visibility to Employers Section -->
             <div class="border-t border-gray-200 dark:border-aman-border-dark pt-6">
-              <h4 class="text-base md:text-lg font-bold text-aman-text-primary dark:text-aman-text-primary-dark mb-2">Profile Visibility</h4>
-              <p class="text-xs md:text-sm text-aman-text-secondary dark:text-aman-text-secondary-dark mb-6">Your performance on Amaniya platform</p>
-              
+              <h4
+                class="text-base md:text-lg font-bold text-aman-text-primary dark:text-aman-text-primary-dark mb-2"
+              >
+                Profile Visibility
+              </h4>
+              <p
+                class="text-xs md:text-sm text-aman-text-secondary dark:text-aman-text-secondary-dark mb-6"
+              >
+                Your performance on Amaniya platform
+              </p>
+
               <!-- Metrics -->
               <div class="grid grid-cols-2 gap-3 mb-6">
-                <div class="text-center p-4 bg-gray-50 dark:bg-aman-surface-dark rounded-xl border border-gray-200 dark:border-aman-border-dark">
-                  <div class="text-xl md:text-2xl font-bold text-aman-accent mb-1">{{ getSearchAppearances() }}</div>
-                  <div class="text-xs text-aman-text-secondary dark:text-aman-text-secondary-dark font-medium">Search Appearances</div>
+                <div
+                  class="text-center p-4 bg-gray-50 dark:bg-aman-surface-dark rounded-xl border border-gray-200 dark:border-aman-border-dark"
+                >
+                  <div class="text-xl md:text-2xl font-bold text-aman-accent mb-1">
+                    {{ getSearchAppearances() }}
+                  </div>
+                  <div
+                    class="text-xs text-aman-text-secondary dark:text-aman-text-secondary-dark font-medium"
+                  >
+                    Search Appearances
+                  </div>
                 </div>
-                <div class="text-center p-4 bg-gray-50 dark:bg-aman-surface-dark rounded-xl border border-gray-200 dark:border-aman-border-dark">
-                  <div class="text-xl md:text-2xl font-bold text-green-600 dark:text-green-400 mb-1">{{ getEmployerActions() }}</div>
-                  <div class="text-xs text-aman-text-secondary dark:text-aman-text-secondary-dark font-medium">Employer Actions</div>
+                <div
+                  class="text-center p-4 bg-gray-50 dark:bg-aman-surface-dark rounded-xl border border-gray-200 dark:border-aman-border-dark"
+                >
+                  <div
+                    class="text-xl md:text-2xl font-bold text-green-600 dark:text-green-400 mb-1"
+                  >
+                    {{ getEmployerActions() }}
+                  </div>
+                  <div
+                    class="text-xs text-aman-text-secondary dark:text-aman-text-secondary-dark font-medium"
+                  >
+                    Employer Actions
+                  </div>
                 </div>
               </div>
-              
+
               <!-- Mini Chart -->
-              <div class="bg-gray-50 dark:bg-aman-surface-dark rounded-xl p-4 border border-gray-200 dark:border-aman-border-dark">
+              <div
+                class="bg-gray-50 dark:bg-aman-surface-dark rounded-xl p-4 border border-gray-200 dark:border-aman-border-dark"
+              >
                 <div class="flex justify-between items-center mb-3">
-                  <span class="text-xs md:text-sm font-semibold text-aman-text-primary dark:text-aman-text-primary-dark">Search Appearances Trend</span>
-                  <span class="text-xs text-aman-text-secondary dark:text-aman-text-secondary-dark">Last 3 months</span>
+                  <span
+                    class="text-xs md:text-sm font-semibold text-aman-text-primary dark:text-aman-text-primary-dark"
+                    >Search Appearances Trend</span
+                  >
+                  <span class="text-xs text-aman-text-secondary dark:text-aman-text-secondary-dark"
+                    >Last 3 months</span
+                  >
                 </div>
                 <div class="flex items-end justify-between h-14 md:h-16 gap-2">
                   <div class="flex flex-col items-center flex-1">
-                    <div class="w-full max-w-8 bg-gradient-to-t from-aman-accent to-aman-accent-hover rounded-t mb-2" style="height: 20%"></div>
-                    <span class="text-xs text-aman-text-secondary dark:text-aman-text-secondary-dark">Jul</span>
+                    <div
+                      class="w-full max-w-8 bg-gradient-to-t from-aman-accent to-aman-accent-hover rounded-t mb-2"
+                      style="height: 20%"
+                    ></div>
+                    <span
+                      class="text-xs text-aman-text-secondary dark:text-aman-text-secondary-dark"
+                      >Jul</span
+                    >
                   </div>
                   <div class="flex flex-col items-center flex-1">
-                    <div class="w-full max-w-8 bg-gradient-to-t from-aman-accent to-aman-accent-hover rounded-t mb-2" style="height: 15%"></div>
-                    <span class="text-xs text-aman-text-secondary dark:text-aman-text-secondary-dark">Aug</span>
+                    <div
+                      class="w-full max-w-8 bg-gradient-to-t from-aman-accent to-aman-accent-hover rounded-t mb-2"
+                      style="height: 15%"
+                    ></div>
+                    <span
+                      class="text-xs text-aman-text-secondary dark:text-aman-text-secondary-dark"
+                      >Aug</span
+                    >
                   </div>
                   <div class="flex flex-col items-center flex-1">
-                    <div class="w-full max-w-8 bg-gradient-to-t from-aman-accent to-aman-accent-hover rounded-t mb-2" style="height: 25%"></div>
-                    <span class="text-xs text-aman-text-secondary dark:text-aman-text-secondary-dark">Sep</span>
+                    <div
+                      class="w-full max-w-8 bg-gradient-to-t from-aman-accent to-aman-accent-hover rounded-t mb-2"
+                      style="height: 25%"
+                    ></div>
+                    <span
+                      class="text-xs text-aman-text-secondary dark:text-aman-text-secondary-dark"
+                      >Sep</span
+                    >
                   </div>
                 </div>
               </div>
@@ -860,20 +1343,31 @@
         <p-card>
           <ng-template pTemplate="header">
             <div class="px-5 py-4 border-b border-gray-200 dark:border-aman-border-dark">
-              <h3 class="text-base md:text-lg font-bold text-aman-text-primary dark:text-aman-text-primary-dark">Frequently Asked Questions</h3>
+              <h3
+                class="text-base md:text-lg font-bold text-aman-text-primary dark:text-aman-text-primary-dark"
+              >
+                Frequently Asked Questions
+              </h3>
             </div>
           </ng-template>
-          
+
           <div class="p-4 md:p-5">
             <div class="space-y-1">
               @for (faq of faqs; track faq.question) {
-                <div class="flex items-center justify-between py-2.5 px-3 hover:bg-gray-50 dark:hover:bg-aman-surface-dark cursor-pointer rounded-lg transition-colors group faq-item-modern">
-                  <div class="flex items-center min-w-0 flex-1">
-                    <i [class]="faq.icon + ' text-aman-accent mr-3 flex-shrink-0'"></i>
-                    <span class="text-sm text-aman-text-primary dark:text-aman-text-primary-dark group-hover:text-aman-accent transition-colors">{{ faq.question }}</span>
-                  </div>
-                  <i class="pi pi-chevron-down text-xs text-aman-text-secondary dark:text-aman-text-secondary-dark group-hover:text-aman-accent transition-colors flex-shrink-0 ml-2"></i>
+              <div
+                class="flex items-center justify-between py-2.5 px-3 hover:bg-gray-50 dark:hover:bg-aman-surface-dark cursor-pointer rounded-lg transition-colors group faq-item-modern"
+              >
+                <div class="flex items-center min-w-0 flex-1">
+                  <i [class]="faq.icon + ' text-aman-accent mr-3 flex-shrink-0'"></i>
+                  <span
+                    class="text-sm text-aman-text-primary dark:text-aman-text-primary-dark group-hover:text-aman-accent transition-colors"
+                    >{{ faq.question }}</span
+                  >
                 </div>
+                <i
+                  class="pi pi-chevron-down text-xs text-aman-text-secondary dark:text-aman-text-secondary-dark group-hover:text-aman-accent transition-colors flex-shrink-0 ml-2"
+                ></i>
+              </div>
               }
             </div>
           </div>
@@ -882,36 +1376,48 @@
         <!-- Poll -->
         <p-card>
           <div class="p-5 md:p-6">
-            <h3 class="text-base md:text-lg font-bold text-aman-text-primary dark:text-aman-text-primary-dark mb-3">YOUR OPINION MATTERS!</h3>
-            <p class="text-xs md:text-sm text-aman-text-secondary dark:text-aman-text-secondary-dark mb-4 leading-relaxed">
+            <h3
+              class="text-base md:text-lg font-bold text-aman-text-primary dark:text-aman-text-primary-dark mb-3"
+            >
+              YOUR OPINION MATTERS!
+            </h3>
+            <p
+              class="text-xs md:text-sm text-aman-text-secondary dark:text-aman-text-secondary-dark mb-4 leading-relaxed"
+            >
               Which element of salary negotiation is the most uncomfortable for you?
             </p>
-            
+
             <div class="space-y-2.5 mb-4">
               @for (option of pollOptions; track option) {
-                <div class="flex items-start group cursor-pointer poll-option-modern">
-                  <input 
-                    type="radio" 
-                    [id]="'poll-' + $index"
-                    name="poll"
-                    class="mt-1 mr-3 text-aman-accent focus:ring-aman-accent border-gray-300 dark:border-aman-border-dark">
-                  <label [for]="'poll-' + $index" class="text-xs md:text-sm text-aman-text-primary dark:text-aman-text-primary-dark cursor-pointer group-hover:text-aman-accent transition-colors flex-1">
-                    {{ option }}
-                  </label>
-                </div>
+              <div class="flex items-start group cursor-pointer poll-option-modern">
+                <input
+                  type="radio"
+                  [id]="'poll-' + $index"
+                  name="poll"
+                  class="mt-1 mr-3 text-aman-accent focus:ring-aman-accent border-gray-300 dark:border-aman-border-dark"
+                />
+                <label
+                  [for]="'poll-' + $index"
+                  class="text-xs md:text-sm text-aman-text-primary dark:text-aman-text-primary-dark cursor-pointer group-hover:text-aman-accent transition-colors flex-1"
+                >
+                  {{ option }}
+                </label>
+              </div>
               }
             </div>
-            
-            <div class="text-xs text-aman-text-secondary dark:text-aman-text-secondary-dark mb-4 flex items-center">
+
+            <div
+              class="text-xs text-aman-text-secondary dark:text-aman-text-secondary-dark mb-4 flex items-center"
+            >
               <i class="pi pi-users mr-2 text-aman-accent"></i>
               Total votes: 347
             </div>
-            <button 
-              pButton 
-              label="Submit your vote" 
+            <button
+              pButton
+              label="Submit your vote"
               size="small"
-              class="w-full bg-aman-accent hover:bg-aman-accent-hover text-white py-2.5 rounded-lg font-semibold text-sm shadow-sm hover:shadow-md transition-all duration-200">
-            </button>
+              class="w-full bg-aman-accent hover:bg-aman-accent-hover text-white py-2.5 rounded-lg font-semibold text-sm shadow-sm hover:shadow-md transition-all duration-200"
+            ></button>
           </div>
         </p-card>
       </div>
@@ -919,13 +1425,17 @@
 
     <!-- Mobile App Promotion -->
     <div class="mt-8">
-      <p-card class="bg-gradient-to-r from-yellow-50 to-yellow-100 text-gray-900 border border-yellow-200 amaniya-app-promotion">
+      <p-card
+        class="bg-gradient-to-r from-yellow-50 to-yellow-100 text-gray-900 border border-yellow-200 amaniya-app-promotion"
+      >
         <div class="p-8">
           <div class="flex flex-col lg:flex-row items-center justify-between">
             <div class="flex-1 text-center lg:text-left mb-6 lg:mb-0">
               <h2 class="text-3xl font-bold mb-4">Get access to 90k+ jobs on the Amaniya app</h2>
-              <p class="text-gray-600 text-lg mb-6">Get real-time job updates & new job notifications!</p>
-              
+              <p class="text-gray-600 text-lg mb-6">
+                Get real-time job updates & new job notifications!
+              </p>
+
               <div class="flex flex-col sm:flex-row gap-4 justify-center lg:justify-start">
                 <div class="flex items-center gap-3">
                   <div class="w-12 h-12 bg-yellow-500 rounded-lg flex items-center justify-center">
@@ -936,17 +1446,21 @@
                     <p class="text-xs text-gray-500">Download the app</p>
                   </div>
                 </div>
-                
+
                 <div class="flex gap-3">
-                  <button class="flex items-center gap-2 bg-yellow-500 text-white px-4 py-2 rounded-lg hover:bg-yellow-600 transition-colors">
+                  <button
+                    class="flex items-center gap-2 bg-yellow-500 text-white px-4 py-2 rounded-lg hover:bg-yellow-600 transition-colors"
+                  >
                     <i class="pi pi-google-play text-xl"></i>
                     <div class="text-left">
                       <p class="text-xs text-gray-200">GET IT ON</p>
                       <p class="text-sm font-semibold">Google Play</p>
                     </div>
                   </button>
-                  
-                  <button class="flex items-center gap-2 bg-yellow-500 text-white px-4 py-2 rounded-lg hover:bg-yellow-600 transition-colors">
+
+                  <button
+                    class="flex items-center gap-2 bg-yellow-500 text-white px-4 py-2 rounded-lg hover:bg-yellow-600 transition-colors"
+                  >
                     <i class="pi pi-apple text-xl"></i>
                     <div class="text-left">
                       <p class="text-xs text-gray-200">Download on the</p>
@@ -956,12 +1470,16 @@
                 </div>
               </div>
             </div>
-            
+
             <div class="flex gap-4">
-              <div class="w-32 h-48 bg-aman-surface dark:bg-aman-surface-dark rounded-lg shadow-lg flex items-center justify-center border border-aman-border dark:border-aman-border-dark">
+              <div
+                class="w-32 h-48 bg-aman-surface dark:bg-aman-surface-dark rounded-lg shadow-lg flex items-center justify-center border border-aman-border dark:border-aman-border-dark"
+              >
                 <i class="pi pi-mobile text-4xl text-gray-400"></i>
               </div>
-              <div class="w-32 h-48 bg-aman-surface dark:bg-aman-surface-dark rounded-lg shadow-lg flex items-center justify-center border border-aman-border dark:border-aman-border-dark">
+              <div
+                class="w-32 h-48 bg-aman-surface dark:bg-aman-surface-dark rounded-lg shadow-lg flex items-center justify-center border border-aman-border dark:border-aman-border-dark"
+              >
                 <i class="pi pi-mobile text-4xl text-gray-400"></i>
               </div>
             </div>

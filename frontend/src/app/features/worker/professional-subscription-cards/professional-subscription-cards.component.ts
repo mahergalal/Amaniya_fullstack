@@ -152,11 +152,69 @@ export class ProfessionalSubscriptionCardsComponent implements OnInit {
       return;
     }
 
-    this.selectedPlan.set(plan);
-    this.showPaymentMethodDialog.set(true);
+    // Create subscription request instead of opening payment dialog
+    this.createSubscriptionRequest(plan);
   }
 
+  async createSubscriptionRequest(plan: SubscriptionPlan): Promise<void> {
+    if (!plan) return;
+
+    this.isLoading.set(true);
+    try {
+      const response = await firstValueFrom(
+        this.subscriptionService.createSubscriptionRequest({
+          subscription_plan_id: plan.id
+        })
+      );
+
+      if (response.success) {
+        this.messageService.add({
+          severity: 'success',
+          summary: 'Request Submitted',
+          detail: `Your subscription request for ${plan.name} plan has been submitted successfully. Please wait for admin approval.`
+        });
+      } else {
+        throw new Error(response.message || 'Failed to create subscription request');
+      }
+    } catch (error: any) {
+      console.error('Subscription request error:', error);
+      
+      // Check if it's a duplicate request error
+      if (error.error?.message?.includes('already have a pending request')) {
+        this.messageService.add({
+          severity: 'warn',
+          summary: 'Request Already Exists',
+          detail: error.error.message
+        });
+        return;
+      }
+      
+      this.messageService.add({
+        severity: 'error',
+        summary: 'Request Failed',
+        detail: error.error?.message || 'Failed to submit subscription request. Please try again.'
+      });
+    } finally {
+      this.isLoading.set(false);
+    }
+  }
+
+  // Stub methods for commented-out payment dialogs (to prevent template errors)
+  // TODO: Uncomment when subscription payments are ready to use
   selectPaymentMethod(method: any): void {
+    // Stub - payment methods are commented out
+    console.log('Payment methods are disabled - using subscription requests instead');
+  }
+
+  processPayment(): void {
+    // Stub - payment processing is commented out
+    console.log('Payment processing is disabled - using subscription requests instead');
+  }
+
+  // TODO: Uncomment when subscription payments are ready to use
+  /*
+  // Full implementation of selectPaymentMethod (currently using stub above)
+  selectPaymentMethodFull(method: any): void {
     console.log('Payment method selected:', method);
     this.selectedPaymentMethod.set(method);
     this.showPaymentMethodDialog.set(false);
@@ -279,7 +337,10 @@ export class ProfessionalSubscriptionCardsComponent implements OnInit {
     }
   }
 
-  async processPayment(): Promise<void> {
+  // TODO: Uncomment when subscription payments are ready to use
+  /*
+  // Full implementation of processPayment (currently using stub above)
+  async processPaymentFull(): Promise<void> {
     console.log('🚨 FORM SUBMITTED! Processing payment...', {
       paymentMethod: this.selectedPaymentMethod()?.id,
       plan: this.selectedPlan()?.name,
@@ -324,7 +385,10 @@ export class ProfessionalSubscriptionCardsComponent implements OnInit {
       });
     }
   }
+  */
 
+  // TODO: Uncomment when subscription payments are ready to use
+  /*
   async processStripePayment(): Promise<void> {
     console.log('Processing Stripe payment...');
     
@@ -406,66 +470,7 @@ export class ProfessionalSubscriptionCardsComponent implements OnInit {
       this.isLoading.set(false);
     }
   }
-
-  async processPayPalPayment(): Promise<void> {
-    console.log('Processing PayPal payment...');
-    
-    // Validate PayPal email
-    const email = this.paymentForm.get('email')?.value;
-    const confirmEmail = this.paymentForm.get('confirmEmail')?.value;
-    
-    console.log('PayPal details:', { email, confirmEmail });
-    
-    if (!email || !this.isValidEmail(email)) {
-      this.messageService.add({
-        severity: 'warn',
-        summary: 'Validation Error',
-        detail: 'Please enter a valid PayPal email address'
-      });
-      return;
-    }
-
-    if (email !== confirmEmail) {
-      this.messageService.add({
-        severity: 'warn',
-        summary: 'Validation Error',
-        detail: 'Email addresses do not match'
-      });
-      return;
-    }
-
-    console.log('PayPal validation passed, processing payment...');
-
-    this.isLoading.set(true);
-    
-    try {
-      // In a real implementation, you would:
-      // 1. Create PayPal payment with the email
-      // 2. Redirect to PayPal for confirmation
-      // 3. Handle the success callback
-      
-      // Simulate payment processing
-      await new Promise(resolve => setTimeout(resolve, 2000));
-      
-      this.messageService.add({
-        severity: 'success',
-        summary: 'Payment Successful',
-        detail: `Successfully subscribed to ${this.selectedPlan()?.name} plan with PayPal!`
-      });
-
-      this.closeDialogs();
-      this.resetForms();
-      
-    } catch (error) {
-      this.messageService.add({
-        severity: 'error',
-        summary: 'Payment Failed',
-        detail: 'PayPal payment could not be processed. Please try again.'
-      });
-    } finally {
-      this.isLoading.set(false);
-    }
-  }
+  */
 
   private isValidEmail(email: string): boolean {
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;

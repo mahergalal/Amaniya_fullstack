@@ -140,6 +140,12 @@ class WorkerProfileController extends Controller
                 'profession_type', 'exclude_profession_types', 'exclude_work_types', 'exclude_categories'
             ]);
             
+            // Handle nationality as array if multiple values are sent
+            // Laravel automatically converts multiple query params with same name to array
+            if ($request->has('nationality')) {
+                $criteria['nationality'] = $request->input('nationality');
+            }
+            
             // Clean and validate criteria
             $criteria = array_filter($criteria, function($value) {
                 return $value !== null && $value !== '';

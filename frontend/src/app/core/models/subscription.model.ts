@@ -81,3 +81,45 @@ export interface CreateUserSubscriptionRequest {
 }
 
 export interface UpdateUserSubscriptionRequest extends Partial<CreateUserSubscriptionRequest> {}
+
+export interface SubscriptionRequest {
+  id: number;
+  user_id: number;
+  subscription_plan_id: number;
+  status: 'pending' | 'approved' | 'rejected';
+  rejection_reason?: string;
+  reviewed_by?: number;
+  reviewed_at?: string;
+  created_at: string;
+  updated_at: string;
+  
+  // Relationships
+  user?: {
+    id: number;
+    name: string;
+    email: string;
+    phone_number?: string;
+    nationality?: string;
+  };
+  subscription_plan?: SubscriptionPlan;
+  reviewer?: {
+    id: number;
+    name: string;
+    email: string;
+  };
+}
+
+export interface SubscriptionRequestStats {
+  total: number;
+  pending: number;
+  approved: number;
+  rejected: number;
+}
+
+export interface CreateSubscriptionRequestRequest {
+  subscription_plan_id: number;
+}
+
+export interface RejectSubscriptionRequestRequest {
+  reason?: string;
+}

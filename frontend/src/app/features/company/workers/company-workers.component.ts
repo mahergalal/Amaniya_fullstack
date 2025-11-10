@@ -47,6 +47,8 @@ interface WorkerSearchParams {
   category?: string;
   page?: number;
   per_page?: number;
+  sort_by?: string;
+  sort_direction?: string;
 }
 
 interface PaginationInfo {
@@ -286,7 +288,9 @@ export class CompanyWorkersComponent implements OnInit, AfterViewInit, OnDestroy
     const formValue = this.searchForm.value;
     const params: WorkerSearchParams = {
       page: this.currentPage(),
-      per_page: this.pageSize()
+      per_page: this.pageSize(),
+      sort_by: 'updated_at',
+      sort_direction: 'desc'
     };
 
     if (this.generalSearch()) {

@@ -46,6 +46,8 @@ interface WorkerSearchParams {
   category?: string;
   page?: number;
   per_page?: number;
+  sort_by?: string;
+  sort_direction?: string;
 }
 
 interface PaginationInfo {
@@ -332,7 +334,9 @@ export class FreelancerWorkersComponent implements OnInit, AfterViewInit {
       ...params,
       page: this.currentPage(),
       per_page: this.pageSize(),
-      worker_type: 'freelancer' // Always filter for freelancers
+      worker_type: 'freelancer', // Always filter for freelancers
+      sort_by: 'updated_at',
+      sort_direction: 'desc'
     };
 
     // Add general search if not already provided in params

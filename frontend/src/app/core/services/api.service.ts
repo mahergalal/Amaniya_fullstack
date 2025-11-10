@@ -17,7 +17,16 @@ export class ApiService {
     if (params) {
       Object.keys(params).forEach(key => {
         if (params[key] !== null && params[key] !== undefined && params[key] !== '') {
-          httpParams = httpParams.set(key, params[key].toString());
+          // Handle arrays by appending multiple values with the same key
+          if (Array.isArray(params[key])) {
+            params[key].forEach((value: any) => {
+              if (value !== null && value !== undefined && value !== '') {
+                httpParams = httpParams.append(key, value.toString());
+              }
+            });
+          } else {
+            httpParams = httpParams.set(key, params[key].toString());
+          }
         }
       });
     }

@@ -18,6 +18,7 @@ use App\Http\Controllers\Api\V1\ProfessionalPaymentController;
 use App\Http\Controllers\Api\V1\CompanySubscriptionPlanController;
 use App\Http\Controllers\Api\V1\CompanySubscriptionController;
 use App\Http\Controllers\Api\V1\DemoRequestController;
+use App\Http\Controllers\Api\V1\SubscriptionRequestController;
 use App\Http\Middleware\CheckCompanySubscription;
 
 /**
@@ -377,6 +378,17 @@ Route::prefix('subscriptions')->middleware(['auth:api'])->group(function () {
         $userId = auth()->id();
         return app(App\Http\Controllers\Api\V1\UserSubscriptionController::class)->getUserSubscriptions($userId);
     })->name('subscriptions.my-subscriptions');
+    
+    // Subscription Requests (workers can create, admins can manage)
+    Route::post('subscription-requests', [SubscriptionRequestController::class, 'store'])->name('subscriptions.requests.store');
+    Route::get('subscription-requests/stats', [SubscriptionRequestController::class, 'stats'])->name('subscriptions.requests.stats');
+    
+    // Subscription Requests (admin only)
+    Route::middleware('permission:admin:manage-settings')->group(function () {
+        Route::get('subscription-requests', [SubscriptionRequestController::class, 'index'])->name('subscriptions.requests.index');
+        Route::post('subscription-requests/{id}/approve', [SubscriptionRequestController::class, 'approve'])->name('subscriptions.requests.approve');
+        Route::post('subscription-requests/{id}/reject', [SubscriptionRequestController::class, 'reject'])->name('subscriptions.requests.reject');
+    });
 });
 
 /*

@@ -198,22 +198,53 @@ class WorkerProfileRepository implements WorkerProfileRepositoryInterface
             $query->where('experience', '<=', (int)$criteria['max_experience']);
         }
 
-        // Apply nationality filter - comprehensive search
+        // Apply nationality filter - comprehensive search (supports single value or array)
         if (!empty($criteria['nationality'])) {
-            $nationality = $criteria['nationality'];
-            $nationalityValue = $this->getCountryEnumValue($nationality);
+            $nationalities = is_array($criteria['nationality']) ? $criteria['nationality'] : [$criteria['nationality']];
+            $nationalities = array_filter($nationalities); // Remove empty values
             
-            $query->where(function ($q) use ($nationality, $nationalityValue) {
-                // Try exact match with enum value first
-                if ($nationalityValue) {
-                    $q->where('nationality', $nationalityValue);
+            if (!empty($nationalities)) {
+                // Check if any of the nationalities are UAE-related
+                $hasUaeRelated = false;
+                $uaeVariations = ['uae', 'united arab emirates', 'emirati', 'united arab emirates (uae)'];
+                foreach ($nationalities as $nationality) {
+                    $normalized = strtolower(trim($nationality));
+                    if (in_array($normalized, $uaeVariations)) {
+                        $hasUaeRelated = true;
+                        break;
+                    }
                 }
                 
-                // Also try exact match with the original nationality string
-                $q->orWhere('nationality', $nationality)
-                  // Partial match for free text search
-                  ->orWhere('nationality', 'LIKE', "%{$nationality}%");
-            });
+                $query->where(function ($q) use ($nationalities, $hasUaeRelated) {
+                    foreach ($nationalities as $nationality) {
+                        $nationalityValue = $this->getCountryEnumValue($nationality);
+                        
+                        $q->orWhere(function ($subQ) use ($nationality, $nationalityValue) {
+                            // Try exact match with enum value first
+                            if ($nationalityValue) {
+                                $subQ->where('nationality', $nationalityValue);
+                            }
+                            
+                            // Also try exact match with the original nationality string
+                            $subQ->orWhere('nationality', $nationality)
+                                // Partial match for free text search
+                                ->orWhere('nationality', 'LIKE', "%{$nationality}%");
+                        });
+                    }
+                    
+                    // If any UAE-related nationality is searched, also match all UAE variations
+                    if ($hasUaeRelated) {
+                        $q->orWhere(function ($uaeQ) {
+                            $uaeQ->where('nationality', 'uae')
+                                ->orWhere('nationality', 'United Arab Emirates')
+                                ->orWhere('nationality', 'Emirati')
+                                ->orWhere('nationality', 'LIKE', '%Emirati%')
+                                ->orWhere('nationality', 'LIKE', '%UAE%')
+                                ->orWhere('nationality', 'LIKE', '%United Arab Emirates%');
+                        });
+                    }
+                });
+            }
         }
 
         // Apply location filter - comprehensive search for country_of_residence

@@ -9,7 +9,6 @@ interface PricingPlan {
   name: string;
   duration: string;
   cvAccess: string;
-  messages: string;
   price: number;
   popular?: boolean;
   badge?: string;
@@ -30,59 +29,53 @@ export class CompanyProductsComponent {
       name: 'Start-3',
       duration: '3 days',
       cvAccess: '120',
-      messages: '300',
       price: 250,
-      features: ['3 days CV access', '120 CV views', '300 candidate messages']
+      features: ['3 days CV access', '120 CV views']
     },
     {
       id: 'start-7',
       name: 'Start-7',
       duration: '7 days',
       cvAccess: '300',
-      messages: '900',
       price: 390,
-      features: ['7 days CV access', '300 CV views', '900 candidate messages']
+      features: ['7 days CV access', '300 CV views']
     },
     {
       id: 'start-14',
       name: 'Start-14',
       duration: '14 days',
       cvAccess: '700',
-      messages: '2,100',
       price: 690,
       popular: true,
       badge: 'Most Popular',
-      features: ['14 days CV access', '700 CV views', '2,100 candidate messages']
+      features: ['14 days CV access', '700 CV views']
     },
     {
       id: 'monthly-s',
       name: 'Monthly-S',
       duration: '1 month',
       cvAccess: '600',
-      messages: '—',
       price: 450,
-      features: ['1 month CV access', '600 CV views', 'Unlimited candidate messages']
+      features: ['1 month CV access', '600 CV views']
     },
     {
       id: 'monthly-m',
       name: 'Monthly-M',
       duration: '1 month',
       cvAccess: '1,500',
-      messages: '—',
       price: 900,
       popular: true,
       badge: 'Best Value',
-      features: ['1 month CV access', '1,500 CV views', 'Unlimited candidate messages']
+      features: ['1 month CV access', '1,500 CV views']
     },
     {
       id: 'monthly-p',
       name: 'Monthly-P',
       duration: '1 month',
       cvAccess: '4,000',
-      messages: '—',
       price: 1950,
       badge: 'Premium',
-      features: ['1 month CV access', '4,000 CV views', 'Unlimited candidate messages', 'Priority support']
+      features: ['1 month CV access', '4,000 CV views', 'Priority support']
     }
   ];
 

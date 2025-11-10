@@ -50,6 +50,8 @@ interface WorkerSearchParams {
   category?: string;
   page?: number;
   per_page?: number;
+  sort_by?: string;
+  sort_direction?: string;
 }
 
 interface PaginationInfo {
@@ -1447,6 +1449,8 @@ export class ProfessionalWorkersComponent implements OnInit, AfterViewInit {
       exclude_categories: ['Housemaid', 'Driver', 'Security Guard', 'Nanny', 'Cleaner', 'Cook', 'Gardener'],
       // Exclude freelancers if needed
       // exclude_work_types: ['freelancer']
+      sort_by: 'updated_at',
+      sort_direction: 'desc'
     };
 
     // Add general search if not already provided in params

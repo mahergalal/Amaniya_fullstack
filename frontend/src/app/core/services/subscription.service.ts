@@ -10,7 +10,11 @@ import {
   CreateSubscriptionPlanRequest,
   UpdateSubscriptionPlanRequest,
   CreateUserSubscriptionRequest,
-  UpdateUserSubscriptionRequest
+  UpdateUserSubscriptionRequest,
+  SubscriptionRequest,
+  SubscriptionRequestStats,
+  CreateSubscriptionRequestRequest,
+  RejectSubscriptionRequestRequest
 } from '../models/subscription.model';
 
 @Injectable({
@@ -125,5 +129,30 @@ export class SubscriptionService {
   // Legacy payment method (keeping for backward compatibility)
   processPayment(paymentData: any): Observable<ApiResponse<unknown>> {
     return this.apiService.post('/payments/process', paymentData);
+  }
+
+  // Subscription Requests
+  getAllSubscriptionRequests(page: number = 1, limit: number = 15, status?: string): Observable<ApiResponse<SubscriptionRequest[]>> {
+    const params: any = { page, limit };
+    if (status) {
+      params.status = status;
+    }
+    return this.apiService.get('/subscriptions/subscription-requests', params);
+  }
+
+  createSubscriptionRequest(request: CreateSubscriptionRequestRequest): Observable<ApiResponse<SubscriptionRequest>> {
+    return this.apiService.post('/subscriptions/subscription-requests', request);
+  }
+
+  approveSubscriptionRequest(id: number): Observable<ApiResponse<SubscriptionRequest>> {
+    return this.apiService.post(`/subscriptions/subscription-requests/${id}/approve`, {});
+  }
+
+  rejectSubscriptionRequest(id: number, reason?: string): Observable<ApiResponse<SubscriptionRequest>> {
+    return this.apiService.post(`/subscriptions/subscription-requests/${id}/reject`, { reason });
+  }
+
+  getSubscriptionRequestStats(): Observable<ApiResponse<SubscriptionRequestStats>> {
+    return this.apiService.get('/subscriptions/subscription-requests/stats');
   }
 }

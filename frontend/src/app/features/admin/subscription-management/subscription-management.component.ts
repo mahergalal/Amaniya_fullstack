@@ -15,6 +15,7 @@ import { ConfirmDialogModule } from 'primeng/confirmdialog';
 import { ToastModule } from 'primeng/toast';
 import { CheckboxModule } from 'primeng/checkbox';
 import { TabViewModule } from 'primeng/tabview';
+import { TooltipModule } from 'primeng/tooltip';
 import { MessageService, ConfirmationService } from 'primeng/api';
 import { SubscriptionService } from '../../../core/services/subscription.service';
 import { UserService } from '../../../core/services/user.service';
@@ -25,7 +26,9 @@ import {
   SubscriptionStats, 
   UserSubscriptionStats,
   CreateSubscriptionPlanRequest,
-  UpdateSubscriptionPlanRequest
+  UpdateSubscriptionPlanRequest,
+  SubscriptionRequest,
+  SubscriptionRequestStats
 } from '../../../core/models/subscription.model';
 import { User } from '../../../core/models/user.model';
 import { HeaderComponent } from '../../../shared/components/header/header.component';
@@ -51,6 +54,7 @@ import { FooterComponent } from '../../../shared/components/footer/footer.compon
     ToastModule,
     CheckboxModule,
     TabViewModule,
+    TooltipModule,
     HeaderComponent,
     FooterComponent
   ],
@@ -70,17 +74,22 @@ export class SubscriptionManagementComponent implements OnInit {
   isLoading = signal(false);
   plans = signal<SubscriptionPlan[]>([]);
   userSubscriptions = signal<UserSubscription[]>([]);
+  subscriptionRequests = signal<SubscriptionRequest[]>([]);
   users = signal<User[]>([]);
   planStats = signal<SubscriptionStats>({ total: 0, active: 0, inactive: 0 });
   userSubscriptionStats = signal<UserSubscriptionStats>({ total: 0, active: 0, expired: 0, cancelled: 0 });
+  subscriptionRequestStats = signal<SubscriptionRequestStats>({ total: 0, pending: 0, approved: 0, rejected: 0 });
   selectedPlan = signal<SubscriptionPlan | null>(null);
   selectedUserSubscription = signal<UserSubscription | null>(null);
+  selectedSubscriptionRequest = signal<SubscriptionRequest | null>(null);
 
   // Dialog states
   showPlanDialog = signal(false);
   showUserSubscriptionDialog = signal(false);
   showPlanStatsDialog = signal(false);
   showUserSubscriptionStatsDialog = signal(false);
+  showRejectDialog = signal(false);
+  rejectReason = signal('');
 
   // Forms
   planForm: FormGroup;
@@ -142,9 +151,11 @@ export class SubscriptionManagementComponent implements OnInit {
       await Promise.all([
         this.loadPlans(),
         this.loadUserSubscriptions(),
+        this.loadSubscriptionRequests(),
         this.loadUsers(),
         this.loadPlanStats(),
-        this.loadUserSubscriptionStats()
+        this.loadUserSubscriptionStats(),
+        this.loadSubscriptionRequestStats()
       ]);
     } catch (error) {
       this.messageService.add({
@@ -278,6 +289,108 @@ export class SubscriptionManagementComponent implements OnInit {
       }
     } catch (error) {
       throw error;
+    }
+  }
+
+  async loadSubscriptionRequests(): Promise<void> {
+    try {
+      const response = await firstValueFrom(this.subscriptionService.getAllSubscriptionRequests(1, 100));
+      if (response.success && response.data) {
+        this.subscriptionRequests.set(response.data);
+      }
+    } catch (error) {
+      console.error('Error loading subscription requests:', error);
+    }
+  }
+
+  async loadSubscriptionRequestStats(): Promise<void> {
+    try {
+      const response = await firstValueFrom(this.subscriptionService.getSubscriptionRequestStats());
+      if (response.success && response.data) {
+        this.subscriptionRequestStats.set(response.data);
+      }
+    } catch (error) {
+      console.error('Error loading subscription request stats:', error);
+    }
+  }
+
+  async approveRequest(request: SubscriptionRequest): Promise<void> {
+    this.confirmationService.confirm({
+      message: `Are you sure you want to approve the subscription request from ${request.user?.name || request.user?.email}?`,
+      header: 'Confirm Approval',
+      icon: 'pi pi-check-circle',
+      accept: async () => {
+        this.isLoading.set(true);
+        try {
+          await firstValueFrom(this.subscriptionService.approveSubscriptionRequest(request.id));
+          this.messageService.add({
+            severity: 'success',
+            summary: 'Success',
+            detail: 'Subscription request approved successfully'
+          });
+          await this.loadSubscriptionRequests();
+          await this.loadSubscriptionRequestStats();
+          await this.loadUserSubscriptions();
+        } catch (error: any) {
+          this.messageService.add({
+            severity: 'error',
+            summary: 'Error',
+            detail: error.error?.message || 'Failed to approve subscription request'
+          });
+        } finally {
+          this.isLoading.set(false);
+        }
+      }
+    });
+  }
+
+  openRejectDialog(request: SubscriptionRequest): void {
+    this.selectedSubscriptionRequest.set(request);
+    this.rejectReason.set('');
+    this.showRejectDialog.set(true);
+  }
+
+  async rejectRequest(): Promise<void> {
+    const request = this.selectedSubscriptionRequest();
+    if (!request) return;
+
+    this.isLoading.set(true);
+    try {
+      await firstValueFrom(this.subscriptionService.rejectSubscriptionRequest(
+        request.id,
+        this.rejectReason() || undefined
+      ));
+      this.messageService.add({
+        severity: 'success',
+        summary: 'Success',
+        detail: 'Subscription request rejected successfully'
+      });
+      this.showRejectDialog.set(false);
+      this.selectedSubscriptionRequest.set(null);
+      this.rejectReason.set('');
+      await this.loadSubscriptionRequests();
+      await this.loadSubscriptionRequestStats();
+    } catch (error: any) {
+      this.messageService.add({
+        severity: 'error',
+        summary: 'Error',
+        detail: error.error?.message || 'Failed to reject subscription request'
+      });
+    } finally {
+      this.isLoading.set(false);
+    }
+  }
+
+  getRequestStatusSeverity(status: string): 'success' | 'warning' | 'info' | 'danger' | 'secondary' | 'contrast' {
+    switch (status) {
+      case 'approved':
+        return 'success';
+      case 'rejected':
+        return 'danger';
+      case 'pending':
+        return 'warning';
+      default:
+        return 'info';
     }
   }
 

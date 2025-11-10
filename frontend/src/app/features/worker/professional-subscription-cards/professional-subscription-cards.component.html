@@ -1,182 +1,250 @@
 <!-- Professional Subscription Cards -->
 <div class="professional-subscription-cards">
   <div class="cards-header mb-8 text-center">
-    <h2 class="text-2xl md:text-3xl font-bold text-aman-text-primary dark:text-aman-text-primary-dark mb-3">
+    <h2
+      class="text-2xl md:text-3xl font-bold text-aman-text-primary dark:text-aman-text-primary-dark mb-3"
+    >
       Choose Your Subscription Plan
     </h2>
-    <p class="text-base md:text-lg text-aman-text-secondary dark:text-aman-text-secondary-dark max-w-2xl mx-auto">
+    <p
+      class="text-base md:text-lg text-aman-text-secondary dark:text-aman-text-secondary-dark max-w-2xl mx-auto"
+    >
       Boost your visibility and get more job opportunities
     </p>
   </div>
 
   <!-- Current Subscription Status -->
   @if (isSubscribed()) {
-    <div class="current-subscription-status mb-8 p-5 md:p-6 bg-gradient-to-br from-green-50 via-green-100 to-green-50 dark:from-green-900/20 dark:via-green-900/30 dark:to-green-900/20 border border-green-200 dark:border-green-900/30 rounded-xl shadow-sm">
-      <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-        <div class="flex items-center gap-4">
-          <div class="w-12 h-12 bg-green-500 dark:bg-green-600 rounded-xl flex items-center justify-center flex-shrink-0 shadow-sm">
-            <i class="pi pi-check-circle text-white text-xl"></i>
-          </div>
-          <div>
-            <h3 class="text-lg md:text-xl font-bold text-green-800 dark:text-green-200 mb-1">
-              Active Subscription
-            </h3>
-            <p class="text-sm text-green-700 dark:text-green-300">
-              {{ getCurrentSubscriptionPlan()?.name }} Plan - Expires {{ getSubscriptionExpiryDate() }}
-            </p>
-          </div>
+  <div
+    class="current-subscription-status mb-8 p-5 md:p-6 bg-gradient-to-br from-green-50 via-green-100 to-green-50 dark:from-green-900/20 dark:via-green-900/30 dark:to-green-900/20 border border-green-200 dark:border-green-900/30 rounded-xl shadow-sm"
+  >
+    <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+      <div class="flex items-center gap-4">
+        <div
+          class="w-12 h-12 bg-green-500 dark:bg-green-600 rounded-xl flex items-center justify-center flex-shrink-0 shadow-sm"
+        >
+          <i class="pi pi-check-circle text-white text-xl"></i>
         </div>
-        <div class="text-left sm:text-right">
-          <p class="text-base font-bold text-green-800 dark:text-green-200 mb-1">
-            {{ getDaysRemaining() }} days remaining
-          </p>
-          <p class="text-xs text-green-600 dark:text-green-300">
-            Status: {{ getSubscriptionStatus() }}
+        <div>
+          <h3 class="text-lg md:text-xl font-bold text-green-800 dark:text-green-200 mb-1">
+            Active Subscription
+          </h3>
+          <p class="text-sm text-green-700 dark:text-green-300">
+            {{ getCurrentSubscriptionPlan()?.name }} Plan - Expires
+            {{ getSubscriptionExpiryDate() }}
           </p>
         </div>
       </div>
+      <div class="text-left sm:text-right">
+        <p class="text-base font-bold text-green-800 dark:text-green-200 mb-1">
+          {{ getDaysRemaining() }} days remaining
+        </p>
+        <p class="text-xs text-green-600 dark:text-green-300">
+          Status: {{ getSubscriptionStatus() }}
+        </p>
+      </div>
     </div>
+  </div>
   }
 
   <!-- Subscription Plans Grid -->
   <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
     @for (plan of plans(); track plan.id) {
-      <div class="subscription-plan-card-modern group bg-white dark:bg-aman-surface-dark rounded-2xl border border-gray-200 dark:border-aman-border-dark shadow-sm hover:shadow-md hover:border-aman-accent/30 transition-all duration-300 relative overflow-hidden">
-        <!-- Plan Badge -->
-        <div class="absolute top-4 right-4 z-10">
-          <p-tag 
-            [value]="getBadgeValue(plan)" 
-            [severity]="getBadgeSeverity(plan)"
-            styleClass="text-xs font-bold px-3 py-1">
-          </p-tag>
-        </div>
+    <div
+      class="subscription-plan-card-modern group bg-white dark:bg-aman-surface-dark rounded-2xl border border-gray-200 dark:border-aman-border-dark shadow-sm hover:shadow-md hover:border-aman-accent/30 transition-all duration-300 relative overflow-hidden"
+    >
+      <!-- Plan Badge -->
+      <div class="absolute top-4 right-4 z-10">
+        <p-tag
+          [value]="getBadgeValue(plan)"
+          [severity]="getBadgeSeverity(plan)"
+          styleClass="text-xs font-bold px-3 py-1"
+        >
+        </p-tag>
+      </div>
 
-        <!-- Plan Header -->
-        <div class="plan-header-modern p-6 pb-4 text-center">
-          <div class="plan-icon-modern mb-4">
-            <div class="w-16 h-16 bg-aman-accent/10 dark:bg-aman-accent/20 rounded-xl flex items-center justify-center mx-auto group-hover:bg-aman-accent/20 dark:group-hover:bg-aman-accent/30 transition-colors">
-              @if (plan.name.toLowerCase() === 'platinum') {
-                <i class="pi pi-star-fill text-2xl text-aman-accent"></i>
-              } @else {
-                <i class="pi pi-star text-2xl text-aman-accent"></i>
-              }
-            </div>
-          </div>
-          <h3 class="text-xl md:text-2xl font-bold text-aman-text-primary dark:text-aman-text-primary-dark mb-3">{{ plan.name }}</h3>
-          <div class="plan-price-modern flex items-baseline justify-center gap-1 mb-2">
-            <span class="text-lg md:text-xl font-medium text-aman-text-secondary dark:text-aman-text-secondary-dark">$</span>
-            <span class="text-3xl md:text-4xl font-bold text-aman-text-primary dark:text-aman-text-primary-dark">{{ plan.price }}</span>
-            <span class="text-sm text-aman-text-secondary dark:text-aman-text-secondary-dark">/ {{ plan.duration_text }}</span>
+      <!-- Plan Header -->
+      <div class="plan-header-modern p-6 pb-4 text-center">
+        <div class="plan-icon-modern mb-4">
+          <div
+            class="w-16 h-16 bg-aman-accent/10 dark:bg-aman-accent/20 rounded-xl flex items-center justify-center mx-auto group-hover:bg-aman-accent/20 dark:group-hover:bg-aman-accent/30 transition-colors"
+          >
+            @if (plan.name.toLowerCase() === 'platinum') {
+            <i class="pi pi-star-fill text-2xl text-aman-accent"></i>
+            } @else {
+            <i class="pi pi-star text-2xl text-aman-accent"></i>
+            }
           </div>
         </div>
-
-        <!-- Plan Description -->
-        @if (plan.description) {
-          <div class="plan-description-modern px-6 pb-4">
-            <p class="text-sm text-aman-text-secondary dark:text-aman-text-secondary-dark text-center leading-relaxed">{{ plan.description }}</p>
-          </div>
-        }
-
-        <!-- Plan Features -->
-        @if (plan.features && plan.features.length > 0) {
-          <div class="plan-features-modern px-6 pb-6">
-            <ul class="features-list-modern space-y-2.5">
-              @for (feature of plan.features; track feature) {
-                <li class="feature-item-modern flex items-center gap-3">
-                  <div class="w-5 h-5 bg-green-100 dark:bg-green-900/30 rounded-full flex items-center justify-center flex-shrink-0">
-                    <i class="pi pi-check text-green-600 dark:text-green-400 text-xs"></i>
-                  </div>
-                  <span class="text-sm text-aman-text-primary dark:text-aman-text-primary-dark">{{ feature }}</span>
-                </li>
-              }
-            </ul>
-          </div>
-        }
-
-        <!-- Subscribe Button -->
-        <div class="plan-action-modern px-6 pb-6">
-          @if (shouldShowSubscribeButton(plan)) {
-            <button 
-              pButton 
-              type="button"
-              [label]="getSubscribeButtonText(plan)" 
-              [loading]="isLoading()"
-              (click)="selectPlan(plan)"
-              class="subscribe-btn-modern w-full bg-aman-accent hover:bg-aman-accent-hover text-white py-2.5 rounded-lg font-semibold text-sm shadow-sm hover:shadow-md transition-all duration-200">
-            </button>
-          } @else {
-            <div class="subscription-status-modern p-4 bg-gray-50 dark:bg-aman-surface-dark rounded-lg border border-gray-200 dark:border-aman-border-dark">
-              @if (isSubscribed()) {
-                <div class="current-subscription-info text-center">
-                  <p class="text-green-600 dark:text-green-400 font-semibold mb-2 flex items-center justify-center">
-                    <i class="pi pi-check-circle mr-2"></i>
-                    You are currently subscribed
-                  </p>
-                  <div class="space-y-1 text-xs text-aman-text-secondary dark:text-aman-text-secondary-dark">
-                    <p>Plan: {{ getCurrentSubscriptionPlan()?.name }}</p>
-                    <p>Expires: {{ getSubscriptionExpiryDate() }}</p>
-                    <p>Days remaining: {{ getDaysRemaining() }}</p>
-                  </div>
-                </div>
-              } @else {
-                <div class="no-subscription-info text-center">
-                  <p class="text-sm text-aman-text-secondary dark:text-aman-text-secondary-dark flex items-center justify-center">
-                    <i class="pi pi-info-circle mr-2 text-aman-accent"></i>
-                    {{ getSubscribeButtonText(plan) }}
-                  </p>
-                </div>
-              }
-            </div>
-          }
+        <h3
+          class="text-xl md:text-2xl font-bold text-aman-text-primary dark:text-aman-text-primary-dark mb-3"
+        >
+          {{ plan.name }}
+        </h3>
+        <div class="plan-price-modern flex items-baseline justify-center gap-1 mb-2">
+          <span
+            class="text-lg md:text-xl font-medium text-aman-text-secondary dark:text-aman-text-secondary-dark"
+            >$</span
+          >
+          <span
+            class="text-3xl md:text-4xl font-bold text-aman-text-primary dark:text-aman-text-primary-dark"
+            >{{ plan.price }}</span
+          >
+          <span class="text-sm text-aman-text-secondary dark:text-aman-text-secondary-dark"
+            >/ {{ plan.duration_text }}</span
+          >
         </div>
       </div>
+
+      <!-- Plan Description -->
+      @if (plan.description) {
+      <div class="plan-description-modern px-6 pb-4">
+        <p
+          class="text-sm text-aman-text-secondary dark:text-aman-text-secondary-dark text-center leading-relaxed"
+        >
+          {{ plan.description }}
+        </p>
+      </div>
+      }
+
+      <!-- Plan Features -->
+      @if (plan.features && plan.features.length > 0) {
+      <div class="plan-features-modern px-6 pb-6">
+        <ul class="features-list-modern space-y-2.5">
+          @for (feature of plan.features; track feature) {
+          <li class="feature-item-modern flex items-center gap-3">
+            <div
+              class="w-5 h-5 bg-green-100 dark:bg-green-900/30 rounded-full flex items-center justify-center flex-shrink-0"
+            >
+              <i class="pi pi-check text-green-600 dark:text-green-400 text-xs"></i>
+            </div>
+            <span class="text-sm text-aman-text-primary dark:text-aman-text-primary-dark">{{
+              feature
+            }}</span>
+          </li>
+          }
+        </ul>
+      </div>
+      }
+
+      <!-- Request Subscription Button -->
+      <div class="plan-action-modern px-6 pb-6">
+        @if (shouldShowSubscribeButton(plan)) {
+        <button
+          pButton
+          type="button"
+          label="Request Subscription"
+          [loading]="isLoading()"
+          (click)="selectPlan(plan)"
+          class="subscribe-btn-modern w-full bg-aman-accent hover:bg-aman-accent-hover text-white py-2.5 rounded-lg font-semibold text-sm shadow-sm hover:shadow-md transition-all duration-200"
+        ></button>
+        } @else {
+        <div
+          class="subscription-status-modern p-4 bg-gray-50 dark:bg-aman-surface-dark rounded-lg border border-gray-200 dark:border-aman-border-dark"
+        >
+          @if (isSubscribed()) {
+          <div class="current-subscription-info text-center">
+            <p
+              class="text-green-600 dark:text-green-400 font-semibold mb-2 flex items-center justify-center"
+            >
+              <i class="pi pi-check-circle mr-2"></i>
+              You are currently subscribed
+            </p>
+            <div
+              class="space-y-1 text-xs text-aman-text-secondary dark:text-aman-text-secondary-dark"
+            >
+              <p>Plan: {{ getCurrentSubscriptionPlan()?.name }}</p>
+              <p>Expires: {{ getSubscriptionExpiryDate() }}</p>
+              <p>Days remaining: {{ getDaysRemaining() }}</p>
+            </div>
+          </div>
+          } @else {
+          <div class="no-subscription-info text-center">
+            <p
+              class="text-sm text-aman-text-secondary dark:text-aman-text-secondary-dark flex items-center justify-center"
+            >
+              <i class="pi pi-info-circle mr-2 text-aman-accent"></i>
+              {{ getSubscribeButtonText(plan) }}
+            </p>
+          </div>
+          }
+        </div>
+        }
+      </div>
+    </div>
     }
   </div>
 
   <!-- Additional Information -->
   <div class="additional-info-modern grid grid-cols-1 md:grid-cols-3 gap-4 md:gap-6">
-    <div class="info-card-modern bg-white dark:bg-aman-surface-dark rounded-xl border border-gray-200 dark:border-aman-border-dark p-5 md:p-6 hover:shadow-md hover:border-aman-accent/30 transition-all duration-300">
-      <div class="w-12 h-12 bg-blue-100 dark:bg-blue-900/30 rounded-xl flex items-center justify-center mb-4">
+    <div
+      class="info-card-modern bg-white dark:bg-aman-surface-dark rounded-xl border border-gray-200 dark:border-aman-border-dark p-5 md:p-6 hover:shadow-md hover:border-aman-accent/30 transition-all duration-300"
+    >
+      <div
+        class="w-12 h-12 bg-blue-100 dark:bg-blue-900/30 rounded-xl flex items-center justify-center mb-4"
+      >
         <i class="pi pi-shield text-blue-600 dark:text-blue-400 text-xl"></i>
       </div>
-      <h4 class="text-base md:text-lg font-bold text-aman-text-primary dark:text-aman-text-primary-dark mb-2">
+      <h4
+        class="text-base md:text-lg font-bold text-aman-text-primary dark:text-aman-text-primary-dark mb-2"
+      >
         Secure Payment
       </h4>
-      <p class="text-sm text-aman-text-secondary dark:text-aman-text-secondary-dark leading-relaxed">
-        All payments are processed securely through Stripe and PayPal. 
-        Your payment information is encrypted and never stored on our servers.
+      <p
+        class="text-sm text-aman-text-secondary dark:text-aman-text-secondary-dark leading-relaxed"
+      >
+        All payments are processed securely through Stripe and PayPal. Your payment information is
+        encrypted and never stored on our servers.
       </p>
     </div>
 
-    <div class="info-card-modern bg-white dark:bg-aman-surface-dark rounded-xl border border-gray-200 dark:border-aman-border-dark p-5 md:p-6 hover:shadow-md hover:border-aman-accent/30 transition-all duration-300">
-      <div class="w-12 h-12 bg-green-100 dark:bg-green-900/30 rounded-xl flex items-center justify-center mb-4">
+    <div
+      class="info-card-modern bg-white dark:bg-aman-surface-dark rounded-xl border border-gray-200 dark:border-aman-border-dark p-5 md:p-6 hover:shadow-md hover:border-aman-accent/30 transition-all duration-300"
+    >
+      <div
+        class="w-12 h-12 bg-green-100 dark:bg-green-900/30 rounded-xl flex items-center justify-center mb-4"
+      >
         <i class="pi pi-refresh text-green-600 dark:text-green-400 text-xl"></i>
       </div>
-      <h4 class="text-base md:text-lg font-bold text-aman-text-primary dark:text-aman-text-primary-dark mb-2">
+      <h4
+        class="text-base md:text-lg font-bold text-aman-text-primary dark:text-aman-text-primary-dark mb-2"
+      >
         Instant Activation
       </h4>
-      <p class="text-sm text-aman-text-secondary dark:text-aman-text-secondary-dark leading-relaxed">
-        Your subscription will be activated immediately after successful payment. 
-        No waiting time required.
+      <p
+        class="text-sm text-aman-text-secondary dark:text-aman-text-secondary-dark leading-relaxed"
+      >
+        Your subscription will be activated immediately after successful payment. No waiting time
+        required.
       </p>
     </div>
 
-    <div class="info-card-modern bg-white dark:bg-aman-surface-dark rounded-xl border border-gray-200 dark:border-aman-border-dark p-5 md:p-6 hover:shadow-md hover:border-aman-accent/30 transition-all duration-300">
-      <div class="w-12 h-12 bg-orange-100 dark:bg-orange-900/30 rounded-xl flex items-center justify-center mb-4">
+    <div
+      class="info-card-modern bg-white dark:bg-aman-surface-dark rounded-xl border border-gray-200 dark:border-aman-border-dark p-5 md:p-6 hover:shadow-md hover:border-aman-accent/30 transition-all duration-300"
+    >
+      <div
+        class="w-12 h-12 bg-orange-100 dark:bg-orange-900/30 rounded-xl flex items-center justify-center mb-4"
+      >
         <i class="pi pi-undo text-orange-600 dark:text-orange-400 text-xl"></i>
       </div>
-      <h4 class="text-base md:text-lg font-bold text-aman-text-primary dark:text-aman-text-primary-dark mb-2">
+      <h4
+        class="text-base md:text-lg font-bold text-aman-text-primary dark:text-aman-text-primary-dark mb-2"
+      >
         Easy Cancellation
       </h4>
-      <p class="text-sm text-aman-text-secondary dark:text-aman-text-secondary-dark leading-relaxed">
-        You can cancel your subscription at any time from your dashboard. 
-        No hidden fees or long-term commitments.
+      <p
+        class="text-sm text-aman-text-secondary dark:text-aman-text-secondary-dark leading-relaxed"
+      >
+        You can cancel your subscription at any time from your dashboard. No hidden fees or
+        long-term commitments.
       </p>
     </div>
   </div>
 </div>
 
-<!-- Payment Method Selection Dialog -->
+<!-- TODO: Uncomment when subscription payments are ready to use -->
+<!--
+Payment Method Selection Dialog
 <p-dialog 
   header="Choose Payment Method" 
   [visible]="showPaymentMethodDialog()" 
@@ -217,7 +285,7 @@
   </div>
 </p-dialog>
 
-<!-- Payment Form Dialog -->
+Payment Form Dialog
 <p-dialog 
   header="Complete Payment" 
   [visible]="showPaymentFormDialog()" 
@@ -238,7 +306,7 @@
         </p>
       </div>
 
-      <!-- Stripe Payment Form -->
+      Stripe Payment Form
       @if (selectedPaymentMethod()?.id === 'stripe') {
         <div class="stripe-payment-form-modern">
           <div class="card-element-modern">
@@ -285,7 +353,7 @@
         </div>
       }
 
-      <!-- PayPal Payment Form -->
+      PayPal Payment Form
       @if (selectedPaymentMethod()?.id === 'paypal') {
         <div class="paypal-payment-form-modern">
           <div class="paypal-info-modern mb-6 p-4 bg-blue-50 dark:bg-blue-900/20 rounded-xl border border-blue-200 dark:border-blue-900/30 text-center">
@@ -340,6 +408,7 @@
     </div>
   </form>
 </p-dialog>
+-->
 
 <!-- Toast Messages -->
 <p-toast></p-toast>

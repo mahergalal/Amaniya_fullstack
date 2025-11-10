@@ -37,7 +37,7 @@ import { WorkerProfile, ApiResponse } from '../../core/models';
 interface WorkerSearchParams {
   search?: string;
   skills?: string;
-  nationality?: string;
+  nationality?: string | string[];
   location?: string;
   profession?: string;
   min_experience?: number;
@@ -46,6 +46,8 @@ interface WorkerSearchParams {
   category?: string;
   page?: number;
   per_page?: number;
+  sort_by?: string;
+  sort_direction?: string;
 }
 
 interface PaginationInfo {
@@ -269,7 +271,12 @@ export class TawteenComponent implements OnInit, AfterViewInit, OnDestroy {
     const params: WorkerSearchParams = {
       page: this.currentPage(),
       per_page: this.pageSize(),
-      nationality: formValue.nationality || 'uae' // Default to UAE for Tawteen
+      // Include both Emirati and United Arab Emirates (UAE) nationalities for Tawteen
+      nationality: formValue.nationality ? 
+        (Array.isArray(formValue.nationality) ? formValue.nationality : [formValue.nationality]) : 
+        ['Emirati', 'United Arab Emirates', 'uae'], // Default to both for Tawteen
+      sort_by: 'updated_at',
+      sort_direction: 'desc'
     };
 
     if (this.generalSearch()) {
@@ -997,8 +1004,11 @@ export class TawteenComponent implements OnInit, AfterViewInit, OnDestroy {
     if (formValue.skills?.trim()) {
       params.skills = formValue.skills.trim();
     }
-    if (formValue.nationality?.trim()) {
-      params.nationality = formValue.nationality.trim();
+    // Include both Emirati and United Arab Emirates (UAE) nationalities for Tawteen
+    if (formValue.nationality) {
+      params.nationality = Array.isArray(formValue.nationality) ? formValue.nationality : [formValue.nationality];
+    } else {
+      params.nationality = ['Emirati', 'United Arab Emirates', 'uae'];
     }
     if (formValue.location?.trim()) {
       params.location = formValue.location.trim();
