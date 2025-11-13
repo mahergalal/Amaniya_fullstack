@@ -32,7 +32,7 @@ import { SubscriptionPermissionService } from '../../core/services/subscription-
 import { ThemeService } from '../../core/services/theme.service';
 
 // Models
-import { WorkerProfile, ApiResponse } from '../../core/models';
+import { WorkerProfile, ApiResponse, getNationalityLabel, Nationality } from '../../core/models';
 
 interface WorkerSearchParams {
   search?: string;
@@ -137,6 +137,9 @@ export class TawteenComponent implements OnInit, AfterViewInit, OnDestroy {
 
   // Search options from API
   nationalities: string[] = [];
+  
+  // Helper function for template
+  getNationalityLabel = getNationalityLabel;
   locations: string[] = [];
   professions: string[] = [];
 
@@ -171,7 +174,7 @@ export class TawteenComponent implements OnInit, AfterViewInit, OnDestroy {
   constructor() {
     this.searchForm = this.fb.group({
       skills: [''],
-      nationality: ['uae'], // Default to 'uae' for Tawteen (matches database value)
+      nationality: [Nationality.EMIRATI], // Default to 'emirati' enum value for Tawteen
       location: [''],
       profession: [''],
       min_experience: [null],
@@ -271,10 +274,10 @@ export class TawteenComponent implements OnInit, AfterViewInit, OnDestroy {
     const params: WorkerSearchParams = {
       page: this.currentPage(),
       per_page: this.pageSize(),
-      // Include both Emirati and United Arab Emirates (UAE) nationalities for Tawteen
+      // Use Emirati enum value for Tawteen (also include legacy values for backward compatibility)
       nationality: formValue.nationality ? 
         (Array.isArray(formValue.nationality) ? formValue.nationality : [formValue.nationality]) : 
-        ['Emirati', 'United Arab Emirates', 'uae'], // Default to both for Tawteen
+        [Nationality.EMIRATI, 'emirati', 'Emirati', 'United Arab Emirates', 'uae'], // Include enum value and legacy values
       sort_by: 'updated_at',
       sort_direction: 'desc'
     };
@@ -473,7 +476,7 @@ export class TawteenComponent implements OnInit, AfterViewInit, OnDestroy {
   onClearFilters(): void {
     this.searchForm.reset({
       skills: '',
-      nationality: 'uae', // Keep 'uae' as default for Tawteen
+      nationality: Nationality.EMIRATI, // Use enum value for Tawteen
       location: '',
       profession: '',
       min_experience: null,
@@ -1008,7 +1011,7 @@ export class TawteenComponent implements OnInit, AfterViewInit, OnDestroy {
     if (formValue.nationality) {
       params.nationality = Array.isArray(formValue.nationality) ? formValue.nationality : [formValue.nationality];
     } else {
-      params.nationality = ['Emirati', 'United Arab Emirates', 'uae'];
+      params.nationality = [Nationality.EMIRATI, 'emirati', 'Emirati', 'United Arab Emirates', 'uae'];
     }
     if (formValue.location?.trim()) {
       params.location = formValue.location.trim();

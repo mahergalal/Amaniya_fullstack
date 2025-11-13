@@ -323,6 +323,15 @@ export class WorkerDashboardComponent implements OnInit {
         if (response.success && response.data) {
           this.statistics.set(response.data);
           console.log('Statistics loaded:', response.data);
+          console.log('Profile Views:', response.data.search_appearances);
+          console.log('Employer Actions:', response.data.employer_actions);
+        } else {
+          // Set default statistics if response is invalid
+          this.statistics.set({
+            total: 0,
+            search_appearances: 0,
+            employer_actions: 0
+          });
         }
         checkCompletion();
       },

@@ -31,7 +31,7 @@ import { FooterComponent } from '../../../shared/components/footer/footer.compon
 import { WorkerProfileService } from '../../../core/services/worker-profile.service';
 import { AuthService } from '../../../core/services/auth.service';
 import { EnumService } from '../../../core/services/enum.service';
-import { WorkerProfile, EducationRecord, WorkExperience, WorkerType } from '../../../core/models';
+import { WorkerProfile, EducationRecord, WorkExperience, WorkerType, NATIONALITY_OPTIONS, getNationalityLabel } from '../../../core/models';
 import { MessageService } from 'primeng/api';
 
 @Component({
@@ -142,75 +142,10 @@ export class WorkerProfileComponent implements OnInit, AfterViewInit {
   today: Date = new Date();
 
   // Nationality options (proper nationalities, not countries)
-  nationalityOptions = [
-    { label: 'Afghan', value: 'Afghan' },
-    { label: 'Algerian', value: 'Algerian' },
-    { label: 'American', value: 'American' },
-    { label: 'Argentine', value: 'Argentine' },
-    { label: 'Australian', value: 'Australian' },
-    { label: 'Bangladeshi', value: 'Bangladeshi' },
-    { label: 'Belgian', value: 'Belgian' },
-    { label: 'Brazilian', value: 'Brazilian' },
-    { label: 'British', value: 'British' },
-    { label: 'Canadian', value: 'Canadian' },
-    { label: 'Chinese', value: 'Chinese' },
-    { label: 'Colombian', value: 'Colombian' },
-    { label: 'Cuban', value: 'Cuban' },
-    { label: 'Danish', value: 'Danish' },
-    { label: 'Egyptian', value: 'Egyptian' },
-    { label: 'Ethiopian', value: 'Ethiopian' },
-    { label: 'Filipino', value: 'Filipino' },
-    { label: 'Finnish', value: 'Finnish' },
-    { label: 'French', value: 'French' },
-    { label: 'German', value: 'German' },
-    { label: 'Greek', value: 'Greek' },
-    { label: 'Indian', value: 'Indian' },
-    { label: 'Indonesian', value: 'Indonesian' },
-    { label: 'Iranian', value: 'Iranian' },
-    { label: 'Iraqi', value: 'Iraqi' },
-    { label: 'Irish', value: 'Irish' },
-    { label: 'Israeli', value: 'Israeli' },
-    { label: 'Italian', value: 'Italian' },
-    { label: 'Japanese', value: 'Japanese' },
-    { label: 'Jordanian', value: 'Jordanian' },
-    { label: 'Kenyan', value: 'Kenyan' },
-    { label: 'Korean', value: 'Korean' },
-    { label: 'Kuwaiti', value: 'Kuwaiti' },
-    { label: 'Lebanese', value: 'Lebanese' },
-    { label: 'Libyan', value: 'Libyan' },
-    { label: 'Malaysian', value: 'Malaysian' },
-    { label: 'Mexican', value: 'Mexican' },
-    { label: 'Moroccan', value: 'Moroccan' },
-    { label: 'Nepalese', value: 'Nepalese' },
-    { label: 'Nigerian', value: 'Nigerian' },
-    { label: 'Norwegian', value: 'Norwegian' },
-    { label: 'Pakistani', value: 'Pakistani' },
-    { label: 'Palestinian', value: 'Palestinian' },
-    { label: 'Peruvian', value: 'Peruvian' },
-    { label: 'Polish', value: 'Polish' },
-    { label: 'Portuguese', value: 'Portuguese' },
-    { label: 'Qatari', value: 'Qatari' },
-    { label: 'Romanian', value: 'Romanian' },
-    { label: 'Russian', value: 'Russian' },
-    { label: 'Saudi', value: 'Saudi' },
-    { label: 'Singaporean', value: 'Singaporean' },
-    { label: 'South African', value: 'South African' },
-    { label: 'Spanish', value: 'Spanish' },
-    { label: 'Sri Lankan', value: 'Sri Lankan' },
-    { label: 'Sudanese', value: 'Sudanese' },
-    { label: 'Swedish', value: 'Swedish' },
-    { label: 'Swiss', value: 'Swiss' },
-    { label: 'Syrian', value: 'Syrian' },
-    { label: 'Thai', value: 'Thai' },
-    { label: 'Tunisian', value: 'Tunisian' },
-    { label: 'Turkish', value: 'Turkish' },
-    { label: 'Ukrainian', value: 'Ukrainian' },
-    { label: 'Uruguayan', value: 'Uruguayan' },
-    { label: 'Venezuelan', value: 'Venezuelan' },
-    { label: 'Vietnamese', value: 'Vietnamese' },
-    { label: 'Yemeni', value: 'Yemeni' },
-    { label: 'Other', value: 'Other' }
-  ];
+  nationalityOptions = NATIONALITY_OPTIONS;
+  
+  // Helper function for template
+  getNationalityLabel = getNationalityLabel;
 
   // Major/Field of Study options
   majorOptions = [
@@ -2259,14 +2194,17 @@ export class WorkerProfileComponent implements OnInit, AfterViewInit {
     
     const parts = [];
     if (profile.country_of_residence) parts.push(profile.country_of_residence);
-    if (profile.nationality) parts.push(profile.nationality);
+    if (profile.nationality) parts.push(getNationalityLabel(profile.nationality));
     
     return parts.length > 0 ? parts.join(', ') : 'Not specified';
   }
 
   getNationalityDisplay(): string {
     const profile = this.profile();
-    return profile?.nationality || 'Not specified';
+    if (!profile?.nationality) {
+      return 'Not specified';
+    }
+    return getNationalityLabel(profile.nationality);
   }
 
   getCurrentCountryDisplay(): string {

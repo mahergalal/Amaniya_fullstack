@@ -639,7 +639,7 @@
                       </div>
                       <div>
                         <label class="block text-sm font-medium text-gray-700 mb-1">Nationality</label>
-                        <p class="text-gray-900">{{ info.nationality || 'Not specified' }}</p>
+                        <p class="text-gray-900">{{ info.nationality ? getNationalityLabel(info.nationality) : 'Not specified' }}</p>
                       </div>
                       <div>
                         <label class="block text-sm font-medium text-gray-700 mb-1">Current Country</label>
@@ -910,7 +910,7 @@
                 </div>
                 <div class="form-field">
                   <label for="nationality" class="field-label">Nationality</label>
-                  <p-dropdown id="nationality" formControlName="nationality" [options]="countries"
+                  <p-dropdown id="nationality" formControlName="nationality" [options]="nationalityOptions"
                     optionLabel="label" optionValue="value" [filter]="true" 
                     filterPlaceholder="Search nationality" placeholder="Select nationality" 
                     appendTo="body" styleClass="modern-dropdown"></p-dropdown>
@@ -1322,7 +1322,7 @@
                       </div>
                       <div class="form-field">
                         <label [for]="'nationality_' + i" class="field-label">Nationality</label>
-                        <p-dropdown [id]="'nationality_' + i" formControlName="nationality" [options]="countries"
+                        <p-dropdown [id]="'nationality_' + i" formControlName="nationality" [options]="nationalityOptions"
                           optionLabel="label" optionValue="value" [filter]="true" 
                           filterPlaceholder="Search nationality" placeholder="Select nationality" 
                           appendTo="body" styleClass="modern-dropdown"></p-dropdown>

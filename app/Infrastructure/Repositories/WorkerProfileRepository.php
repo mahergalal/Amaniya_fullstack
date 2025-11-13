@@ -217,12 +217,18 @@ class WorkerProfileRepository implements WorkerProfileRepositoryInterface
                 
                 $query->where(function ($q) use ($nationalities, $hasUaeRelated) {
                     foreach ($nationalities as $nationality) {
-                        $nationalityValue = $this->getCountryEnumValue($nationality);
+                        $nationalityValue = $this->getNationalityEnumValue($nationality);
+                        $countryValue = $this->getCountryEnumValue($nationality);
                         
-                        $q->orWhere(function ($subQ) use ($nationality, $nationalityValue) {
-                            // Try exact match with enum value first
+                        $q->orWhere(function ($subQ) use ($nationality, $nationalityValue, $countryValue) {
+                            // Try exact match with nationality enum value first
                             if ($nationalityValue) {
                                 $subQ->where('nationality', $nationalityValue);
+                            }
+                            
+                            // Also try country enum value (for backward compatibility)
+                            if ($countryValue) {
+                                $subQ->orWhere('nationality', $countryValue);
                             }
                             
                             // Also try exact match with the original nationality string
@@ -235,9 +241,11 @@ class WorkerProfileRepository implements WorkerProfileRepositoryInterface
                     // If any UAE-related nationality is searched, also match all UAE variations
                     if ($hasUaeRelated) {
                         $q->orWhere(function ($uaeQ) {
-                            $uaeQ->where('nationality', 'uae')
+                            $uaeQ->where('nationality', 'emirati') // Nationality enum value
+                                ->orWhere('nationality', 'uae')
                                 ->orWhere('nationality', 'United Arab Emirates')
                                 ->orWhere('nationality', 'Emirati')
+                                ->orWhere('nationality', 'LIKE', '%emirati%')
                                 ->orWhere('nationality', 'LIKE', '%Emirati%')
                                 ->orWhere('nationality', 'LIKE', '%UAE%')
                                 ->orWhere('nationality', 'LIKE', '%United Arab Emirates%');
@@ -400,6 +408,25 @@ class WorkerProfileRepository implements WorkerProfileRepositoryInterface
         // Note: select is already defined above with subscription status
 
         return $query->paginate($perPage);
+    }
+
+    /**
+     * Convert nationality label to enum value
+     */
+    private function getNationalityEnumValue(string $label): ?string
+    {
+        try {
+            $nationalities = \App\Enums\Nationality::getOptions();
+            foreach ($nationalities as $nationality) {
+                if (strtolower($nationality['label']) === strtolower($label) || 
+                    $nationality['value'] === strtolower($label)) {
+                    return $nationality['value'];
+                }
+            }
+        } catch (\Exception $e) {
+            // If Nationality enum doesn't exist, return null
+        }
+        return null;
     }
 
     /**

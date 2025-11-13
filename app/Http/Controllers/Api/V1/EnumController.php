@@ -18,6 +18,7 @@ use App\Enums\Language;
 use App\Enums\SkilledProfessional;
 use App\Enums\UnskilledWorker;
 use App\Enums\Country;
+use App\Enums\Nationality;
 use Illuminate\Http\JsonResponse;
 
 /**
@@ -113,6 +114,7 @@ class EnumController extends Controller
             'notification_types' => $this->formatEnumOptions(NotificationType::cases()),
             'languages' => $this->formatEnumOptions(Language::cases()),
             'countries' => $this->formatEnumOptions(Country::cases()),
+            'nationalities' => $this->formatEnumOptions(Nationality::cases()),
         ];
 
         return $this->success($enums, 'Enums retrieved successfully');
@@ -483,6 +485,35 @@ class EnumController extends Controller
     public function countries(): JsonResponse
     {
         return $this->success($this->formatEnumOptions(Country::cases()), 'All countries retrieved successfully');
+    }
+
+    /**
+     * @OA\Get(
+     *     path="/api/v1/enums/nationalities",
+     *     summary="Get all nationalities enum",
+     *     description="Retrieve all available nationalities",
+     *     tags={"Enums"},
+     *     @OA\Response(
+     *         response=200,
+     *         description="Successfully retrieved all nationalities",
+     *         @OA\JsonContent(
+     *             @OA\Property(property="success", type="boolean", example=true),
+     *             @OA\Property(property="message", type="string", example="All nationalities retrieved successfully"),
+     *             @OA\Property(
+     *                 property="data",
+     *                 type="array",
+     *                 @OA\Items(
+     *                     @OA\Property(property="value", type="string", example="saudi"),
+     *                     @OA\Property(property="label", type="string", example="Saudi")
+     *                 )
+     *             )
+     *         )
+     *     )
+     * )
+     */
+    public function nationalities(): JsonResponse
+    {
+        return $this->success($this->formatEnumOptions(Nationality::cases()), 'All nationalities retrieved successfully');
     }
 
     /**

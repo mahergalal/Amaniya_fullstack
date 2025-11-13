@@ -20,7 +20,7 @@ import { InputTextareaModule } from 'primeng/inputtextarea';
 import { InputNumberModule } from 'primeng/inputnumber';
 import { AuthService } from '../../../../core/services/auth.service';
 import { WorkerProfileService } from '../../../../core/services/worker-profile.service';
-import { UserRole } from '../../../../core/models';
+import { UserRole, NATIONALITY_OPTIONS, getNationalityLabel } from '../../../../core/models';
 import { ActivatedRoute } from '@angular/router';
 import { environment } from '../../../../../environments/environment';
 
@@ -289,32 +289,7 @@ export class MultiStepRegisterComponent implements OnInit, OnDestroy {
     'France'
   ];
   
-  nationalities = [
-    'Saudi Arabian',
-    'Emirati',
-    'Qatari',
-    'Kuwaiti',
-    'Bahraini',
-    'Omani',
-    'Yemeni',
-    'Egyptian',
-    'Jordanian',
-    'Lebanese',
-    'Syrian',
-    'Iraqi',
-    'Indian',
-    'Pakistani',
-    'Bangladeshi',
-    'Filipino',
-    'Sri Lankan',
-    'Nepalese',
-    'American',
-    'British',
-    'Canadian',
-    'Australian',
-    'German',
-    'French'
-  ];
+  nationalities = NATIONALITY_OPTIONS;
 
   // Skills options based on backend enum
   skills = [

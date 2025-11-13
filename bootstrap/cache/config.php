@@ -769,6 +769,14 @@
       array (
         'path' => 'D:\\Angular\\storage\\logs/laravel.log',
       ),
+      'security' => 
+      array (
+        'driver' => 'daily',
+        'path' => 'D:\\Angular\\storage\\logs/security.log',
+        'level' => 'debug',
+        'days' => 90,
+        'replace_placeholders' => true,
+      ),
     ),
   ),
   'mail' => 

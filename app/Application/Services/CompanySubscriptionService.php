@@ -265,7 +265,21 @@ class CompanySubscriptionService
 
         // If profile ID is provided, check if already viewed
         if ($profileId !== null) {
-            // Check if this company has already viewed this profile
+            // Check database first for unique company-profile view
+            $existingView = \App\Models\ProfileView::where('worker_profile_id', $profileId)
+                ->where('company_id', $companyId)
+                ->first();
+            
+            if ($existingView) {
+                // Already viewed by this company, don't increment count
+                \Log::info('Profile already viewed by company (database check)', [
+                    'company_id' => $companyId,
+                    'profile_id' => $profileId
+                ]);
+                return true;
+            }
+            
+            // Check cache as well (for backward compatibility)
             $cacheKey = "company_{$companyId}_viewed_profile_{$profileId}";
             
             // If subscription was recently renewed (within last 24 hours), clear old cache entries
@@ -283,7 +297,7 @@ class CompanySubscriptionService
                     \Cache::forget($cacheKey);
                 } else {
                     // Already viewed, don't increment count
-                    \Log::info('Profile already viewed by company', [
+                    \Log::info('Profile already viewed by company (cache check)', [
                         'company_id' => $companyId,
                         'profile_id' => $profileId
                     ]);
@@ -291,7 +305,27 @@ class CompanySubscriptionService
                 }
             }
 
-            // Mark as viewed and increment count
+            // Store in database (unique constraint ensures one view per company-profile)
+            try {
+                \App\Models\ProfileView::create([
+                    'worker_profile_id' => $profileId,
+                    'company_id' => $companyId,
+                    'viewed_by_user_id' => auth()->id(),
+                    'viewed_at' => now(),
+                ]);
+            } catch (\Illuminate\Database\QueryException $e) {
+                // Unique constraint violation means already viewed, which is fine
+                if ($e->getCode() === '23000') {
+                    \Log::info('Profile view already exists in database', [
+                        'company_id' => $companyId,
+                        'profile_id' => $profileId
+                    ]);
+                    return true;
+                }
+                throw $e;
+            }
+
+            // Mark as viewed in cache for backward compatibility
             \Cache::put($cacheKey, true, now()->addYear());
             
             // Track this profile ID for cache clearing on renewal

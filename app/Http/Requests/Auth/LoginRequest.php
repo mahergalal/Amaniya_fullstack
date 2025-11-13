@@ -200,7 +200,8 @@ class LoginRequest extends FormRequest
      */
     public function ensureIsNotRateLimited(): void
     {
-        if (!RateLimiter::tooManyAttempts($this->throttleKey(), 5)) {
+        // Increased to 10 attempts per minute (was 5) for better UX
+        if (!RateLimiter::tooManyAttempts($this->throttleKey(), 10)) {
             return;
         }
 

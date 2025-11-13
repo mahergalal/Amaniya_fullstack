@@ -9,6 +9,9 @@ export * from './job-category.model';
 export * from './company.model';
 export * from './company-enums';
 
+// Nationality Models
+export * from './nationality-enums';
+
 // Worker Profile Models
 export * from './worker-profile.model';
 

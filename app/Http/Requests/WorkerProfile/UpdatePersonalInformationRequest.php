@@ -8,6 +8,7 @@ use App\Enums\WorkerType;
 use App\Enums\SkilledProfessional;
 use App\Enums\UnskilledWorker;
 use App\Enums\Country;
+use App\Enums\Nationality;
 
 /**
  * Update Personal Information Request
@@ -59,7 +60,7 @@ class UpdatePersonalInformationRequest extends FormRequest
             'nationality' => [
                 'nullable',
                 'string',
-                Country::getValidationRule()
+                Nationality::getValidationRule()
             ],
             'profession' => [
                 'nullable',

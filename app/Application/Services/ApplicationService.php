@@ -300,7 +300,25 @@ class ApplicationService implements ApplicationServiceInterface
             // Get all applications for the worker (without pagination for stats)
             $applications = $this->applicationRepository->getByWorkerId($workerId, [], 1000);
             
+            // Get worker profile ID
+            $workerProfile = \App\Domain\Entities\WorkerProfile::where('user_id', $workerId)->first();
+            $profileId = $workerProfile?->id;
+            
+            // Get unique profile views (unique companies that viewed the profile)
+            $uniqueProfileViews = 0;
+            if ($profileId) {
+                $uniqueProfileViews = \App\Models\ProfileView::where('worker_profile_id', $profileId)
+                    ->distinct()
+                    ->count('company_id');
+            }
+            
+            // Get employer actions (companies that viewed profile + companies that downloaded CV + companies that contacted)
+            // For now, we'll count unique companies that viewed the profile as employer actions
+            // This can be expanded later to include CV downloads and contact actions
+            $employerActions = $uniqueProfileViews;
+            
             return [
+                'total' => $applications->total(),
                 'total_applications' => $applications->total(),
                 'pending_applications' => $applications->where('status', 'applied')->count(),
                 'under_review' => $applications->where('status', 'under_review')->count(),
@@ -309,6 +327,9 @@ class ApplicationService implements ApplicationServiceInterface
                 'withdrawn_applications' => $applications->where('status', 'withdrawn')->count(),
                 'applications_by_status' => $applications->groupBy('status')->map->count(),
                 'recent_applications' => $applications->sortByDesc('created_at')->take(5)->values(),
+                // Dashboard statistics
+                'search_appearances' => $uniqueProfileViews, // Unique companies that viewed the profile
+                'employer_actions' => $employerActions, // Total employer actions (views for now)
             ];
         } catch (\Exception $e) {
             Log::error('Failed to get worker application statistics', [

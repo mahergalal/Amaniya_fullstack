@@ -31,7 +31,7 @@ import { ThemeService } from '../../../../core/services/theme.service';
 import { SubscriptionPermissionService } from '../../../../core/services/subscription-permission.service';
 
 // Models
-import { WorkerProfile, ApiResponse } from '../../../../core/models';
+import { WorkerProfile, ApiResponse, getNationalityLabel } from '../../../../core/models';
 
 interface WorkerSearchParams {
   search?: string;
@@ -133,6 +133,9 @@ export class FreelancerWorkersComponent implements OnInit, AfterViewInit {
 
   // Search options from API
   nationalities: string[] = [];
+  
+  // Helper function for template
+  getNationalityLabel = getNationalityLabel;
   locations: string[] = [];
   professions: string[] = [];
 

@@ -35,7 +35,8 @@ use App\Http\Middleware\CheckCompanySubscription;
 */
 Route::prefix('auth')->group(function () {
     // Traditional authentication routes with rate limiting
-    Route::middleware('throttle:5,1')->group(function () {
+    // Increased to 10 attempts per minute for better UX (was 5)
+    Route::middleware('throttle:10,1')->group(function () {
         Route::post('login', [AuthController::class, 'login'])->name('auth.login');
         Route::post('forgot-password/request', [ForgotPasswordController::class, 'sendOtp'])->name('auth.forgot-password.request');
     });
@@ -456,6 +457,7 @@ Route::prefix('enums')->name('enums.')->group(function () {
     Route::get('skilled-professionals', [EnumController::class, 'skilledProfessionals'])->name('skilled-professionals');
     Route::get('unskilled-workers', [EnumController::class, 'unskilledWorkers'])->name('unskilled-workers');
     Route::get('countries', [EnumController::class, 'countries'])->name('countries');
+    Route::get('nationalities', [EnumController::class, 'nationalities'])->name('nationalities');
     Route::get('notification-types', [EnumController::class, 'notificationTypes'])->name('notification-types');
     Route::get('languages', [EnumController::class, 'languages'])->name('languages');
 });

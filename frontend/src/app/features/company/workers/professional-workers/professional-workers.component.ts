@@ -32,7 +32,7 @@ import { SubscriptionPermissionService } from '../../../../core/services/subscri
 import { EnumService, EnumOption } from '../../../../core/services/enum.service';
 
 // Models
-import { WorkerProfile, ApiResponse } from '../../../../core/models';
+import { WorkerProfile, ApiResponse, getNationalityLabel } from '../../../../core/models';
 
 interface WorkerSearchParams {
   search?: string;
@@ -138,6 +138,9 @@ export class ProfessionalWorkersComponent implements OnInit, AfterViewInit {
 
   // Search options from API
   nationalities: string[] = [];
+  
+  // Helper function for template
+  getNationalityLabel = getNationalityLabel;
   locations: string[] = [];
   professions: string[] = [];
   

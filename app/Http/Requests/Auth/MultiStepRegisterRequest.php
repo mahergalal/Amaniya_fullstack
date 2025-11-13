@@ -5,6 +5,7 @@ namespace App\Http\Requests\Auth;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rules\Password;
 use App\Enums\EducationLevel;
+use App\Enums\Nationality;
 
 /**
  * Multi-Step Register Request
@@ -196,7 +197,7 @@ class MultiStepRegisterRequest extends FormRequest
             'nationality' => [
                 'required',
                 'string',
-                'max:255'
+                Nationality::getValidationRule()
             ],
             'currentCountry' => [
                 'required',
