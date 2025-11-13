@@ -363,68 +363,81 @@
   header="Apply for this Job" 
   [(visible)]="showApplyDialog"
   [modal]="true"
-  [style]="{width: '600px'}"
+  [style]="{width: '650px'}"
   [draggable]="false"
   [resizable]="false"
-  styleClass="apply-dialog">
+  styleClass="apply-dialog-modern">
   <form [formGroup]="applyForm" (ngSubmit)="onSubmitApplication()">
-    <div class="space-y-6">
-      <!-- Job Summary -->
+    <div class="dialog-content-wrapper">
+      <!-- Job Summary Card -->
       @if (selectedJob()) {
-        <div class="bg-gray-50 dark:bg-gray-700 rounded-lg p-4 border border-aman-border dark:border-aman-border-dark">
-          <div class="flex items-center mb-3">
-            <div class="w-10 h-10 bg-yellow-100 rounded-lg flex items-center justify-center mr-3">
-              <i class="pi pi-briefcase text-yellow-600"></i>
+        <div class="job-summary-card">
+          <div class="job-header">
+            <div class="job-icon-wrapper">
+              <i class="pi pi-briefcase"></i>
             </div>
-            <div>
-              <h3 class="text-lg font-semibold text-aman-text-primary dark:text-aman-text-primary-dark">{{ selectedJob()?.title }}</h3>
-              <p class="text-sm text-aman-text-secondary dark:text-aman-text-secondary-dark">{{ selectedJob()?.company?.name }}</p>
+            <div class="job-title-section">
+              <h3 class="job-title">{{ selectedJob()?.title }}</h3>
+              <p class="job-company">{{ selectedJob()?.company?.name }}</p>
             </div>
           </div>
-          <div class="grid grid-cols-2 gap-4 text-sm text-aman-text-secondary dark:text-aman-text-secondary-dark">
-            <div class="flex items-center">
-              <i class="pi pi-map-marker mr-2 text-aman-text-secondary dark:text-aman-text-secondary-dark"></i>
-              <span>{{ selectedJob()?.formatted_country && selectedJob()?.city ? selectedJob()?.city + ', ' + selectedJob()?.formatted_country : selectedJob()?.location }}</span>
+          <div class="job-details-grid">
+            <div class="job-detail-item">
+              <div class="detail-icon">
+                <i class="pi pi-map-marker"></i>
+              </div>
+              <span class="detail-text">{{ selectedJob()?.formatted_country && selectedJob()?.city ? selectedJob()?.city + ', ' + selectedJob()?.formatted_country : selectedJob()?.location }}</span>
             </div>
-            <div class="flex items-center">
-              <i class="pi pi-money-bill mr-2 text-aman-text-secondary dark:text-aman-text-secondary-dark"></i>
-              <span>{{ formatSalary(selectedJob()?.salary_min, selectedJob()?.salary_max) }}</span>
+            <div class="job-detail-item">
+              <div class="detail-icon">
+                <i class="pi pi-money-bill"></i>
+              </div>
+              <span class="detail-text">{{ formatSalary(selectedJob()?.salary_min, selectedJob()?.salary_max) }}</span>
             </div>
           </div>
         </div>
       }
 
-      <!-- Cover Letter -->
-      <div class="field">
-        <label for="cover_letter" class="block text-sm font-semibold text-aman-text-primary dark:text-aman-text-primary-dark mb-2">
-          Cover Letter <span class="text-gray-500 text-xs">(Optional)</span>
+      <!-- Cover Letter Section -->
+      <div class="form-section">
+        <label for="cover_letter" class="form-label">
+          <span class="label-text">Cover Letter</span>
+          <span class="label-optional">Optional</span>
         </label>
         <textarea 
           pTextarea 
           id="cover_letter"
           formControlName="cover_letter"
           rows="8"
-          placeholder="Explain why you're a great fit for this position... (Optional)"
-          class="w-full">
+          placeholder="Share your story and explain why you're the perfect fit for this role. Highlight your relevant experience, skills, and what excites you about this opportunity..."
+          class="modern-textarea">
         </textarea>
         @if (applyForm.get('cover_letter')?.invalid && applyForm.get('cover_letter')?.touched) {
-          <small class="text-red-500 mt-1 block">
+          <small class="error-message">
+            <i class="pi pi-exclamation-circle"></i>
             Cover letter must be at least 50 characters if provided
           </small>
         }
       </div>
 
-      <p-message severity="info" text="Make sure your profile is complete before applying." styleClass="w-full"></p-message>
+      <!-- Info Message -->
+      <div class="info-message-wrapper">
+        <div class="info-message">
+          <i class="pi pi-info-circle"></i>
+          <span>Make sure your profile is complete before applying to increase your chances.</span>
+        </div>
+      </div>
     </div>
 
-    <div class="flex justify-end gap-3 mt-6">
+    <!-- Action Buttons -->
+    <div class="dialog-actions">
       <button 
         pButton 
         label="Cancel" 
         [text]="true"
         type="button"
         (click)="showApplyDialog.set(false)"
-        class="text-aman-text-secondary dark:text-aman-text-secondary-dark hover:text-aman-accent dark:hover:text-aman-accent transition-colors duration-200">
+        class="cancel-button">
       </button>
       <button 
         pButton 
@@ -433,10 +446,11 @@
         type="submit"
         [loading]="isApplying()"
         [disabled]="applyForm.invalid"
-        class="bg-aman-accent hover:bg-aman-accent-hover dark:hover:bg-aman-accent-hoverDark border-0 text-white font-semibold px-6 py-3 rounded-lg transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed">
+        class="submit-button">
       </button>
     </div>
   </form>
 </p-dialog>
 
 <p-toast></p-toast>
+
