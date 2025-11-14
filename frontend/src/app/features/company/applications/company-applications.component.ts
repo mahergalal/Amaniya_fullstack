@@ -45,11 +45,11 @@ import { Application, ApplicationStatus } from '../../../core/models/application
     HeaderComponent,
     FooterComponent,
     ApplicationCardComponent,
-    ApplicationDetailDialogComponent
+    ApplicationDetailDialogComponent,
   ],
   providers: [ConfirmationService, MessageService],
   templateUrl: './company-applications.component.html',
-  styleUrl: './company-applications.component.scss'
+  styleUrl: './company-applications.component.scss',
 })
 export class CompanyApplicationsComponent implements OnInit, OnDestroy {
   private fb = inject(FormBuilder);
@@ -66,7 +66,7 @@ export class CompanyApplicationsComponent implements OnInit, OnDestroy {
   filterForm: FormGroup;
   applications = signal<Application[]>([]);
   isLoading = signal<boolean>(false);
-  
+
   // Page-based pagination (like jobs page)
   currentPage = signal<number>(1);
   perPage = signal<number>(12);
@@ -85,14 +85,14 @@ export class CompanyApplicationsComponent implements OnInit, OnDestroy {
     { label: 'Applied', value: ApplicationStatus.APPLIED },
     { label: 'Under Review', value: ApplicationStatus.UNDER_REVIEW },
     { label: 'Accepted', value: ApplicationStatus.ACCEPTED },
-    { label: 'Rejected', value: ApplicationStatus.REJECTED }
+    { label: 'Rejected', value: ApplicationStatus.REJECTED },
   ];
 
   constructor() {
     this.filterForm = this.fb.group({
       search: [''],
       status: [null],
-      job_id: [null]
+      job_id: [null],
     });
   }
 
@@ -102,15 +102,12 @@ export class CompanyApplicationsComponent implements OnInit, OnDestroy {
     if (user?.company) {
       this.companyName.set(user.company.name || 'Your Company');
     }
-    
+
     // Load applications
     this.loadApplications();
-    
+
     // Setup debounced search
-    this.searchSubject$.pipe(
-      debounceTime(300),
-      takeUntil(this.destroy$)
-    ).subscribe(() => {
+    this.searchSubject$.pipe(debounceTime(300), takeUntil(this.destroy$)).subscribe(() => {
       this.performSearch();
     });
   }
@@ -122,26 +119,27 @@ export class CompanyApplicationsComponent implements OnInit, OnDestroy {
 
   loadApplications(): void {
     this.isLoading.set(true);
-    
+
     const params = this.buildSearchParams();
 
-    this.applicationService.getCompanyApplications(params).pipe(
-      takeUntil(this.destroy$)
-    ).subscribe({
-      next: (response: any) => {
-        this.handleApplicationsResponse(response);
-        this.isLoading.set(false);
-      },
-      error: (error) => {
-        console.error('Error loading company applications:', error);
-        this.isLoading.set(false);
-        this.messageService.add({
-          severity: 'error',
-          summary: 'Error',
-          detail: 'Failed to load applications. Please try again.'
-        });
-      }
-    });
+    this.applicationService
+      .getCompanyApplications(params)
+      .pipe(takeUntil(this.destroy$))
+      .subscribe({
+        next: (response: any) => {
+          this.handleApplicationsResponse(response);
+          this.isLoading.set(false);
+        },
+        error: (error) => {
+          console.error('Error loading company applications:', error);
+          this.isLoading.set(false);
+          this.messageService.add({
+            severity: 'error',
+            summary: 'Error',
+            detail: 'Failed to load applications. Please try again.',
+          });
+        },
+      });
   }
 
   /**
@@ -154,11 +152,11 @@ export class CompanyApplicationsComponent implements OnInit, OnDestroy {
       status: formValue.status,
       job_id: formValue.job_id,
       page: this.currentPage(),
-      per_page: this.perPage()
+      per_page: this.perPage(),
     };
 
     // Remove empty values
-    Object.keys(params).forEach(key => {
+    Object.keys(params).forEach((key) => {
       const typedKey = key as keyof typeof params;
       if (params[typedKey] === null || params[typedKey] === '' || params[typedKey] === undefined) {
         delete params[typedKey];
@@ -175,14 +173,16 @@ export class CompanyApplicationsComponent implements OnInit, OnDestroy {
     if (response && response.data) {
       const applicationsData = response.data.data || response.data;
       this.applications.set(applicationsData);
-      
+
       const meta = response.data.meta || response.meta;
       const pagination = response.pagination || response.data.pagination;
-      
+
       if (pagination && pagination.total) {
         this.totalRecords.set(pagination.total);
       } else if (meta) {
-        this.totalRecords.set(meta.total || meta.total_applications || applicationsData.length || 0);
+        this.totalRecords.set(
+          meta.total || meta.total_applications || applicationsData.length || 0
+        );
         this.currentPage.set(meta.current_page || 1);
       } else {
         this.totalRecords.set(applicationsData.length);
@@ -193,7 +193,7 @@ export class CompanyApplicationsComponent implements OnInit, OnDestroy {
   onSearch(): void {
     // Reset to first page
     this.currentPage.set(1);
-    
+
     // Use debounced search for better performance
     this.searchSubject$.next();
   }
@@ -209,7 +209,7 @@ export class CompanyApplicationsComponent implements OnInit, OnDestroy {
     this.filterForm.reset({
       search: '',
       status: null,
-      job_id: null
+      job_id: null,
     });
     this.onSearch();
   }
@@ -226,22 +226,51 @@ export class CompanyApplicationsComponent implements OnInit, OnDestroy {
     this.showApplicationDialog.set(true);
   }
 
-  onUpdateApplicationStatus(event: {application: Application, status: ApplicationStatus}): void {
+  onUpdateApplicationStatus(event: { application: Application; status: ApplicationStatus }): void {
     const { application, status } = event;
-    
+
+    // Get display name for status
+    const statusDisplayName = this.getStatusDisplayName(status);
+    const currentStatusName = this.getStatusDisplayName(application.status);
+    const candidateName = application.worker?.name || 'N/A';
+
     this.confirmationService.confirm({
-      message: `Are you sure you want to update this application status to "${status}"?`,
+      message: `
+        <div class="confirmation-icon-wrapper">
+          <i class="pi pi-exclamation-triangle"></i>
+        </div>
+        <p class="confirmation-main-text">Are you sure you want to update this application status?</p>
+        <div class="confirmation-details">
+          <div class="confirmation-detail-row">
+            <span class="detail-label">Current Status:</span>
+            <span class="detail-value current-status">${currentStatusName}</span>
+          </div>
+          <div class="confirmation-detail-row">
+            <span class="detail-label">New Status:</span>
+            <span class="detail-value new-status status-${status}">${statusDisplayName}</span>
+          </div>
+          <div class="confirmation-detail-row">
+            <span class="detail-label">Candidate:</span>
+            <span class="detail-value">${candidateName}</span>
+          </div>
+        </div>
+        <p class="confirmation-warning-text">⚠️ This action cannot be undone.</p>
+      `,
       header: 'Confirm Status Update',
-      icon: 'pi pi-exclamation-triangle',
-      acceptLabel: 'Update',
+      icon: 'pi pi-info-circle',
+      acceptIcon: 'pi pi-check',
+      rejectIcon: 'pi pi-times',
+      acceptLabel: 'Confirm Update',
       rejectLabel: 'Cancel',
+      acceptButtonStyleClass: 'p-button-confirm stylish-confirm-btn',
+      rejectButtonStyleClass: 'p-button-cancel stylish-cancel-btn',
       accept: () => {
         this.applicationService.updateApplicationStatus(application.id, status).subscribe({
           next: () => {
             this.messageService.add({
               severity: 'success',
               summary: 'Success',
-              detail: 'Application status updated successfully'
+              detail: 'Application status updated successfully',
             });
             this.loadApplications(); // Reload the list
           },
@@ -250,11 +279,11 @@ export class CompanyApplicationsComponent implements OnInit, OnDestroy {
             this.messageService.add({
               severity: 'error',
               summary: 'Error',
-              detail: 'Failed to update application status. Please try again.'
+              detail: 'Failed to update application status. Please try again.',
             });
-          }
+          },
         });
-      }
+      },
     });
   }
 
@@ -264,11 +293,23 @@ export class CompanyApplicationsComponent implements OnInit, OnDestroy {
   }
 
   getStatusLabel(value: any): string {
-    const status = this.applicationStatuses.find(s => s.value === value);
+    const status = this.applicationStatuses.find((s) => s.value === value);
     return status?.label || '';
   }
 
-  getStatusSeverity(status: ApplicationStatus): 'success' | 'info' | 'warning' | 'danger' | 'secondary' {
+  getStatusDisplayName(status: ApplicationStatus): string {
+    const statusMap: { [key: string]: string } = {
+      applied: 'Applied',
+      under_review: 'Under Review',
+      accepted: 'Accepted',
+      rejected: 'Rejected',
+    };
+    return statusMap[status] || status;
+  }
+
+  getStatusSeverity(
+    status: ApplicationStatus
+  ): 'success' | 'info' | 'warning' | 'danger' | 'secondary' {
     switch (status) {
       case ApplicationStatus.APPLIED:
         return 'info';
@@ -287,7 +328,7 @@ export class CompanyApplicationsComponent implements OnInit, OnDestroy {
     return new Date(date).toLocaleDateString('en-US', {
       year: 'numeric',
       month: 'short',
-      day: 'numeric'
+      day: 'numeric',
     });
   }
 
@@ -296,22 +337,51 @@ export class CompanyApplicationsComponent implements OnInit, OnDestroy {
     this.selectedApplication.set(null);
   }
 
-  onApplicationStatusUpdate(event: {application: Application, status: ApplicationStatus}): void {
+  onApplicationStatusUpdate(event: { application: Application; status: ApplicationStatus }): void {
     const { application, status } = event;
-    
+
+    // Get display name for status
+    const statusDisplayName = this.getStatusDisplayName(status);
+    const currentStatusName = this.getStatusDisplayName(application.status);
+    const candidateName = application.worker?.name || 'N/A';
+
     this.confirmationService.confirm({
-      message: `Are you sure you want to update this application status to "${status}"?`,
+      message: `
+        <div class="confirmation-icon-wrapper">
+          <i class="pi pi-exclamation-triangle"></i>
+        </div>
+        <p class="confirmation-main-text">Are you sure you want to update this application status?</p>
+        <div class="confirmation-details">
+          <div class="confirmation-detail-row">
+            <span class="detail-label">Current Status:</span>
+            <span class="detail-value current-status">${currentStatusName}</span>
+          </div>
+          <div class="confirmation-detail-row">
+            <span class="detail-label">New Status:</span>
+            <span class="detail-value new-status status-${status}">${statusDisplayName}</span>
+          </div>
+          <div class="confirmation-detail-row">
+            <span class="detail-label">Candidate:</span>
+            <span class="detail-value">${candidateName}</span>
+          </div>
+        </div>
+        <p class="confirmation-warning-text">⚠️ This action cannot be undone.</p>
+      `,
       header: 'Confirm Status Update',
-      icon: 'pi pi-exclamation-triangle',
-      acceptLabel: 'Update',
+      icon: 'pi pi-info-circle',
+      acceptIcon: 'pi pi-check',
+      rejectIcon: 'pi pi-times',
+      acceptLabel: 'Confirm Update',
       rejectLabel: 'Cancel',
+      acceptButtonStyleClass: 'p-button-confirm stylish-confirm-btn',
+      rejectButtonStyleClass: 'p-button-cancel stylish-cancel-btn',
       accept: () => {
         this.applicationService.updateApplicationStatus(application.id, status).subscribe({
           next: () => {
             this.messageService.add({
               severity: 'success',
               summary: 'Success',
-              detail: 'Application status updated successfully'
+              detail: 'Application status updated successfully',
             });
             this.loadApplications(); // Reload the list
             this.onApplicationDialogClose(); // Close dialog
@@ -321,26 +391,24 @@ export class CompanyApplicationsComponent implements OnInit, OnDestroy {
             this.messageService.add({
               severity: 'error',
               summary: 'Error',
-              detail: 'Failed to update application status. Please try again.'
+              detail: 'Failed to update application status. Please try again.',
             });
-          }
+          },
         });
-      }
+      },
     });
   }
 
   // Stats methods for the dashboard-style stats
   getPendingCount(): number {
-    return this.applications().filter(app => 
-      app.status === ApplicationStatus.APPLIED || 
-      app.status === ApplicationStatus.UNDER_REVIEW
+    return this.applications().filter(
+      (app) =>
+        app.status === ApplicationStatus.APPLIED || app.status === ApplicationStatus.UNDER_REVIEW
     ).length;
   }
 
   getAcceptedCount(): number {
-    return this.applications().filter(app => 
-      app.status === ApplicationStatus.ACCEPTED
-    ).length;
+    return this.applications().filter((app) => app.status === ApplicationStatus.ACCEPTED).length;
   }
 
   getSuccessRate(): number {
@@ -350,4 +418,3 @@ export class CompanyApplicationsComponent implements OnInit, OnDestroy {
     return Math.round((accepted / total) * 100);
   }
 }
-

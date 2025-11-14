@@ -137,7 +137,7 @@ class WorkerProfileController extends Controller
             $criteria = $request->only([
                 'id', 'skills', 'nationality', 'min_experience', 'max_experience', 'education',
                 'location', 'profession', 'worker_type', 'category', 'availability', 'search', 'sort_by', 'sort_direction',
-                'profession_type', 'exclude_profession_types', 'exclude_work_types', 'exclude_categories'
+                'profession_type', 'exclude_profession_types', 'exclude_work_types', 'exclude_categories', 'boolean_search'
             ]);
             
             // Handle nationality as array if multiple values are sent

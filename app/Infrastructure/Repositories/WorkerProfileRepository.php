@@ -4,6 +4,7 @@ namespace App\Infrastructure\Repositories;
 
 use App\Domain\Repositories\WorkerProfileRepositoryInterface;
 use App\Domain\Entities\WorkerProfile;
+use App\Application\Services\BooleanSearchParser;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Pagination\LengthAwarePaginator;
 
@@ -359,30 +360,45 @@ class WorkerProfileRepository implements WorkerProfileRepositoryInterface
         // Apply general search filter
         if (!empty($criteria['search'])) {
             $searchTerm = $criteria['search'];
-            $query->where(function ($q) use ($searchTerm) {
-                // Search in worker profile fields
-                $q->where('nationality', 'LIKE', "%{$searchTerm}%")
-                  ->orWhere('education', 'LIKE', "%{$searchTerm}%")
-                  ->orWhere('country_of_residence', 'LIKE', "%{$searchTerm}%")
-                  ->orWhere('profession', 'LIKE', "%{$searchTerm}%")
-                  ->orWhere('worker_type', 'LIKE', "%{$searchTerm}%")
-                  ->orWhere('specialization', 'LIKE', "%{$searchTerm}%")
-                  ->orWhere('course', 'LIKE', "%{$searchTerm}%")
-                  ->orWhere('highest_education', 'LIKE', "%{$searchTerm}%")
-                  ->orWhere('institute_location', 'LIKE', "%{$searchTerm}%")
-                  ->orWhere('bio', 'LIKE', "%{$searchTerm}%")
-                  // Search in user fields (only name and email remain in users table)
-                  ->orWhereHas('user', function ($userQuery) use ($searchTerm) {
-                      $userQuery->where('name', 'LIKE', "%{$searchTerm}%")
-                               ->orWhere('email', 'LIKE', "%{$searchTerm}%");
-                  })
-                  // Search in skills (JSON array) - safer approach
-                  ->orWhere(function ($skillQuery) use ($searchTerm) {
-                      $skillQuery->whereJsonContains('skills', $searchTerm)
-                                ->orWhereJsonContains('keyskills', $searchTerm)
-                                ->orWhereJsonContains('languages', $searchTerm);
-                  });
-            });
+            $useBooleanSearch = !empty($criteria['boolean_search']) && filter_var($criteria['boolean_search'], FILTER_VALIDATE_BOOLEAN);
+            
+            if ($useBooleanSearch) {
+                // Use boolean search parser
+                $parser = new BooleanSearchParser();
+                $parser->applyBooleanSearch($query, $searchTerm);
+            } else {
+                // Use simple search
+                $query->where(function ($q) use ($searchTerm) {
+                    // Search in worker profile name fields (first_name, last_name, and full name combination)
+                    // Use ILIKE for case-insensitive search (PostgreSQL)
+                    $q->whereRaw("first_name ILIKE ?", ["%{$searchTerm}%"])
+                      ->orWhereRaw("last_name ILIKE ?", ["%{$searchTerm}%"])
+                      // Search for full name by combining first and last name (PostgreSQL syntax)
+                      ->orWhereRaw("(COALESCE(first_name, '') || ' ' || COALESCE(last_name, '')) ILIKE ?", ["%{$searchTerm}%"])
+                      // Search in worker profile fields
+                      ->orWhere('nationality', 'ILIKE', "%{$searchTerm}%")
+                      ->orWhere('education', 'ILIKE', "%{$searchTerm}%")
+                      ->orWhere('country_of_residence', 'ILIKE', "%{$searchTerm}%")
+                      ->orWhere('profession', 'ILIKE', "%{$searchTerm}%")
+                      ->orWhere('worker_type', 'ILIKE', "%{$searchTerm}%")
+                      ->orWhere('specialization', 'ILIKE', "%{$searchTerm}%")
+                      ->orWhere('course', 'ILIKE', "%{$searchTerm}%")
+                      ->orWhere('highest_education', 'ILIKE', "%{$searchTerm}%")
+                      ->orWhere('institute_location', 'ILIKE', "%{$searchTerm}%")
+                      ->orWhere('bio', 'ILIKE', "%{$searchTerm}%")
+                      // Search in user fields (email and name as fallback)
+                      ->orWhereHas('user', function ($userQuery) use ($searchTerm) {
+                          $userQuery->where('name', 'ILIKE', "%{$searchTerm}%")
+                                   ->orWhere('email', 'ILIKE', "%{$searchTerm}%");
+                      })
+                      // Search in skills (JSON array) - safer approach
+                      ->orWhere(function ($skillQuery) use ($searchTerm) {
+                          $skillQuery->whereJsonContains('skills', $searchTerm)
+                                    ->orWhereJsonContains('keyskills', $searchTerm)
+                                    ->orWhereJsonContains('languages', $searchTerm);
+                      });
+                });
+            }
         }
 
         // Apply availability filter

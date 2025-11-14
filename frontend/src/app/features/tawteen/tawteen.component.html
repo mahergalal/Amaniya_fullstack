@@ -93,21 +93,42 @@
               <form [formGroup]="searchForm" class="filter-form">
                 <!-- General Search -->
                 <div class="filter-group">
-                  <label class="filter-label">
-                    <i class="pi pi-search"></i>
-                    General Search
-                  </label>
+                  <div class="filter-label-header">
+                    <label class="filter-label">
+                      <i class="pi pi-search"></i>
+                      Keywords
+                    </label>
+                    <div class="boolean-toggle-wrapper">
+                      <p-inputSwitch 
+                        [(ngModel)]="booleanSearchEnabled"
+                        (ngModelChange)="onSearch()"
+                        [ngModelOptions]="{standalone: true}"
+                        class="boolean-switch"
+                        pTooltip="Enable boolean search with AND/&, OR/||, NOT/! operators and parentheses"
+                        tooltipPosition="top"
+                      ></p-inputSwitch>
+                      <span class="boolean-label" [class.active]="booleanSearch()">
+                        Boolean {{ booleanSearch() ? 'is on' : 'is off' }}
+                      </span>
+                    </div>
+                  </div>
                   <div class="input-wrapper">
                     <input 
                       type="text" 
                       pInputText 
-                      placeholder="Search by name, skills, profession..."
+                      [placeholder]="booleanSearch() ? 'Build search criteria by using AND/&, OR/||, NOT/!, ( )' : 'Search by name, skills, profession...'"
                       [value]="generalSearch()"
                       (input)="generalSearch.set($event.target.value)"
                       (keyup.enter)="onSearch()"
                       class="filter-input"
                     />
                   </div>
+                  @if (booleanSearch()) {
+                    <div class="boolean-hint">
+                      <i class="pi pi-info-circle"></i>
+                      <span>Build search criteria by using AND/&, OR/||, NOT/!, ( )</span>
+                    </div>
+                  }
                 </div>
                 
                 <!-- Skills Filter -->

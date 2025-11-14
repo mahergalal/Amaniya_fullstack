@@ -214,6 +214,82 @@ body.dark .stat-item {
   .filter-group {
     margin-bottom: 1.5rem;
     
+    .filter-label-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 0.5rem;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      
+      .filter-label {
+        flex: 1;
+        min-width: 120px;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        font-size: 0.875rem;
+        font-weight: 600;
+        color: var(--color-text-primary);
+        
+        i {
+          color: var(--color-accent);
+        }
+      }
+      
+      .boolean-toggle-wrapper {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        
+        .boolean-switch {
+          :host ::ng-deep .p-inputswitch {
+            width: 3rem;
+            height: 1.5rem;
+            
+            .p-inputswitch-slider {
+              background: #e5e7eb;
+              transition: all 0.3s ease;
+              
+              &::before {
+                width: 1.25rem;
+                height: 1.25rem;
+                left: 0.125rem;
+                transition: all 0.3s ease;
+              }
+            }
+            
+            &.p-inputswitch-checked {
+              .p-inputswitch-slider {
+                background: linear-gradient(135deg, #C7A76E 0%, #B8965A 100%);
+                
+                &::before {
+                  transform: translateX(1.5rem);
+                }
+              }
+            }
+            
+            &:hover:not(.p-disabled) {
+              .p-inputswitch-slider {
+                box-shadow: 0 0 0 0.2rem rgba(199, 167, 110, 0.2);
+              }
+            }
+          }
+        }
+        
+        .boolean-label {
+          font-size: 0.75rem;
+          font-weight: 600;
+          color: var(--color-text-secondary);
+          transition: color 0.3s ease;
+          
+          &.active {
+            color: #C7A76E;
+          }
+        }
+      }
+    }
+    
     .filter-label {
       display: flex;
       align-items: center;
@@ -252,6 +328,23 @@ body.dark .stat-item {
     
     .filter-dropdown {
       width: 100%;
+    }
+    
+    .boolean-hint {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      margin-top: 0.5rem;
+      padding: 0.5rem 0.75rem;
+      background: rgba(199, 167, 110, 0.1);
+      border: 1px solid rgba(199, 167, 110, 0.2);
+      border-radius: 0.5rem;
+      font-size: 0.75rem;
+      color: #C7A76E;
+      
+      i {
+        font-size: 0.875rem;
+      }
     }
     
     .experience-range-wrapper {

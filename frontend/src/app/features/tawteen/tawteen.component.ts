@@ -21,6 +21,8 @@ import { DividerModule } from 'primeng/divider';
 import { PanelModule } from 'primeng/panel';
 import { ChipsModule } from 'primeng/chips';
 import { PaginatorModule, PaginatorState } from 'primeng/paginator';
+import { InputSwitchModule } from 'primeng/inputswitch';
+import { TooltipModule } from 'primeng/tooltip';
 
 // Components
 import { HeaderComponent } from '../../shared/components/header/header.component';
@@ -36,6 +38,7 @@ import { WorkerProfile, ApiResponse, getNationalityLabel, Nationality } from '..
 
 interface WorkerSearchParams {
   search?: string;
+  boolean_search?: boolean;
   skills?: string;
   nationality?: string | string[];
   location?: string;
@@ -82,6 +85,8 @@ interface PaginationInfo {
     ChipsModule,
     PaginatorModule,
     ToastModule,
+    InputSwitchModule,
+    TooltipModule,
     HeaderComponent,
     FooterComponent
   ],
@@ -124,6 +129,16 @@ export class TawteenComponent implements OnInit, AfterViewInit, OnDestroy {
   
   // General search
   generalSearch = signal<string>('');
+  booleanSearch = signal<boolean>(false);
+  
+  // Boolean search getter/setter for ngModel compatibility
+  get booleanSearchEnabled(): boolean {
+    return this.booleanSearch();
+  }
+  
+  set booleanSearchEnabled(value: boolean) {
+    this.booleanSearch.set(value);
+  }
 
   // Filter options
   educationLevels = [
@@ -212,6 +227,9 @@ export class TawteenComponent implements OnInit, AfterViewInit, OnDestroy {
     if (params['search']) {
       this.generalSearch.set(params['search']);
     }
+    if (params['boolean_search']) {
+      this.booleanSearch.set(params['boolean_search'] === 'true' || params['boolean_search'] === true);
+    }
     
     // Load data in parallel for better performance
     this.loadDataInParallel();
@@ -284,6 +302,9 @@ export class TawteenComponent implements OnInit, AfterViewInit, OnDestroy {
 
     if (this.generalSearch()) {
       params.search = this.generalSearch();
+    }
+    if (this.booleanSearch()) {
+      params.boolean_search = true;
     }
     if (formValue.skills?.trim()) {
       params.skills = formValue.skills.trim();
@@ -459,6 +480,9 @@ export class TawteenComponent implements OnInit, AfterViewInit, OnDestroy {
     if (this.generalSearch()) {
       urlParams['search'] = this.generalSearch();
     }
+    if (this.booleanSearch()) {
+      urlParams['boolean_search'] = true;
+    }
     this.router.navigate([], {
       relativeTo: this.route,
       queryParams: urlParams,
@@ -485,6 +509,7 @@ export class TawteenComponent implements OnInit, AfterViewInit, OnDestroy {
       category: ''
     });
     this.generalSearch.set('');
+    this.booleanSearch.set(false);
     this.activeFilters.set([]);
     this.currentPage.set(1);
     this.loadWorkers();

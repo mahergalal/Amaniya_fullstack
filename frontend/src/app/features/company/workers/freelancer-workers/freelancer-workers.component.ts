@@ -20,6 +20,8 @@ import { DividerModule } from 'primeng/divider';
 import { PanelModule } from 'primeng/panel';
 import { ChipsModule } from 'primeng/chips';
 import { PaginatorModule, PaginatorState } from 'primeng/paginator';
+import { InputSwitchModule } from 'primeng/inputswitch';
+import { TooltipModule } from 'primeng/tooltip';
 
 // Components
 import { HeaderComponent } from '../../../../shared/components/header/header.component';
@@ -35,6 +37,7 @@ import { WorkerProfile, ApiResponse, getNationalityLabel } from '../../../../cor
 
 interface WorkerSearchParams {
   search?: string;
+  boolean_search?: boolean;
   skills?: string;
   nationality?: string;
   location?: string;
@@ -82,6 +85,8 @@ interface PaginationInfo {
     PanelModule,
     ChipsModule,
     PaginatorModule,
+    InputSwitchModule,
+    TooltipModule,
     HeaderComponent,
     FooterComponent
   ],
@@ -120,6 +125,16 @@ export class FreelancerWorkersComponent implements OnInit, AfterViewInit {
   
   // General search
   generalSearch = signal<string>('');
+  booleanSearch = signal<boolean>(false);
+  
+  // Boolean search getter/setter for ngModel compatibility
+  get booleanSearchEnabled(): boolean {
+    return this.booleanSearch();
+  }
+  
+  set booleanSearchEnabled(value: boolean) {
+    this.booleanSearch.set(value);
+  }
 
   // Filter options
   educationLevels = [
@@ -220,6 +235,9 @@ export class FreelancerWorkersComponent implements OnInit, AfterViewInit {
     if (params['search']) {
       this.generalSearch.set(params['search']);
       hasInitialParams = true;
+    }
+    if (params['boolean_search']) {
+      this.booleanSearch.set(params['boolean_search'] === 'true' || params['boolean_search'] === true);
     }
     
     // Always load freelancer workers
@@ -346,6 +364,10 @@ export class FreelancerWorkersComponent implements OnInit, AfterViewInit {
     if (!searchParams.search && this.generalSearch()) {
       searchParams.search = this.generalSearch();
     }
+    // Add boolean search if not already provided in params
+    if (!searchParams.boolean_search && this.booleanSearch()) {
+      searchParams.boolean_search = true;
+    }
 
     console.log('Loading freelancer workers with params:', searchParams);
 
@@ -406,6 +428,9 @@ export class FreelancerWorkersComponent implements OnInit, AfterViewInit {
     if (this.generalSearch()?.trim()) {
       params.search = this.generalSearch().trim();
     }
+    if (this.booleanSearch()) {
+      params.boolean_search = true;
+    }
 
     // Only include non-empty values
     if (formValue.skills?.trim()) {
@@ -443,6 +468,9 @@ export class FreelancerWorkersComponent implements OnInit, AfterViewInit {
     if (this.generalSearch()) {
       urlParams['search'] = this.generalSearch();
     }
+    if (this.booleanSearch()) {
+      urlParams['boolean_search'] = true;
+    }
     this.router.navigate([], {
       relativeTo: this.route,
       queryParams: urlParams,
@@ -463,6 +491,7 @@ export class FreelancerWorkersComponent implements OnInit, AfterViewInit {
       category: ''
     });
     this.generalSearch.set('');
+    this.booleanSearch.set(false);
     this.activeFilters.set([]);
     this.currentPage.set(1);
     this.loadWorkers();

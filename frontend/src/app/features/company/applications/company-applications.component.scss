@@ -11,7 +11,7 @@
   display: flex;
   align-items: center;
   overflow: hidden;
-  
+
   &::before {
     content: '';
     position: absolute;
@@ -19,7 +19,7 @@
     background: url('/assets/images/1.jpg') center/cover no-repeat;
     z-index: 1;
   }
-  
+
   &::after {
     content: '';
     position: absolute;
@@ -45,7 +45,7 @@
   background: var(--color-accent);
   box-shadow: 0 8px 25px rgba(196, 167, 106, 0.3);
   transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-  
+
   &:hover {
     transform: translateY(-3px);
     box-shadow: 0 12px 35px rgba(196, 167, 106, 0.4);
@@ -58,9 +58,9 @@
   font-size: 3.5rem;
   font-weight: 800;
   letter-spacing: -0.02em;
-  
+
   .dark &,
-  [data-dark-mode="true"] &,
+  [data-dark-mode='true'] &,
   .dark-theme &,
   html.dark &,
   body.dark & {
@@ -72,9 +72,9 @@
   color: rgba(255, 255, 255, 0.9);
   font-size: 1.25rem;
   line-height: 1.6;
-  
+
   .dark &,
-  [data-dark-mode="true"] &,
+  [data-dark-mode='true'] &,
   .dark-theme &,
   html.dark &,
   body.dark & {
@@ -85,9 +85,9 @@
 // Gradient Text - Now using theme color
 .gradient-text {
   color: var(--color-accent);
-  
+
   .dark &,
-  [data-dark-mode="true"] &,
+  [data-dark-mode='true'] &,
   .dark-theme &,
   html.dark &,
   body.dark & {
@@ -100,7 +100,7 @@
   position: relative;
   overflow: hidden;
   transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-  
+
   &::before {
     content: '';
     position: absolute;
@@ -112,16 +112,16 @@
     transform: scaleX(0);
     transition: transform 0.3s ease;
   }
-  
+
   &:hover {
     transform: translateY(-8px);
     box-shadow: 0 25px 50px rgba(0, 0, 0, 0.15) !important;
     border-color: var(--color-accent) !important;
-    
+
     &::before {
       transform: scaleX(1);
     }
-    
+
     .stat-icon {
       transform: scale(1.1) rotate(5deg);
     }
@@ -138,7 +138,7 @@
   position: relative;
   overflow: hidden;
   transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-  
+
   &::before {
     content: '';
     position: absolute;
@@ -150,12 +150,12 @@
     transform: scaleX(0);
     transition: transform 0.3s ease;
   }
-  
+
   &:hover {
     transform: translateY(-4px);
     box-shadow: 0 25px 50px rgba(0, 0, 0, 0.15) !important;
     border-color: var(--color-accent) !important;
-    
+
     &::before {
       transform: scaleX(1);
     }
@@ -178,7 +178,7 @@
   top: 24px;
   overflow: hidden;
   transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-  
+
   &::before {
     content: '';
     position: absolute;
@@ -190,12 +190,12 @@
     transform: scaleX(0);
     transition: transform 0.3s ease;
   }
-  
+
   &:hover {
     transform: translateY(-4px);
     box-shadow: 0 25px 50px rgba(0, 0, 0, 0.15) !important;
     border-color: var(--color-accent) !important;
-    
+
     &::before {
       transform: scaleX(1);
     }
@@ -206,7 +206,7 @@
 .filter-header {
   padding: 2rem 2rem 1rem;
   border-bottom: 1px solid var(--color-border);
-  
+
   .filter-title {
     display: flex;
     align-items: center;
@@ -215,13 +215,13 @@
     font-weight: 700;
     color: var(--color-text-primary);
     margin: 0 0 0.5rem 0;
-    
+
     i {
       color: var(--color-accent);
       font-size: 1.1rem;
     }
   }
-  
+
   .filter-subtitle {
     color: var(--color-text-secondary);
     font-size: 0.875rem;
@@ -238,7 +238,7 @@
 // Filter Groups
 .filter-group {
   margin-bottom: 2rem;
-  
+
   .filter-label {
     display: flex;
     align-items: center;
@@ -247,16 +247,16 @@
     font-weight: 600;
     color: var(--color-text-primary);
     margin-bottom: 0.75rem;
-    
+
     i {
       color: var(--color-text-secondary);
       font-size: 0.875rem;
     }
   }
-  
+
   .input-wrapper {
     position: relative;
-    
+
     .modern-input {
       width: 100%;
       padding: 0.75rem 1rem;
@@ -266,14 +266,14 @@
       transition: all 0.2s ease;
       background: var(--color-surface);
       color: var(--color-text-primary);
-      
+
       &:focus {
         outline: none;
         border-color: var(--color-accent);
         box-shadow: 0 0 0 3px rgba(196, 167, 106, 0.15);
       }
     }
-    
+
     .input-focus-border {
       position: absolute;
       bottom: 0;
@@ -284,15 +284,15 @@
       transform: scaleX(0);
       transition: transform 0.2s ease;
     }
-    
+
     .modern-input:focus + .input-focus-border {
       transform: scaleX(1);
     }
   }
-  
+
   .modern-dropdown {
     width: 100%;
-    
+
     ::ng-deep .p-dropdown {
       width: 100%;
       border: 2px solid var(--color-border);
@@ -300,11 +300,11 @@
       transition: all 0.2s ease;
       background: var(--color-surface);
       color: var(--color-text-primary);
-      
+
       &:not(.p-disabled):hover {
         border-color: var(--color-accent);
       }
-      
+
       &.p-focus {
         border-color: var(--color-accent);
         box-shadow: 0 0 0 3px rgba(196, 167, 106, 0.15);
@@ -318,7 +318,7 @@
   display: flex;
   flex-direction: column;
   gap: 0.75rem;
-  
+
   .search-btn {
     width: 100%;
     background: var(--color-accent);
@@ -329,19 +329,19 @@
     font-weight: 600;
     font-size: 0.875rem;
     transition: all 0.2s ease;
-    
+
     &:hover:not(:disabled) {
       background: var(--color-accent-hover);
       transform: translateY(-1px);
       box-shadow: 0 4px 12px rgba(196, 167, 106, 0.4);
     }
-    
+
     &:disabled {
       opacity: 0.6;
       cursor: not-allowed;
     }
   }
-  
+
   .clear-btn {
     width: 100%;
     border: 2px solid var(--color-border);
@@ -352,7 +352,7 @@
     font-size: 0.875rem;
     background: var(--color-surface);
     transition: all 0.2s ease;
-    
+
     &:hover {
       border-color: var(--color-accent);
       color: var(--color-accent);
@@ -372,7 +372,7 @@
   position: relative;
   overflow: hidden;
   transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-  
+
   &::before {
     content: '';
     position: absolute;
@@ -384,24 +384,24 @@
     transform: scaleX(0);
     transition: transform 0.3s ease;
   }
-  
+
   &:hover {
     transform: translateY(-2px);
     box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1) !important;
     border-color: var(--color-accent) !important;
-    
+
     &::before {
       transform: scaleX(1);
     }
   }
-  
+
   .results-title {
     font-size: 1.5rem;
     font-weight: 700;
     color: var(--color-text-primary);
     margin: 0 0 0.25rem 0;
   }
-  
+
   .results-subtitle {
     color: var(--color-text-secondary);
     font-size: 0.875rem;
@@ -417,7 +417,7 @@
     color: var(--color-text-primary);
     margin: 0 0 0.75rem 0;
   }
-  
+
   .filter-tag {
     display: inline-flex;
     align-items: center;
@@ -431,13 +431,13 @@
     margin-right: 0.5rem;
     margin-bottom: 0.5rem;
     border: 1px solid var(--color-accent);
-    
+
     .remove-filter {
       cursor: pointer;
       font-size: 0.75rem;
       opacity: 0.7;
       transition: opacity 0.2s ease;
-      
+
       &:hover {
         opacity: 1;
       }
@@ -451,7 +451,7 @@
   grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
   gap: 1.5rem;
   margin-bottom: 2rem;
-  
+
   @media (max-width: 768px) {
     grid-template-columns: 1fr;
     gap: 1rem;
@@ -463,30 +463,30 @@
   display: flex;
   justify-content: center;
   margin-top: 2rem;
-  
-.load-more-btn {
-  background: var(--color-accent);
-  border: none;
-  border-radius: 12px;
-  padding: 1rem 2rem;
-  color: white;
-  font-weight: 600;
-  font-size: 1rem;
-  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-  box-shadow: 0 4px 12px rgba(196, 167, 106, 0.3);
-  
-  &:hover:not(:disabled) {
-    background: var(--color-accent-hover);
-    transform: translateY(-2px);
-    box-shadow: 0 8px 25px rgba(196, 167, 106, 0.4);
+
+  .load-more-btn {
+    background: var(--color-accent);
+    border: none;
+    border-radius: 12px;
+    padding: 1rem 2rem;
+    color: white;
+    font-weight: 600;
+    font-size: 1rem;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    box-shadow: 0 4px 12px rgba(196, 167, 106, 0.3);
+
+    &:hover:not(:disabled) {
+      background: var(--color-accent-hover);
+      transform: translateY(-2px);
+      box-shadow: 0 8px 25px rgba(196, 167, 106, 0.4);
+    }
+
+    &:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+      transform: none;
+    }
   }
-  
-  &:disabled {
-    opacity: 0.6;
-    cursor: not-allowed;
-    transform: none;
-  }
-}
 }
 
 // Empty State (matching dashboard theme)
@@ -502,7 +502,7 @@
   position: relative;
   overflow: hidden;
   transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-  
+
   &::before {
     content: '';
     position: absolute;
@@ -514,42 +514,42 @@
     transform: scaleX(0);
     transition: transform 0.3s ease;
   }
-  
+
   &:hover {
     transform: translateY(-4px);
     box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1) !important;
     border-color: var(--color-accent) !important;
-    
+
     &::before {
       transform: scaleX(1);
     }
   }
-  
+
   .empty-state-content {
     text-align: center;
     max-width: 400px;
     padding: 2rem;
-    
+
     .empty-state-icon {
       font-size: 4rem;
       color: #cbd5e1;
       margin-bottom: 1.5rem;
     }
-    
+
     .empty-state-title {
       font-size: 1.5rem;
       font-weight: 700;
       color: var(--color-text-primary);
       margin: 0 0 1rem 0;
     }
-    
+
     .empty-state-description {
       color: var(--color-text-secondary);
       font-size: 1rem;
       line-height: 1.6;
       margin: 0 0 2rem 0;
     }
-    
+
     .empty-state-actions {
       .clear-filters-btn,
       .view-jobs-btn {
@@ -563,14 +563,14 @@
         transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
         margin-bottom: 1rem;
         box-shadow: 0 4px 12px rgba(196, 167, 106, 0.3);
-        
+
         &:hover {
           background: var(--color-accent-hover);
           transform: translateY(-2px);
           box-shadow: 0 8px 25px rgba(196, 167, 106, 0.4);
         }
       }
-      
+
       .empty-state-hint {
         color: var(--color-text-secondary);
         font-size: 0.875rem;
@@ -582,134 +582,122 @@
 
 // Dark theme support - Use system-wide dark theme selectors
 .dark,
-[data-dark-mode="true"],
+[data-dark-mode='true'],
 .dark-theme,
 html.dark,
 body.dark {
   .company-applications {
     background: var(--color-bg) !important;
   }
-  
+
   .applications-content {
     background: var(--color-bg) !important;
   }
-  
+
   // Stat cards
   .stat-card {
     background: #242424 !important;
     border-color: var(--color-border) !important;
-    box-shadow: 
-      0 10px 40px rgba(0, 0, 0, 0.3),
-      0 0 0 1px rgba(196, 167, 106, 0.1) !important;
-    
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3), 0 0 0 1px rgba(196, 167, 106, 0.1) !important;
+
     .stat-number {
       color: var(--color-accent) !important;
     }
-    
+
     .stat-label {
       color: #cbd5e1 !important;
     }
-    
+
     .stat-change {
       color: #cbd5e1 !important;
     }
   }
-  
+
   // Dashboard cards (filter panel and results header)
   .dashboard-card {
     background: #242424 !important;
     border-color: var(--color-border) !important;
-    box-shadow: 
-      0 10px 40px rgba(0, 0, 0, 0.3),
-      0 0 0 1px rgba(196, 167, 106, 0.1) !important;
-    
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3), 0 0 0 1px rgba(196, 167, 106, 0.1) !important;
+
     .card-title {
       color: #f8fafc !important;
     }
-    
+
     .card-content {
       color: var(--color-text-primary) !important;
     }
   }
-  
+
   .modern-filter-panel {
     background: #242424 !important;
     border-color: var(--color-border) !important;
-    box-shadow: 
-      0 10px 40px rgba(0, 0, 0, 0.3),
-      0 0 0 1px rgba(196, 167, 106, 0.1) !important;
-    
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3), 0 0 0 1px rgba(196, 167, 106, 0.1) !important;
+
     .filter-title {
       color: #f8fafc !important;
     }
-    
+
     .filter-subtitle {
       color: #cbd5e1 !important;
     }
-    
+
     .filter-label {
       color: #cbd5e1 !important;
     }
-    
+
     .modern-input {
       background: var(--color-bg) !important;
       border-color: var(--color-border) !important;
       color: #f8fafc !important;
-      
+
       &::placeholder {
         color: #64748b !important;
       }
-      
+
       &:focus {
         border-color: var(--color-accent) !important;
-        box-shadow: 
-          0 4px 12px rgba(196, 167, 106, 0.2),
-          0 0 0 3px rgba(196, 167, 106, 0.15) !important;
+        box-shadow: 0 4px 12px rgba(196, 167, 106, 0.2), 0 0 0 3px rgba(196, 167, 106, 0.15) !important;
       }
     }
-    
+
     // PrimeNG Dropdown dark theme
     ::ng-deep .p-dropdown {
       background: var(--color-bg) !important;
       border-color: var(--color-border) !important;
       color: #f8fafc !important;
-      
+
       .p-dropdown-label {
         color: #f8fafc !important;
       }
-      
+
       .p-dropdown-trigger {
         color: #cbd5e1 !important;
       }
-      
+
       &:not(.p-disabled):hover {
         border-color: var(--color-accent) !important;
       }
-      
+
       &.p-focus {
         border-color: var(--color-accent) !important;
-        box-shadow: 
-          0 4px 12px rgba(196, 167, 106, 0.2),
-          0 0 0 3px rgba(196, 167, 106, 0.15) !important;
+        box-shadow: 0 4px 12px rgba(196, 167, 106, 0.2), 0 0 0 3px rgba(196, 167, 106, 0.15) !important;
       }
     }
-    
+
     ::ng-deep .p-dropdown-panel {
       background: var(--color-bg) !important;
       border-color: var(--color-border) !important;
-      box-shadow: 
-        0 10px 40px rgba(0, 0, 0, 0.3),
-        0 0 0 1px rgba(196, 167, 106, 0.1) !important;
-      
+      box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3), 0 0 0 1px rgba(196, 167, 106, 0.1) !important;
+
       .p-dropdown-items {
         .p-dropdown-item {
           color: #cbd5e1 !important;
-          
+
           &:hover {
             background: rgba(196, 167, 106, 0.1) !important;
             color: var(--color-accent) !important;
           }
-          
+
           &.p-highlight {
             background: rgba(196, 167, 106, 0.2) !important;
             color: var(--color-accent) !important;
@@ -718,75 +706,71 @@ body.dark {
       }
     }
   }
-  
+
   .results-header-card {
     background: #242424 !important;
     border-color: var(--color-border) !important;
-    box-shadow: 
-      0 10px 40px rgba(0, 0, 0, 0.3),
-      0 0 0 1px rgba(196, 167, 106, 0.1) !important;
-    
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3), 0 0 0 1px rgba(196, 167, 106, 0.1) !important;
+
     .results-title {
       color: #f8fafc !important;
     }
-    
+
     .results-subtitle {
       color: #cbd5e1 !important;
     }
   }
-  
+
   .empty-state {
     background: #242424 !important;
     border-color: var(--color-border) !important;
-    box-shadow: 
-      0 10px 40px rgba(0, 0, 0, 0.3),
-      0 0 0 1px rgba(196, 167, 106, 0.1) !important;
-    
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3), 0 0 0 1px rgba(196, 167, 106, 0.1) !important;
+
     .empty-state-title {
       color: #f8fafc !important;
     }
-    
+
     .empty-state-description {
       color: #cbd5e1 !important;
     }
   }
-  
+
   // Override bg-white classes
   .bg-white {
     background: #242424 !important;
     border-color: var(--color-border) !important;
     color: var(--color-text-primary) !important;
   }
-  
+
   // Text color overrides
   .text-gray-900 {
     color: #f8fafc !important;
   }
-  
+
   .text-gray-600 {
     color: #cbd5e1 !important;
   }
-  
+
   .text-gray-700 {
     color: #cbd5e1 !important;
   }
-  
+
   .text-gray-500 {
     color: #94a3b8 !important;
   }
-  
+
   .border-gray-200 {
     border-color: var(--color-border) !important;
   }
-  
+
   .border-gray-100 {
     border-color: var(--color-border) !important;
   }
-  
+
   .bg-gray-100 {
     background: #1e293b !important;
   }
-  
+
   .text-gray-400 {
     color: #64748b !important;
   }
@@ -794,7 +778,7 @@ body.dark {
 
 // Additional global override for dark mode
 :host-context(.dark),
-:host-context([data-dark-mode="true"]),
+:host-context([data-dark-mode='true']),
 :host-context(.dark-theme),
 :host-context(html.dark),
 :host-context(body.dark) {
@@ -805,7 +789,7 @@ body.dark {
   .empty-state {
     background: #242424 !important;
   }
-  
+
   .bg-white {
     background: #242424 !important;
   }
@@ -816,26 +800,24 @@ body.dark {
   background: transparent !important;
   border: none !important;
   padding: 0 !important;
-  
+
   .p-paginator-pages {
     display: flex;
     align-items: center;
     gap: 0.5rem;
-   // background: linear-gradient(135deg, #ffffff 0%, #f8fafc 100%) !important;
+    // background: linear-gradient(135deg, #ffffff 0%, #f8fafc 100%) !important;
     border: 1px solid var(--border-primary) !important;
     border-radius: 12px !important;
     padding: 0.5rem 1rem !important;
     box-shadow: 0 4px 6px var(--shadow-light) !important;
     transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1) !important;
-    
+
     .dark & {
       background: var(--color-bg) !important;
       border: 1px solid rgba(245, 158, 11, 0.2) !important;
-      box-shadow: 
-        0 4px 6px rgba(0, 0, 0, 0.3),
-        0 0 20px rgba(245, 158, 11, 0.1) !important;
+      box-shadow: 0 4px 6px rgba(0, 0, 0, 0.3), 0 0 20px rgba(245, 158, 11, 0.1) !important;
     }
-    
+
     .p-paginator-page,
     .p-paginator-first,
     .p-paginator-prev,
@@ -853,29 +835,29 @@ body.dark {
       display: flex !important;
       align-items: center !important;
       justify-content: center !important;
-      
+
       .dark & {
         color: #cbd5e1 !important;
-        
+
         &:hover {
           background: rgba(245, 158, 11, 0.1) !important;
           color: #fbbf24 !important;
           transform: translateY(-1px) !important;
         }
-        
+
         &.p-highlight {
           background: var(--color-accent) !important;
           color: #ffffff !important;
           box-shadow: 0 2px 8px rgba(196, 167, 106, 0.3) !important;
         }
       }
-      
+
       &:hover:not(.p-highlight) {
         background: var(--bg-secondary) !important;
         color: var(--color-accent) !important;
         transform: translateY(-1px) !important;
       }
-      
+
       &.p-highlight {
         background: var(--color-accent) !important;
         color: white !important;
@@ -883,7 +865,7 @@ body.dark {
       }
     }
   }
-  
+
   .p-dropdown {
     background: var(--color-bg) !important;
     border: 1px solid rgba(245, 158, 11, 0.2) !important;
@@ -892,52 +874,428 @@ body.dark {
     margin-left: 0.75rem !important;
     box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2) !important;
     transition: all 0.2s ease !important;
-    
+
     .p-dropdown-label {
       //color: #f8fafc !important;
       font-weight: 500 !important;
       font-size: 0.875rem !important;
     }
-    
+
     .p-dropdown-trigger {
       color: #cbd5e1 !important;
     }
-    
+
     &:hover {
       border-color: rgba(245, 158, 11, 0.3) !important;
       box-shadow: 0 4px 12px rgba(245, 158, 11, 0.1) !important;
       transform: translateY(-1px) !important;
     }
-    
+
     &.p-focus {
       border-color: #f59e0b !important;
-      box-shadow: 
-        0 4px 12px rgba(245, 158, 11, 0.2),
-        0 0 0 3px rgba(245, 158, 11, 0.15) !important;
+      box-shadow: 0 4px 12px rgba(245, 158, 11, 0.2), 0 0 0 3px rgba(245, 158, 11, 0.15) !important;
     }
   }
-  
+
   .p-dropdown-panel {
     background: var(--color-bg) !important;
     border: 1px solid rgba(245, 158, 11, 0.2) !important;
     border-radius: 8px !important;
     box-shadow: 0 8px 25px rgba(0, 0, 0, 0.4) !important;
     backdrop-filter: blur(16px) !important;
-    
+
     .p-dropdown-items {
       .p-dropdown-item {
         color: #cbd5e1 !important;
         padding: 0.5rem 0.75rem !important;
         transition: all 0.2s ease !important;
-        
+
         &:hover {
           background: rgba(245, 158, 11, 0.1) !important;
           color: #fbbf24 !important;
         }
-        
+
         &.p-highlight {
           background: rgba(245, 158, 11, 0.2) !important;
           color: #f59e0b !important;
+        }
+      }
+    }
+  }
+}
+
+// Stylish Confirmation Dialog - Matching Create New Job Dialog Style
+// Use more specific selectors to override global styles
+:host ::ng-deep .stylish-confirmation-dialog,
+::ng-deep .p-confirmdialog.stylish-confirmation-dialog,
+::ng-deep .p-confirm-dialog.stylish-confirmation-dialog,
+::ng-deep body .p-confirmdialog.stylish-confirmation-dialog,
+::ng-deep body .p-confirm-dialog.stylish-confirmation-dialog {
+  &.p-confirm-dialog,
+  .p-confirm-dialog,
+  &.p-dialog,
+  .p-dialog {
+    border-radius: 12px !important;
+    box-shadow: 0 25px 50px rgba(0, 0, 0, 0.15) !important;
+    border: none !important;
+    overflow: hidden !important;
+    max-width: 500px !important;
+    width: 90vw !important;
+    background: transparent !important;
+
+    // Override global p-dialog styles
+    .p-dialog-header,
+    .p-confirm-dialog-header {
+      background: linear-gradient(135deg, #10b981 0%, #059669 100%) !important;
+      color: white !important;
+      border-radius: 12px 12px 0 0 !important;
+      padding: 1.5rem !important;
+      border: none !important;
+      border-bottom: none !important;
+    }
+
+    .p-dialog-content,
+    .p-confirm-dialog-content {
+      padding: 0 !important;
+      background: #f8fafc !important;
+      border-radius: 0 0 12px 12px !important;
+      color: #1f2937 !important;
+    }
+
+    .p-dialog-footer,
+    .p-confirm-dialog-footer {
+      padding: 1.5rem !important;
+      border-top: 1px solid #e5e7eb !important;
+      background: #f8fafc !important;
+      display: flex !important;
+      justify-content: flex-end !important;
+      gap: 1rem !important;
+      border-radius: 0 0 12px 12px !important;
+    }
+  }
+
+  // Header styles - already defined above, but adding more specific overrides
+  .p-confirm-dialog-header,
+  .p-dialog-header {
+    background: linear-gradient(135deg, #10b981 0%, #059669 100%) !important;
+    color: white !important;
+    border-radius: 12px 12px 0 0 !important;
+    padding: 1.5rem !important;
+    border: none !important;
+    border-bottom: none !important;
+    background-color: transparent !important; // Override var(--bg-primary)
+
+    .p-confirm-dialog-icon,
+    .p-dialog-icon {
+      color: white !important;
+      font-size: 1.25rem !important;
+      margin-right: 0.75rem !important;
+      display: flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+      width: 2rem !important;
+      height: 2rem !important;
+      border-radius: 50% !important;
+      background: rgba(255, 255, 255, 0.1) !important;
+      transition: all 0.3s ease !important;
+
+      &:hover {
+        background: rgba(255, 255, 255, 0.2) !important;
+      }
+    }
+
+    .p-confirm-dialog-title,
+    .p-dialog-title {
+      font-size: 1.5rem !important;
+      font-weight: 600 !important;
+      color: white !important;
+      margin: 0 !important;
+      background: transparent !important; // Override any gradient text
+      -webkit-text-fill-color: white !important;
+      background-clip: unset !important;
+    }
+
+    .p-dialog-header-icon {
+      color: white !important;
+      font-size: 1.25rem !important;
+
+      &:hover {
+        background: rgba(255, 255, 255, 0.1) !important;
+      }
+    }
+  }
+
+  .p-confirm-dialog-content,
+  .p-dialog-content {
+    padding: 0 !important;
+    background: #f8fafc !important;
+    background-color: #f8fafc !important; // Override var(--bg-primary)
+    border-radius: 0 0 12px 12px !important;
+    color: #1f2937 !important; // Override var(--text-primary)
+
+    // Style the message area - PrimeNG wraps content in p-confirm-dialog-message
+    .p-confirm-dialog-message {
+      margin: 0 !important;
+      padding: 2rem !important;
+      line-height: 1.6 !important;
+      color: #1f2937 !important;
+      text-align: center !important;
+
+      // Style all divs within message
+      div {
+        box-sizing: border-box !important;
+      }
+
+      // Confirmation icon wrapper - simpler, centered
+      .confirmation-icon-wrapper {
+        display: flex !important;
+        justify-content: center !important;
+        align-items: center !important;
+        width: 64px !important;
+        height: 64px !important;
+        margin: 0 auto 1.5rem auto !important;
+        background: linear-gradient(135deg, #d1fae5 0%, #a7f3d0 100%) !important;
+        border-radius: 50% !important;
+        border: 3px solid #10b981 !important;
+
+        i {
+          font-size: 2rem !important;
+          color: #059669 !important;
+          margin: 0 !important;
+        }
+      }
+
+      // Main text paragraph
+      p.confirmation-main-text,
+      > p:first-of-type {
+        margin: 0 0 1.5rem 0 !important;
+        font-size: 1.125rem !important;
+        font-weight: 600 !important;
+        color: #1f2937 !important;
+        line-height: 1.6 !important;
+        text-align: center !important;
+        display: block !important;
+      }
+    }
+
+    .confirmation-details {
+      background: white !important;
+      border: 1px solid #e5e7eb !important;
+      border-radius: 12px !important;
+      box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1) !important;
+      padding: 1.5rem !important;
+      margin: 1.5rem 0 !important;
+      display: flex !important;
+      flex-direction: column !important;
+      gap: 1rem !important;
+
+      .confirmation-detail-row {
+        display: flex !important;
+        justify-content: space-between !important;
+        align-items: center !important;
+        padding: 0.75rem 0 !important;
+        border-bottom: 1px solid #e5e7eb !important;
+
+        &:last-child {
+          border-bottom: none !important;
+        }
+
+        .detail-label {
+          font-size: 0.875rem !important;
+          font-weight: 600 !important;
+          color: #374151 !important;
+          text-transform: uppercase !important;
+          letter-spacing: 0.05em !important;
+        }
+
+        .detail-value {
+          font-size: 0.9375rem !important;
+          font-weight: 600 !important;
+          color: #1f2937 !important;
+
+          &.current-status {
+            color: #6b7280 !important;
+          }
+
+          &.new-status {
+            padding: 0.375rem 0.875rem !important;
+            border-radius: 8px !important;
+            font-weight: 700 !important;
+            display: inline-block !important;
+
+            &.status-applied {
+              background: rgba(59, 130, 246, 0.1) !important;
+              color: #3b82f6 !important;
+            }
+
+            &.status-under_review {
+              background: #fef3c7 !important;
+              color: #d97706 !important;
+              border: 1px solid #f59e0b !important;
+            }
+
+            &.status-accepted {
+              background: linear-gradient(135deg, #d1fae5 0%, #a7f3d0 100%) !important;
+              color: #047857 !important;
+              border: 1px solid #10b981 !important;
+            }
+
+            &.status-rejected {
+              background: #fee2e2 !important;
+              color: #991b1b !important;
+              border: 1px solid #ef4444 !important;
+            }
+          }
+        }
+      }
+    }
+
+    // Warning text
+    .confirmation-warning-text,
+    p.confirmation-warning-text {
+      font-size: 0.875rem !important;
+      color: #dc2626 !important;
+      font-weight: 500 !important;
+      display: block !important;
+      text-align: center !important;
+      margin-top: 1.5rem !important;
+      margin-bottom: 0 !important;
+      padding: 0.75rem 1rem !important;
+      background: #fee2e2 !important;
+      border: 1px solid #fecaca !important;
+      border-radius: 8px !important;
+    }
+  }
+
+  .p-confirm-dialog-footer,
+  .p-dialog-footer {
+    padding: 1.5rem !important;
+    border-top: 1px solid #e5e7eb !important;
+    background: #f8fafc !important;
+    background-color: #f8fafc !important; // Override var(--bg-primary)
+    display: flex !important;
+    justify-content: flex-end !important;
+    gap: 1rem !important;
+    border-radius: 0 0 12px 12px !important;
+
+    .p-button {
+      padding: 0.75rem 2rem !important;
+      border-radius: 8px !important;
+      font-weight: 500 !important;
+      font-size: 0.9375rem !important;
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1) !important;
+      border: none !important;
+      display: inline-flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+      gap: 0.5rem !important;
+      min-width: 120px !important;
+
+      i {
+        font-size: 1rem !important;
+        margin: 0 !important;
+      }
+
+      &.stylish-confirm-btn,
+      &.p-button-confirm {
+        background: linear-gradient(135deg, #10b981 0%, #059669 100%) !important;
+        color: white !important;
+
+        &:hover:not(:disabled) {
+          background: linear-gradient(135deg, #059669 0%, #047857 100%) !important;
+          transform: translateY(-1px) !important;
+          box-shadow: 0 4px 12px rgba(16, 185, 129, 0.3) !important;
+        }
+
+        &:active {
+          transform: translateY(0) !important;
+        }
+      }
+
+      &.stylish-cancel-btn,
+      &.p-button-cancel {
+        background: #6b7280 !important;
+        color: white !important;
+        border: none !important;
+
+        &:hover:not(:disabled) {
+          background: #4b5563 !important;
+          transform: translateY(-1px) !important;
+        }
+
+        &:active {
+          transform: translateY(0) !important;
+        }
+      }
+    }
+  }
+}
+
+// Dark theme support for confirmation dialog
+.dark,
+[data-dark-mode='true'],
+.dark-theme,
+html.dark,
+body.dark {
+  :host ::ng-deep .stylish-confirmation-dialog {
+    .p-confirm-dialog {
+      background: #242424 !important;
+      border-color: var(--color-border) !important;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5), 0 0 0 1px rgba(196, 167, 110, 0.2),
+        0 0 40px rgba(196, 167, 110, 0.2) !important;
+    }
+
+    .p-confirm-dialog {
+      background: #242424 !important;
+      border-color: rgba(196, 167, 110, 0.2) !important;
+    }
+
+    .p-confirm-dialog-content {
+      background: #242424 !important;
+
+      .p-confirm-dialog-message {
+        color: #f8fafc !important;
+
+        p.confirmation-main-text {
+          color: #f8fafc !important;
+        }
+      }
+
+      .confirmation-details {
+        background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%) !important;
+        border-color: rgba(196, 167, 110, 0.3) !important;
+
+        .detail-label {
+          color: #cbd5e1 !important;
+        }
+
+        .detail-value {
+          color: #f8fafc !important;
+
+          &.current-status {
+            color: #cbd5e1 !important;
+          }
+        }
+      }
+
+      .confirmation-warning-text {
+        background: rgba(239, 68, 68, 0.1) !important;
+        border-color: rgba(239, 68, 68, 0.3) !important;
+        color: #fca5a5 !important;
+      }
+    }
+
+    .p-confirm-dialog-footer {
+      background: #242424 !important;
+      border-top-color: rgba(196, 167, 110, 0.2) !important;
+
+      .p-button-cancel {
+        background: #242424 !important;
+        border-color: rgba(196, 167, 110, 0.2) !important;
+        color: #cbd5e1 !important;
+
+        &:hover:not(:disabled) {
+          background: #1e293b !important;
         }
       }
     }
