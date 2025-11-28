@@ -540,6 +540,63 @@
   }
 }
 
+// Animated Employer Card with entrance animation
+.employer-card-animated {
+  // Apply animation to all cards
+  animation: fadeInUp 0.6s ease-out both;
+  
+  // Staggered delay for each card using nth-child
+  &:nth-child(1) { animation-delay: 0s; }
+  &:nth-child(2) { animation-delay: 0.1s; }
+  &:nth-child(3) { animation-delay: 0.2s; }
+  &:nth-child(4) { animation-delay: 0.3s; }
+  &:nth-child(5) { animation-delay: 0.4s; }
+  &:nth-child(6) { animation-delay: 0.5s; }
+  &:nth-child(7) { animation-delay: 0.6s; }
+  &:nth-child(8) { animation-delay: 0.7s; }
+  &:nth-child(9) { animation-delay: 0.8s; }
+  &:nth-child(10) { animation-delay: 0.9s; }
+  
+  // Enhanced hover effect
+  &:hover {
+    transform: scale(1.05) translateY(-4px) !important;
+    
+    .bg-white, .dark & .bg-aman-surface-dark {
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.15) !important;
+      border-color: var(--color-accent) !important;
+    }
+  }
+}
+
+// Keyframe animations
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(30px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes pulse-slow {
+  0%, 100% {
+    transform: scale(1);
+    box-shadow: 0 0 0 0 rgba(212, 175, 55, 0.4);
+  }
+  50% {
+    transform: scale(1.08);
+    box-shadow: 0 0 0 6px rgba(212, 175, 55, 0);
+  }
+}
+
+// Animation utilities
+.animate-pulse-slow {
+  animation: pulse-slow 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+}
+
+
 // Modern Career Tip Card
 .career-tip-card-modern {
   transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);

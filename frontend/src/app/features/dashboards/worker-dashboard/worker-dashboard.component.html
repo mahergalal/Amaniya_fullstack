@@ -597,39 +597,135 @@
         </div>
 
         <!-- Top Employers -->
-        <p-card>
-          <ng-template pTemplate="header">
-            <div class="px-6 py-5 border-b border-gray-200 dark:border-aman-border-dark">
-              <h2
-                class="text-xl md:text-2xl font-bold text-aman-text-primary dark:text-aman-text-primary-dark"
-              >
-                Jobs By Top Employers
-              </h2>
+        <div
+          class="bg-white dark:bg-aman-surface-dark rounded-2xl shadow-sm border border-gray-200 dark:border-aman-border-dark overflow-hidden"
+        >
+          <div class="px-6 md:px-8 py-5 md:py-6 border-b border-gray-200 dark:border-aman-border-dark">
+            <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+              <div>
+                <h2
+                  class="text-xl md:text-2xl font-bold text-aman-text-primary dark:text-aman-text-primary-dark mb-1"
+                >
+                  Jobs By Top Employers
+                </h2>
+                <p class="text-sm text-aman-text-secondary dark:text-aman-text-secondary-dark">
+                  Explore opportunities from leading companies
+                </p>
+              </div>
+              <button
+                pButton
+                label="View All Companies"
+                icon="pi pi-arrow-right"
+                iconPos="right"
+                [outlined]="true"
+                (click)="onViewAllCompanies()"
+                class="btn-outline-modern px-4 py-2 rounded-lg font-semibold text-sm transition-all duration-200 gap-2"
+              ></button>
             </div>
-          </ng-template>
+          </div>
 
-          <div class="p-6">
+          <div class="p-6 md:p-8">
+            @if (isLoadingEmployers()) {
+            <!-- Skeleton Loaders -->
             <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4 md:gap-6">
-              @for (employer of topEmployers; track employer.name) {
-              <div class="text-center group cursor-pointer employer-card-modern">
-                <div
-                  class="w-14 h-14 md:w-16 md:h-16 bg-aman-accent/10 dark:bg-aman-accent/20 rounded-xl flex items-center justify-center mx-auto mb-3 group-hover:bg-aman-accent transition-all duration-300 shadow-sm"
-                >
-                  <span
-                    class="text-base md:text-lg font-bold text-aman-accent dark:text-aman-accent group-hover:text-white transition-colors"
-                    >{{ employer.name.split(' ')[0].charAt(0) }}</span
-                  >
-                </div>
-                <h3
-                  class="text-xs md:text-sm font-semibold text-aman-text-primary dark:text-aman-text-primary-dark group-hover:text-aman-accent transition-colors line-clamp-2"
-                >
-                  {{ employer.name }}
-                </h3>
+              @for (skeleton of [1,2,3,4,5,6,7,8,9,10]; track skeleton) {
+              <div class="animate-pulse">
+                <div class="bg-gray-200 dark:bg-aman-border-dark rounded-xl h-32"></div>
               </div>
               }
             </div>
+            } @else if (topEmployers().length > 0) {
+            <!-- Company Cards with Animation -->
+            <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4 md:gap-6">
+              @for (employer of topEmployers(); track employer.id; let i = $index) {
+              <div
+                class="group cursor-pointer employer-card-animated transform transition-all duration-300 hover:scale-105 hover:-translate-y-1"
+                (click)="onViewCompany(employer.id)"
+              >
+                <div
+                  class="bg-white dark:bg-aman-surface-dark rounded-xl p-4 border-2 border-gray-200 dark:border-aman-border-dark hover:border-aman-accent dark:hover:border-aman-accent hover:shadow-lg transition-all duration-300"
+                >
+                  <!-- Company Logo -->
+                  <div class="relative mb-3">
+                    @if (employer.logo_url) {
+                    <div
+                      class="w-full h-20 bg-gray-50 dark:bg-aman-border-dark rounded-lg flex items-center justify-center overflow-hidden group-hover:bg-aman-accent/5 transition-colors duration-300"
+                    >
+                      <img
+                        [src]="employer.logo_url"
+                        [alt]="employer.name"
+                        class="max-w-full max-h-full object-contain p-2 transition-transform duration-300 group-hover:scale-110"
+                        (error)="onCompanyLogoError($event, employer)"
+                      />
+                      <div
+                        class="hidden w-full h-full items-center justify-center bg-gradient-to-br from-aman-accent/20 to-aman-accent/10"
+                        [class.flex]="!employer.logo_url"
+                      >
+                        <span class="text-2xl font-bold text-aman-accent">{{
+                          employer.name.charAt(0)
+                        }}</span>
+                      </div>
+                    </div>
+                    } @else {
+                    <div
+                      class="w-full h-20 bg-gradient-to-br from-aman-accent/20 via-aman-accent/10 to-aman-accent/5 dark:from-aman-accent/30 dark:via-aman-accent/20 dark:to-aman-accent/10 rounded-lg flex items-center justify-center group-hover:from-aman-accent/30 group-hover:via-aman-accent/20 group-hover:to-aman-accent/10 transition-all duration-300"
+                    >
+                      <span
+                        class="text-2xl md:text-3xl font-bold text-aman-accent group-hover:scale-110 transition-transform duration-300"
+                        >{{ employer.name.charAt(0) }}</span
+                      >
+                    </div>
+                    }
+                    
+                    <!-- Job Count Badge -->
+                    @if (employer.active_jobs_count && employer.active_jobs_count > 0) {
+                    <div
+                      class="absolute -top-2 -right-2 bg-aman-accent text-white text-xs font-bold px-2 py-1 rounded-full shadow-md animate-pulse-slow"
+                    >
+                      {{ employer.active_jobs_count }}
+                    </div>
+                    }
+                  </div>
+
+                  <!-- Company Name -->
+                  <h3
+                    class="text-xs md:text-sm font-semibold text-aman-text-primary dark:text-aman-text-primary-dark group-hover:text-aman-accent transition-colors line-clamp-2 text-center mb-1 min-h-[2.5rem] flex items-center justify-center"
+                  >
+                    {{ employer.name }}
+                  </h3>
+
+                  <!-- Industry Tag -->
+                  @if (employer.industry) {
+                  <p
+                    class="text-xs text-aman-text-secondary dark:text-aman-text-secondary-dark text-center truncate"
+                  >
+                    {{ formatIndustry(employer.industry) }}
+                  </p>
+                  }
+                </div>
+              </div>
+              }
+            </div>
+            } @else {
+            <!-- Empty State -->
+            <div class="text-center py-12">
+              <div
+                class="w-20 h-20 bg-aman-accent/10 rounded-full flex items-center justify-center mx-auto mb-6"
+              >
+                <i class="pi pi-building text-aman-accent text-2xl"></i>
+              </div>
+              <h3
+                class="text-xl font-bold text-aman-text-primary dark:text-aman-text-primary-dark mb-2"
+              >
+                No Employers Found
+              </h3>
+              <p class="text-aman-text-secondary dark:text-aman-text-secondary-dark mb-6 max-w-md mx-auto">
+                We're currently loading employer information. Please check back soon!
+              </p>
+            </div>
+            }
           </div>
-        </p-card>
+        </div>
 
         <!-- Career Tips -->
         <p-card>

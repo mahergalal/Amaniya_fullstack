@@ -22,6 +22,7 @@ import { JobService } from '../../../core/services/job.service';
 import { ApplicationService } from '../../../core/services/application.service';
 import { WorkerProfileService } from '../../../core/services/worker-profile.service';
 import { NotificationService, Notification } from '../../../core/services/notification.service';
+import { CompanyService } from '../../../core/services/company.service';
 import { Job, Application, WorkerProfile, JobCategoryOptions } from '../../../core/models';
 import { FormattingUtil } from '../../../core/utils/formatting.util';
 
@@ -60,6 +61,7 @@ export class WorkerDashboardComponent implements OnInit {
   applicationService = inject(ApplicationService);
   profileService = inject(WorkerProfileService);
   notificationService = inject(NotificationService);
+  companyService = inject(CompanyService);
 
   user = this.authService.currentUser;
   profile = this.profileService.profile;
@@ -88,18 +90,8 @@ export class WorkerDashboardComponent implements OnInit {
   ];
   
   // Mock data for demonstration
-  topEmployers = [
-    { name: 'Duncan & Ross', logo: '/assets/logos/duncan-ross.png' },
-    { name: 'Raqmiyat', logo: '/assets/logos/raqmiyat.png' },
-    { name: 'Wipro', logo: '/assets/logos/wipro.png' },
-    { name: 'Sundus', logo: '/assets/logos/sundus.png' },
-    { name: 'KBC', logo: '/assets/logos/kbc.png' },
-    { name: 'Archirodon', logo: '/assets/logos/archirodon.png' },
-    { name: 'Maandag', logo: '/assets/logos/maandag.png' },
-    { name: 'Salam', logo: '/assets/logos/salam.png' },
-    { name: 'MPH', logo: '/assets/logos/mph.png' },
-    { name: 'Innovations', logo: '/assets/logos/innovations.png' }
-  ];
+  topEmployers = signal<any[]>([]);
+  isLoadingEmployers = signal<boolean>(false);
 
   careerTips = [
     {
@@ -185,6 +177,7 @@ export class WorkerDashboardComponent implements OnInit {
       // This initial delay gives cookies time to be set by the browser
       setTimeout(() => {
         this.loadDashboardData();
+        this.loadTopEmployers(); // Load top employers
       }, 500);
     } else {
       // Not authenticated, auth guard should redirect
@@ -364,6 +357,31 @@ export class WorkerDashboardComponent implements OnInit {
       error: (error) => {
         console.error('Error loading notifications:', error);
         checkCompletion();
+      }
+    });
+  }
+
+  /**
+   * Load top employers with most active jobs
+   */
+  loadTopEmployers(): void {
+    this.isLoadingEmployers.set(true);
+    
+    // Fetch companies with limit and sort by active jobs count
+    this.companyService.getCompanies({ per_page: 10, sort_by: 'active_jobs_count', sort_direction: 'desc' }).subscribe({
+      next: (response: any) => {
+        console.log('Top employers API response:', response);
+        if (response && response.data) {
+          // Handle nested data structure from API (same as company-list component)
+          const companiesData = response.data.data || response.data;
+          this.topEmployers.set(companiesData);
+          console.log('Top employers loaded:', companiesData);
+        }
+        this.isLoadingEmployers.set(false);
+      },
+      error: (error) => {
+        console.error('Error loading top employers:', error);
+        this.isLoadingEmployers.set(false);
       }
     });
   }
@@ -782,6 +800,19 @@ export class WorkerDashboardComponent implements OnInit {
 
   formatIndustry(industry: string | undefined): string {
     return FormattingUtil.formatIndustry(industry);
+  }
+
+  onCompanyLogoError(event: any, employer: any): void {
+    // Set logo_url to null so the fallback avatar is shown
+    employer.logo_url = null;
+  }
+
+  onViewAllCompanies(): void {
+    this.router.navigate(['/companies']);
+  }
+
+  onViewCompany(companyId: number): void {
+    this.router.navigate(['/companies', companyId]);
   }
 
   getNotificationsCount(): number {
