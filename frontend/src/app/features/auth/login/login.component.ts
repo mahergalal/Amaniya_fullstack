@@ -112,14 +112,14 @@ export class LoginComponent {
         console.log('Login successful:', response);
       },
       error: (error) => {
-        console.error('Login error:', error);
-        
-        // Handle different types of errors
-        if (error.error && error.error.message) {
-          this.errorMessage = error.error.message;
-        } else if (error.error && error.error.errors) {
-          // Handle validation errors
-          const errors = error.error.errors;
+        // The error comes from the interceptor as { message: string, error: HttpErrorResponse }
+        // We need to access the original HttpErrorResponse body to get validation errors
+        const httpError = error.error;
+        const responseBody = httpError?.error;
+
+        if (responseBody && responseBody.errors) {
+          // Handle validation errors - Prioritize these over generic messages
+          const errors = responseBody.errors;
           if (errors.identifier) {
             this.errorMessage = errors.identifier[0];
           } else if (errors.email) {
@@ -128,13 +128,20 @@ export class LoginComponent {
           } else if (errors.password) {
             this.errorMessage = errors.password[0];
           } else {
+            // Fallback if we have errors object but not on expected fields
             this.errorMessage = 'Invalid credentials. Please check your email/phone and password.';
           }
-        } else if (error.status === 422) {
+        } else if (responseBody && responseBody.message) {
+          // Use the server provided message if no specific field errors
+          this.errorMessage = responseBody.message;
+        } else if (httpError && httpError.status === 422) {
           this.errorMessage = 'Invalid credentials. Please check your email/phone and password.';
-        } else if (error.status === 0) {
+        } else if (httpError && httpError.status === 401) {
+          this.errorMessage = 'Unauthorized. Please check your credentials.';
+        } else if (httpError && httpError.status === 0) {
           this.errorMessage = 'Unable to connect to server. Please check your internet connection.';
         } else {
+          // Fallback to the wrapper message or generic error
           this.errorMessage = error.message || 'Login failed. Please try again.';
         }
       }

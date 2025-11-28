@@ -171,14 +171,15 @@ class LoginRequest extends FormRequest
         
         // Lock account after 5 failed attempts for 15 minutes
         if ($attempts >= 5) {
-            Cache::put($this->accountLockKey() . '_locked', true, now()->addMinutes(15));
+            $unlockTime = now()->addMinutes(15);
+            Cache::put($this->accountLockKey() . '_locked', $unlockTime, $unlockTime);
             
             Log::channel('security')->alert('Account locked due to failed login attempts', [
                 'identifier' => $this->input('identifier'),
                 'attempts' => $attempts,
                 'ip' => $this->ip(),
                 'user_agent' => $this->userAgent(),
-                'locked_until' => now()->addMinutes(15)->toISOString(),
+                'locked_until' => $unlockTime->toISOString(),
             ]);
         }
     }
@@ -200,7 +201,14 @@ class LoginRequest extends FormRequest
         $lockKey = $this->accountLockKey() . '_locked';
         
         if (Cache::has($lockKey)) {
-            $remainingMinutes = ceil(Cache::get($lockKey, now())->diffInSeconds(now()) / 60);
+            $unlockTime = Cache::get($lockKey);
+            
+            // If the cached value is not a Carbon instance (e.g., old boolean value), treat as locked for 15 minutes
+            if (!$unlockTime instanceof \Carbon\Carbon) {
+                $remainingMinutes = 15;
+            } else {
+                $remainingMinutes = max(1, ceil($unlockTime->diffInSeconds(now()) / 60));
+            }
             
             throw ValidationException::withMessages([
                 'identifier' => "Account is temporarily locked due to multiple failed login attempts. Please try again in {$remainingMinutes} minutes or contact support.",
