@@ -268,10 +268,10 @@
                       Keywords
                     </label>
                     <div class="boolean-toggle-wrapper">
-                      <p-inputSwitch 
+                      <p-inputSwitch
                         [(ngModel)]="booleanSearchEnabled"
                         (ngModelChange)="onSearch()"
-                        [ngModelOptions]="{standalone: true}"
+                        [ngModelOptions]="{ standalone: true }"
                         class="boolean-switch"
                         pTooltip="Enable boolean search with AND/&, OR/||, NOT/! operators and parentheses"
                         tooltipPosition="top"
@@ -285,7 +285,11 @@
                     <input
                       type="text"
                       pInputText
-                      [placeholder]="booleanSearch() ? 'Build search criteria by using AND/&, OR/||, NOT/!, ( )' : 'Search by name, skills, profession...'"
+                      [placeholder]="
+                        booleanSearch()
+                          ? 'Build search criteria by using AND/&, OR/||, NOT/!, ( )'
+                          : 'Search by name, skills, profession...'
+                      "
                       [value]="generalSearch()"
                       (input)="generalSearch.set($event.target.value)"
                       (keyup.enter)="onSearch()"
@@ -293,10 +297,10 @@
                     />
                   </div>
                   @if (booleanSearch()) {
-                    <div class="boolean-hint">
-                      <i class="pi pi-info-circle"></i>
-                      <span>Build search criteria by using AND/&, OR/||, NOT/!, ( )</span>
-                    </div>
+                  <div class="boolean-hint">
+                    <i class="pi pi-info-circle"></i>
+                    <span>Build search criteria by using AND/&, OR/||, NOT/!, ( )</span>
+                  </div>
                   }
                 </div>
 
@@ -759,7 +763,9 @@
                         </div>
                         <div class="detail-content">
                           <span class="detail-label">Nationality</span>
-                          <span class="detail-value">{{ getNationalityLabel(worker.nationality) }}</span>
+                          <span class="detail-value">{{
+                            getNationalityLabel(worker.nationality)
+                          }}</span>
                         </div>
                       </div>
 
@@ -846,6 +852,6 @@
     </div>
   </section>
 </main>
-
+<!--  maher testing pushing     -->
 <app-footer></app-footer>
 <p-toast></p-toast>
