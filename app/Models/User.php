@@ -244,6 +244,75 @@ class User extends Authenticatable implements JWTSubject
     }
 
     /**
+     * Find a user by email or phone number (with or without country code).
+     * Normalizes phone numbers by removing spaces, dashes, and parentheses.
+     * 
+     * @param string $identifier Email or phone number
+     * @return User|null
+     */
+    public static function findByIdentifier(string $identifier): ?User
+    {
+        // Normalize the identifier
+        $normalized = self::normalizeIdentifier($identifier);
+        
+        // Check if it's an email format
+        if (filter_var($normalized, FILTER_VALIDATE_EMAIL)) {
+            return self::where('email', $normalized)->first();
+        }
+        
+        // It's a phone number - search in WorkerProfile table
+        // Strategy 1: Match phone number only (without country code)
+        $phoneOnly = ltrim($normalized, '+');
+        
+        // Try to find a worker profile with this phone number
+        $profile = WorkerProfile::where('phone_number', $phoneOnly)->first();
+        if ($profile) {
+            return $profile->user;
+        }
+        
+        // Strategy 2: Match as full phone with country code (e.g., +201234567890)
+        // We need to check if the normalized input matches (country_code + phone_number)
+        // Since we can't easily do this in SQL without concatenation functions that vary by DB,
+        // we'll fetch profiles that have phone numbers and check in PHP.
+        // Optimization: We can try to filter by the last few digits to reduce result set
+        
+        if (strlen($phoneOnly) > 4) {
+            $last4 = substr($phoneOnly, -4);
+            $profiles = WorkerProfile::where('phone_number', 'like', "%$last4")
+                ->whereNotNull('phone_country_code')
+                ->get();
+                
+            foreach ($profiles as $profile) {
+                $fullPhone = self::normalizeIdentifier($profile->phone_country_code . $profile->phone_number);
+                // Check if input matches full phone OR if full phone ends with input (handling missing +)
+                if ($fullPhone === $normalized || str_ends_with($fullPhone, $phoneOnly)) {
+                    return $profile->user;
+                }
+            }
+        }
+        
+        return null;
+    }
+    
+    /**
+     * Normalize identifier by removing spaces, dashes, parentheses for phone number matching.
+     * Keeps email format intact.
+     * 
+     * @param string $identifier
+     * @return string
+     */
+    public static function normalizeIdentifier(string $identifier): string
+    {
+        // If it looks like an email, just trim and lowercase it
+        if (str_contains($identifier, '@')) {
+            return trim(strtolower($identifier));
+        }
+        
+        // For phone numbers: remove spaces, dashes, parentheses, dots
+        return preg_replace('/[\s\-\(\)\.]/', '', trim($identifier));
+    }
+
+    /**
      * Get the identifier that will be stored in the subject claim of the JWT.
      */
     public function getJWTIdentifier()

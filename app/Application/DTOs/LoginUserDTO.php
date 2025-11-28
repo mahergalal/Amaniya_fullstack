@@ -6,11 +6,12 @@ namespace App\Application\DTOs;
  * Login User Data Transfer Object
  * 
  * Encapsulates data required for user login.
+ * Supports both email and phone number authentication.
  */
 class LoginUserDTO
 {
     public function __construct(
-        public readonly string $email,
+        public readonly string $identifier,
         public readonly string $password,
         public readonly bool $remember = false
     ) {}
@@ -21,7 +22,7 @@ class LoginUserDTO
     public static function fromArray(array $data): self
     {
         return new self(
-            email: $data['email'],
+            identifier: $data['identifier'] ?? $data['email'] ?? '', // Support legacy 'email' field
             password: $data['password'],
             remember: $data['remember'] ?? false
         );
@@ -33,7 +34,7 @@ class LoginUserDTO
     public function toArray(): array
     {
         return [
-            'email' => $this->email,
+            'identifier' => $this->identifier,
             'password' => $this->password,
             'remember' => $this->remember,
         ];

@@ -43,7 +43,7 @@ export interface AuthResponse {
 }
 
 export interface LoginRequest {
-  email: string;
+  identifier: string;  // Can be email or phone number
   password: string;
 }
 

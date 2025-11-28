@@ -41,7 +41,7 @@ export class LoginComponent {
 
   constructor() {
     this.loginForm = this.fb.group({
-      email: ['', [Validators.required, Validators.email]],
+      identifier: ['', [Validators.required, this.emailOrPhoneValidator]],
       password: ['', [Validators.required, Validators.minLength(6)]],
       rememberMe: [false]
     });
@@ -70,6 +70,31 @@ export class LoginComponent {
     });
   }
 
+  /**
+   * Custom validator for email or phone number
+   */
+  emailOrPhoneValidator(control: any) {
+    if (!control.value) {
+      return null; // Let the 'required' validator handle empty values
+    }
+
+    const value = control.value.trim();
+    
+    // Check if it's a valid email
+    const emailPattern = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
+    const isEmail = emailPattern.test(value);
+    
+    // Check if it's a valid phone number (numbers, spaces, dashes, parentheses, plus sign)
+    const phonePattern = /^[\+]?[\d\s\-\(\)\.]+$/;
+    const isPhone = phonePattern.test(value) && value.replace(/[\s\-\(\)\.]/g, '').length >= 7;
+    
+    if (!isEmail && !isPhone) {
+      return { invalidIdentifier: true };
+    }
+    
+    return null;
+  }
+
   onSubmit(): void {
     if (this.loginForm.invalid) {
       Object.keys(this.loginForm.controls).forEach(key => {
@@ -79,9 +104,9 @@ export class LoginComponent {
     }
 
     this.errorMessage = '';
-    const { email, password } = this.loginForm.value;
+    const { identifier, password } = this.loginForm.value;
 
-    this.authService.login({ email, password }).subscribe({
+    this.authService.login({ identifier, password }).subscribe({
       next: (response) => {
         // Navigation is handled by authService
         console.log('Login successful:', response);
@@ -95,15 +120,18 @@ export class LoginComponent {
         } else if (error.error && error.error.errors) {
           // Handle validation errors
           const errors = error.error.errors;
-          if (errors.email) {
+          if (errors.identifier) {
+            this.errorMessage = errors.identifier[0];
+          } else if (errors.email) {
+            // Support legacy email field errors for backwards compatibility
             this.errorMessage = errors.email[0];
           } else if (errors.password) {
             this.errorMessage = errors.password[0];
           } else {
-            this.errorMessage = 'Invalid credentials. Please check your email and password.';
+            this.errorMessage = 'Invalid credentials. Please check your email/phone and password.';
           }
         } else if (error.status === 422) {
-          this.errorMessage = 'Invalid credentials. Please check your email and password.';
+          this.errorMessage = 'Invalid credentials. Please check your email/phone and password.';
         } else if (error.status === 0) {
           this.errorMessage = 'Unable to connect to server. Please check your internet connection.';
         } else {
@@ -121,7 +149,13 @@ export class LoginComponent {
   getFieldError(fieldName: string): string {
     const field = this.loginForm.get(fieldName);
     if (field?.hasError('required')) {
+      if (fieldName === 'identifier') {
+        return 'Email or phone number is required';
+      }
       return `${this.capitalize(fieldName)} is required`;
+    }
+    if (field?.hasError('invalidIdentifier')) {
+      return 'Please enter a valid email address or phone number';
     }
     if (field?.hasError('email')) {
       return 'Please enter a valid email address';

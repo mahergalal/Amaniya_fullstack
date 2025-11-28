@@ -16,21 +16,21 @@
       }
 
       <form [formGroup]="loginForm" (ngSubmit)="onSubmit()" class="space-y-4">
-        <!-- Email -->
+        <!-- Email or Phone Number -->
         <div class="field">
-          <label for="email" class="block text-sm font-medium text-gray-700 mb-2">
-            Email Address <span class="text-red-500">*</span>
+          <label for="identifier" class="block text-sm font-medium text-gray-700 mb-2">
+            Email or Phone Number <span class="text-red-500">*</span>
           </label>
           <input 
             pInputText 
-            id="email" 
-            type="email" 
-            formControlName="email"
-            placeholder="Enter your email"
-            [class.ng-invalid]="isFieldInvalid('email')"
+            id="identifier" 
+            type="text" 
+            formControlName="identifier"
+            placeholder="Enter your email or phone number"
+            [class.ng-invalid]="isFieldInvalid('identifier')"
             class="w-full" />
-          @if (isFieldInvalid('email')) {
-            <small class="text-red-500 mt-1 block">{{ getFieldError('email') }}</small>
+          @if (isFieldInvalid('identifier')) {
+            <small class="text-red-500 mt-1 block">{{ getFieldError('identifier') }}</small>
           }
         </div>
 

@@ -5,6 +5,7 @@ namespace App\Http\Requests\Auth;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\ValidationException;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Log;
@@ -36,11 +37,19 @@ class LoginRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'email' => [
+            'identifier' => [
                 'required',
                 'string',
-                'email:rfc',
-                'max:255'
+                'max:255',
+                function ($attribute, $value, $fail) {
+                    // Accept either email or phone number format
+                    $isEmail = filter_var($value, FILTER_VALIDATE_EMAIL);
+                    $isPhone = preg_match('/^[\+]?[\d\s\-\(\)\.]+$/', $value);
+                    
+                    if (!$isEmail && !$isPhone) {
+                        $fail('Please enter a valid email address or phone number.');
+                    }
+                },
             ],
             'password' => [
                 'required',
@@ -65,6 +74,14 @@ class LoginRequest extends FormRequest
                 'remember' => $this->input('rememberMe')
             ]);
         }
+
+        // Map email to identifier for backwards compatibility
+        // Some parts of the frontend might still send 'email' field
+        if ($this->has('email') && !$this->has('identifier')) {
+            $this->merge([
+                'identifier' => $this->input('email')
+            ]);
+        }
     }
 
     /**
@@ -75,26 +92,26 @@ class LoginRequest extends FormRequest
         $this->ensureIsNotRateLimited();
         $this->ensureAccountNotLocked();
 
-        // Use the default guard for authentication since JWT guard doesn't support attempt()
-        if (!Auth::attempt($this->only('email', 'password'), $this->boolean('remember'))) {
+        // Find user by identifier (email or phone)
+        $identifier = $this->input('identifier');
+        $user = User::findByIdentifier($identifier);
+
+        // If user not found or password doesn't match
+        if (!$user || !Hash::check($this->input('password'), $user->password)) {
             $this->handleFailedLogin();
 
             throw ValidationException::withMessages([
-                'email' => __('auth.failed'),
+                'identifier' => __('auth.failed'),
             ]);
         }
 
         // Check if the authenticated user has an active status
-        $user = Auth::user();
-        if ($user && !$user->canAccessSystem()) {
-            // Log out the user immediately
-            Auth::logout();
-            
+        if (!$user->canAccessSystem()) {
             RateLimiter::hit($this->throttleKey());
             
             // Log inactive account access attempt
             Log::channel('security')->warning('Inactive account login attempt', [
-                'email' => $this->input('email'),
+                'identifier' => $this->input('identifier'),
                 'status' => $user->status->value ?? 'unknown',
                 'ip' => $this->ip(),
                 'user_agent' => $this->userAgent(),
@@ -108,9 +125,12 @@ class LoginRequest extends FormRequest
             };
 
             throw ValidationException::withMessages([
-                'email' => $statusMessage,
+                'identifier' => $statusMessage,
             ]);
         }
+
+        // Manually log in the user
+        Auth::login($user, $this->boolean('remember'));
 
         // Successful login - clear rate limiters and log success
         RateLimiter::clear($this->throttleKey());
@@ -119,6 +139,7 @@ class LoginRequest extends FormRequest
         Log::channel('security')->info('Successful login', [
             'user_id' => $user->id,
             'email' => $user->email,
+            'identifier_used' => $this->input('identifier'),
             'ip' => $this->ip(),
             'user_agent' => $this->userAgent(),
             'timestamp' => now()->toISOString(),
@@ -141,7 +162,7 @@ class LoginRequest extends FormRequest
         
         // Log failed login attempt
         Log::channel('security')->warning('Failed login attempt', [
-            'email' => $this->input('email'),
+            'identifier' => $this->input('identifier'),
             'attempts' => $attempts,
             'ip' => $this->ip(),
             'user_agent' => $this->userAgent(),
@@ -153,7 +174,7 @@ class LoginRequest extends FormRequest
             Cache::put($this->accountLockKey() . '_locked', true, now()->addMinutes(15));
             
             Log::channel('security')->alert('Account locked due to failed login attempts', [
-                'email' => $this->input('email'),
+                'identifier' => $this->input('identifier'),
                 'attempts' => $attempts,
                 'ip' => $this->ip(),
                 'user_agent' => $this->userAgent(),
@@ -182,7 +203,7 @@ class LoginRequest extends FormRequest
             $remainingMinutes = ceil(Cache::get($lockKey, now())->diffInSeconds(now()) / 60);
             
             throw ValidationException::withMessages([
-                'email' => "Account is temporarily locked due to multiple failed login attempts. Please try again in {$remainingMinutes} minutes or contact support.",
+                'identifier' => "Account is temporarily locked due to multiple failed login attempts. Please try again in {$remainingMinutes} minutes or contact support.",
             ]);
         }
     }
@@ -192,7 +213,7 @@ class LoginRequest extends FormRequest
      */
     protected function accountLockKey(): string
     {
-        return 'login_attempts:' . Str::lower($this->input('email'));
+        return 'login_attempts:' . Str::lower($this->input('identifier'));
     }
 
     /**
@@ -208,7 +229,7 @@ class LoginRequest extends FormRequest
         $seconds = RateLimiter::availableIn($this->throttleKey());
 
         throw ValidationException::withMessages([
-            'email' => trans('auth.throttle', [
+            'identifier' => trans('auth.throttle', [
                 'seconds' => $seconds,
                 'minutes' => ceil($seconds / 60),
             ]),
@@ -220,7 +241,7 @@ class LoginRequest extends FormRequest
      */
     public function throttleKey(): string
     {
-        return Str::transliterate(Str::lower($this->input('email')) . '|' . $this->ip());
+        return Str::transliterate(Str::lower($this->input('identifier')) . '|' . $this->ip());
     }
 
     /**
@@ -229,8 +250,7 @@ class LoginRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'email.required' => 'Please provide your email address.',
-            'email.email' => 'Please provide a valid email address.',
+            'identifier.required' => 'Please provide your email address or phone number.',
             'password.required' => 'Please provide your password.',
         ];
     }
@@ -241,7 +261,7 @@ class LoginRequest extends FormRequest
     public function attributes(): array
     {
         return [
-            'email' => 'email address',
+            'identifier' => 'email or phone number',
             'password' => 'password',
         ];
     }
