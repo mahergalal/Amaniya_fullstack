@@ -73,6 +73,7 @@ class WorkerProfile extends Model
         'cv_path',
         'profile_photo_path',
         'cover_photo_path',
+        'has_driver_license',
     ];
 
     /**
@@ -93,6 +94,7 @@ class WorkerProfile extends Model
         'desired_countries' => 'array',
         'desired_professional_level' => ProfessionalLevel::class,
         'experience' => 'integer',
+        'has_driver_license' => 'boolean',
     ];
 
     /**

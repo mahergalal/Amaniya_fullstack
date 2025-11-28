@@ -1141,6 +1141,7 @@ class WorkerProfileController extends Controller
                 'nationality' => $data['nationality'],
                 'profession' => $data['profession'] ?? null,
                 'worker_type' => $data['worker_type'] ?? null,
+                'has_driver_license' => $data['has_driver_license'] ?? null,
                 'languages' => $data['languages'] ?? [],
             ];
             

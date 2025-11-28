@@ -102,6 +102,7 @@ class WorkerProfileResource extends JsonResource
             'nationality' => $this->getCountryLabel($this->nationality),
             'profession' => $this->getProfessionLabel($this->profession),
             'worker_type' => $this->worker_type?->getDisplayName() ?? $this->worker_type,
+            'has_driver_license' => $this->has_driver_license,
             
             // Education Records
             'education_records' => $this->education_records ?? [],

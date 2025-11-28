@@ -145,6 +145,10 @@ class MultiStepRegisterRequest extends FormRequest
                 'min:0',
                 'max:50'
             ],
+            'has_driver_license' => [
+                'required',
+                'boolean'
+            ],
             'work_experience' => [
                 'nullable',
                 'array'

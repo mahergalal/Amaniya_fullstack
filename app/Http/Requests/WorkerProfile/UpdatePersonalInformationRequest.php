@@ -75,6 +75,10 @@ class UpdatePersonalInformationRequest extends FormRequest
                 'nullable',
                 'in:male,female'
             ],
+            'has_driver_license' => [
+                'nullable',
+                'boolean'
+            ],
             'phone_number' => [
                 'nullable',
                 'string',

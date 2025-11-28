@@ -58,6 +58,7 @@ export interface RegistrationData {
   nationality: string;
   profession: string;
   experience?: number;
+  has_driver_license: boolean;
   agreeToTerms: boolean;
   
   // Step 2: Education
@@ -182,6 +183,11 @@ export class MultiStepRegisterComponent implements OnInit, OnDestroy {
     { label: 'Male', value: 'male' },
     { label: 'Female', value: 'female' },
     { label: 'Other', value: 'other' }
+  ];
+
+  driverLicenseOptions = [
+    { label: 'Yes', value: true },
+    { label: 'No', value: false }
   ];
 
   educationLevels = [
@@ -1405,6 +1411,7 @@ export class MultiStepRegisterComponent implements OnInit, OnDestroy {
       nationality: ['', [Validators.required]],
       profession: ['', [Validators.required]],
       experience: [null, [Validators.min(0), Validators.max(50)]],
+      has_driver_license: [null, [Validators.required]],
       password: ['', [
         Validators.required, 
         Validators.minLength(8),
@@ -1659,6 +1666,7 @@ export class MultiStepRegisterComponent implements OnInit, OnDestroy {
       currentCountry: this.registrationData.currentCountry!,
       profession: this.registrationData.profession!,
       experience: this.registrationData.experience || 0,
+      has_driver_license: this.registrationData.has_driver_license,
       keyskills: this.registrationData.keyskills || [],
       interests: this.registrationData.interests || [],
       languages: this.registrationData.languages || [],
@@ -1899,6 +1907,7 @@ export class MultiStepRegisterComponent implements OnInit, OnDestroy {
       nationality: this.registrationData.nationality!,
       profession: this.registrationData.profession!,
       experience: this.registrationData.experience || 0,
+      has_driver_license: this.registrationData.has_driver_license,
       
       // Default values for required fields that will be completed later
       highestEducation: 'high_school', // Default value

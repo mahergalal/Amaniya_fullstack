@@ -272,25 +272,46 @@
                 </div>
               </div>
 
-              <!-- Years of Experience -->
-              <div class="form-field full-width">
-                <label for="experience" class="field-label">
-                  Years of Experience <span class="optional">(Optional)</span>
-                </label>
-                <p-inputNumber 
-                  id="experience"
-                  formControlName="experience"
-                  placeholder="Enter years of experience"
-                  [min]="0"
-                  [max]="50"
-                  [showButtons]="true"
-                  [class.ng-invalid]="isFieldInvalid(step1Form, 'experience')"
-                  styleClass="form-input">
-                </p-inputNumber>
-                @if (isFieldInvalid(step1Form, 'experience')) {
-                  <small class="field-error">{{ getFieldError(step1Form, 'experience') }}</small>
-                }
-                <small class="field-hint">Enter 0 if you have no experience</small>
+              <!-- Years of Experience & Driver License -->
+              <div class="form-row">
+                <div class="form-field">
+                  <label for="experience" class="field-label">
+                    Years of Experience <span class="optional">(Optional)</span>
+                  </label>
+                  <p-inputNumber 
+                    id="experience"
+                    formControlName="experience"
+                    placeholder="Enter years of experience"
+                    [min]="0"
+                    [max]="50"
+                    [showButtons]="true"
+                    [class.ng-invalid]="isFieldInvalid(step1Form, 'experience')"
+                    styleClass="form-input">
+                  </p-inputNumber>
+                  @if (isFieldInvalid(step1Form, 'experience')) {
+                    <small class="field-error">{{ getFieldError(step1Form, 'experience') }}</small>
+                  }
+                  <small class="field-hint">Enter 0 if you have no experience</small>
+                </div>
+
+                <div class="form-field">
+                  <label for="has_driver_license" class="field-label">
+                    Has Driver License <span class="required">*</span>
+                  </label>
+                  <p-dropdown 
+                    id="has_driver_license"
+                    formControlName="has_driver_license"
+                    [options]="driverLicenseOptions"
+                    optionLabel="label"
+                    optionValue="value"
+                    placeholder="Select Yes/No"
+                    [class.ng-invalid]="isFieldInvalid(step1Form, 'has_driver_license')"
+                    styleClass="form-input">
+                  </p-dropdown>
+                  @if (isFieldInvalid(step1Form, 'has_driver_license')) {
+                    <small class="field-error">{{ getFieldError(step1Form, 'has_driver_license') }}</small>
+                  }
+                </div>
               </div>
 
               <!-- Password (only show if not from Google OAuth) -->

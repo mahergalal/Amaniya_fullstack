@@ -63,6 +63,11 @@
                     <i class="pi pi-briefcase mr-2"></i>{{ getExperienceDisplay() }} of Experience
                   </p>
                 }
+                @if (profile()?.has_driver_license) {
+                  <p class="text-blue-100 text-sm mb-2">
+                    <i class="pi pi-id-card mr-2"></i>Has Driver License
+                  </p>
+                }
                 @if (profile()?.phone_number) {
                   <p class="text-blue-100 text-sm mb-1">
                     <i class="pi pi-phone mr-2"></i>{{ profile()?.phone_number }}
@@ -652,6 +657,20 @@
                       <div>
                         <label class="block text-sm font-medium text-gray-700 mb-1">Profession</label>
                         <p class="text-gray-900">{{ getProfessionDisplayFromValue(info.profession) }}</p>
+                      </div>
+                      <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Driver License</label>
+                        <p class="text-gray-900">
+                          @if (info.has_driver_license) {
+                            <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800">
+                              <i class="pi pi-check mr-1 text-xs"></i>Yes
+                            </span>
+                          } @else {
+                            <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-gray-100 text-gray-800">
+                              No
+                            </span>
+                          }
+                        </p>
                       </div>
                       @if (info.languages && info.languages.length > 0) {
                         <div class="md:col-span-2">
@@ -1332,6 +1351,12 @@
                         <p-dropdown [id]="'worker_type_' + i" formControlName="worker_type" [options]="workerTypes"
                           optionLabel="label" optionValue="value" [filter]="true" 
                           filterPlaceholder="Search worker type" placeholder="Select worker type" 
+                          appendTo="body" styleClass="modern-dropdown"></p-dropdown>
+                      </div>
+                      <div class="form-field">
+                        <label [for]="'has_driver_license_' + i" class="field-label">Has Driver License</label>
+                        <p-dropdown [id]="'has_driver_license_' + i" formControlName="has_driver_license" [options]="driverLicenseOptions"
+                          optionLabel="label" optionValue="value" placeholder="Select option"
                           appendTo="body" styleClass="modern-dropdown"></p-dropdown>
                       </div>
                       <div class="form-field">

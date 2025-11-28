@@ -64,6 +64,7 @@ export interface WorkerProfile {
   experience?: number;
   work_experiences?: WorkExperience[];
   work_experience?: WorkExperience[]; // Alias for compatibility
+  has_driver_license?: boolean;
   skills?: string[];
   keyskills?: string[];
   interests?: string[];

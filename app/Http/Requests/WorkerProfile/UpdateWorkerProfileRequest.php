@@ -48,6 +48,10 @@ class UpdateWorkerProfileRequest extends FormRequest
                 'max:100',
                 'regex:/^[a-zA-Z\s]+$/'
             ],
+            'has_driver_license' => [
+                'sometimes',
+                'boolean'
+            ],
         'profession' => [
             'sometimes',
             'string',

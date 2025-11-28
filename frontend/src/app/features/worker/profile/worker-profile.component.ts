@@ -233,6 +233,11 @@ export class WorkerProfileComponent implements OnInit, AfterViewInit {
     { label: 'Prefer not to say', value: 'prefer_not_to_say' }
   ];
 
+  driverLicenseOptions = [
+    { label: 'Yes', value: true },
+    { label: 'No', value: false }
+  ];
+
   // Job titles options based on backend enum
   jobTitles = [
     // Information Technology & Software Development
@@ -1025,6 +1030,7 @@ export class WorkerProfileComponent implements OnInit, AfterViewInit {
       nationality: [''],
       profession: [''],
       worker_type: [''],
+      has_driver_license: [false, [Validators.required]],
       languages: [[]],
       bio: ['', [Validators.maxLength(500)]]
     });
@@ -1247,6 +1253,7 @@ export class WorkerProfileComponent implements OnInit, AfterViewInit {
       nationality: this.convertNationalityDisplayNameToValue(profile.nationality || ''),
       profession: profile.profession || '',
       worker_type: profile.worker_type || '',
+      has_driver_license: profile.has_driver_license || false,
       languages: this.convertLanguageDisplayNamesToValues(profile.languages || []),
       bio: profile.bio || ''
     });
@@ -1295,6 +1302,7 @@ export class WorkerProfileComponent implements OnInit, AfterViewInit {
       phone_country_code: profile.phone_country_code || '+967',
       profession: this.convertProfessionLabelToValue(profile.profession || ''),
       worker_type: this.convertWorkerTypeLabelToValue(profile.worker_type || ''),
+      has_driver_license: profile.has_driver_license,
       languages: this.convertLanguageDisplayNamesToValues(profile.languages || [])
     }];
     this.populatePersonalInformationForm(personalInfo);
@@ -1656,6 +1664,7 @@ export class WorkerProfileComponent implements OnInit, AfterViewInit {
         const personalData = this.personalInfoForm.value;
         formData = {
           ...personalData,
+          has_driver_license: personalData.has_driver_license,
           full_name: `${personalData.first_name || ''} ${personalData.last_name || ''}`.trim()
         };
         break;
@@ -1732,6 +1741,7 @@ export class WorkerProfileComponent implements OnInit, AfterViewInit {
           nationality: personalRecord?.nationality || '',
           profession: personalRecord?.profession || '',
           worker_type: personalRecord?.worker_type || '',
+          has_driver_license: personalRecord?.has_driver_license,
           country_of_residence: this.getCountryNameFromValue(personalRecord?.location || ''),
           phone_number: personalRecord?.phone_number || '',
           phone_country_code: personalRecord?.phone_country_code || '+967',
@@ -2630,6 +2640,7 @@ export class WorkerProfileComponent implements OnInit, AfterViewInit {
             gender: response.data.gender || currentProfile.gender,
             phone_number: response.data.phone_number || currentProfile.phone_number,
             nationality: response.data.nationality || currentProfile.nationality,
+            has_driver_license: response.data.has_driver_license !== undefined ? response.data.has_driver_license : currentProfile.has_driver_license,
             bio: response.data.bio || currentProfile.bio
           };
           break;
@@ -2691,6 +2702,7 @@ export class WorkerProfileComponent implements OnInit, AfterViewInit {
             phone_country_code: response.data.phone_country_code || currentProfile.phone_country_code,
             nationality: response.data.nationality || currentProfile.nationality,
             worker_type: response.data.worker_type || currentProfile.worker_type,
+            has_driver_license: response.data.has_driver_license !== undefined ? response.data.has_driver_license : currentProfile.has_driver_license,
             languages: response.data.languages || currentProfile.languages
           };
           
@@ -3096,11 +3108,12 @@ export class WorkerProfileComponent implements OnInit, AfterViewInit {
       country_of_residence: profile?.country_of_residence,
       worker_type: profile?.worker_type,
       profession: profile?.profession,
+      has_driver_license: profile?.has_driver_license,
       languages: profile?.personal_information?.languages || [] // Use the languages field from personal_information
     };
     
     // Only return if we have at least one field
-    if (record.date_of_birth || record.gender || record.nationality || record.country_of_residence || record.worker_type || record.profession) {
+    if (record.date_of_birth || record.gender || record.nationality || record.country_of_residence || record.worker_type || record.profession || record.has_driver_license) {
       return [record];
     }
     
@@ -3187,6 +3200,7 @@ export class WorkerProfileComponent implements OnInit, AfterViewInit {
       nationality: [record.nationality || ''],
       profession: [record.profession || ''],
       worker_type: [record.worker_type || ''],
+      has_driver_license: [record.has_driver_license !== undefined ? record.has_driver_license : false],
       location: [record.location || ''],
       phone_number: [record.phone_number || ''],
       phone_country_code: [record.phone_country_code || '+967'],
