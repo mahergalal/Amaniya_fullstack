@@ -1,6 +1,6 @@
 <app-company-header></app-company-header>
 
-<main class="min-h-screen modern-employers-speak-page">
+<main class="min-h-screen modern-employers-speak-page bg-aman-bg dark:bg-aman-bg-dark">
   <!-- Hero Section with Glassmorphism -->
   <section class="hero-section">
     <div class="hero-bg">
@@ -52,16 +52,16 @@
   </section>
 
   <!-- Testimonials Section -->
-  <section class="testimonials-section">
+  <section class="testimonials-section bg-white dark:bg-aman-surface-dark">
     <div class="container mx-auto px-4">
       <div class="section-header">
-        <h2 class="section-title">What Employers Say</h2>
-        <p class="section-subtitle">Real testimonials from companies that trust Amaniya Workers</p>
+        <h2 class="section-title text-gray-900 dark:text-aman-text-primary-dark">What Employers Say</h2>
+        <p class="section-subtitle text-gray-600 dark:text-aman-text-secondary-dark">Real testimonials from companies that trust Amaniya Workers</p>
       </div>
       
       <div class="testimonials-grid">
         @for (testimonial of testimonials; track testimonial.id) {
-          <div class="testimonial-card">
+          <div class="testimonial-card bg-white dark:bg-aman-surface-dark border-gray-200 dark:border-aman-border-dark">
             <div class="testimonial-header">
               <div class="company-info">
                 @if (testimonial.companyLogo) {

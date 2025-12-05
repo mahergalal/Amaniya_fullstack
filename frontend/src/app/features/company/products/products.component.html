@@ -1,6 +1,6 @@
 <app-company-header></app-company-header>
 
-<main class="min-h-screen modern-products-page">
+<main class="min-h-screen modern-products-page bg-aman-bg dark:bg-aman-bg-dark">
   <!-- Hero Section -->
   <section class="hero-section">
     <div class="hero-bg">
@@ -27,15 +27,15 @@
   </section>
 
   <!-- Pricing Cards Section -->
-  <section id="pricing-section" class="pricing-section">
+  <section id="pricing-section" class="pricing-section bg-white dark:bg-aman-surface-dark">
     <div class="container mx-auto px-4">
       <div class="section-header">
-        <h2 class="section-title">Proposed Pricing Structure</h2>
-        <p class="section-subtitle">Choose from our flexible pricing plans</p>
+        <h2 class="section-title text-gray-900 dark:text-aman-text-primary-dark">Proposed Pricing Structure</h2>
+        <p class="section-subtitle text-gray-600 dark:text-aman-text-secondary-dark">Choose from our flexible pricing plans</p>
       </div>
       
       <div class="pricing-grid">
-        <div class="pricing-card" 
+        <div class="pricing-card bg-white dark:bg-aman-surface-dark border-gray-200 dark:border-aman-border-dark" 
              *ngFor="let plan of pricingPlans"
              [class.featured]="plan.popular">
           <div class="pricing-badge" *ngIf="plan.badge">{{ plan.badge }}</div>
@@ -79,15 +79,15 @@
   </section>
 
   <!-- Growth Plan Section -->
-  <section class="growth-section">
+  <section class="growth-section bg-gray-50 dark:bg-aman-bg-dark">
     <div class="container mx-auto px-4">
       <div class="section-header">
-        <h2 class="section-title">Market Projection and Growth Plan</h2>
-        <p class="section-subtitle">Strategic initiatives for market entry and scaling</p>
+        <h2 class="section-title text-gray-900 dark:text-aman-text-primary-dark">Market Projection and Growth Plan</h2>
+        <p class="section-subtitle text-gray-600 dark:text-aman-text-secondary-dark">Strategic initiatives for market entry and scaling</p>
       </div>
       
       <div class="growth-grid">
-        <div class="growth-card" *ngFor="let item of growthPlanItems">
+        <div class="growth-card bg-white dark:bg-aman-surface-dark border-gray-200 dark:border-aman-border-dark" *ngFor="let item of growthPlanItems">
           <div class="growth-icon">
             <i [class]="item.icon"></i>
           </div>
@@ -99,11 +99,11 @@
   </section>
 
   <!-- Recommendations Section -->
-  <section class="recommendations-section">
+  <section class="recommendations-section bg-white dark:bg-aman-surface-dark">
     <div class="container mx-auto px-4">
       <div class="section-header">
-        <h2 class="section-title">Final Recommendations</h2>
-        <p class="section-subtitle">Strategic insights for sustainable growth</p>
+        <h2 class="section-title text-gray-900 dark:text-aman-text-primary-dark">Final Recommendations</h2>
+        <p class="section-subtitle text-gray-600 dark:text-aman-text-secondary-dark">Strategic insights for sustainable growth</p>
       </div>
       
       <div class="recommendations-content">

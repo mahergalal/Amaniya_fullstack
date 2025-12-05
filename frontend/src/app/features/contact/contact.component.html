@@ -1,6 +1,6 @@
 <app-company-header></app-company-header>
 
-<main class="min-h-screen modern-contact-page">
+<main class="min-h-screen modern-contact-page bg-aman-bg dark:bg-aman-bg-dark">
   <!-- Hero Section with Glassmorphism -->
   <section class="hero-section">
     <div class="hero-bg">
@@ -99,16 +99,16 @@
   </section>
 
   <!-- Contact Info Section -->
-  <section class="contact-info-section">
+  <section class="contact-info-section bg-white dark:bg-aman-surface-dark">
     <div class="container mx-auto px-4">
       <div class="section-header">
-        <h2 class="section-title">Contact Information</h2>
-        <p class="section-subtitle">Reach out to us through any of these channels</p>
+        <h2 class="section-title text-gray-900 dark:text-aman-text-primary-dark">Contact Information</h2>
+        <p class="section-subtitle text-gray-600 dark:text-aman-text-secondary-dark">Reach out to us through any of these channels</p>
       </div>
       
       <div class="contact-info-grid">
         @for (info of contactInfo; track info.title) {
-          <div class="contact-info-card">
+          <div class="contact-info-card bg-white dark:bg-aman-surface-dark border-gray-200 dark:border-aman-border-dark">
             <div class="info-icon">
               <i [class]="info.icon"></i>
             </div>

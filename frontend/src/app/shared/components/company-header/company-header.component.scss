@@ -74,23 +74,30 @@
 }
 
 .nav-link {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
   color: #475569;
   font-weight: 600;
   font-size: 0.9rem;
   text-decoration: none;
-  padding: 0.5rem 0;
+  padding: 0.625rem 1.25rem;
+  border-radius: 0.625rem;
   transition: all 0.3s ease;
   text-transform: uppercase;
   letter-spacing: 0.5px;
+  position: relative;
 
   &:hover {
     color: #A38B5D;
+    background-color: rgba(163, 139, 93, 0.1);
     transform: translateY(-1px);
   }
 
   &.nav-link-active {
-    color: #A38B5D;
-    border-bottom: 2px solid #A38B5D;
+    color: white;
+    background: linear-gradient(135deg, #A38B5D 0%, #B09265 100%);
+    box-shadow: 0 4px 12px -2px rgba(163, 139, 93, 0.4);
   }
 }
 

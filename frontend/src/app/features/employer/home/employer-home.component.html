@@ -1,6 +1,6 @@
 <app-company-header></app-company-header>
 
-<main class="min-h-screen modern-employer-page">
+<main class="min-h-screen modern-employer-page bg-aman-bg dark:bg-aman-bg-dark">
   <!-- Hero Section with Glassmorphism -->
   <section class="hero-section">
     <div class="hero-bg">
@@ -49,29 +49,29 @@
 
         <!-- Modern Glassmorphism Form -->
         <div class="demo-form-container" id="request-demo">
-          <div class="demo-form-card">
+          <div class="demo-form-card bg-white dark:bg-aman-surface-dark border border-gray-200 dark:border-aman-border-dark">
             <div class="form-header">
               <div class="form-icon">
                 <i class="pi pi-calendar-plus"></i>
               </div>
-              <h3 class="form-title">Request Free Demo</h3>
-              <p class="form-subtitle">See how we can transform your hiring</p>
+              <h3 class="form-title text-gray-900 dark:text-aman-text-primary-dark">Request Free Demo</h3>
+              <p class="form-subtitle text-gray-600 dark:text-aman-text-secondary-dark">See how we can transform your hiring</p>
             </div>
             <form [formGroup]="requestDemoForm" (ngSubmit)="submitRequest()" class="demo-form">
               <div class="form-group">
-                <input pInputText formControlName="name" placeholder="Your Full Name" class="modern-input">
+                <input pInputText formControlName="name" placeholder="Your Full Name" class="modern-input dark:border-aman-border-dark dark:bg-aman-surface-dark dark:text-white">
                 <i class="pi pi-user input-icon"></i>
               </div>
               <div class="form-group">
-                <input pInputText formControlName="phone" placeholder="Contact Number" class="modern-input">
+                <input pInputText formControlName="phone" placeholder="Contact Number" class="modern-input dark:border-aman-border-dark dark:bg-aman-surface-dark dark:text-white">
                 <i class="pi pi-phone input-icon"></i>
               </div>
               <div class="form-group">
-                <input pInputText formControlName="email" type="email" placeholder="Email ID" class="modern-input">
+                <input pInputText formControlName="email" type="email" placeholder="Email ID" class="modern-input dark:border-aman-border-dark dark:bg-aman-surface-dark dark:text-white">
                 <i class="pi pi-envelope input-icon"></i>
               </div>
               <div class="form-group">
-                <input pInputText formControlName="city" placeholder="City" class="modern-input">
+                <input pInputText formControlName="city" placeholder="City" class="modern-input dark:border-aman-border-dark dark:bg-aman-surface-dark dark:text-white">
                 <i class="pi pi-map-marker input-icon"></i>
               </div>
               <div class="form-group">
@@ -85,16 +85,17 @@
                   [filter]="true"
                   [showClear]="true"
                   filterPlaceholder="Search countries..."
-                  class="modern-select-dropdown">
+                  class="modern-select-dropdown"
+                  styleClass="dark:text-white">
                 </p-dropdown>
               </div>
               <div class="form-group">
-                <input pInputText formControlName="company" placeholder="Organization Name" class="modern-input">
+                <input pInputText formControlName="company" placeholder="Organization Name" class="modern-input dark:border-aman-border-dark dark:bg-aman-surface-dark dark:text-white">
                 <i class="pi pi-building input-icon"></i>
               </div>
               <div class="form-group">
-                <select formControlName="interest" class="modern-select">
-                  <option *ngFor="let opt of industryOptions" [value]="opt.value">{{opt.label}}</option>
+                <select formControlName="interest" class="modern-select text-gray-900 dark:text-white dark:bg-aman-surface-dark dark:border-aman-border-dark">
+                  <option *ngFor="let opt of industryOptions" [value]="opt.value" class="dark:bg-aman-surface-dark dark:text-white">{{opt.label}}</option>
                 </select>
                 <i class="pi pi-briefcase input-icon"></i>
               </div>
@@ -111,20 +112,20 @@
   </section>
 
   <!-- Features Section -->
-  <section class="features-section">
+  <section class="features-section bg-white dark:bg-aman-surface-dark">
     <div class="container mx-auto px-4">
       <div class="section-header">
-        <h2 class="section-title">Why Choose Our Platform?</h2>
-        <p class="section-subtitle">Powerful tools designed for modern recruitment</p>
+        <h2 class="section-title text-gray-900 dark:text-aman-text-primary-dark">Why Choose Our Platform?</h2>
+        <p class="section-subtitle text-gray-600 dark:text-aman-text-secondary-dark">Powerful tools designed for modern recruitment</p>
       </div>
       
       <div class="features-grid">
-        <div class="feature-card">
+        <div class="feature-card bg-white dark:bg-aman-surface-dark border-gray-200 dark:border-aman-border-dark">
           <div class="feature-icon">
             <i class="pi pi-briefcase"></i>
           </div>
-          <h3 class="feature-title">Job Posting</h3>
-          <p class="feature-description">Reach 6 million+ professionals with our advanced job posting platform</p>
+          <h3 class="feature-title text-gray-900 dark:text-aman-text-primary-dark">Job Posting</h3>
+          <p class="feature-description text-gray-600 dark:text-aman-text-secondary-dark">Reach 6 million+ professionals with our advanced job posting platform</p>
           <ul class="feature-list">
             <li><i class="pi pi-check"></i> Post in 3 minutes</li>
             <li><i class="pi pi-check"></i> Smart candidate filtering</li>
@@ -133,12 +134,12 @@
           </ul>
         </div>
 
-        <div class="feature-card">
+        <div class="feature-card bg-white dark:bg-aman-surface-dark border-gray-200 dark:border-aman-border-dark">
           <div class="feature-icon">
             <i class="pi pi-search"></i>
           </div>
-          <h3 class="feature-title">CV Search (Resdex)</h3>
-          <p class="feature-description">Access the largest database of qualified candidates in the region</p>
+          <h3 class="feature-title text-gray-900 dark:text-aman-text-primary-dark">CV Search (Resdex)</h3>
+          <p class="feature-description text-gray-600 dark:text-aman-text-secondary-dark">Access the largest database of qualified candidates in the region</p>
           <ul class="feature-list">
             <li><i class="pi pi-check"></i> 6M+ candidate profiles</li>
             <li><i class="pi pi-check"></i> Advanced search filters</li>
@@ -147,12 +148,12 @@
           </ul>
         </div>
 
-        <div class="feature-card">
+        <div class="feature-card bg-white dark:bg-aman-surface-dark border-gray-200 dark:border-aman-border-dark">
           <div class="feature-icon">
             <i class="pi pi-star"></i>
           </div>
-          <h3 class="feature-title">Employer Branding</h3>
-          <p class="feature-description">Build your company's reputation and attract top talent</p>
+          <h3 class="feature-title text-gray-900 dark:text-aman-text-primary-dark">Employer Branding</h3>
+          <p class="feature-description text-gray-600 dark:text-aman-text-secondary-dark">Build your company's reputation and attract top talent</p>
           <ul class="feature-list">
             <li><i class="pi pi-check"></i> Company profile pages</li>
             <li><i class="pi pi-check"></i> Employee testimonials</li>
@@ -165,15 +166,15 @@
   </section>
 
   <!-- Pricing Section -->
-  <section class="pricing-section">
+  <section class="pricing-section bg-gray-50 dark:bg-aman-bg-dark">
     <div class="container mx-auto px-4">
       <div class="section-header">
-        <h2 class="section-title">Choose Your Plan</h2>
-        <p class="section-subtitle">Flexible pricing for businesses of all sizes</p>
+        <h2 class="section-title text-gray-900 dark:text-aman-text-primary-dark">Choose Your Plan</h2>
+        <p class="section-subtitle text-gray-600 dark:text-aman-text-secondary-dark">Flexible pricing for businesses of all sizes</p>
       </div>
       
       <div class="pricing-grid">
-        <div class="pricing-card">
+        <div class="pricing-card bg-white dark:bg-aman-surface-dark border-gray-200 dark:border-aman-border-dark">
           <div class="pricing-header">
             <div class="pricing-badge">Most Popular</div>
             <div class="pricing-price">
@@ -203,7 +204,7 @@
           <a routerLink="/company/auth/register" class="pricing-btn">Get Started</a>
         </div>
 
-        <div class="pricing-card featured">
+        <div class="pricing-card featured bg-white dark:bg-aman-surface-dark border-gray-200 dark:border-aman-border-dark">
           <div class="pricing-header">
             <div class="pricing-badge">Best Value</div>
             <div class="pricing-price">

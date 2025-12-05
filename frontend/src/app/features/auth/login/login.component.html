@@ -1,4 +1,4 @@
-<div class="login-container min-h-screen flex items-center justify-center py-12 px-4 sm:px-6 lg:px-8">
+<div class="min-h-screen flex items-center justify-center py-12 px-4 sm:px-6 lg:px-8 bg-aman-bg dark:bg-aman-bg-dark">
   <div class="max-w-md w-full">
     <div class="text-center mb-8">
       <div class="flex justify-center mb-6">
@@ -6,11 +6,11 @@
           <i class="pi pi-briefcase login-icon"></i>
         </div>
       </div>
-      <h2 class="text-3xl font-bold login-title mb-2">Welcome Back!</h2>
-      <p class="login-subtitle">Sign in to your job seeker account</p>
+      <h2 class="text-3xl font-bold text-gray-900 dark:text-aman-text-primary-dark mb-2">Welcome Back!</h2>
+      <p class="text-gray-600 dark:text-aman-text-secondary-dark">Sign in to your job seeker account</p>
     </div>
 
-    <div class="login-card shadow-xl border-0 rounded-2xl overflow-hidden">
+    <div class="bg-white dark:bg-aman-surface-dark shadow-xl border border-gray-200 dark:border-aman-border-dark rounded-2xl overflow-hidden p-8">
       @if (errorMessage) {
         <p-message severity="error" [text]="errorMessage" styleClass="mb-4 w-full"></p-message>
       }
@@ -18,7 +18,7 @@
       <form [formGroup]="loginForm" (ngSubmit)="onSubmit()" class="space-y-4">
         <!-- Email or Phone Number -->
         <div class="field">
-          <label for="identifier" class="block text-sm font-medium text-gray-700 mb-2">
+          <label for="identifier" class="block text-sm font-medium text-gray-700 dark:text-aman-text-primary-dark mb-2">
             Email or Phone Number <span class="text-red-500">*</span>
           </label>
           <input 
@@ -36,7 +36,7 @@
 
         <!-- Password -->
         <div class="field">
-          <label for="password" class="block text-sm font-medium text-gray-700 mb-2">
+          <label for="password" class="block text-sm font-medium text-gray-700 dark:text-aman-text-primary-dark mb-2">
             Password <span class="text-red-500">*</span>
           </label>
           <p-password 
@@ -61,11 +61,11 @@
               [binary]="true" 
               inputId="rememberMe">
             </p-checkbox>
-            <label for="rememberMe" class="ml-2 text-sm text-gray-700 cursor-pointer">
+            <label for="rememberMe" class="ml-2 text-sm text-gray-700 dark:text-aman-text-primary-dark cursor-pointer">
               Remember me
             </label>
           </div>
-          <a routerLink="/auth/forgot-password" class="text-sm text-[#A38B5D] hover:text-[#B09265] font-medium transition-colors">
+          <a routerLink="/auth/forgot-password" class="text-sm text-aman-accent hover:text-aman-accent-hover dark:text-aman-accent dark:hover:text-aman-accent-hover font-medium transition-colors">
             Forgot password?
           </a>
         </div>
@@ -84,7 +84,7 @@
 
       <!-- Divider -->
       <p-divider align="center">
-        <span class="text-sm text-gray-500">OR</span>
+        <span class="text-sm text-gray-500 dark:text-aman-text-secondary-dark">OR</span>
       </p-divider>
 
       <!-- Google Sign In -->
@@ -102,15 +102,15 @@
 
       <!-- Register Link -->
       <div class="text-center mt-6">
-        <p class="text-sm text-gray-600">
+        <p class="text-sm text-gray-600 dark:text-aman-text-secondary-dark">
           Don't have an account? 
-          <a routerLink="/auth/register/step-by-step" class="text-[#A38B5D] hover:text-[#B09265] font-medium transition-colors">
+          <a routerLink="/auth/register/step-by-step" class="text-aman-accent hover:text-aman-accent-hover dark:text-aman-accent dark:hover:text-aman-accent-hover font-medium transition-colors">
             Sign up here
           </a>
         </p>
-        <p class="text-xs text-gray-500 mt-2">
+        <p class="text-xs text-gray-500 dark:text-aman-text-secondary-dark mt-2">
           Are you an employer? 
-          <a routerLink="/company/auth/login" class="text-[#A38B5D] hover:text-[#B09265] font-medium transition-colors">
+          <a routerLink="/company/auth/login" class="text-aman-accent hover:text-aman-accent-hover dark:text-aman-accent dark:hover:text-aman-accent-hover font-medium transition-colors">
             Company Login
           </a>
         </p>

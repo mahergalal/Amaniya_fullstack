@@ -1,4 +1,4 @@
-<div class="login-container min-h-screen flex items-center justify-center py-12 px-4 sm:px-6 lg:px-8">
+<div class="min-h-screen flex items-center justify-center py-12 px-4 sm:px-6 lg:px-8 bg-aman-bg dark:bg-aman-bg-dark">
   <div class="max-w-md w-full">
     <div class="text-center mb-8">
       <div class="flex justify-center mb-6">
@@ -6,11 +6,11 @@
           <i class="pi pi-building login-icon"></i>
         </div>
       </div>
-      <h2 class="text-3xl font-bold login-title mb-2">Register Your Company</h2>
-      <p class="login-subtitle">Create your employer account and start hiring</p>
+      <h2 class="text-3xl font-bold text-gray-900 dark:text-aman-text-primary-dark mb-2">Register Your Company</h2>
+      <p class="text-gray-600 dark:text-aman-text-secondary-dark">Create your employer account and start hiring</p>
     </div>
 
-    <div class="login-card shadow-xl border-0 rounded-2xl overflow-hidden">
+    <div class="bg-white dark:bg-aman-surface-dark shadow-xl border border-gray-200 dark:border-aman-border-dark rounded-2xl overflow-hidden p-8">
       @if (errorMessage) {
         <p-message severity="error" [text]="errorMessage" styleClass="mb-4 w-full"></p-message>
       }
@@ -18,7 +18,7 @@
       <form [formGroup]="registerForm" (ngSubmit)="onSubmit()" class="space-y-4">
         <!-- Full Name -->
         <div class="field">
-          <label for="name" class="block text-sm font-medium text-gray-700 mb-2">
+          <label for="name" class="block text-sm font-medium text-gray-700 dark:text-aman-text-primary-dark mb-2">
             Full Name <span class="text-red-500">*</span>
           </label>
           <input 
@@ -36,7 +36,7 @@
 
         <!-- Email -->
         <div class="field">
-          <label for="email" class="block text-sm font-medium text-gray-700 mb-2">
+          <label for="email" class="block text-sm font-medium text-gray-700 dark:text-aman-text-primary-dark mb-2">
             Company Email <span class="text-red-500">*</span>
           </label>
           <input 
@@ -54,7 +54,7 @@
 
         <!-- Company Name -->
         <div class="field">
-          <label for="company_name" class="block text-sm font-medium text-gray-700 mb-2">
+          <label for="company_name" class="block text-sm font-medium text-gray-700 dark:text-aman-text-primary-dark mb-2">
             Company Name <span class="text-red-500">*</span>
           </label>
           <input 
@@ -72,7 +72,7 @@
 
         <!-- Company Size -->
         <div class="field">
-          <label for="company_size" class="block text-sm font-medium text-gray-700 mb-2">
+          <label for="company_size" class="block text-sm font-medium text-gray-700 dark:text-aman-text-primary-dark mb-2">
             Company Size <span class="text-red-500">*</span>
           </label>
           <select 
@@ -95,7 +95,7 @@
 
         <!-- Password -->
         <div class="field">
-          <label for="password" class="block text-sm font-medium text-gray-700 mb-2">
+          <label for="password" class="block text-sm font-medium text-gray-700 dark:text-aman-text-primary-dark mb-2">
             Password <span class="text-red-500">*</span>
           </label>
           <p-password 
@@ -126,7 +126,7 @@
 
         <!-- Confirm Password -->
         <div class="field">
-          <label for="password_confirmation" class="block text-sm font-medium text-gray-700 mb-2">
+          <label for="password_confirmation" class="block text-sm font-medium text-gray-700 dark:text-aman-text-primary-dark mb-2">
             Confirm Password <span class="text-red-500">*</span>
           </label>
           <p-password 
@@ -150,11 +150,11 @@
             [binary]="true" 
             inputId="agreeToTerms">
           </p-checkbox>
-          <label for="agreeToTerms" class="ml-2 text-sm text-gray-700 cursor-pointer">
+          <label for="agreeToTerms" class="ml-2 text-sm text-gray-700 dark:text-aman-text-primary-dark cursor-pointer">
             I agree to the 
-            <a routerLink="/terms" class="text-[#A38B5D] hover:text-[#B09265] font-medium transition-colors">Terms of Service</a> 
+            <a routerLink="/terms" class="text-aman-accent hover:text-aman-accent-hover dark:text-aman-accent dark:hover:text-aman-accent-hover font-medium transition-colors">Terms of Service</a> 
             and 
-            <a routerLink="/privacy" class="text-[#A38B5D] hover:text-[#B09265] font-medium transition-colors">Privacy Policy</a>
+            <a routerLink="/privacy" class="text-aman-accent hover:text-aman-accent-hover dark:text-aman-accent dark:hover:text-aman-accent-hover font-medium transition-colors">Privacy Policy</a>
           </label>
         </div>
         @if (isFieldInvalid('agreeToTerms')) {
@@ -175,7 +175,7 @@
 
       <!-- Divider -->
       <p-divider align="center">
-        <span class="text-sm text-gray-500">OR</span>
+        <span class="text-sm text-gray-500 dark:text-aman-text-secondary-dark">OR</span>
       </p-divider>
 
       <!-- Google Sign Up -->
@@ -193,15 +193,15 @@
 
       <!-- Login Link -->
       <div class="text-center mt-6">
-        <p class="text-sm text-gray-600">
+        <p class="text-sm text-gray-600 dark:text-aman-text-secondary-dark">
           Already have a company account? 
-          <a routerLink="/company/auth/login" class="text-[#A38B5D] hover:text-[#B09265] font-medium transition-colors">
+          <a routerLink="/company/auth/login" class="text-aman-accent hover:text-aman-accent-hover dark:text-aman-accent dark:hover:text-aman-accent-hover font-medium transition-colors">
             Sign in here
           </a>
         </p>
-        <p class="text-xs text-gray-500 mt-2">
+        <p class="text-xs text-gray-500 dark:text-aman-text-secondary-dark mt-2">
           Are you a job seeker? 
-          <a routerLink="/auth/register/step-by-step" class="text-[#A38B5D] hover:text-[#B09265] font-medium transition-colors">
+          <a routerLink="/auth/register/step-by-step" class="text-aman-accent hover:text-aman-accent-hover dark:text-aman-accent dark:hover:text-aman-accent-hover font-medium transition-colors">
             Job Seeker Registration
           </a>
         </p>
