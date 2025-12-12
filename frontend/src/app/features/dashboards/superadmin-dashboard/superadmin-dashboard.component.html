@@ -1,31 +1,44 @@
 <app-header></app-header>
-<main class="min-h-screen bg-gradient-to-br from-gray-50 via-white to-gray-100 dark:from-gray-900 dark:via-gray-900 dark:to-slate-900">
-  
+<main
+  class="min-h-screen bg-gradient-to-br from-gray-50 via-white to-gray-100 dark:from-gray-900 dark:via-gray-900 dark:to-slate-900"
+>
   <!-- Compact Modern Header Bar -->
-  <section class="bg-white dark:bg-gray-800 border-b border-gray-200 dark:border-gray-700 shadow-sm">
+  <section
+    class="bg-white dark:bg-gray-800 border-b border-gray-200 dark:border-gray-700 shadow-sm"
+  >
     <div class="container mx-auto px-6 py-6">
       <div class="flex items-center justify-between">
         <div class="flex items-center gap-4">
-          <div class="w-14 h-14 bg-gradient-to-br from-red-500 to-red-600 rounded-xl flex items-center justify-center shadow-lg">
+          <div
+            class="w-14 h-14 bg-gradient-to-br from-red-500 to-red-600 rounded-xl flex items-center justify-center shadow-lg"
+          >
             <i class="pi pi-shield text-2xl text-white"></i>
           </div>
           <div>
             <h1 class="text-2xl font-bold text-gray-900 dark:text-white">Super Admin Dashboard</h1>
-            <p class="text-sm text-gray-600 dark:text-gray-400">Welcome back, <span class="font-semibold text-red-600 dark:text-red-400">{{ getFullName() }}</span></p>
+            <p class="text-sm text-gray-600 dark:text-gray-400">
+              Welcome back,
+              <span class="font-semibold text-red-600 dark:text-red-400">{{ getFullName() }}</span>
+            </p>
           </div>
         </div>
-        
+
         <!-- Status Badges -->
         <div class="flex items-center gap-3">
           <div class="flex items-center gap-2 px-3 py-1.5 bg-gray-100 dark:bg-gray-700 rounded-lg">
-            <div class="w-2 h-2 rounded-full animate-pulse" [class]="isUsingMockData() ? 'bg-amber-500' : 'bg-green-500'"></div>
+            <div
+              class="w-2 h-2 rounded-full animate-pulse"
+              [class]="isUsingMockData() ? 'bg-amber-500' : 'bg-green-500'"
+            ></div>
             <span class="text-xs font-medium text-gray-700 dark:text-gray-300">
               {{ isUsingMockData() ? 'Demo Mode' : 'Live' }}
             </span>
           </div>
           <div class="flex items-center gap-2 px-3 py-1.5 bg-gray-100 dark:bg-gray-700 rounded-lg">
             <i class="pi pi-clock text-xs text-gray-500 dark:text-gray-400"></i>
-            <span class="text-xs font-medium text-gray-700 dark:text-gray-300">{{ getLastUpdateTime() }}</span>
+            <span class="text-xs font-medium text-gray-700 dark:text-gray-300">{{
+              getLastUpdateTime()
+            }}</span>
           </div>
         </div>
       </div>
@@ -35,78 +48,124 @@
   <!-- Main Dashboard Content -->
   <div class="container mx-auto px-6 py-8">
     <div class="max-w-7xl mx-auto space-y-8">
-      
       <!-- Enhanced Statistics Grid -->
       <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
         <!-- Total Users Card -->
-        <div class="group relative bg-white dark:bg-gray-800 rounded-2xl p-6 shadow-sm hover:shadow-xl transition-all duration-300 border border-gray-100 dark:border-gray-700 overflow-hidden">
-          <div class="absolute top-0 right-0 w-32 h-32 bg-gradient-to-br from-blue-500/10 to-blue-600/5 rounded-full -mr-16 -mt-16 group-hover:scale-150 transition-transform duration-500"></div>
+        <div
+          class="group relative bg-white dark:bg-gray-800 rounded-2xl p-6 shadow-sm hover:shadow-xl transition-all duration-300 border border-gray-100 dark:border-gray-700 overflow-hidden"
+        >
+          <div
+            class="absolute top-0 right-0 w-32 h-32 bg-gradient-to-br from-blue-500/10 to-blue-600/5 rounded-full -mr-16 -mt-16 group-hover:scale-150 transition-transform duration-500"
+          ></div>
           <div class="relative">
             <div class="flex items-center justify-between mb-4">
-              <div class="w-12 h-12 bg-gradient-to-br from-blue-500 to-blue-600 rounded-xl flex items-center justify-center shadow-lg shadow-blue-500/30">
+              <div
+                class="w-12 h-12 bg-gradient-to-br from-blue-500 to-blue-600 rounded-xl flex items-center justify-center shadow-lg shadow-blue-500/30"
+              >
                 <i class="pi pi-users text-white text-xl"></i>
               </div>
-              <span class="text-xs font-semibold text-blue-600 dark:text-blue-400 bg-blue-50 dark:bg-blue-900/30 px-2 py-1 rounded-full">ALL</span>
+              <span
+                class="text-xs font-semibold text-blue-600 dark:text-blue-400 bg-blue-50 dark:bg-blue-900/30 px-2 py-1 rounded-full"
+                >ALL</span
+              >
             </div>
             <div class="space-y-1">
               <p class="text-sm font-medium text-gray-600 dark:text-gray-400">Total Users</p>
-              <p class="text-3xl font-bold text-gray-900 dark:text-white">{{ userStats().total }}</p>
+              <p class="text-3xl font-bold text-gray-900 dark:text-white">
+                {{ userStats().total }}
+              </p>
               <p class="text-xs text-gray-500 dark:text-gray-500">Registered accounts</p>
             </div>
           </div>
         </div>
 
         <!-- Active Users Card -->
-        <div class="group relative bg-white dark:bg-gray-800 rounded-2xl p-6 shadow-sm hover:shadow-xl transition-all duration-300 border border-gray-100 dark:border-gray-700 overflow-hidden">
-          <div class="absolute top-0 right-0 w-32 h-32 bg-gradient-to-br from-emerald-500/10 to-emerald-600/5 rounded-full -mr-16 -mt-16 group-hover:scale-150 transition-transform duration-500"></div>
+        <div
+          class="group relative bg-white dark:bg-gray-800 rounded-2xl p-6 shadow-sm hover:shadow-xl transition-all duration-300 border border-gray-100 dark:border-gray-700 overflow-hidden"
+        >
+          <div
+            class="absolute top-0 right-0 w-32 h-32 bg-gradient-to-br from-emerald-500/10 to-emerald-600/5 rounded-full -mr-16 -mt-16 group-hover:scale-150 transition-transform duration-500"
+          ></div>
           <div class="relative">
             <div class="flex items-center justify-between mb-4">
-              <div class="w-12 h-12 bg-gradient-to-br from-emerald-500 to-emerald-600 rounded-xl flex items-center justify-center shadow-lg shadow-emerald-500/30">
+              <div
+                class="w-12 h-12 bg-gradient-to-br from-emerald-500 to-emerald-600 rounded-xl flex items-center justify-center shadow-lg shadow-emerald-500/30"
+              >
                 <i class="pi pi-check-circle text-white text-xl"></i>
               </div>
-              <span class="text-xs font-semibold text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-900/30 px-2 py-1 rounded-full">{{ getActivePercentage() }}%</span>
+              <span
+                class="text-xs font-semibold text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-900/30 px-2 py-1 rounded-full"
+                >{{ getActivePercentage() }}%</span
+              >
             </div>
             <div class="space-y-1">
               <p class="text-sm font-medium text-gray-600 dark:text-gray-400">Active Users</p>
-              <p class="text-3xl font-bold text-gray-900 dark:text-white">{{ userStats().active }}</p>
+              <p class="text-3xl font-bold text-gray-900 dark:text-white">
+                {{ userStats().active }}
+              </p>
               <div class="w-full bg-gray-200 dark:bg-gray-700 rounded-full h-1.5 mt-2">
-                <div class="bg-gradient-to-r from-emerald-500 to-emerald-600 h-1.5 rounded-full transition-all duration-500" [style.width.%]="getActivePercentage()"></div>
+                <div
+                  class="bg-gradient-to-r from-emerald-500 to-emerald-600 h-1.5 rounded-full transition-all duration-500"
+                  [style.width.%]="getActivePercentage()"
+                ></div>
               </div>
             </div>
           </div>
         </div>
 
         <!-- Inactive Users Card -->
-        <div class="group relative bg-white dark:bg-gray-800 rounded-2xl p-6 shadow-sm hover:shadow-xl transition-all duration-300 border border-gray-100 dark:border-gray-700 overflow-hidden">
-          <div class="absolute top-0 right-0 w-32 h-32 bg-gradient-to-br from-amber-500/10 to-amber-600/5 rounded-full -mr-16 -mt-16 group-hover:scale-150 transition-transform duration-500"></div>
+        <div
+          class="group relative bg-white dark:bg-gray-800 rounded-2xl p-6 shadow-sm hover:shadow-xl transition-all duration-300 border border-gray-100 dark:border-gray-700 overflow-hidden"
+        >
+          <div
+            class="absolute top-0 right-0 w-32 h-32 bg-gradient-to-br from-amber-500/10 to-amber-600/5 rounded-full -mr-16 -mt-16 group-hover:scale-150 transition-transform duration-500"
+          ></div>
           <div class="relative">
             <div class="flex items-center justify-between mb-4">
-              <div class="w-12 h-12 bg-gradient-to-br from-amber-500 to-amber-600 rounded-xl flex items-center justify-center shadow-lg shadow-amber-500/30">
+              <div
+                class="w-12 h-12 bg-gradient-to-br from-amber-500 to-amber-600 rounded-xl flex items-center justify-center shadow-lg shadow-amber-500/30"
+              >
                 <i class="pi pi-clock text-white text-xl"></i>
               </div>
-              <span class="text-xs font-semibold text-amber-600 dark:text-amber-400 bg-amber-50 dark:bg-amber-900/30 px-2 py-1 rounded-full">PENDING</span>
+              <span
+                class="text-xs font-semibold text-amber-600 dark:text-amber-400 bg-amber-50 dark:bg-amber-900/30 px-2 py-1 rounded-full"
+                >PENDING</span
+              >
             </div>
             <div class="space-y-1">
               <p class="text-sm font-medium text-gray-600 dark:text-gray-400">Inactive Users</p>
-              <p class="text-3xl font-bold text-gray-900 dark:text-white">{{ userStats().inactive }}</p>
+              <p class="text-3xl font-bold text-gray-900 dark:text-white">
+                {{ userStats().inactive }}
+              </p>
               <p class="text-xs text-gray-500 dark:text-gray-500">Awaiting verification</p>
             </div>
           </div>
         </div>
 
         <!-- Super Admins Card -->
-        <div class="group relative bg-white dark:bg-gray-800 rounded-2xl p-6 shadow-sm hover:shadow-xl transition-all duration-300 border border-gray-100 dark:border-gray-700 overflow-hidden">
-          <div class="absolute top-0 right-0 w-32 h-32 bg-gradient-to-br from-red-500/10 to-red-600/5 rounded-full -mr-16 -mt-16 group-hover:scale-150 transition-transform duration-500"></div>
+        <div
+          class="group relative bg-white dark:bg-gray-800 rounded-2xl p-6 shadow-sm hover:shadow-xl transition-all duration-300 border border-gray-100 dark:border-gray-700 overflow-hidden"
+        >
+          <div
+            class="absolute top-0 right-0 w-32 h-32 bg-gradient-to-br from-red-500/10 to-red-600/5 rounded-full -mr-16 -mt-16 group-hover:scale-150 transition-transform duration-500"
+          ></div>
           <div class="relative">
             <div class="flex items-center justify-between mb-4">
-              <div class="w-12 h-12 bg-gradient-to-br from-red-500 to-red-600 rounded-xl flex items-center justify-center shadow-lg shadow-red-500/30">
+              <div
+                class="w-12 h-12 bg-gradient-to-br from-red-500 to-red-600 rounded-xl flex items-center justify-center shadow-lg shadow-red-500/30"
+              >
                 <i class="pi pi-shield text-white text-xl"></i>
               </div>
-              <span class="text-xs font-semibold text-red-600 dark:text-red-400 bg-red-50 dark:bg-red-900/30 px-2 py-1 rounded-full">ADMIN</span>
+              <span
+                class="text-xs font-semibold text-red-600 dark:text-red-400 bg-red-50 dark:bg-red-900/30 px-2 py-1 rounded-full"
+                >ADMIN</span
+              >
             </div>
             <div class="space-y-1">
               <p class="text-sm font-medium text-gray-600 dark:text-gray-400">Super Admins</p>
-              <p class="text-3xl font-bold text-gray-900 dark:text-white">{{ userStats().byRole.super_admin }}</p>
+              <p class="text-3xl font-bold text-gray-900 dark:text-white">
+                {{ userStats().byRole.super_admin }}
+              </p>
               <p class="text-xs text-gray-500 dark:text-gray-500">System administrators</p>
             </div>
           </div>
@@ -114,73 +173,131 @@
       </div>
 
       <!-- Quick Actions Section -->
-      <div class="bg-white dark:bg-gray-800 rounded-2xl p-6 shadow-sm border border-gray-100 dark:border-gray-700">
+      <div
+        class="bg-white dark:bg-gray-800 rounded-2xl p-6 shadow-sm border border-gray-100 dark:border-gray-700"
+      >
         <div class="flex items-center justify-between mb-6">
           <div>
             <h2 class="text-lg font-bold text-gray-900 dark:text-white">Quick Actions</h2>
             <p class="text-sm text-gray-600 dark:text-gray-400">Manage your system efficiently</p>
           </div>
         </div>
-        
+
         <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
           <!-- User Management -->
-          <button (click)="navigateToUserManagement()" class="group relative bg-gradient-to-br from-blue-50 to-blue-100/50 dark:from-blue-900/20 dark:to-blue-800/10 hover:from-blue-100 hover:to-blue-200/50 dark:hover:from-blue-900/30 dark:hover:to-blue-800/20 rounded-xl p-5 text-left transition-all duration-300 hover:shadow-lg hover:scale-[1.02] border border-blue-200/50 dark:border-blue-700/30">
+          <button
+            (click)="navigateToUserManagement()"
+            class="group relative bg-gradient-to-br from-blue-50 to-blue-100/50 dark:from-blue-900/20 dark:to-blue-800/10 hover:from-blue-100 hover:to-blue-200/50 dark:hover:from-blue-900/30 dark:hover:to-blue-800/20 rounded-xl p-5 text-left transition-all duration-300 hover:shadow-lg hover:scale-[1.02] border border-blue-200/50 dark:border-blue-700/30"
+          >
             <div class="flex items-start justify-between mb-3">
-              <div class="w-10 h-10 bg-gradient-to-br from-blue-500 to-blue-600 rounded-lg flex items-center justify-center shadow-md">
+              <div
+                class="w-10 h-10 bg-gradient-to-br from-blue-500 to-blue-600 rounded-lg flex items-center justify-center shadow-md"
+              >
                 <i class="pi pi-users text-white"></i>
               </div>
-              <i class="pi pi-arrow-right text-blue-400 group-hover:translate-x-1 transition-transform"></i>
+              <i
+                class="pi pi-arrow-right text-blue-400 group-hover:translate-x-1 transition-transform"
+              ></i>
             </div>
             <h3 class="font-semibold text-gray-900 dark:text-white mb-1">User Management</h3>
-            <p class="text-xs text-gray-600 dark:text-gray-400">Manage users, roles & permissions</p>
+            <p class="text-xs text-gray-600 dark:text-gray-400">
+              Manage users, roles & permissions
+            </p>
           </button>
 
           <!-- RBAC System -->
-          <button (click)="navigateToRBAC()" class="group relative bg-gradient-to-br from-purple-50 to-purple-100/50 dark:from-purple-900/20 dark:to-purple-800/10 hover:from-purple-100 hover:to-purple-200/50 dark:hover:from-purple-900/30 dark:hover:to-purple-800/20 rounded-xl p-5 text-left transition-all duration-300 hover:shadow-lg hover:scale-[1.02] border border-purple-200/50 dark:border-purple-700/30">
+          <button
+            (click)="navigateToRBAC()"
+            class="group relative bg-gradient-to-br from-purple-50 to-purple-100/50 dark:from-purple-900/20 dark:to-purple-800/10 hover:from-purple-100 hover:to-purple-200/50 dark:hover:from-purple-900/30 dark:hover:to-purple-800/20 rounded-xl p-5 text-left transition-all duration-300 hover:shadow-lg hover:scale-[1.02] border border-purple-200/50 dark:border-purple-700/30"
+          >
             <div class="flex items-start justify-between mb-3">
-              <div class="w-10 h-10 bg-gradient-to-br from-purple-500 to-purple-600 rounded-lg flex items-center justify-center shadow-md">
+              <div
+                class="w-10 h-10 bg-gradient-to-br from-purple-500 to-purple-600 rounded-lg flex items-center justify-center shadow-md"
+              >
                 <i class="pi pi-shield text-white"></i>
               </div>
-              <i class="pi pi-arrow-right text-purple-400 group-hover:translate-x-1 transition-transform"></i>
+              <i
+                class="pi pi-arrow-right text-purple-400 group-hover:translate-x-1 transition-transform"
+              ></i>
             </div>
             <h3 class="font-semibold text-gray-900 dark:text-white mb-1">RBAC System</h3>
             <p class="text-xs text-gray-600 dark:text-gray-400">Role-based access control</p>
           </button>
 
           <!-- System Settings -->
-          <button (click)="openSystemSettings()" class="group relative bg-gradient-to-br from-emerald-50 to-emerald-100/50 dark:from-emerald-900/20 dark:to-emerald-800/10 hover:from-emerald-100 hover:to-emerald-200/50 dark:hover:from-emerald-900/30 dark:hover:to-emerald-800/20 rounded-xl p-5 text-left transition-all duration-300 hover:shadow-lg hover:scale-[1.02] border border-emerald-200/50 dark:border-emerald-700/30">
+          <button
+            (click)="openSystemSettings()"
+            class="group relative bg-gradient-to-br from-emerald-50 to-emerald-100/50 dark:from-emerald-900/20 dark:to-emerald-800/10 hover:from-emerald-100 hover:to-emerald-200/50 dark:hover:from-emerald-900/30 dark:hover:to-emerald-800/20 rounded-xl p-5 text-left transition-all duration-300 hover:shadow-lg hover:scale-[1.02] border border-emerald-200/50 dark:border-emerald-700/30"
+          >
             <div class="flex items-start justify-between mb-3">
-              <div class="w-10 h-10 bg-gradient-to-br from-emerald-500 to-emerald-600 rounded-lg flex items-center justify-center shadow-md">
+              <div
+                class="w-10 h-10 bg-gradient-to-br from-emerald-500 to-emerald-600 rounded-lg flex items-center justify-center shadow-md"
+              >
                 <i class="pi pi-cog text-white"></i>
               </div>
-              <i class="pi pi-arrow-right text-emerald-400 group-hover:translate-x-1 transition-transform"></i>
+              <i
+                class="pi pi-arrow-right text-emerald-400 group-hover:translate-x-1 transition-transform"
+              ></i>
             </div>
             <h3 class="font-semibold text-gray-900 dark:text-white mb-1">System Settings</h3>
             <p class="text-xs text-gray-600 dark:text-gray-400">Configure system parameters</p>
           </button>
 
           <!-- Worker Subscriptions -->
-          <button (click)="openSubscriptionManagement()" class="group relative bg-gradient-to-br from-amber-50 to-amber-100/50 dark:from-amber-900/20 dark:to-amber-800/10 hover:from-amber-100 hover:to-amber-200/50 dark:hover:from-amber-900/30 dark:hover:to-amber-800/20 rounded-xl p-5 text-left transition-all duration-300 hover:shadow-lg hover:scale-[1.02] border border-amber-200/50 dark:border-amber-700/30">
+          <button
+            (click)="openSubscriptionManagement()"
+            class="group relative bg-gradient-to-br from-amber-50 to-amber-100/50 dark:from-amber-900/20 dark:to-amber-800/10 hover:from-amber-100 hover:to-amber-200/50 dark:hover:from-amber-900/30 dark:hover:to-amber-800/20 rounded-xl p-5 text-left transition-all duration-300 hover:shadow-lg hover:scale-[1.02] border border-amber-200/50 dark:border-amber-700/30"
+          >
             <div class="flex items-start justify-between mb-3">
-              <div class="w-10 h-10 bg-gradient-to-br from-amber-500 to-amber-600 rounded-lg flex items-center justify-center shadow-md">
+              <div
+                class="w-10 h-10 bg-gradient-to-br from-amber-500 to-amber-600 rounded-lg flex items-center justify-center shadow-md"
+              >
                 <i class="pi pi-star text-white"></i>
               </div>
-              <i class="pi pi-arrow-right text-amber-400 group-hover:translate-x-1 transition-transform"></i>
+              <i
+                class="pi pi-arrow-right text-amber-400 group-hover:translate-x-1 transition-transform"
+              ></i>
             </div>
             <h3 class="font-semibold text-gray-900 dark:text-white mb-1">Worker Subscriptions</h3>
             <p class="text-xs text-gray-600 dark:text-gray-400">Manage worker plans</p>
           </button>
 
           <!-- Company Subscriptions -->
-          <button (click)="openCompanySubscriptionManagement()" class="group relative bg-gradient-to-br from-indigo-50 to-indigo-100/50 dark:from-indigo-900/20 dark:to-indigo-800/10 hover:from-indigo-100 hover:to-indigo-200/50 dark:hover:from-indigo-900/30 dark:hover:to-indigo-800/20 rounded-xl p-5 text-left transition-all duration-300 hover:shadow-lg hover:scale-[1.02] border border-indigo-200/50 dark:border-indigo-700/30">
+          <button
+            (click)="openCompanySubscriptionManagement()"
+            class="group relative bg-gradient-to-br from-indigo-50 to-indigo-100/50 dark:from-indigo-900/20 dark:to-indigo-800/10 hover:from-indigo-100 hover:to-indigo-200/50 dark:hover:from-indigo-900/30 dark:hover:to-indigo-800/20 rounded-xl p-5 text-left transition-all duration-300 hover:shadow-lg hover:scale-[1.02] border border-indigo-200/50 dark:border-indigo-700/30"
+          >
             <div class="flex items-start justify-between mb-3">
-              <div class="w-10 h-10 bg-gradient-to-br from-indigo-500 to-indigo-600 rounded-lg flex items-center justify-center shadow-md">
+              <div
+                class="w-10 h-10 bg-gradient-to-br from-indigo-500 to-indigo-600 rounded-lg flex items-center justify-center shadow-md"
+              >
                 <i class="pi pi-building text-white"></i>
               </div>
-              <i class="pi pi-arrow-right text-indigo-400 group-hover:translate-x-1 transition-transform"></i>
+              <i
+                class="pi pi-arrow-right text-indigo-400 group-hover:translate-x-1 transition-transform"
+              ></i>
             </div>
             <h3 class="font-semibold text-gray-900 dark:text-white mb-1">Company Subscriptions</h3>
             <p class="text-xs text-gray-600 dark:text-gray-400">Manage company plans</p>
+          </button>
+
+          <!-- Contact Messages -->
+          <button
+            (click)="navigateToContactMessages()"
+            class="group relative bg-gradient-to-br from-teal-50 to-teal-100/50 dark:from-teal-900/20 dark:to-teal-800/10 hover:from-teal-100 hover:to-teal-200/50 dark:hover:from-teal-900/30 dark:hover:to-teal-800/20 rounded-xl p-5 text-left transition-all duration-300 hover:shadow-lg hover:scale-[1.02] border border-teal-200/50 dark:border-teal-700/30"
+          >
+            <div class="flex items-start justify-between mb-3">
+              <div
+                class="w-10 h-10 bg-gradient-to-br from-teal-500 to-teal-600 rounded-lg flex items-center justify-center shadow-md"
+              >
+                <i class="pi pi-envelope text-white"></i>
+              </div>
+              <i
+                class="pi pi-arrow-right text-teal-400 group-hover:translate-x-1 transition-transform"
+              ></i>
+            </div>
+            <h3 class="font-semibold text-gray-900 dark:text-white mb-1">Contact Messages</h3>
+            <p class="text-xs text-gray-600 dark:text-gray-400">View and manage inquiries</p>
           </button>
         </div>
       </div>
@@ -188,78 +305,95 @@
       <!-- Analytics Charts -->
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <!-- User Role Distribution -->
-        <div class="bg-white dark:bg-gray-800 rounded-2xl p-6 shadow-sm border border-gray-100 dark:border-gray-700">
+        <div
+          class="bg-white dark:bg-gray-800 rounded-2xl p-6 shadow-sm border border-gray-100 dark:border-gray-700"
+        >
           <div class="flex items-center justify-between mb-6">
             <div>
-              <h3 class="text-lg font-bold text-gray-900 dark:text-white mb-1">User Role Distribution</h3>
+              <h3 class="text-lg font-bold text-gray-900 dark:text-white mb-1">
+                User Role Distribution
+              </h3>
               <p class="text-sm text-gray-600 dark:text-gray-400">Breakdown by role type</p>
             </div>
-            <div class="w-10 h-10 bg-gradient-to-br from-indigo-500 to-indigo-600 rounded-lg flex items-center justify-center shadow-md">
+            <div
+              class="w-10 h-10 bg-gradient-to-br from-indigo-500 to-indigo-600 rounded-lg flex items-center justify-center shadow-md"
+            >
               <i class="pi pi-chart-pie text-white"></i>
             </div>
           </div>
           <div class="h-72">
-            <p-chart 
-              type="doughnut" 
-              [data]="userRoleChartData" 
+            <p-chart
+              type="doughnut"
+              [data]="userRoleChartData"
               [options]="chartOptions"
-              style="height: 100%;">
+              style="height: 100%"
+            >
             </p-chart>
           </div>
         </div>
 
         <!-- User Activity Status -->
-        <div class="bg-white dark:bg-gray-800 rounded-2xl p-6 shadow-sm border border-gray-100 dark:border-gray-700">
+        <div
+          class="bg-white dark:bg-gray-800 rounded-2xl p-6 shadow-sm border border-gray-100 dark:border-gray-700"
+        >
           <div class="flex items-center justify-between mb-6">
             <div>
-              <h3 class="text-lg font-bold text-gray-900 dark:text-white mb-1">User Activity Status</h3>
+              <h3 class="text-lg font-bold text-gray-900 dark:text-white mb-1">
+                User Activity Status
+              </h3>
               <p class="text-sm text-gray-600 dark:text-gray-400">Active vs inactive comparison</p>
             </div>
-            <div class="w-10 h-10 bg-gradient-to-br from-emerald-500 to-emerald-600 rounded-lg flex items-center justify-center shadow-md">
+            <div
+              class="w-10 h-10 bg-gradient-to-br from-emerald-500 to-emerald-600 rounded-lg flex items-center justify-center shadow-md"
+            >
               <i class="pi pi-chart-bar text-white"></i>
             </div>
           </div>
           <div class="h-72">
-            <p-chart 
-              type="pie" 
-              [data]="userActivityChartData" 
+            <p-chart
+              type="pie"
+              [data]="userActivityChartData"
               [options]="chartOptions"
-              style="height: 100%;">
+              style="height: 100%"
+            >
             </p-chart>
           </div>
         </div>
       </div>
 
       <!-- Demo Requests Section -->
-      <div class="bg-white dark:bg-gray-800 rounded-2xl p-6 shadow-sm border border-gray-100 dark:border-gray-700">
+      <div
+        class="bg-white dark:bg-gray-800 rounded-2xl p-6 shadow-sm border border-gray-100 dark:border-gray-700"
+      >
         <div class="flex items-center justify-between mb-6">
           <div>
             <h2 class="text-lg font-bold text-gray-900 dark:text-white mb-1">Demo Requests</h2>
             <p class="text-sm text-gray-600 dark:text-gray-400">Manage employer demo requests</p>
           </div>
-          <button 
-            pButton 
-            label="Refresh" 
-            icon="pi pi-refresh" 
+          <button
+            pButton
+            label="Refresh"
+            icon="pi pi-refresh"
             class="p-button-sm p-button-outlined"
             (click)="loadDemoRequests()"
-            [disabled]="isLoadingDemoRequests()">
-          </button>
+            [disabled]="isLoadingDemoRequests()"
+          ></button>
         </div>
 
         <!-- Filters -->
         <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
           <div>
-            <input 
-              pInputText 
-              type="text" 
-              placeholder="Search requests..." 
+            <input
+              pInputText
+              type="text"
+              placeholder="Search requests..."
               [(ngModel)]="demoRequestSearchTerm"
               (ngModelChange)="loadDemoRequests()"
-              class="w-full" />
+              class="w-full"
+            />
           </div>
           <div>
-            <p-dropdown 
+            <p-dropdown
               [options]="[
                 { label: 'All Status', value: '' },
                 { label: 'Pending', value: 'pending' },
@@ -272,22 +406,24 @@
               optionValue="value"
               placeholder="Filter by Status"
               (onChange)="loadDemoRequests()"
-              styleClass="w-full">
+              styleClass="w-full"
+            >
             </p-dropdown>
           </div>
         </div>
 
         <!-- Demo Requests Table -->
         <div class="overflow-x-auto">
-          <p-table 
-            [value]="demoRequests()" 
+          <p-table
+            [value]="demoRequests()"
             [loading]="isLoadingDemoRequests()"
             [paginator]="true"
             [rows]="demoRequestPageSize()"
             [totalRecords]="demoRequestTotalRecords()"
             [lazy]="true"
             (onLazyLoad)="loadDemoRequests()"
-            styleClass="p-datatable-sm">
+            styleClass="p-datatable-sm"
+          >
             <ng-template pTemplate="header">
               <tr>
                 <th class="text-left">Name</th>
@@ -305,20 +441,25 @@
                 <td class="font-medium text-gray-900 dark:text-white">{{ request.full_name }}</td>
                 <td class="text-gray-600 dark:text-gray-400">{{ request.email }}</td>
                 <td class="text-gray-600 dark:text-gray-400">{{ request.organization_name }}</td>
-                <td class="text-gray-600 dark:text-gray-400">{{ request.country_label || 'N/A' }}</td>
+                <td class="text-gray-600 dark:text-gray-400">
+                  {{ request.country_label || 'N/A' }}
+                </td>
                 <td class="text-gray-600 dark:text-gray-400">{{ request.industry_label }}</td>
                 <td>
-                  <p-tag [value]="request.status_label" [severity]="getStatusSeverity(request.status)"></p-tag>
+                  <p-tag
+                    [value]="request.status_label"
+                    [severity]="getStatusSeverity(request.status)"
+                  ></p-tag>
                 </td>
                 <td class="text-gray-600 dark:text-gray-400 text-sm">{{ request.created_ago }}</td>
                 <td class="text-center">
-                  <button 
-                    pButton 
-                    icon="pi pi-eye" 
+                  <button
+                    pButton
+                    icon="pi pi-eye"
                     class="p-button-sm p-button-text p-button-rounded"
                     (click)="viewDemoRequest(request)"
-                    pTooltip="View Details">
-                  </button>
+                    pTooltip="View Details"
+                  ></button>
                 </td>
               </tr>
             </ng-template>
@@ -327,8 +468,12 @@
                 <td colspan="8" class="text-center py-12">
                   <div class="flex flex-col items-center gap-3">
                     <i class="pi pi-inbox text-4xl text-gray-400 dark:text-gray-600"></i>
-                    <p class="text-gray-600 dark:text-gray-400 font-medium">No demo requests found</p>
-                    <p class="text-sm text-gray-500 dark:text-gray-500">Try adjusting your filters</p>
+                    <p class="text-gray-600 dark:text-gray-400 font-medium">
+                      No demo requests found
+                    </p>
+                    <p class="text-sm text-gray-500 dark:text-gray-500">
+                      Try adjusting your filters
+                    </p>
                   </div>
                 </td>
               </tr>
@@ -336,25 +481,26 @@
           </p-table>
         </div>
       </div>
-
     </div>
   </div>
 </main>
 
 <!-- Enhanced User Dialog -->
-<p-dialog 
-  [visible]="showUserDialog()" 
-  [modal]="true" 
+<p-dialog
+  [visible]="showUserDialog()"
+  [modal]="true"
   [closable]="true"
   [draggable]="false"
   [resizable]="false"
-  [style]="{width: '600px'}"
+  [style]="{ width: '600px' }"
   (onHide)="showUserDialog.set(false)"
-  styleClass="modern-dialog">
-  
+  styleClass="modern-dialog"
+>
   <ng-template pTemplate="header">
     <div class="flex items-center gap-3">
-      <div class="w-10 h-10 bg-gradient-to-br from-blue-500 to-blue-600 rounded-lg flex items-center justify-center">
+      <div
+        class="w-10 h-10 bg-gradient-to-br from-blue-500 to-blue-600 rounded-lg flex items-center justify-center"
+      >
         <i class="pi pi-user text-white"></i>
       </div>
       <div>
@@ -362,7 +508,9 @@
           {{ selectedUser() ? 'Edit User' : 'Add New User' }}
         </h2>
         <p class="text-sm text-slate-600 dark:text-slate-400">
-          {{ selectedUser() ? 'Update user information and settings' : 'Create a new user account' }}
+          {{
+            selectedUser() ? 'Update user information and settings' : 'Create a new user account'
+          }}
         </p>
       </div>
     </div>
@@ -374,23 +522,20 @@
         <label class="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-2">
           Full Name *
         </label>
-        <input 
-          pInputText 
-          formControlName="name"
-          placeholder="Enter full name"
-          class="w-full" />
+        <input pInputText formControlName="name" placeholder="Enter full name" class="w-full" />
       </div>
 
       <div>
         <label class="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-2">
           Email Address *
         </label>
-        <input 
-          pInputText 
+        <input
+          pInputText
           formControlName="email"
           type="email"
           placeholder="Enter email address"
-          class="w-full" />
+          class="w-full"
+        />
       </div>
     </div>
 
@@ -399,23 +544,25 @@
         <label class="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-2">
           Password {{ selectedUser() ? '(leave empty to keep current)' : '*' }}
         </label>
-        <input 
-          pInputText 
+        <input
+          pInputText
           formControlName="password"
           type="password"
           placeholder="Enter password"
-          class="w-full" />
+          class="w-full"
+        />
       </div>
 
       <div>
         <label class="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-2">
           Role *
         </label>
-        <p-dropdown 
+        <p-dropdown
           formControlName="role"
           [options]="roleOptions.slice(1)"
           placeholder="Select role"
-          styleClass="w-full">
+          styleClass="w-full"
+        >
         </p-dropdown>
       </div>
     </div>
@@ -425,21 +572,14 @@
       <h4 class="font-semibold text-slate-900 dark:text-white mb-3">Additional Settings</h4>
       <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
         <div class="flex items-center gap-3">
-          <p-checkbox 
-            formControlName="emailVerified"
-            [binary]="true"
-            inputId="emailVerified">
+          <p-checkbox formControlName="emailVerified" [binary]="true" inputId="emailVerified">
           </p-checkbox>
           <label for="emailVerified" class="text-sm text-slate-700 dark:text-slate-300">
             Email Verified
           </label>
         </div>
         <div class="flex items-center gap-3">
-          <p-checkbox 
-            formControlName="isActive"
-            [binary]="true"
-            inputId="isActive">
-          </p-checkbox>
+          <p-checkbox formControlName="isActive" [binary]="true" inputId="isActive"> </p-checkbox>
           <label for="isActive" class="text-sm text-slate-700 dark:text-slate-300">
             Account Active
           </label>
@@ -450,34 +590,34 @@
 
   <ng-template pTemplate="footer">
     <div class="flex justify-end gap-3">
-      <button 
-        pButton 
-        label="Cancel" 
+      <button
+        pButton
+        label="Cancel"
         class="p-button-outlined p-button-sm"
-        (click)="showUserDialog.set(false)">
-      </button>
-      <button 
-        pButton 
-        label="{{ selectedUser() ? 'Update User' : 'Create User' }}" 
+        (click)="showUserDialog.set(false)"
+      ></button>
+      <button
+        pButton
+        label="{{ selectedUser() ? 'Update User' : 'Create User' }}"
         class="p-button-sm"
         [disabled]="userForm.invalid || isLoading()"
         [loading]="isLoading()"
-        (click)="saveUser()">
-      </button>
+        (click)="saveUser()"
+      ></button>
     </div>
   </ng-template>
 </p-dialog>
 
 <!-- User Role Dialog -->
-<p-dialog 
-  [visible]="showUserRoleDialog()" 
-  [modal]="true" 
+<p-dialog
+  [visible]="showUserRoleDialog()"
+  [modal]="true"
   [closable]="true"
   [draggable]="false"
   [resizable]="false"
-  [style]="{width: '400px'}"
-  (onHide)="showUserRoleDialog.set(false)">
-  
+  [style]="{ width: '400px' }"
+  (onHide)="showUserRoleDialog.set(false)"
+>
   <ng-template pTemplate="header">
     <span class="text-lg font-semibold text-aman-text-primary dark:text-aman-text-primary-dark">
       Manage User Role
@@ -489,63 +629,70 @@
       User: <strong>{{ selectedUser()?.name }}</strong>
     </div>
     <div class="text-sm text-aman-text-secondary dark:text-aman-text-secondary-dark">
-      Current Role: <p-tag [value]="getRoleDisplayName(selectedUser()?.role || '')" [severity]="getRoleBadgeSeverity(selectedUser()?.role || '')"></p-tag>
+      Current Role:
+      <p-tag
+        [value]="getRoleDisplayName(selectedUser()?.role || '')"
+        [severity]="getRoleBadgeSeverity(selectedUser()?.role || '')"
+      ></p-tag>
     </div>
   </div>
 
   <form [formGroup]="userRoleForm" (ngSubmit)="updateUserRole()" class="space-y-4">
     <div>
-      <label class="block text-sm font-medium text-aman-text-primary dark:text-aman-text-primary-dark mb-2">
+      <label
+        class="block text-sm font-medium text-aman-text-primary dark:text-aman-text-primary-dark mb-2"
+      >
         New Role
       </label>
-      <p-dropdown 
+      <p-dropdown
         formControlName="role"
         [options]="roleOptions.slice(1)"
         placeholder="Select new role"
-        styleClass="w-full">
+        styleClass="w-full"
+      >
       </p-dropdown>
     </div>
   </form>
 
   <ng-template pTemplate="footer">
     <div class="flex justify-end gap-2">
-      <button 
-        pButton 
-        label="Cancel" 
+      <button
+        pButton
+        label="Cancel"
         class="p-button-text"
-        (click)="showUserRoleDialog.set(false)">
-      </button>
-      <button 
-        pButton 
-        label="Update Role" 
+        (click)="showUserRoleDialog.set(false)"
+      ></button>
+      <button
+        pButton
+        label="Update Role"
         class="p-button-warning"
         [disabled]="userRoleForm.invalid || isLoading()"
-        (click)="updateUserRole()">
-      </button>
+        (click)="updateUserRole()"
+      ></button>
     </div>
   </ng-template>
 </p-dialog>
 
 <!-- Bulk Actions Dialog -->
-<p-dialog 
-  [visible]="showBulkActionsDialog()" 
-  [modal]="true" 
+<p-dialog
+  [visible]="showBulkActionsDialog()"
+  [modal]="true"
   [closable]="true"
   [draggable]="false"
   [resizable]="false"
-  [style]="{width: '500px'}"
+  [style]="{ width: '500px' }"
   (onHide)="showBulkActionsDialog.set(false)"
-  styleClass="modern-dialog">
-  
+  styleClass="modern-dialog"
+>
   <ng-template pTemplate="header">
     <div class="flex items-center gap-3">
-      <div class="w-10 h-10 bg-gradient-to-br from-orange-500 to-orange-600 rounded-lg flex items-center justify-center">
+      <div
+        class="w-10 h-10 bg-gradient-to-br from-orange-500 to-orange-600 rounded-lg flex items-center justify-center"
+      >
         <i class="pi pi-list text-white"></i>
       </div>
       <div>
-        <h2 class="text-xl font-bold text-slate-900 dark:text-white">
-          Bulk Actions
-        </h2>
+        <h2 class="text-xl font-bold text-slate-900 dark:text-white">Bulk Actions</h2>
         <p class="text-sm text-slate-600 dark:text-slate-400">
           Perform actions on {{ selectedUsers.length }} selected users
         </p>
@@ -557,77 +704,77 @@
     <div class="bg-slate-50 dark:bg-slate-700/50 rounded-lg p-4">
       <h4 class="font-semibold text-slate-900 dark:text-white mb-3">Available Actions</h4>
       <div class="grid grid-cols-1 gap-3">
-        <button 
-          pButton 
-          label="Assign Role" 
-          icon="pi pi-users" 
+        <button
+          pButton
+          label="Assign Role"
+          icon="pi pi-users"
           class="p-button-outlined p-button-sm w-full justify-start"
-          (click)="openBulkRoleDialog()">
-        </button>
-        <button 
-          pButton 
-          label="Activate Users" 
-          icon="pi pi-check" 
+          (click)="openBulkRoleDialog()"
+        ></button>
+        <button
+          pButton
+          label="Activate Users"
+          icon="pi pi-check"
           class="p-button-outlined p-button-sm w-full justify-start"
-          (click)="bulkActivateUsers()">
-        </button>
-        <button 
-          pButton 
-          label="Deactivate Users" 
-          icon="pi pi-times" 
+          (click)="bulkActivateUsers()"
+        ></button>
+        <button
+          pButton
+          label="Deactivate Users"
+          icon="pi pi-times"
           class="p-button-outlined p-button-sm w-full justify-start"
-          (click)="bulkDeactivateUsers()">
-        </button>
-        <button 
-          pButton 
-          label="Export Selected" 
-          icon="pi pi-download" 
+          (click)="bulkDeactivateUsers()"
+        ></button>
+        <button
+          pButton
+          label="Export Selected"
+          icon="pi pi-download"
           class="p-button-outlined p-button-sm w-full justify-start"
-          (click)="exportSelectedUsers()">
-        </button>
-        <button 
-          pButton 
-          label="Delete Users" 
-          icon="pi pi-trash" 
+          (click)="exportSelectedUsers()"
+        ></button>
+        <button
+          pButton
+          label="Delete Users"
+          icon="pi pi-trash"
           class="p-button-outlined p-button-danger p-button-sm w-full justify-start"
-          (click)="bulkDeleteUsers()">
-        </button>
+          (click)="bulkDeleteUsers()"
+        ></button>
       </div>
     </div>
   </div>
 
   <ng-template pTemplate="footer">
     <div class="flex justify-end gap-3">
-      <button 
-        pButton 
-        label="Close" 
+      <button
+        pButton
+        label="Close"
         class="p-button-outlined p-button-sm"
-        (click)="showBulkActionsDialog.set(false)">
-      </button>
+        (click)="showBulkActionsDialog.set(false)"
+      ></button>
     </div>
   </ng-template>
 </p-dialog>
 
 <!-- RBAC Management Dialog -->
-<p-dialog 
-  [visible]="showRBACDialog()" 
-  [modal]="true" 
+<p-dialog
+  [visible]="showRBACDialog()"
+  [modal]="true"
   [closable]="true"
   [draggable]="false"
   [resizable]="false"
-  [style]="{width: '800px'}"
+  [style]="{ width: '800px' }"
   (onHide)="showRBACDialog.set(false)"
-  styleClass="modern-dialog">
-  
+  styleClass="modern-dialog"
+>
   <ng-template pTemplate="header">
     <div class="flex items-center gap-3">
-      <div class="w-10 h-10 bg-gradient-to-br from-purple-500 to-purple-600 rounded-lg flex items-center justify-center">
+      <div
+        class="w-10 h-10 bg-gradient-to-br from-purple-500 to-purple-600 rounded-lg flex items-center justify-center"
+      >
         <i class="pi pi-shield text-white"></i>
       </div>
       <div>
-        <h2 class="text-xl font-bold text-slate-900 dark:text-white">
-          RBAC Management
-        </h2>
+        <h2 class="text-xl font-bold text-slate-900 dark:text-white">RBAC Management</h2>
         <p class="text-sm text-slate-600 dark:text-slate-400">
           Manage roles, permissions, and access control
         </p>
@@ -640,83 +787,89 @@
       <div class="space-y-4">
         <div class="flex justify-between items-center">
           <h3 class="text-lg font-semibold text-slate-900 dark:text-white">System Roles</h3>
-          <button 
-            pButton 
-            label="Add Role" 
-            icon="pi pi-plus" 
+          <button
+            pButton
+            label="Add Role"
+            icon="pi pi-plus"
             class="p-button-sm"
-            (click)="openRoleDialog()">
-          </button>
+            (click)="openRoleDialog()"
+          ></button>
         </div>
         <div class="grid grid-cols-1 gap-3">
           @for (role of roles(); track role.id) {
-            <div class="p-4 bg-slate-50 dark:bg-slate-700/50 rounded-lg border border-slate-200 dark:border-slate-600">
-              <div class="flex items-center justify-between">
-                <div>
-                  <h4 class="font-semibold text-slate-900 dark:text-white">{{ getRoleDisplayName(role.name) }}</h4>
-                  <p class="text-sm text-slate-600 dark:text-slate-400">
-                    {{ role.permissions_count }} permissions • {{ role.users_count }} users
-                  </p>
-                </div>
-                <div class="flex gap-2">
-                  <button 
-                    pButton 
-                    icon="pi pi-pencil" 
-                    class="p-button-sm p-button-outlined p-button-info"
-                    (click)="editRole(role)">
-                  </button>
-                  <button 
-                    pButton 
-                    icon="pi pi-trash" 
-                    class="p-button-sm p-button-outlined p-button-danger"
-                    (click)="deleteRole(role)">
-                  </button>
-                </div>
+          <div
+            class="p-4 bg-slate-50 dark:bg-slate-700/50 rounded-lg border border-slate-200 dark:border-slate-600"
+          >
+            <div class="flex items-center justify-between">
+              <div>
+                <h4 class="font-semibold text-slate-900 dark:text-white">
+                  {{ getRoleDisplayName(role.name) }}
+                </h4>
+                <p class="text-sm text-slate-600 dark:text-slate-400">
+                  {{ role.permissions_count }} permissions • {{ role.users_count }} users
+                </p>
+              </div>
+              <div class="flex gap-2">
+                <button
+                  pButton
+                  icon="pi pi-pencil"
+                  class="p-button-sm p-button-outlined p-button-info"
+                  (click)="editRole(role)"
+                ></button>
+                <button
+                  pButton
+                  icon="pi pi-trash"
+                  class="p-button-sm p-button-outlined p-button-danger"
+                  (click)="deleteRole(role)"
+                ></button>
               </div>
             </div>
+          </div>
           }
         </div>
       </div>
     </p-tabPanel>
-    
+
     <p-tabPanel header="Permissions" leftIcon="pi pi-shield">
       <div class="space-y-4">
         <div class="flex justify-between items-center">
           <h3 class="text-lg font-semibold text-slate-900 dark:text-white">System Permissions</h3>
-          <button 
-            pButton 
-            label="Add Permission" 
-            icon="pi pi-plus" 
+          <button
+            pButton
+            label="Add Permission"
+            icon="pi pi-plus"
             class="p-button-sm"
-            (click)="openPermissionDialog()">
-          </button>
+            (click)="openPermissionDialog()"
+          ></button>
         </div>
         <div class="grid grid-cols-1 gap-3">
           @for (permission of permissions(); track permission.id) {
-            <div class="p-4 bg-slate-50 dark:bg-slate-700/50 rounded-lg border border-slate-200 dark:border-slate-600">
-              <div class="flex items-center justify-between">
-                <div>
-                  <h4 class="font-semibold text-slate-900 dark:text-white">{{ permission.name }}</h4>
-                  <p class="text-sm text-slate-600 dark:text-slate-400">
-                    {{ permission.roles_count }} roles • {{ permission.users_count }} users
-                  </p>
-                </div>
-                <div class="flex gap-2">
-                  <button 
-                    pButton 
-                    icon="pi pi-pencil" 
-                    class="p-button-sm p-button-outlined p-button-info"
-                    (click)="editPermission(permission)">
-                  </button>
-                  <button 
-                    pButton 
-                    icon="pi pi-trash" 
-                    class="p-button-sm p-button-outlined p-button-danger"
-                    (click)="deletePermission(permission)">
-                  </button>
-                </div>
+          <div
+            class="p-4 bg-slate-50 dark:bg-slate-700/50 rounded-lg border border-slate-200 dark:border-slate-600"
+          >
+            <div class="flex items-center justify-between">
+              <div>
+                <h4 class="font-semibold text-slate-900 dark:text-white">{{ permission.name }}</h4>
+                <p class="text-sm text-slate-600 dark:text-slate-400">
+                  {{ permission.roles_count }} roles • {{ permission.users_count }} users
+                </p>
+              </div>
+              <div class="flex gap-2">
+                <button
+                  pButton
+                  icon="pi pi-pencil"
+                  class="p-button-sm p-button-outlined p-button-info"
+                  (click)="editPermission(permission)"
+                ></button>
+                <button
+                  pButton
+                  icon="pi pi-trash"
+                  class="p-button-sm p-button-outlined p-button-danger"
+                  (click)="deletePermission(permission)"
+                ></button>
               </div>
             </div>
+          </div>
           }
         </div>
       </div>
@@ -725,121 +878,126 @@
 
   <ng-template pTemplate="footer">
     <div class="flex justify-end gap-3">
-      <button 
-        pButton 
-        label="Close" 
+      <button
+        pButton
+        label="Close"
         class="p-button-outlined p-button-sm"
-        (click)="showRBACDialog.set(false)">
-      </button>
+        (click)="showRBACDialog.set(false)"
+      ></button>
     </div>
   </ng-template>
 </p-dialog>
 
 <!-- Demo Request Details Dialog -->
-<p-dialog 
-  [visible]="showDemoRequestDialog()" 
-  [modal]="true" 
+<p-dialog
+  [visible]="showDemoRequestDialog()"
+  [modal]="true"
   [closable]="true"
   [draggable]="false"
   [resizable]="false"
-  [style]="{width: '600px'}"
+  [style]="{ width: '600px' }"
   (onHide)="showDemoRequestDialog.set(false)"
-  styleClass="modern-dialog">
-  
+  styleClass="modern-dialog"
+>
   <ng-template pTemplate="header">
     <div class="flex items-center gap-3">
-      <div class="w-10 h-10 bg-gradient-to-br from-blue-500 to-blue-600 rounded-lg flex items-center justify-center">
+      <div
+        class="w-10 h-10 bg-gradient-to-br from-blue-500 to-blue-600 rounded-lg flex items-center justify-center"
+      >
         <i class="pi pi-calendar-plus text-white"></i>
       </div>
       <div>
-        <h2 class="text-xl font-bold text-slate-900 dark:text-white">
-          Demo Request Details
-        </h2>
-        <p class="text-sm text-slate-600 dark:text-slate-400">
-          View and manage demo request
-        </p>
+        <h2 class="text-xl font-bold text-slate-900 dark:text-white">Demo Request Details</h2>
+        <p class="text-sm text-slate-600 dark:text-slate-400">View and manage demo request</p>
       </div>
     </div>
   </ng-template>
 
   @if (selectedDemoRequest(); as request) {
-    <div class="space-y-4">
-      <div class="grid grid-cols-2 gap-4">
-        <div>
-          <label class="text-sm font-medium text-slate-600 dark:text-slate-400">Full Name</label>
-          <p class="text-slate-900 dark:text-white font-semibold">{{ request.full_name }}</p>
-        </div>
-        <div>
-          <label class="text-sm font-medium text-slate-600 dark:text-slate-400">Contact Number</label>
-          <p class="text-slate-900 dark:text-white font-semibold">{{ request.contact_number }}</p>
-        </div>
-        <div>
-          <label class="text-sm font-medium text-slate-600 dark:text-slate-400">Email</label>
-          <p class="text-slate-900 dark:text-white font-semibold">{{ request.email }}</p>
-        </div>
-        <div>
-          <label class="text-sm font-medium text-slate-600 dark:text-slate-400">Status</label>
-          <div class="mt-1">
-            <p-tag [value]="request.status_label" [severity]="getStatusSeverity(request.status)"></p-tag>
-          </div>
-        </div>
-        <div>
-          <label class="text-sm font-medium text-slate-600 dark:text-slate-400">City</label>
-          <p class="text-slate-900 dark:text-white font-semibold">{{ request.city || 'N/A' }}</p>
-        </div>
-        <div>
-          <label class="text-sm font-medium text-slate-600 dark:text-slate-400">Country</label>
-          <p class="text-slate-900 dark:text-white font-semibold">{{ request.country_label || 'N/A' }}</p>
-        </div>
-        <div class="col-span-2">
-          <label class="text-sm font-medium text-slate-600 dark:text-slate-400">Organization</label>
-          <p class="text-slate-900 dark:text-white font-semibold">{{ request.organization_name }}</p>
-        </div>
-        <div>
-          <label class="text-sm font-medium text-slate-600 dark:text-slate-400">Industry</label>
-          <p class="text-slate-900 dark:text-white font-semibold">{{ request.industry_label }}</p>
-        </div>
-        <div>
-          <label class="text-sm font-medium text-slate-600 dark:text-slate-400">Submitted</label>
-          <p class="text-slate-900 dark:text-white font-semibold">{{ request.created_ago }}</p>
-        </div>
-        @if (request.notes) {
-          <div class="col-span-2">
-            <label class="text-sm font-medium text-slate-600 dark:text-slate-400">Notes</label>
-            <p class="text-slate-900 dark:text-white">{{ request.notes }}</p>
-          </div>
-        }
-      </div>
-
-      <p-divider></p-divider>
-
+  <div class="space-y-4">
+    <div class="grid grid-cols-2 gap-4">
       <div>
-        <label class="text-sm font-medium text-slate-600 dark:text-slate-400 mb-2 block">Update Status</label>
-        <div class="flex gap-2">
-          <button 
-            pButton 
-            label="Mark as Contacted" 
-            class="p-button-sm p-button-info"
-            (click)="updateDemoRequestStatus(request.id, 'contacted')"
-            [disabled]="request.status === 'contacted'">
-          </button>
-          <button 
-            pButton 
-            label="Mark as Completed" 
-            class="p-button-sm p-button-success"
-            (click)="updateDemoRequestStatus(request.id, 'completed')"
-            [disabled]="request.status === 'completed'">
-          </button>
-          <button 
-            pButton 
-            label="Cancel" 
-            class="p-button-sm p-button-danger"
-            (click)="updateDemoRequestStatus(request.id, 'cancelled')"
-            [disabled]="request.status === 'cancelled'">
-          </button>
+        <label class="text-sm font-medium text-slate-600 dark:text-slate-400">Full Name</label>
+        <p class="text-slate-900 dark:text-white font-semibold">{{ request.full_name }}</p>
+      </div>
+      <div>
+        <label class="text-sm font-medium text-slate-600 dark:text-slate-400">Contact Number</label>
+        <p class="text-slate-900 dark:text-white font-semibold">{{ request.contact_number }}</p>
+      </div>
+      <div>
+        <label class="text-sm font-medium text-slate-600 dark:text-slate-400">Email</label>
+        <p class="text-slate-900 dark:text-white font-semibold">{{ request.email }}</p>
+      </div>
+      <div>
+        <label class="text-sm font-medium text-slate-600 dark:text-slate-400">Status</label>
+        <div class="mt-1">
+          <p-tag
+            [value]="request.status_label"
+            [severity]="getStatusSeverity(request.status)"
+          ></p-tag>
         </div>
+      </div>
+      <div>
+        <label class="text-sm font-medium text-slate-600 dark:text-slate-400">City</label>
+        <p class="text-slate-900 dark:text-white font-semibold">{{ request.city || 'N/A' }}</p>
+      </div>
+      <div>
+        <label class="text-sm font-medium text-slate-600 dark:text-slate-400">Country</label>
+        <p class="text-slate-900 dark:text-white font-semibold">
+          {{ request.country_label || 'N/A' }}
+        </p>
+      </div>
+      <div class="col-span-2">
+        <label class="text-sm font-medium text-slate-600 dark:text-slate-400">Organization</label>
+        <p class="text-slate-900 dark:text-white font-semibold">{{ request.organization_name }}</p>
+      </div>
+      <div>
+        <label class="text-sm font-medium text-slate-600 dark:text-slate-400">Industry</label>
+        <p class="text-slate-900 dark:text-white font-semibold">{{ request.industry_label }}</p>
+      </div>
+      <div>
+        <label class="text-sm font-medium text-slate-600 dark:text-slate-400">Submitted</label>
+        <p class="text-slate-900 dark:text-white font-semibold">{{ request.created_ago }}</p>
+      </div>
+      @if (request.notes) {
+      <div class="col-span-2">
+        <label class="text-sm font-medium text-slate-600 dark:text-slate-400">Notes</label>
+        <p class="text-slate-900 dark:text-white">{{ request.notes }}</p>
+      </div>
+      }
+    </div>
+
+    <p-divider></p-divider>
+
+    <div>
+      <label class="text-sm font-medium text-slate-600 dark:text-slate-400 mb-2 block"
+        >Update Status</label
+      >
+      <div class="flex gap-2">
+        <button
+          pButton
+          label="Mark as Contacted"
+          class="p-button-sm p-button-info"
+          (click)="updateDemoRequestStatus(request.id, 'contacted')"
+          [disabled]="request.status === 'contacted'"
+        ></button>
+        <button
+          pButton
+          label="Mark as Completed"
+          class="p-button-sm p-button-success"
+          (click)="updateDemoRequestStatus(request.id, 'completed')"
+          [disabled]="request.status === 'completed'"
+        ></button>
+        <button
+          pButton
+          label="Cancel"
+          class="p-button-sm p-button-danger"
+          (click)="updateDemoRequestStatus(request.id, 'cancelled')"
+          [disabled]="request.status === 'cancelled'"
+        ></button>
       </div>
     </div>
+  </div>
   }
 </p-dialog>
 

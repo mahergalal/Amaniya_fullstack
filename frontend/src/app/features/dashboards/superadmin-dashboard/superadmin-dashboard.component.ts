@@ -1,7 +1,13 @@
 import { Component, OnInit, inject, signal, computed } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterModule, Router } from '@angular/router';
-import { FormsModule, ReactiveFormsModule, FormBuilder, FormGroup, Validators } from '@angular/forms';
+import {
+  FormsModule,
+  ReactiveFormsModule,
+  FormBuilder,
+  FormGroup,
+  Validators,
+} from '@angular/forms';
 import { firstValueFrom } from 'rxjs';
 import { CardModule } from 'primeng/card';
 import { ButtonModule } from 'primeng/button';
@@ -102,11 +108,11 @@ interface DemoRequest {
     CalendarModule,
     CheckboxModule,
     TooltipModule,
-    HeaderComponent
+    HeaderComponent,
   ],
   templateUrl: './superadmin-dashboard.component.html',
   styleUrl: './superadmin-dashboard.component.scss',
-  providers: [MessageService, ConfirmationService]
+  providers: [MessageService, ConfirmationService],
 })
 export class SuperadminDashboardComponent implements OnInit {
   private authService = inject(AuthService);
@@ -126,7 +132,7 @@ export class SuperadminDashboardComponent implements OnInit {
     total: 0,
     active: 0,
     inactive: 0,
-    byRole: { worker: 0, company_admin: 0, hr_company: 0, super_admin: 0 }
+    byRole: { worker: 0, company_admin: 0, hr_company: 0, super_admin: 0 },
   });
   roles = signal<Role[]>([]);
   permissions = signal<Permission[]>([]);
@@ -163,7 +169,7 @@ export class SuperadminDashboardComponent implements OnInit {
   currentPage = signal(1);
   pageSize = signal(15);
   totalRecords = signal(0);
-  
+
   // Demo Requests filters
   demoRequestSearchTerm = signal('');
   demoRequestStatusFilter = signal<string>('');
@@ -178,19 +184,18 @@ export class SuperadminDashboardComponent implements OnInit {
   // Computed values
   filteredUsers = computed(() => {
     let filtered = this.users();
-    
+
     if (this.searchTerm()) {
       const term = this.searchTerm().toLowerCase();
-      filtered = filtered.filter(user => 
-        user.name.toLowerCase().includes(term) || 
-        user.email.toLowerCase().includes(term)
+      filtered = filtered.filter(
+        (user) => user.name.toLowerCase().includes(term) || user.email.toLowerCase().includes(term)
       );
     }
-    
+
     if (this.selectedRoleFilter()) {
-      filtered = filtered.filter(user => user.role === this.selectedRoleFilter());
+      filtered = filtered.filter((user) => user.role === this.selectedRoleFilter());
     }
-    
+
     return filtered;
   });
 
@@ -199,13 +204,13 @@ export class SuperadminDashboardComponent implements OnInit {
     { label: 'Worker', value: 'worker' },
     { label: 'Company Admin', value: 'company_admin' },
     { label: 'HR Company', value: 'hr_company' },
-    { label: 'Super Admin', value: 'super_admin' }
+    { label: 'Super Admin', value: 'super_admin' },
   ];
 
   statusOptions = [
     { label: 'All Status', value: '' },
     { label: 'Active', value: 'active' },
-    { label: 'Inactive', value: 'inactive' }
+    { label: 'Inactive', value: 'inactive' },
   ];
 
   sortOptions = [
@@ -213,7 +218,7 @@ export class SuperadminDashboardComponent implements OnInit {
     { label: 'Name', value: 'name' },
     { label: 'Email', value: 'email' },
     { label: 'Role', value: 'role' },
-    { label: 'Last Login', value: 'last_login_at' }
+    { label: 'Last Login', value: 'last_login_at' },
   ];
 
   pageSizeOptions = [
@@ -221,7 +226,7 @@ export class SuperadminDashboardComponent implements OnInit {
     { label: '15', value: 15 },
     { label: '25', value: 25 },
     { label: '50', value: 50 },
-    { label: '100', value: 100 }
+    { label: '100', value: 100 },
   ];
 
   chartOptions = {
@@ -234,11 +239,11 @@ export class SuperadminDashboardComponent implements OnInit {
           usePointStyle: true,
           padding: 20,
           font: {
-            size: 12
-          }
-        }
-      }
-    }
+            size: 12,
+          },
+        },
+      },
+    },
   };
 
   constructor() {
@@ -248,16 +253,16 @@ export class SuperadminDashboardComponent implements OnInit {
       password: ['', Validators.minLength(8)],
       role: ['worker', Validators.required],
       emailVerified: [false],
-      isActive: [true]
+      isActive: [true],
     });
 
     this.roleForm = this.fb.group({
       name: ['', Validators.required],
-      description: ['']
+      description: [''],
     });
 
     this.userRoleForm = this.fb.group({
-      role: ['', Validators.required]
+      role: ['', Validators.required],
     });
   }
 
@@ -269,27 +274,26 @@ export class SuperadminDashboardComponent implements OnInit {
   async loadDashboardData(): Promise<void> {
     this.isLoading.set(true);
     this.isUsingMockData.set(false);
-    
+
     try {
       // Try to load real data first
       await Promise.all([
         this.loadUsers(),
         this.loadRoles(),
         this.loadPermissions(),
-        this.loadDemoRequests()
+        this.loadDemoRequests(),
       ]);
-      
+
       // Calculate stats after loading users
       this.loadUserStats();
       this.initializeCharts();
-      
     } catch (error) {
       this.messageService.add({
         severity: 'warn',
         summary: 'Warning',
-        detail: 'API data could not be loaded. Using mock data for demonstration.'
+        detail: 'API data could not be loaded. Using mock data for demonstration.',
       });
-      
+
       // Load mock data as fallback
       this.isUsingMockData.set(true);
       this.loadMockData();
@@ -304,11 +308,11 @@ export class SuperadminDashboardComponent implements OnInit {
         page: this.currentPage(),
         limit: this.pageSize(),
         search: this.searchTerm() || undefined,
-        role: this.selectedRoleFilter() || undefined
+        role: this.selectedRoleFilter() || undefined,
       };
-      
+
       const response = await firstValueFrom(this.apiService.get<any>('/users', params));
-      
+
       // Handle different response structures
       if (response?.data) {
         if (Array.isArray(response.data)) {
@@ -342,14 +346,14 @@ export class SuperadminDashboardComponent implements OnInit {
       const users = this.users();
       const stats: UserStats = {
         total: users.length,
-        active: users.filter(u => u.email_verified_at).length,
-        inactive: users.filter(u => !u.email_verified_at).length,
+        active: users.filter((u) => u.email_verified_at).length,
+        inactive: users.filter((u) => !u.email_verified_at).length,
         byRole: {
-          worker: users.filter(u => u.role === 'worker').length,
-          company_admin: users.filter(u => u.role === 'company_admin').length,
-          hr_company: users.filter(u => u.role === 'hr_company').length,
-          super_admin: users.filter(u => u.role === 'super_admin').length
-        }
+          worker: users.filter((u) => u.role === 'worker').length,
+          company_admin: users.filter((u) => u.role === 'company_admin').length,
+          hr_company: users.filter((u) => u.role === 'hr_company').length,
+          super_admin: users.filter((u) => u.role === 'super_admin').length,
+        },
       };
       this.userStats.set(stats);
     } catch (error) {
@@ -360,7 +364,7 @@ export class SuperadminDashboardComponent implements OnInit {
   async loadRoles(): Promise<void> {
     try {
       const response = await firstValueFrom(this.apiService.get<any>('/permissions/roles'));
-      
+
       // Handle different response structures
       if (response?.data) {
         if (Array.isArray(response.data)) {
@@ -382,7 +386,7 @@ export class SuperadminDashboardComponent implements OnInit {
   async loadPermissions(): Promise<void> {
     try {
       const response = await firstValueFrom(this.apiService.get<any>('/permissions/permissions'));
-      
+
       // Handle different response structures
       if (response?.data) {
         if (Array.isArray(response.data)) {
@@ -405,31 +409,30 @@ export class SuperadminDashboardComponent implements OnInit {
     // User Role Distribution Chart
     this.userRoleChartData = {
       labels: ['Workers', 'Company Admins', 'HR Companies', 'Super Admins'],
-      datasets: [{
-        data: [
-          this.userStats().byRole.worker,
-          this.userStats().byRole.company_admin,
-          this.userStats().byRole.hr_company,
-          this.userStats().byRole.super_admin
-        ],
-        backgroundColor: [
-          '#3B82F6',
-          '#10B981',
-          '#F59E0B',
-          '#EF4444'
-        ],
-        borderWidth: 0
-      }]
+      datasets: [
+        {
+          data: [
+            this.userStats().byRole.worker,
+            this.userStats().byRole.company_admin,
+            this.userStats().byRole.hr_company,
+            this.userStats().byRole.super_admin,
+          ],
+          backgroundColor: ['#3B82F6', '#10B981', '#F59E0B', '#EF4444'],
+          borderWidth: 0,
+        },
+      ],
     };
 
     // User Activity Chart
     this.userActivityChartData = {
       labels: ['Active Users', 'Inactive Users'],
-      datasets: [{
-        data: [this.userStats().active, this.userStats().inactive],
-        backgroundColor: ['#10B981', '#6B7280'],
-        borderWidth: 0
-      }]
+      datasets: [
+        {
+          data: [this.userStats().active, this.userStats().inactive],
+          backgroundColor: ['#10B981', '#6B7280'],
+          borderWidth: 0,
+        },
+      ],
     };
   }
 
@@ -441,7 +444,7 @@ export class SuperadminDashboardComponent implements OnInit {
         name: user.name,
         email: user.email,
         role: user.role,
-        password: ''
+        password: '',
       });
     } else {
       this.selectedUser.set(null);
@@ -456,14 +459,14 @@ export class SuperadminDashboardComponent implements OnInit {
     this.isLoading.set(true);
     try {
       const formData = this.userForm.value;
-      
+
       if (this.selectedUser()) {
         // Update existing user
         await this.apiService.put(`/users/${this.selectedUser()!.id}`, formData);
         this.messageService.add({
           severity: 'success',
           summary: 'Success',
-          detail: 'User updated successfully'
+          detail: 'User updated successfully',
         });
       } else {
         // Create new user
@@ -471,10 +474,10 @@ export class SuperadminDashboardComponent implements OnInit {
         this.messageService.add({
           severity: 'success',
           summary: 'Success',
-          detail: 'User created successfully'
+          detail: 'User created successfully',
         });
       }
-      
+
       this.showUserDialog.set(false);
       await this.loadUsers();
       await this.loadUserStats();
@@ -482,9 +485,13 @@ export class SuperadminDashboardComponent implements OnInit {
     } catch (error: any) {
       // Extract specific error message from the response
       let errorMessage = 'Failed to save user';
-      
+
       // The error interceptor wraps the error, so check error.message first
-      if (error?.message && typeof error.message === 'string' && !error.message.includes('Http failure response')) {
+      if (
+        error?.message &&
+        typeof error.message === 'string' &&
+        !error.message.includes('Http failure response')
+      ) {
         errorMessage = error.message;
       } else if (error?.error?.message) {
         errorMessage = error.error.message;
@@ -494,11 +501,11 @@ export class SuperadminDashboardComponent implements OnInit {
         const errorMessages = Object.values(errors).flat();
         errorMessage = errorMessages.join(', ');
       }
-      
+
       this.messageService.add({
         severity: 'error',
         summary: 'Error',
-        detail: errorMessage
+        detail: errorMessage,
       });
     } finally {
       this.isLoading.set(false);
@@ -517,7 +524,7 @@ export class SuperadminDashboardComponent implements OnInit {
           this.messageService.add({
             severity: 'success',
             summary: 'Success',
-            detail: 'User deleted successfully'
+            detail: 'User deleted successfully',
           });
           await this.loadUsers();
           await this.loadUserStats();
@@ -526,12 +533,12 @@ export class SuperadminDashboardComponent implements OnInit {
           this.messageService.add({
             severity: 'error',
             summary: 'Error',
-            detail: 'Failed to delete user'
+            detail: 'Failed to delete user',
           });
         } finally {
           this.isLoading.set(false);
         }
-      }
+      },
     });
   }
 
@@ -549,15 +556,15 @@ export class SuperadminDashboardComponent implements OnInit {
     try {
       const newRole = this.userRoleForm.value.role;
       await this.apiService.post(`/permissions/users/${this.selectedUser()!.id}/roles`, {
-        role: newRole
+        role: newRole,
       });
-      
+
       this.messageService.add({
         severity: 'success',
         summary: 'Success',
-        detail: 'User role updated successfully'
+        detail: 'User role updated successfully',
       });
-      
+
       this.showUserRoleDialog.set(false);
       await this.loadUsers();
       await this.loadUserStats();
@@ -566,7 +573,7 @@ export class SuperadminDashboardComponent implements OnInit {
       this.messageService.add({
         severity: 'error',
         summary: 'Error',
-        detail: 'Failed to update user role'
+        detail: 'Failed to update user role',
       });
     } finally {
       this.isLoading.set(false);
@@ -574,25 +581,37 @@ export class SuperadminDashboardComponent implements OnInit {
   }
 
   // Utility Methods
-  getRoleBadgeSeverity(role: string): "success" | "info" | "warning" | "danger" | "secondary" | "contrast" | undefined {
+  getRoleBadgeSeverity(
+    role: string
+  ): 'success' | 'info' | 'warning' | 'danger' | 'secondary' | 'contrast' | undefined {
     const roleStr = typeof role === 'string' ? role : String(role);
     switch (roleStr) {
-      case 'super_admin': return 'danger';
-      case 'company_admin': return 'success';
-      case 'hr_company': return 'warning';
-      case 'worker': return 'info';
-      default: return 'secondary';
+      case 'super_admin':
+        return 'danger';
+      case 'company_admin':
+        return 'success';
+      case 'hr_company':
+        return 'warning';
+      case 'worker':
+        return 'info';
+      default:
+        return 'secondary';
     }
   }
 
   getRoleDisplayName(role: string): string {
     const roleStr = typeof role === 'string' ? role : String(role);
     switch (roleStr) {
-      case 'super_admin': return 'Super Admin';
-      case 'company_admin': return 'Company Admin';
-      case 'hr_company': return 'HR Company';
-      case 'worker': return 'Worker';
-      default: return roleStr;
+      case 'super_admin':
+        return 'Super Admin';
+      case 'company_admin':
+        return 'Company Admin';
+      case 'hr_company':
+        return 'HR Company';
+      case 'worker':
+        return 'Worker';
+      default:
+        return roleStr;
     }
   }
 
@@ -633,11 +652,16 @@ export class SuperadminDashboardComponent implements OnInit {
   getAvatarColor(role: string): string {
     const roleStr = typeof role === 'string' ? role : String(role);
     switch (roleStr) {
-      case 'super_admin': return '#ef4444';
-      case 'company_admin': return '#10b981';
-      case 'hr_company': return '#f59e0b';
-      case 'worker': return '#3b82f6';
-      default: return '#6b7280';
+      case 'super_admin':
+        return '#ef4444';
+      case 'company_admin':
+        return '#10b981';
+      case 'hr_company':
+        return '#f59e0b';
+      case 'worker':
+        return '#3b82f6';
+      default:
+        return '#6b7280';
     }
   }
 
@@ -660,7 +684,7 @@ export class SuperadminDashboardComponent implements OnInit {
         status: UserStatus.ACTIVE,
         email_verified_at: '2024-01-15T10:30:00Z',
         created_at: '2024-01-01T00:00:00Z',
-        updated_at: '2024-01-15T10:30:00Z'
+        updated_at: '2024-01-15T10:30:00Z',
       },
       {
         id: 2,
@@ -670,7 +694,7 @@ export class SuperadminDashboardComponent implements OnInit {
         status: UserStatus.ACTIVE,
         email_verified_at: '2024-01-10T09:15:00Z',
         created_at: '2024-01-05T00:00:00Z',
-        updated_at: '2024-01-10T09:15:00Z'
+        updated_at: '2024-01-10T09:15:00Z',
       },
       {
         id: 3,
@@ -680,7 +704,7 @@ export class SuperadminDashboardComponent implements OnInit {
         status: UserStatus.ACTIVE,
         email_verified_at: '2024-01-12T14:20:00Z',
         created_at: '2024-01-08T00:00:00Z',
-        updated_at: '2024-01-12T14:20:00Z'
+        updated_at: '2024-01-12T14:20:00Z',
       },
       {
         id: 4,
@@ -690,7 +714,7 @@ export class SuperadminDashboardComponent implements OnInit {
         status: UserStatus.ACTIVE,
         email_verified_at: '2024-01-01T00:00:00Z',
         created_at: '2024-01-01T00:00:00Z',
-        updated_at: '2024-01-01T00:00:00Z'
+        updated_at: '2024-01-01T00:00:00Z',
       },
       {
         id: 5,
@@ -700,10 +724,10 @@ export class SuperadminDashboardComponent implements OnInit {
         status: UserStatus.PENDING,
         email_verified_at: undefined,
         created_at: '2024-01-20T00:00:00Z',
-        updated_at: '2024-01-20T00:00:00Z'
-      }
+        updated_at: '2024-01-20T00:00:00Z',
+      },
     ];
-    
+
     this.users.set(mockUsers);
     this.totalRecords.set(mockUsers.length);
   }
@@ -715,31 +739,31 @@ export class SuperadminDashboardComponent implements OnInit {
         name: 'worker',
         permissions_count: 5,
         users_count: 2,
-        created_at: '2024-01-01T00:00:00Z'
+        created_at: '2024-01-01T00:00:00Z',
       },
       {
         id: 2,
         name: 'company_admin',
         permissions_count: 15,
         users_count: 1,
-        created_at: '2024-01-01T00:00:00Z'
+        created_at: '2024-01-01T00:00:00Z',
       },
       {
         id: 3,
         name: 'hr_company',
         permissions_count: 12,
         users_count: 1,
-        created_at: '2024-01-01T00:00:00Z'
+        created_at: '2024-01-01T00:00:00Z',
       },
       {
         id: 4,
         name: 'super_admin',
         permissions_count: 25,
         users_count: 1,
-        created_at: '2024-01-01T00:00:00Z'
-      }
+        created_at: '2024-01-01T00:00:00Z',
+      },
     ];
-    
+
     this.roles.set(mockRoles);
   }
 
@@ -750,38 +774,38 @@ export class SuperadminDashboardComponent implements OnInit {
         name: 'users:view',
         roles_count: 3,
         users_count: 4,
-        created_at: '2024-01-01T00:00:00Z'
+        created_at: '2024-01-01T00:00:00Z',
       },
       {
         id: 2,
         name: 'users:create',
         roles_count: 2,
         users_count: 2,
-        created_at: '2024-01-01T00:00:00Z'
+        created_at: '2024-01-01T00:00:00Z',
       },
       {
         id: 3,
         name: 'users:edit',
         roles_count: 2,
         users_count: 2,
-        created_at: '2024-01-01T00:00:00Z'
+        created_at: '2024-01-01T00:00:00Z',
       },
       {
         id: 4,
         name: 'users:delete',
         roles_count: 1,
         users_count: 1,
-        created_at: '2024-01-01T00:00:00Z'
+        created_at: '2024-01-01T00:00:00Z',
       },
       {
         id: 5,
         name: 'system:manage',
         roles_count: 1,
         users_count: 1,
-        created_at: '2024-01-01T00:00:00Z'
-      }
+        created_at: '2024-01-01T00:00:00Z',
+      },
     ];
-    
+
     this.permissions.set(mockPermissions);
   }
 
@@ -798,7 +822,7 @@ export class SuperadminDashboardComponent implements OnInit {
     this.messageService.add({
       severity: 'info',
       summary: 'System Settings',
-      detail: 'System settings feature coming soon!'
+      detail: 'System settings feature coming soon!',
     });
   }
 
@@ -808,6 +832,10 @@ export class SuperadminDashboardComponent implements OnInit {
 
   openCompanySubscriptionManagement(): void {
     this.router.navigate(['/superadmin/company-subscriptions']);
+  }
+
+  navigateToContactMessages(): void {
+    this.router.navigate(['/superadmin/contact-messages']);
   }
 
   // Advanced Filter Methods
@@ -836,7 +864,7 @@ export class SuperadminDashboardComponent implements OnInit {
       this.messageService.add({
         severity: 'warn',
         summary: 'No Selection',
-        detail: 'Please select users to perform bulk actions.'
+        detail: 'Please select users to perform bulk actions.',
       });
       return;
     }
@@ -852,11 +880,11 @@ export class SuperadminDashboardComponent implements OnInit {
         this.messageService.add({
           severity: 'success',
           summary: 'Success',
-          detail: `${this.selectedUsers.length} users activated successfully`
+          detail: `${this.selectedUsers.length} users activated successfully`,
         });
         this.showBulkActionsDialog.set(false);
         this.selectedUsers = [];
-      }
+      },
     });
   }
 
@@ -869,11 +897,11 @@ export class SuperadminDashboardComponent implements OnInit {
         this.messageService.add({
           severity: 'success',
           summary: 'Success',
-          detail: `${this.selectedUsers.length} users deactivated successfully`
+          detail: `${this.selectedUsers.length} users deactivated successfully`,
         });
         this.showBulkActionsDialog.set(false);
         this.selectedUsers = [];
-      }
+      },
     });
   }
 
@@ -886,11 +914,11 @@ export class SuperadminDashboardComponent implements OnInit {
         this.messageService.add({
           severity: 'success',
           summary: 'Success',
-          detail: `${this.selectedUsers.length} users deleted successfully`
+          detail: `${this.selectedUsers.length} users deleted successfully`,
         });
         this.showBulkActionsDialog.set(false);
         this.selectedUsers = [];
-      }
+      },
     });
   }
 
@@ -898,7 +926,7 @@ export class SuperadminDashboardComponent implements OnInit {
     this.messageService.add({
       severity: 'info',
       summary: 'Bulk Role Assignment',
-      detail: 'Bulk role assignment feature coming soon!'
+      detail: 'Bulk role assignment feature coming soon!',
     });
   }
 
@@ -906,7 +934,7 @@ export class SuperadminDashboardComponent implements OnInit {
     this.messageService.add({
       severity: 'success',
       summary: 'Export Started',
-      detail: 'User data export has been initiated. You will receive an email when ready.'
+      detail: 'User data export has been initiated. You will receive an email when ready.',
     });
   }
 
@@ -914,7 +942,7 @@ export class SuperadminDashboardComponent implements OnInit {
     this.messageService.add({
       severity: 'success',
       summary: 'Export Started',
-      detail: `Export of ${this.selectedUsers.length} selected users has been initiated.`
+      detail: `Export of ${this.selectedUsers.length} selected users has been initiated.`,
     });
     this.showBulkActionsDialog.set(false);
   }
@@ -924,7 +952,7 @@ export class SuperadminDashboardComponent implements OnInit {
     this.messageService.add({
       severity: 'info',
       summary: 'User Details',
-      detail: `Viewing details for ${user.name}`
+      detail: `Viewing details for ${user.name}`,
     });
   }
 
@@ -933,7 +961,7 @@ export class SuperadminDashboardComponent implements OnInit {
     this.messageService.add({
       severity: 'info',
       summary: 'Role Management',
-      detail: 'Role creation/editing feature coming soon!'
+      detail: 'Role creation/editing feature coming soon!',
     });
   }
 
@@ -941,7 +969,7 @@ export class SuperadminDashboardComponent implements OnInit {
     this.messageService.add({
       severity: 'info',
       summary: 'Edit Role',
-      detail: `Editing role: ${role.name}`
+      detail: `Editing role: ${role.name}`,
     });
   }
 
@@ -954,9 +982,9 @@ export class SuperadminDashboardComponent implements OnInit {
         this.messageService.add({
           severity: 'success',
           summary: 'Success',
-          detail: `Role "${role.name}" deleted successfully`
+          detail: `Role "${role.name}" deleted successfully`,
         });
-      }
+      },
     });
   }
 
@@ -964,7 +992,7 @@ export class SuperadminDashboardComponent implements OnInit {
     this.messageService.add({
       severity: 'info',
       summary: 'Role Details',
-      detail: `Viewing details for role: ${role.name}`
+      detail: `Viewing details for role: ${role.name}`,
     });
   }
 
@@ -972,7 +1000,7 @@ export class SuperadminDashboardComponent implements OnInit {
     this.messageService.add({
       severity: 'info',
       summary: 'Permission Management',
-      detail: 'Permission creation/editing feature coming soon!'
+      detail: 'Permission creation/editing feature coming soon!',
     });
   }
 
@@ -980,7 +1008,7 @@ export class SuperadminDashboardComponent implements OnInit {
     this.messageService.add({
       severity: 'info',
       summary: 'Edit Permission',
-      detail: `Editing permission: ${permission.name}`
+      detail: `Editing permission: ${permission.name}`,
     });
   }
 
@@ -993,9 +1021,9 @@ export class SuperadminDashboardComponent implements OnInit {
         this.messageService.add({
           severity: 'success',
           summary: 'Success',
-          detail: `Permission "${permission.name}" deleted successfully`
+          detail: `Permission "${permission.name}" deleted successfully`,
         });
-      }
+      },
     });
   }
 
@@ -1003,7 +1031,7 @@ export class SuperadminDashboardComponent implements OnInit {
     this.messageService.add({
       severity: 'info',
       summary: 'Permission Details',
-      detail: `Viewing details for permission: ${permission.name}`
+      detail: `Viewing details for permission: ${permission.name}`,
     });
   }
 
@@ -1015,7 +1043,7 @@ export class SuperadminDashboardComponent implements OnInit {
         page: this.demoRequestCurrentPage(),
         per_page: this.demoRequestPageSize(),
         sort_by: 'created_at',
-        sort_direction: 'desc'
+        sort_direction: 'desc',
       };
 
       if (this.demoRequestSearchTerm()) {
@@ -1027,7 +1055,7 @@ export class SuperadminDashboardComponent implements OnInit {
       }
 
       const response = await firstValueFrom(this.apiService.get<any>('/demo-requests', params));
-      
+
       if (response?.data) {
         if (Array.isArray(response.data)) {
           this.demoRequests.set(response.data);
@@ -1069,7 +1097,7 @@ export class SuperadminDashboardComponent implements OnInit {
         this.messageService.add({
           severity: 'success',
           summary: 'Success',
-          detail: 'Demo request status updated successfully'
+          detail: 'Demo request status updated successfully',
         });
         await this.loadDemoRequests();
         this.showDemoRequestDialog.set(false);
@@ -1078,17 +1106,19 @@ export class SuperadminDashboardComponent implements OnInit {
       this.messageService.add({
         severity: 'error',
         summary: 'Error',
-        detail: error?.error?.message || 'Failed to update demo request status'
+        detail: error?.error?.message || 'Failed to update demo request status',
       });
     }
   }
 
-  getStatusSeverity(status: string): "success" | "secondary" | "info" | "warning" | "danger" | "contrast" | undefined {
-    const statusMap: { [key: string]: "success" | "secondary" | "info" | "warning" | "danger" } = {
+  getStatusSeverity(
+    status: string
+  ): 'success' | 'secondary' | 'info' | 'warning' | 'danger' | 'contrast' | undefined {
+    const statusMap: { [key: string]: 'success' | 'secondary' | 'info' | 'warning' | 'danger' } = {
       pending: 'warning',
       contacted: 'info',
       completed: 'success',
-      cancelled: 'danger'
+      cancelled: 'danger',
     };
     return statusMap[status] || 'secondary';
   }

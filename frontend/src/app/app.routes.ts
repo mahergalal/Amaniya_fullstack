@@ -387,6 +387,13 @@ export const routes: Routes = [
           ).then((m) => m.CompanySubscriptionManagementComponent),
       },
       {
+        path: 'contact-messages',
+        loadComponent: () =>
+          import('./features/admin/contact-messages/contact-messages.component').then(
+            (m) => m.ContactMessagesComponent
+          ),
+      },
+      {
         path: '',
         redirectTo: 'dashboard',
         pathMatch: 'full',

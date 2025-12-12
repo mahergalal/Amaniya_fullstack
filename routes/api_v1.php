@@ -19,6 +19,7 @@ use App\Http\Controllers\Api\V1\CompanySubscriptionPlanController;
 use App\Http\Controllers\Api\V1\CompanySubscriptionController;
 use App\Http\Controllers\Api\V1\CompanySubscriptionRequestController;
 use App\Http\Controllers\Api\V1\DemoRequestController;
+use App\Http\Controllers\Api\V1\ContactMessageController;
 use App\Http\Controllers\Api\V1\SubscriptionRequestController;
 use App\Http\Middleware\CheckCompanySubscription;
 
@@ -435,6 +436,24 @@ Route::prefix('demo-requests')->name('demo-requests.')->group(function () {
         Route::get('/', [DemoRequestController::class, 'index'])->name('index');
         Route::get('{id}', [DemoRequestController::class, 'show'])->name('show');
         Route::patch('{id}/status', [DemoRequestController::class, 'updateStatus'])->name('update-status');
+    });
+});
+
+/*
+|--------------------------------------------------------------------------
+| Contact Messages Routes
+|--------------------------------------------------------------------------
+*/
+Route::prefix('contact-requests')->name('contact-requests.')->group(function () {
+    // Public route for submitting contact messages
+    Route::post('/', [ContactMessageController::class, 'store'])->name('store');
+    
+    // SuperAdmin routes for managing contact messages
+    Route::middleware(['auth:api', 'permission:system:manage'])->group(function () {
+        Route::get('/', [ContactMessageController::class, 'index'])->name('index');
+        Route::get('stats', [ContactMessageController::class, 'stats'])->name('stats');
+        Route::get('{id}', [ContactMessageController::class, 'show'])->name('show');
+        Route::patch('{id}/status', [ContactMessageController::class, 'updateStatus'])->name('update-status');
     });
 });
 

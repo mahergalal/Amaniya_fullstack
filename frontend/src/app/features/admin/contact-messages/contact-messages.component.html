@@ -1,0 +1,262 @@
+<app-header></app-header>
+
+<main class="min-h-screen bg-gray-50 dark:bg-gray-900 py-8">
+  <div class="container mx-auto px-4">
+    <!-- Header -->
+    <div class="mb-6">
+      <h1 class="text-3xl font-bold text-gray-900 dark:text-white mb-2">Contact Messages</h1>
+      <p class="text-gray-600 dark:text-gray-400">Manage and respond to customer inquiries</p>
+    </div>
+
+    <!-- Statistics Cards -->
+    <div class="grid grid-cols-1 md:grid-cols-5 gap-4 mb-6">
+      <div class="bg-white dark:bg-gray-800 rounded-lg p-4 shadow-sm border border-gray-200 dark:border-gray-700">
+        <div class="flex items-center justify-between">
+          <div>
+            <p class="text-sm text-gray-600 dark:text-gray-400">Total</p>
+            <p class="text-2xl font-bold text-gray-900 dark:text-white">{{ stats().total }}</p>
+          </div>
+          <i class="pi pi-envelope text-3xl text-gray-400"></i>
+        </div>
+      </div>
+      <div class="bg-white dark:bg-gray-800 rounded-lg p-4 shadow-sm border border-gray-200 dark:border-gray-700">
+        <div class="flex items-center justify-between">
+          <div>
+            <p class="text-sm text-gray-600 dark:text-gray-400">New</p>
+            <p class="text-2xl font-bold text-red-600 dark:text-red-400">{{ stats().new }}</p>
+          </div>
+          <i class="pi pi-circle-fill text-3xl text-red-400"></i>
+        </div>
+      </div>
+      <div class="bg-white dark:bg-gray-800 rounded-lg p-4 shadow-sm border border-gray-200 dark:border-gray-700">
+        <div class="flex items-center justify-between">
+          <div>
+            <p class="text-sm text-gray-600 dark:text-gray-400">Read</p>
+            <p class="text-2xl font-bold text-blue-600 dark:text-blue-400">{{ stats().read }}</p>
+          </div>
+          <i class="pi pi-eye text-3xl text-blue-400"></i>
+        </div>
+      </div>
+      <div class="bg-white dark:bg-gray-800 rounded-lg p-4 shadow-sm border border-gray-200 dark:border-gray-700">
+        <div class="flex items-center justify-between">
+          <div>
+            <p class="text-sm text-gray-600 dark:text-gray-400">Replied</p>
+            <p class="text-2xl font-bold text-green-600 dark:text-green-400">{{ stats().replied }}</p>
+          </div>
+          <i class="pi pi-check-circle text-3xl text-green-400"></i>
+        </div>
+      </div>
+      <div class="bg-white dark:bg-gray-800 rounded-lg p-4 shadow-sm border border-gray-200 dark:border-gray-700">
+        <div class="flex items-center justify-between">
+          <div>
+            <p class="text-sm text-gray-600 dark:text-gray-400">Archived</p>
+            <p class="text-2xl font-bold text-gray-600 dark:text-gray-400">{{ stats().archived }}</p>
+          </div>
+          <i class="pi pi-archive text-3xl text-gray-400"></i>
+        </div>
+      </div>
+    </div>
+
+    <!-- Filters -->
+    <p-card class="mb-6">
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div>
+          <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Search</label>
+          <input
+            pInputText
+            [(ngModel)]="searchTerm"
+            (keyup.enter)="onSearch()"
+            placeholder="Search by name, email, or message..."
+            class="w-full"
+          />
+        </div>
+        <div>
+          <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Status</label>
+          <p-dropdown
+            [(ngModel)]="statusFilter"
+            [options]="statusOptions"
+            optionLabel="label"
+            optionValue="value"
+            (onChange)="onFilterChange()"
+            class="w-full"
+          ></p-dropdown>
+        </div>
+        <div>
+          <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Subject</label>
+          <p-dropdown
+            [(ngModel)]="subjectFilter"
+            [options]="subjectOptions"
+            optionLabel="label"
+            optionValue="value"
+            (onChange)="onFilterChange()"
+            class="w-full"
+          ></p-dropdown>
+        </div>
+      </div>
+    </p-card>
+
+    <!-- Messages Table -->
+    <p-card>
+      <p-table
+        [value]="messages()"
+        [loading]="isLoading()"
+        [paginator]="true"
+        [rows]="15"
+        styleClass="p-datatable-sm"
+      >
+        <ng-template pTemplate="header">
+          <tr>
+            <th>Name</th>
+            <th>Email</th>
+            <th>Contact</th>
+            <th>Subject</th>
+            <th>Status</th>
+            <th>Date</th>
+            <th>Actions</th>
+          </tr>
+        </ng-template>
+        <ng-template pTemplate="body" let-message>
+          <tr>
+            <td class="font-semibold">{{ message.full_name }}</td>
+            <td>{{ message.email }}</td>
+            <td>{{ message.contact_number }}</td>
+            <td>{{ message.subject_label }}</td>
+            <td>
+              <p-tag [value]="message.status_label" [severity]="getStatusSeverity(message.status)"></p-tag>
+            </td>
+            <td>{{ message.created_ago }}</td>
+            <td>
+              <div class="flex gap-2">
+                <button
+                  pButton
+                  icon="pi pi-eye"
+                  class="p-button-sm p-button-text"
+                  (click)="viewMessage(message)"
+                  pTooltip="View Message"
+                ></button>
+                <button
+                  pButton
+                  icon="pi pi-pencil"
+                  class="p-button-sm p-button-text"
+                  (click)="openStatusDialog(message)"
+                  pTooltip="Update Status"
+                ></button>
+              </div>
+            </td>
+          </tr>
+        </ng-template>
+        <ng-template pTemplate="emptymessage">
+          <tr>
+            <td colspan="7" class="text-center py-8 text-gray-500">No contact messages found</td>
+          </tr>
+        </ng-template>
+      </p-table>
+    </p-card>
+  </div>
+</main>
+
+<!-- Message Detail Dialog -->
+<p-dialog
+  [(visible)]="showMessageDialog"
+  [modal]="true"
+  [style]="{ width: '600px' }"
+  header="Contact Message Details"
+>
+  @if (selectedMessage()) {
+  <div class="space-y-4">
+    <div>
+      <label class="text-sm font-semibold text-gray-600 dark:text-gray-400">Name</label>
+      <p class="text-gray-900 dark:text-white">{{ selectedMessage()!.full_name }}</p>
+    </div>
+    <div>
+      <label class="text-sm font-semibold text-gray-600 dark:text-gray-400">Email</label>
+      <p class="text-gray-900 dark:text-white">{{ selectedMessage()!.email }}</p>
+    </div>
+    <div>
+      <label class="text-sm font-semibold text-gray-600 dark:text-gray-400">Contact Number</label>
+      <p class="text-gray-900 dark:text-white">{{ selectedMessage()!.contact_number }}</p>
+    </div>
+    @if (selectedMessage()!.country) {
+    <div>
+      <label class="text-sm font-semibold text-gray-600 dark:text-gray-400">Country</label>
+      <p class="text-gray-900 dark:text-white">{{ selectedMessage()!.country }}</p>
+    </div>
+    }
+    <div>
+      <label class="text-sm font-semibold text-gray-600 dark:text-gray-400">Subject</label>
+      <p class="text-gray-900 dark:text-white">{{ selectedMessage()!.subject_label }}</p>
+    </div>
+    <div>
+      <label class="text-sm font-semibold text-gray-600 dark:text-gray-400">Message</label>
+      <p class="text-gray-900 dark:text-white whitespace-pre-wrap">{{ selectedMessage()!.message }}</p>
+    </div>
+    @if (selectedMessage()!.admin_notes) {
+    <div>
+      <label class="text-sm font-semibold text-gray-600 dark:text-gray-400">Admin Notes</label>
+      <p class="text-gray-900 dark:text-white whitespace-pre-wrap">{{ selectedMessage()!.admin_notes }}</p>
+    </div>
+    }
+    <div>
+      <label class="text-sm font-semibold text-gray-600 dark:text-gray-400">Status</label>
+      <p-tag
+        [value]="selectedMessage()!.status_label"
+        [severity]="getStatusSeverity(selectedMessage()!.status)"
+      ></p-tag>
+    </div>
+    <div>
+      <label class="text-sm font-semibold text-gray-600 dark:text-gray-400">Submitted</label>
+      <p class="text-gray-900 dark:text-white">{{ selectedMessage()!.created_at | date: 'medium' }}</p>
+    </div>
+  </div>
+  }
+  <ng-template pTemplate="footer">
+    <button pButton label="Close" (click)="showMessageDialog.set(false)" class="p-button-text"></button>
+    <button
+      pButton
+      label="Update Status"
+      (click)="openStatusDialog(selectedMessage()!)"
+      class="p-button-primary"
+    ></button>
+  </ng-template>
+</p-dialog>
+
+<!-- Status Update Dialog -->
+<p-dialog
+  [(visible)]="showStatusDialog"
+  [modal]="true"
+  [style]="{ width: '500px' }"
+  header="Update Message Status"
+>
+  @if (selectedMessage()) {
+  <div class="space-y-4">
+    <div>
+      <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Status</label>
+      <p-dropdown
+        [(ngModel)]="statusUpdateForm.status"
+        [options]="statusOptions"
+        optionLabel="label"
+        optionValue="value"
+        class="w-full"
+      ></p-dropdown>
+    </div>
+    <div>
+      <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Admin Notes</label>
+      <textarea
+        pInputTextarea
+        [(ngModel)]="statusUpdateForm.admin_notes"
+        rows="5"
+        placeholder="Add notes about this message..."
+        class="w-full"
+      ></textarea>
+    </div>
+  </div>
+  }
+  <ng-template pTemplate="footer">
+    <button pButton label="Cancel" (click)="showStatusDialog.set(false)" class="p-button-text"></button>
+    <button pButton label="Update" (click)="updateStatus()" class="p-button-primary"></button>
+  </ng-template>
+</p-dialog>
+
+<app-footer></app-footer>
+<p-toast></p-toast>
+
