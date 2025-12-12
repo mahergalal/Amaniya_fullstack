@@ -17,6 +17,7 @@ use App\Http\Controllers\Api\V1\PaymentController;
 use App\Http\Controllers\Api\V1\ProfessionalPaymentController;
 use App\Http\Controllers\Api\V1\CompanySubscriptionPlanController;
 use App\Http\Controllers\Api\V1\CompanySubscriptionController;
+use App\Http\Controllers\Api\V1\CompanySubscriptionRequestController;
 use App\Http\Controllers\Api\V1\DemoRequestController;
 use App\Http\Controllers\Api\V1\SubscriptionRequestController;
 use App\Http\Middleware\CheckCompanySubscription;
@@ -558,4 +559,29 @@ Route::prefix('company-subscriptions')->middleware(['auth:api'])->group(function
     Route::get('company/{companyId}/usage-stats', [CompanySubscriptionController::class, 'usageStats'])->name('company-subscriptions.company.usage-stats');
     Route::get('company/{companyId}/check-permission', [CompanySubscriptionController::class, 'checkPermission'])->name('company-subscriptions.company.check-permission');
     Route::post('company/{companyId}/record-usage', [CompanySubscriptionController::class, 'recordUsage'])->name('company-subscriptions.company.record-usage');
+    
+    // Subscription Requests (Super Admin)
+    Route::middleware('permission:admin:manage-settings')->group(function () {
+        Route::get('requests', [CompanySubscriptionRequestController::class, 'index'])->name('company-subscriptions.requests.index');
+        Route::post('requests/{id}/approve', [CompanySubscriptionRequestController::class, 'approve'])->name('company-subscriptions.requests.approve');
+        Route::post('requests/{id}/reject', [CompanySubscriptionRequestController::class, 'reject'])->name('company-subscriptions.requests.reject');
+        Route::get('requests-stats', [CompanySubscriptionRequestController::class, 'stats'])->name('company-subscriptions.requests.stats');
+    });
+    
+    // Company's own subscription requests
+    Route::post('requests', [CompanySubscriptionRequestController::class, 'store'])->name('company-subscriptions.requests.store');
+    Route::get('my-requests', [CompanySubscriptionRequestController::class, 'myRequests'])->name('company-subscriptions.requests.my-requests');
+});
+
+/*
+|--------------------------------------------------------------------------
+| System Settings Routes (Super Admin Only)
+|--------------------------------------------------------------------------
+*/
+Route::prefix('system-settings')->middleware(['auth:api', 'permission:admin:manage-settings'])->group(function () {
+    Route::get('/', [App\Http\Controllers\Api\V1\SystemSettingController::class, 'index'])->name('system-settings.index');
+    Route::get('{key}', [App\Http\Controllers\Api\V1\SystemSettingController::class, 'show'])->name('system-settings.show');
+    Route::put('{key}', [App\Http\Controllers\Api\V1\SystemSettingController::class, 'update'])->name('system-settings.update');
+    Route::get('company-job-posting/requires-subscription', [App\Http\Controllers\Api\V1\SystemSettingController::class, 'getCompanyJobPostingSetting'])->name('system-settings.company-job-posting.get');
+    Route::put('company-job-posting/requires-subscription', [App\Http\Controllers\Api\V1\SystemSettingController::class, 'updateCompanyJobPostingSetting'])->name('system-settings.company-job-posting.update');
 });

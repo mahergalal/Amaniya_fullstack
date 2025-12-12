@@ -25,13 +25,18 @@ class CompanySubscriptionRequest extends FormRequest
             'company_id' => 'required|integer|exists:companies,id',
             'company_subscription_plan_id' => 'required|integer|exists:company_subscription_plans,id',
             'starts_at' => 'nullable|date',
-            'expires_at' => 'nullable|date|after:starts_at',
+            'expires_at' => 'nullable|date',
             'status' => 'nullable|in:active,expired,cancelled',
             'amount_paid' => 'nullable|numeric|min:0',
             'payment_method' => 'nullable|string|max:255',
             'transaction_id' => 'nullable|string|max:255',
             'cancellation_reason' => 'nullable|string'
         ];
+        
+        // Only validate expires_at after starts_at if both are provided
+        if ($this->has('starts_at') && $this->has('expires_at') && $this->starts_at && $this->expires_at) {
+            $rules['expires_at'] .= '|after:starts_at';
+        }
 
         return $rules;
     }

@@ -5,6 +5,7 @@ namespace App\Application\Services;
 use App\Models\CompanySubscription;
 use App\Models\CompanySubscriptionPlan;
 use App\Models\Company;
+use App\Domain\Entities\Application;
 use App\Application\Interfaces\CompanySubscriptionRepositoryInterface;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Pagination\LengthAwarePaginator;
@@ -53,22 +54,42 @@ class CompanySubscriptionService
      */
     public function createSubscription(int $companyId, int $planId, array $data = []): CompanySubscription
     {
-        $plan = CompanySubscriptionPlan::findOrFail($planId);
-        
-        $subscriptionData = array_merge([
-            'company_id' => $companyId,
-            'company_subscription_plan_id' => $planId,
-            'starts_at' => now(),
-            'expires_at' => now()->addMonth(),
-            'status' => 'active',
-            'amount_paid' => $plan->price,
-            'jobs_posted_count' => 0,
-            'profile_views_count' => 0,
-            'cv_downloads_count' => 0,
-            'downloaded_cv_ids' => []
-        ], $data);
+        try {
+            $plan = CompanySubscriptionPlan::findOrFail($planId);
+            
+            // Prepare default subscription data
+            $subscriptionData = [
+                'company_id' => $companyId,
+                'company_subscription_plan_id' => $planId,
+                'starts_at' => isset($data['starts_at']) && $data['starts_at'] ? $data['starts_at'] : now(),
+                'expires_at' => isset($data['expires_at']) && $data['expires_at'] ? $data['expires_at'] : now()->addMonth(),
+                'status' => isset($data['status']) && $data['status'] ? $data['status'] : 'active',
+                'amount_paid' => isset($data['amount_paid']) && $data['amount_paid'] !== null && $data['amount_paid'] !== '' ? $data['amount_paid'] : $plan->price,
+                'jobs_posted_count' => 0,
+                'profile_views_count' => 0,
+                'cv_downloads_count' => 0,
+                'downloaded_cv_ids' => []
+            ];
+            
+            // Add optional fields if provided and not null/empty
+            $optionalFields = ['payment_method', 'transaction_id', 'cancellation_reason'];
+            foreach ($optionalFields as $field) {
+                if (isset($data[$field]) && $data[$field] !== null && $data[$field] !== '') {
+                    $subscriptionData[$field] = $data[$field];
+                }
+            }
 
-        return $this->repository->create($subscriptionData);
+            return $this->repository->create($subscriptionData);
+        } catch (\Exception $e) {
+            \Log::error('Error in createSubscription', [
+                'company_id' => $companyId,
+                'plan_id' => $planId,
+                'data' => $data,
+                'error' => $e->getMessage(),
+                'trace' => $e->getTraceAsString()
+            ]);
+            throw $e;
+        }
     }
 
     /**
@@ -198,6 +219,14 @@ class CompanySubscriptionService
      */
     public function canCompanyPostJob(int $companyId): bool
     {
+        // Check system setting first - if subscription is not required, allow posting
+        $requiresSubscription = \App\Models\SystemSetting::companyJobPostingRequiresSubscription();
+        
+        if (!$requiresSubscription) {
+            return true; // All companies can post without subscription
+        }
+
+        // If subscription is required, check if company has active subscription
         $subscription = $this->getCompanyActiveSubscription($companyId);
         return $subscription ? $subscription->canPostJob() : false;
     }
@@ -209,6 +238,152 @@ class CompanySubscriptionService
     {
         $subscription = $this->getCompanyActiveSubscription($companyId);
         return $subscription ? $subscription->canViewProfile() : false;
+    }
+
+    /**
+     * Check if company can view a specific worker profile.
+     * This checks both subscription and plan type (applied_only vs all_workers).
+     * 
+     * @param int $companyId
+     * @param int $workerId
+     * @return bool
+     */
+    public function canCompanyViewWorkerProfile(int $companyId, int $workerId, ?int $jobId = null): bool
+    {
+        try {
+            $subscription = $this->getCompanyActiveSubscription($companyId);
+            
+            // No subscription = no access
+            if (!$subscription) {
+                \Log::info('No active subscription found for company', [
+                    'company_id' => $companyId, 
+                    'worker_id' => $workerId
+                ]);
+                return false;
+            }
+
+            // Ensure subscriptionPlan is loaded
+            if (!$subscription->relationLoaded('subscriptionPlan')) {
+                $subscription->load('subscriptionPlan');
+            }
+
+            $plan = $subscription->subscriptionPlan;
+            if (!$plan) {
+                \Log::warning('Subscription plan not found', [
+                    'company_id' => $companyId,
+                    'subscription_id' => $subscription->id,
+                    'plan_id' => $subscription->company_subscription_plan_id
+                ]);
+                return false;
+            }
+
+            // Check if subscription allows viewing profiles (limit check)
+            if (!$subscription->canViewProfile()) {
+                \Log::info('Profile view limit reached or subscription not active', [
+                    'company_id' => $companyId,
+                    'worker_id' => $workerId,
+                    'current_views' => $subscription->profile_views_count,
+                    'limit' => $plan->profile_views_limit,
+                    'is_active' => $subscription->isActive(),
+                    'status' => $subscription->status,
+                    'expires_at' => $subscription->expires_at
+                ]);
+                return false;
+            }
+
+            $profileViewingType = $plan->profile_viewing_type ?? 'applied_only';
+
+            // If plan allows viewing all workers, allow access
+            if ($profileViewingType === 'all_workers') {
+                \Log::info('Access granted - all_workers plan', [
+                    'company_id' => $companyId,
+                    'worker_id' => $workerId,
+                    'plan_id' => $plan->id,
+                    'plan_name' => $plan->name
+                ]);
+                return true;
+            }
+
+            // For 'applied_only' plans, check if worker applied to any of company's jobs
+            if ($profileViewingType === 'applied_only') {
+                $query = Application::whereHas('job', function ($query) use ($companyId) {
+                    $query->where('company_id', $companyId);
+                })
+                ->where('worker_id', $workerId);
+                
+                // If jobId is provided, also check if worker applied to that specific job
+                if ($jobId) {
+                    $query->orWhere(function($q) use ($jobId, $workerId) {
+                        $q->where('job_id', $jobId)
+                          ->where('worker_id', $workerId);
+                    });
+                }
+                
+                $hasApplied = $query->exists();
+                
+                // Detailed logging with actual applications found
+                $applications = Application::whereHas('job', function ($query) use ($companyId) {
+                    $query->where('company_id', $companyId);
+                })
+                ->where('worker_id', $workerId)
+                ->with('job')
+                ->get(['id', 'job_id', 'worker_id'])
+                ->map(function($app) {
+                    return [
+                        'app_id' => $app->id,
+                        'job_id' => $app->job_id,
+                        'job_company_id' => $app->job->company_id ?? null,
+                        'worker_id' => $app->worker_id
+                    ];
+                });
+
+                \Log::info('Applied_only plan check', [
+                    'company_id' => $companyId,
+                    'worker_id' => $workerId,
+                    'job_id' => $jobId,
+                    'has_applied' => $hasApplied,
+                    'applications_found' => $applications->toArray(),
+                    'count' => $applications->count()
+                ]);
+
+                return $hasApplied;
+            }
+
+            return false;
+        } catch (\Exception $e) {
+            \Log::error('Error checking company view worker profile permission', [
+                'company_id' => $companyId,
+                'worker_id' => $workerId,
+                'error' => $e->getMessage(),
+                'trace' => $e->getTraceAsString()
+            ]);
+            return false;
+        }
+    }
+
+    /**
+     * Check if company can view job applications.
+     * 
+     * @param int $companyId
+     * @return bool
+     */
+    public function canCompanyViewApplications(int $companyId): bool
+    {
+        $subscription = $this->getCompanyActiveSubscription($companyId);
+        return $subscription ? true : false; // Any active subscription allows viewing applications
+    }
+
+    /**
+     * Check if company can contact worker via WhatsApp.
+     * 
+     * @param int $companyId
+     * @param int $workerId
+     * @return bool
+     */
+    public function canCompanyContactWorker(int $companyId, int $workerId): bool
+    {
+        // Same rules as viewing profile
+        return $this->canCompanyViewWorkerProfile($companyId, $workerId);
     }
 
     /**

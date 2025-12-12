@@ -20,6 +20,7 @@ import { FooterComponent } from '../../../../shared/components/footer/footer.com
 import { JobService } from '../../../../core/services/job.service';
 import { ApplicationService } from '../../../../core/services/application.service';
 import { AuthService } from '../../../../core/services/auth.service';
+import { SubscriptionPermissionService } from '../../../../core/services/subscription-permission.service';
 import { EnumService, EnumOption } from '../../../../core/services/enum.service';
 import { Job, JobType, JobStatus } from '../../../../core/models';
 import { Application } from '../../../../core/models/application.model';
@@ -53,11 +54,12 @@ import { Application } from '../../../../core/models/application.model';
 })
 export class ViewJobComponent implements OnInit {
   private route = inject(ActivatedRoute);
-  private router = inject(Router);
+  public router = inject(Router);
   private fb = inject(FormBuilder);
   private jobService = inject(JobService);
   private applicationService = inject(ApplicationService);
   private authService = inject(AuthService);
+  private subscriptionPermissionService = inject(SubscriptionPermissionService);
   private enumService = inject(EnumService);
   private messageService = inject(MessageService);
 
@@ -70,6 +72,7 @@ export class ViewJobComponent implements OnInit {
   isSaving = signal<boolean>(false);
   isUpdatingStatus = signal<boolean>(false);
   countries = signal<EnumOption[]>([]);
+  canViewApplications = signal<boolean>(false);
 
   // Form
   jobForm!: FormGroup;
@@ -99,8 +102,29 @@ export class ViewJobComponent implements OnInit {
     this.initializeForm();
     this.loadCountries();
     this.loadJob();
-    // Always load applications when the page loads
-    this.loadApplications();
+    // Check subscription permission before loading applications
+    this.checkApplicationPermission();
+  }
+
+  private checkApplicationPermission(): void {
+    this.subscriptionPermissionService.canViewApplications().subscribe({
+      next: (canView) => {
+        this.canViewApplications.set(canView);
+        if (canView) {
+          this.loadApplications();
+        } else {
+          this.messageService.add({
+            severity: 'warn',
+            summary: 'Subscription Required',
+            detail: 'You need an active subscription to view job applications. Please subscribe to access this feature.',
+            life: 5000
+          });
+        }
+      },
+      error: () => {
+        this.canViewApplications.set(false);
+      }
+    });
   }
 
   private initializeForm(): void {
@@ -269,6 +293,11 @@ export class ViewJobComponent implements OnInit {
   private loadApplications(): void {
     const jobId = this.route.snapshot.paramMap.get('id');
     if (!jobId) {
+      return;
+    }
+
+    // Check subscription permission first
+    if (!this.canViewApplications()) {
       return;
     }
 
@@ -751,6 +780,98 @@ export class ViewJobComponent implements OnInit {
       summary: 'Download CV',
       detail: 'CV download functionality will be implemented soon',
       life: 3000
+    });
+  }
+
+  contactViaWhatsApp(application: Application, event: Event): void {
+    event.stopPropagation();
+    
+    const workerProfile = application.worker_profile;
+    const workerId = application.worker_id;
+    
+    if (!workerId) {
+      this.messageService.add({ 
+        severity: 'error', 
+        summary: 'Error', 
+        detail: 'Worker ID not found',
+        life: 5000 
+      });
+      return;
+    }
+
+    // Check permission to contact this worker
+    this.subscriptionPermissionService.canContactWorker(workerId).subscribe({
+      next: (canContact) => {
+        if (!canContact) {
+          this.messageService.add({ 
+            severity: 'warn', 
+            summary: 'Subscription Required', 
+            detail: 'You are not subscribed to a higher plan. Please upgrade your subscription to access this feature.',
+            life: 5000 
+          });
+          return;
+        }
+        
+        // Permission granted, proceed with WhatsApp contact
+        this.openWhatsAppContact(workerProfile, event);
+      },
+      error: () => {
+        this.messageService.add({ 
+          severity: 'error', 
+          summary: 'Error', 
+          detail: 'Failed to check permissions',
+          life: 5000 
+        });
+      }
+    });
+  }
+
+  private openWhatsAppContact(workerProfile: any, event: Event): void {
+    // Get worker's phone number with country code
+    const countryCode = workerProfile?.phone_country_code || '';
+    const phoneNumber = workerProfile?.phone_number || '';
+    
+    // Combine country code and phone number for WhatsApp
+    let fullNumber = '';
+    if (countryCode && phoneNumber) {
+      // Remove any existing + from country code
+      const cleanCountryCode = countryCode.replace(/^\+/, '');
+      fullNumber = `+${cleanCountryCode}${phoneNumber}`;
+    } else if (phoneNumber) {
+      fullNumber = phoneNumber;
+    } else {
+      // Show error if no phone number
+      this.showContactError('Sorry, this worker\'s phone number is not available for WhatsApp contact.');
+      return;
+    }
+    
+    // Remove all non-digit characters except + for WhatsApp URL
+    const cleanNumber = fullNumber.replace(/[^\d+]/g, '');
+    
+    // Validate phone number
+    if (!cleanNumber || cleanNumber.length < 10) {
+      this.showContactError('Sorry, this worker\'s phone number is not available for WhatsApp contact.');
+      return;
+    }
+    
+    // Open WhatsApp directly
+    const whatsappUrl = `https://wa.me/${cleanNumber}`;
+    window.open(whatsappUrl, '_blank');
+    
+    this.messageService.add({
+      severity: 'success',
+      summary: 'Success',
+      detail: 'Opening WhatsApp...',
+      life: 3000
+    });
+  }
+
+  private showContactError(message: string): void {
+    this.messageService.add({
+      severity: 'error',
+      summary: 'Contact Not Available',
+      detail: message,
+      life: 5000
     });
   }
 

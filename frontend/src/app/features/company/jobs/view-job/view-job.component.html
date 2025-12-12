@@ -374,6 +374,7 @@
   </section>
 
   <!-- Applications Section -->
+  @if (canViewApplications()) {
   <section class="applications-section py-16 bg-slate-50">
     <div class="container mx-auto px-4">
       <!-- Section Header -->
@@ -532,18 +533,18 @@
                         <button 
                           pButton 
                           type="button" 
-                          label="View Full Profile" 
-                          icon="pi pi-user"
-                          class="p-button-outlined p-button-sm"
-                          (click)="onViewWorkerProfile(application)">
+                          label="WhatsApp" 
+                          icon="pi pi-whatsapp"
+                          class="p-button-success p-button-sm"
+                          (click)="contactViaWhatsApp(application, $event)">
                         </button>
                         <button 
                           pButton 
                           type="button" 
-                          label="Download CV" 
-                          icon="pi pi-download"
+                          label="View Full Profile" 
+                          icon="pi pi-user"
                           class="p-button-outlined p-button-sm"
-                          (click)="onDownloadCV(application)">
+                          (click)="onViewWorkerProfile(application)">
                         </button>
                       </div>
                     </div>
@@ -555,6 +556,25 @@
         </div>
       </div>
     </section>
+  } @else {
+    <!-- Subscription Required Message -->
+    <section class="applications-section py-16 bg-slate-50">
+      <div class="container mx-auto px-4">
+        <div class="dashboard-card bg-white rounded-xl shadow-lg border border-gray-200 max-w-6xl mx-auto p-12 text-center">
+          <i class="pi pi-lock text-6xl text-gray-400 mb-6"></i>
+          <h3 class="text-2xl font-bold text-gray-900 mb-4">Subscription Required</h3>
+          <p class="text-gray-600 mb-6">You need an active subscription to view job applications. Please subscribe to access this feature.</p>
+          <button 
+            pButton 
+            label="View Subscription Plans" 
+            icon="pi pi-credit-card"
+            (click)="router.navigate(['/company/subscription'])"
+            class="p-button-primary">
+          </button>
+        </div>
+      </div>
+    </section>
+  }
 </main>
 
 <app-footer></app-footer>

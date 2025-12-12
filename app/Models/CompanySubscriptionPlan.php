@@ -23,6 +23,7 @@ class CompanySubscriptionPlan extends Model
         'plan_type',
         'plan_color',
         'features',
+        'profile_viewing_type',
     ];
 
     protected function casts(): array
@@ -35,6 +36,7 @@ class CompanySubscriptionPlan extends Model
             'profile_views_limit' => 'integer',
             'cv_downloads_limit' => 'integer',
             'priority_order' => 'integer',
+            'profile_viewing_type' => 'string',
         ];
     }
 

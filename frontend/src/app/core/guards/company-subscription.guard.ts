@@ -4,6 +4,7 @@ import { Observable, of } from 'rxjs';
 import { map, catchError, switchMap } from 'rxjs/operators';
 import { CompanySubscriptionService } from '../../core/services/company-subscription.service';
 import { AuthService } from '../../core/services/auth.service';
+import { CompanyService } from '../../core/services/company.service';
 
 @Injectable({
   providedIn: 'root'
@@ -11,7 +12,9 @@ import { AuthService } from '../../core/services/auth.service';
 export class CompanySubscriptionGuard implements CanActivate {
   private subscriptionService = inject(CompanySubscriptionService);
   private authService = inject(AuthService);
+  private companyService = inject(CompanyService);
   private router = inject(Router);
+  private cachedCompanyId: number | null = null;
 
   canActivate(
     route: ActivatedRouteSnapshot,
@@ -24,31 +27,55 @@ export class CompanySubscriptionGuard implements CanActivate {
       return of(true);
     }
 
-    // Get company ID from user (check both company_id field and company object)
-    let companyId = user?.company?.id || user?.company_id;
-    
-    // If company_id is missing, try to fetch fresh user data from API
-    if (!companyId && user) {
-      return this.authService.getCurrentUser().pipe(
-        switchMap((response: any) => {
-          const freshUser = response?.data?.user || response?.user;
-          if (freshUser) {
-            // Update the current user with fresh data
-            this.authService.currentUser.set(freshUser);
-            companyId = freshUser.company?.id || freshUser.company_id;
+    // Get company ID - for company admins, fetch from API to get correct ID
+    return this.getCompanyIdWithFallback().pipe(
+      switchMap(companyId => {
+        return this.checkSubscriptionAndProceed(companyId);
+      })
+    );
+  }
+
+  /**
+   * Get company ID, making an API call if needed for company admins
+   */
+  private getCompanyIdWithFallback(): Observable<number | undefined> {
+    const user = this.authService.currentUser();
+    if (!user) {
+      return of(undefined);
+    }
+
+    // If we have a cached company ID, use it
+    if (this.cachedCompanyId) {
+      return of(this.cachedCompanyId);
+    }
+
+    // If user is a company admin or HR, try to get company from API
+    // This ensures we get the correct company ID even if user.company_id is wrong
+    if (user.role === 'company_admin' || user.role === 'hr_company') {
+      return this.companyService.getMyCompany().pipe(
+        map(response => {
+          if (response.success && response.data?.id) {
+            this.cachedCompanyId = response.data.id;
+            console.log('Guard: Fetched company ID from API:', this.cachedCompanyId, 'User had company_id:', user?.company_id);
+            return this.cachedCompanyId;
           }
-          
-          return this.checkSubscriptionAndProceed(companyId);
+          // Fallback to user's company_id
+          const fallbackId = user?.company?.id || user?.company_id;
+          console.log('Guard: Using fallback company ID:', fallbackId);
+          return fallbackId;
         }),
-        catchError(error => {
-          console.error('Failed to fetch user data:', error);
-          this.router.navigate(['/company/dashboard']);
-          return of(false);
+        catchError((error) => {
+          console.error('Guard: Error fetching company from API, using user company_id:', error);
+          // If API call fails, use the company_id from user object
+          const fallbackId = user?.company?.id || user?.company_id;
+          return of(fallbackId);
         })
       );
     }
-    
-    return this.checkSubscriptionAndProceed(companyId);
+
+    // For other users, return directly from user object
+    const companyId = user?.company?.id || user?.company_id;
+    return of(companyId);
   }
 
   private checkSubscriptionAndProceed(companyId: number | undefined): Observable<boolean> {
@@ -63,10 +90,11 @@ export class CompanySubscriptionGuard implements CanActivate {
     return this.subscriptionService.checkCompanyPermission(companyId, { action: 'view_profile' }).pipe(
       map((res: any) => {
         const allowed = !!res?.data?.can_perform;
+        console.log('Guard: Permission check result:', { companyId, allowed, response: res });
         if (allowed) {
           return true;
         }
-        console.warn('Access denied by plan limits: view_profile not allowed');
+        console.warn('Access denied by plan limits: view_profile not allowed for company:', companyId);
         this.router.navigate(['/company/subscription']);
         return false;
       }),

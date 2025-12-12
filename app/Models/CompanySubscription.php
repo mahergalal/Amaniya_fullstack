@@ -75,24 +75,36 @@ class CompanySubscription extends Model
 
     public function canPostJob(): bool
     {
-        return $this->isActive() && $this->jobs_posted_count < $this->subscriptionPlan->job_posts_limit;
+        if (!$this->isActive() || !$this->subscriptionPlan) {
+            return false;
+        }
+        $limit = $this->subscriptionPlan->job_posts_limit ?? 0;
+        // If limit is 0, it means unlimited
+        return $limit == 0 || $this->jobs_posted_count < $limit;
     }
 
     public function canViewProfile(): bool
     {
-        return $this->isActive() && $this->profile_views_count < $this->subscriptionPlan->profile_views_limit;
+        if (!$this->isActive() || !$this->subscriptionPlan) {
+            return false;
+        }
+        $limit = $this->subscriptionPlan->profile_views_limit ?? 0;
+        // If limit is 0, it means unlimited
+        return $limit == 0 || $this->profile_views_count < $limit;
     }
 
     public function canDownloadCV(int $workerId): bool
     {
-        if (!$this->isActive()) {
+        if (!$this->isActive() || !$this->subscriptionPlan) {
             return false;
         }
 
         $downloadedCvs = $this->downloaded_cv_ids ?? [];
         $hasDownloaded = in_array($workerId, $downloadedCvs);
         
-        return !$hasDownloaded && $this->cv_downloads_count < $this->subscriptionPlan->cv_downloads_limit;
+        $limit = $this->subscriptionPlan->cv_downloads_limit ?? 0;
+        // If limit is 0, it means unlimited
+        return !$hasDownloaded && ($limit == 0 || $this->cv_downloads_count < $limit);
     }
 
     public function incrementJobPosts(): void
@@ -119,16 +131,25 @@ class CompanySubscription extends Model
 
     public function getRemainingJobPostsAttribute(): int
     {
-        return max(0, $this->subscriptionPlan->job_posts_limit - $this->jobs_posted_count);
+        if (!$this->subscriptionPlan) {
+            return 0;
+        }
+        return max(0, ($this->subscriptionPlan->job_posts_limit ?? 0) - $this->jobs_posted_count);
     }
 
     public function getRemainingProfileViewsAttribute(): int
     {
-        return max(0, $this->subscriptionPlan->profile_views_limit - $this->profile_views_count);
+        if (!$this->subscriptionPlan) {
+            return 0;
+        }
+        return max(0, ($this->subscriptionPlan->profile_views_limit ?? 0) - $this->profile_views_count);
     }
 
     public function getRemainingCvDownloadsAttribute(): int
     {
-        return max(0, $this->subscriptionPlan->cv_downloads_limit - $this->cv_downloads_count);
+        if (!$this->subscriptionPlan) {
+            return 0;
+        }
+        return max(0, ($this->subscriptionPlan->cv_downloads_limit ?? 0) - $this->cv_downloads_count);
     }
 }

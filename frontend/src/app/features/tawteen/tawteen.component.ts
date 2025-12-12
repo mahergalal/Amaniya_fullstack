@@ -753,14 +753,37 @@ export class TawteenComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   contactViaWhatsApp(worker: WorkerProfile, event: Event): void {
-    if (!this.canViewProfiles()) {
-      this.messageService.add({ severity: 'warn', summary: 'Limit reached', detail: 'Profile view limit reached' });
+    event.stopPropagation();
+    
+    const workerId = worker.user_id || worker.id;
+    if (!workerId) {
+      this.messageService.add({ severity: 'error', summary: 'Error', detail: 'Worker ID not found' });
       return;
     }
-    console.log('Tawteen WhatsApp contact initiated for worker:', worker);
-    console.log('Event:', event);
-    console.log('Button clicked successfully!');
-    
+
+    // Check permission to contact this worker
+    this.subscriptionPermissionService.canContactWorker(workerId).subscribe({
+      next: (canContact) => {
+        if (!canContact) {
+          this.messageService.add({ 
+            severity: 'warn', 
+            summary: 'Subscription Required', 
+            detail: 'You are not subscribed to a higher plan. Please upgrade your subscription to access this feature.',
+            life: 5000 
+          });
+          return;
+        }
+        
+        // Permission granted, proceed with WhatsApp contact
+        this.openWhatsAppContact(worker, event);
+      },
+      error: () => {
+        this.messageService.add({ severity: 'error', summary: 'Error', detail: 'Failed to check permissions' });
+      }
+    });
+  }
+
+  private openWhatsAppContact(worker: WorkerProfile, event: Event): void {
     // Get worker's phone number with country code
     const countryCode = worker.phone_country_code || '';
     const phoneNumber = worker.phone_number || '';
@@ -768,27 +791,22 @@ export class TawteenComponent implements OnInit, AfterViewInit, OnDestroy {
     // Combine country code and phone number for WhatsApp
     let fullNumber = '';
     if (countryCode && phoneNumber) {
-      // Remove any existing + from country code
       const cleanCountryCode = countryCode.replace(/^\+/, '');
       fullNumber = `+${cleanCountryCode}${phoneNumber}`;
     } else if (phoneNumber) {
       fullNumber = phoneNumber;
     } else {
-      // Show error if no phone number
       this.showContactError('Sorry, this worker\'s phone number is not available for WhatsApp contact.');
       return;
     }
     
-    // Remove all non-digit characters except + for WhatsApp URL
     const cleanNumber = fullNumber.replace(/[^\d+]/g, '');
     
-    // Validate phone number
     if (!cleanNumber || cleanNumber.length < 10) {
       this.showContactError('Sorry, this worker\'s phone number is not available for WhatsApp contact.');
       return;
     }
     
-    // Show confirmation dialog
     this.showContactConfirmation(worker, cleanNumber, event);
   }
 
@@ -1082,16 +1100,40 @@ export class TawteenComponent implements OnInit, AfterViewInit, OnDestroy {
 
   // Navigate to worker profile view
   viewProfile(worker: WorkerProfile): void {
-    if (!this.canViewProfiles()) {
-      this.messageService.add({ severity: 'warn', summary: 'Limit reached', detail: 'Profile view limit reached' });
+    const workerId = worker.user_id || worker.id;
+    if (!workerId) {
+      this.messageService.add({ severity: 'error', summary: 'Error', detail: 'Worker ID not found' });
       return;
     }
-    console.log('Tawteen View Profile clicked for worker:', worker);
-    console.log('View Profile button clicked successfully!');
-    if (worker.id) {
-      this.router.navigate(['/company/workers/view', worker.id]);
+
+    this.subscriptionPermissionService.canViewWorkerProfile(workerId).subscribe({
+      next: (canView) => {
+        if (!canView) {
+          this.messageService.add({ 
+            severity: 'warn', 
+            summary: 'Subscription Required', 
+            detail: 'You are not subscribed to a higher plan. Please upgrade your subscription to access this feature.',
+            life: 5000 
+          });
+          return;
+        }
+        
+        this.navigateToProfile(worker);
+      },
+      error: () => {
+        this.messageService.add({ severity: 'error', summary: 'Error', detail: 'Failed to check permissions' });
+      }
+    });
+  }
+
+  private navigateToProfile(worker: WorkerProfile): void {
+    // Use profile ID (worker.id) for navigation, not user_id
+    // The backend route expects a profile ID, not a user ID
+    const profileId = worker.id;
+    if (profileId) {
+      this.router.navigate(['/company/workers/view', profileId]);
     } else {
-      console.error('Worker ID not available');
+      this.messageService.add({ severity: 'error', summary: 'Error', detail: 'Worker profile ID not available' });
     }
   }
 
@@ -1281,12 +1323,12 @@ export class TawteenComponent implements OnInit, AfterViewInit, OnDestroy {
     const workersWithExperience = this.workers().filter(worker => worker.experience && worker.experience > 0);
     if (workersWithExperience.length === 0) return 0;
     
-    const totalExperience = workersWithExperience.reduce((sum, worker) => sum + (worker.experience || 0), 0);
+    const totalExperience = workersWithExperience.reduce((sum: number, worker: WorkerProfile) => sum + (worker.experience || 0), 0);
     return Math.round(totalExperience / workersWithExperience.length);
   }
 
   getLocationsCount(): number {
-    const locations = new Set(this.workers().map(worker => worker.country_of_residence).filter(Boolean));
+    const locations = new Set(this.workers().map((worker: WorkerProfile) => worker.country_of_residence).filter(Boolean));
     return locations.size;
   }
 }

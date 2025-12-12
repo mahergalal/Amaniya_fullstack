@@ -1,4 +1,8 @@
+@if (authService.currentUser()) {
+<app-header></app-header>
+} @else {
 <app-company-header></app-company-header>
+}
 
 <main class="min-h-screen modern-products-page bg-aman-bg dark:bg-aman-bg-dark">
   <!-- Hero Section -->
@@ -15,11 +19,10 @@
             <i class="pi pi-star-fill"></i>
             <span>Choose Your Perfect Plan</span>
           </div>
-          <h1 class="hero-title">
-            Our <span class="gradient-text">Products & Plans</span>
-          </h1>
+          <h1 class="hero-title">Our <span class="gradient-text">Products & Plans</span></h1>
           <p class="hero-subtitle">
-            Flexible pricing options designed to meet your recruitment needs. Select the perfect plan that matches your hiring requirements and budget.
+            Flexible pricing options designed to meet your recruitment needs. Select the perfect
+            plan that matches your hiring requirements and budget.
           </p>
         </div>
       </div>
@@ -30,21 +33,40 @@
   <section id="pricing-section" class="pricing-section bg-white dark:bg-aman-surface-dark">
     <div class="container mx-auto px-4">
       <div class="section-header">
-        <h2 class="section-title text-gray-900 dark:text-aman-text-primary-dark">Proposed Pricing Structure</h2>
-        <p class="section-subtitle text-gray-600 dark:text-aman-text-secondary-dark">Choose from our flexible pricing plans</p>
+        <h2 class="section-title text-gray-900 dark:text-aman-text-primary-dark">
+          Available Subscription Plans
+        </h2>
+        <p class="section-subtitle text-gray-600 dark:text-aman-text-secondary-dark">
+          Choose from our flexible pricing plans
+        </p>
       </div>
-      
+
+      <!-- Loading State -->
+      @if (isLoadingPlans()) {
       <div class="pricing-grid">
-        <div class="pricing-card bg-white dark:bg-aman-surface-dark border-gray-200 dark:border-aman-border-dark" 
-             *ngFor="let plan of pricingPlans"
-             [class.featured]="plan.popular">
-          <div class="pricing-badge" *ngIf="plan.badge">{{ plan.badge }}</div>
-          
+        @for (item of [1,2,3,4]; track item) {
+        <div class="bg-white rounded-xl shadow-lg border border-gray-200 p-6">
+          <p-skeleton width="100%" height="300px"></p-skeleton>
+        </div>
+        }
+      </div>
+      } @else if (plans().length > 0) {
+      <!-- Subscription Plans Grid -->
+      <div class="pricing-grid">
+        @for (plan of plans(); track plan.id) {
+        <div
+          class="pricing-card bg-white dark:bg-aman-surface-dark border-gray-200 dark:border-aman-border-dark"
+          [class.featured]="plan.priority_order === 1"
+        >
+          @if (plan.priority_order === 1) {
+          <div class="pricing-badge">Most Popular</div>
+          }
+
           <div class="pricing-header">
             <h3 class="pricing-title">{{ plan.name }}</h3>
             <div class="pricing-duration">
               <i class="pi pi-calendar"></i>
-              <span>{{ plan.duration }}</span>
+              <span>Monthly Plan</span>
             </div>
             <div class="pricing-price">
               <span class="currency">AED</span>
@@ -52,29 +74,72 @@
             </div>
           </div>
 
+          @if (jobPostingRequiresSubscription()) {
           <div class="pricing-details">
             <div class="detail-row">
               <div class="detail-label">
-                <i class="pi pi-file"></i>
-                <span>CV Access</span>
+                <i class="pi pi-briefcase"></i>
+                <span>Job Posts</span>
               </div>
-              <div class="detail-value">{{ plan.cvAccess }}</div>
+              <div class="detail-value">
+                {{ plan.job_posts_limit === 0 ? '∞' : plan.job_posts_limit }}
+              </div>
             </div>
           </div>
+          }
 
-          <div class="pricing-features" *ngIf="plan.features">
-            <div class="feature-item" *ngFor="let feature of plan.features">
+          <div class="pricing-features">
+            @if (plan.features && plan.features.length > 0) { @for (feature of plan.features; track
+            feature) {
+            <div class="feature-item">
               <i class="pi pi-check"></i>
               <span>{{ feature }}</span>
             </div>
+            } } @else {
+            <div class="feature-item text-gray-400">
+              <i class="pi pi-info-circle"></i>
+              <span>No features added</span>
+            </div>
+            }
           </div>
 
+          @if (isPlanActive(plan)) {
+          <button class="pricing-btn pricing-btn-active" disabled>
+            <i class="pi pi-check-circle"></i>
+            <span>Selected</span>
+          </button>
+          <div class="remaining-days">
+            <i class="pi pi-clock"></i>
+            <span>{{ getRemainingDays(plan) }} days remaining</span>
+          </div>
+          } @else if (hasPendingRequest(plan)) {
+          <button class="pricing-btn pricing-btn-pending" disabled>
+            <i class="pi pi-clock"></i>
+            <span>Pending Review</span>
+          </button>
+          <div class="pending-info">
+            <i class="pi pi-info-circle"></i>
+            <span>Your request is under review</span>
+          </div>
+          } @else {
           <button class="pricing-btn" (click)="selectPlan(plan)">
             <i class="pi pi-shopping-cart"></i>
             <span>Select Plan</span>
           </button>
+          }
         </div>
+        }
       </div>
+      } @else {
+      <!-- No Plans Available -->
+      <div class="text-center py-12">
+        <i class="pi pi-inbox text-6xl text-gray-300 mb-4"></i>
+        <h3 class="text-2xl font-bold text-gray-700 mb-2">No Plans Available</h3>
+        <p class="text-gray-500">
+          Subscription plans will appear here once they are created by the administrator.
+        </p>
+      </div>
+      }
     </div>
   </section>
 
@@ -82,12 +147,19 @@
   <section class="growth-section bg-gray-50 dark:bg-aman-bg-dark">
     <div class="container mx-auto px-4">
       <div class="section-header">
-        <h2 class="section-title text-gray-900 dark:text-aman-text-primary-dark">Market Projection and Growth Plan</h2>
-        <p class="section-subtitle text-gray-600 dark:text-aman-text-secondary-dark">Strategic initiatives for market entry and scaling</p>
+        <h2 class="section-title text-gray-900 dark:text-aman-text-primary-dark">
+          Market Projection and Growth Plan
+        </h2>
+        <p class="section-subtitle text-gray-600 dark:text-aman-text-secondary-dark">
+          Strategic initiatives for market entry and scaling
+        </p>
       </div>
-      
+
       <div class="growth-grid">
-        <div class="growth-card bg-white dark:bg-aman-surface-dark border-gray-200 dark:border-aman-border-dark" *ngFor="let item of growthPlanItems">
+        <div
+          class="growth-card bg-white dark:bg-aman-surface-dark border-gray-200 dark:border-aman-border-dark"
+          *ngFor="let item of growthPlanItems"
+        >
           <div class="growth-icon">
             <i [class]="item.icon"></i>
           </div>
@@ -102,15 +174,20 @@
   <section class="recommendations-section bg-white dark:bg-aman-surface-dark">
     <div class="container mx-auto px-4">
       <div class="section-header">
-        <h2 class="section-title text-gray-900 dark:text-aman-text-primary-dark">Final Recommendations</h2>
-        <p class="section-subtitle text-gray-600 dark:text-aman-text-secondary-dark">Strategic insights for sustainable growth</p>
+        <h2 class="section-title text-gray-900 dark:text-aman-text-primary-dark">
+          Final Recommendations
+        </h2>
+        <p class="section-subtitle text-gray-600 dark:text-aman-text-secondary-dark">
+          Strategic insights for sustainable growth
+        </p>
       </div>
-      
+
       <div class="recommendations-content">
         <p class="recommendations-intro">
-          The proposed pricing ensures a strong balance between market attraction and operational sustainability. 
-          Once the platform reaches 10,000 CVs and 50 paying clients, it is recommended to increase prices gradually by 20%. 
-          This executive summary confirms the strategic readiness for Amaniya Workers' market entry and early-stage scaling.
+          The proposed pricing ensures a strong balance between market attraction and operational
+          sustainability. Once the platform reaches 10,000 CVs and 50 paying clients, it is
+          recommended to increase prices gradually by 20%. This executive summary confirms the
+          strategic readiness for Amaniya Workers' market entry and early-stage scaling.
         </p>
 
         <div class="recommendations-grid">
@@ -131,9 +208,11 @@
     <div class="container mx-auto px-4">
       <div class="cta-content">
         <h2 class="cta-title">Ready to Get Started?</h2>
-        <p class="cta-subtitle">Choose a plan that fits your needs and start hiring the best talent today</p>
+        <p class="cta-subtitle">
+          Choose a plan that fits your needs and start hiring the best talent today
+        </p>
         <div class="cta-actions">
-          <a (click)="scrollToPricing()" class="cta-primary large" style="cursor: pointer;">
+          <a (click)="scrollToPricing()" class="cta-primary large" style="cursor: pointer">
             <i class="pi pi-shopping-cart"></i>
             <span>View Pricing Plans</span>
           </a>
@@ -146,5 +225,200 @@
     </div>
   </section>
 </main>
+
+<!-- Subscription Request Dialog -->
+<p-dialog
+  [(visible)]="showRequestDialog"
+  [modal]="true"
+  [style]="{ width: '650px', maxWidth: '90vw' }"
+  [closable]="true"
+  [draggable]="false"
+  [resizable]="false"
+  styleClass="subscription-request-dialog"
+  (onHide)="closeRequestDialog()"
+>
+  <ng-template pTemplate="header">
+    <div class="dialog-header">
+      <div class="dialog-header-icon">
+        <i class="pi pi-send"></i>
+      </div>
+      <div class="dialog-header-text">
+        <h3 class="dialog-title">Request Subscription Plan</h3>
+        <p class="dialog-subtitle">{{ selectedPlanForRequest()?.name || 'Plan' }}</p>
+      </div>
+    </div>
+  </ng-template>
+
+  <form [formGroup]="requestForm" (ngSubmit)="submitRequest()">
+    <div class="request-dialog-content">
+      <div class="dialog-intro">
+        <i class="pi pi-info-circle"></i>
+        <p>
+          Please provide your contact information to request this subscription plan. Our team will
+          review your request and contact you shortly.
+        </p>
+      </div>
+
+      <div class="dialog-form-group">
+        <label for="contact_name" class="dialog-label">
+          <i class="pi pi-user"></i>
+          <span>Contact Name</span>
+          <span class="required">*</span>
+        </label>
+        <input
+          pInputText
+          id="contact_name"
+          formControlName="contact_name"
+          placeholder="Enter your full name"
+          class="dialog-input"
+        />
+        @if (requestForm.get('contact_name')?.invalid && requestForm.get('contact_name')?.touched) {
+        <small class="dialog-error">
+          <i class="pi pi-exclamation-circle"></i>
+          Contact name is required
+        </small>
+        }
+      </div>
+
+      <div class="dialog-form-group">
+        <label for="contact_email" class="dialog-label">
+          <i class="pi pi-envelope"></i>
+          <span>Contact Email</span>
+          <span class="required">*</span>
+        </label>
+        <input
+          pInputText
+          id="contact_email"
+          type="email"
+          formControlName="contact_email"
+          placeholder="Enter your email address"
+          class="dialog-input"
+        />
+        @if (requestForm.get('contact_email')?.invalid && requestForm.get('contact_email')?.touched)
+        {
+        <small class="dialog-error">
+          <i class="pi pi-exclamation-circle"></i>
+          Valid email is required
+        </small>
+        }
+      </div>
+
+      <div class="dialog-form-group">
+        <label for="contact_phone" class="dialog-label">
+          <i class="pi pi-phone"></i>
+          <span>Contact Phone</span>
+          <span class="required">*</span>
+        </label>
+        <input
+          pInputText
+          id="contact_phone"
+          type="tel"
+          formControlName="contact_phone"
+          placeholder="Enter your phone number"
+          class="dialog-input"
+        />
+        @if (requestForm.get('contact_phone')?.invalid && requestForm.get('contact_phone')?.touched)
+        {
+        <small class="dialog-error">
+          <i class="pi pi-exclamation-circle"></i>
+          Contact phone is required
+        </small>
+        }
+      </div>
+
+      <div class="dialog-form-group">
+        <label for="country" class="dialog-label">
+          <i class="pi pi-globe"></i>
+          <span>Country</span>
+          <span class="required">*</span>
+        </label>
+        <p-dropdown
+          id="country"
+          formControlName="country"
+          [options]="countries()"
+          optionLabel="label"
+          optionValue="value"
+          placeholder="Select your country"
+          [filter]="true"
+          filterBy="label"
+          styleClass="dialog-dropdown"
+          class="w-full"
+        >
+        </p-dropdown>
+        @if (requestForm.get('country')?.invalid && requestForm.get('country')?.touched) {
+        <small class="dialog-error">
+          <i class="pi pi-exclamation-circle"></i>
+          Country is required
+        </small>
+        }
+      </div>
+
+      <div class="dialog-form-group">
+        <label for="city" class="dialog-label">
+          <i class="pi pi-map-marker"></i>
+          <span>City</span>
+          <span class="required">*</span>
+        </label>
+        <input
+          pInputText
+          id="city"
+          formControlName="city"
+          placeholder="Enter your city"
+          class="dialog-input"
+        />
+        @if (requestForm.get('city')?.invalid && requestForm.get('city')?.touched) {
+        <small class="dialog-error">
+          <i class="pi pi-exclamation-circle"></i>
+          City is required
+        </small>
+        }
+      </div>
+
+      @if (selectedPlanForRequest()) {
+      <div class="selected-plan-info">
+        <div class="selected-plan-header">
+          <i class="pi pi-bookmark"></i>
+          <h4>Selected Plan</h4>
+        </div>
+        <div class="selected-plan-details">
+          <div class="plan-name">{{ selectedPlanForRequest()!.name }}</div>
+          <div class="plan-price">{{ selectedPlanForRequest()!.formatted_price }}</div>
+        </div>
+        @if (selectedPlanForRequest()!.description) {
+        <p class="plan-description">
+          {{ selectedPlanForRequest()!.description }}
+        </p>
+        }
+      </div>
+      }
+    </div>
+  </form>
+
+  <ng-template pTemplate="footer">
+    <div class="dialog-footer">
+      <button
+        pButton
+        type="button"
+        label="Cancel"
+        icon="pi pi-times"
+        class="p-button-text p-button-secondary dialog-btn-cancel"
+        (click)="closeRequestDialog()"
+        [disabled]="isSubmittingRequest()"
+      ></button>
+      <button
+        pButton
+        type="submit"
+        label="Submit Request"
+        icon="pi pi-send"
+        class="dialog-btn-submit"
+        [disabled]="requestForm.invalid || isSubmittingRequest()"
+        [loading]="isSubmittingRequest()"
+        (click)="submitRequest()"
+      ></button>
+    </div>
+  </ng-template>
+</p-dialog>
+
+<p-toast></p-toast>
 
 <app-footer></app-footer>

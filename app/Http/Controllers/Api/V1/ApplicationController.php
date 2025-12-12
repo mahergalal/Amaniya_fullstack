@@ -495,6 +495,14 @@ class ApplicationController extends Controller
                 return $this->forbidden('Unauthorized to view job applications');
             }
 
+            // Check subscription for company users (super admins bypass)
+            if ($user->isCompanyRole() && $user->company && !$user->isSuperAdmin()) {
+                $subscriptionService = app(\App\Application\Services\CompanySubscriptionService::class);
+                if (!$subscriptionService->canCompanyViewApplications($user->company->id)) {
+                    return $this->forbidden('You need an active subscription to view job applications. Please subscribe to access this feature.');
+                }
+            }
+
             $applications = $this->applicationService->getApplicationsByJob($jobId);
 
             $data = [
@@ -684,6 +692,11 @@ class ApplicationController extends Controller
             if ($user->isWorker()) {
                 $applications = $this->applicationService->getApplicationsByWorker($user->id, $filters, $perPage);
             } elseif ($user->isCompanyAdmin() && $user->company) {
+                // Check subscription for company admins
+                $subscriptionService = app(\App\Application\Services\CompanySubscriptionService::class);
+                if (!$subscriptionService->canCompanyViewApplications($user->company->id)) {
+                    return $this->forbidden('You need an active subscription to view job applications. Please subscribe to access this feature.');
+                }
                 $applications = $this->applicationService->getApplicationsByCompany($user->company->id, $filters, $perPage);
             } else {
                 return $this->forbidden('Unauthorized to view applications');

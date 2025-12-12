@@ -21,10 +21,18 @@ class CompanySubscriptionController extends Controller
      */
     public function index(Request $request): AnonymousResourceCollection
     {
-        $perPage = $request->get('per_page', 15);
-        $subscriptions = $this->subscriptionService->getPaginatedSubscriptions($perPage);
-        
-        return CompanySubscriptionResource::collection($subscriptions);
+        try {
+            $perPage = $request->get('per_page', 15);
+            $subscriptions = $this->subscriptionService->getPaginatedSubscriptions($perPage);
+            
+            return CompanySubscriptionResource::collection($subscriptions);
+        } catch (\Exception $e) {
+            \Log::error('Error loading company subscriptions', [
+                'error' => $e->getMessage(),
+                'trace' => $e->getTraceAsString()
+            ]);
+            throw $e;
+        }
     }
 
     /**
@@ -70,18 +78,41 @@ class CompanySubscriptionController extends Controller
      */
     public function store(CompanySubscriptionRequest $request): JsonResponse
     {
-        $data = $request->validated();
-        $subscription = $this->subscriptionService->createSubscription(
-            $data['company_id'],
-            $data['company_subscription_plan_id'],
-            $data
-        );
-        
-        return response()->json([
-            'success' => true,
-            'message' => 'Subscription created successfully',
-            'data' => new CompanySubscriptionResource($subscription)
-        ], 201);
+        try {
+            $data = $request->validated();
+            
+            $subscription = $this->subscriptionService->createSubscription(
+                $data['company_id'],
+                $data['company_subscription_plan_id'],
+                $data
+            );
+            
+            // Load relationships for the resource
+            $subscription->load(['company', 'subscriptionPlan']);
+            
+            return response()->json([
+                'success' => true,
+                'message' => 'Subscription created successfully',
+                'data' => new CompanySubscriptionResource($subscription)
+            ], 201);
+        } catch (\Illuminate\Validation\ValidationException $e) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Validation failed',
+                'errors' => $e->errors()
+            ], 422);
+        } catch (\Exception $e) {
+            \Log::error('Error creating company subscription', [
+                'error' => $e->getMessage(),
+                'trace' => $e->getTraceAsString(),
+                'data' => $request->all()
+            ]);
+            
+            return response()->json([
+                'success' => false,
+                'message' => 'Failed to create subscription: ' . $e->getMessage()
+            ], 500);
+        }
     }
 
     /**
@@ -96,6 +127,14 @@ class CompanySubscriptionController extends Controller
                 'success' => false,
                 'message' => 'Subscription not found'
             ], 404);
+        }
+
+        // Ensure relationships are loaded
+        if (!$subscription->relationLoaded('subscriptionPlan')) {
+            $subscription->load('subscriptionPlan');
+        }
+        if (!$subscription->relationLoaded('company')) {
+            $subscription->load('company');
         }
 
         return response()->json([
@@ -199,23 +238,53 @@ class CompanySubscriptionController extends Controller
      */
     public function checkPermission(Request $request, int $companyId): JsonResponse
     {
-        $action = $request->get('action');
-        $workerId = $request->get('worker_id');
+        try {
+            $action = $request->get('action');
+            $workerId = $request->get('worker_id');
+            $jobId = $request->get('job_id');
 
-        $canPerform = match($action) {
-            'post_job' => $this->subscriptionService->canCompanyPostJob($companyId),
-            'view_profile' => $this->subscriptionService->canCompanyViewProfile($companyId),
-            'download_cv' => $workerId ? $this->subscriptionService->canCompanyDownloadCV($companyId, $workerId) : false,
-            default => false
-        };
+            $canPerform = match($action) {
+                'post_job' => $this->subscriptionService->canCompanyPostJob($companyId),
+                'view_profile' => $this->subscriptionService->canCompanyViewProfile($companyId),
+                'view_worker_profile' => $workerId ? $this->subscriptionService->canCompanyViewWorkerProfile($companyId, $workerId, $jobId) : false,
+                'contact_worker' => $workerId ? $this->subscriptionService->canCompanyContactWorker($companyId, $workerId) : false,
+                'view_applications' => $this->subscriptionService->canCompanyViewApplications($companyId),
+                'download_cv' => $workerId ? $this->subscriptionService->canCompanyDownloadCV($companyId, $workerId) : false,
+                default => false
+            };
 
-        return response()->json([
-            'success' => true,
-            'data' => [
-                'can_perform' => $canPerform,
-                'action' => $action
-            ]
-        ]);
+            \Log::info('Permission check result', [
+                'company_id' => $companyId,
+                'action' => $action,
+                'worker_id' => $workerId,
+                'job_id' => $jobId,
+                'can_perform' => $canPerform
+            ]);
+
+            return response()->json([
+                'success' => true,
+                'data' => [
+                    'can_perform' => $canPerform,
+                    'action' => $action
+                ]
+            ]);
+        } catch (\Exception $e) {
+            \Log::error('Error checking permission', [
+                'company_id' => $companyId,
+                'action' => $request->get('action'),
+                'error' => $e->getMessage(),
+                'trace' => $e->getTraceAsString()
+            ]);
+            
+            return response()->json([
+                'success' => false,
+                'message' => 'Failed to check permission',
+                'data' => [
+                    'can_perform' => false,
+                    'action' => $request->get('action')
+                ]
+            ], 500);
+        }
     }
 
     /**

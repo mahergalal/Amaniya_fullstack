@@ -30,9 +30,9 @@ class CompanySubscriptionResource extends JsonResource
             'profile_views_count' => $this->profile_views_count,
             'cv_downloads_count' => $this->cv_downloads_count,
             'downloaded_cv_ids' => $this->downloaded_cv_ids,
-            'remaining_job_posts' => $this->remaining_job_posts,
-            'remaining_profile_views' => $this->remaining_profile_views,
-            'remaining_cv_downloads' => $this->remaining_cv_downloads,
+            'remaining_job_posts' => $this->remaining_job_posts ?? 0,
+            'remaining_profile_views' => $this->remaining_profile_views ?? 0,
+            'remaining_cv_downloads' => $this->remaining_cv_downloads ?? 0,
             'created_at' => $this->created_at,
             'updated_at' => $this->updated_at,
             
@@ -44,18 +44,43 @@ class CompanySubscriptionResource extends JsonResource
                     'industry' => $this->company->industry,
                 ];
             }),
-            'subscription_plan' => $this->whenLoaded('subscriptionPlan', function () {
-                return [
-                    'id' => $this->subscriptionPlan->id,
-                    'name' => $this->subscriptionPlan->name,
-                    'slug' => $this->subscriptionPlan->slug,
-                    'price' => $this->subscriptionPlan->price,
-                    'formatted_price' => $this->subscriptionPlan->formatted_price,
-                    'job_posts_limit' => $this->subscriptionPlan->job_posts_limit,
-                    'profile_views_limit' => $this->subscriptionPlan->profile_views_limit,
-                    'cv_downloads_limit' => $this->subscriptionPlan->cv_downloads_limit,
-                    'features' => $this->subscriptionPlan->features,
-                ];
+            'subscription_plan' => $this->when($this->relationLoaded('subscriptionPlan') && $this->subscriptionPlan !== null, function () {
+                try {
+                    $plan = $this->subscriptionPlan;
+                    if (!$plan) {
+                        return null;
+                    }
+                    
+                    // Safely get formatted price
+                    $formattedPrice = '$0.00/month';
+                    if (isset($plan->price) && $plan->price !== null) {
+                        try {
+                            $formattedPrice = '$' . number_format((float)$plan->price, 2) . '/month';
+                        } catch (\Exception $e) {
+                            \Log::warning('Error formatting price', ['price' => $plan->price, 'error' => $e->getMessage()]);
+                        }
+                    }
+                    
+                    return [
+                        'id' => $plan->id ?? null,
+                        'name' => $plan->name ?? '',
+                        'slug' => $plan->slug ?? '',
+                        'price' => $plan->price ?? 0,
+                        'formatted_price' => $formattedPrice,
+                        'job_posts_limit' => $plan->job_posts_limit ?? 0,
+                        'profile_views_limit' => $plan->profile_views_limit ?? 0,
+                        'cv_downloads_limit' => $plan->cv_downloads_limit ?? 0,
+                        'features' => $plan->features ?? [],
+                        'profile_viewing_type' => $plan->profile_viewing_type ?? 'applied_only',
+                    ];
+                } catch (\Exception $e) {
+                    \Log::error('Error transforming subscription plan in resource', [
+                        'subscription_id' => $this->id,
+                        'error' => $e->getMessage(),
+                        'trace' => $e->getTraceAsString()
+                    ]);
+                    return null;
+                }
             }),
         ];
     }

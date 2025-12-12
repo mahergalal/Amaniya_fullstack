@@ -29,6 +29,7 @@ class CompanySubscriptionPlanResource extends JsonResource
             'plan_type' => $this->plan_type,
             'plan_color' => $this->plan_color,
             'features' => $this->features,
+            'profile_viewing_type' => $this->profile_viewing_type ?? 'applied_only',
             'created_at' => $this->created_at,
             'updated_at' => $this->updated_at,
         ];

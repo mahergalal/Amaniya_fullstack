@@ -441,62 +441,121 @@ class WorkerProfileController extends Controller
     public function show(Request $request, int $id): JsonResponse
     {
         try {
+            \Log::info('WorkerProfileController::show called', [
+                'profile_id' => $id,
+                'user_id' => $request->user()?->id,
+                'user_role' => $request->user()?->role
+            ]);
+
             $profile = $this->workerProfileService->getProfileById($id);
 
             if (!$profile) {
+                \Log::warning('Worker profile not found', ['profile_id' => $id]);
                 return $this->notFound('Worker profile');
             }
 
-            // Record profile view usage (middleware already checked subscription)
-            // Only increment once per company-profile pair
+            \Log::info('Worker profile found', [
+                'profile_id' => $profile->id,
+                'user_id' => $profile->user_id,
+                'has_user_id' => !empty($profile->user_id)
+            ]);
+
+            // Check subscription and plan type before allowing profile view
             $user = $request->user();
             
             // Get company_id - check multiple sources for company admin users
             $companyId = null;
-            if ($user) {
-                // First try: direct company_id on user (for HR users who belong to a company)
-                $companyId = $user->company_id;
-                
-                // Second try: if user owns a company (company admin)
-                if (!$companyId && ($user->isCompanyAdmin() || $user->isHRCompany())) {
+            if ($user && ($user->isCompanyAdmin() || $user->isHRCompany())) {
+                // For company admins, prioritize checking if they own a company
+                // (company.user_id = user.id) over the company_id field which might be wrong
+                if ($user->isCompanyAdmin()) {
                     // Check if user owns a company (company.user_id = user.id)
                     $ownedCompany = \App\Domain\Entities\Company::where('user_id', $user->id)->first();
                     if ($ownedCompany) {
                         $companyId = $ownedCompany->id;
                     } else {
-                        // Check the company relationship (for company admins)
+                        // Fallback: check the company relationship
                         $company = $user->company;
                         if ($company) {
                             $companyId = $company->id;
+                        } else {
+                            // Last resort: use company_id from user (might be wrong)
+                            $companyId = $user->company_id;
                         }
                     }
+                } else {
+                    // For HR users, use company_id directly (they belong to a company)
+                    $companyId = $user->company_id;
                 }
             }
+            
+            \Log::info('Company ID determined', [
+                'company_id' => $companyId,
+                'user_id' => $user?->id,
+                'is_company_admin' => $user?->isCompanyAdmin(),
+                'is_hr' => $user?->isHRCompany(),
+                'is_super_admin' => $user?->isSuperAdmin()
+            ]);
             
             // Fallback: try request input
             if (!$companyId) {
                 $companyId = $request->input('company_id');
             }
             
-            // Log for debugging
-            \Log::info('Recording profile view', [
-                'profile_id' => $id,
-                'user_id' => $user?->id,
-                'company_id' => $companyId,
-                'user_role' => $user?->getRoleNames()->first(),
-            ]);
-            
-            if ($companyId) {
+            // Check subscription permission for company users (super admins bypass)
+            if ($companyId && $user && !$user->isSuperAdmin()) {
                 $subscriptionService = app(\App\Application\Services\CompanySubscriptionService::class);
+                
+                // Get the worker's user ID from the profile (not the profile ID)
+                $workerUserId = $profile->user_id ?? null;
+                
+                \Log::info('Checking subscription permission', [
+                    'company_id' => $companyId,
+                    'worker_user_id' => $workerUserId,
+                    'profile_id' => $id
+                ]);
+                
+                if (!$workerUserId) {
+                    \Log::warning('Worker profile missing user_id', [
+                        'profile_id' => $id,
+                        'company_id' => $companyId,
+                        'profile_data' => $profile->toArray()
+                    ]);
+                    return $this->forbidden('Worker profile is missing user information.');
+                }
+                
+                // Check if company can view this specific worker profile
+                // Pass the worker's user ID, not the profile ID
+                $canView = $subscriptionService->canCompanyViewWorkerProfile($companyId, $workerUserId);
+                
+                \Log::info('Subscription permission check result', [
+                    'company_id' => $companyId,
+                    'worker_user_id' => $workerUserId,
+                    'profile_id' => $id,
+                    'can_view' => $canView
+                ]);
+                
+                if (!$canView) {
+                    \Log::info('Access denied to worker profile', [
+                        'company_id' => $companyId,
+                        'worker_user_id' => $workerUserId,
+                        'profile_id' => $id
+                    ]);
+                    return $this->forbidden('You need an active subscription to view worker profiles. Please subscribe to access this feature.');
+                }
+                
+                // Record profile view usage (only increment once per company-profile pair)
+                // Use profile ID for recording views
                 $result = $subscriptionService->recordProfileView($companyId, $id);
                 \Log::info('Profile view recorded', [
                     'profile_id' => $id,
                     'company_id' => $companyId,
                     'result' => $result,
                 ]);
-            } else {
-                \Log::warning('Could not record profile view - no company_id found', [
+            } elseif ($companyId) {
+                \Log::info('Profile view allowed (super admin or no company)', [
                     'profile_id' => $id,
+                    'company_id' => $companyId,
                     'user_id' => $user?->id,
                 ]);
             }
@@ -507,6 +566,11 @@ class WorkerProfileController extends Controller
             );
 
         } catch (\Exception $e) {
+            \Log::error('Error in WorkerProfileController::show', [
+                'profile_id' => $id,
+                'error' => $e->getMessage(),
+                'trace' => $e->getTraceAsString()
+            ]);
             return $this->serverError('Failed to retrieve worker profile', $e->getMessage());
         }
     }

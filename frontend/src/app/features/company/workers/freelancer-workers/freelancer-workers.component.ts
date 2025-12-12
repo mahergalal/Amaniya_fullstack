@@ -735,40 +735,56 @@ export class FreelancerWorkersComponent implements OnInit, AfterViewInit {
   }
 
   contactViaWhatsApp(worker: WorkerProfile, event: Event): void {
-    if (!this.canViewProfiles()) {
-      this.messageService.add({ severity: 'warn', summary: 'Limit reached', detail: 'Profile view limit reached' });
+    event.stopPropagation();
+    
+    const workerId = worker.user_id || worker.id;
+    if (!workerId) {
+      this.messageService.add({ severity: 'error', summary: 'Error', detail: 'Worker ID not found' });
       return;
     }
-    console.log('WhatsApp contact initiated for worker:', worker);
-    
-    // Get worker's phone number with country code
+
+    this.subscriptionPermissionService.canContactWorker(workerId).subscribe({
+      next: (canContact) => {
+        if (!canContact) {
+          this.messageService.add({ 
+            severity: 'warn', 
+            summary: 'Subscription Required', 
+            detail: 'You are not subscribed to a higher plan. Please upgrade your subscription to access this feature.',
+            life: 5000 
+          });
+          return;
+        }
+        
+        this.openWhatsAppContact(worker, event);
+      },
+      error: () => {
+        this.messageService.add({ severity: 'error', summary: 'Error', detail: 'Failed to check permissions' });
+      }
+    });
+  }
+
+  private openWhatsAppContact(worker: WorkerProfile, event: Event): void {
     const countryCode = worker.phone_country_code || '';
     const phoneNumber = worker.phone_number || '';
     
-    // Combine country code and phone number for WhatsApp
     let fullNumber = '';
     if (countryCode && phoneNumber) {
-      // Remove any existing + from country code
       const cleanCountryCode = countryCode.replace(/^\+/, '');
       fullNumber = `+${cleanCountryCode}${phoneNumber}`;
     } else if (phoneNumber) {
       fullNumber = phoneNumber;
     } else {
-      // Show error if no phone number
       this.showContactError('Sorry, this worker\'s phone number is not available for WhatsApp contact.');
       return;
     }
     
-    // Remove all non-digit characters except + for WhatsApp URL
     const cleanNumber = fullNumber.replace(/[^\d+]/g, '');
     
-    // Validate phone number
     if (!cleanNumber || cleanNumber.length < 10) {
       this.showContactError('Sorry, this worker\'s phone number is not available for WhatsApp contact.');
       return;
     }
     
-    // Show confirmation dialog
     this.showContactConfirmation(worker, cleanNumber, event);
   }
 
@@ -999,17 +1015,35 @@ export class FreelancerWorkersComponent implements OnInit, AfterViewInit {
 
   // Navigate to worker profile view
   viewProfile(worker: WorkerProfile): void {
-    if (!this.canViewProfiles()) {
-      this.messageService.add({ severity: 'warn', summary: 'Limit reached', detail: 'Profile view limit reached' });
+    const workerId = worker.user_id || worker.id;
+    if (!workerId) {
+      this.messageService.add({ severity: 'error', summary: 'Error', detail: 'Worker ID not found' });
       return;
     }
-    console.log('View Profile clicked for worker:', worker);
-    if (worker.id) {
-      this.router.navigate(['/company/workers/view', worker.id]);
-    } else {
-      console.error('Worker ID not available');
-      alert('Unable to view profile: Worker ID not available');
-    }
+
+    this.subscriptionPermissionService.canViewWorkerProfile(workerId).subscribe({
+      next: (canView) => {
+        if (!canView) {
+          this.messageService.add({ 
+            severity: 'warn', 
+            summary: 'Subscription Required', 
+            detail: 'You are not subscribed to a higher plan. Please upgrade your subscription to access this feature.',
+            life: 5000 
+          });
+          return;
+        }
+        
+        // Use profile ID (worker.id) for navigation, not user_id
+        // The backend route expects a profile ID, not a user ID
+        const profileId = worker.id;
+        if (profileId) {
+          this.router.navigate(['/company/workers/view', profileId]);
+        }
+      },
+      error: () => {
+        this.messageService.add({ severity: 'error', summary: 'Error', detail: 'Failed to check permissions' });
+      }
+    });
   }
 
   onImageError(event: any): void {
@@ -1264,12 +1298,12 @@ export class FreelancerWorkersComponent implements OnInit, AfterViewInit {
     const workersWithExperience = this.workers().filter(worker => worker.experience && worker.experience > 0);
     if (workersWithExperience.length === 0) return 0;
     
-    const totalExperience = workersWithExperience.reduce((sum, worker) => sum + (worker.experience || 0), 0);
+    const totalExperience = workersWithExperience.reduce((sum: number, worker: WorkerProfile) => sum + (worker.experience || 0), 0);
     return Math.round(totalExperience / workersWithExperience.length);
   }
 
   getCountriesCount(): number {
-    const countries = new Set(this.workers().map(worker => worker.country_of_residence).filter(Boolean));
+    const countries = new Set(this.workers().map((worker: WorkerProfile) => worker.country_of_residence).filter(Boolean));
     return countries.size;
   }
 }

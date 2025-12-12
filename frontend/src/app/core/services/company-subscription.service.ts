@@ -173,6 +173,35 @@ export class CompanySubscriptionService {
     );
   }
 
+  canCompanyViewWorkerProfile(companyId: number, workerId: number): Observable<boolean> {
+    return this.checkCompanyPermission(companyId, { action: 'view_worker_profile', worker_id: workerId }).pipe(
+      map(response => {
+        console.log('canCompanyViewWorkerProfile response:', response);
+        const canPerform = !!response?.data?.can_perform;
+        console.log('canCompanyViewWorkerProfile result:', canPerform);
+        return canPerform;
+      }),
+      catchError((error) => {
+        console.error('canCompanyViewWorkerProfile error:', error);
+        return of(false);
+      })
+    );
+  }
+
+  canCompanyContactWorker(companyId: number, workerId: number): Observable<boolean> {
+    return this.checkCompanyPermission(companyId, { action: 'contact_worker', worker_id: workerId }).pipe(
+      map(response => !!response?.data?.can_perform),
+      catchError(() => of(false))
+    );
+  }
+
+  canCompanyViewApplications(companyId: number): Observable<boolean> {
+    return this.checkCompanyPermission(companyId, { action: 'view_applications' }).pipe(
+      map(response => !!response?.data?.can_perform),
+      catchError(() => of(false))
+    );
+  }
+
   recordJobPost(companyId: number): Observable<boolean> {
     return this.recordCompanyUsage(companyId, { action: 'job_post' }).pipe(
       map(response => !!response?.success),

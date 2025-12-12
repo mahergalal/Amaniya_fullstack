@@ -1,21 +1,29 @@
 <app-header></app-header>
-<main class="min-h-screen bg-gradient-to-br from-slate-50 via-white to-slate-100 dark:from-slate-900 dark:via-slate-800 dark:to-slate-900">
+<main
+  class="min-h-screen bg-gradient-to-br from-slate-50 via-white to-slate-100 dark:from-slate-900 dark:via-slate-800 dark:to-slate-900"
+>
   <!-- Modern Hero Section -->
   <section class="relative overflow-hidden">
     <!-- Background Pattern -->
-    <div class="absolute inset-0 bg-gradient-to-br from-aman-primary/10 via-transparent to-aman-accent/10 dark:from-aman-primary/20 dark:to-aman-accent/20"></div>
+    <div
+      class="absolute inset-0 bg-gradient-to-br from-aman-primary/10 via-transparent to-aman-accent/10 dark:from-aman-primary/20 dark:to-aman-accent/20"
+    ></div>
     <div class="absolute inset-0 bg-pattern opacity-40"></div>
-    
+
     <div class="relative z-10 container mx-auto px-6 py-16">
       <div class="max-w-7xl mx-auto">
         <!-- Header Content -->
         <div class="text-center mb-12">
           <div class="inline-flex items-center gap-3 mb-6">
-            <div class="w-16 h-16 bg-gradient-to-br from-aman-primary to-aman-accent rounded-2xl flex items-center justify-center shadow-lg">
+            <div
+              class="w-16 h-16 bg-gradient-to-br from-aman-primary to-aman-accent rounded-2xl flex items-center justify-center shadow-lg"
+            >
               <i class="pi pi-building text-2xl text-white"></i>
             </div>
             <div class="text-left">
-              <h1 class="text-4xl md:text-5xl font-bold bg-gradient-to-r from-slate-900 to-slate-700 dark:from-white dark:to-slate-300 bg-clip-text text-transparent">
+              <h1
+                class="text-4xl md:text-5xl font-bold bg-gradient-to-r from-slate-900 to-slate-700 dark:from-white dark:to-slate-300 bg-clip-text text-transparent"
+              >
                 Company Subscription Management
               </h1>
               <p class="text-slate-600 dark:text-slate-400 text-lg">
@@ -23,28 +31,34 @@
               </p>
             </div>
           </div>
-          
+
           <div class="max-w-3xl mx-auto">
             <p class="text-xl text-slate-700 dark:text-slate-300 mb-6">
-              Welcome back, <span class="font-semibold text-aman-primary">{{ getFullName() }}</span>! 
-              Manage company subscription plans, subscriptions, and billing with advanced tools.
+              Welcome back, <span class="font-semibold text-aman-primary">{{ getFullName() }}</span
+              >! Manage company subscription plans, subscriptions, and billing with advanced tools.
             </p>
-            
+
             <!-- Status Indicators -->
             <div class="flex flex-wrap justify-center gap-4 mb-8">
-              <div class="flex items-center gap-2 px-4 py-2 bg-white/80 dark:bg-slate-800/80 backdrop-blur-sm rounded-full border border-slate-200 dark:border-slate-700">
+              <div
+                class="flex items-center gap-2 px-4 py-2 bg-white/80 dark:bg-slate-800/80 backdrop-blur-sm rounded-full border border-slate-200 dark:border-slate-700"
+              >
                 <div class="w-2 h-2 rounded-full bg-green-500"></div>
                 <span class="text-sm font-medium text-slate-700 dark:text-slate-300">
                   Live System
                 </span>
               </div>
-              <div class="flex items-center gap-2 px-4 py-2 bg-white/80 dark:bg-slate-800/80 backdrop-blur-sm rounded-full border border-slate-200 dark:border-slate-700">
+              <div
+                class="flex items-center gap-2 px-4 py-2 bg-white/80 dark:bg-slate-800/80 backdrop-blur-sm rounded-full border border-slate-200 dark:border-slate-700"
+              >
                 <i class="pi pi-tags text-aman-primary"></i>
                 <span class="text-sm font-medium text-slate-700 dark:text-slate-300">
                   {{ planStats().total }} Total Plans
                 </span>
               </div>
-              <div class="flex items-center gap-2 px-4 py-2 bg-white/80 dark:bg-slate-800/80 backdrop-blur-sm rounded-full border border-slate-200 dark:border-slate-700">
+              <div
+                class="flex items-center gap-2 px-4 py-2 bg-white/80 dark:bg-slate-800/80 backdrop-blur-sm rounded-full border border-slate-200 dark:border-slate-700"
+              >
                 <i class="pi pi-building text-blue-500"></i>
                 <span class="text-sm font-medium text-slate-700 dark:text-slate-300">
                   {{ subscriptionStats().total }} Total Subscriptions
@@ -57,12 +71,18 @@
         <!-- Quick Actions -->
         <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-12">
           <div class="group cursor-pointer" (click)="openPlanDialog()">
-            <div class="bg-white/80 dark:bg-slate-800/80 backdrop-blur-sm rounded-2xl p-6 border border-slate-200 dark:border-slate-700 hover:border-aman-primary/50 transition-all duration-300 hover:shadow-xl hover:-translate-y-1">
+            <div
+              class="bg-white/80 dark:bg-slate-800/80 backdrop-blur-sm rounded-2xl p-6 border border-slate-200 dark:border-slate-700 hover:border-aman-primary/50 transition-all duration-300 hover:shadow-xl hover:-translate-y-1"
+            >
               <div class="flex items-center justify-between mb-4">
-                <div class="w-12 h-12 bg-gradient-to-br from-green-500 to-green-600 rounded-xl flex items-center justify-center">
+                <div
+                  class="w-12 h-12 bg-gradient-to-br from-green-500 to-green-600 rounded-xl flex items-center justify-center"
+                >
                   <i class="pi pi-plus text-white text-xl"></i>
                 </div>
-                <i class="pi pi-arrow-right text-slate-400 group-hover:text-aman-primary transition-colors"></i>
+                <i
+                  class="pi pi-arrow-right text-slate-400 group-hover:text-aman-primary transition-colors"
+                ></i>
               </div>
               <h3 class="font-semibold text-slate-900 dark:text-white mb-2">Add Plan</h3>
               <p class="text-sm text-slate-600 dark:text-slate-400">Create new subscription plan</p>
@@ -70,38 +90,60 @@
           </div>
 
           <div class="group cursor-pointer" (click)="openSubscriptionDialog()">
-            <div class="bg-white/80 dark:bg-slate-800/80 backdrop-blur-sm rounded-2xl p-6 border border-slate-200 dark:border-slate-700 hover:border-aman-primary/50 transition-all duration-300 hover:shadow-xl hover:-translate-y-1">
+            <div
+              class="bg-white/80 dark:bg-slate-800/80 backdrop-blur-sm rounded-2xl p-6 border border-slate-200 dark:border-slate-700 hover:border-aman-primary/50 transition-all duration-300 hover:shadow-xl hover:-translate-y-1"
+            >
               <div class="flex items-center justify-between mb-4">
-                <div class="w-12 h-12 bg-gradient-to-br from-blue-500 to-blue-600 rounded-xl flex items-center justify-center">
+                <div
+                  class="w-12 h-12 bg-gradient-to-br from-blue-500 to-blue-600 rounded-xl flex items-center justify-center"
+                >
                   <i class="pi pi-building text-white text-xl"></i>
                 </div>
-                <i class="pi pi-arrow-right text-slate-400 group-hover:text-aman-primary transition-colors"></i>
+                <i
+                  class="pi pi-arrow-right text-slate-400 group-hover:text-aman-primary transition-colors"
+                ></i>
               </div>
               <h3 class="font-semibold text-slate-900 dark:text-white mb-2">Add Subscription</h3>
-              <p class="text-sm text-slate-600 dark:text-slate-400">Create new company subscription</p>
+              <p class="text-sm text-slate-600 dark:text-slate-400">
+                Create new company subscription
+              </p>
             </div>
           </div>
 
           <div class="group cursor-pointer" (click)="openPlanStatsDialog()">
-            <div class="bg-white/80 dark:bg-slate-800/80 backdrop-blur-sm rounded-2xl p-6 border border-slate-200 dark:border-slate-700 hover:border-aman-primary/50 transition-all duration-300 hover:shadow-xl hover:-translate-y-1">
+            <div
+              class="bg-white/80 dark:bg-slate-800/80 backdrop-blur-sm rounded-2xl p-6 border border-slate-200 dark:border-slate-700 hover:border-aman-primary/50 transition-all duration-300 hover:shadow-xl hover:-translate-y-1"
+            >
               <div class="flex items-center justify-between mb-4">
-                <div class="w-12 h-12 bg-gradient-to-br from-purple-500 to-purple-600 rounded-xl flex items-center justify-center">
+                <div
+                  class="w-12 h-12 bg-gradient-to-br from-purple-500 to-purple-600 rounded-xl flex items-center justify-center"
+                >
                   <i class="pi pi-chart-bar text-white text-xl"></i>
                 </div>
-                <i class="pi pi-arrow-right text-slate-400 group-hover:text-aman-primary transition-colors"></i>
+                <i
+                  class="pi pi-arrow-right text-slate-400 group-hover:text-aman-primary transition-colors"
+                ></i>
               </div>
               <h3 class="font-semibold text-slate-900 dark:text-white mb-2">Plan Statistics</h3>
-              <p class="text-sm text-slate-600 dark:text-slate-400">View subscription plan analytics</p>
+              <p class="text-sm text-slate-600 dark:text-slate-400">
+                View subscription plan analytics
+              </p>
             </div>
           </div>
 
           <div class="group cursor-pointer" (click)="openSubscriptionStatsDialog()">
-            <div class="bg-white/80 dark:bg-slate-800/80 backdrop-blur-sm rounded-2xl p-6 border border-slate-200 dark:border-slate-700 hover:border-aman-primary/50 transition-all duration-300 hover:shadow-xl hover:-translate-y-1">
+            <div
+              class="bg-white/80 dark:bg-slate-800/80 backdrop-blur-sm rounded-2xl p-6 border border-slate-200 dark:border-slate-700 hover:border-aman-primary/50 transition-all duration-300 hover:shadow-xl hover:-translate-y-1"
+            >
               <div class="flex items-center justify-between mb-4">
-                <div class="w-12 h-12 bg-gradient-to-br from-amber-500 to-amber-600 rounded-xl flex items-center justify-center">
+                <div
+                  class="w-12 h-12 bg-gradient-to-br from-amber-500 to-amber-600 rounded-xl flex items-center justify-center"
+                >
                   <i class="pi pi-chart-pie text-white text-xl"></i>
                 </div>
-                <i class="pi pi-arrow-right text-slate-400 group-hover:text-aman-primary transition-colors"></i>
+                <i
+                  class="pi pi-arrow-right text-slate-400 group-hover:text-aman-primary transition-colors"
+                ></i>
               </div>
               <h3 class="font-semibold text-slate-900 dark:text-white mb-2">Subscription Stats</h3>
               <p class="text-sm text-slate-600 dark:text-slate-400">View subscription analytics</p>
@@ -116,23 +158,24 @@
   <section class="py-12">
     <div class="container mx-auto px-6">
       <div class="max-w-7xl mx-auto">
-
         <!-- Modern Statistics Cards -->
         <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-12">
           <!-- Total Plans -->
           <div class="group">
-            <div class="bg-white/80 dark:bg-slate-800/80 backdrop-blur-sm rounded-2xl p-6 border border-slate-200 dark:border-slate-700 hover:border-aman-primary/50 transition-all duration-300 hover:shadow-xl hover:-translate-y-1">
+            <div
+              class="bg-white/80 dark:bg-slate-800/80 backdrop-blur-sm rounded-2xl p-6 border border-slate-200 dark:border-slate-700 hover:border-aman-primary/50 transition-all duration-300 hover:shadow-xl hover:-translate-y-1"
+            >
               <div class="flex items-center justify-between mb-4">
-                <div class="w-12 h-12 bg-gradient-to-br from-blue-500 to-blue-600 rounded-xl flex items-center justify-center">
+                <div
+                  class="w-12 h-12 bg-gradient-to-br from-blue-500 to-blue-600 rounded-xl flex items-center justify-center"
+                >
                   <i class="pi pi-tags text-white text-xl"></i>
                 </div>
                 <div class="text-right">
                   <div class="text-2xl font-bold text-slate-900 dark:text-white">
                     {{ planStats().total }}
                   </div>
-                  <div class="text-sm text-slate-600 dark:text-slate-400">
-                    Total Plans
-                  </div>
+                  <div class="text-sm text-slate-600 dark:text-slate-400">Total Plans</div>
                 </div>
               </div>
               <div class="flex items-center justify-between">
@@ -141,7 +184,9 @@
                 </div>
                 <div class="flex items-center gap-1">
                   <div class="w-2 h-2 rounded-full bg-green-500"></div>
-                  <span class="text-xs text-slate-600 dark:text-slate-400">{{ getActivePlanPercentage() }}% of total</span>
+                  <span class="text-xs text-slate-600 dark:text-slate-400"
+                    >{{ getActivePlanPercentage() }}% of total</span
+                  >
                 </div>
               </div>
             </div>
@@ -149,18 +194,20 @@
 
           <!-- Total Subscriptions -->
           <div class="group">
-            <div class="bg-white/80 dark:bg-slate-800/80 backdrop-blur-sm rounded-2xl p-6 border border-slate-200 dark:border-slate-700 hover:border-aman-primary/50 transition-all duration-300 hover:shadow-xl hover:-translate-y-1">
+            <div
+              class="bg-white/80 dark:bg-slate-800/80 backdrop-blur-sm rounded-2xl p-6 border border-slate-200 dark:border-slate-700 hover:border-aman-primary/50 transition-all duration-300 hover:shadow-xl hover:-translate-y-1"
+            >
               <div class="flex items-center justify-between mb-4">
-                <div class="w-12 h-12 bg-gradient-to-br from-green-500 to-green-600 rounded-xl flex items-center justify-center">
+                <div
+                  class="w-12 h-12 bg-gradient-to-br from-green-500 to-green-600 rounded-xl flex items-center justify-center"
+                >
                   <i class="pi pi-building text-white text-xl"></i>
                 </div>
                 <div class="text-right">
                   <div class="text-2xl font-bold text-slate-900 dark:text-white">
                     {{ subscriptionStats().total }}
                   </div>
-                  <div class="text-sm text-slate-600 dark:text-slate-400">
-                    Total Subscriptions
-                  </div>
+                  <div class="text-sm text-slate-600 dark:text-slate-400">Total Subscriptions</div>
                 </div>
               </div>
               <div class="flex items-center justify-between">
@@ -169,7 +216,9 @@
                 </div>
                 <div class="flex items-center gap-1">
                   <div class="w-2 h-2 rounded-full bg-green-500"></div>
-                  <span class="text-xs text-slate-600 dark:text-slate-400">{{ getActiveSubscriptionPercentage() }}% of total</span>
+                  <span class="text-xs text-slate-600 dark:text-slate-400"
+                    >{{ getActiveSubscriptionPercentage() }}% of total</span
+                  >
                 </div>
               </div>
             </div>
@@ -177,27 +226,29 @@
 
           <!-- Expired Subscriptions -->
           <div class="group">
-            <div class="bg-white/80 dark:bg-slate-800/80 backdrop-blur-sm rounded-2xl p-6 border border-slate-200 dark:border-slate-700 hover:border-aman-primary/50 transition-all duration-300 hover:shadow-xl hover:-translate-y-1">
+            <div
+              class="bg-white/80 dark:bg-slate-800/80 backdrop-blur-sm rounded-2xl p-6 border border-slate-200 dark:border-slate-700 hover:border-aman-primary/50 transition-all duration-300 hover:shadow-xl hover:-translate-y-1"
+            >
               <div class="flex items-center justify-between mb-4">
-                <div class="w-12 h-12 bg-gradient-to-br from-orange-500 to-orange-600 rounded-xl flex items-center justify-center">
+                <div
+                  class="w-12 h-12 bg-gradient-to-br from-orange-500 to-orange-600 rounded-xl flex items-center justify-center"
+                >
                   <i class="pi pi-clock text-white text-xl"></i>
                 </div>
                 <div class="text-right">
                   <div class="text-2xl font-bold text-slate-900 dark:text-white">
                     {{ subscriptionStats().expired }}
                   </div>
-                  <div class="text-sm text-slate-600 dark:text-slate-400">
-                    Expired
-                  </div>
+                  <div class="text-sm text-slate-600 dark:text-slate-400">Expired</div>
                 </div>
               </div>
               <div class="flex items-center justify-between">
-                <div class="text-xs text-slate-600 dark:text-slate-400">
-                  Need renewal
-                </div>
+                <div class="text-xs text-slate-600 dark:text-slate-400">Need renewal</div>
                 <div class="flex items-center gap-1">
                   <div class="w-2 h-2 rounded-full bg-orange-500"></div>
-                  <span class="text-xs text-slate-600 dark:text-slate-400">{{ subscriptionStats().cancelled }} cancelled</span>
+                  <span class="text-xs text-slate-600 dark:text-slate-400"
+                    >{{ subscriptionStats().cancelled }} cancelled</span
+                  >
                 </div>
               </div>
             </div>
@@ -205,27 +256,101 @@
 
           <!-- Revenue -->
           <div class="group">
-            <div class="bg-white/80 dark:bg-slate-800/80 backdrop-blur-sm rounded-2xl p-6 border border-slate-200 dark:border-slate-700 hover:border-aman-primary/50 transition-all duration-300 hover:shadow-xl hover:-translate-y-1">
+            <div
+              class="bg-white/80 dark:bg-slate-800/80 backdrop-blur-sm rounded-2xl p-6 border border-slate-200 dark:border-slate-700 hover:border-aman-primary/50 transition-all duration-300 hover:shadow-xl hover:-translate-y-1"
+            >
               <div class="flex items-center justify-between mb-4">
-                <div class="w-12 h-12 bg-gradient-to-br from-emerald-500 to-emerald-600 rounded-xl flex items-center justify-center">
+                <div
+                  class="w-12 h-12 bg-gradient-to-br from-emerald-500 to-emerald-600 rounded-xl flex items-center justify-center"
+                >
                   <i class="pi pi-dollar text-white text-xl"></i>
                 </div>
                 <div class="text-right">
                   <div class="text-2xl font-bold text-slate-900 dark:text-white">
                     ${{ (subscriptionStats().active * 300).toLocaleString() }}
                   </div>
-                  <div class="text-sm text-slate-600 dark:text-slate-400">
-                    Monthly Revenue
-                  </div>
+                  <div class="text-sm text-slate-600 dark:text-slate-400">Monthly Revenue</div>
                 </div>
               </div>
               <div class="flex items-center justify-between">
-                <div class="text-xs text-slate-600 dark:text-slate-400">
-                  Estimated
-                </div>
+                <div class="text-xs text-slate-600 dark:text-slate-400">Estimated</div>
                 <div class="flex items-center gap-1">
                   <div class="w-2 h-2 rounded-full bg-emerald-500"></div>
-                  <span class="text-xs text-slate-600 dark:text-slate-400">Active subscriptions</span>
+                  <span class="text-xs text-slate-600 dark:text-slate-400"
+                    >Active subscriptions</span
+                  >
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Job Posting Control Card - Prominent Position -->
+        <div
+          class="bg-gradient-to-r from-blue-50 to-indigo-50 dark:from-blue-900/20 dark:to-indigo-900/20 rounded-2xl p-6 mb-6 border-2 border-blue-300 dark:border-blue-700 shadow-lg"
+        >
+          <div class="flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
+            <div class="flex-1">
+              <div class="flex items-center gap-3 mb-3">
+                <div
+                  class="w-12 h-12 bg-gradient-to-br from-blue-500 to-indigo-600 rounded-xl flex items-center justify-center shadow-md"
+                >
+                  <i class="pi pi-briefcase text-white text-xl"></i>
+                </div>
+                <div>
+                  <h3 class="text-xl font-bold text-slate-900 dark:text-white">
+                    Job Posting Control
+                  </h3>
+                  <p class="text-sm text-slate-600 dark:text-slate-400">
+                    Control whether companies need a subscription to post jobs
+                  </p>
+                </div>
+              </div>
+              <div class="mt-4 flex flex-wrap items-center gap-4">
+                <div class="flex items-center gap-2">
+                  <p class="text-sm font-medium text-slate-700 dark:text-slate-300">
+                    Current Status:
+                  </p>
+                  <p-tag
+                    [value]="
+                      jobPostingRequiresSubscription()
+                        ? 'Subscription Required'
+                        : 'Free Posting Allowed'
+                    "
+                    [severity]="jobPostingRequiresSubscription() ? 'warning' : 'success'"
+                  >
+                  </p-tag>
+                </div>
+                <div class="text-sm text-slate-600 dark:text-slate-400 flex items-center gap-1">
+                  <i class="pi pi-info-circle"></i>
+                  <span>{{
+                    jobPostingRequiresSubscription()
+                      ? 'Companies must have an active subscription to post jobs'
+                      : 'All companies can post jobs without subscription'
+                  }}</span>
+                </div>
+              </div>
+            </div>
+            <div class="flex flex-col items-end md:items-start md:flex-row md:items-center gap-4">
+              <div class="flex flex-col">
+                <label
+                  class="text-sm font-semibold text-slate-700 dark:text-slate-300 mb-2 text-center md:text-left"
+                >
+                  Toggle Control
+                </label>
+                <div
+                  class="flex items-center gap-3 bg-white dark:bg-slate-800 px-4 py-2 rounded-lg border border-slate-200 dark:border-slate-700"
+                >
+                  <span class="text-sm font-medium text-slate-600 dark:text-slate-400">Free</span>
+                  <p-inputSwitch
+                    [ngModel]="jobPostingRequiresSubscription()"
+                    [disabled]="isUpdatingJobPostingSetting()"
+                    (onChange)="toggleJobPostingRequiresSubscription()"
+                  >
+                  </p-inputSwitch>
+                  <span class="text-sm font-medium text-slate-600 dark:text-slate-400"
+                    >Subscription</span
+                  >
                 </div>
               </div>
             </div>
@@ -233,7 +358,9 @@
         </div>
 
         <!-- Modern Tab View -->
-        <div class="bg-white/80 dark:bg-slate-800/80 backdrop-blur-sm rounded-2xl border border-slate-200 dark:border-slate-700 overflow-hidden">
+        <div
+          class="bg-white/80 dark:bg-slate-800/80 backdrop-blur-sm rounded-2xl border border-slate-200 dark:border-slate-700 overflow-hidden"
+        >
           <p-tabView styleClass="modern-tabview">
             <!-- Subscription Plans Tab -->
             <p-tabPanel header="Subscription Plans" leftIcon="pi pi-tags">
@@ -248,26 +375,26 @@
                       Manage and configure subscription plans for companies
                     </p>
                   </div>
-                  <button 
-                    pButton 
-                    label="Add Plan" 
-                    icon="pi pi-plus" 
+                  <button
+                    pButton
+                    label="Add Plan"
+                    icon="pi pi-plus"
                     class="p-button-sm"
-                    (click)="openPlanDialog()">
-                  </button>
+                    (click)="openPlanDialog()"
+                  ></button>
                 </div>
 
                 <!-- Plans Table -->
                 <div class="overflow-x-auto">
-                  <p-table 
-                    [value]="plans()" 
+                  <p-table
+                    [value]="plans()"
                     [loading]="isLoading()"
                     styleClass="p-datatable-sm"
-                    [paginator]="true" 
+                    [paginator]="true"
                     [rows]="10"
                     [showCurrentPageReport]="true"
-                    currentPageReportTemplate="Showing {first} to {last} of {totalRecords} plans">
-                    
+                    currentPageReportTemplate="Showing {first} to {last} of {totalRecords} plans"
+                  >
                     <ng-template pTemplate="header">
                       <tr>
                         <th>Name</th>
@@ -279,19 +406,25 @@
                         <th>Actions</th>
                       </tr>
                     </ng-template>
-                    
+
                     <ng-template pTemplate="body" let-plan>
                       <tr>
                         <td>
                           <div class="flex items-center gap-3">
-                            <div class="w-8 h-8 rounded-lg flex items-center justify-center" 
-                                 [style.background-color]="getPlanColor(plan) + '20'"
-                                 [style.color]="getPlanColor(plan)">
+                            <div
+                              class="w-8 h-8 rounded-lg flex items-center justify-center"
+                              [style.background-color]="getPlanColor(plan) + '20'"
+                              [style.color]="getPlanColor(plan)"
+                            >
                               <i class="pi pi-star text-sm"></i>
                             </div>
                             <div>
-                              <div class="font-semibold text-slate-900 dark:text-white">{{ plan.name }}</div>
-                              <div class="text-sm text-slate-600 dark:text-slate-400">{{ plan.slug }}</div>
+                              <div class="font-semibold text-slate-900 dark:text-white">
+                                {{ plan.name }}
+                              </div>
+                              <div class="text-sm text-slate-600 dark:text-slate-400">
+                                {{ plan.slug }}
+                              </div>
                             </div>
                           </div>
                         </td>
@@ -301,49 +434,56 @@
                           </span>
                         </td>
                         <td>
-                          <span class="px-2 py-1 bg-blue-100 dark:bg-blue-900 text-blue-800 dark:text-blue-200 rounded-full text-sm">
+                          <span
+                            class="px-2 py-1 bg-blue-100 dark:bg-blue-900 text-blue-800 dark:text-blue-200 rounded-full text-sm"
+                          >
                             {{ plan.job_posts_limit }}
                           </span>
                         </td>
                         <td>
-                          <span class="px-2 py-1 bg-green-100 dark:bg-green-900 text-green-800 dark:text-green-200 rounded-full text-sm">
+                          <span
+                            class="px-2 py-1 bg-green-100 dark:bg-green-900 text-green-800 dark:text-green-200 rounded-full text-sm"
+                          >
                             {{ plan.profile_views_limit }}
                           </span>
                         </td>
                         <td>
-                          <span class="px-2 py-1 bg-purple-100 dark:bg-purple-900 text-purple-800 dark:text-purple-200 rounded-full text-sm">
+                          <span
+                            class="px-2 py-1 bg-purple-100 dark:bg-purple-900 text-purple-800 dark:text-purple-200 rounded-full text-sm"
+                          >
                             {{ plan.cv_downloads_limit }}
                           </span>
                         </td>
                         <td>
-                          <p-tag 
+                          <p-tag
                             [value]="plan.is_active ? 'Active' : 'Inactive'"
-                            [severity]="plan.is_active ? 'success' : 'danger'">
+                            [severity]="plan.is_active ? 'success' : 'danger'"
+                          >
                           </p-tag>
                         </td>
                         <td>
                           <div class="flex items-center gap-2">
-                            <button 
-                              pButton 
-                              icon="pi pi-pencil" 
+                            <button
+                              pButton
+                              icon="pi pi-pencil"
                               class="p-button-sm p-button-text"
                               (click)="openPlanDialog(plan)"
-                              pTooltip="Edit Plan">
-                            </button>
-                            <button 
-                              pButton 
-                              [icon]="plan.is_active ? 'pi pi-eye-slash' : 'pi pi-eye'" 
+                              pTooltip="Edit Plan"
+                            ></button>
+                            <button
+                              pButton
+                              [icon]="plan.is_active ? 'pi pi-eye-slash' : 'pi pi-eye'"
                               class="p-button-sm p-button-text"
                               (click)="togglePlanStatus(plan)"
-                              [pTooltip]="plan.is_active ? 'Deactivate' : 'Activate'">
-                            </button>
-                            <button 
-                              pButton 
-                              icon="pi pi-trash" 
+                              [pTooltip]="plan.is_active ? 'Deactivate' : 'Activate'"
+                            ></button>
+                            <button
+                              pButton
+                              icon="pi pi-trash"
                               class="p-button-sm p-button-text p-button-danger"
                               (click)="deletePlan(plan)"
-                              pTooltip="Delete Plan">
-                            </button>
+                              pTooltip="Delete Plan"
+                            ></button>
                           </div>
                         </td>
                       </tr>
@@ -366,26 +506,26 @@
                       Manage company subscriptions and billing
                     </p>
                   </div>
-                  <button 
-                    pButton 
-                    label="Add Subscription" 
-                    icon="pi pi-plus" 
+                  <button
+                    pButton
+                    label="Add Subscription"
+                    icon="pi pi-plus"
                     class="p-button-sm"
-                    (click)="openSubscriptionDialog()">
-                  </button>
+                    (click)="openSubscriptionDialog()"
+                  ></button>
                 </div>
 
                 <!-- Subscriptions Table -->
                 <div class="overflow-x-auto">
-                  <p-table 
-                    [value]="subscriptions()" 
+                  <p-table
+                    [value]="subscriptions()"
                     [loading]="isLoading()"
                     styleClass="p-datatable-sm"
-                    [paginator]="true" 
+                    [paginator]="true"
                     [rows]="10"
                     [showCurrentPageReport]="true"
-                    currentPageReportTemplate="Showing {first} to {last} of {totalRecords} subscriptions">
-                    
+                    currentPageReportTemplate="Showing {first} to {last} of {totalRecords} subscriptions"
+                  >
                     <ng-template pTemplate="header">
                       <tr>
                         <th>Company</th>
@@ -397,7 +537,7 @@
                         <th>Actions</th>
                       </tr>
                     </ng-template>
-                    
+
                     <ng-template pTemplate="body" let-subscription>
                       <tr>
                         <td>
@@ -414,9 +554,10 @@
                           </span>
                         </td>
                         <td>
-                          <p-tag 
+                          <p-tag
                             [value]="subscription.status"
-                            [severity]="getStatusSeverity(subscription.status)">
+                            [severity]="getStatusSeverity(subscription.status)"
+                          >
                           </p-tag>
                         </td>
                         <td>
@@ -427,44 +568,182 @@
                         <td>
                           <div class="flex flex-col gap-1">
                             <div class="text-xs">
-                              Jobs: {{ subscription.jobs_posted_count }}/{{ subscription.subscription_plan?.job_posts_limit || 0 }}
+                              Jobs: {{ subscription.jobs_posted_count }}/{{
+                                subscription.subscription_plan?.job_posts_limit || 0
+                              }}
                             </div>
                             <div class="text-xs">
-                              Views: {{ subscription.profile_views_count }}/{{ subscription.subscription_plan?.profile_views_limit || 0 }}
+                              Views: {{ subscription.profile_views_count }}/{{
+                                subscription.subscription_plan?.profile_views_limit || 0
+                              }}
                             </div>
                             <div class="text-xs">
-                              CVs: {{ subscription.cv_downloads_count }}/{{ subscription.subscription_plan?.cv_downloads_limit || 0 }}
+                              CVs: {{ subscription.cv_downloads_count }}/{{
+                                subscription.subscription_plan?.cv_downloads_limit || 0
+                              }}
                             </div>
                           </div>
                         </td>
                         <td>
                           <span class="text-sm text-slate-600 dark:text-slate-400">
-                            {{ subscription.expires_at | date:'short' }}
+                            {{ subscription.expires_at | date : 'short' }}
                           </span>
                         </td>
                         <td>
                           <div class="flex items-center gap-2">
-                            <button 
-                              pButton 
-                              icon="pi pi-pencil" 
+                            <button
+                              pButton
+                              icon="pi pi-pencil"
                               class="p-button-sm p-button-text"
                               (click)="openSubscriptionDialog(subscription)"
-                              pTooltip="Edit Subscription">
-                            </button>
-                            <button 
-                              pButton 
-                              icon="pi pi-refresh" 
+                              pTooltip="Edit Subscription"
+                            ></button>
+                            <button
+                              pButton
+                              icon="pi pi-refresh"
                               class="p-button-sm p-button-text"
                               (click)="renewSubscription(subscription)"
-                              pTooltip="Renew Subscription">
-                            </button>
-                            <button 
-                              pButton 
-                              icon="pi pi-times" 
+                              pTooltip="Renew Subscription"
+                            ></button>
+                            <button
+                              pButton
+                              icon="pi pi-times"
                               class="p-button-sm p-button-text p-button-danger"
                               (click)="cancelSubscription(subscription)"
-                              pTooltip="Cancel Subscription">
-                            </button>
+                              pTooltip="Cancel Subscription"
+                            ></button>
+                          </div>
+                        </td>
+                      </tr>
+                    </ng-template>
+                  </p-table>
+                </div>
+              </div>
+            </p-tabPanel>
+
+            <!-- Subscription Requests Tab -->
+            <p-tabPanel header="Subscription Requests" leftIcon="pi pi-send">
+              <div class="p-6">
+                <!-- Requests Header -->
+                <div class="flex items-center justify-between mb-6">
+                  <div>
+                    <h3 class="text-xl font-semibold text-slate-900 dark:text-white mb-2">
+                      Subscription Requests
+                    </h3>
+                    <p class="text-sm text-slate-600 dark:text-slate-400">
+                      Review and manage company subscription requests
+                    </p>
+                  </div>
+                </div>
+
+                <!-- Requests Table -->
+                <div class="overflow-x-auto">
+                  <p-table
+                    [value]="subscriptionRequests()"
+                    [loading]="isLoadingRequests()"
+                    styleClass="p-datatable-sm"
+                    [paginator]="true"
+                    [rows]="10"
+                    [showCurrentPageReport]="true"
+                    currentPageReportTemplate="Showing {first} to {last} of {totalRecords} requests"
+                  >
+                    <ng-template pTemplate="header">
+                      <tr>
+                        <th>Company</th>
+                        <th>Plan</th>
+                        <th>Contact Info</th>
+                        <th>Location</th>
+                        <th>Status</th>
+                        <th>Requested Date</th>
+                        <th>Actions</th>
+                      </tr>
+                    </ng-template>
+
+                    <ng-template pTemplate="body" let-request>
+                      <tr>
+                        <td>
+                          <div class="flex flex-col">
+                            <div class="font-semibold text-slate-900 dark:text-white">
+                              {{ request.company?.name || 'N/A' }}
+                            </div>
+                            <div class="text-sm text-slate-600 dark:text-slate-400">
+                              {{ request.company?.email || 'N/A' }}
+                            </div>
+                          </div>
+                        </td>
+                        <td>
+                          <div class="flex flex-col">
+                            <div class="font-semibold text-slate-900 dark:text-white">
+                              {{ request.subscription_plan?.name || 'N/A' }}
+                            </div>
+                            <div class="text-sm text-slate-600 dark:text-slate-400">
+                              {{ request.subscription_plan?.formatted_price || 'N/A' }}
+                            </div>
+                          </div>
+                        </td>
+                        <td>
+                          <div class="flex flex-col text-sm">
+                            <div><strong>Name:</strong> {{ request.contact_name }}</div>
+                            <div><strong>Email:</strong> {{ request.contact_email }}</div>
+                            <div><strong>Phone:</strong> {{ request.contact_phone }}</div>
+                          </div>
+                        </td>
+                        <td>
+                          <div class="flex flex-col text-sm">
+                            <div>{{ request.city }}</div>
+                            <div class="text-slate-600 dark:text-slate-400">{{ request.country }}</div>
+                          </div>
+                        </td>
+                        <td>
+                          <p-tag
+                            [value]="request.status"
+                            [severity]="getRequestStatusSeverity(request.status)"
+                          >
+                          </p-tag>
+                        </td>
+                        <td>
+                          <span class="text-sm text-slate-600 dark:text-slate-400">
+                            {{ request.created_at | date : 'short' }}
+                          </span>
+                        </td>
+                        <td>
+                          @if (request.status === 'pending') {
+                            <div class="flex items-center gap-2">
+                              <button
+                                pButton
+                                icon="pi pi-check"
+                                class="p-button-sm p-button-success"
+                                (click)="approveRequest(request)"
+                                pTooltip="Approve Request"
+                              ></button>
+                              <button
+                                pButton
+                                icon="pi pi-times"
+                                class="p-button-sm p-button-danger"
+                                (click)="rejectRequest(request)"
+                                pTooltip="Reject Request"
+                              ></button>
+                            </div>
+                          } @else {
+                            <div class="text-sm text-slate-600 dark:text-slate-400">
+                              @if (request.reviewer) {
+                                <div>By: {{ request.reviewer.name }}</div>
+                              }
+                              @if (request.reviewed_at) {
+                                <div>{{ request.reviewed_at | date : 'short' }}</div>
+                              }
+                            </div>
+                          }
+                        </td>
+                      </tr>
+                    </ng-template>
+
+                    <ng-template pTemplate="emptymessage">
+                      <tr>
+                        <td colspan="7" class="text-center py-8">
+                          <div class="flex flex-col items-center gap-3">
+                            <i class="pi pi-inbox text-4xl text-slate-400"></i>
+                            <p class="text-slate-600 dark:text-slate-400">No subscription requests found</p>
                           </div>
                         </td>
                       </tr>
@@ -481,146 +760,250 @@
 </main>
 
 <!-- Plan Dialog -->
-<p-dialog 
-  header="{{ selectedPlan() ? 'Edit Plan' : 'Add Plan' }}" 
-  [(visible)]="showPlanDialog" 
-  [modal]="true" 
+<p-dialog
+  header="{{ selectedPlan() ? 'Edit Plan' : 'Add Plan' }}"
+  [(visible)]="showPlanDialog"
+  [modal]="true"
   [style]="{ width: '600px' }"
-  [closable]="true">
-  
+  [closable]="true"
+>
   <form [formGroup]="planForm" (ngSubmit)="savePlan()">
     <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
       <div class="form-group">
-        <label for="name" class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-2">Plan Name</label>
-        <input 
-          pInputText 
-          id="name" 
-          formControlName="name" 
+        <label for="name" class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-2"
+          >Plan Name</label
+        >
+        <input
+          pInputText
+          id="name"
+          formControlName="name"
           placeholder="e.g., Platinum"
-          class="w-full">
+          class="w-full"
+        />
       </div>
-      
+
       <div class="form-group">
-        <label for="slug" class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-2">Slug</label>
-        <input 
-          pInputText 
-          id="slug" 
-          formControlName="slug" 
+        <label for="slug" class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-2"
+          >Slug</label
+        >
+        <input
+          pInputText
+          id="slug"
+          formControlName="slug"
           placeholder="e.g., platinum"
-          class="w-full">
+          class="w-full"
+        />
       </div>
-      
+
       <div class="form-group md:col-span-2">
-        <label for="description" class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-2">Description</label>
-        <textarea 
-          pInputTextarea 
-          id="description" 
-          formControlName="description" 
+        <label
+          for="description"
+          class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-2"
+          >Description</label
+        >
+        <textarea
+          pInputTextarea
+          id="description"
+          formControlName="description"
           placeholder="Plan description..."
           rows="3"
-          class="w-full">
+          class="w-full"
+        >
         </textarea>
       </div>
-      
+
       <div class="form-group">
-        <label for="price" class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-2">Price ($)</label>
-        <p-inputNumber 
-          id="price" 
-          formControlName="price" 
-          mode="currency" 
-          currency="USD" 
-          locale="en-US"
-          class="w-full">
+        <label for="price" class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-2"
+          >Price (AED)</label
+        >
+        <p-inputNumber
+          id="price"
+          formControlName="price"
+          mode="currency"
+          currency="AED"
+          locale="en-AE"
+          class="w-full"
+        >
         </p-inputNumber>
       </div>
-      
+
       <div class="form-group">
-        <label for="priority_order" class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-2">Priority Order</label>
-        <p-inputNumber 
-          id="priority_order" 
-          formControlName="priority_order" 
-          class="w-full">
+        <label
+          for="priority_order"
+          class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-2"
+          >Priority Order</label
+        >
+        <p-inputNumber id="priority_order" formControlName="priority_order" class="w-full">
         </p-inputNumber>
       </div>
-      
+
+      @if (jobPostingRequiresSubscription()) {
       <div class="form-group">
-        <label for="job_posts_limit" class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-2">Job Posts Limit</label>
-        <p-inputNumber 
-          id="job_posts_limit" 
-          formControlName="job_posts_limit" 
-          class="w-full">
+        <label
+          for="job_posts_limit"
+          class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-2"
+          >Job Posts Limit</label
+        >
+        <p-inputNumber id="job_posts_limit" formControlName="job_posts_limit" class="w-full">
         </p-inputNumber>
+        <small class="text-slate-500">Set to 0 for unlimited</small>
       </div>
-      
+      } @else {
       <div class="form-group">
-        <label for="profile_views_limit" class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-2">Profile Views Limit</label>
-        <p-inputNumber 
-          id="profile_views_limit" 
-          formControlName="profile_views_limit" 
-          class="w-full">
-        </p-inputNumber>
+        <label class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-2"
+          >Job Posts Limit</label
+        >
+        <div
+          class="p-3 bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-lg"
+        >
+          <p class="text-sm text-blue-700 dark:text-blue-300">
+            <i class="pi pi-info-circle mr-2"></i>
+            Job posting is currently free for all companies. This field is hidden.
+          </p>
+        </div>
+        <input type="hidden" formControlName="job_posts_limit" [value]="0" />
       </div>
-      
+      }
+
       <div class="form-group">
-        <label for="cv_downloads_limit" class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-2">CV Downloads Limit</label>
-        <p-inputNumber 
-          id="cv_downloads_limit" 
-          formControlName="cv_downloads_limit" 
-          class="w-full">
+        <label
+          for="profile_views_limit"
+          class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-2"
+          >Profile Views Limit</label
+        >
+        <p-inputNumber
+          id="profile_views_limit"
+          formControlName="profile_views_limit"
+          class="w-full"
+        >
         </p-inputNumber>
+        <small class="text-slate-500">Set to 0 for unlimited</small>
       </div>
-      
+
+      <div class="form-group">
+        <label
+          for="cv_downloads_limit"
+          class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-2"
+          >CV Downloads Limit</label
+        >
+        <p-inputNumber id="cv_downloads_limit" formControlName="cv_downloads_limit" class="w-full">
+        </p-inputNumber>
+        <small class="text-slate-500">Set to 0 for unlimited</small>
+      </div>
+
+      <div class="form-group md:col-span-2">
+        <label
+          for="profile_viewing_type"
+          class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-2"
+          >Profile Viewing Type</label
+        >
+        <p-dropdown
+          id="profile_viewing_type"
+          formControlName="profile_viewing_type"
+          [options]="profileViewingTypes"
+          optionLabel="label"
+          optionValue="value"
+          placeholder="Select profile viewing type"
+          class="w-full"
+        >
+          <ng-template pTemplate="item" let-option>
+            <div class="flex flex-col py-2">
+              <span class="font-semibold">{{ option.label }}</span>
+              <span class="text-xs text-slate-500">{{ option.description }}</span>
+            </div>
+          </ng-template>
+        </p-dropdown>
+        <small class="text-slate-500">
+          <strong>Applied Workers Only:</strong> Can only view profiles of workers who applied to
+          their jobs<br />
+          <strong>All Workers:</strong> Can view all worker profiles and get WhatsApp numbers
+        </small>
+      </div>
+
+      <!-- Custom Features Field -->
+      <div class="form-group md:col-span-2">
+        <label
+          for="features"
+          class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-2"
+        >
+          Custom Features
+          <i
+            class="pi pi-info-circle ml-2 text-slate-400"
+            pTooltip="Press Enter after typing each feature"
+          ></i>
+        </label>
+        <p-chips
+          id="features"
+          formControlName="features"
+          placeholder="Type a feature and press Enter"
+          styleClass="w-full"
+          [max]="10"
+        >
+        </p-chips>
+        <small class="text-slate-500 block mt-2">
+          Add custom features that will appear on the pricing card. Examples:<br />
+          • "Unlimited Profile Views"<br />
+          • "Priority Support"<br />
+          • "Advanced Analytics"<br />
+          • "Dedicated Account Manager"
+        </small>
+      </div>
+
       <div class="form-group md:col-span-2">
         <div class="flex items-center gap-2">
-          <p-checkbox 
-            id="is_active" 
-            formControlName="is_active">
-          </p-checkbox>
-          <label for="is_active" class="text-sm font-medium text-slate-700 dark:text-slate-300">Active</label>
+          <p-checkbox id="is_active" formControlName="is_active"> </p-checkbox>
+          <label for="is_active" class="text-sm font-medium text-slate-700 dark:text-slate-300"
+            >Active</label
+          >
         </div>
       </div>
     </div>
-    
+
     <div class="flex justify-end gap-3 mt-6">
-      <button 
-        pButton 
-        type="button" 
-        label="Cancel" 
+      <button
+        pButton
+        type="button"
+        label="Cancel"
         class="p-button-text"
-        (click)="showPlanDialog.set(false)">
-      </button>
-      <button 
-        pButton 
-        type="submit" 
-        label="{{ selectedPlan() ? 'Update' : 'Create' }}" 
-        [disabled]="planForm.invalid">
-      </button>
+        (click)="showPlanDialog.set(false)"
+      ></button>
+      <button
+        pButton
+        type="submit"
+        label="{{ selectedPlan() ? 'Update' : 'Create' }}"
+        [disabled]="planForm.invalid"
+      ></button>
     </div>
   </form>
 </p-dialog>
 
 <!-- Subscription Dialog -->
-<p-dialog 
-  header="{{ selectedSubscription() ? 'Edit Subscription' : 'Add Subscription' }}" 
-  [(visible)]="showSubscriptionDialog" 
-  [modal]="true" 
+<p-dialog
+  header="{{ selectedSubscription() ? 'Edit Subscription' : 'Add Subscription' }}"
+  [(visible)]="showSubscriptionDialog"
+  [modal]="true"
   [style]="{ width: '600px' }"
-  [closable]="true">
-  
+  [closable]="true"
+>
   <form [formGroup]="subscriptionForm" (ngSubmit)="saveSubscription()">
     <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
       <div class="form-group">
-        <label for="company_id" class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-2">Company</label>
-        <p-dropdown 
-          id="company_id" 
-          formControlName="company_id" 
+        <label
+          for="company_id"
+          class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-2"
+          >Company</label
+        >
+        <p-dropdown
+          id="company_id"
+          formControlName="company_id"
           [options]="companies()"
           optionLabel="name"
           optionValue="id"
           placeholder="Select a company"
           [filter]="true"
           filterBy="name"
-          class="w-full">
+          class="w-full"
+        >
           <ng-template pTemplate="selectedItem" let-selectedOption>
             <div class="flex items-center gap-2" *ngIf="selectedOption">
               <span>{{ selectedOption.name }}</span>
@@ -634,19 +1017,24 @@
           </ng-template>
         </p-dropdown>
       </div>
-      
+
       <div class="form-group">
-        <label for="company_subscription_plan_id" class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-2">Subscription Plan</label>
-        <p-dropdown 
-          id="company_subscription_plan_id" 
-          formControlName="company_subscription_plan_id" 
+        <label
+          for="company_subscription_plan_id"
+          class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-2"
+          >Subscription Plan</label
+        >
+        <p-dropdown
+          id="company_subscription_plan_id"
+          formControlName="company_subscription_plan_id"
           [options]="plans()"
           optionLabel="name"
           optionValue="id"
           placeholder="Select a plan"
           [filter]="true"
           filterBy="name"
-          class="w-full">
+          class="w-full"
+        >
           <ng-template pTemplate="selectedItem" let-selectedOption>
             <div class="flex items-center gap-2" *ngIf="selectedOption">
               <span>{{ selectedOption.name }}</span>
@@ -656,37 +1044,42 @@
           <ng-template pTemplate="item" let-plan>
             <div class="flex flex-col">
               <span class="font-semibold">{{ plan.name }}</span>
-              <span class="text-xs text-slate-500">{{ plan.formatted_price }} - {{ plan.job_posts_limit }} jobs, {{ plan.profile_views_limit }} views</span>
+              <span class="text-xs text-slate-500"
+                >{{ plan.formatted_price }} - {{ plan.job_posts_limit }} jobs,
+                {{ plan.profile_views_limit }} views</span
+              >
             </div>
           </ng-template>
         </p-dropdown>
       </div>
-      
+
       <div class="form-group">
-        <label for="starts_at" class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-2">Start Date</label>
-        <input 
-          pInputText 
-          type="date"
-          id="starts_at" 
-          formControlName="starts_at" 
-          class="w-full">
+        <label
+          for="starts_at"
+          class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-2"
+          >Start Date</label
+        >
+        <input pInputText type="date" id="starts_at" formControlName="starts_at" class="w-full" />
       </div>
-      
+
       <div class="form-group">
-        <label for="expires_at" class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-2">Expiry Date</label>
-        <input 
-          pInputText 
-          type="date"
-          id="expires_at" 
-          formControlName="expires_at" 
-          class="w-full">
+        <label
+          for="expires_at"
+          class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-2"
+          >Expiry Date</label
+        >
+        <input pInputText type="date" id="expires_at" formControlName="expires_at" class="w-full" />
       </div>
-      
+
       <div class="form-group">
-        <label for="status" class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-2">Status</label>
-        <p-dropdown 
-          id="status" 
-          formControlName="status" 
+        <label
+          for="status"
+          class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-2"
+          >Status</label
+        >
+        <p-dropdown
+          id="status"
+          formControlName="status"
           [options]="[
             { label: 'Active', value: 'active' },
             { label: 'Expired', value: 'expired' },
@@ -694,127 +1087,162 @@
           ]"
           optionLabel="label"
           optionValue="value"
-          class="w-full">
+          class="w-full"
+        >
         </p-dropdown>
       </div>
-      
+
       <div class="form-group">
-        <label for="amount_paid" class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-2">Amount Paid ($)</label>
-        <p-inputNumber 
-          id="amount_paid" 
-          formControlName="amount_paid" 
-          mode="currency" 
-          currency="USD" 
+        <label
+          for="amount_paid"
+          class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-2"
+          >Amount Paid ($)</label
+        >
+        <p-inputNumber
+          id="amount_paid"
+          formControlName="amount_paid"
+          mode="currency"
+          currency="USD"
           locale="en-US"
-          class="w-full">
+          class="w-full"
+        >
         </p-inputNumber>
       </div>
-      
+
       <div class="form-group">
-        <label for="payment_method" class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-2">Payment Method</label>
-        <input 
-          pInputText 
-          id="payment_method" 
-          formControlName="payment_method" 
+        <label
+          for="payment_method"
+          class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-2"
+          >Payment Method</label
+        >
+        <input
+          pInputText
+          id="payment_method"
+          formControlName="payment_method"
           placeholder="e.g., Credit Card"
-          class="w-full">
+          class="w-full"
+        />
       </div>
-      
+
       <div class="form-group">
-        <label for="transaction_id" class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-2">Transaction ID</label>
-        <input 
-          pInputText 
-          id="transaction_id" 
-          formControlName="transaction_id" 
+        <label
+          for="transaction_id"
+          class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-2"
+          >Transaction ID</label
+        >
+        <input
+          pInputText
+          id="transaction_id"
+          formControlName="transaction_id"
           placeholder="Transaction ID"
-          class="w-full">
+          class="w-full"
+        />
       </div>
-      
+
       <div class="form-group md:col-span-2">
-        <label for="cancellation_reason" class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-2">Cancellation Reason</label>
-        <textarea 
-          pInputTextarea 
-          id="cancellation_reason" 
-          formControlName="cancellation_reason" 
+        <label
+          for="cancellation_reason"
+          class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-2"
+          >Cancellation Reason</label
+        >
+        <textarea
+          pInputTextarea
+          id="cancellation_reason"
+          formControlName="cancellation_reason"
           placeholder="Reason for cancellation..."
           rows="3"
-          class="w-full">
+          class="w-full"
+        >
         </textarea>
       </div>
     </div>
-    
+
     <div class="flex justify-end gap-3 mt-6">
-      <button 
-        pButton 
-        type="button" 
-        label="Cancel" 
+      <button
+        pButton
+        type="button"
+        label="Cancel"
         class="p-button-text"
-        (click)="showSubscriptionDialog.set(false)">
-      </button>
-      <button 
-        pButton 
-        type="submit" 
-        label="{{ selectedSubscription() ? 'Update' : 'Create' }}" 
-        [disabled]="subscriptionForm.invalid">
-      </button>
+        (click)="showSubscriptionDialog.set(false)"
+      ></button>
+      <button
+        pButton
+        type="submit"
+        label="{{ selectedSubscription() ? 'Update' : 'Create' }}"
+        [disabled]="subscriptionForm.invalid"
+      ></button>
     </div>
   </form>
 </p-dialog>
 
 <!-- Plan Stats Dialog -->
-<p-dialog 
-  header="Plan Statistics" 
-  [(visible)]="showPlanStatsDialog" 
-  [modal]="true" 
+<p-dialog
+  header="Plan Statistics"
+  [(visible)]="showPlanStatsDialog"
+  [modal]="true"
   [style]="{ width: '500px' }"
-  [closable]="true">
-  
+  [closable]="true"
+>
   <div class="space-y-4">
     <div class="grid grid-cols-2 gap-4">
       <div class="text-center p-4 bg-blue-50 dark:bg-blue-900 rounded-lg">
-        <div class="text-2xl font-bold text-blue-600 dark:text-blue-400">{{ planStats().total }}</div>
+        <div class="text-2xl font-bold text-blue-600 dark:text-blue-400">
+          {{ planStats().total }}
+        </div>
         <div class="text-sm text-blue-600 dark:text-blue-400">Total Plans</div>
       </div>
       <div class="text-center p-4 bg-green-50 dark:bg-green-900 rounded-lg">
-        <div class="text-2xl font-bold text-green-600 dark:text-green-400">{{ planStats().active }}</div>
+        <div class="text-2xl font-bold text-green-600 dark:text-green-400">
+          {{ planStats().active }}
+        </div>
         <div class="text-sm text-green-600 dark:text-green-400">Active Plans</div>
       </div>
     </div>
-    
+
     <div class="text-center p-4 bg-orange-50 dark:bg-orange-900 rounded-lg">
-      <div class="text-2xl font-bold text-orange-600 dark:text-orange-400">{{ planStats().inactive }}</div>
+      <div class="text-2xl font-bold text-orange-600 dark:text-orange-400">
+        {{ planStats().inactive }}
+      </div>
       <div class="text-sm text-orange-600 dark:text-orange-400">Inactive Plans</div>
     </div>
   </div>
 </p-dialog>
 
 <!-- Subscription Stats Dialog -->
-<p-dialog 
-  header="Subscription Statistics" 
-  [(visible)]="showSubscriptionStatsDialog" 
-  [modal]="true" 
+<p-dialog
+  header="Subscription Statistics"
+  [(visible)]="showSubscriptionStatsDialog"
+  [modal]="true"
   [style]="{ width: '500px' }"
-  [closable]="true">
-  
+  [closable]="true"
+>
   <div class="space-y-4">
     <div class="grid grid-cols-2 gap-4">
       <div class="text-center p-4 bg-blue-50 dark:bg-blue-900 rounded-lg">
-        <div class="text-2xl font-bold text-blue-600 dark:text-blue-400">{{ subscriptionStats().total }}</div>
+        <div class="text-2xl font-bold text-blue-600 dark:text-blue-400">
+          {{ subscriptionStats().total }}
+        </div>
         <div class="text-sm text-blue-600 dark:text-blue-400">Total Subscriptions</div>
       </div>
       <div class="text-center p-4 bg-green-50 dark:bg-green-900 rounded-lg">
-        <div class="text-2xl font-bold text-green-600 dark:text-green-400">{{ subscriptionStats().active }}</div>
+        <div class="text-2xl font-bold text-green-600 dark:text-green-400">
+          {{ subscriptionStats().active }}
+        </div>
         <div class="text-sm text-green-600 dark:text-green-400">Active Subscriptions</div>
       </div>
     </div>
-    
+
     <div class="grid grid-cols-2 gap-4">
       <div class="text-center p-4 bg-orange-50 dark:bg-orange-900 rounded-lg">
-        <div class="text-2xl font-bold text-orange-600 dark:text-orange-400">{{ subscriptionStats().expired }}</div>
+        <div class="text-2xl font-bold text-orange-600 dark:text-orange-400">
+          {{ subscriptionStats().expired }}
+        </div>
         <div class="text-sm text-orange-600 dark:text-orange-400">Expired</div>
       </div>
       <div class="text-center p-4 bg-red-50 dark:bg-red-900 rounded-lg">
-        <div class="text-2xl font-bold text-red-600 dark:text-red-400">{{ subscriptionStats().cancelled }}</div>
+        <div class="text-2xl font-bold text-red-600 dark:text-red-400">
+          {{ subscriptionStats().cancelled }}
+        </div>
         <div class="text-sm text-red-600 dark:text-red-400">Cancelled</div>
       </div>
     </div>

@@ -13,6 +13,7 @@ export interface CompanySubscriptionPlan {
   plan_type: string;
   plan_color: string;
   features: string[];
+  profile_viewing_type?: 'applied_only' | 'all_workers';
   created_at: string;
   updated_at: string;
 }
@@ -170,7 +171,7 @@ export interface UpdateCompanySubscriptionPlanLimitsRequest {
 }
 
 export interface CheckPermissionRequest {
-  action: 'post_job' | 'view_profile' | 'download_cv';
+  action: 'post_job' | 'view_profile' | 'view_worker_profile' | 'contact_worker' | 'view_applications' | 'download_cv';
   worker_id?: number;
 }
 

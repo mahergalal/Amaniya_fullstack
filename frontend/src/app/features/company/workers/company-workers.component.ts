@@ -116,6 +116,7 @@ export class CompanyWorkersComponent implements OnInit, AfterViewInit, OnDestroy
   error = signal<string | null>(null);
   totalWorkers = signal<number>(0);
   canViewProfiles = signal<boolean>(true);
+  workerPermissions = signal<Map<number, { canContact: boolean; canView: boolean }>>(new Map());
 
   // Pagination
   currentPage = signal<number>(1);
@@ -774,21 +775,47 @@ export class CompanyWorkersComponent implements OnInit, AfterViewInit, OnDestroy
   }
 
   contactViaWhatsApp(worker: WorkerProfile, event: Event): void {
-    console.log('CompanyWorkers - contactViaWhatsApp called');
-    console.log('CompanyWorkers - canViewProfiles value:', this.canViewProfiles());
+    event.stopPropagation();
     
-    if (!this.canViewProfiles()) {
-      console.log('CompanyWorkers - Profile view limit reached, showing toast');
+    const workerId = worker.user_id || worker.id;
+    if (!workerId) {
       this.messageService.add({ 
-        severity: 'warn', 
-        summary: 'Limit reached', 
-        detail: 'Profile view limit reached',
+        severity: 'error', 
+        summary: 'Error', 
+        detail: 'Worker ID not found',
         life: 5000 
       });
       return;
     }
-    console.log('WhatsApp contact initiated for worker:', worker);
-    
+
+    // Check permission to contact this worker
+    this.subscriptionPermissionService.canContactWorker(workerId).subscribe({
+      next: (canContact) => {
+        if (!canContact) {
+          this.messageService.add({ 
+            severity: 'warn', 
+            summary: 'Subscription Required', 
+            detail: 'You are not subscribed to a higher plan. Please upgrade your subscription to access this feature.',
+            life: 5000 
+          });
+          return;
+        }
+        
+        // Permission granted, proceed with WhatsApp contact
+        this.openWhatsAppContact(worker, event);
+      },
+      error: () => {
+        this.messageService.add({ 
+          severity: 'error', 
+          summary: 'Error', 
+          detail: 'Failed to check permissions',
+          life: 5000 
+        });
+      }
+    });
+  }
+
+  private openWhatsAppContact(worker: WorkerProfile, event: Event): void {
     // Get worker's phone number with country code
     const countryCode = worker.phone_country_code || '';
     const phoneNumber = worker.phone_number || '';
@@ -1162,25 +1189,60 @@ export class CompanyWorkersComponent implements OnInit, AfterViewInit, OnDestroy
 
   // Navigate to worker profile view
   viewProfile(worker: WorkerProfile): void {
-    console.log('CompanyWorkers - viewProfile called');
-    console.log('CompanyWorkers - canViewProfiles value:', this.canViewProfiles());
-    
-    if (!this.canViewProfiles()) {
-      console.log('CompanyWorkers - Profile view limit reached, showing toast');
+    const workerId = worker.user_id || worker.id;
+    if (!workerId) {
       this.messageService.add({ 
-        severity: 'warn', 
-        summary: 'Limit reached', 
-        detail: 'Profile view limit reached',
+        severity: 'error', 
+        summary: 'Error', 
+        detail: 'Worker ID not found',
         life: 5000 
       });
       return;
     }
-    console.log('View Profile clicked for worker:', worker);
-    if (worker.id) {
-      this.router.navigate(['/company/workers/view', worker.id]);
+
+    // Check permission to view this specific worker profile
+    console.log('Checking permission for worker:', { workerId, workerUserId: worker.user_id, workerProfileId: worker.id });
+    this.subscriptionPermissionService.canViewWorkerProfile(workerId).subscribe({
+      next: (canView) => {
+        console.log('Permission check result:', canView);
+        if (!canView) {
+          this.messageService.add({ 
+            severity: 'warn', 
+            summary: 'Subscription Required', 
+            detail: 'You are not subscribed to a higher plan. Please upgrade your subscription to access this feature.',
+            life: 5000 
+          });
+          return;
+        }
+        
+        // Permission granted, navigate to profile
+        this.navigateToProfile(worker);
+      },
+      error: (error) => {
+        console.error('Permission check error:', error);
+        this.messageService.add({ 
+          severity: 'error', 
+          summary: 'Error', 
+          detail: 'Failed to check permissions',
+          life: 5000 
+        });
+      }
+    });
+  }
+
+  private navigateToProfile(worker: WorkerProfile): void {
+    // Use profile ID (worker.id) for navigation, not user_id
+    // The backend route expects a profile ID, not a user ID
+    const profileId = worker.id;
+    if (profileId) {
+      this.router.navigate(['/company/workers/view', profileId]);
     } else {
-      console.error('Worker ID not available');
-      alert('Unable to view profile: Worker ID not available');
+      this.messageService.add({ 
+        severity: 'error', 
+        summary: 'Error', 
+        detail: 'Worker profile ID not available',
+        life: 5000 
+      });
     }
   }
 

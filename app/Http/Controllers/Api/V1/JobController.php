@@ -180,11 +180,14 @@ class JobController extends BaseController
             $dto = CreateJobDTO::fromArray($request->validated());
             $job = $this->jobService->createJob($dto);
 
-            // Record job posting usage (middleware already checked subscription)
+            // Record job posting usage (only if subscription is required)
             $companyId = $request->input('company_id');
             if ($companyId) {
-                $subscriptionService = app(\App\Application\Services\CompanySubscriptionService::class);
-                $subscriptionService->recordJobPost($companyId);
+                $requiresSubscription = \App\Models\SystemSetting::companyJobPostingRequiresSubscription();
+                if ($requiresSubscription) {
+                    $subscriptionService = app(\App\Application\Services\CompanySubscriptionService::class);
+                    $subscriptionService->recordJobPost($companyId);
+                }
             }
 
             // Load relationships for the event

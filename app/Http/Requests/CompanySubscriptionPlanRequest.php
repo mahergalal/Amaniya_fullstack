@@ -26,13 +26,14 @@ class CompanySubscriptionPlanRequest extends FormRequest
             'slug' => 'required|string|max:255|unique:company_subscription_plans,slug',
             'description' => 'nullable|string',
             'price' => 'required|numeric|min:0',
-            'job_posts_limit' => 'required|integer|min:0',
+            'job_posts_limit' => 'nullable|integer|min:0',
             'profile_views_limit' => 'required|integer|min:0',
             'cv_downloads_limit' => 'required|integer|min:0',
             'priority_order' => 'integer|min:0',
             'is_active' => 'boolean',
             'features' => 'nullable|array',
-            'features.*' => 'string'
+            'features.*' => 'string',
+            'profile_viewing_type' => 'nullable|in:applied_only,all_workers'
         ];
 
         // For updates, make slug unique except for current record
