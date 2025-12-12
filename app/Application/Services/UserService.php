@@ -73,9 +73,26 @@ class UserService implements UserServiceInterface
     public function createUser(array $data): User
     {
         $user = $this->userRepository->create($data);
+        
+        // Assign role if provided
         if (!empty($data['role'])) {
-            $user->syncRoles([$data['role']]);
+            try {
+                // Check if role exists, if not create it
+                $role = \Spatie\Permission\Models\Role::firstOrCreate(
+                    ['name' => $data['role']],
+                    ['guard_name' => 'web']
+                );
+                $user->syncRoles([$data['role']]);
+            } catch (\Exception $e) {
+                \Log::error('Failed to assign role to user', [
+                    'user_id' => $user->id,
+                    'role' => $data['role'],
+                    'error' => $e->getMessage()
+                ]);
+                // Continue without role assignment rather than failing completely
+            }
         }
+        
         return $user->fresh();
     }
 

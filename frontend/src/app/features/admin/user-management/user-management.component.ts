@@ -524,11 +524,26 @@ export class UserManagementComponent implements OnInit {
       
       this.closeUserDialog();
       await this.loadUserStats(); // Only reload stats, not the entire user list
-    } catch (error) {
+    } catch (error: any) {
+      // Extract specific error message from the response
+      let errorMessage = 'Failed to save user';
+      
+      // The error interceptor wraps the error, so check error.message first
+      if (error?.message && typeof error.message === 'string' && !error.message.includes('Http failure response')) {
+        errorMessage = error.message;
+      } else if (error?.error?.message) {
+        errorMessage = error.error.message;
+      } else if (error?.error?.errors) {
+        // Handle Laravel validation errors
+        const errors = error.error.errors;
+        const errorMessages = Object.values(errors).flat();
+        errorMessage = errorMessages.join(', ');
+      }
+      
       this.messageService.add({
         severity: 'error',
         summary: 'Error',
-        detail: 'Failed to save user'
+        detail: errorMessage
       });
     } finally {
       this.isLoading.set(false);

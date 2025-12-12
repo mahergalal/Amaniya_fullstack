@@ -1,394 +1,345 @@
 <app-header></app-header>
-<main class="min-h-screen bg-gradient-to-br from-slate-50 via-white to-slate-100 dark:from-slate-900 dark:via-slate-800 dark:to-slate-900">
-  <!-- Modern Hero Section -->
-  <section class="relative overflow-hidden">
-    <!-- Background Pattern -->
-    <div class="absolute inset-0 bg-gradient-to-br from-aman-primary/10 via-transparent to-aman-accent/10 dark:from-aman-primary/20 dark:to-aman-accent/20"></div>
-    <div class="absolute inset-0 bg-pattern opacity-40"></div>
-    
-    <div class="relative z-10 container mx-auto px-6 py-16">
-      <div class="max-w-7xl mx-auto">
-        <!-- Header Content -->
-        <div class="text-center mb-12">
-          <div class="inline-flex items-center gap-3 mb-6">
-            <div class="w-16 h-16 bg-gradient-to-br from-aman-primary to-aman-accent rounded-2xl flex items-center justify-center shadow-lg">
-              <i class="pi pi-shield text-2xl text-white"></i>
-            </div>
-            <div class="text-left">
-              <h1 class="text-4xl md:text-5xl font-bold bg-gradient-to-r from-slate-900 to-slate-700 dark:from-white dark:to-slate-300 bg-clip-text text-transparent">
-                Super Admin Portal
-              </h1>
-              <p class="text-slate-600 dark:text-slate-400 text-lg">
-                System Administration & User Management
-              </p>
-            </div>
+<main class="min-h-screen bg-gradient-to-br from-gray-50 via-white to-gray-100 dark:from-gray-900 dark:via-gray-900 dark:to-slate-900">
+  
+  <!-- Compact Modern Header Bar -->
+  <section class="bg-white dark:bg-gray-800 border-b border-gray-200 dark:border-gray-700 shadow-sm">
+    <div class="container mx-auto px-6 py-6">
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-4">
+          <div class="w-14 h-14 bg-gradient-to-br from-red-500 to-red-600 rounded-xl flex items-center justify-center shadow-lg">
+            <i class="pi pi-shield text-2xl text-white"></i>
           </div>
-          
-          <div class="max-w-3xl mx-auto">
-            <p class="text-xl text-slate-700 dark:text-slate-300 mb-6">
-              Welcome back, <span class="font-semibold text-aman-primary">{{ getFullName() }}</span>! 
-              Manage users, roles, permissions, and system configurations with advanced tools.
-            </p>
-            
-            <!-- Status Indicators -->
-            <div class="flex flex-wrap justify-center gap-4 mb-8">
-              <div class="flex items-center gap-2 px-4 py-2 bg-white/80 dark:bg-slate-800/80 backdrop-blur-sm rounded-full border border-slate-200 dark:border-slate-700">
-                <div class="w-2 h-2 rounded-full" [class]="isUsingMockData() ? 'bg-amber-500' : 'bg-green-500'"></div>
-                <span class="text-sm font-medium text-slate-700 dark:text-slate-300">
-                  {{ isUsingMockData() ? 'Demo Mode' : 'Live System' }}
-                </span>
-              </div>
-              <div class="flex items-center gap-2 px-4 py-2 bg-white/80 dark:bg-slate-800/80 backdrop-blur-sm rounded-full border border-slate-200 dark:border-slate-700">
-                <i class="pi pi-users text-aman-primary"></i>
-                <span class="text-sm font-medium text-slate-700 dark:text-slate-300">
-                  {{ userStats().total }} Total Users
-                </span>
-              </div>
-              <div class="flex items-center gap-2 px-4 py-2 bg-white/80 dark:bg-slate-800/80 backdrop-blur-sm rounded-full border border-slate-200 dark:border-slate-700">
-                <i class="pi pi-clock text-blue-500"></i>
-                <span class="text-sm font-medium text-slate-700 dark:text-slate-300">
-                  Last Updated: {{ getLastUpdateTime() }}
-                </span>
-              </div>
-            </div>
+          <div>
+            <h1 class="text-2xl font-bold text-gray-900 dark:text-white">Super Admin Dashboard</h1>
+            <p class="text-sm text-gray-600 dark:text-gray-400">Welcome back, <span class="font-semibold text-red-600 dark:text-red-400">{{ getFullName() }}</span></p>
           </div>
         </div>
-
-        <!-- Quick Action Cards -->
-        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-12">
-          <div class="group cursor-pointer" (click)="navigateToUserManagement()">
-            <div class="bg-white/80 dark:bg-slate-800/80 backdrop-blur-sm rounded-2xl p-6 border border-slate-200 dark:border-slate-700 hover:border-aman-primary/50 transition-all duration-300 hover:shadow-xl hover:-translate-y-1">
-              <div class="flex items-center justify-between mb-4">
-                <div class="w-12 h-12 bg-gradient-to-br from-blue-500 to-blue-600 rounded-xl flex items-center justify-center">
-                  <i class="pi pi-users text-white text-xl"></i>
-                </div>
-                <i class="pi pi-arrow-right text-slate-400 group-hover:text-aman-primary transition-colors"></i>
-              </div>
-              <h3 class="font-semibold text-slate-900 dark:text-white mb-2">User Management</h3>
-              <p class="text-sm text-slate-600 dark:text-slate-400">Manage users, roles, and permissions</p>
-            </div>
+        
+        <!-- Status Badges -->
+        <div class="flex items-center gap-3">
+          <div class="flex items-center gap-2 px-3 py-1.5 bg-gray-100 dark:bg-gray-700 rounded-lg">
+            <div class="w-2 h-2 rounded-full animate-pulse" [class]="isUsingMockData() ? 'bg-amber-500' : 'bg-green-500'"></div>
+            <span class="text-xs font-medium text-gray-700 dark:text-gray-300">
+              {{ isUsingMockData() ? 'Demo Mode' : 'Live' }}
+            </span>
           </div>
-
-          <div class="group cursor-pointer" (click)="navigateToRBAC()">
-            <div class="bg-white/80 dark:bg-slate-800/80 backdrop-blur-sm rounded-2xl p-6 border border-slate-200 dark:border-slate-700 hover:border-aman-primary/50 transition-all duration-300 hover:shadow-xl hover:-translate-y-1">
-              <div class="flex items-center justify-between mb-4">
-                <div class="w-12 h-12 bg-gradient-to-br from-purple-500 to-purple-600 rounded-xl flex items-center justify-center">
-                  <i class="pi pi-shield text-white text-xl"></i>
-                </div>
-                <i class="pi pi-arrow-right text-slate-400 group-hover:text-aman-primary transition-colors"></i>
-              </div>
-              <h3 class="font-semibold text-slate-900 dark:text-white mb-2">RBAC System</h3>
-              <p class="text-sm text-slate-600 dark:text-slate-400">Role-based access control management</p>
-            </div>
-          </div>
-
-          <div class="group cursor-pointer" (click)="openSystemSettings()">
-            <div class="bg-white/80 dark:bg-slate-800/80 backdrop-blur-sm rounded-2xl p-6 border border-slate-200 dark:border-slate-700 hover:border-aman-primary/50 transition-all duration-300 hover:shadow-xl hover:-translate-y-1">
-              <div class="flex items-center justify-between mb-4">
-                <div class="w-12 h-12 bg-gradient-to-br from-emerald-500 to-emerald-600 rounded-xl flex items-center justify-center">
-                  <i class="pi pi-cog text-white text-xl"></i>
-                </div>
-                <i class="pi pi-arrow-right text-slate-400 group-hover:text-aman-primary transition-colors"></i>
-              </div>
-              <h3 class="font-semibold text-slate-900 dark:text-white mb-2">System Settings</h3>
-              <p class="text-sm text-slate-600 dark:text-slate-400">Configure system parameters</p>
-            </div>
-          </div>
-
-          <div class="group cursor-pointer" (click)="openSubscriptionManagement()">
-            <div class="bg-white/80 dark:bg-slate-800/80 backdrop-blur-sm rounded-2xl p-6 border border-slate-200 dark:border-slate-700 hover:border-aman-primary/50 transition-all duration-300 hover:shadow-xl hover:-translate-y-1">
-              <div class="flex items-center justify-between mb-4">
-                <div class="w-12 h-12 bg-gradient-to-br from-amber-500 to-amber-600 rounded-xl flex items-center justify-center">
-                  <i class="pi pi-star text-white text-xl"></i>
-                </div>
-                <i class="pi pi-arrow-right text-slate-400 group-hover:text-aman-primary transition-colors"></i>
-              </div>
-              <h3 class="font-semibold text-slate-900 dark:text-white mb-2">Worker Subscriptions</h3>
-              <p class="text-sm text-slate-600 dark:text-slate-400">Manage worker subscription plans</p>
-            </div>
-          </div>
-
-          <div class="group cursor-pointer" (click)="openCompanySubscriptionManagement()">
-            <div class="bg-white/80 dark:bg-slate-800/80 backdrop-blur-sm rounded-2xl p-6 border border-slate-200 dark:border-slate-700 hover:border-aman-primary/50 transition-all duration-300 hover:shadow-xl hover:-translate-y-1">
-              <div class="flex items-center justify-between mb-4">
-                <div class="w-12 h-12 bg-gradient-to-br from-indigo-500 to-indigo-600 rounded-xl flex items-center justify-center">
-                  <i class="pi pi-building text-white text-xl"></i>
-                </div>
-                <i class="pi pi-arrow-right text-slate-400 group-hover:text-aman-primary transition-colors"></i>
-              </div>
-              <h3 class="font-semibold text-slate-900 dark:text-white mb-2">Company Subscriptions</h3>
-              <p class="text-sm text-slate-600 dark:text-slate-400">Manage company subscription plans</p>
-            </div>
+          <div class="flex items-center gap-2 px-3 py-1.5 bg-gray-100 dark:bg-gray-700 rounded-lg">
+            <i class="pi pi-clock text-xs text-gray-500 dark:text-gray-400"></i>
+            <span class="text-xs font-medium text-gray-700 dark:text-gray-300">{{ getLastUpdateTime() }}</span>
           </div>
         </div>
       </div>
     </div>
   </section>
 
-  <!-- Dashboard Content -->
-  <section class="py-12">
-    <div class="container mx-auto px-6">
-      <div class="max-w-7xl mx-auto">
+  <!-- Main Dashboard Content -->
+  <div class="container mx-auto px-6 py-8">
+    <div class="max-w-7xl mx-auto space-y-8">
+      
+      <!-- Enhanced Statistics Grid -->
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+        <!-- Total Users Card -->
+        <div class="group relative bg-white dark:bg-gray-800 rounded-2xl p-6 shadow-sm hover:shadow-xl transition-all duration-300 border border-gray-100 dark:border-gray-700 overflow-hidden">
+          <div class="absolute top-0 right-0 w-32 h-32 bg-gradient-to-br from-blue-500/10 to-blue-600/5 rounded-full -mr-16 -mt-16 group-hover:scale-150 transition-transform duration-500"></div>
+          <div class="relative">
+            <div class="flex items-center justify-between mb-4">
+              <div class="w-12 h-12 bg-gradient-to-br from-blue-500 to-blue-600 rounded-xl flex items-center justify-center shadow-lg shadow-blue-500/30">
+                <i class="pi pi-users text-white text-xl"></i>
+              </div>
+              <span class="text-xs font-semibold text-blue-600 dark:text-blue-400 bg-blue-50 dark:bg-blue-900/30 px-2 py-1 rounded-full">ALL</span>
+            </div>
+            <div class="space-y-1">
+              <p class="text-sm font-medium text-gray-600 dark:text-gray-400">Total Users</p>
+              <p class="text-3xl font-bold text-gray-900 dark:text-white">{{ userStats().total }}</p>
+              <p class="text-xs text-gray-500 dark:text-gray-500">Registered accounts</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Active Users Card -->
+        <div class="group relative bg-white dark:bg-gray-800 rounded-2xl p-6 shadow-sm hover:shadow-xl transition-all duration-300 border border-gray-100 dark:border-gray-700 overflow-hidden">
+          <div class="absolute top-0 right-0 w-32 h-32 bg-gradient-to-br from-emerald-500/10 to-emerald-600/5 rounded-full -mr-16 -mt-16 group-hover:scale-150 transition-transform duration-500"></div>
+          <div class="relative">
+            <div class="flex items-center justify-between mb-4">
+              <div class="w-12 h-12 bg-gradient-to-br from-emerald-500 to-emerald-600 rounded-xl flex items-center justify-center shadow-lg shadow-emerald-500/30">
+                <i class="pi pi-check-circle text-white text-xl"></i>
+              </div>
+              <span class="text-xs font-semibold text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-900/30 px-2 py-1 rounded-full">{{ getActivePercentage() }}%</span>
+            </div>
+            <div class="space-y-1">
+              <p class="text-sm font-medium text-gray-600 dark:text-gray-400">Active Users</p>
+              <p class="text-3xl font-bold text-gray-900 dark:text-white">{{ userStats().active }}</p>
+              <div class="w-full bg-gray-200 dark:bg-gray-700 rounded-full h-1.5 mt-2">
+                <div class="bg-gradient-to-r from-emerald-500 to-emerald-600 h-1.5 rounded-full transition-all duration-500" [style.width.%]="getActivePercentage()"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Inactive Users Card -->
+        <div class="group relative bg-white dark:bg-gray-800 rounded-2xl p-6 shadow-sm hover:shadow-xl transition-all duration-300 border border-gray-100 dark:border-gray-700 overflow-hidden">
+          <div class="absolute top-0 right-0 w-32 h-32 bg-gradient-to-br from-amber-500/10 to-amber-600/5 rounded-full -mr-16 -mt-16 group-hover:scale-150 transition-transform duration-500"></div>
+          <div class="relative">
+            <div class="flex items-center justify-between mb-4">
+              <div class="w-12 h-12 bg-gradient-to-br from-amber-500 to-amber-600 rounded-xl flex items-center justify-center shadow-lg shadow-amber-500/30">
+                <i class="pi pi-clock text-white text-xl"></i>
+              </div>
+              <span class="text-xs font-semibold text-amber-600 dark:text-amber-400 bg-amber-50 dark:bg-amber-900/30 px-2 py-1 rounded-full">PENDING</span>
+            </div>
+            <div class="space-y-1">
+              <p class="text-sm font-medium text-gray-600 dark:text-gray-400">Inactive Users</p>
+              <p class="text-3xl font-bold text-gray-900 dark:text-white">{{ userStats().inactive }}</p>
+              <p class="text-xs text-gray-500 dark:text-gray-500">Awaiting verification</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Super Admins Card -->
+        <div class="group relative bg-white dark:bg-gray-800 rounded-2xl p-6 shadow-sm hover:shadow-xl transition-all duration-300 border border-gray-100 dark:border-gray-700 overflow-hidden">
+          <div class="absolute top-0 right-0 w-32 h-32 bg-gradient-to-br from-red-500/10 to-red-600/5 rounded-full -mr-16 -mt-16 group-hover:scale-150 transition-transform duration-500"></div>
+          <div class="relative">
+            <div class="flex items-center justify-between mb-4">
+              <div class="w-12 h-12 bg-gradient-to-br from-red-500 to-red-600 rounded-xl flex items-center justify-center shadow-lg shadow-red-500/30">
+                <i class="pi pi-shield text-white text-xl"></i>
+              </div>
+              <span class="text-xs font-semibold text-red-600 dark:text-red-400 bg-red-50 dark:bg-red-900/30 px-2 py-1 rounded-full">ADMIN</span>
+            </div>
+            <div class="space-y-1">
+              <p class="text-sm font-medium text-gray-600 dark:text-gray-400">Super Admins</p>
+              <p class="text-3xl font-bold text-gray-900 dark:text-white">{{ userStats().byRole.super_admin }}</p>
+              <p class="text-xs text-gray-500 dark:text-gray-500">System administrators</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Quick Actions Section -->
+      <div class="bg-white dark:bg-gray-800 rounded-2xl p-6 shadow-sm border border-gray-100 dark:border-gray-700">
+        <div class="flex items-center justify-between mb-6">
+          <div>
+            <h2 class="text-lg font-bold text-gray-900 dark:text-white">Quick Actions</h2>
+            <p class="text-sm text-gray-600 dark:text-gray-400">Manage your system efficiently</p>
+          </div>
+        </div>
         
-        <!-- Modern Statistics Cards -->
-        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-12">
-          <!-- Total Users -->
-          <div class="group">
-            <div class="bg-white/80 dark:bg-slate-800/80 backdrop-blur-sm rounded-2xl p-6 border border-slate-200 dark:border-slate-700 hover:border-aman-primary/50 transition-all duration-300 hover:shadow-xl hover:-translate-y-1">
-              <div class="flex items-center justify-between mb-4">
-                <div class="w-12 h-12 bg-gradient-to-br from-blue-500 to-blue-600 rounded-xl flex items-center justify-center">
-                  <i class="pi pi-users text-white text-xl"></i>
-                </div>
-                <div class="text-right">
-                  <div class="text-2xl font-bold text-slate-900 dark:text-white">
-                    {{ userStats().total }}
-                  </div>
-                  <div class="text-sm text-slate-600 dark:text-slate-400">
-                    Total Users
-                  </div>
-                </div>
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+          <!-- User Management -->
+          <button (click)="navigateToUserManagement()" class="group relative bg-gradient-to-br from-blue-50 to-blue-100/50 dark:from-blue-900/20 dark:to-blue-800/10 hover:from-blue-100 hover:to-blue-200/50 dark:hover:from-blue-900/30 dark:hover:to-blue-800/20 rounded-xl p-5 text-left transition-all duration-300 hover:shadow-lg hover:scale-[1.02] border border-blue-200/50 dark:border-blue-700/30">
+            <div class="flex items-start justify-between mb-3">
+              <div class="w-10 h-10 bg-gradient-to-br from-blue-500 to-blue-600 rounded-lg flex items-center justify-center shadow-md">
+                <i class="pi pi-users text-white"></i>
               </div>
-              <div class="flex items-center gap-2">
-                <div class="w-2 h-2 rounded-full bg-blue-500"></div>
-                <span class="text-xs text-slate-600 dark:text-slate-400">All registered users</span>
-              </div>
+              <i class="pi pi-arrow-right text-blue-400 group-hover:translate-x-1 transition-transform"></i>
             </div>
-          </div>
+            <h3 class="font-semibold text-gray-900 dark:text-white mb-1">User Management</h3>
+            <p class="text-xs text-gray-600 dark:text-gray-400">Manage users, roles & permissions</p>
+          </button>
 
-          <!-- Active Users -->
-          <div class="group">
-            <div class="bg-white/80 dark:bg-slate-800/80 backdrop-blur-sm rounded-2xl p-6 border border-slate-200 dark:border-slate-700 hover:border-aman-primary/50 transition-all duration-300 hover:shadow-xl hover:-translate-y-1">
-              <div class="flex items-center justify-between mb-4">
-                <div class="w-12 h-12 bg-gradient-to-br from-emerald-500 to-emerald-600 rounded-xl flex items-center justify-center">
-                  <i class="pi pi-check-circle text-white text-xl"></i>
-                </div>
-                <div class="text-right">
-                  <div class="text-2xl font-bold text-slate-900 dark:text-white">
-                    {{ userStats().active }}
-                  </div>
-                  <div class="text-sm text-slate-600 dark:text-slate-400">
-                    Active Users
-                  </div>
-                </div>
+          <!-- RBAC System -->
+          <button (click)="navigateToRBAC()" class="group relative bg-gradient-to-br from-purple-50 to-purple-100/50 dark:from-purple-900/20 dark:to-purple-800/10 hover:from-purple-100 hover:to-purple-200/50 dark:hover:from-purple-900/30 dark:hover:to-purple-800/20 rounded-xl p-5 text-left transition-all duration-300 hover:shadow-lg hover:scale-[1.02] border border-purple-200/50 dark:border-purple-700/30">
+            <div class="flex items-start justify-between mb-3">
+              <div class="w-10 h-10 bg-gradient-to-br from-purple-500 to-purple-600 rounded-lg flex items-center justify-center shadow-md">
+                <i class="pi pi-shield text-white"></i>
               </div>
-              <div class="flex items-center gap-2">
-                <div class="w-2 h-2 rounded-full bg-emerald-500"></div>
-                <span class="text-xs text-slate-600 dark:text-slate-400">{{ getActivePercentage() }}% of total</span>
-              </div>
+              <i class="pi pi-arrow-right text-purple-400 group-hover:translate-x-1 transition-transform"></i>
             </div>
-          </div>
+            <h3 class="font-semibold text-gray-900 dark:text-white mb-1">RBAC System</h3>
+            <p class="text-xs text-gray-600 dark:text-gray-400">Role-based access control</p>
+          </button>
 
-          <!-- Inactive Users -->
-          <div class="group">
-            <div class="bg-white/80 dark:bg-slate-800/80 backdrop-blur-sm rounded-2xl p-6 border border-slate-200 dark:border-slate-700 hover:border-aman-primary/50 transition-all duration-300 hover:shadow-xl hover:-translate-y-1">
-              <div class="flex items-center justify-between mb-4">
-                <div class="w-12 h-12 bg-gradient-to-br from-amber-500 to-amber-600 rounded-xl flex items-center justify-center">
-                  <i class="pi pi-clock text-white text-xl"></i>
-                </div>
-                <div class="text-right">
-                  <div class="text-2xl font-bold text-slate-900 dark:text-white">
-                    {{ userStats().inactive }}
-                  </div>
-                  <div class="text-sm text-slate-600 dark:text-slate-400">
-                    Inactive Users
-                  </div>
-                </div>
+          <!-- System Settings -->
+          <button (click)="openSystemSettings()" class="group relative bg-gradient-to-br from-emerald-50 to-emerald-100/50 dark:from-emerald-900/20 dark:to-emerald-800/10 hover:from-emerald-100 hover:to-emerald-200/50 dark:hover:from-emerald-900/30 dark:hover:to-emerald-800/20 rounded-xl p-5 text-left transition-all duration-300 hover:shadow-lg hover:scale-[1.02] border border-emerald-200/50 dark:border-emerald-700/30">
+            <div class="flex items-start justify-between mb-3">
+              <div class="w-10 h-10 bg-gradient-to-br from-emerald-500 to-emerald-600 rounded-lg flex items-center justify-center shadow-md">
+                <i class="pi pi-cog text-white"></i>
               </div>
-              <div class="flex items-center gap-2">
-                <div class="w-2 h-2 rounded-full bg-amber-500"></div>
-                <span class="text-xs text-slate-600 dark:text-slate-400">Pending verification</span>
-              </div>
+              <i class="pi pi-arrow-right text-emerald-400 group-hover:translate-x-1 transition-transform"></i>
             </div>
-          </div>
+            <h3 class="font-semibold text-gray-900 dark:text-white mb-1">System Settings</h3>
+            <p class="text-xs text-gray-600 dark:text-gray-400">Configure system parameters</p>
+          </button>
 
-          <!-- Super Admins -->
-          <div class="group">
-            <div class="bg-white/80 dark:bg-slate-800/80 backdrop-blur-sm rounded-2xl p-6 border border-slate-200 dark:border-slate-700 hover:border-aman-primary/50 transition-all duration-300 hover:shadow-xl hover:-translate-y-1">
-              <div class="flex items-center justify-between mb-4">
-                <div class="w-12 h-12 bg-gradient-to-br from-red-500 to-red-600 rounded-xl flex items-center justify-center">
-                  <i class="pi pi-shield text-white text-xl"></i>
-                </div>
-                <div class="text-right">
-                  <div class="text-2xl font-bold text-slate-900 dark:text-white">
-                    {{ userStats().byRole.super_admin }}
-                  </div>
-                  <div class="text-sm text-slate-600 dark:text-slate-400">
-                    Super Admins
-                  </div>
-                </div>
+          <!-- Worker Subscriptions -->
+          <button (click)="openSubscriptionManagement()" class="group relative bg-gradient-to-br from-amber-50 to-amber-100/50 dark:from-amber-900/20 dark:to-amber-800/10 hover:from-amber-100 hover:to-amber-200/50 dark:hover:from-amber-900/30 dark:hover:to-amber-800/20 rounded-xl p-5 text-left transition-all duration-300 hover:shadow-lg hover:scale-[1.02] border border-amber-200/50 dark:border-amber-700/30">
+            <div class="flex items-start justify-between mb-3">
+              <div class="w-10 h-10 bg-gradient-to-br from-amber-500 to-amber-600 rounded-lg flex items-center justify-center shadow-md">
+                <i class="pi pi-star text-white"></i>
               </div>
-              <div class="flex items-center gap-2">
-                <div class="w-2 h-2 rounded-full bg-red-500"></div>
-                <span class="text-xs text-slate-600 dark:text-slate-400">System administrators</span>
-              </div>
+              <i class="pi pi-arrow-right text-amber-400 group-hover:translate-x-1 transition-transform"></i>
             </div>
-          </div>
+            <h3 class="font-semibold text-gray-900 dark:text-white mb-1">Worker Subscriptions</h3>
+            <p class="text-xs text-gray-600 dark:text-gray-400">Manage worker plans</p>
+          </button>
+
+          <!-- Company Subscriptions -->
+          <button (click)="openCompanySubscriptionManagement()" class="group relative bg-gradient-to-br from-indigo-50 to-indigo-100/50 dark:from-indigo-900/20 dark:to-indigo-800/10 hover:from-indigo-100 hover:to-indigo-200/50 dark:hover:from-indigo-900/30 dark:hover:to-indigo-800/20 rounded-xl p-5 text-left transition-all duration-300 hover:shadow-lg hover:scale-[1.02] border border-indigo-200/50 dark:border-indigo-700/30">
+            <div class="flex items-start justify-between mb-3">
+              <div class="w-10 h-10 bg-gradient-to-br from-indigo-500 to-indigo-600 rounded-lg flex items-center justify-center shadow-md">
+                <i class="pi pi-building text-white"></i>
+              </div>
+              <i class="pi pi-arrow-right text-indigo-400 group-hover:translate-x-1 transition-transform"></i>
+            </div>
+            <h3 class="font-semibold text-gray-900 dark:text-white mb-1">Company Subscriptions</h3>
+            <p class="text-xs text-gray-600 dark:text-gray-400">Manage company plans</p>
+          </button>
         </div>
+      </div>
 
-        <!-- Modern Charts Section -->
-        <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-12">
-          <!-- User Role Distribution -->
-          <div class="bg-white/80 dark:bg-slate-800/80 backdrop-blur-sm rounded-2xl p-6 border border-slate-200 dark:border-slate-700 hover:shadow-xl transition-all duration-300">
-            <div class="flex items-center justify-between mb-6">
-              <div>
-                <h3 class="text-xl font-semibold text-slate-900 dark:text-white mb-2">
-                  User Role Distribution
-                </h3>
-                <p class="text-sm text-slate-600 dark:text-slate-400">
-                  Breakdown of users by role type
-                </p>
-              </div>
-              <div class="w-12 h-12 bg-gradient-to-br from-indigo-500 to-indigo-600 rounded-xl flex items-center justify-center">
-                <i class="pi pi-chart-pie text-white text-xl"></i>
-              </div>
-            </div>
-            <div class="h-80">
-              <p-chart 
-                type="doughnut" 
-                [data]="userRoleChartData" 
-                [options]="chartOptions"
-                style="height: 100%;">
-              </p-chart>
-            </div>
-          </div>
-
-          <!-- User Activity Status -->
-          <div class="bg-white/80 dark:bg-slate-800/80 backdrop-blur-sm rounded-2xl p-6 border border-slate-200 dark:border-slate-700 hover:shadow-xl transition-all duration-300">
-            <div class="flex items-center justify-between mb-6">
-              <div>
-                <h3 class="text-xl font-semibold text-slate-900 dark:text-white mb-2">
-                  User Activity Status
-                </h3>
-                <p class="text-sm text-slate-600 dark:text-slate-400">
-                  Active vs inactive user comparison
-                </p>
-              </div>
-              <div class="w-12 h-12 bg-gradient-to-br from-emerald-500 to-emerald-600 rounded-xl flex items-center justify-center">
-                <i class="pi pi-chart-bar text-white text-xl"></i>
-              </div>
-            </div>
-            <div class="h-80">
-              <p-chart 
-                type="pie" 
-                [data]="userActivityChartData" 
-                [options]="chartOptions"
-                style="height: 100%;">
-              </p-chart>
-            </div>
-          </div>
-        </div>
-
-        <!-- Demo Requests Section -->
-        <div class="bg-white/80 dark:bg-slate-800/80 backdrop-blur-sm rounded-2xl p-6 border border-slate-200 dark:border-slate-700 mb-12">
+      <!-- Analytics Charts -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <!-- User Role Distribution -->
+        <div class="bg-white dark:bg-gray-800 rounded-2xl p-6 shadow-sm border border-gray-100 dark:border-gray-700">
           <div class="flex items-center justify-between mb-6">
             <div>
-              <h2 class="text-2xl font-bold text-slate-900 dark:text-white mb-2">
-                Demo Requests
-              </h2>
-              <p class="text-sm text-slate-600 dark:text-slate-400">
-                Manage demo requests from employers
-              </p>
+              <h3 class="text-lg font-bold text-gray-900 dark:text-white mb-1">User Role Distribution</h3>
+              <p class="text-sm text-gray-600 dark:text-gray-400">Breakdown by role type</p>
             </div>
-            <button 
-              pButton 
-              label="Refresh" 
-              icon="pi pi-refresh" 
-              class="p-button-sm"
-              (click)="loadDemoRequests()"
-              [disabled]="isLoadingDemoRequests()">
-            </button>
-          </div>
-
-          <!-- Filters -->
-          <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
-            <div>
-              <input 
-                pInputText 
-                type="text" 
-                placeholder="Search..." 
-                [(ngModel)]="demoRequestSearchTerm"
-                (ngModelChange)="loadDemoRequests()"
-                class="w-full" />
-            </div>
-            <div>
-              <p-dropdown 
-                [options]="[
-                  { label: 'All Status', value: '' },
-                  { label: 'Pending', value: 'pending' },
-                  { label: 'Contacted', value: 'contacted' },
-                  { label: 'Completed', value: 'completed' },
-                  { label: 'Cancelled', value: 'cancelled' }
-                ]"
-                [(ngModel)]="demoRequestStatusFilter"
-                optionLabel="label"
-                optionValue="value"
-                placeholder="Filter by Status"
-                (onChange)="loadDemoRequests()"
-                class="w-full">
-              </p-dropdown>
+            <div class="w-10 h-10 bg-gradient-to-br from-indigo-500 to-indigo-600 rounded-lg flex items-center justify-center shadow-md">
+              <i class="pi pi-chart-pie text-white"></i>
             </div>
           </div>
-
-          <!-- Demo Requests Table -->
-          <div class="overflow-x-auto">
-            <p-table 
-              [value]="demoRequests()" 
-              [loading]="isLoadingDemoRequests()"
-              [paginator]="true"
-              [rows]="demoRequestPageSize()"
-              [totalRecords]="demoRequestTotalRecords()"
-              [lazy]="true"
-              (onLazyLoad)="loadDemoRequests()"
-              styleClass="p-datatable-striped">
-              <ng-template pTemplate="header">
-                <tr>
-                  <th>Name</th>
-                  <th>Email</th>
-                  <th>Organization</th>
-                  <th>Country</th>
-                  <th>Industry</th>
-                  <th>Status</th>
-                  <th>Date</th>
-                  <th>Actions</th>
-                </tr>
-              </ng-template>
-              <ng-template pTemplate="body" let-request>
-                <tr>
-                  <td>{{ request.full_name }}</td>
-                  <td>{{ request.email }}</td>
-                  <td>{{ request.organization_name }}</td>
-                  <td>{{ request.country_label || 'N/A' }}</td>
-                  <td>{{ request.industry_label }}</td>
-                  <td>
-                    <p-tag [value]="request.status_label" [severity]="getStatusSeverity(request.status)"></p-tag>
-                  </td>
-                  <td>{{ request.created_ago }}</td>
-                  <td>
-                    <button 
-                      pButton 
-                      icon="pi pi-eye" 
-                      class="p-button-sm p-button-outlined p-button-info"
-                      (click)="viewDemoRequest(request)"
-                      pTooltip="View Details">
-                    </button>
-                  </td>
-                </tr>
-              </ng-template>
-              <ng-template pTemplate="emptymessage">
-                <tr>
-                  <td colspan="8" class="text-center py-8">
-                    <p class="text-slate-600 dark:text-slate-400">No demo requests found</p>
-                  </td>
-                </tr>
-              </ng-template>
-            </p-table>
+          <div class="h-72">
+            <p-chart 
+              type="doughnut" 
+              [data]="userRoleChartData" 
+              [options]="chartOptions"
+              style="height: 100%;">
+            </p-chart>
           </div>
         </div>
 
-       
+        <!-- User Activity Status -->
+        <div class="bg-white dark:bg-gray-800 rounded-2xl p-6 shadow-sm border border-gray-100 dark:border-gray-700">
+          <div class="flex items-center justify-between mb-6">
+            <div>
+              <h3 class="text-lg font-bold text-gray-900 dark:text-white mb-1">User Activity Status</h3>
+              <p class="text-sm text-gray-600 dark:text-gray-400">Active vs inactive comparison</p>
+            </div>
+            <div class="w-10 h-10 bg-gradient-to-br from-emerald-500 to-emerald-600 rounded-lg flex items-center justify-center shadow-md">
+              <i class="pi pi-chart-bar text-white"></i>
+            </div>
+          </div>
+          <div class="h-72">
+            <p-chart 
+              type="pie" 
+              [data]="userActivityChartData" 
+              [options]="chartOptions"
+              style="height: 100%;">
+            </p-chart>
+          </div>
+        </div>
       </div>
+
+      <!-- Demo Requests Section -->
+      <div class="bg-white dark:bg-gray-800 rounded-2xl p-6 shadow-sm border border-gray-100 dark:border-gray-700">
+        <div class="flex items-center justify-between mb-6">
+          <div>
+            <h2 class="text-lg font-bold text-gray-900 dark:text-white mb-1">Demo Requests</h2>
+            <p class="text-sm text-gray-600 dark:text-gray-400">Manage employer demo requests</p>
+          </div>
+          <button 
+            pButton 
+            label="Refresh" 
+            icon="pi pi-refresh" 
+            class="p-button-sm p-button-outlined"
+            (click)="loadDemoRequests()"
+            [disabled]="isLoadingDemoRequests()">
+          </button>
+        </div>
+
+        <!-- Filters -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
+          <div>
+            <input 
+              pInputText 
+              type="text" 
+              placeholder="Search requests..." 
+              [(ngModel)]="demoRequestSearchTerm"
+              (ngModelChange)="loadDemoRequests()"
+              class="w-full" />
+          </div>
+          <div>
+            <p-dropdown 
+              [options]="[
+                { label: 'All Status', value: '' },
+                { label: 'Pending', value: 'pending' },
+                { label: 'Contacted', value: 'contacted' },
+                { label: 'Completed', value: 'completed' },
+                { label: 'Cancelled', value: 'cancelled' }
+              ]"
+              [(ngModel)]="demoRequestStatusFilter"
+              optionLabel="label"
+              optionValue="value"
+              placeholder="Filter by Status"
+              (onChange)="loadDemoRequests()"
+              styleClass="w-full">
+            </p-dropdown>
+          </div>
+        </div>
+
+        <!-- Demo Requests Table -->
+        <div class="overflow-x-auto">
+          <p-table 
+            [value]="demoRequests()" 
+            [loading]="isLoadingDemoRequests()"
+            [paginator]="true"
+            [rows]="demoRequestPageSize()"
+            [totalRecords]="demoRequestTotalRecords()"
+            [lazy]="true"
+            (onLazyLoad)="loadDemoRequests()"
+            styleClass="p-datatable-sm">
+            <ng-template pTemplate="header">
+              <tr>
+                <th class="text-left">Name</th>
+                <th class="text-left">Email</th>
+                <th class="text-left">Organization</th>
+                <th class="text-left">Country</th>
+                <th class="text-left">Industry</th>
+                <th class="text-left">Status</th>
+                <th class="text-left">Date</th>
+                <th class="text-center">Actions</th>
+              </tr>
+            </ng-template>
+            <ng-template pTemplate="body" let-request>
+              <tr class="hover:bg-gray-50 dark:hover:bg-gray-700/50 transition-colors">
+                <td class="font-medium text-gray-900 dark:text-white">{{ request.full_name }}</td>
+                <td class="text-gray-600 dark:text-gray-400">{{ request.email }}</td>
+                <td class="text-gray-600 dark:text-gray-400">{{ request.organization_name }}</td>
+                <td class="text-gray-600 dark:text-gray-400">{{ request.country_label || 'N/A' }}</td>
+                <td class="text-gray-600 dark:text-gray-400">{{ request.industry_label }}</td>
+                <td>
+                  <p-tag [value]="request.status_label" [severity]="getStatusSeverity(request.status)"></p-tag>
+                </td>
+                <td class="text-gray-600 dark:text-gray-400 text-sm">{{ request.created_ago }}</td>
+                <td class="text-center">
+                  <button 
+                    pButton 
+                    icon="pi pi-eye" 
+                    class="p-button-sm p-button-text p-button-rounded"
+                    (click)="viewDemoRequest(request)"
+                    pTooltip="View Details">
+                  </button>
+                </td>
+              </tr>
+            </ng-template>
+            <ng-template pTemplate="emptymessage">
+              <tr>
+                <td colspan="8" class="text-center py-12">
+                  <div class="flex flex-col items-center gap-3">
+                    <i class="pi pi-inbox text-4xl text-gray-400 dark:text-gray-600"></i>
+                    <p class="text-gray-600 dark:text-gray-400 font-medium">No demo requests found</p>
+                    <p class="text-sm text-gray-500 dark:text-gray-500">Try adjusting your filters</p>
+                  </div>
+                </td>
+              </tr>
+            </ng-template>
+          </p-table>
+        </div>
+      </div>
+
     </div>
-  </section>
+  </div>
+</main>
 
 <!-- Enhanced User Dialog -->
 <p-dialog 
@@ -897,6 +848,3 @@
 
 <!-- Confirmation Dialog -->
 <p-confirmDialog></p-confirmDialog>
-
-</main>
-<app-footer></app-footer>
