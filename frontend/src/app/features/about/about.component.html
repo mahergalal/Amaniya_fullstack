@@ -1,0 +1,157 @@
+<app-company-header></app-company-header>
+
+<main class="about-page bg-aman-bg dark:bg-aman-bg-dark min-h-screen">
+  <!-- Hero Section -->
+  <section class="about-hero">
+    <div class="container mx-auto px-4">
+      <div class="hero-content">
+        <div class="hero-badge">
+          <i class="pi pi-info-circle"></i>
+          <span>About Us</span>
+        </div>
+        <h1 class="hero-title">ABOUT THE PLATFORM</h1>
+        <div class="hero-divider"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Main Description -->
+  <section class="main-description">
+    <div class="container mx-auto px-4">
+      <div class="description-card">
+        <p class="description-text">
+          Amaniya Employment is a smart, practical recruitment platform designed to make hiring
+          fast, simple, and highly effective. We connect companies with qualified candidates through
+          a streamlined process, clear visibility, and a focus on real results — not complicated
+          systems or expensive fees.
+        </p>
+        <p class="description-text">
+          Our platform offers job postings, access to job seekers, and premium visibility options
+          that help both employers and candidates reach each other quickly. Companies save time in
+          screening, and job seekers get the chance to stand out and be noticed.
+        </p>
+        <p class="description-text">
+          What makes Amaniya different is the personal attention behind every connection. Instead of
+          automated filters that hide talent, we ensure real people are seen. Every CV, every job,
+          and every match matters.
+        </p>
+        <p class="description-text">
+          Whether you are a company hiring or a candidate looking for your next opportunity, Amaniya
+          provides value, speed, and trust — all in one place.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Why Unique -->
+  <section class="why-unique-section">
+    <div class="container mx-auto px-4">
+      <div class="section-header">
+        <h2 class="section-title">WHY AMANIYA IS UNIQUE</h2>
+        <div class="title-underline"></div>
+      </div>
+      <div class="features-grid">
+        @for (feature of whyUniqueFeatures; track feature) {
+        <div class="feature-box">
+          <i class="pi pi-check-circle"></i>
+          <span>{{ feature }}</span>
+        </div>
+        }
+      </div>
+    </div>
+  </section>
+
+  <!-- Why Employers -->
+  <section class="why-employers-section">
+    <div class="container mx-auto px-4">
+      <div class="benefits-container">
+        <div class="benefits-card employer-card">
+          <div class="card-header">
+            <div class="card-icon">
+              <i class="pi pi-building"></i>
+            </div>
+            <h2 class="card-title">WHY EMPLOYERS SHOULD USE US</h2>
+          </div>
+          <div class="benefits-list">
+            @for (benefit of employerBenefits; track benefit.text) {
+            <div class="benefit-item">
+              <i class="pi {{ benefit.icon }}"></i>
+              <span>{{ benefit.text }}</span>
+            </div>
+            }
+          </div>
+          <div class="card-footer">
+            <p>Hiring becomes easier, faster, and cost-effective.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Why Job Seekers -->
+  <section class="why-jobseekers-section">
+    <div class="container mx-auto px-4">
+      <div class="benefits-container">
+        <div class="benefits-card jobseeker-card">
+          <div class="card-header">
+            <div class="card-icon">
+              <i class="pi pi-user"></i>
+            </div>
+            <h2 class="card-title">WHY JOB SEEKERS LOVE IT</h2>
+          </div>
+          <div class="benefits-list">
+            @for (benefit of jobSeekerBenefits; track benefit.text) {
+            <div class="benefit-item">
+              <i class="pi {{ benefit.icon }}"></i>
+              <span>{{ benefit.text }}</span>
+            </div>
+            }
+          </div>
+          <div class="card-footer">
+            <p>Stand out and get noticed.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Our Promise -->
+  <section class="promise-section">
+    <div class="container mx-auto px-4">
+      <div class="promise-card">
+        <div class="promise-icon">
+          <i class="pi pi-heart-fill"></i>
+        </div>
+        <h2 class="promise-title">OUR PROMISE</h2>
+        <p class="promise-text">
+          We care about results, not just clicks. Every user — company or candidate — receives
+          value, clarity, and support.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- CTA Section -->
+  <section class="cta-section">
+    <div class="container mx-auto px-4">
+      <div class="cta-content">
+        <h2 class="cta-title">Ready to Get Started?</h2>
+        <p class="cta-subtitle">
+          Join thousands of companies and job seekers already using our platform
+        </p>
+        <div class="cta-actions">
+          <a routerLink="/company/auth/register" class="cta-btn cta-btn-primary">
+            <i class="pi pi-building"></i>
+            <span>For Employers</span>
+          </a>
+          <a routerLink="/worker/auth/register" class="cta-btn cta-btn-secondary">
+            <i class="pi pi-user"></i>
+            <span>For Job Seekers</span>
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<app-footer></app-footer>

@@ -1,4 +1,14 @@
-import { Component, inject, computed, HostListener, OnInit, OnDestroy, effect, signal, ViewChild } from '@angular/core';
+import {
+  Component,
+  inject,
+  computed,
+  HostListener,
+  OnInit,
+  OnDestroy,
+  effect,
+  signal,
+  ViewChild,
+} from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterModule, Router } from '@angular/router';
 import { ButtonModule } from 'primeng/button';
@@ -31,11 +41,11 @@ import { ToastModule } from 'primeng/toast';
     ToastModule,
     ThemeToggleComponent,
     ConnectivityStatusComponent,
-    ConnectivityTestComponent
+    ConnectivityTestComponent,
   ],
   providers: [MessageService],
   templateUrl: './header.component.html',
-  styleUrl: './header.component.scss'
+  styleUrl: './header.component.scss',
 })
 export class HeaderComponent implements OnInit, OnDestroy {
   authService = inject(AuthService);
@@ -49,7 +59,7 @@ export class HeaderComponent implements OnInit, OnDestroy {
   user = this.authService.currentUser;
   isAuthenticated = this.authService.isAuthenticated;
   unreadNotifications = this.notificationService.unreadCount;
-  
+
   // Notification dropdown state
   recentNotifications = signal<Notification[]>([]);
   isNotificationPanelOpen = signal<boolean>(false);
@@ -92,41 +102,47 @@ export class HeaderComponent implements OnInit, OnDestroy {
       {
         label: 'Home',
         icon: 'pi pi-home',
-        routerLink: this.homeRoute()
+        routerLink: this.homeRoute(),
+      },
+      {
+        label: 'About',
+        icon: 'pi pi-info-circle',
+        routerLink: '/about',
       },
       {
         label: 'Jobs',
         icon: 'pi pi-briefcase',
-        routerLink: '/jobs'
+        routerLink: '/jobs',
       },
-     
     ];
 
     // Add Tawteen and Workers menu items only for company admin users
     if (this.isAuthenticated()) {
       const user = this.user();
       if (user && (user.role === 'company_admin' || user.role === 'hr_company')) {
-        baseItems.splice(2, 0, 
+        baseItems.splice(
+          2,
+          0,
           {
             label: 'Tawteen',
             icon: 'pi pi-users',
-            routerLink: '/company/tawteen'
+            routerLink: '/company/tawteen',
           },
           {
             label: 'Workers',
             icon: 'pi pi-user',
-            routerLink: '/company/workers'
+            routerLink: '/company/workers',
           },
           {
             label: 'Freelancer',
             icon: 'pi pi-users',
-            routerLink: '/company/freelancers'
+            routerLink: '/company/freelancers',
           },
           {
             label: 'Professional',
             icon: 'pi pi-users',
-            routerLink: '/company/professionals'
-          },
+            routerLink: '/company/professionals',
+          }
         );
       }
     }
@@ -137,13 +153,13 @@ export class HeaderComponent implements OnInit, OnDestroy {
         { label: 'Home', icon: 'pi pi-home', routerLink: '/employer-home' },
         { label: 'Login', icon: 'pi pi-sign-in', routerLink: '/company/auth/login' },
         { label: 'Register', icon: 'pi pi-user-plus', routerLink: '/company/auth/register' },
-        { label: 'Contact Us', icon: 'pi pi-envelope', routerLink: '/contact' }
+        { label: 'Contact Us', icon: 'pi pi-envelope', routerLink: '/contact' },
       ];
 
       baseItems.push({
         label: 'Employer',
         icon: 'pi pi-briefcase',
-        items: employerItems
+        items: employerItems,
       });
     }
 
@@ -155,26 +171,24 @@ export class HeaderComponent implements OnInit, OnDestroy {
           baseItems.push({
             label: 'Companies',
             icon: 'pi pi-building',
-            routerLink: '/companies'
+            routerLink: '/companies',
           });
           baseItems.push({
             label: 'My Applications',
             icon: 'pi pi-file',
-            routerLink: '/worker/applications'
+            routerLink: '/worker/applications',
           });
-        }
-         else if (user.role === 'company_admin' || user.role === 'hr_company') {
+        } else if (user.role === 'company_admin' || user.role === 'hr_company') {
           baseItems.push({
             label: 'Posted Jobs',
             icon: 'pi pi-plus-circle',
-            routerLink: '/company/jobs'
+            routerLink: '/company/jobs',
           });
           baseItems.push({
             label: 'Applications',
             icon: 'pi pi-inbox',
-            routerLink: '/company/applications'
+            routerLink: '/company/applications',
           });
-         
         }
       }
     }
@@ -212,26 +226,26 @@ export class HeaderComponent implements OnInit, OnDestroy {
       {
         label: 'Dashboard',
         icon: 'pi pi-th-large',
-        command: () => this.navigateToDashboard()
+        command: () => this.navigateToDashboard(),
       },
       {
         label: 'Profile',
         icon: 'pi pi-user',
-        command: () => this.navigateToProfile()
+        command: () => this.navigateToProfile(),
       },
       {
         label: 'Settings',
         icon: 'pi pi-cog',
-        routerLink: '/settings'
+        routerLink: '/settings',
       },
       {
-        separator: true
+        separator: true,
       },
       {
         label: 'Logout',
         icon: 'pi pi-sign-out',
-        command: () => this.logout()
-      }
+        command: () => this.logout(),
+      },
     ];
 
     return items;
@@ -241,52 +255,52 @@ export class HeaderComponent implements OnInit, OnDestroy {
   tabletMenuItems = computed<MenuItem[]>(() => {
     const user = this.user();
     if (!this.isAuthenticated() || !user) return [];
-    
+
     if (user.role === 'company_admin' || user.role === 'hr_company') {
       return [
         {
           label: 'Home',
           icon: 'pi pi-home',
-          routerLink: this.homeRoute()
+          routerLink: this.homeRoute(),
         },
         {
           label: 'Jobs',
           icon: 'pi pi-briefcase',
-          routerLink: '/jobs'
+          routerLink: '/jobs',
         },
         {
           label: 'Tawteen',
           icon: 'pi pi-users',
-          routerLink: '/company/tawteen'
+          routerLink: '/company/tawteen',
         },
         {
           label: 'Workers',
           icon: 'pi pi-user',
-          routerLink: '/company/workers'
+          routerLink: '/company/workers',
         },
         {
           label: 'Freelancer',
           icon: 'pi pi-users',
-          routerLink: '/company/freelancers'
+          routerLink: '/company/freelancers',
         },
         {
           label: 'Professional',
           icon: 'pi pi-users',
-          routerLink: '/company/professionals'
+          routerLink: '/company/professionals',
         },
         {
           label: 'Posted Jobs',
           icon: 'pi pi-plus-circle',
-          routerLink: '/company/jobs'
+          routerLink: '/company/jobs',
         },
         {
           label: 'Applications',
           icon: 'pi pi-inbox',
-          routerLink: '/company/applications'
-        }
+          routerLink: '/company/applications',
+        },
       ];
     }
-    
+
     return [];
   });
 
@@ -337,14 +351,14 @@ export class HeaderComponent implements OnInit, OnDestroy {
 
   logout(): void {
     console.log('Header: Starting logout process');
-    
+
     // Disconnect real-time notifications immediately
     this.notificationService.disconnect();
-    
+
     // Clear notification data
     this.notificationService.unreadCount.set(0);
     this.recentNotifications.set([]);
-    
+
     // Call auth service to logout and clear session
     this.authService.logout().subscribe({
       next: () => {
@@ -354,7 +368,7 @@ export class HeaderComponent implements OnInit, OnDestroy {
           severity: 'success',
           summary: 'Logged Out',
           detail: 'You have been successfully logged out',
-          life: 3000
+          life: 3000,
         });
         // Navigate to home page
         this.router.navigate(['/']);
@@ -367,11 +381,11 @@ export class HeaderComponent implements OnInit, OnDestroy {
           severity: 'info',
           summary: 'Logged Out',
           detail: 'You have been logged out locally',
-          life: 3000
+          life: 3000,
         });
         // Navigate to home page
         this.router.navigate(['/']);
-      }
+      },
     });
   }
 
@@ -383,7 +397,7 @@ export class HeaderComponent implements OnInit, OnDestroy {
   ngOnDestroy(): void {
     // Clean up Echo connection
     this.notificationService.disconnect();
-    
+
     // Remove event listener
     window.removeEventListener('notification-received', this.onNotificationReceived.bind(this));
   }
@@ -391,19 +405,19 @@ export class HeaderComponent implements OnInit, OnDestroy {
   onNotificationReceived(event: Event): void {
     const customEvent = event as CustomEvent;
     const notification = customEvent.detail;
-    
+
     // Show toast notification using PrimeNG MessageService
     this.messageService.add({
       severity: notification.type === 'job_match' ? 'info' : 'success',
       summary: notification.title,
       detail: notification.message,
       life: 5000,
-      icon: notification.type === 'job_match' ? 'pi pi-bell' : 'pi pi-check-circle'
+      icon: notification.type === 'job_match' ? 'pi pi-bell' : 'pi pi-check-circle',
     });
-    
+
     // Update unread count
-    this.notificationService.unreadCount.update(count => count + 1);
-    
+    this.notificationService.unreadCount.update((count) => count + 1);
+
     // Reload notifications to get fresh data
     this.loadNotifications();
   }
@@ -419,9 +433,9 @@ export class HeaderComponent implements OnInit, OnDestroy {
         if (response.data) {
           // Store recent notifications
           this.recentNotifications.set(response.data);
-          
+
           // Update unread count based on fetched notifications
-          const unreadCount = response.data.filter(n => !n.is_read).length;
+          const unreadCount = response.data.filter((n) => !n.is_read).length;
           this.notificationService.unreadCount.set(unreadCount);
         }
       },
@@ -430,7 +444,7 @@ export class HeaderComponent implements OnInit, OnDestroy {
         if (error.status !== 401) {
           console.error('Failed to load notifications:', error);
         }
-      }
+      },
     });
   }
 
@@ -445,29 +459,31 @@ export class HeaderComponent implements OnInit, OnDestroy {
 
   markAsRead(notification: Notification, event: Event): void {
     event.stopPropagation(); // Prevent panel from closing
-    
+
     // Mark as read if not already read (async, don't wait)
     if (!notification.is_read) {
       this.notificationService.markAsRead(notification.id).subscribe({
         next: () => {
           // Update local state
-          this.recentNotifications.update((notifications: Notification[]) => 
-            notifications.map((n: Notification) => n.id === notification.id ? { ...n, is_read: true } : n)
+          this.recentNotifications.update((notifications: Notification[]) =>
+            notifications.map((n: Notification) =>
+              n.id === notification.id ? { ...n, is_read: true } : n
+            )
           );
-          
+
           // Update unread count
           const unread = this.recentNotifications().filter((n: Notification) => !n.is_read).length;
           this.notificationService.unreadCount.set(unread);
         },
         error: (error) => {
           console.error('Failed to mark as read:', error);
-        }
+        },
       });
     }
-    
+
     // Determine navigation URL based on notification type and data
     let navigationUrl: string | null = null;
-    
+
     // For job_application notifications (company admin), always navigate to company job view
     if (notification.type === 'job_application' && notification.data?.job_id) {
       navigationUrl = `/company/jobs/view/${notification.data.job_id}`;
@@ -476,22 +492,22 @@ export class HeaderComponent implements OnInit, OnDestroy {
     else if (notification.action_url) {
       navigationUrl = notification.action_url;
     }
-    
+
     // Navigate if we have a URL
     if (navigationUrl) {
       // Close notification panel
       if (this.notificationPanel) {
         this.notificationPanel.hide();
       }
-      
+
       // Parse the action URL and navigate
       let actionUrl = navigationUrl.trim();
-      
+
       // Remove leading slash if present for parsing
       if (actionUrl.startsWith('/')) {
         actionUrl = actionUrl.slice(1);
       }
-      
+
       // Check if it's a company job view URL (e.g., "company/jobs/view/71")
       if (actionUrl.startsWith('company/jobs/view/')) {
         // Extract job ID from "company/jobs/view/71"
@@ -526,7 +542,7 @@ export class HeaderComponent implements OnInit, OnDestroy {
     const date = new Date(dateString);
     const now = new Date();
     const diffInSeconds = Math.floor((now.getTime() - date.getTime()) / 1000);
-    
+
     if (diffInSeconds < 60) {
       return 'Just now';
     } else if (diffInSeconds < 3600) {
@@ -562,14 +578,16 @@ export class HeaderComponent implements OnInit, OnDestroy {
 
     const user = this.user();
     const token = localStorage.getItem('token');
-    
+
     if (user && token) {
-      this.notificationService.initializeEcho(token, user.id).then(() => {
-        console.log('Real-time notifications initialized');
-      }).catch((error) => {
-        console.error('Failed to initialize real-time notifications:', error);
-      });
+      this.notificationService
+        .initializeEcho(token, user.id)
+        .then(() => {
+          console.log('Real-time notifications initialized');
+        })
+        .catch((error) => {
+          console.error('Failed to initialize real-time notifications:', error);
+        });
     }
   }
 }
-

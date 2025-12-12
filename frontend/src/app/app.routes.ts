@@ -8,30 +8,47 @@ export const routes: Routes = [
   // Public Routes
   {
     path: '',
-    loadComponent: () => import('./features/home/home.component').then(m => m.HomeComponent)
+    loadComponent: () => import('./features/home/home.component').then((m) => m.HomeComponent),
   },
   // Public Employer Landing
   {
     path: 'employer-home',
-    loadComponent: () => import('./features/employer/home/employer-home.component').then(m => m.EmployerHomeComponent)
+    loadComponent: () =>
+      import('./features/employer/home/employer-home.component').then(
+        (m) => m.EmployerHomeComponent
+      ),
+  },
+  // Public About Page
+  {
+    path: 'about',
+    loadComponent: () => import('./features/about/about.component').then((m) => m.AboutComponent),
   },
   // Public Company Products Page
   {
     path: 'company/products',
-    loadComponent: () => import('./features/company/products/products.component').then(m => m.CompanyProductsComponent)
+    loadComponent: () =>
+      import('./features/company/products/products.component').then(
+        (m) => m.CompanyProductsComponent
+      ),
   },
   // Public Employers Speak Page
   {
     path: 'company/employers-speak',
-    loadComponent: () => import('./features/company/employers-speak/employers-speak.component').then(m => m.EmployersSpeakComponent)
+    loadComponent: () =>
+      import('./features/company/employers-speak/employers-speak.component').then(
+        (m) => m.EmployersSpeakComponent
+      ),
   },
-  
+
   // OAuth Callback (no guard - allows authentication)
   {
     path: 'auth/oauth/callback',
-    loadComponent: () => import('./features/auth/oauth-callback/oauth-callback.component').then(m => m.OAuthCallbackComponent)
+    loadComponent: () =>
+      import('./features/auth/oauth-callback/oauth-callback.component').then(
+        (m) => m.OAuthCallbackComponent
+      ),
   },
-  
+
   // Worker Authentication Routes (Guest only)
   {
     path: 'auth',
@@ -39,21 +56,29 @@ export const routes: Routes = [
     children: [
       {
         path: 'login',
-        loadComponent: () => import('./features/auth/login/login.component').then(m => m.LoginComponent)
+        loadComponent: () =>
+          import('./features/auth/login/login.component').then((m) => m.LoginComponent),
       },
       {
         path: 'register',
-        loadComponent: () => import('./features/auth/register/register.component').then(m => m.RegisterComponent)
+        loadComponent: () =>
+          import('./features/auth/register/register.component').then((m) => m.RegisterComponent),
       },
       {
         path: 'register/step-by-step',
-        loadComponent: () => import('./features/auth/register/multi-step-register/multi-step-register.component').then(m => m.MultiStepRegisterComponent)
+        loadComponent: () =>
+          import('./features/auth/register/multi-step-register/multi-step-register.component').then(
+            (m) => m.MultiStepRegisterComponent
+          ),
       },
       {
         path: 'forgot-password',
-        loadComponent: () => import('./features/auth/forgot-password/forgot-password.component').then(m => m.ForgotPasswordComponent)
-      }
-    ]
+        loadComponent: () =>
+          import('./features/auth/forgot-password/forgot-password.component').then(
+            (m) => m.ForgotPasswordComponent
+          ),
+      },
+    ],
   },
 
   // Company Authentication Routes (Guest only)
@@ -63,38 +88,54 @@ export const routes: Routes = [
     children: [
       {
         path: 'login',
-        loadComponent: () => import('./features/company-auth/login/company-login.component').then(m => m.CompanyLoginComponent)
+        loadComponent: () =>
+          import('./features/company-auth/login/company-login.component').then(
+            (m) => m.CompanyLoginComponent
+          ),
       },
       {
         path: 'register',
-        loadComponent: () => import('./features/company-auth/register/company-register.component').then(m => m.CompanyRegisterComponent)
+        loadComponent: () =>
+          import('./features/company-auth/register/company-register.component').then(
+            (m) => m.CompanyRegisterComponent
+          ),
       },
       {
         path: 'forgot-password',
-        loadComponent: () => import('./features/company-auth/forgot-password/forgot-password.component').then(m => m.CompanyForgotPasswordComponent)
-      }
-    ]
+        loadComponent: () =>
+          import('./features/company-auth/forgot-password/forgot-password.component').then(
+            (m) => m.CompanyForgotPasswordComponent
+          ),
+      },
+    ],
   },
 
   // Hidden Admin Authentication Route
   {
     path: 'system/admin/login',
     canActivate: [guestGuard],
-    loadComponent: () => import('./features/admin-auth/login/admin-login.component').then(m => m.AdminLoginComponent)
+    loadComponent: () =>
+      import('./features/admin-auth/login/admin-login.component').then(
+        (m) => m.AdminLoginComponent
+      ),
   },
 
   // Notifications Route (Authenticated users only)
   {
     path: 'notifications',
     canActivate: [authGuard],
-    loadComponent: () => import('./features/notifications/list/list.component').then(m => m.NotificationsListComponent)
+    loadComponent: () =>
+      import('./features/notifications/list/list.component').then(
+        (m) => m.NotificationsListComponent
+      ),
   },
 
   // Account Settings (Authenticated users only)
   {
     path: 'settings',
     canActivate: [authGuard],
-    loadComponent: () => import('./features/settings/settings.component').then(m => m.SettingsComponent)
+    loadComponent: () =>
+      import('./features/settings/settings.component').then((m) => m.SettingsComponent),
   },
 
   // Jobs Routes (Public)
@@ -103,13 +144,17 @@ export const routes: Routes = [
     children: [
       {
         path: '',
-        loadComponent: () => import('./features/jobs/job-list/job-list.component').then(m => m.JobListComponent)
+        loadComponent: () =>
+          import('./features/jobs/job-list/job-list.component').then((m) => m.JobListComponent),
       },
       {
         path: ':id',
-        loadComponent: () => import('./features/jobs/job-detail/job-detail.component').then(m => m.JobDetailComponent)
-      }
-    ]
+        loadComponent: () =>
+          import('./features/jobs/job-detail/job-detail.component').then(
+            (m) => m.JobDetailComponent
+          ),
+      },
+    ],
   },
 
   // Companies Routes (Public)
@@ -118,15 +163,20 @@ export const routes: Routes = [
     children: [
       {
         path: '',
-        loadComponent: () => import('./features/companies/company-list/company-list.component').then(m => m.CompanyListComponent)
+        loadComponent: () =>
+          import('./features/companies/company-list/company-list.component').then(
+            (m) => m.CompanyListComponent
+          ),
       },
       {
         path: ':id',
-        loadComponent: () => import('./features/companies/company-detail/company-detail.component').then(m => m.CompanyDetailComponent)
-      }
-    ]
+        loadComponent: () =>
+          import('./features/companies/company-detail/company-detail.component').then(
+            (m) => m.CompanyDetailComponent
+          ),
+      },
+    ],
   },
-
 
   // Worker Routes
   {
@@ -135,26 +185,38 @@ export const routes: Routes = [
     children: [
       {
         path: 'dashboard',
-        loadComponent: () => import('./features/dashboards/worker-dashboard/worker-dashboard.component').then(m => m.WorkerDashboardComponent)
+        loadComponent: () =>
+          import('./features/dashboards/worker-dashboard/worker-dashboard.component').then(
+            (m) => m.WorkerDashboardComponent
+          ),
       },
       {
         path: 'profile',
-        loadComponent: () => import('./features/worker/profile/worker-profile.component').then(m => m.WorkerProfileComponent)
+        loadComponent: () =>
+          import('./features/worker/profile/worker-profile.component').then(
+            (m) => m.WorkerProfileComponent
+          ),
       },
       {
         path: 'applications',
-        loadComponent: () => import('./features/worker/applications/worker-applications.component').then(m => m.WorkerApplicationsComponent)
+        loadComponent: () =>
+          import('./features/worker/applications/worker-applications.component').then(
+            (m) => m.WorkerApplicationsComponent
+          ),
       },
       {
         path: 'subscriptions',
-        loadComponent: () => import('./features/worker/subscription-plans/subscription-plans.component').then(m => m.SubscriptionPlansComponent)
+        loadComponent: () =>
+          import('./features/worker/subscription-plans/subscription-plans.component').then(
+            (m) => m.SubscriptionPlansComponent
+          ),
       },
       {
         path: '',
         redirectTo: 'dashboard',
-        pathMatch: 'full'
-      }
-    ]
+        pathMatch: 'full',
+      },
+    ],
   },
 
   // Company Routes
@@ -164,69 +226,106 @@ export const routes: Routes = [
     children: [
       {
         path: 'dashboard',
-        loadComponent: () => import('./features/dashboards/company-dashboard/company-dashboard.component').then(m => m.CompanyDashboardComponent)
+        loadComponent: () =>
+          import('./features/dashboards/company-dashboard/company-dashboard.component').then(
+            (m) => m.CompanyDashboardComponent
+          ),
       },
       {
         path: 'profile',
-        loadComponent: () => import('./features/company/profile/company-profile.component').then(m => m.CompanyProfileComponent)
+        loadComponent: () =>
+          import('./features/company/profile/company-profile.component').then(
+            (m) => m.CompanyProfileComponent
+          ),
       },
       {
         path: 'subscription',
-        loadComponent: () => import('./features/company/subscription/subscription.component').then(m => m.SubscriptionComponent)
+        loadComponent: () =>
+          import('./features/company/subscription/subscription.component').then(
+            (m) => m.SubscriptionComponent
+          ),
       },
       {
         path: 'applications',
-        loadComponent: () => import('./features/company/applications/company-applications.component').then(m => m.CompanyApplicationsComponent)
+        loadComponent: () =>
+          import('./features/company/applications/company-applications.component').then(
+            (m) => m.CompanyApplicationsComponent
+          ),
       },
       {
         path: 'workers',
-        loadComponent: () => import('./features/company/workers/company-workers.component').then(m => m.CompanyWorkersComponent)
+        loadComponent: () =>
+          import('./features/company/workers/company-workers.component').then(
+            (m) => m.CompanyWorkersComponent
+          ),
       },
       {
         path: 'workers/view/:id',
-        loadComponent: () => import('./features/company/workers/view-worker-profile/view-worker-profile.component').then(m => m.ViewWorkerProfileComponent),
-        canActivate: [CompanySubscriptionGuard]
+        loadComponent: () =>
+          import(
+            './features/company/workers/view-worker-profile/view-worker-profile.component'
+          ).then((m) => m.ViewWorkerProfileComponent),
+        canActivate: [CompanySubscriptionGuard],
       },
       {
         path: 'tawteen',
-        loadComponent: () => import('./features/tawteen/tawteen.component').then(m => m.TawteenComponent)
+        loadComponent: () =>
+          import('./features/tawteen/tawteen.component').then((m) => m.TawteenComponent),
       },
       {
         path: 'freelancers',
-        loadComponent: () => import('./features/company/workers/freelancer-workers/freelancer-workers.component').then(m => m.FreelancerWorkersComponent)
+        loadComponent: () =>
+          import('./features/company/workers/freelancer-workers/freelancer-workers.component').then(
+            (m) => m.FreelancerWorkersComponent
+          ),
       },
       {
         path: 'professionals',
-        loadComponent: () => import('./features/company/workers/professional-workers/professional-workers.component').then(m => m.ProfessionalWorkersComponent)
+        loadComponent: () =>
+          import(
+            './features/company/workers/professional-workers/professional-workers.component'
+          ).then((m) => m.ProfessionalWorkersComponent),
       },
       {
         path: 'jobs',
         children: [
           {
             path: '',
-            loadComponent: () => import('./features/company/jobs/company-jobs.component').then(m => m.CompanyJobsComponent)
+            loadComponent: () =>
+              import('./features/company/jobs/company-jobs.component').then(
+                (m) => m.CompanyJobsComponent
+              ),
           },
           {
             path: 'view/:id',
-            loadComponent: () => import('./features/company/jobs/view-job/view-job.component').then(m => m.ViewJobComponent)
+            loadComponent: () =>
+              import('./features/company/jobs/view-job/view-job.component').then(
+                (m) => m.ViewJobComponent
+              ),
           },
           {
             path: 'create',
-            loadComponent: () => import('./features/company/jobs/create-job/create-job.component').then(m => m.CreateJobComponent),
-            canActivate: [CompanySubscriptionGuard]
+            loadComponent: () =>
+              import('./features/company/jobs/create-job/create-job.component').then(
+                (m) => m.CreateJobComponent
+              ),
+            canActivate: [CompanySubscriptionGuard],
           },
           {
             path: 'edit/:id',
-            loadComponent: () => import('./features/company/jobs/edit-job/edit-job.component').then(m => m.EditJobComponent)
-          }
-        ]
+            loadComponent: () =>
+              import('./features/company/jobs/edit-job/edit-job.component').then(
+                (m) => m.EditJobComponent
+              ),
+          },
+        ],
       },
       {
         path: '',
         redirectTo: 'dashboard',
-        pathMatch: 'full'
-      }
-    ]
+        pathMatch: 'full',
+      },
+    ],
   },
 
   // Admin Routes
@@ -236,18 +335,22 @@ export const routes: Routes = [
     children: [
       {
         path: 'dashboard',
-        loadComponent: () => import('./features/dashboards/admin-dashboard/admin-dashboard.component').then(m => m.AdminDashboardComponent)
+        loadComponent: () =>
+          import('./features/dashboards/admin-dashboard/admin-dashboard.component').then(
+            (m) => m.AdminDashboardComponent
+          ),
       },
       {
         path: 'users',
-        loadComponent: () => import('./features/admin/users/users.component').then(m => m.UsersComponent)
+        loadComponent: () =>
+          import('./features/admin/users/users.component').then((m) => m.UsersComponent),
       },
       {
         path: '',
         redirectTo: 'dashboard',
-        pathMatch: 'full'
-      }
-    ]
+        pathMatch: 'full',
+      },
+    ],
   },
 
   // Super Admin Routes
@@ -257,50 +360,68 @@ export const routes: Routes = [
     children: [
       {
         path: 'dashboard',
-        loadComponent: () => import('./features/dashboards/superadmin-dashboard/superadmin-dashboard.component').then(m => m.SuperadminDashboardComponent)
+        loadComponent: () =>
+          import('./features/dashboards/superadmin-dashboard/superadmin-dashboard.component').then(
+            (m) => m.SuperadminDashboardComponent
+          ),
       },
       {
         path: 'users',
-        loadComponent: () => import('./features/admin/user-management/user-management.component').then(m => m.UserManagementComponent)
+        loadComponent: () =>
+          import('./features/admin/user-management/user-management.component').then(
+            (m) => m.UserManagementComponent
+          ),
       },
       {
         path: 'subscriptions',
-        loadComponent: () => import('./features/admin/subscription-management/subscription-management.component').then(m => m.SubscriptionManagementComponent)
+        loadComponent: () =>
+          import('./features/admin/subscription-management/subscription-management.component').then(
+            (m) => m.SubscriptionManagementComponent
+          ),
       },
       {
         path: 'company-subscriptions',
-        loadComponent: () => import('./features/admin/company-subscription-management/company-subscription-management.component').then(m => m.CompanySubscriptionManagementComponent)
+        loadComponent: () =>
+          import(
+            './features/admin/company-subscription-management/company-subscription-management.component'
+          ).then((m) => m.CompanySubscriptionManagementComponent),
       },
       {
         path: '',
         redirectTo: 'dashboard',
-        pathMatch: 'full'
-      }
-    ]
+        pathMatch: 'full',
+      },
+    ],
   },
 
   // Public Legal Pages
   {
     path: 'terms',
-    loadComponent: () => import('./features/terms/terms.component').then(m => m.TermsComponent)
+    loadComponent: () => import('./features/terms/terms.component').then((m) => m.TermsComponent),
   },
   {
     path: 'privacy',
-    loadComponent: () => import('./features/privacy/privacy.component').then(m => m.PrivacyComponent)
+    loadComponent: () =>
+      import('./features/privacy/privacy.component').then((m) => m.PrivacyComponent),
   },
   // Public Contact Page
   {
     path: 'contact',
-    loadComponent: () => import('./features/contact/contact.component').then(m => m.ContactComponent)
+    loadComponent: () =>
+      import('./features/contact/contact.component').then((m) => m.ContactComponent),
   },
 
   // Error Routes
   {
     path: 'unauthorized',
-    loadComponent: () => import('./features/error/unauthorized/unauthorized.component').then(m => m.UnauthorizedComponent)
+    loadComponent: () =>
+      import('./features/error/unauthorized/unauthorized.component').then(
+        (m) => m.UnauthorizedComponent
+      ),
   },
   {
     path: '**',
-    loadComponent: () => import('./features/error/not-found/not-found.component').then(m => m.NotFoundComponent)
-  }
+    loadComponent: () =>
+      import('./features/error/not-found/not-found.component').then((m) => m.NotFoundComponent),
+  },
 ];
