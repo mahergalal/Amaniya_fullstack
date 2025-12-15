@@ -453,6 +453,34 @@ export class HeaderComponent implements OnInit, OnDestroy {
     // The overlay panel will be toggled by the button click
   }
 
+  /**
+   * Called when notification panel is shown.
+   * Automatically marks all notifications as read to improve UX.
+   */
+  onNotificationPanelShow(): void {
+    const currentUnread = this.unreadNotifications();
+    if (currentUnread === 0) {
+      return;
+    }
+
+    // Optimistically update local state for instant UX
+    this.recentNotifications.update((notifications: Notification[]) =>
+      notifications.map((n: Notification) => ({ ...n, is_read: true }))
+    );
+    this.notificationService.unreadCount.set(0);
+
+    // Persist change on backend (fire-and-forget)
+    this.notificationService.markAllAsRead().subscribe({
+      next: () => {
+        // Optionally refresh notifications list to stay in sync
+        this.loadNotifications();
+      },
+      error: (error) => {
+        console.error('Failed to mark all notifications as read:', error);
+      },
+    });
+  }
+
   viewAllNotifications(): void {
     this.router.navigate(['/notifications']);
   }

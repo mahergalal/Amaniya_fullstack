@@ -88,16 +88,21 @@
               (click)="notificationPanel.toggle($event)"
               (click)="toggleNotificationPanel($event)"
               class="notification-btn">
-              @if (unreadNotifications() > 0) {
-                <span 
-                  class="notification-badge"
-                  [attr.data-count]="unreadNotifications() > 99 ? '99+' : unreadNotifications()">
-                  {{ unreadNotifications() > 99 ? '99+' : unreadNotifications() }}
-                </span>
-              }
             </button>
-            
-            <p-overlayPanel #notificationPanel [dismissable]="true" styleClass="notification-panel">
+
+            @if (unreadNotifications() > 0) {
+              <span 
+                class="notification-badge"
+                [attr.data-count]="unreadNotifications() > 99 ? '99+' : unreadNotifications()">
+                {{ unreadNotifications() > 99 ? '99+' : unreadNotifications() }}
+              </span>
+            }
+
+            <p-overlayPanel
+              #notificationPanel
+              [dismissable]="true"
+              styleClass="notification-panel"
+              (onShow)="onNotificationPanelShow()">
               <div class="notification-header">
                 <h3>Notifications</h3>
                 <button 

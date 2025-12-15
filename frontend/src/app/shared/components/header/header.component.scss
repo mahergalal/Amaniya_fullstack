@@ -302,7 +302,6 @@
   position: relative;
   display: flex;
   align-items: center;
-  // Add padding to accommodate badge without encroaching
   padding: 0.25rem;
   margin: -0.25rem;
 }
@@ -334,8 +333,8 @@
 
 .notification-badge {
   position: absolute;
-  top: -2px;
-  right: -2px;
+  top: -4px;
+  right: -4px;
   background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
   color: white;
   font-size: 0.6875rem;
