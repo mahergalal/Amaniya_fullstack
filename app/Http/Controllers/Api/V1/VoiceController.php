@@ -60,7 +60,7 @@ class VoiceController extends BaseController
         ]);
 
         if ($validator->fails()) {
-            return $this->error('Validation failed', $validator->errors(), 422);
+            return $this->validationError($validator->errors(), 'Validation failed');
         }
 
         try {
@@ -71,7 +71,21 @@ class VoiceController extends BaseController
 
             return $this->success($result, 'Speech transcribed successfully');
         } catch (\Exception $e) {
-            return $this->error('Failed to transcribe speech: ' . $e->getMessage(), [], 500);
+            // Handle OpenAI quota/billing errors more gracefully
+            $message = $e->getMessage();
+            if (str_contains($message, 'insufficient_quota') || str_contains($message, 'quota')) {
+                return $this->singleError(
+                    'Speech-to-text service has reached its usage limit. Please check your OpenAI plan/billing or try again later.',
+                    'speech_to_text_quota_exceeded',
+                    $message,
+                    429
+                );
+            }
+
+            return $this->serverError(
+                'Failed to transcribe speech. Please try again later.',
+                $message
+            );
         }
     }
 }

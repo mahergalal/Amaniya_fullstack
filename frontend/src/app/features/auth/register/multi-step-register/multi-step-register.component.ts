@@ -2165,49 +2165,50 @@ export class MultiStepRegisterComponent implements OnInit, OnDestroy {
    */
   onVoiceDataExtracted(data: any): void {
     if (!data) return;
+    // Kept for backward compatibility if needed in the future
+  }
 
-    // Auto-fill Step 1 form with extracted data
-    if (data.first_name) {
+  /**
+   * Voice handlers for individual fields (First Name, Last Name, Nationality, Profession)
+   * Each recorder will only update its corresponding field.
+   */
+  onVoiceFirstName(data: any): void {
+    if (data?.first_name) {
       this.step1Form.patchValue({ first_name: data.first_name });
     }
-    if (data.last_name) {
+  }
+
+  onVoiceLastName(data: any): void {
+    if (data?.last_name) {
       this.step1Form.patchValue({ last_name: data.last_name });
     }
-    if (data.profession) {
-      // Try to find matching profession in the list
-      const profession = this.professions.find(p => 
-        p.label.toLowerCase().includes(data.profession.toLowerCase()) ||
-        p.value.toLowerCase().includes(data.profession.toLowerCase())
-      );
-      if (profession) {
-        this.step1Form.patchValue({ profession: profession.value });
-      }
+  }
+
+  onVoiceProfession(data: any): void {
+    if (!data?.profession) return;
+
+    const professionSpoken = String(data.profession).toLowerCase();
+    const profession = this.professions.find(p =>
+      p.label.toLowerCase().includes(professionSpoken) ||
+      p.value.toLowerCase().includes(professionSpoken)
+    );
+
+    if (profession) {
+      this.step1Form.patchValue({ profession: profession.value });
     }
-    if (data.nationality) {
-      // Try to find matching nationality
-      const nationality = this.nationalities.find(n => 
-        n.label.toLowerCase().includes(data.nationality.toLowerCase()) ||
-        n.value.toLowerCase().includes(data.nationality.toLowerCase())
-      );
-      if (nationality) {
-        this.step1Form.patchValue({ nationality: nationality.value });
-      }
-    }
-    if (data.phone_number) {
-      // Extract country code if present
-      const phone = data.phone_number.replace(/\s+/g, '');
-      const countryCodeMatch = phone.match(/^(\+\d{1,4})/);
-      if (countryCodeMatch) {
-        const code = countryCodeMatch[1];
-        if (this.countryCodes.includes(code)) {
-          this.step1Form.patchValue({ 
-            phoneCountryCode: code,
-            phoneNumber: phone.replace(code, '')
-          });
-        }
-      } else {
-        this.step1Form.patchValue({ phoneNumber: phone });
-      }
+  }
+
+  onVoiceNationality(data: any): void {
+    if (!data?.nationality) return;
+
+    const nationalitySpoken = String(data.nationality).toLowerCase();
+    const nationality = this.nationalities.find(n =>
+      n.label.toLowerCase().includes(nationalitySpoken) ||
+      n.value.toLowerCase().includes(nationalitySpoken)
+    );
+
+    if (nationality) {
+      this.step1Form.patchValue({ nationality: nationality.value });
     }
   }
 

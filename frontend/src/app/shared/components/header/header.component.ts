@@ -449,8 +449,10 @@ export class HeaderComponent implements OnInit, OnDestroy {
   }
 
   toggleNotificationPanel(event: Event): void {
-    this.loadNotifications();
-    // The overlay panel will be toggled by the button click
+    // The overlay panel itself is toggled by the button click.
+    // We intentionally avoid calling loadNotifications() here to prevent
+    // a race condition with onNotificationPanelShow(), which performs
+    // an optimistic "mark all as read" update and then refreshes data.
   }
 
   /**

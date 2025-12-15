@@ -101,8 +101,13 @@
               <!-- First Name & Last Name -->
               <div class="form-row">
                 <div class="form-field">
-                  <label for="first_name" class="field-label">
-                    First Name <span class="required">*</span>
+                  <label for="first_name" class="field-label inline-label">
+                    <span>First Name <span class="required">*</span></span>
+                    @if (!step1Form.get('first_name')?.value) {
+                      <span class="voice-button-wrapper">
+                        <app-voice-input [compact]="true" (dataExtracted)="onVoiceFirstName($event)"></app-voice-input>
+                      </span>
+                    }
                   </label>
                   <input 
                     pInputText 
@@ -118,8 +123,13 @@
                 </div>
 
                 <div class="form-field">
-                  <label for="last_name" class="field-label">
-                    Last Name <span class="required">*</span>
+                  <label for="last_name" class="field-label inline-label">
+                    <span>Last Name <span class="required">*</span></span>
+                    @if (!step1Form.get('last_name')?.value) {
+                      <span class="voice-button-wrapper">
+                        <app-voice-input [compact]="true" (dataExtracted)="onVoiceLastName($event)"></app-voice-input>
+                      </span>
+                    }
                   </label>
                   <input 
                     pInputText 
@@ -230,8 +240,13 @@
               <!-- Nationality & Profession -->
               <div class="form-row">
                 <div class="form-field">
-                  <label for="nationality" class="field-label">
-                    Nationality <span class="required">*</span>
+                  <label for="nationality" class="field-label inline-label">
+                    <span>Nationality <span class="required">*</span></span>
+                    @if (!step1Form.get('nationality')?.value) {
+                      <span class="voice-button-wrapper">
+                        <app-voice-input [compact]="true" (dataExtracted)="onVoiceNationality($event)"></app-voice-input>
+                      </span>
+                    }
                   </label>
                   <p-dropdown 
                     id="nationality"
@@ -251,8 +266,13 @@
                 </div>
 
                 <div class="form-field">
-                  <label for="profession" class="field-label">
-                    Profession  <span class="required">*</span>
+                  <label for="profession" class="field-label inline-label">
+                    <span>Profession  <span class="required">*</span></span>
+                    @if (!step1Form.get('profession')?.value) {
+                      <span class="voice-button-wrapper">
+                        <app-voice-input [compact]="true" (dataExtracted)="onVoiceProfession($event)"></app-voice-input>
+                      </span>
+                    }
                   </label>
                   <p-dropdown 
                     id="profession"
@@ -414,15 +434,6 @@
                   <p class="text-xs text-green-600 mt-1">Your account will be linked to your Google account. No password needed.</p>
                 </div>
               }
-
-              <!-- Voice Recording (Optional) -->
-              <div class="form-field full-width">
-                <label class="field-label">
-                  Voice Input <span class="optional">(Optional)</span>
-                </label>
-                <p class="text-sm text-gray-600 mb-2">Record your name, profession, and nationality to auto-fill the form</p>
-                <app-voice-input (dataExtracted)="onVoiceDataExtracted($event)"></app-voice-input>
-              </div>
 
               <!-- CV Upload (Optional) -->
               <div class="form-field full-width">

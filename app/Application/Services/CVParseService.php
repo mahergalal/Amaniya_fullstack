@@ -5,7 +5,6 @@ namespace App\Application\Services;
 use App\Infrastructure\Services\OpenAIService;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Http\UploadedFile;
-use Spatie\PdfToText\Pdf;
 
 class CVParseService
 {
@@ -19,17 +18,8 @@ class CVParseService
     public function parseCV(UploadedFile $cvFile): array
     {
         try {
-            // Extract text from PDF
-            $cvText = $this->extractTextFromPDF($cvFile);
-
-            if (empty($cvText)) {
-                throw new \Exception('Failed to extract text from CV');
-            }
-
-            // Parse CV text using GPT
-            $parsedData = $this->parseCVText($cvText);
-
-            return $parsedData;
+            // Let OpenAI read the PDF file directly and return structured data
+            return $this->parseCVWithOpenAI($cvFile);
         } catch (\Exception $e) {
             Log::error('CV Parse Service Error', [
                 'error' => $e->getMessage(),
@@ -39,45 +29,12 @@ class CVParseService
     }
 
     /**
-     * Extract text from PDF file
+     * Let OpenAI read the uploaded file (PDF, Word, or text) and extract structured data
      */
-    private function extractTextFromPDF(UploadedFile $file): string
+    private function parseCVWithOpenAI(UploadedFile $cvFile): array
     {
-        try {
-            $extension = strtolower($file->getClientOriginalExtension());
-            
-            if ($extension === 'pdf') {
-                $pdf = new Pdf();
-                $text = $pdf->setPdf($file->getRealPath())->text();
-                return $text;
-            } elseif (in_array($extension, ['doc', 'docx'])) {
-                // For DOC/DOCX files, you might need additional library
-                // For now, return empty and handle in frontend
-                throw new \Exception('DOC/DOCX files are not yet supported. Please convert to PDF.');
-            } else {
-                throw new \Exception('Unsupported file format. Please upload PDF.');
-            }
-        } catch (\Exception $e) {
-            Log::error('PDF Text Extraction Error', [
-                'error' => $e->getMessage(),
-            ]);
-            throw $e;
-        }
-    }
-
-    /**
-     * Parse CV text using GPT and extract structured data
-     */
-    private function parseCVText(string $cvText): array
-    {
-        // Limit CV text to avoid token limits (first 8000 characters)
-        $cvText = substr($cvText, 0, 8000);
-
         $prompt = "
 You are an expert CV parser. Extract structured information from the following CV text.
-
-CV TEXT:
-{$cvText}
 
 EXTRACT THE FOLLOWING INFORMATION:
 
@@ -163,23 +120,50 @@ IMPORTANT:
 ";
 
         try {
-            $response = $this->openAIService->chatCompletion([
-                [
-                    'role' => 'user',
-                    'content' => $prompt,
-                ],
-            ], [
-                'max_tokens' => 3000,
-                'temperature' => 0.3,
-            ]);
-
-            $parsedData = $this->openAIService->parseJsonResponse($response['content']);
+            // Validate file type
+            $allowedMimeTypes = [
+                'application/pdf',
+                'application/msword',
+                'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+                'text/plain',
+                'text/rtf',
+            ];
             
-            return $parsedData;
+            $mimeType = $cvFile->getMimeType();
+            $fileExtension = strtolower($cvFile->getClientOriginalExtension());
+            
+            $allowedExtensions = ['pdf', 'doc', 'docx', 'txt', 'rtf'];
+            
+            if (!in_array($mimeType, $allowedMimeTypes) && !in_array($fileExtension, $allowedExtensions)) {
+                throw new \Exception("Unsupported file type. Please upload a PDF, Word document, or text file.");
+            }
+
+            // Use OpenAI to read the file and extract structured data
+            $rawContent = $this->openAIService->chatWithFile(
+                $cvFile->getRealPath(),
+                $cvFile->getClientOriginalName(),
+                $prompt
+            );
+
+            if (empty($rawContent)) {
+                throw new \Exception('OpenAI returned empty response. Please try again.');
+            }
+
+            // Parse JSON returned by the model
+            return $this->openAIService->parseJsonResponse($rawContent);
         } catch (\Exception $e) {
-            Log::error('CV Text Parsing Error', [
+            Log::error('CV Text Parsing Error (OpenAI file-based)', [
                 'error' => $e->getMessage(),
+                'file_type' => $cvFile->getMimeType(),
+                'file_extension' => $cvFile->getClientOriginalExtension(),
             ]);
+            
+            // Provide user-friendly error messages
+            $message = $e->getMessage();
+            if (str_contains($message, 'insufficient_quota') || str_contains($message, 'quota')) {
+                throw new \Exception('OpenAI API quota exceeded. Please check your OpenAI billing or try again later.');
+            }
+            
             throw $e;
         }
     }

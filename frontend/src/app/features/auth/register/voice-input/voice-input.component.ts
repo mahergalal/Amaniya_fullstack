@@ -1,65 +1,132 @@
-import { Component, EventEmitter, Output, signal, inject } from '@angular/core';
+import { Component, EventEmitter, Output, Input, signal, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ButtonModule } from 'primeng/button';
+import { TooltipModule } from 'primeng/tooltip';
 import { VoiceService, SpeechToTextResponse } from '../../../../core/services/voice.service';
 
 @Component({
   selector: 'app-voice-input',
   standalone: true,
-  imports: [CommonModule, ButtonModule],
+  imports: [CommonModule, ButtonModule, TooltipModule],
   template: `
-    <div class="voice-input-container">
-      <div class="voice-controls">
-        @if (!isRecording()) {
+    @if (compact) {
+      <!-- Compact inline mode (like ChatGPT) -->
+      <div class="voice-input-compact">
+        @if (!isRecording() && !isProcessing()) {
           <button 
             pButton 
             type="button"
-            label="Record Voice"
             icon="pi pi-microphone"
             (click)="startRecording()"
-            class="p-button-primary">
+            class="p-button-text p-button-rounded voice-icon-btn"
+            [pTooltip]="'Record voice'"
+            tooltipPosition="top">
           </button>
-        } @else {
-          <div class="recording-status">
-            <div class="recording-indicator">
-              <span class="recording-dot"></span>
-              <span class="recording-text">Recording...</span>
-            </div>
+        } @else if (isRecording()) {
+          <button 
+            pButton 
+            type="button"
+            icon="pi pi-stop"
+            (click)="stopRecording()"
+            class="p-button-text p-button-rounded voice-icon-btn recording"
+            [pTooltip]="'Stop recording'"
+            tooltipPosition="top">
+          </button>
+        } @else if (isProcessing()) {
+          <i class="pi pi-spin pi-spinner voice-icon-btn processing"></i>
+        }
+      </div>
+    } @else {
+      <!-- Full mode (original) -->
+      <div class="voice-input-container">
+        <div class="voice-controls">
+          @if (!isRecording()) {
             <button 
               pButton 
               type="button"
-              label="Stop & Process"
-              icon="pi pi-stop"
-              (click)="stopRecording()"
-              class="p-button-danger">
+              label="Record Voice"
+              icon="pi pi-microphone"
+              (click)="startRecording()"
+              class="p-button-primary">
             </button>
+          } @else {
+            <div class="recording-status">
+              <div class="recording-indicator">
+                <span class="recording-dot"></span>
+                <span class="recording-text">Recording...</span>
+              </div>
+              <button 
+                pButton 
+                type="button"
+                label="Stop & Process"
+                icon="pi pi-stop"
+                (click)="stopRecording()"
+                class="p-button-danger">
+              </button>
+            </div>
+          }
+        </div>
+
+        @if (isProcessing()) {
+          <div class="processing-status">
+            <i class="pi pi-spin pi-spinner"></i>
+            <span>Processing audio...</span>
+          </div>
+        }
+
+        @if (transcribedText()) {
+          <div class="transcription-result">
+            <p class="transcription-label">Transcribed Text:</p>
+            <p class="transcription-text">{{ transcribedText() }}</p>
+          </div>
+        }
+
+        @if (errorMessage()) {
+          <div class="error-message">
+            <i class="pi pi-exclamation-triangle"></i>
+            <span>{{ errorMessage() }}</span>
           </div>
         }
       </div>
-
-      @if (isProcessing()) {
-        <div class="processing-status">
-          <i class="pi pi-spin pi-spinner"></i>
-          <span>Processing audio...</span>
-        </div>
-      }
-
-      @if (transcribedText()) {
-        <div class="transcription-result">
-          <p class="transcription-label">Transcribed Text:</p>
-          <p class="transcription-text">{{ transcribedText() }}</p>
-        </div>
-      }
-
-      @if (errorMessage()) {
-        <div class="error-message">
-          <i class="pi pi-exclamation-triangle"></i>
-          <span>{{ errorMessage() }}</span>
-        </div>
-      }
-    </div>
+    }
   `,
   styles: [`
+    .voice-input-compact {
+      display: inline-flex;
+      align-items: center;
+      margin-left: 0.5rem;
+    }
+
+    .voice-icon-btn {
+      width: 2rem;
+      height: 2rem;
+      padding: 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: #6b7280;
+      transition: color 0.2s;
+    }
+
+    .voice-icon-btn:hover {
+      color: #3b82f6;
+      background-color: rgba(59, 130, 246, 0.1);
+    }
+
+    .voice-icon-btn.recording {
+      color: #ef4444;
+      animation: pulse-icon 1.5s infinite;
+    }
+
+    .voice-icon-btn.processing {
+      color: #3b82f6;
+    }
+
+    @keyframes pulse-icon {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.6; }
+    }
+
     .voice-input-container {
       padding: 1rem;
       border: 2px dashed #ddd;
@@ -149,6 +216,7 @@ import { VoiceService, SpeechToTextResponse } from '../../../../core/services/vo
 export class VoiceInputComponent {
   private voiceService = inject(VoiceService);
   
+  @Input() compact: boolean = false;
   @Output() dataExtracted = new EventEmitter<SpeechToTextResponse['extracted_data']>();
 
   isRecording = signal(false);
