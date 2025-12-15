@@ -604,3 +604,44 @@ Route::prefix('system-settings')->middleware(['auth:api', 'permission:admin:mana
     Route::get('company-job-posting/requires-subscription', [App\Http\Controllers\Api\V1\SystemSettingController::class, 'getCompanyJobPostingSetting'])->name('system-settings.company-job-posting.get');
     Route::put('company-job-posting/requires-subscription', [App\Http\Controllers\Api\V1\SystemSettingController::class, 'updateCompanyJobPostingSetting'])->name('system-settings.company-job-posting.update');
 });
+
+/*
+||--------------------------------------------------------------------------
+|| Voice & CV Processing Routes
+||--------------------------------------------------------------------------
+*/
+// Voice route - no auth required for registration
+Route::post('voice/speech-to-text', [App\Http\Controllers\Api\V1\VoiceController::class, 'speechToText'])->name('voice.speech-to-text');
+
+// CV parse - no auth required for registration
+Route::post('cv/parse', [App\Http\Controllers\Api\V1\CVParseController::class, 'parse'])->name('cv.parse');
+
+/*
+||--------------------------------------------------------------------------
+|| Chatbot Routes (Workers Only)
+||--------------------------------------------------------------------------
+*/
+Route::prefix('chatbot')->middleware('auth:api')->group(function () {
+    Route::post('start', [App\Http\Controllers\Api\V1\ChatbotController::class, 'start'])->name('chatbot.start');
+    Route::post('message', [App\Http\Controllers\Api\V1\ChatbotController::class, 'message'])->name('chatbot.message');
+    Route::get('session/{sessionId}', [App\Http\Controllers\Api\V1\ChatbotController::class, 'getSession'])->name('chatbot.get-session');
+    Route::post('session/{sessionId}/complete', [App\Http\Controllers\Api\V1\ChatbotController::class, 'complete'])->name('chatbot.complete');
+    Route::post('generate-cv', [App\Http\Controllers\Api\V1\ChatbotController::class, 'generatePdfCv'])->name('chatbot.generate-cv');
+    Route::get('download-cv/{path}', [App\Http\Controllers\Api\V1\ChatbotController::class, 'downloadCv'])->name('chatbot.download-cv');
+    Route::delete('session/{sessionId}', [App\Http\Controllers\Api\V1\ChatbotController::class, 'delete'])->name('chatbot.delete');
+});
+
+/*
+||--------------------------------------------------------------------------
+|| Scorecard Routes
+||--------------------------------------------------------------------------
+*/
+Route::prefix('applications')->middleware('auth:api')->group(function () {
+    Route::post('{application}/score', [App\Http\Controllers\Api\V1\ScorecardController::class, 'scoreApplication'])->name('applications.score');
+    Route::get('{application}/score', [App\Http\Controllers\Api\V1\ScorecardController::class, 'getApplicationScore'])->name('applications.get-score');
+});
+
+Route::prefix('jobs')->middleware('auth:api')->group(function () {
+    Route::get('{job}/scores', [App\Http\Controllers\Api\V1\ScorecardController::class, 'getJobScores'])->name('jobs.scores');
+    Route::get('{job}/scores/statistics', [App\Http\Controllers\Api\V1\ScorecardController::class, 'getJobScoreStatistics'])->name('jobs.scores-statistics');
+});

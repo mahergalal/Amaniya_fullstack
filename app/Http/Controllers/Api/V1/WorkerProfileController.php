@@ -1194,15 +1194,16 @@ class WorkerProfileController extends Controller
             // Note: Personal fields now only exist in worker_profiles table
 
             // Update worker profile fields
+            // Only update fields that are provided (use null coalescing for optional fields)
             $profileUpdateData = [
                 'first_name' => $data['first_name'],
                 'last_name' => $data['last_name'],
-                'birth_date' => $data['birth_date'],
-                'country_of_residence' => $data['country_of_residence'],
-                'gender' => $data['gender'],
-                'phone_number' => $data['phone_number'],
-                'phone_country_code' => $data['phone_country_code'],
-                'nationality' => $data['nationality'],
+                'birth_date' => $data['birth_date'] ?? null,
+                'country_of_residence' => $data['country_of_residence'] ?? null,
+                'gender' => $data['gender'] ?? null,
+                'phone_number' => $data['phone_number'] ?? null,
+                'phone_country_code' => $data['phone_country_code'] ?? null,
+                'nationality' => $data['nationality'] ?? null,
                 'profession' => $data['profession'] ?? null,
                 'worker_type' => $data['worker_type'] ?? null,
                 'has_driver_license' => $data['has_driver_license'] ?? null,

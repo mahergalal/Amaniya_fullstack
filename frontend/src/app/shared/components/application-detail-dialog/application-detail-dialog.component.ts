@@ -6,6 +6,7 @@ import { TagModule } from 'primeng/tag';
 import { DividerModule } from 'primeng/divider';
 import { AvatarModule } from 'primeng/avatar';
 import { Application, ApplicationStatus } from '../../../core/models/application.model';
+import { ScorecardComponent } from '../../../features/company/applications/scorecard/scorecard.component';
 
 @Component({
   selector: 'app-application-detail-dialog',
@@ -16,7 +17,8 @@ import { Application, ApplicationStatus } from '../../../core/models/application
     ButtonModule,
     TagModule,
     DividerModule,
-    AvatarModule
+    AvatarModule,
+    ScorecardComponent
   ],
   templateUrl: './application-detail-dialog.component.html',
   styleUrl: './application-detail-dialog.component.scss'

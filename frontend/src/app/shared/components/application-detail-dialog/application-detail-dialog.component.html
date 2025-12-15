@@ -144,6 +144,17 @@
         <p-divider></p-divider>
       }
 
+      <!-- AI Scorecard -->
+      <div class="section">
+        <h3 class="section-title">
+          <i class="pi pi-chart-line mr-2 text-red-500"></i>
+          AI Match Score
+        </h3>
+        <app-scorecard [applicationId]="application.id"></app-scorecard>
+      </div>
+
+      <p-divider></p-divider>
+
       <!-- Cover Letter -->
       @if (application.cover_letter) {
         <div class="section">

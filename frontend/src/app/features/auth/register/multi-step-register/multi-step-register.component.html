@@ -415,6 +415,43 @@
                 </div>
               }
 
+              <!-- Voice Recording (Optional) -->
+              <div class="form-field full-width">
+                <label class="field-label">
+                  Voice Input <span class="optional">(Optional)</span>
+                </label>
+                <p class="text-sm text-gray-600 mb-2">Record your name, profession, and nationality to auto-fill the form</p>
+                <app-voice-input (dataExtracted)="onVoiceDataExtracted($event)"></app-voice-input>
+              </div>
+
+              <!-- CV Upload (Optional) -->
+              <div class="form-field full-width">
+                <label class="field-label">
+                  Upload CV <span class="optional">(Optional)</span>
+                </label>
+                <p class="text-sm text-gray-600 mb-2">Upload your CV to auto-fill all fields automatically</p>
+                <p-fileUpload 
+                  mode="basic"
+                  chooseLabel="Upload CV (PDF)"
+                  accept=".pdf"
+                  [maxFileSize]="10485760"
+                  (onSelect)="onCVSelected($event)"
+                  [auto]="false"
+                  [showUploadButton]="false"
+                  [showCancelButton]="false"
+                  styleClass="cv-upload">
+                </p-fileUpload>
+                @if (isParsingCV()) {
+                  <div class="mt-2 flex items-center gap-2 text-blue-600">
+                    <i class="pi pi-spin pi-spinner"></i>
+                    <span class="text-sm">Parsing CV and extracting data...</span>
+                  </div>
+                }
+                @if (cvParseError()) {
+                  <small class="field-error mt-2">{{ cvParseError() }}</small>
+                }
+              </div>
+
               <!-- Terms & Conditions -->
               <div class="form-field full-width terms-field">
                 <div class="terms-checkbox-wrapper">

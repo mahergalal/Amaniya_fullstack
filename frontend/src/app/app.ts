@@ -4,12 +4,13 @@ import { ThemeInitializerService } from './core/services/theme-initializer.servi
 import { ConnectivityService } from './core/services/connectivity.service';
 import { InactivityService } from './core/services/inactivity.service';
 import { AuthService } from './core/services/auth.service';
+import { ChatbotWidgetComponent } from './features/chatbot/chatbot-widget/chatbot-widget.component';
 import { environment } from '../environments/environment';
 
 @Component({
   selector: 'app-root',
   standalone: true,
-  imports: [RouterOutlet],
+  imports: [RouterOutlet, ChatbotWidgetComponent],
   templateUrl: './app.html',
   styleUrl: './app.scss'
 })

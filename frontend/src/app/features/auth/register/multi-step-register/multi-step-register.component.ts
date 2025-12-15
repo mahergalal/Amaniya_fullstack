@@ -20,6 +20,9 @@ import { InputTextareaModule } from 'primeng/inputtextarea';
 import { InputNumberModule } from 'primeng/inputnumber';
 import { AuthService } from '../../../../core/services/auth.service';
 import { WorkerProfileService } from '../../../../core/services/worker-profile.service';
+import { VoiceService } from '../../../../core/services/voice.service';
+import { CVParseService, ParsedCVData } from '../../../../core/services/cv-parse.service';
+import { VoiceInputComponent } from '../voice-input/voice-input.component';
 import { UserRole, NATIONALITY_OPTIONS, getNationalityLabel } from '../../../../core/models';
 import { ActivatedRoute } from '@angular/router';
 import { environment } from '../../../../../environments/environment';
@@ -104,7 +107,8 @@ export interface RegistrationData {
     ProgressBarModule,
     CalendarModule,
     InputTextareaModule,
-    InputNumberModule
+    InputNumberModule,
+    VoiceInputComponent
   ],
   templateUrl: './multi-step-register.component.html',
   styleUrl: './multi-step-register.component.scss'
@@ -113,11 +117,17 @@ export class MultiStepRegisterComponent implements OnInit, OnDestroy {
   private fb = inject(FormBuilder);
   private authService = inject(AuthService);
   private workerProfileService = inject(WorkerProfileService);
+  private voiceService = inject(VoiceService);
+  private cvParseService = inject(CVParseService);
   private router = inject(Router);
   private route = inject(ActivatedRoute);
   
   // Store Google OAuth data if coming from Google
   googleOAuthData: any = null;
+
+  // CV Parsing signals
+  isParsingCV = signal(false);
+  cvParseError = signal<string>('');
 
   currentStep = signal(1);
   totalSteps = 6;
@@ -2151,9 +2161,198 @@ export class MultiStepRegisterComponent implements OnInit, OnDestroy {
   }
 
   /**
+   * Handle voice data extraction
+   */
+  onVoiceDataExtracted(data: any): void {
+    if (!data) return;
+
+    // Auto-fill Step 1 form with extracted data
+    if (data.first_name) {
+      this.step1Form.patchValue({ first_name: data.first_name });
+    }
+    if (data.last_name) {
+      this.step1Form.patchValue({ last_name: data.last_name });
+    }
+    if (data.profession) {
+      // Try to find matching profession in the list
+      const profession = this.professions.find(p => 
+        p.label.toLowerCase().includes(data.profession.toLowerCase()) ||
+        p.value.toLowerCase().includes(data.profession.toLowerCase())
+      );
+      if (profession) {
+        this.step1Form.patchValue({ profession: profession.value });
+      }
+    }
+    if (data.nationality) {
+      // Try to find matching nationality
+      const nationality = this.nationalities.find(n => 
+        n.label.toLowerCase().includes(data.nationality.toLowerCase()) ||
+        n.value.toLowerCase().includes(data.nationality.toLowerCase())
+      );
+      if (nationality) {
+        this.step1Form.patchValue({ nationality: nationality.value });
+      }
+    }
+    if (data.phone_number) {
+      // Extract country code if present
+      const phone = data.phone_number.replace(/\s+/g, '');
+      const countryCodeMatch = phone.match(/^(\+\d{1,4})/);
+      if (countryCodeMatch) {
+        const code = countryCodeMatch[1];
+        if (this.countryCodes.includes(code)) {
+          this.step1Form.patchValue({ 
+            phoneCountryCode: code,
+            phoneNumber: phone.replace(code, '')
+          });
+        }
+      } else {
+        this.step1Form.patchValue({ phoneNumber: phone });
+      }
+    }
+  }
+
+  /**
+   * Handle CV file selection and parsing
+   */
+  onCVSelected(event: any): void {
+    const file = event.files?.[0];
+    if (!file) return;
+
+    // Validate file type
+    if (file.type !== 'application/pdf') {
+      this.cvParseError.set('Please upload a PDF file');
+      return;
+    }
+
+    // Validate file size (10MB max)
+    if (file.size > 10485760) {
+      this.cvParseError.set('File size must be less than 10MB');
+      return;
+    }
+
+    this.isParsingCV.set(true);
+    this.cvParseError.set('');
+
+    this.cvParseService.parseCV(file).subscribe({
+      next: (parsedData: ParsedCVData) => {
+        this.fillFormFromCVData(parsedData);
+        this.isParsingCV.set(false);
+      },
+      error: (error) => {
+        console.error('CV parsing error:', error);
+        this.cvParseError.set(error.error?.message || 'Failed to parse CV. Please try again.');
+        this.isParsingCV.set(false);
+      }
+    });
+  }
+
+  /**
+   * Fill all form steps with parsed CV data
+   */
+  private fillFormFromCVData(data: ParsedCVData): void {
+    // Step 1: Basic Information
+    if (data.first_name) {
+      this.step1Form.patchValue({ first_name: data.first_name });
+    }
+    if (data.last_name) {
+      this.step1Form.patchValue({ last_name: data.last_name });
+    }
+    if (data.email) {
+      this.step1Form.patchValue({ email: data.email });
+    }
+    if (data.phone_number) {
+      this.step1Form.patchValue({ phoneNumber: data.phone_number });
+    }
+    if (data.phone_country_code) {
+      this.step1Form.patchValue({ phoneCountryCode: data.phone_country_code });
+    }
+    if (data.birth_date) {
+      this.step1Form.patchValue({ birth_date: new Date(data.birth_date) });
+    }
+    if (data.gender) {
+      this.step1Form.patchValue({ gender: data.gender });
+    }
+    if (data.nationality) {
+      const nationality = this.nationalities.find(n => 
+        n.label.toLowerCase().includes(data.nationality!.toLowerCase()) ||
+        n.value.toLowerCase().includes(data.nationality!.toLowerCase())
+      );
+      if (nationality) {
+        this.step1Form.patchValue({ nationality: nationality.value });
+      }
+    }
+    if (data.experience !== null && data.experience !== undefined) {
+      this.step1Form.patchValue({ experience: data.experience });
+    }
+    if (data.has_driver_license !== null && data.has_driver_license !== undefined) {
+      this.step1Form.patchValue({ has_driver_license: data.has_driver_license });
+    }
+
+    // Step 2: Education
+    if (data.education_records && data.education_records.length > 0) {
+      const educationArray = this.step2Form.get('education_records') as FormArray;
+      educationArray.clear();
+      
+      data.education_records.forEach(record => {
+        educationArray.push(this.fb.group({
+          education_level: [record.education_level || data.highest_education || '', Validators.required],
+          university: [record.university || '', Validators.required],
+          major: [record.major || data.specialization || '', Validators.required],
+          education_country: [record.education_country || data.institute_location || '', Validators.required],
+          graduation_date: [record.graduation_date ? new Date(record.graduation_date) : null]
+        }));
+      });
+    } else if (data.highest_education || data.course || data.specialization) {
+      // Fill single education record
+      const educationArray = this.step2Form.get('education_records') as FormArray;
+      if (educationArray.length > 0) {
+        educationArray.at(0).patchValue({
+          education_level: data.highest_education || '',
+          university: data.institute_location || '',
+          major: data.specialization || data.course || '',
+          education_country: data.current_country || ''
+        });
+      }
+    }
+
+    // Step 3: Work Experience
+    if (data.work_experiences && data.work_experiences.length > 0) {
+      const workArray = this.step3Form.get('work_experiences') as FormArray;
+      workArray.clear();
+      
+      data.work_experiences.forEach(exp => {
+        workArray.push(this.fb.group({
+          job_title: [exp.job_title || '', Validators.required],
+          company_name: [exp.company_name || '', Validators.required],
+          company_industry: [exp.company_industry || ''],
+          job_location: [exp.job_location || exp.city || ''],
+          city: [exp.city || ''],
+          start_date: [exp.start_date ? new Date(exp.start_date) : null, Validators.required],
+          end_date: [exp.end_date ? new Date(exp.end_date) : null],
+          is_current_job: [exp.is_current_job || false],
+          description: [exp.description || '']
+        }));
+      });
+    }
+
+    // Step 4: Personal Details
+    if (data.current_country) {
+      this.step4Form.patchValue({ currentCountry: data.current_country });
+    }
+    if (data.keyskills && data.keyskills.length > 0) {
+      this.step4Form.patchValue({ keyskills: data.keyskills });
+    }
+    if (data.languages && data.languages.length > 0) {
+      this.step4Form.patchValue({ languages: data.languages });
+    }
+    if (data.bio) {
+      this.step4Form.patchValue({ bio: data.bio });
+    }
+  }
+
+  /**
    * Upload profile photo after successful registration
    */
-
   private uploadProfilePhotoAfterRegistration(): void {
     if (!this.registrationData.profilePhoto) {
       console.warn('No profile photo to upload');
