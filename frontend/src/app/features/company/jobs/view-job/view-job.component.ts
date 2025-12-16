@@ -326,6 +326,7 @@ export class ViewJobComponent implements OnInit {
 
     console.log('Loading applications for job ID:', jobId);
     this.isLoadingApplications.set(true);
+    // Match scores are automatically calculated when applications are created
     this.applicationService.getJobApplications(+jobId).subscribe({
       next: (response) => {
         console.log('Applications response:', response);
@@ -910,5 +911,37 @@ export class ViewJobComponent implements OnInit {
       if (field.errors['salaryRange']) return 'Maximum salary must be greater than or equal to minimum salary';
     }
     return '';
+  }
+
+  // Match Score Helper Methods
+  getMatchScoreColor(score: number): string {
+    if (score >= 80) return '#10b981'; // green
+    if (score >= 60) return '#3b82f6'; // blue
+    if (score >= 40) return '#f59e0b'; // orange
+    return '#ef4444'; // red
+  }
+
+  getScoreColor(score: number): string {
+    return this.getMatchScoreColor(score);
+  }
+
+  getMatchRecommendationLabel(recommendation: string): string {
+    const labels: { [key: string]: string } = {
+      'strong_match': 'Strong Match',
+      'good_match': 'Good Match',
+      'moderate_match': 'Moderate Match',
+      'weak_match': 'Weak Match'
+    };
+    return labels[recommendation] || recommendation;
+  }
+
+  getMatchRecommendationSeverity(recommendation: string): 'success' | 'info' | 'warning' | 'danger' {
+    const severityMap: { [key: string]: 'success' | 'info' | 'warning' | 'danger' } = {
+      'strong_match': 'success',
+      'good_match': 'info',
+      'moderate_match': 'warning',
+      'weak_match': 'danger'
+    };
+    return severityMap[recommendation] || 'info';
   }
 }

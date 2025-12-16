@@ -47,6 +47,7 @@ import { FooterComponent } from '../../../shared/components/footer/footer.compon
 import { WorkerProfileService } from '../../../core/services/worker-profile.service';
 import { AuthService } from '../../../core/services/auth.service';
 import { EnumService } from '../../../core/services/enum.service';
+import { CVParseService, ParsedCVData } from '../../../core/services/cv-parse.service';
 import {
   WorkerProfile,
   EducationRecord,
@@ -97,6 +98,7 @@ export class WorkerProfileComponent implements OnInit, AfterViewInit {
   private workerProfileService = inject(WorkerProfileService);
   private authService = inject(AuthService);
   private enumService = inject(EnumService);
+  private cvParseService = inject(CVParseService);
   private fb = inject(FormBuilder);
   private messageService = inject(MessageService);
   private cdr = inject(ChangeDetectorRef);
@@ -2022,15 +2024,20 @@ export class WorkerProfileComponent implements OnInit, AfterViewInit {
 
   // File upload methods - This is called after confirmation
   uploadCVFile(file: File): void {
+    // First upload the CV file
     this.workerProfileService.uploadCV(file).subscribe({
       next: (response) => {
         if (response.success) {
           this.loadProfile(); // Reload to get updated CV path
           this.safeUpdateProfileCompletionPercentage(); // Update cached percentage
+
+          // Parse the CV to extract data and fill form fields
+          this.parseAndFillCVData(file);
+
           this.messageService.add({
             severity: 'success',
             summary: 'Success',
-            detail: 'CV uploaded successfully',
+            detail: 'CV uploaded successfully. Parsing CV data...',
           });
         }
       },
@@ -2043,6 +2050,160 @@ export class WorkerProfileComponent implements OnInit, AfterViewInit {
         });
       },
     });
+  }
+
+  /**
+   * Parse CV file and fill form fields with extracted data
+   */
+  private parseAndFillCVData(cvFile: File): void {
+    this.cvParseService.parseCV(cvFile).subscribe({
+      next: (parsedData: ParsedCVData) => {
+        console.log('Parsed CV data:', parsedData);
+        this.fillFormsFromParsedCV(parsedData);
+
+        this.messageService.add({
+          severity: 'success',
+          summary: 'CV Parsed',
+          detail:
+            'CV data has been extracted and form fields have been filled. Please review and save.',
+          life: 5000,
+        });
+      },
+      error: (error) => {
+        console.error('Error parsing CV:', error);
+        this.messageService.add({
+          severity: 'warn',
+          summary: 'CV Uploaded',
+          detail:
+            'CV uploaded successfully, but could not parse data. Please fill fields manually.',
+          life: 5000,
+        });
+      },
+    });
+  }
+
+  /**
+   * Fill form fields with parsed CV data
+   */
+  private fillFormsFromParsedCV(data: ParsedCVData): void {
+    // Fill personal info form
+    if (this.personalInfoForm) {
+      const personalInfoUpdates: any = {};
+
+      if (data.first_name) personalInfoUpdates.first_name = data.first_name;
+      if (data.last_name) personalInfoUpdates.last_name = data.last_name;
+      if (data.phone_number) personalInfoUpdates.phone_number = data.phone_number;
+      if (data.birth_date) personalInfoUpdates.birth_date = new Date(data.birth_date);
+      if (data.gender) personalInfoUpdates.gender = data.gender;
+      if (data.nationality) {
+        // Try to find matching nationality value
+        const nationalityValue = this.convertNationalityDisplayNameToValue(data.nationality);
+        if (nationalityValue) personalInfoUpdates.nationality = nationalityValue;
+      }
+      if (data.has_driver_license !== null && data.has_driver_license !== undefined) {
+        personalInfoUpdates.has_driver_license = data.has_driver_license;
+      }
+      if (data.languages && data.languages.length > 0) {
+        personalInfoUpdates.languages = this.convertLanguageDisplayNamesToValues(data.languages);
+      }
+      if (data.bio) personalInfoUpdates.bio = data.bio;
+
+      this.personalInfoForm.patchValue(personalInfoUpdates);
+    }
+
+    // Fill work experience form
+    if (this.workExperienceForm && data.work_experiences && data.work_experiences.length > 0) {
+      const workArray = this.workExperienceForm.get('work_experiences') as FormArray;
+
+      // Clear existing records
+      while (workArray.length > 0) {
+        workArray.removeAt(0);
+      }
+
+      // Add parsed work experiences
+      data.work_experiences.forEach((exp) => {
+        const workForm = this.createWorkExperienceForm({
+          job_title: exp.job_title,
+          company_name: exp.company_name,
+          company_industry: exp.company_industry || '',
+          job_location: exp.job_location || '',
+          city: exp.city || '',
+          start_date: exp.start_date ? new Date(exp.start_date) : null,
+          end_date: exp.end_date ? new Date(exp.end_date) : null,
+          is_current_job: exp.is_current_job,
+          description: exp.description || '',
+        });
+        workArray.push(workForm);
+      });
+
+      // Set years of experience if available
+      if (data.experience !== null && data.experience !== undefined) {
+        const expControl = this.workExperienceForm.get('experience');
+        if (expControl) {
+          expControl.setValue(data.experience);
+        }
+      }
+    }
+
+    // Fill education form
+    if (this.educationForm && data.education_records && data.education_records.length > 0) {
+      const eduArray = this.educationForm.get('education_records') as FormArray;
+
+      // Clear existing records
+      while (eduArray.length > 0) {
+        eduArray.removeAt(0);
+      }
+
+      // Add parsed education records
+      data.education_records.forEach((edu) => {
+        const eduForm = this.createEducationRecordForm({
+          education_level: edu.education_level,
+          university: edu.university,
+          major: edu.major,
+          education_country: edu.education_country,
+          graduation_date: edu.graduation_date ? new Date(edu.graduation_date) : null,
+        });
+        eduArray.push(eduForm);
+      });
+    }
+
+    // Fill profile summary form
+    if (this.profileSummaryForm && data.bio) {
+      this.profileSummaryForm.patchValue({ bio: data.bio });
+    }
+
+    // Fill personal information form (if exists)
+    if (this.personalInformationForm) {
+      const personalInfoArray = this.personalInformationForm.get(
+        'personal_information'
+      ) as FormArray;
+      if (personalInfoArray && personalInfoArray.length > 0) {
+        const firstRecord = personalInfoArray.at(0);
+        if (firstRecord) {
+          const updates: any = {};
+          if (data.first_name) updates.first_name = data.first_name;
+          if (data.last_name) updates.last_name = data.last_name;
+          if (data.birth_date) updates.date_of_birth = new Date(data.birth_date);
+          if (data.gender) updates.gender = data.gender;
+          if (data.nationality) {
+            const nationalityValue = this.convertNationalityDisplayNameToValue(data.nationality);
+            if (nationalityValue) updates.nationality = nationalityValue;
+          }
+          if (data.current_country) updates.location = data.current_country;
+          if (data.phone_number) updates.phone_number = data.phone_number;
+          if (data.has_driver_license !== null && data.has_driver_license !== undefined) {
+            updates.has_driver_license = data.has_driver_license;
+          }
+          if (data.languages && data.languages.length > 0) {
+            updates.languages = this.convertLanguageDisplayNamesToValues(data.languages);
+          }
+
+          firstRecord.patchValue(updates);
+        }
+      }
+    }
+
+    console.log('Forms filled with parsed CV data');
   }
 
   // Legacy method for p-fileUpload component - now shows confirmation dialog
@@ -3555,6 +3716,14 @@ export class WorkerProfileComponent implements OnInit, AfterViewInit {
   }
 
   profileSettings(): void {
-    this.router.navigate(['/settings']);
+    // Navigate to settings or open settings dialog
+    // For now, just show a message
+    this.messageService.add({
+      severity: 'info',
+      summary: 'Settings',
+      detail: 'Profile settings feature coming soon',
+    });
+    // TODO: Navigate to settings page when available
+    // this.router.navigate(['/worker/settings']);
   }
 }

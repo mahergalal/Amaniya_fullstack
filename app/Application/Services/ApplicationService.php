@@ -7,6 +7,7 @@ use App\Domain\Entities\Application;
 use App\Domain\Repositories\ApplicationRepositoryInterface;
 use App\Application\DTOs\CreateApplicationDTO;
 use App\Application\DTOs\UpdateApplicationStatusDTO;
+use App\Application\Services\JobMatchScoreService;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\DB;
@@ -21,7 +22,8 @@ use Illuminate\Support\Facades\Log;
 class ApplicationService implements ApplicationServiceInterface
 {
     public function __construct(
-        private readonly ApplicationRepositoryInterface $applicationRepository
+        private readonly ApplicationRepositoryInterface $applicationRepository,
+        private readonly JobMatchScoreService $jobMatchScoreService
     ) {}
 
     /**
@@ -46,6 +48,9 @@ class ApplicationService implements ApplicationServiceInterface
                 'job_id' => $application->job_id,
                 'worker_id' => $application->worker_id
             ]);
+            
+            // Calculate and save match score automatically (in background to not block response)
+            $this->calculateMatchScoreAsync($application);
             
             return $application;
         } catch (\Exception $e) {
@@ -370,6 +375,42 @@ class ApplicationService implements ApplicationServiceInterface
             ]);
             
             throw $e;
+        }
+    }
+
+    /**
+     * Calculate match score asynchronously for a new application
+     * This runs in the background so it doesn't block the application submission
+     */
+    private function calculateMatchScoreAsync(Application $application): void
+    {
+        try {
+            // Load required relationships
+            $application->load(['job', 'workerProfile']);
+            
+            if (!$application->job || !$application->workerProfile) {
+                Log::warning('Cannot calculate match score - missing relationships', [
+                    'application_id' => $application->id,
+                    'has_job' => !!$application->job,
+                    'has_worker_profile' => !!$application->workerProfile,
+                ]);
+                return;
+            }
+
+            // Calculate and save match score
+            // This will save to the database automatically
+            $this->jobMatchScoreService->calculateAndSaveMatchScore($application, false);
+            
+            Log::info('Match score calculated and saved for new application', [
+                'application_id' => $application->id,
+            ]);
+        } catch (\Exception $e) {
+            // Don't fail the application submission if match score calculation fails
+            Log::error('Failed to calculate match score for new application', [
+                'application_id' => $application->id,
+                'error' => $e->getMessage(),
+                'trace' => $e->getTraceAsString(),
+            ]);
         }
     }
 }

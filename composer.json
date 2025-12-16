@@ -17,6 +17,7 @@
         "openai-php/laravel": "^0.18.0",
         "paypal/rest-api-sdk-php": "^1.6",
         "predis/predis": "^3.2",
+        "smalot/pdfparser": "^2.12",
         "spatie/laravel-permission": "^6.21",
         "stripe/stripe-php": "^18.0",
         "tymon/jwt-auth": "^2.2"

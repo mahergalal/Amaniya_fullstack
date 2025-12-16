@@ -47,6 +47,23 @@ export interface Application {
   applied_ago: string;
   days_since_applied: number;
   last_updated_ago: string;
+  match_score?: {
+    overall_score: number;
+    breakdown: {
+      skills_match?: { score: number; explanation: string; matched_skills?: string[]; missing_skills?: string[] };
+      experience_match?: { score: number; explanation: string };
+      education_match?: { score: number; explanation: string };
+      location_match?: { score: number; explanation: string };
+      profession_match?: { score: number; explanation: string };
+      job_type_match?: { score: number; explanation: string };
+      salary_match?: { score: number; explanation: string };
+      overall_fit?: { score: number; explanation: string };
+    };
+    summary: string;
+    strengths: string[];
+    weaknesses: string[];
+    recommendation: 'strong_match' | 'good_match' | 'moderate_match' | 'weak_match';
+  };
 }
 
 export interface ApplicationsResponse {

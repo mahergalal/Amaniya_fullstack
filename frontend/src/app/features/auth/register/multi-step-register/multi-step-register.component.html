@@ -440,26 +440,48 @@
                 <label class="field-label">
                   Upload CV <span class="optional">(Optional)</span>
                 </label>
-                <p class="text-sm text-gray-600 mb-2">Upload your CV to auto-fill all fields automatically</p>
+                <p class="text-sm text-gray-600 mb-2">
+                  <i class="pi pi-info-circle mr-1"></i>
+                  Upload your CV (PDF) to auto-fill all fields automatically using AI
+                </p>
                 <p-fileUpload 
                   mode="basic"
-                  chooseLabel="Upload CV (PDF)"
-                  accept=".pdf"
+                  chooseLabel="Choose CV File (PDF)"
+                  accept=".pdf,application/pdf"
                   [maxFileSize]="10485760"
                   (onSelect)="onCVSelected($event)"
+                  (onError)="onCVUploadError($event)"
                   [auto]="false"
                   [showUploadButton]="false"
                   [showCancelButton]="false"
+                  [disabled]="isParsingCV()"
                   styleClass="cv-upload">
                 </p-fileUpload>
+                @if (selectedCVFileName() && !isParsingCV() && !cvParseError()) {
+                  <div class="mt-2 p-2 bg-green-50 border border-green-200 rounded flex items-center gap-2">
+                    <i class="pi pi-check-circle text-green-600"></i>
+                    <span class="text-sm text-green-700 font-medium">{{ selectedCVFileName() }}</span>
+                  </div>
+                }
                 @if (isParsingCV()) {
-                  <div class="mt-2 flex items-center gap-2 text-blue-600">
-                    <i class="pi pi-spin pi-spinner"></i>
-                    <span class="text-sm">Parsing CV and extracting data...</span>
+                  <div class="mt-3 p-3 bg-blue-50 border border-blue-200 rounded-lg flex items-center gap-3">
+                    <i class="pi pi-spin pi-spinner text-blue-600"></i>
+                    <div>
+                      <p class="text-sm font-medium text-blue-900">Parsing CV and extracting data...</p>
+                      <p class="text-xs text-blue-700 mt-1">This may take a few moments. Please wait.</p>
+                    </div>
                   </div>
                 }
                 @if (cvParseError()) {
-                  <small class="field-error mt-2">{{ cvParseError() }}</small>
+                  <div class="mt-3 p-3 bg-red-50 border border-red-200 rounded-lg">
+                    <div class="flex items-start gap-2">
+                      <i class="pi pi-exclamation-triangle text-red-600 mt-0.5"></i>
+                      <div>
+                        <p class="text-sm font-medium text-red-900">Error</p>
+                        <p class="text-sm text-red-700 mt-1">{{ cvParseError() }}</p>
+                      </div>
+                    </div>
+                  </div>
                 }
               </div>
 
@@ -987,6 +1009,9 @@
     </div>
   </div>
 </div>
+
+<!-- Toast Messages -->
+<p-toast></p-toast>
 
 <!-- Photo Adjustment Modal -->
 <p-dialog 

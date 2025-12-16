@@ -13,6 +13,7 @@ export class ApplicationService {
 
   /**
    * Get applications for a specific job
+   * Match scores are automatically calculated when applications are created, so they're always included
    */
   getJobApplications(jobId: number): Observable<ApplicationsResponse> {
     return this.http.get<ApplicationsResponse>(`${this.apiUrl}/applications/job/${jobId}`);

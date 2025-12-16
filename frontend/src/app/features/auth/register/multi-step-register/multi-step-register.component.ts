@@ -7,6 +7,7 @@ import { InputTextModule } from 'primeng/inputtext';
 import { ButtonModule } from 'primeng/button';
 import { PasswordModule } from 'primeng/password';
 import { MessageModule } from 'primeng/message';
+import { ToastModule } from 'primeng/toast';
 import { DividerModule } from 'primeng/divider';
 import { CheckboxModule } from 'primeng/checkbox';
 import { DropdownModule } from 'primeng/dropdown';
@@ -26,6 +27,7 @@ import { VoiceInputComponent } from '../voice-input/voice-input.component';
 import { UserRole, NATIONALITY_OPTIONS, getNationalityLabel } from '../../../../core/models';
 import { ActivatedRoute } from '@angular/router';
 import { environment } from '../../../../../environments/environment';
+import { MessageService } from 'primeng/api';
 
 export interface EducationRecord {
   education_level: string;
@@ -97,6 +99,7 @@ export interface RegistrationData {
     ButtonModule,
     PasswordModule,
     MessageModule,
+    ToastModule,
     DividerModule,
     CheckboxModule,
     DropdownModule,
@@ -110,6 +113,7 @@ export interface RegistrationData {
     InputNumberModule,
     VoiceInputComponent
   ],
+  providers: [MessageService],
   templateUrl: './multi-step-register.component.html',
   styleUrl: './multi-step-register.component.scss'
 })
@@ -121,6 +125,7 @@ export class MultiStepRegisterComponent implements OnInit, OnDestroy {
   private cvParseService = inject(CVParseService);
   private router = inject(Router);
   private route = inject(ActivatedRoute);
+  private messageService = inject(MessageService);
   
   // Store Google OAuth data if coming from Google
   googleOAuthData: any = null;
@@ -128,6 +133,7 @@ export class MultiStepRegisterComponent implements OnInit, OnDestroy {
   // CV Parsing signals
   isParsingCV = signal(false);
   cvParseError = signal<string>('');
+  selectedCVFileName = signal<string>('');
 
   currentStep = signal(1);
   totalSteps = 6;
@@ -2171,17 +2177,293 @@ export class MultiStepRegisterComponent implements OnInit, OnDestroy {
   /**
    * Voice handlers for individual fields (First Name, Last Name, Nationality, Profession)
    * Each recorder will only update its corresponding field.
+   * Falls back to parsing raw_text if extraction fails.
    */
   onVoiceFirstName(data: any): void {
+    console.log('onVoiceFirstName - Received data:', data);
+    
+    const rawText = data?.raw_text || '';
+    console.log('Raw text for parsing:', rawText);
+    
+    // Validate that the transcription makes sense for a name
+    if (!this.isValidNameTranscription(rawText)) {
+      console.warn('Transcription does not appear to be a name, skipping auto-fill:', rawText);
+      // Show a message to the user
+      this.showTranscriptionPreview(rawText, 'first_name');
+      return;
+    }
+    
+    let firstName: string | null = null;
+    let lastName: string | null = null;
+
+    // First try to use extracted data
     if (data?.first_name) {
-      this.step1Form.patchValue({ first_name: data.first_name });
+      firstName = data.first_name;
+      console.log('Using extracted first_name:', firstName);
+    }
+    if (data?.last_name) {
+      lastName = data.last_name;
+      console.log('Using extracted last_name:', lastName);
+    }
+
+    // Fallback: Try to extract from raw_text
+    if (rawText) {
+      // Try to extract both names at once (e.g., "my name is maher galal")
+      const nameMatch = this.extractFullNameFromText(rawText);
+      if (nameMatch) {
+        console.log('Extracted full name:', nameMatch);
+        if (!firstName && nameMatch.firstName) {
+          firstName = nameMatch.firstName;
+        }
+        if (!lastName && nameMatch.lastName) {
+          lastName = nameMatch.lastName;
+        }
+      } else {
+        // If full name extraction failed, try individual extraction
+        if (!firstName) {
+          firstName = this.extractFirstNameFromText(rawText);
+          console.log('Extracted first name from text:', firstName);
+        }
+        if (!lastName) {
+          lastName = this.extractLastNameFromText(rawText);
+          console.log('Extracted last name from text:', lastName);
+        }
+      }
+    }
+
+    // Update form fields only if we have valid names
+    if (firstName && this.isValidName(firstName)) {
+      console.log('Setting first_name to:', firstName);
+      this.step1Form.patchValue({ first_name: firstName });
+    }
+    if (lastName && this.isValidName(lastName)) {
+      console.log('Setting last_name to:', lastName);
+      this.step1Form.patchValue({ last_name: lastName });
+    }
+    
+    if (!firstName && !lastName) {
+      console.warn('Could not extract name from data:', data);
     }
   }
 
   onVoiceLastName(data: any): void {
     if (data?.last_name) {
       this.step1Form.patchValue({ last_name: data.last_name });
+      return;
     }
+
+    // Fallback: Try to extract last name from raw_text
+    const rawText = data?.raw_text || '';
+    if (rawText) {
+      const lastName = this.extractLastNameFromText(rawText);
+      if (lastName) {
+        this.step1Form.patchValue({ last_name: lastName });
+      }
+    }
+  }
+
+  /**
+   * Extract full name (first + last) from text
+   */
+  private extractFullNameFromText(text: string): { firstName: string | null; lastName: string | null } | null {
+    if (!text) return null;
+
+    // Pattern: "my name is [first] [last]" or "اسمي [first] [last]"
+    const patterns = [
+      /(?:my\s+name\s+is|اسمي|اسمي هو|my name)\s+([a-z\u0600-\u06FF]+)\s+([a-z\u0600-\u06FF]+)/i,
+      /^([a-z\u0600-\u06FF]+)\s+([a-z\u0600-\u06FF]+)$/i, // Two words: first and last
+    ];
+
+    for (const pattern of patterns) {
+      const match = text.match(pattern);
+      if (match && match[1] && match[2]) {
+        return {
+          firstName: this.capitalizeFirst(match[1].trim()),
+          lastName: this.capitalizeFirst(match[2].trim())
+        };
+      }
+    }
+
+    // If text has 2-3 words, assume first is first name, last is last name
+    const words = text.trim().split(/\s+/).filter(w => w.length > 0);
+    if (words.length >= 2) {
+      return {
+        firstName: this.capitalizeFirst(words[0]),
+        lastName: this.capitalizeFirst(words[words.length - 1])
+      };
+    }
+
+    return null;
+  }
+
+  /**
+   * Extract first name from text using common patterns
+   */
+  private extractFirstNameFromText(text: string): string | null {
+    if (!text) return null;
+
+    const lowerText = text.toLowerCase().trim();
+    
+    // Pattern: "my name is [first] [last]" or "اسمي [first] [last]"
+    const patterns = [
+      /(?:my\s+name\s+is|اسمي|اسمي هو|my name)\s+([a-z\u0600-\u06FF]+)/i,
+      /^([a-z\u0600-\u06FF]+)\s+[a-z\u0600-\u06FF]+/i, // First word if two words
+    ];
+
+    for (const pattern of patterns) {
+      const match = text.match(pattern);
+      if (match && match[1]) {
+        return this.capitalizeFirst(match[1].trim());
+      }
+    }
+
+    // If text is simple (2-3 words), take the first word
+    const words = text.trim().split(/\s+/);
+    if (words.length >= 2 && words.length <= 3) {
+      return this.capitalizeFirst(words[0]);
+    }
+
+    return null;
+  }
+
+  /**
+   * Extract last name from text using common patterns
+   */
+  private extractLastNameFromText(text: string): string | null {
+    if (!text) return null;
+
+    const lowerText = text.toLowerCase().trim();
+    
+    // Pattern: "my name is [first] [last]" or "اسمي [first] [last]"
+    const patterns = [
+      /(?:my\s+name\s+is|اسمي|اسمي هو|my name)\s+[a-z\u0600-\u06FF]+\s+([a-z\u0600-\u06FF]+)/i,
+    ];
+
+    for (const pattern of patterns) {
+      const match = text.match(pattern);
+      if (match && match[1]) {
+        return this.capitalizeFirst(match[1].trim());
+      }
+    }
+
+    // If text is simple (2-3 words), take the last word
+    const words = text.trim().split(/\s+/);
+    if (words.length >= 2 && words.length <= 3) {
+      return this.capitalizeFirst(words[words.length - 1]);
+    }
+
+    return null;
+  }
+
+  /**
+   * Capitalize first letter of a string
+   */
+  private capitalizeFirst(str: string): string {
+    if (!str) return str;
+    return str.charAt(0).toUpperCase() + str.slice(1).toLowerCase();
+  }
+
+  /**
+   * Validate if transcription text makes sense for a name
+   */
+  private isValidNameTranscription(text: string): boolean {
+    if (!text || text.trim().length === 0) {
+      return false;
+    }
+
+    const lowerText = text.toLowerCase().trim();
+    
+    // Reject common phrases that are clearly not names
+    const invalidPhrases = [
+      'اشتركوا في القناة', // Subscribe to the channel
+      'subscribe to the channel',
+      'subscribe',
+      'اشترك',
+      'في القناة',
+      'القناة',
+      'channel',
+      'click',
+      'اضغط',
+      'like',
+      'اعجاب',
+      'share',
+      'شارك',
+      'comment',
+      'تعليق',
+    ];
+
+    for (const phrase of invalidPhrases) {
+      if (lowerText.includes(phrase.toLowerCase())) {
+        console.warn('Rejected transcription - contains invalid phrase:', phrase);
+        return false;
+      }
+    }
+
+    // Check if text is too long (names are usually short)
+    if (text.length > 50) {
+      console.warn('Rejected transcription - too long for a name:', text.length);
+      return false;
+    }
+
+    // Check if it contains name-like patterns
+    const namePatterns = [
+      /(?:my\s+name\s+is|اسمي|اسمي هو|my name|اسم)/i,
+      /^[a-z\u0600-\u06FF]{2,20}\s+[a-z\u0600-\u06FF]{2,20}$/i, // Two words that look like names
+    ];
+
+    for (const pattern of namePatterns) {
+      if (pattern.test(text)) {
+        return true;
+      }
+    }
+
+    // If it's just 1-3 words and doesn't match invalid phrases, accept it
+    const words = text.trim().split(/\s+/).filter(w => w.length > 0);
+    if (words.length >= 1 && words.length <= 3) {
+      // Check if words are reasonable length for names (2-20 characters)
+      const allWordsValid = words.every(w => w.length >= 2 && w.length <= 20);
+      if (allWordsValid) {
+        return true;
+      }
+    }
+
+    console.warn('Rejected transcription - does not match name patterns:', text);
+    return false;
+  }
+
+  /**
+   * Validate if a string is a valid name
+   */
+  private isValidName(name: string): boolean {
+    if (!name || name.trim().length === 0) {
+      return false;
+    }
+
+    // Names should be 2-30 characters
+    if (name.length < 2 || name.length > 30) {
+      return false;
+    }
+
+    // Should contain only letters (English or Arabic) and possibly spaces/hyphens
+    const nameRegex = /^[a-z\u0600-\u06FF\s\-']+$/i;
+    return nameRegex.test(name);
+  }
+
+  /**
+   * Show transcription preview to user before auto-filling
+   */
+  private showTranscriptionPreview(text: string, field: string): void {
+    // For now, just log it. You could show a dialog or toast here
+    console.warn(`Transcription preview for ${field}:`, text);
+    console.warn('This transcription does not appear to be a valid name. Please try recording again or type manually.');
+    
+    // You could show a toast notification here if MessageService is available
+    // this.messageService?.add({
+    //   severity: 'warn',
+    //   summary: 'Invalid Transcription',
+    //   detail: 'The recorded text does not appear to be a name. Please try again or type manually.',
+    //   life: 5000
+    // });
   }
 
   onVoiceProfession(data: any): void {
@@ -2216,35 +2498,151 @@ export class MultiStepRegisterComponent implements OnInit, OnDestroy {
    * Handle CV file selection and parsing
    */
   onCVSelected(event: any): void {
-    const file = event.files?.[0];
-    if (!file) return;
+    console.log('CV file selected event:', event);
+    
+    // PrimeNG FileUpload passes files in event.files array
+    const file = event.files?.[0] || event.currentFiles?.[0];
+    
+    if (!file) {
+      console.warn('No file found in event:', event);
+      this.cvParseError.set('No file selected. Please try again.');
+      return;
+    }
 
-    // Validate file type
-    if (file.type !== 'application/pdf') {
-      this.cvParseError.set('Please upload a PDF file');
+    console.log('Selected file:', {
+      name: file.name,
+      type: file.type,
+      size: file.size,
+      sizeInMB: (file.size / 1024 / 1024).toFixed(2)
+    });
+
+    // Store selected file name for display
+    this.selectedCVFileName.set(file.name);
+
+    // Validate file type - accept PDF and also check file extension as fallback
+    const validTypes = ['application/pdf'];
+    const validExtensions = ['.pdf'];
+    const fileName = file.name.toLowerCase();
+    const hasValidExtension = validExtensions.some(ext => fileName.endsWith(ext));
+    
+    if (!validTypes.includes(file.type) && !hasValidExtension) {
+      const errorMsg = 'Please upload a PDF file (.pdf)';
+      this.cvParseError.set(errorMsg);
+      this.messageService.add({
+        severity: 'error',
+        summary: 'Invalid File Type',
+        detail: errorMsg,
+        life: 5000
+      });
       return;
     }
 
     // Validate file size (10MB max)
-    if (file.size > 10485760) {
-      this.cvParseError.set('File size must be less than 10MB');
+    const maxSize = 10485760; // 10MB in bytes
+    if (file.size > maxSize) {
+      const errorMsg = `File size must be less than 10MB. Your file is ${(file.size / 1024 / 1024).toFixed(2)}MB`;
+      this.cvParseError.set(errorMsg);
+      this.messageService.add({
+        severity: 'error',
+        summary: 'File Too Large',
+        detail: errorMsg,
+        life: 5000
+      });
       return;
     }
 
+    // Clear previous errors and start parsing
     this.isParsingCV.set(true);
     this.cvParseError.set('');
 
+    console.log('Starting CV parsing...');
+    this.messageService.add({
+      severity: 'info',
+      summary: 'Parsing CV',
+      detail: 'Please wait while we extract information from your CV...',
+      life: 3000
+    });
+
     this.cvParseService.parseCV(file).subscribe({
       next: (parsedData: ParsedCVData) => {
+        console.log('CV parsed successfully:', parsedData);
         this.fillFormFromCVData(parsedData);
         this.isParsingCV.set(false);
+        
+        // Count how many fields were filled
+        const fieldsFilled = this.countFilledFields(parsedData);
+        
+        this.messageService.add({
+          severity: 'success',
+          summary: 'CV Parsed Successfully',
+          detail: `Extracted ${fieldsFilled} field(s) from your CV. Please review and complete any missing information.`,
+          life: 5000
+        });
       },
       error: (error) => {
         console.error('CV parsing error:', error);
-        this.cvParseError.set(error.error?.message || 'Failed to parse CV. Please try again.');
+        const errorMessage = error.error?.message || 
+                           error.message || 
+                           'Failed to parse CV. Please ensure the file is readable and try again.';
+        
+        this.cvParseError.set(errorMessage);
         this.isParsingCV.set(false);
+        
+        this.messageService.add({
+          severity: 'error',
+          summary: 'CV Parsing Failed',
+          detail: errorMessage,
+          life: 7000
+        });
       }
     });
+  }
+
+  /**
+   * Handle CV upload errors from PrimeNG FileUpload component
+   */
+  onCVUploadError(event: any): void {
+    console.error('CV upload error event:', event);
+    let errorMessage = 'Failed to upload CV file.';
+    
+    if (event.error) {
+      if (event.error.message) {
+        errorMessage = event.error.message;
+      } else if (typeof event.error === 'string') {
+        errorMessage = event.error;
+      }
+    }
+    
+    this.cvParseError.set(errorMessage);
+    this.isParsingCV.set(false);
+    
+    this.messageService.add({
+      severity: 'error',
+      summary: 'Upload Error',
+      detail: errorMessage,
+      life: 5000
+    });
+  }
+
+  /**
+   * Count how many fields were extracted from CV
+   */
+  private countFilledFields(data: ParsedCVData): number {
+    let count = 0;
+    if (data.first_name) count++;
+    if (data.last_name) count++;
+    if (data.email) count++;
+    if (data.phone_number) count++;
+    if (data.nationality) count++;
+    if (data.current_country) count++;
+    if (data.birth_date) count++;
+    if (data.gender) count++;
+    if (data.experience !== null && data.experience !== undefined) count++;
+    if (data.keyskills && data.keyskills.length > 0) count++;
+    if (data.work_experiences && data.work_experiences.length > 0) count++;
+    if (data.education_records && data.education_records.length > 0) count++;
+    if (data.bio) count++;
+    return count;
   }
 
   /**

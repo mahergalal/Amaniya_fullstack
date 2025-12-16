@@ -48,7 +48,11 @@ class OpenAIService
                     'messages' => $messages,
                     'max_tokens' => $options['max_tokens'] ?? $this->maxTokens,
                     'temperature' => $options['temperature'] ?? $this->temperature,
-                    'response_format' => isset($options['response_format']) ? $options['response_format'] : (isset($options['json_mode']) && $options['json_mode'] ? ['type' => 'json_object'] : null),
+                    'response_format' => isset($options['response_format']) 
+                        ? $options['response_format'] 
+                        : (isset($options['json_mode']) && $options['json_mode'] 
+                            ? ['type' => 'json_object'] 
+                            : null),
                 ], fn($value) => $value !== null));
 
             if ($response->failed()) {
@@ -140,7 +144,7 @@ class OpenAIService
 
             // Determine file type and extract text accordingly
             if ($fileExtension === 'pdf' || $mimeType === 'application/pdf') {
-                return $this->processPDFWithVision($filePath, $prompt);
+                return $this->processPDFWithVision($filePath, $fileName, $prompt);
             } elseif (in_array($fileExtension, ['doc', 'docx']) || 
                      in_array($mimeType, ['application/msword', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'])) {
                 return $this->processWordFile($filePath, $prompt);
@@ -158,57 +162,452 @@ class OpenAIService
     }
 
     /**
-     * Process PDF file by extracting basic text and sending to OpenAI
-     * Uses a lightweight text extractor (no external binaries) + Chat Completions
+     * Process PDF file by uploading directly to OpenAI using Assistants API
+     * This sends the PDF directly to OpenAI and lets it extract all data
      */
-    private function processPDFWithVision(string $filePath, string $prompt): string
+    private function processPDFWithVision(string $filePath, string $fileName, string $prompt): string
     {
         try {
-            // Method 1: Try to extract basic text from PDF first (fallback)
-            // Then use Chat Completions with the extracted text
-            // This works without external libraries for simple PDFs
-            
-            $pdfText = $this->extractBasicTextFromPDF($filePath);
-            $pdfText = $this->sanitizeTextForJson($pdfText);
-            
-            // If we got meaningful text, use it with Chat Completions (same approach as chatbot)
-            if (!empty(trim($pdfText)) && strlen($pdfText) > 50) {
-                // Limit CV text to reduce token usage (first 3000 characters should be enough)
-                $limitedText = mb_substr($pdfText, 0, 3000);
-                if (strlen($pdfText) > 3000) {
-                    $limitedText .= "\n\n[CV content truncated for efficiency...]";
-                }
-                
-                $messages = [
-                    [
-                        'role' => 'system',
-                        'content' => 'You are an expert CV parser. Extract structured information from CV text and return ONLY valid JSON, no additional text or explanation.',
-                    ],
-                    [
-                        'role' => 'user',
-                        'content' => $prompt . "\n\nCV Content:\n" . $limitedText,
-                    ],
-                ];
+            Log::info('Processing PDF with OpenAI - Direct Upload', [
+                'file_path' => $filePath,
+                'file_name' => $fileName,
+                'file_size' => filesize($filePath),
+            ]);
 
-                // Use same approach as chatbot - simple chatCompletion without response_format
-                // Use smaller max_tokens to reduce cost
-                $result = $this->chatCompletion($messages, [
-                    'max_tokens' => 1500, // Reduced to save tokens
-                    'temperature' => 0.3, // Lower temperature for more consistent JSON
+            // Step 1: Upload PDF file to OpenAI Files API
+            $fileId = $this->uploadFileToOpenAI($filePath, $fileName);
+            
+            if (empty($fileId)) {
+                throw new \Exception('Failed to upload PDF file to OpenAI');
+            }
+
+            Log::info('PDF uploaded to OpenAI', ['file_id' => $fileId]);
+
+            // Step 2: Wait for file to be processed (OpenAI needs to process the file)
+            $this->waitForFileProcessing($fileId);
+
+            // Step 3: Use Assistants API or Chat Completions with file
+            // For PDFs, we'll use the file content directly with chat completions
+            $messages = [
+                [
+                    'role' => 'system',
+                    'content' => 'You are an expert CV/resume parser. Extract ALL available information from the CV document and return ONLY valid JSON. Do not include any explanations, markdown formatting, or code blocks - just return the raw JSON object.',
+                ],
+                [
+                    'role' => 'user',
+                    'content' => $prompt . "\n\nPlease read the entire CV document attached and extract ALL available information. Return ONLY the JSON object with all extracted data.",
+                ],
+            ];
+
+            // Use gpt-4o which supports file reading via Assistants API
+            // We'll use the file_id in the request
+            $result = $this->chatCompletionWithFile($messages, $fileId, [
+                'model' => 'gpt-4o',
+                'max_tokens' => 4000,
+                'temperature' => 0.2,
+                'json_mode' => true,
+            ]);
+
+            $content = $result['content'] ?? '';
+
+            // Step 4: Delete the uploaded file from OpenAI (cleanup)
+            try {
+                $this->deleteFileFromOpenAI($fileId);
+            } catch (\Exception $e) {
+                Log::warning('Failed to delete uploaded file from OpenAI', [
+                    'file_id' => $fileId,
+                    'error' => $e->getMessage(),
                 ]);
+            }
 
-                return $result['content'] ?? '';
+            Log::info('OpenAI CV Parse Response', [
+                'response_length' => strlen($content),
+                'preview' => substr($content, 0, 500) . '...',
+            ]);
+
+            return $content;
+
+        } catch (\Exception $e) {
+            Log::error('PDF Processing Error (OpenAI Direct)', [
+                'error' => $e->getMessage(),
+                'trace' => $e->getTraceAsString(),
+            ]);
+            throw $e;
+        }
+    }
+
+    /**
+     * Upload file to OpenAI's file API
+     */
+    private function uploadFileToOpenAI(string $filePath, string $originalFileName): ?string
+    {
+        try {
+            // Ensure the filename has the correct extension
+            // OpenAI requires the file to have a valid extension (pdf, docx, etc.)
+            $fileExtension = strtolower(pathinfo($originalFileName, PATHINFO_EXTENSION));
+            
+            // If no extension or invalid extension, default to pdf
+            if (empty($fileExtension) || !in_array($fileExtension, ['pdf', 'doc', 'docx', 'txt'])) {
+                $fileExtension = 'pdf';
+                $originalFileName = pathinfo($originalFileName, PATHINFO_FILENAME) . '.pdf';
             }
             
-            // Fallback: If text extraction failed, try uploading file to OpenAI
-            // Note: This requires the file to be processed by OpenAI's file processing service
-            throw new \Exception('Could not extract text from PDF. Please ensure the PDF contains readable text.');
+            $fileContent = file_get_contents($filePath);
             
+            Log::info('Uploading file to OpenAI', [
+                'original_filename' => $originalFileName,
+                'file_size' => strlen($fileContent),
+                'extension' => $fileExtension,
+            ]);
+
+            $response = Http::timeout($this->timeout * 3) // Longer timeout for file uploads
+                ->withHeaders([
+                    'Authorization' => 'Bearer ' . $this->apiKey,
+                ])
+                ->attach('file', $fileContent, $originalFileName)
+                ->post('https://api.openai.com/v1/files', [
+                    'purpose' => 'assistants',
+                ]);
+
+            if ($response->failed()) {
+                $errorBody = $response->body();
+                Log::error('OpenAI File Upload Error', [
+                    'status' => $response->status(),
+                    'body' => $errorBody,
+                ]);
+                throw new \Exception('Failed to upload file to OpenAI: ' . $errorBody);
+            }
+
+            $data = $response->json();
+            return $data['id'] ?? null;
+
         } catch (\Exception $e) {
-            Log::error('PDF Processing Error', [
+            Log::error('File Upload to OpenAI Error', [
                 'error' => $e->getMessage(),
             ]);
             throw $e;
+        }
+    }
+
+    /**
+     * Wait for OpenAI to process the uploaded file
+     */
+    private function waitForFileProcessing(string $fileId, int $maxWaitSeconds = 60): void
+    {
+        $startTime = time();
+        $maxWait = $startTime + $maxWaitSeconds;
+
+        while (time() < $maxWait) {
+            $status = $this->getFileStatus($fileId);
+            
+            if ($status === 'processed') {
+                Log::info('File processed by OpenAI', ['file_id' => $fileId]);
+                return;
+            }
+            
+            if ($status === 'error') {
+                throw new \Exception('OpenAI failed to process the uploaded file');
+            }
+
+            // Wait 2 seconds before checking again
+            sleep(2);
+        }
+
+        throw new \Exception('File processing timeout - OpenAI took too long to process the file');
+    }
+
+    /**
+     * Get file processing status from OpenAI
+     */
+    private function getFileStatus(string $fileId): string
+    {
+        try {
+            $response = Http::timeout(30)
+                ->withHeaders([
+                    'Authorization' => 'Bearer ' . $this->apiKey,
+                ])
+                ->get("https://api.openai.com/v1/files/{$fileId}");
+
+            if ($response->failed()) {
+                return 'error';
+            }
+
+            $data = $response->json();
+            return $data['status'] ?? 'unknown';
+
+        } catch (\Exception $e) {
+            Log::warning('Failed to get file status', [
+                'file_id' => $fileId,
+                'error' => $e->getMessage(),
+            ]);
+            return 'error';
+        }
+    }
+
+    /**
+     * Chat completion with file attachment using Assistants API approach
+     * We'll create a thread, attach the file, and get the response
+     */
+    private function chatCompletionWithFile(array $messages, string $fileId, array $options = []): array
+    {
+        try {
+            // Use Assistants API to read the file
+            // Step 1: Create an assistant
+            $assistantId = $this->createAssistantForFileReading($options);
+            
+            // Step 2: Create a thread
+            $threadId = $this->createThread();
+            
+            // Step 3: Add message with file to thread
+            $this->addMessageToThread($threadId, end($messages)['content'], $fileId);
+            
+            // Step 4: Run the assistant
+            $runId = $this->runAssistant($threadId, $assistantId);
+            
+            // Step 5: Wait for completion and get response
+            $this->waitForRunCompletion($threadId, $runId);
+            
+            // Step 6: Get the response
+            $content = $this->getThreadMessages($threadId);
+            
+            // Step 7: Cleanup - delete assistant and thread
+            try {
+                $this->deleteAssistant($assistantId);
+                $this->deleteThread($threadId);
+            } catch (\Exception $e) {
+                Log::warning('Failed to cleanup assistant/thread', ['error' => $e->getMessage()]);
+            }
+            
+            return [
+                'content' => $content,
+                'usage' => [],
+            ];
+
+        } catch (\Exception $e) {
+            Log::error('OpenAI Chat Completion with File Error', [
+                'message' => $e->getMessage(),
+                'trace' => $e->getTraceAsString(),
+            ]);
+            throw $e;
+        }
+    }
+
+    /**
+     * Create an assistant for file reading
+     */
+    private function createAssistantForFileReading(array $options): string
+    {
+        $response = Http::timeout(30)
+            ->withHeaders([
+                'Authorization' => 'Bearer ' . $this->apiKey,
+                'Content-Type' => 'application/json',
+                'OpenAI-Beta' => 'assistants=v2',
+            ])
+            ->post('https://api.openai.com/v1/assistants', [
+                'model' => $options['model'] ?? 'gpt-4o',
+                'name' => 'CV Parser',
+                'instructions' => 'You are an expert CV/resume parser. Extract ALL available information from CV documents and return ONLY valid JSON.',
+                'tools' => [['type' => 'file_search']],
+            ]);
+
+        if ($response->failed()) {
+            throw new \Exception('Failed to create assistant: ' . $response->body());
+        }
+
+        $data = $response->json();
+        return $data['id'];
+    }
+
+    /**
+     * Create a thread
+     */
+    private function createThread(): string
+    {
+        $response = Http::timeout(30)
+            ->withHeaders([
+                'Authorization' => 'Bearer ' . $this->apiKey,
+                'Content-Type' => 'application/json',
+                'OpenAI-Beta' => 'assistants=v2',
+            ])
+            ->post('https://api.openai.com/v1/threads');
+
+        if ($response->failed()) {
+            throw new \Exception('Failed to create thread: ' . $response->body());
+        }
+
+        $data = $response->json();
+        return $data['id'];
+    }
+
+    /**
+     * Add message to thread with file
+     */
+    private function addMessageToThread(string $threadId, string $text, string $fileId): void
+    {
+        $response = Http::timeout(30)
+            ->withHeaders([
+                'Authorization' => 'Bearer ' . $this->apiKey,
+                'Content-Type' => 'application/json',
+                'OpenAI-Beta' => 'assistants=v2',
+            ])
+            ->post("https://api.openai.com/v1/threads/{$threadId}/messages", [
+                'role' => 'user',
+                'content' => $text,
+                'attachments' => [
+                    [
+                        'file_id' => $fileId,
+                        'tools' => [['type' => 'file_search']],
+                    ],
+                ],
+            ]);
+
+        if ($response->failed()) {
+            throw new \Exception('Failed to add message to thread: ' . $response->body());
+        }
+    }
+
+    /**
+     * Run the assistant
+     */
+    private function runAssistant(string $threadId, string $assistantId): string
+    {
+        $response = Http::timeout(30)
+            ->withHeaders([
+                'Authorization' => 'Bearer ' . $this->apiKey,
+                'Content-Type' => 'application/json',
+                'OpenAI-Beta' => 'assistants=v2',
+            ])
+            ->post("https://api.openai.com/v1/threads/{$threadId}/runs", [
+                'assistant_id' => $assistantId,
+            ]);
+
+        if ($response->failed()) {
+            throw new \Exception('Failed to run assistant: ' . $response->body());
+        }
+
+        $data = $response->json();
+        return $data['id'];
+    }
+
+    /**
+     * Wait for run to complete
+     */
+    private function waitForRunCompletion(string $threadId, string $runId, int $maxWait = 120): void
+    {
+        $startTime = time();
+        $maxWaitTime = $startTime + $maxWait;
+
+        while (time() < $maxWaitTime) {
+            $status = $this->getRunStatus($threadId, $runId);
+            
+            if ($status === 'completed') {
+                return;
+            }
+            
+            if (in_array($status, ['failed', 'cancelled', 'expired'])) {
+                throw new \Exception("Assistant run {$status}");
+            }
+
+            sleep(2);
+        }
+
+        throw new \Exception('Assistant run timeout');
+    }
+
+    /**
+     * Get run status
+     */
+    private function getRunStatus(string $threadId, string $runId): string
+    {
+        $response = Http::timeout(30)
+            ->withHeaders([
+                'Authorization' => 'Bearer ' . $this->apiKey,
+                'OpenAI-Beta' => 'assistants=v2',
+            ])
+            ->get("https://api.openai.com/v1/threads/{$threadId}/runs/{$runId}");
+
+        if ($response->failed()) {
+            return 'error';
+        }
+
+        $data = $response->json();
+        return $data['status'] ?? 'unknown';
+    }
+
+    /**
+     * Get thread messages
+     */
+    private function getThreadMessages(string $threadId): string
+    {
+        $response = Http::timeout(30)
+            ->withHeaders([
+                'Authorization' => 'Bearer ' . $this->apiKey,
+                'OpenAI-Beta' => 'assistants=v2',
+            ])
+            ->get("https://api.openai.com/v1/threads/{$threadId}/messages");
+
+        if ($response->failed()) {
+            throw new \Exception('Failed to get thread messages: ' . $response->body());
+        }
+
+        $data = $response->json();
+        $messages = $data['data'] ?? [];
+        
+        // Get the assistant's response (last message)
+        foreach (array_reverse($messages) as $message) {
+            if ($message['role'] === 'assistant') {
+                $content = $message['content'][0]['text']['value'] ?? '';
+                return $content;
+            }
+        }
+
+        throw new \Exception('No assistant response found');
+    }
+
+    /**
+     * Delete assistant
+     */
+    private function deleteAssistant(string $assistantId): void
+    {
+        Http::timeout(30)
+            ->withHeaders([
+                'Authorization' => 'Bearer ' . $this->apiKey,
+                'OpenAI-Beta' => 'assistants=v2',
+            ])
+            ->delete("https://api.openai.com/v1/assistants/{$assistantId}");
+    }
+
+    /**
+     * Delete thread
+     */
+    private function deleteThread(string $threadId): void
+    {
+        Http::timeout(30)
+            ->withHeaders([
+                'Authorization' => 'Bearer ' . $this->apiKey,
+                'OpenAI-Beta' => 'assistants=v2',
+            ])
+            ->delete("https://api.openai.com/v1/threads/{$threadId}");
+    }
+
+    /**
+     * Delete file from OpenAI
+     */
+    private function deleteFileFromOpenAI(string $fileId): void
+    {
+        try {
+            Http::timeout(30)
+                ->withHeaders([
+                    'Authorization' => 'Bearer ' . $this->apiKey,
+                ])
+                ->delete("https://api.openai.com/v1/files/{$fileId}");
+
+        } catch (\Exception $e) {
+            Log::warning('Failed to delete file from OpenAI', [
+                'file_id' => $fileId,
+                'error' => $e->getMessage(),
+            ]);
+            // Don't throw - this is cleanup, not critical
         }
     }
 
@@ -276,29 +675,34 @@ class OpenAIService
                 throw new \Exception('Could not extract text from Word document');
             }
 
-            // Limit text to reduce token usage (first 3000 characters should be enough)
-            $limitedText = mb_substr($text, 0, 3000);
-            if (strlen($text) > 3000) {
-                $limitedText .= "\n\n[CV content truncated for efficiency...]";
+            // Increase text limit to capture more information (5000 characters)
+            $limitedText = mb_substr($text, 0, 5000);
+            if (strlen($text) > 5000) {
+                $limitedText .= "\n\n[Note: CV content was truncated. Please extract all available information from the above text.]";
             }
             
-            // Send extracted text to OpenAI Chat Completions (same approach as chatbot)
+            Log::info('Word File Text Extracted', [
+                'original_length' => strlen($text),
+                'preview' => substr($text, 0, 200) . '...',
+            ]);
+            
+            // Send extracted text to OpenAI Chat Completions
             $messages = [
                 [
                     'role' => 'system',
-                    'content' => 'You are an expert CV parser. Extract structured information from CV text and return ONLY valid JSON, no additional text or explanation.',
+                    'content' => 'You are an expert CV/resume parser. Extract ALL available information from the CV text and return ONLY valid JSON. Do not include any explanations, markdown formatting, or code blocks - just return the raw JSON object.',
                 ],
                 [
                     'role' => 'user',
-                    'content' => $prompt . "\n\nCV Content:\n" . $limitedText,
+                    'content' => $prompt . "\n\n=== CV CONTENT ===\n" . $limitedText . "\n\n=== END CV CONTENT ===\n\nNow extract all information and return ONLY the JSON object:",
                 ],
             ];
 
-            // Use same approach as chatbot - simple chatCompletion without response_format
-            // Use smaller max_tokens to reduce cost
+            // Use JSON mode for more reliable JSON output
             $result = $this->chatCompletion($messages, [
-                'max_tokens' => 1500, // Reduced to save tokens
-                'temperature' => 0.3, // Lower temperature for more consistent JSON
+                'max_tokens' => 2000, // Increased to allow more detailed extraction
+                'temperature' => 0.2, // Lower temperature for more consistent extraction
+                'json_mode' => true, // Enable JSON mode
             ]);
 
             return $result['content'] ?? '';
@@ -324,29 +728,34 @@ class OpenAIService
                 throw new \Exception('Text file is empty');
             }
 
-            // Limit text to reduce token usage (first 3000 characters should be enough)
-            $limitedText = mb_substr($text, 0, 3000);
-            if (strlen($text) > 3000) {
-                $limitedText .= "\n\n[CV content truncated for efficiency...]";
+            // Increase text limit to capture more information (5000 characters)
+            $limitedText = mb_substr($text, 0, 5000);
+            if (strlen($text) > 5000) {
+                $limitedText .= "\n\n[Note: CV content was truncated. Please extract all available information from the above text.]";
             }
             
-            // Send text to OpenAI Chat Completions (same approach as chatbot)
+            Log::info('Text File Content', [
+                'original_length' => strlen($text),
+                'preview' => substr($text, 0, 200) . '...',
+            ]);
+            
+            // Send text to OpenAI Chat Completions
             $messages = [
                 [
                     'role' => 'system',
-                    'content' => 'You are an expert CV parser. Extract structured information from CV text and return ONLY valid JSON, no additional text or explanation.',
+                    'content' => 'You are an expert CV/resume parser. Extract ALL available information from the CV text and return ONLY valid JSON. Do not include any explanations, markdown formatting, or code blocks - just return the raw JSON object.',
                 ],
                 [
                     'role' => 'user',
-                    'content' => $prompt . "\n\nCV Content:\n" . $limitedText,
+                    'content' => $prompt . "\n\n=== CV CONTENT ===\n" . $limitedText . "\n\n=== END CV CONTENT ===\n\nNow extract all information and return ONLY the JSON object:",
                 ],
             ];
 
-            // Use same approach as chatbot - simple chatCompletion without response_format
-            // Use smaller max_tokens to reduce cost
+            // Use JSON mode for more reliable JSON output
             $result = $this->chatCompletion($messages, [
-                'max_tokens' => 1500, // Reduced to save tokens
-                'temperature' => 0.3, // Lower temperature for more consistent JSON
+                'max_tokens' => 2000, // Increased to allow more detailed extraction
+                'temperature' => 0.2, // Lower temperature for more consistent extraction
+                'json_mode' => true, // Enable JSON mode
             ]);
 
             return $result['content'] ?? '';

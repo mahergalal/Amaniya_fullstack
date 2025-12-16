@@ -145,7 +145,86 @@ class ApplicationResource extends JsonResource
             'applied_ago' => $this->created_at ? $this->created_at->format('Y-m-d H:i:s') : null,
             'days_since_applied' => $this->created_at ? $this->created_at->diffInDays(now()) : null,
             'last_updated_ago' => $this->updated_at ? $this->updated_at->format('Y-m-d H:i:s') : null,
+            
+            // AI-powered match score (only for company admins viewing applications)
+            // Returns saved score from database (calculated automatically when application is created)
+            // Can be recalculated by adding ?recalculate_match_score=true
+            'match_score' => $this->when(
+                $this->canViewWorkerInfo($request),
+                function () use ($request) {
+                    // If match score exists in database, return it
+                    if ($this->match_score) {
+                        return $this->match_score;
+                    }
+                    
+                    // If score doesn't exist and relationships are loaded, calculate it
+                    if ($this->relationLoaded('job') && 
+                        $this->job &&
+                        $this->relationLoaded('workerProfile') && 
+                        $this->workerProfile) {
+                        try {
+                            return $this->getOrCalculateMatchScore($request);
+                        } catch (\Exception $e) {
+                            \Log::error('Match score calculation failed in resource', [
+                                'application_id' => $this->id,
+                                'error' => $e->getMessage(),
+                            ]);
+                            return null;
+                        }
+                    }
+                    
+                    return null;
+                }
+            ),
         ];
+    }
+
+    /**
+     * Get match score from database or calculate and save if not available
+     */
+    private function getOrCalculateMatchScore(Request $request): ?array
+    {
+        try {
+            // Only calculate for company admins
+            if (!$request->user() || !$request->user()->isCompanyRole()) {
+                return null;
+            }
+
+            // Check if we should force recalculation
+            $forceRecalculate = $request->get('recalculate_match_score') === 'true';
+
+            // If score exists and is recent (less than 7 days), return it
+            if (!$forceRecalculate && $this->match_score && $this->match_score_calculated_at) {
+                $daysSinceCalculation = $this->match_score_calculated_at->diffInDays(now());
+                
+                if ($daysSinceCalculation < 7) {
+                    \Log::info('Returning cached match score', [
+                        'application_id' => $this->id,
+                        'days_old' => $daysSinceCalculation,
+                    ]);
+                    return $this->match_score;
+                }
+            }
+
+            // Calculate and save new score
+            $jobMatchScoreService = app(\App\Application\Services\JobMatchScoreService::class);
+            
+            // Get the application model instance
+            $application = $this->resource;
+            
+            return $jobMatchScoreService->calculateAndSaveMatchScore(
+                $application,
+                $forceRecalculate
+            );
+        } catch (\Exception $e) {
+            \Log::error('Failed to get or calculate match score', [
+                'application_id' => $this->id,
+                'error' => $e->getMessage(),
+                'trace' => $e->getTraceAsString(),
+            ]);
+            // Return saved score if available, even if calculation failed
+            return $this->match_score;
+        }
     }
 
     /**

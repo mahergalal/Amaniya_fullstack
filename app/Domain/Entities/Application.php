@@ -40,6 +40,8 @@ class Application extends Model
         'worker_id',
         'status',
         'cover_letter',
+        'match_score',
+        'match_score_calculated_at',
     ];
 
     /**
@@ -47,6 +49,8 @@ class Application extends Model
      */
     protected $casts = [
         'status' => ApplicationStatus::class,
+        'match_score' => 'array',
+        'match_score_calculated_at' => 'datetime',
     ];
 
     /**
