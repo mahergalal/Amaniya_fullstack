@@ -6,6 +6,7 @@ import { MessageService } from 'primeng/api';
 
 import { routes } from './app.routes';
 import { authInterceptor, errorInterceptor } from './core/interceptors';
+import { timeoutInterceptor } from './core/interceptors/timeout.interceptor';
 
 export const appConfig: ApplicationConfig = {
   providers: [
@@ -13,7 +14,7 @@ export const appConfig: ApplicationConfig = {
     provideZoneChangeDetection({ eventCoalescing: true }),
     provideRouter(routes),
     provideHttpClient(
-      withInterceptors([authInterceptor, errorInterceptor])
+      withInterceptors([authInterceptor, timeoutInterceptor, errorInterceptor])
     ),
     provideAnimations(),
     MessageService

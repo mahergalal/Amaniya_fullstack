@@ -411,11 +411,24 @@ class OpenAIService
             ]);
 
         if ($response->failed()) {
-            throw new \Exception('Failed to create assistant: ' . $response->body());
+            $errorBody = $response->body();
+            Log::error('Failed to create assistant', [
+                'status' => $response->status(),
+                'error' => $errorBody,
+                'model' => $options['model'] ?? 'gpt-4o',
+            ]);
+            throw new \Exception('Failed to create assistant: ' . $errorBody);
         }
 
         $data = $response->json();
-        return $data['id'];
+        $assistantId = $data['id'] ?? null;
+        
+        if (empty($assistantId)) {
+            Log::error('Assistant created but no ID returned', ['response' => $data]);
+            throw new \Exception('Failed to create assistant: No assistant ID returned');
+        }
+        
+        return $assistantId;
     }
 
     /**
@@ -462,7 +475,14 @@ class OpenAIService
             ]);
 
         if ($response->failed()) {
-            throw new \Exception('Failed to add message to thread: ' . $response->body());
+            $errorBody = $response->body();
+            Log::error('Failed to add message to thread', [
+                'thread_id' => $threadId,
+                'file_id' => $fileId,
+                'status' => $response->status(),
+                'error' => $errorBody,
+            ]);
+            throw new \Exception('Failed to add message to thread: ' . $errorBody);
         }
     }
 
@@ -553,14 +573,65 @@ class OpenAIService
         $data = $response->json();
         $messages = $data['data'] ?? [];
         
+        if (empty($messages)) {
+            Log::error('No messages found in thread', ['thread_id' => $threadId]);
+            throw new \Exception('No messages found in thread');
+        }
+        
         // Get the assistant's response (last message)
         foreach (array_reverse($messages) as $message) {
-            if ($message['role'] === 'assistant') {
-                $content = $message['content'][0]['text']['value'] ?? '';
-                return $content;
+            if (($message['role'] ?? '') === 'assistant') {
+                $content = $message['content'] ?? [];
+                
+                // Handle different content structures
+                if (empty($content)) {
+                    Log::warning('Assistant message has empty content', [
+                        'thread_id' => $threadId,
+                        'message_id' => $message['id'] ?? 'unknown'
+                    ]);
+                    continue;
+                }
+                
+                // Content can be an array of content items
+                foreach ($content as $contentItem) {
+                    // Check if it's a text content type
+                    if (($contentItem['type'] ?? '') === 'text') {
+                        $textContent = $contentItem['text']['value'] ?? $contentItem['text']['content'] ?? '';
+                        if (!empty($textContent)) {
+                            return $textContent;
+                        }
+                    }
+                }
+                
+                // Fallback: try to extract text directly from first content item
+                if (isset($content[0])) {
+                    $firstContent = $content[0];
+                    // Try different possible structures
+                    if (isset($firstContent['text']['value'])) {
+                        return $firstContent['text']['value'];
+                    }
+                    if (isset($firstContent['text']['content'])) {
+                        return $firstContent['text']['content'];
+                    }
+                    if (isset($firstContent['text'])) {
+                        return is_string($firstContent['text']) 
+                            ? $firstContent['text'] 
+                            : ($firstContent['text']['value'] ?? $firstContent['text']['content'] ?? '');
+                    }
+                }
+                
+                Log::warning('Could not extract text from assistant message', [
+                    'thread_id' => $threadId,
+                    'message_id' => $message['id'] ?? 'unknown',
+                    'content_structure' => json_encode($content)
+                ]);
             }
         }
 
+        Log::error('No assistant response found in thread', [
+            'thread_id' => $threadId,
+            'messages_count' => count($messages)
+        ]);
         throw new \Exception('No assistant response found');
     }
 

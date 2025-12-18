@@ -41,6 +41,9 @@ export const errorInterceptor: HttpInterceptorFn = (req, next) => {
     return next(request).pipe(
       catchError((error: HttpErrorResponse): Observable<HttpEvent<any>> => {
         let errorMessage = 'An unknown error occurred';
+        
+        // Check if this is a health check request - we'll suppress logging for these
+        const isHealthCheckRequest = request.url.includes('/health');
 
         if (error.error instanceof ErrorEvent) {
           // Client-side error
@@ -50,7 +53,6 @@ export const errorInterceptor: HttpInterceptorFn = (req, next) => {
           if (error.status === 0 || error.status === 500 || error.status === 502 || error.status === 503 || error.status === 504) {
             // Server is offline or unreachable
             // Check if this is already a connectivity check request to prevent infinite loops
-            const isHealthCheckRequest = request.url.includes('/health');
             const now = Date.now();
             const timeSinceLastCheck = now - lastConnectivityCheckTime;
             
@@ -242,7 +244,10 @@ export const errorInterceptor: HttpInterceptorFn = (req, next) => {
           }
         }
 
-        console.error('HTTP Error:', errorMessage, error);
+        // Don't log health check failures - they're expected when server is down
+        if (!isHealthCheckRequest) {
+          console.error('HTTP Error:', errorMessage, error);
+        }
         return throwError(() => ({ message: errorMessage, error }));
       })
     );

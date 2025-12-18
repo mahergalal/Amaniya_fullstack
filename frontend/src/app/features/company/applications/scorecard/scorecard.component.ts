@@ -95,7 +95,7 @@ import { ToastModule } from 'primeng/toast';
             @if (score() && score()!.strengths && score()!.strengths.length > 0) {
               <div class="sw-item strengths">
                 <h5 class="section-title">
-                  <i class="pi pi-check-circle text-green-600"></i>
+                  <i class="pi pi-check-circle" style="color: var(--accent-success);"></i>
                   Strengths
                 </h5>
                 <ul class="sw-list">
@@ -109,7 +109,7 @@ import { ToastModule } from 'primeng/toast';
             @if (score() && score()!.weaknesses && score()!.weaknesses.length > 0) {
               <div class="sw-item weaknesses">
                 <h5 class="section-title">
-                  <i class="pi pi-exclamation-triangle text-orange-600"></i>
+                  <i class="pi pi-exclamation-triangle" style="color: var(--warning-color);"></i>
                   Areas for Improvement
                 </h5>
                 <ul class="sw-list">
@@ -149,14 +149,16 @@ import { ToastModule } from 'primeng/toast';
       align-items: center;
       gap: 0.5rem;
       padding: 1rem;
-      color: #6b7280;
+      color: var(--color-text-secondary);
     }
 
     .scorecard-card {
-      background: white;
-      border: 1px solid #e5e7eb;
+      background: var(--color-surface);
+      border: 1px solid var(--color-border);
       border-radius: 0.5rem;
       padding: 1.5rem;
+      color: var(--color-text-primary);
+      transition: background-color 0.3s ease, border-color 0.3s ease, color 0.3s ease;
     }
 
     .score-header {
@@ -165,7 +167,7 @@ import { ToastModule } from 'primeng/toast';
       gap: 1.5rem;
       margin-bottom: 1.5rem;
       padding-bottom: 1.5rem;
-      border-bottom: 1px solid #e5e7eb;
+      border-bottom: 1px solid var(--color-border);
     }
 
     .score-circle {
@@ -178,6 +180,7 @@ import { ToastModule } from 'primeng/toast';
       justify-content: center;
       font-weight: bold;
       position: relative;
+      transition: all 0.3s ease;
     }
 
     .score-circle.excellent {
@@ -219,7 +222,8 @@ import { ToastModule } from 'primeng/toast';
       font-size: 1.25rem;
       font-weight: 600;
       margin-bottom: 0.5rem;
-      color: #111827;
+      color: var(--color-text-primary);
+      transition: color 0.3s ease;
     }
 
     .breakdown-section {
@@ -229,10 +233,11 @@ import { ToastModule } from 'primeng/toast';
     .section-title {
       font-size: 0.875rem;
       font-weight: 600;
-      color: #374151;
+      color: var(--color-text-primary);
       margin-bottom: 1rem;
       text-transform: uppercase;
       letter-spacing: 0.05em;
+      transition: color 0.3s ease;
     }
 
     .breakdown-items {
@@ -251,12 +256,14 @@ import { ToastModule } from 'primeng/toast';
       display: flex;
       justify-content: space-between;
       font-size: 0.875rem;
-      color: #6b7280;
+      color: var(--color-text-secondary);
+      transition: color 0.3s ease;
     }
 
     .breakdown-value {
       font-weight: 600;
-      color: #111827;
+      color: var(--color-text-primary);
+      transition: color 0.3s ease;
     }
 
     .breakdown-progress {
@@ -266,14 +273,16 @@ import { ToastModule } from 'primeng/toast';
     .summary-section {
       margin-bottom: 1.5rem;
       padding: 1rem;
-      background: #f9fafb;
+      background: var(--bg-secondary);
       border-radius: 0.375rem;
+      transition: background-color 0.3s ease;
     }
 
     .summary-text {
-      color: #4b5563;
+      color: var(--color-text-secondary);
       line-height: 1.6;
       margin: 0;
+      transition: color 0.3s ease;
     }
 
     .sw-section {
@@ -292,16 +301,27 @@ import { ToastModule } from 'primeng/toast';
     .sw-item {
       padding: 1rem;
       border-radius: 0.375rem;
+      transition: background-color 0.3s ease, border-color 0.3s ease;
     }
 
     .sw-item.strengths {
-      background: #f0fdf4;
-      border: 1px solid #bbf7d0;
+      background: rgba(16, 185, 129, 0.1);
+      border: 1px solid rgba(16, 185, 129, 0.3);
+    }
+
+    [data-dark-mode="true"] .sw-item.strengths {
+      background: rgba(16, 185, 129, 0.15);
+      border: 1px solid rgba(16, 185, 129, 0.4);
     }
 
     .sw-item.weaknesses {
-      background: #fffbeb;
-      border: 1px solid #fed7aa;
+      background: rgba(245, 158, 11, 0.1);
+      border: 1px solid rgba(245, 158, 11, 0.3);
+    }
+
+    [data-dark-mode="true"] .sw-item.weaknesses {
+      background: rgba(245, 158, 11, 0.15);
+      border: 1px solid rgba(245, 158, 11, 0.4);
     }
 
     .sw-list {
@@ -314,22 +334,34 @@ import { ToastModule } from 'primeng/toast';
       padding: 0.5rem 0;
       padding-left: 1.5rem;
       position: relative;
-      color: #4b5563;
+      color: var(--color-text-secondary);
       font-size: 0.875rem;
+      transition: color 0.3s ease;
     }
 
     .sw-list li::before {
       content: '•';
       position: absolute;
       left: 0;
-      color: #9ca3af;
+      color: var(--color-text-tertiary);
+      transition: color 0.3s ease;
     }
 
     .scorecard-actions {
       display: flex;
       justify-content: flex-end;
       padding-top: 1rem;
-      border-top: 1px solid #e5e7eb;
+      border-top: 1px solid var(--color-border);
+      transition: border-color 0.3s ease;
+    }
+
+    /* Dark mode specific adjustments */
+    [data-dark-mode="true"] .scorecard-card {
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
+    }
+
+    [data-dark-mode="true"] .summary-section {
+      background: var(--bg-tertiary);
     }
   `]
 })

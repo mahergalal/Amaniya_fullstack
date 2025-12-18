@@ -20,7 +20,7 @@ import { VoiceService, SpeechToTextResponse } from '../../../../core/services/vo
             icon="pi pi-microphone"
             (click)="startRecording()"
             class="p-button-text p-button-rounded voice-icon-btn"
-            [pTooltip]="'Record voice'"
+            [pTooltip]="getTooltipText()"
             tooltipPosition="top">
           </button>
         } @else if (isRecording()) {
@@ -34,7 +34,21 @@ import { VoiceService, SpeechToTextResponse } from '../../../../core/services/vo
             tooltipPosition="top">
           </button>
         } @else if (isProcessing()) {
-          <i class="pi pi-spin pi-spinner voice-icon-btn processing"></i>
+          <i class="pi pi-spin pi-spinner voice-icon-btn processing" [pTooltip]="'Processing audio...'" tooltipPosition="top"></i>
+        }
+        
+        <!-- Show error message in compact mode -->
+        @if (errorMessage() && !isRecording() && !isProcessing()) {
+          <span class="compact-error" [pTooltip]="errorMessage()" tooltipPosition="bottom">
+            <i class="pi pi-exclamation-triangle text-red-500"></i>
+          </span>
+        }
+        
+        <!-- Show success indicator in compact mode -->
+        @if (transcribedText() && !isRecording() && !isProcessing() && !errorMessage()) {
+          <span class="compact-success" [pTooltip]="'Transcribed: ' + transcribedText()" tooltipPosition="bottom">
+            <i class="pi pi-check-circle text-green-500"></i>
+          </span>
         }
       </div>
     } @else {
@@ -121,6 +135,19 @@ import { VoiceService, SpeechToTextResponse } from '../../../../core/services/vo
 
     .voice-icon-btn.processing {
       color: #3b82f6;
+    }
+
+    .compact-error,
+    .compact-success {
+      display: inline-flex;
+      align-items: center;
+      margin-left: 0.25rem;
+      font-size: 0.875rem;
+    }
+
+    .compact-error i,
+    .compact-success i {
+      font-size: 1rem;
     }
 
     @keyframes pulse-icon {
@@ -226,6 +253,19 @@ export class VoiceInputComponent implements OnDestroy {
   isProcessing = signal(false);
   transcribedText = signal<string>('');
   errorMessage = signal<string>('');
+  
+  /**
+   * Get tooltip text based on current state
+   */
+  getTooltipText(): string {
+    if (this.errorMessage()) {
+      return `Error: ${this.errorMessage()}`;
+    }
+    if (this.transcribedText()) {
+      return `Transcribed: ${this.transcribedText()}`;
+    }
+    return 'Record voice';
+  }
   
   ngOnDestroy(): void {
     // Clean up audio stream if component is destroyed while recording
@@ -427,6 +467,25 @@ export class VoiceInputComponent implements OnDestroy {
           this.audioChunks = [];
           stream.getTracks().forEach(track => track.stop());
           this.cleanup();
+          
+          // Show error toast
+          try {
+            this.messageService.add({
+              severity: 'warn',
+              summary: 'Recording Too Short',
+              detail: 'Please record for at least 2 seconds.',
+              life: 3000
+            });
+          } catch (e) {
+            console.warn('Recording too short');
+          }
+          
+          // Clear error after 5 seconds in compact mode
+          if (this.compact) {
+            setTimeout(() => {
+              this.errorMessage.set('');
+            }, 5000);
+          }
           return;
         }
         
@@ -446,9 +505,10 @@ export class VoiceInputComponent implements OnDestroy {
         // Audio level detection worked if we got any non-zero values
         const audioLevelDetectionWorked = this.maxAudioLevel > 0 || avgLevel > 0;
         
-        // File size validation: expect at least 2KB per second for valid speech
+        // File size validation: expect at least 1KB per second for valid speech
+        // Lowered threshold because audio level detection is unreliable
         // This is the PRIMARY and MOST RELIABLE validation method
-        const hasValidFileSize = sizePerSecond >= 2000;
+        const hasValidFileSize = sizePerSecond >= 1000; // Lowered from 2000 to 1000 bytes/sec
         
         // Audio level thresholds - very low since audio level detection can be unreliable
         // Audio level of 0.5-1 might still be valid speech (depends on mic sensitivity)
@@ -462,11 +522,13 @@ export class VoiceInputComponent implements OnDestroy {
           hasValidFileSize,
           sizePerSecond: `${(sizePerSecond / 1024).toFixed(2)} KB/s`,
           totalSize: `${(totalSize / 1024).toFixed(2)} KB`,
-          detectionWorked: audioLevelDetectionWorked
+          detectionWorked: audioLevelDetectionWorked,
+          note: 'File size is the primary validation - audio levels are for debugging only'
         });
         
         // PRIMARY VALIDATION: File size is the most reliable indicator
-        // If file size is valid (>= 2KB/sec), ALWAYS allow processing regardless of audio levels
+        // If file size is valid (>= 1KB/sec), ALWAYS allow processing regardless of audio levels
+        // Audio level detection varies by microphone and browser, so we trust file size more
         if (!hasValidFileSize) {
           console.warn('File size per second too low - likely empty or corrupted recording');
           this.errorMessage.set('Recording appears to be empty or corrupted. Please try again and ensure you are speaking clearly.');
@@ -474,6 +536,25 @@ export class VoiceInputComponent implements OnDestroy {
           this.audioChunks = [];
           stream.getTracks().forEach(track => track.stop());
           this.cleanup();
+          
+          // Show error toast
+          try {
+            this.messageService.add({
+              severity: 'error',
+              summary: 'Recording Error',
+              detail: 'Recording appears to be empty. Please try again.',
+              life: 5000
+            });
+          } catch (e) {
+            console.error('Recording validation failed');
+          }
+          
+          // Clear error after 8 seconds in compact mode
+          if (this.compact) {
+            setTimeout(() => {
+              this.errorMessage.set('');
+            }, 8000);
+          }
           return;
         }
         
@@ -547,9 +628,30 @@ export class VoiceInputComponent implements OnDestroy {
           this.audioStream = null;
         }
         this.cleanup();
+        
+        // Show error toast
+        try {
+          this.messageService.add({
+            severity: 'warn',
+            summary: 'Recording Too Short',
+            detail: 'Please record for at least 2 seconds.',
+            life: 3000
+          });
+        } catch (e) {
+          console.warn('Recording too short');
+        }
+        
+        // Clear error after 5 seconds in compact mode
+        if (this.compact) {
+          setTimeout(() => {
+            this.errorMessage.set('');
+          }, 5000);
+        }
         return;
       }
       
+      // Set processing state before stopping
+      this.isProcessing.set(true);
       this.mediaRecorder.stop();
       this.isRecording.set(false);
     }
@@ -563,7 +665,7 @@ export class VoiceInputComponent implements OnDestroy {
 
     // Check audio file size - if too small, it's probably empty or just noise
     const totalSize = this.audioChunks.reduce((sum, chunk) => sum + chunk.size, 0);
-    if (totalSize < 10000) { // Increased threshold to 10KB
+    if (totalSize < 5000) { // Lowered threshold to 5KB - file size is more reliable
       console.warn('Audio file too small:', totalSize, 'bytes');
       this.errorMessage.set('Recording is too short or contains no speech. Please speak clearly for at least 2 seconds and try again.');
       this.isProcessing.set(false);
@@ -571,11 +673,21 @@ export class VoiceInputComponent implements OnDestroy {
       return;
     }
 
-    // Additional validation: Check if audio levels suggest actual speech
+    // Audio level validation is unreliable and varies by microphone/browser
+    // File size validation is more reliable, so we only log audio levels for debugging
     const avgLevel = this.getAverageAudioLevel();
-    if (avgLevel < 3 && this.maxAudioLevel < 15) {
-      console.warn('Audio levels too low - likely silence or background noise');
-      this.errorMessage.set('No clear speech detected. Please ensure you are speaking clearly and there is no background audio from other tabs.');
+    console.log('Audio level info (for debugging):', {
+      avgLevel: avgLevel.toFixed(2),
+      maxLevel: this.maxAudioLevel,
+      fileSize: `${(totalSize / 1024).toFixed(2)} KB`,
+      note: 'File size validation passed - proceeding with transcription'
+    });
+    
+    // Only reject if file size AND audio levels are both suspiciously low
+    // This prevents false rejections when audio level detection is unreliable
+    if (totalSize < 10000 && avgLevel < 1 && this.maxAudioLevel < 5) {
+      console.warn('Both file size and audio levels are very low - likely empty recording');
+      this.errorMessage.set('Recording appears to be empty. Please try again and ensure you are speaking clearly.');
       this.isProcessing.set(false);
       this.audioChunks = [];
       return;
@@ -618,7 +730,7 @@ export class VoiceInputComponent implements OnDestroy {
       this.voiceService.speechToText(audioFile, 'ar').subscribe({
         next: (response) => {
           console.log('Speech-to-text success:', response);
-          this.transcribedText.set(response.text);
+          this.transcribedText.set(response.text || '');
           this.dataExtracted.emit(response.extracted_data);
           this.transcriptionComplete.emit(response);
           this.isProcessing.set(false);
@@ -630,12 +742,32 @@ export class VoiceInputComponent implements OnDestroy {
               this.messageService.add({
                 severity: 'success',
                 summary: 'Transcription Complete',
-                detail: 'Your voice has been transcribed successfully',
-                life: 3000
+                detail: `Transcribed: ${response.text.substring(0, 50)}${response.text.length > 50 ? '...' : ''}`,
+                life: 5000
               });
             } catch (e) {
               // MessageService might not be available, just log
               console.log('Transcription successful:', response.text);
+            }
+            
+            // Clear success indicator after 5 seconds in compact mode
+            if (this.compact) {
+              setTimeout(() => {
+                this.transcribedText.set('');
+              }, 5000);
+            }
+          } else {
+            // No text transcribed - show warning
+            this.errorMessage.set('No text was transcribed from the recording. Please try again.');
+            try {
+              this.messageService.add({
+                severity: 'warn',
+                summary: 'No Transcription',
+                detail: 'The recording could not be transcribed. Please try speaking more clearly.',
+                life: 5000
+              });
+            } catch (e) {
+              console.warn('No text transcribed');
             }
           }
         },
@@ -654,18 +786,39 @@ export class VoiceInputComponent implements OnDestroy {
             errorMsg = error.message;
           } else if (typeof error?.error === 'string') {
             errorMsg = error.error;
+          } else if (error?.status === 0 || error?.statusText === 'Unknown Error') {
+            errorMsg = 'Network error. Please check your internet connection and try again.';
+          } else if (error?.status === 404) {
+            errorMsg = 'Speech-to-text service not found. Please contact support.';
+          } else if (error?.status === 500) {
+            errorMsg = 'Server error. Please try again later.';
+          } else if (error?.status === 429) {
+            errorMsg = 'Service temporarily unavailable. Please try again in a moment.';
           }
           
           this.errorMessage.set(errorMsg);
           this.isProcessing.set(false);
           
           // Show error toast
-          this.messageService.add({
-            severity: 'error',
-            summary: 'Transcription Failed',
-            detail: errorMsg,
-            life: 5000
-          });
+          try {
+            this.messageService.add({
+              severity: 'error',
+              summary: 'Transcription Failed',
+              detail: errorMsg,
+              life: 6000
+            });
+          } catch (e) {
+            console.error('Error showing toast:', e);
+            // Fallback: show alert if MessageService is not available
+            alert(`Transcription failed: ${errorMsg}`);
+          }
+          
+          // Clear error message after 10 seconds in compact mode
+          if (this.compact) {
+            setTimeout(() => {
+              this.errorMessage.set('');
+            }, 10000);
+          }
         }
       });
     } catch (error: any) {

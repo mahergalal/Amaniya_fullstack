@@ -2185,79 +2185,102 @@ export class MultiStepRegisterComponent implements OnInit, OnDestroy {
     const rawText = data?.raw_text || '';
     console.log('Raw text for parsing:', rawText);
     
-    // Validate that the transcription makes sense for a name
-    if (!this.isValidNameTranscription(rawText)) {
-      console.warn('Transcription does not appear to be a name, skipping auto-fill:', rawText);
-      // Show a message to the user
-      this.showTranscriptionPreview(rawText, 'first_name');
-      return;
-    }
-    
     let firstName: string | null = null;
-    let lastName: string | null = null;
 
     // First try to use extracted data
     if (data?.first_name) {
       firstName = data.first_name;
       console.log('Using extracted first_name:', firstName);
     }
+
+    // Fallback: Try to extract first name from raw_text
+    // For first name field, we ONLY want the first name, even if user says full name
+    if (!firstName && rawText) {
+      // Extract first name only - take the first word or first part of the text
+      firstName = this.extractFirstNameFromText(rawText);
+      console.log('Extracted first name from text:', firstName);
+    }
+
+    // Update ONLY the first_name field
+    if (firstName && this.isValidName(firstName)) {
+      console.log('Setting first_name to:', firstName);
+      this.step1Form.patchValue({ first_name: firstName });
+      
+      // Show success message
+      try {
+        this.messageService.add({
+          severity: 'success',
+          summary: 'First Name Updated',
+          detail: `First name set to: ${firstName}`,
+          life: 3000
+        });
+      } catch (e) {
+        console.log('First name updated:', firstName);
+      }
+    } else {
+      console.warn('Could not extract first name from data:', data);
+      // Show the raw text to user so they can manually enter it
+      if (rawText) {
+        try {
+          this.messageService.add({
+            severity: 'info',
+            summary: 'Transcription',
+            detail: `Heard: "${rawText}". Please enter your first name manually.`,
+            life: 5000
+          });
+        } catch (e) {
+          console.log('Transcription:', rawText);
+        }
+      }
+    }
+  }
+
+  onVoiceLastName(data: any): void {
+    console.log('onVoiceLastName - Received data:', data);
+    
+    const rawText = data?.raw_text || '';
+    let lastName: string | null = null;
+
+    // First try to use extracted data
     if (data?.last_name) {
       lastName = data.last_name;
       console.log('Using extracted last_name:', lastName);
     }
 
-    // Fallback: Try to extract from raw_text
-    if (rawText) {
-      // Try to extract both names at once (e.g., "my name is maher galal")
-      const nameMatch = this.extractFullNameFromText(rawText);
-      if (nameMatch) {
-        console.log('Extracted full name:', nameMatch);
-        if (!firstName && nameMatch.firstName) {
-          firstName = nameMatch.firstName;
-        }
-        if (!lastName && nameMatch.lastName) {
-          lastName = nameMatch.lastName;
-        }
-      } else {
-        // If full name extraction failed, try individual extraction
-        if (!firstName) {
-          firstName = this.extractFirstNameFromText(rawText);
-          console.log('Extracted first name from text:', firstName);
-        }
-        if (!lastName) {
-          lastName = this.extractLastNameFromText(rawText);
-          console.log('Extracted last name from text:', lastName);
-        }
-      }
+    // Fallback: Try to extract last name from raw_text
+    // For last name field, we ONLY want the last name
+    if (!lastName && rawText) {
+      lastName = this.extractLastNameFromText(rawText);
+      console.log('Extracted last name from text:', lastName);
     }
 
-    // Update form fields only if we have valid names
-    if (firstName && this.isValidName(firstName)) {
-      console.log('Setting first_name to:', firstName);
-      this.step1Form.patchValue({ first_name: firstName });
-    }
+    // Update ONLY the last_name field
     if (lastName && this.isValidName(lastName)) {
       console.log('Setting last_name to:', lastName);
       this.step1Form.patchValue({ last_name: lastName });
-    }
-    
-    if (!firstName && !lastName) {
-      console.warn('Could not extract name from data:', data);
-    }
-  }
-
-  onVoiceLastName(data: any): void {
-    if (data?.last_name) {
-      this.step1Form.patchValue({ last_name: data.last_name });
-      return;
-    }
-
-    // Fallback: Try to extract last name from raw_text
-    const rawText = data?.raw_text || '';
-    if (rawText) {
-      const lastName = this.extractLastNameFromText(rawText);
-      if (lastName) {
-        this.step1Form.patchValue({ last_name: lastName });
+      
+      // Show success message
+      try {
+        this.messageService.add({
+          severity: 'success',
+          summary: 'Last Name Updated',
+          detail: `Last name set to: ${lastName}`,
+          life: 3000
+        });
+      } catch (e) {
+        console.log('Last name updated:', lastName);
+      }
+    } else if (rawText) {
+      console.warn('Could not extract last name from data:', data);
+      try {
+        this.messageService.add({
+          severity: 'info',
+          summary: 'Transcription',
+          detail: `Heard: "${rawText}". Please enter your last name manually.`,
+          life: 5000
+        });
+      } catch (e) {
+        console.log('Transcription:', rawText);
       }
     }
   }
@@ -2298,28 +2321,30 @@ export class MultiStepRegisterComponent implements OnInit, OnDestroy {
 
   /**
    * Extract first name from text using common patterns
+   * This method extracts ONLY the first name, even if a full name is spoken
    */
   private extractFirstNameFromText(text: string): string | null {
     if (!text) return null;
 
-    const lowerText = text.toLowerCase().trim();
-    
-    // Pattern: "my name is [first] [last]" or "اسمي [first] [last]"
+    const trimmedText = text.trim();
+    if (!trimmedText) return null;
+
+    // Pattern: "my name is [first]" or "اسمي [first]" - extract just the first name
     const patterns = [
       /(?:my\s+name\s+is|اسمي|اسمي هو|my name)\s+([a-z\u0600-\u06FF]+)/i,
-      /^([a-z\u0600-\u06FF]+)\s+[a-z\u0600-\u06FF]+/i, // First word if two words
     ];
 
     for (const pattern of patterns) {
-      const match = text.match(pattern);
+      const match = trimmedText.match(pattern);
       if (match && match[1]) {
         return this.capitalizeFirst(match[1].trim());
       }
     }
 
-    // If text is simple (2-3 words), take the first word
-    const words = text.trim().split(/\s+/);
-    if (words.length >= 2 && words.length <= 3) {
+    // If text contains multiple words, take the first word only
+    const words = trimmedText.split(/\s+/).filter(w => w.length > 0);
+    if (words.length >= 1) {
+      // Always take the first word as the first name
       return this.capitalizeFirst(words[0]);
     }
 
@@ -2353,6 +2378,40 @@ export class MultiStepRegisterComponent implements OnInit, OnDestroy {
     }
 
     return null;
+  }
+
+  /**
+   * Extract profession from text
+   */
+  private extractProfessionFromText(text: string): string | null {
+    if (!text) return null;
+    
+    const trimmedText = text.trim().toLowerCase();
+    
+    // Remove common phrases
+    const cleanedText = trimmedText
+      .replace(/^(my|the|a|an|i am|i'm|i work as|my profession is|مهنتي|أنا)\s+/i, '')
+      .trim();
+    
+    // Return the cleaned text (could be multiple words like "software engineer")
+    return cleanedText || null;
+  }
+
+  /**
+   * Extract nationality from text
+   */
+  private extractNationalityFromText(text: string): string | null {
+    if (!text) return null;
+    
+    const trimmedText = text.trim().toLowerCase();
+    
+    // Remove common phrases
+    const cleanedText = trimmedText
+      .replace(/^(my|i am|i'm|from|nationality is|جنسيتي|أنا من)\s+/i, '')
+      .trim();
+    
+    // Return the cleaned text
+    return cleanedText || null;
   }
 
   /**
@@ -2467,30 +2526,263 @@ export class MultiStepRegisterComponent implements OnInit, OnDestroy {
   }
 
   onVoiceProfession(data: any): void {
-    if (!data?.profession) return;
+    console.log('onVoiceProfession - Received data:', data);
+    
+    const rawText = data?.raw_text || '';
+    let professionValue: string | null = null;
 
-    const professionSpoken = String(data.profession).toLowerCase();
-    const profession = this.professions.find(p =>
-      p.label.toLowerCase().includes(professionSpoken) ||
-      p.value.toLowerCase().includes(professionSpoken)
-    );
+    // First try to use extracted data
+    if (data?.profession) {
+      professionValue = String(data.profession);
+      console.log('Using extracted profession:', professionValue);
+    }
 
-    if (profession) {
-      this.step1Form.patchValue({ profession: profession.value });
+    // Fallback: Try to extract profession from raw_text
+    // For profession field, we ONLY want the profession
+    if (!professionValue && rawText) {
+      professionValue = this.extractProfessionFromText(rawText);
+      console.log('Extracted profession from text:', professionValue);
+    }
+
+    // Try to match with profession options from dropdown
+    if (professionValue) {
+      const professionSpoken = professionValue.toLowerCase().trim();
+      
+      // Find best match from dropdown options
+      // Try exact match first, then partial match, then fuzzy match
+      let profession = this.professions.find(p => {
+        const labelLower = p.label.toLowerCase();
+        const valueLower = p.value.toLowerCase();
+        return labelLower === professionSpoken || 
+               valueLower === professionSpoken ||
+               labelLower.replace(/\s+/g, '_') === professionSpoken ||
+               valueLower.replace(/_/g, ' ') === professionSpoken;
+      });
+
+      // If no exact match, try partial match
+      if (!profession) {
+        profession = this.professions.find(p => {
+          const labelLower = p.label.toLowerCase();
+          const valueLower = p.value.toLowerCase();
+          return labelLower.includes(professionSpoken) ||
+                 professionSpoken.includes(labelLower) ||
+                 valueLower.includes(professionSpoken) ||
+                 professionSpoken.includes(valueLower) ||
+                 labelLower.replace(/\s+/g, ' ').includes(professionSpoken) ||
+                 valueLower.replace(/_/g, ' ').includes(professionSpoken);
+        });
+      }
+
+      // If still no match, try word-by-word matching
+      if (!profession && professionSpoken.split(/\s+/).length > 1) {
+        const spokenWords = professionSpoken.split(/\s+/);
+        profession = this.professions.find(p => {
+          const labelWords = p.label.toLowerCase().split(/\s+/);
+          // Check if all spoken words appear in label
+          return spokenWords.every(word => 
+            labelWords.some(labelWord => labelWord.includes(word) || word.includes(labelWord))
+          );
+        });
+      }
+
+      if (profession) {
+        console.log('Matched profession:', profession.label, '->', profession.value);
+        this.step1Form.patchValue({ profession: profession.value });
+        
+        // Show success message
+        try {
+          this.messageService.add({
+            severity: 'success',
+            summary: 'Profession Updated',
+            detail: `Profession set to: ${profession.label}`,
+            life: 3000
+          });
+        } catch (e) {
+          console.log('Profession updated:', profession.label);
+        }
+      } else {
+        console.warn('Could not match profession:', professionValue);
+        console.log('Available professions:', this.professions.map(p => p.label).slice(0, 10));
+        
+        // Show helpful message with suggestions
+        const suggestions = this.professions
+          .filter(p => {
+            const labelLower = p.label.toLowerCase();
+            return labelLower.includes(professionSpoken.substring(0, 3)) ||
+                   professionSpoken.substring(0, 3).includes(labelLower.substring(0, 3));
+          })
+          .slice(0, 3)
+          .map(p => p.label);
+        
+        try {
+          this.messageService.add({
+            severity: 'warn',
+            summary: 'Profession Not Found',
+            detail: `Heard: "${rawText}". ${suggestions.length > 0 ? 'Did you mean: ' + suggestions.join(', ') + '?' : 'Please select your profession from the dropdown.'}`,
+            life: 6000
+          });
+        } catch (e) {
+          console.log('Profession not matched:', rawText);
+        }
+      }
+    } else if (rawText) {
+      try {
+        this.messageService.add({
+          severity: 'info',
+          summary: 'No Profession Detected',
+          detail: `Heard: "${rawText}". Please try speaking your profession clearly or select from the dropdown.`,
+          life: 5000
+        });
+      } catch (e) {
+        console.log('No profession detected:', rawText);
+      }
     }
   }
 
   onVoiceNationality(data: any): void {
-    if (!data?.nationality) return;
+    console.log('onVoiceNationality - Received data:', data);
+    
+    const rawText = data?.raw_text || '';
+    let nationalityValue: string | null = null;
 
-    const nationalitySpoken = String(data.nationality).toLowerCase();
-    const nationality = this.nationalities.find(n =>
-      n.label.toLowerCase().includes(nationalitySpoken) ||
-      n.value.toLowerCase().includes(nationalitySpoken)
-    );
+    // First try to use extracted data
+    if (data?.nationality) {
+      nationalityValue = String(data.nationality);
+      console.log('Using extracted nationality:', nationalityValue);
+    }
 
-    if (nationality) {
-      this.step1Form.patchValue({ nationality: nationality.value });
+    // Fallback: Try to extract nationality from raw_text
+    // For nationality field, we ONLY want the nationality
+    if (!nationalityValue && rawText) {
+      nationalityValue = this.extractNationalityFromText(rawText);
+      console.log('Extracted nationality from text:', nationalityValue);
+    }
+
+    // Try to match with nationality options from dropdown
+    if (nationalityValue) {
+      const nationalitySpoken = nationalityValue.toLowerCase().trim();
+      
+      // Find best match from dropdown options
+      // Try exact match first, then partial match
+      let nationality = this.nationalities.find(n => {
+        const labelLower = n.label.toLowerCase();
+        const valueLower = n.value.toLowerCase();
+        return labelLower === nationalitySpoken || 
+               valueLower === nationalitySpoken ||
+               labelLower === nationalitySpoken + 'i' || // Handle "Saudi" vs "Saudi"
+               labelLower === nationalitySpoken + 'an' || // Handle "Jordan" vs "Jordanian"
+               labelLower === nationalitySpoken + 'ese'; // Handle "China" vs "Chinese"
+      });
+
+      // If no exact match, try partial match
+      if (!nationality) {
+        nationality = this.nationalities.find(n => {
+          const labelLower = n.label.toLowerCase();
+          const valueLower = n.value.toLowerCase();
+          return labelLower.includes(nationalitySpoken) ||
+                 nationalitySpoken.includes(labelLower) ||
+                 valueLower.includes(nationalitySpoken) ||
+                 nationalitySpoken.includes(valueLower) ||
+                 // Handle common variations
+                 labelLower.replace(/ian$|ese$|i$|an$/, '') === nationalitySpoken ||
+                 nationalitySpoken.replace(/ian$|ese$|i$|an$/, '') === labelLower;
+        });
+      }
+
+      // Try matching country names to nationalities (e.g., "Saudi Arabia" -> "Saudi")
+      if (!nationality) {
+        const countryToNationality: { [key: string]: string } = {
+          'saudi arabia': 'saudi',
+          'united arab emirates': 'emirati',
+          'uae': 'emirati',
+          'qatar': 'qatari',
+          'kuwait': 'kuwaiti',
+          'bahrain': 'bahraini',
+          'oman': 'omani',
+          'yemen': 'yemeni',
+          'lebanon': 'lebanese',
+          'jordan': 'jordanian',
+          'syria': 'syrian',
+          'iraq': 'iraqi',
+          'iran': 'iranian',
+          'turkey': 'turkish',
+          'israel': 'israeli',
+          'palestine': 'palestinian',
+          'egypt': 'egyptian',
+          'libya': 'libyan',
+          'tunisia': 'tunisian',
+          'algeria': 'algerian',
+          'morocco': 'moroccan',
+          'sudan': 'sudanese',
+          'india': 'indian',
+          'pakistan': 'pakistani',
+          'bangladesh': 'bangladeshi',
+          'philippines': 'filipino',
+          'sri lanka': 'sri lankan',
+          'nepal': 'nepalese',
+          'united states': 'american',
+          'usa': 'american',
+          'united kingdom': 'british',
+          'uk': 'british',
+          'canada': 'canadian',
+          'australia': 'australian',
+          'germany': 'german',
+          'france': 'french',
+        };
+        
+        const normalizedSpoken = nationalitySpoken.toLowerCase();
+        const mappedNationality = countryToNationality[normalizedSpoken];
+        
+        if (mappedNationality) {
+          nationality = this.nationalities.find(n => 
+            n.value.toLowerCase() === mappedNationality || 
+            n.label.toLowerCase() === mappedNationality
+          );
+        }
+      }
+
+      if (nationality) {
+        console.log('Matched nationality:', nationality.label, '->', nationality.value);
+        this.step1Form.patchValue({ nationality: nationality.value });
+        
+        // Show success message
+        try {
+          this.messageService.add({
+            severity: 'success',
+            summary: 'Nationality Updated',
+            detail: `Nationality set to: ${nationality.label}`,
+            life: 3000
+          });
+        } catch (e) {
+          console.log('Nationality updated:', nationality.label);
+        }
+      } else {
+        console.warn('Could not match nationality:', nationalityValue);
+        console.log('Available nationalities:', this.nationalities.map(n => n.label).slice(0, 10));
+        
+        // Show helpful message
+        try {
+          this.messageService.add({
+            severity: 'warn',
+            summary: 'Nationality Not Found',
+            detail: `Heard: "${rawText}". Please select your nationality from the dropdown.`,
+            life: 6000
+          });
+        } catch (e) {
+          console.log('Nationality not matched:', rawText);
+        }
+      }
+    } else if (rawText) {
+      try {
+        this.messageService.add({
+          severity: 'info',
+          summary: 'No Nationality Detected',
+          detail: `Heard: "${rawText}". Please try speaking your nationality clearly or select from the dropdown.`,
+          life: 5000
+        });
+      } catch (e) {
+        console.log('No nationality detected:', rawText);
+      }
     }
   }
 
