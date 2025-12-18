@@ -19,10 +19,10 @@ class ChatbotService
         // Ask visa immediately after current country
         'visa_type',
         // 'profession', // Removed - not required
-        'trade_category', // Ask trade/category before experience
+        'highest_education', // Moved before trade_category
+        'trade_category', // Ask trade/category after education
         'experience',
         'keyskills', // This will include both keyskills and basic_skills
-        'highest_education',
         'has_driver_license',
         // New fields
         'birth_date',
@@ -131,11 +131,23 @@ class ChatbotService
         // Check if all required fields are collected
         $missingFields = $this->getMissingFields($collectedData);
 
-        if (empty($missingFields)) {
-            // All data collected, generate completion message
+        // Only mark as completed if all fields are collected AND user has confirmed the information
+        if (empty($missingFields) && isset($collectedData['info_confirmed']) && $collectedData['info_confirmed'] === true) {
+            // All data collected and confirmed, generate completion message
+            $firstName = $collectedData['first_name'] ?? '';
             return [
-                'message' => $this->getCompletionMessage(),
+                'message' => $this->getCompletionMessage($firstName),
                 'completed' => true,
+                'collected_data' => $collectedData,
+            ];
+        }
+        
+        // If all fields collected but not confirmed yet, ask for confirmation
+        if (empty($missingFields) && (!isset($collectedData['info_confirmed']) || $collectedData['info_confirmed'] !== true)) {
+            // All data collected but not confirmed - ask for confirmation
+            return [
+                'message' => 'Lastly, please confirm that all the information you provided is correct. Just reply with "yes" or "no."',
+                'completed' => false,
                 'collected_data' => $collectedData,
             ];
         }
@@ -218,22 +230,22 @@ Personal Information:
 4. Date of Birth (birth_date - format: YYYY-MM-DD)
 5. Marital Status (marital_status: single, married, divorced, widowed)
 6. Current Location (current_country) - ask:
-   \"In which country are you currently located? Are you in United Arab Emirates? If not, please write the country.\"
+   \"Now, in which country are you currently located?\"
 
 Job Information:
-9. Trade/Category (trade_category - e.g., worker, assistant, cleaner, loader, general work)
-10. Years of Experience (experience - number)
-11. Previous Work Experience (has_previous_work - boolean: yes/no)
-12. If has_previous_work is TRUE, ask for Previous Employer Name (previous_employer). If FALSE, skip this field.
-13. Country of Experience (country_of_experience)
-14. Skills (keyskills - array, e.g., loading/unloading, cleaning, technical assistance, general work, or any other skills)
-15. Highest Education Level (highest_education: basic, bachelor, masters, doctorate)
+9. Highest Education Level (highest_education: basic, bachelor, masters, doctorate)
+10. Trade/Category (trade_category - e.g., worker, assistant, cleaner, loader, general work)
+11. Years of Experience (experience - number)
+12. Previous Work Experience (has_previous_work - boolean: yes/no)
+13. If has_previous_work is TRUE, ask for Previous Employer Name (previous_employer). If FALSE, skip this field.
+14. Country of Experience (country_of_experience)
+15. Skills (keyskills - array) - ask: "Thank you! Now, let's move on to your skills. Please list at least 3 to 5 skills you have, separated by commas. For example: driving, loading/unloading, customer service, cleaning, or any other relevant skills."
 
 Work Details:
 16. Working Hours Ability (working_hours_ability - boolean: yes/no - can work long hours)
 17. Overtime Acceptance (overtime_acceptance - boolean: yes/no)
-18. Accommodation Provided (accommodation_provided: company, not_required)
-19. Food Provided (food_provided: company, not_required)
+18. Accommodation Provided (accommodation_provided: company if yes, not_required if no - ask yes/no)
+19. Food Provided (food_provided: company if yes, not_required if no - ask yes/no)
 20. Driving License (has_driver_license - boolean: yes/no)
 
 UAE & Availability:
@@ -270,7 +282,7 @@ CONVERSATION RULES:
 - Use Arabic or English based on user's language preference
 - If user provides incomplete answer, ask for clarification
 - Validate data as you collect it
-- When asking about skills, ask for at least 3-5 skills
+- When asking about skills, ask for at least 3-5 skills separated by commas
 - When asking about experience, ask for number of years
 - When all information is collected, congratulate the user
 
@@ -618,16 +630,22 @@ IMPORTANT:
                 stripos($lastAssistantMessage, 'housing') !== false) {
                 $lowerMsg = $lowerMessage;
 
-                // Yes / company => needs accommodation from company
-                if (stripos($lowerMsg, 'company') !== false ||
-                    stripos($lowerMsg, 'yes') !== false) {
+                // Yes => needs accommodation from company
+                if (stripos($lowerMsg, 'yes') !== false ||
+                    stripos($lowerMsg, 'y') !== false ||
+                    stripos($lowerMsg, 'need') !== false ||
+                    stripos($lowerMsg, 'required') !== false ||
+                    stripos($lowerMsg, 'company') !== false) {
                     $collectedData['accommodation_provided'] = 'company';
                 }
-                // No / not required => does not need accommodation
-                elseif (stripos($lowerMsg, 'not required') !== false || 
+                // No => does not need accommodation
+                elseif (stripos($lowerMsg, 'no') !== false || 
+                        stripos($lowerMsg, 'n') !== false ||
+                        stripos($lowerMsg, 'not required') !== false || 
                         stripos($lowerMsg, 'not needed') !== false ||
                         stripos($lowerMsg, 'not_required') !== false ||
-                        stripos($lowerMsg, 'no') !== false) {
+                        stripos($lowerMsg, "don't") !== false ||
+                        stripos($lowerMsg, 'do not') !== false) {
                     $collectedData['accommodation_provided'] = 'not_required';
                 }
             }
@@ -638,16 +656,22 @@ IMPORTANT:
             if (stripos($lastAssistantMessage, 'food') !== false) {
                 $lowerMsg = $lowerMessage;
 
-                // Yes / company => needs food from company
-                if (stripos($lowerMsg, 'company') !== false ||
-                    stripos($lowerMsg, 'yes') !== false) {
+                // Yes => needs food from company
+                if (stripos($lowerMsg, 'yes') !== false ||
+                    stripos($lowerMsg, 'y') !== false ||
+                    stripos($lowerMsg, 'need') !== false ||
+                    stripos($lowerMsg, 'required') !== false ||
+                    stripos($lowerMsg, 'company') !== false) {
                     $collectedData['food_provided'] = 'company';
                 }
-                // No / not required => does not need food
-                elseif (stripos($lowerMsg, 'not required') !== false || 
+                // No => does not need food
+                elseif (stripos($lowerMsg, 'no') !== false || 
+                        stripos($lowerMsg, 'n') !== false ||
+                        stripos($lowerMsg, 'not required') !== false || 
                         stripos($lowerMsg, 'not needed') !== false ||
                         stripos($lowerMsg, 'not_required') !== false ||
-                        stripos($lowerMsg, 'no') !== false) {
+                        stripos($lowerMsg, "don't") !== false ||
+                        stripos($lowerMsg, 'do not') !== false) {
                     $collectedData['food_provided'] = 'not_required';
                 }
             }
@@ -758,11 +782,11 @@ Let's start! What is your full name? (First name and last name)";
     /**
      * Get completion message
      */
-    private function getCompletionMessage(): string
+    private function getCompletionMessage(string $firstName = ''): string
     {
-        return "Perfect! 🎉 I've collected all the necessary information. Your profile will be updated shortly. 
-
-Is there anything else you'd like to add or modify?";
+        $greeting = !empty($firstName) ? ", {$firstName}" : "";
+        
+        return "Awesome! Your profile is all set. Thank you for providing the information{$greeting}. We wish you the best of luck in your job search! If you need any further assistance, feel free to reach out.";
     }
 
     /**
@@ -803,10 +827,20 @@ Is there anything else you'd like to add or modify?";
      */
     private function getFallbackResponse(array $collectedData, array $missingFields): array
     {
-        if (empty($missingFields)) {
+        // Only mark as completed if all fields are collected AND user has confirmed
+        if (empty($missingFields) && isset($collectedData['info_confirmed']) && $collectedData['info_confirmed'] === true) {
+            $firstName = $collectedData['first_name'] ?? '';
             return [
-                'message' => 'Perfect! 🎉 I\'ve collected all the necessary information. Your profile will be updated shortly.',
+                'message' => $this->getCompletionMessage($firstName),
                 'completed' => true,
+            ];
+        }
+        
+        // If all fields collected but not confirmed yet, ask for confirmation
+        if (empty($missingFields) && (!isset($collectedData['info_confirmed']) || $collectedData['info_confirmed'] !== true)) {
+            return [
+                'message' => 'Lastly, please confirm that all the information you provided is correct. Just reply with "yes" or "no."',
+                'completed' => false,
             ];
         }
 
@@ -831,24 +865,24 @@ Is there anything else you'd like to add or modify?";
         $questions = [
             'first_name' => 'What is your first name?',
             'last_name' => 'What is your last name?',
-            'phone_number' => 'What is your phone number? (Please include country code, e.g., +971501234567)',
-            'phone_country_code' => 'What is your phone country code? (e.g., +971 for UAE)',
+            'phone_number' => 'Now, could you please provide your phone number with the country code? For example, +966 for Saudi Arabia, +971 for UAE, +974 for Qatar, etc. Please include the country code followed by your phone number.',
+            'phone_country_code' => 'What is your phone country code? (e.g., +966, +971, +974)',
             'nationality' => 'What is your nationality?',
-            'current_country' => 'In which country are you currently located? Are you in United Arab Emirates? If not, please write the country.',
+            'current_country' => 'Now, in which country are you currently located?',
             'birth_date' => 'What is your date of birth? (Format: YYYY-MM-DD, e.g., 1990-05-15)',
             'marital_status' => 'What is your marital status? (single, married, divorced, or widowed)',
             // Passport questions removed as requested
-            'trade_category' => 'What is your trade/category? (e.g., worker, assistant, cleaner, loader, general work)',
+            'highest_education' => 'Now, could you tell me your highest education level? Is it basic, bachelor, masters, or doctorate?',
+            'trade_category' => 'Now, let\'s move on to your job information. What is your trade or category? For example, are you a worker, assistant, cleaner, loader, or do you have another title?',
             'experience' => 'How many years of experience do you have? (Please provide a number)',
             'has_previous_work' => 'Have you worked before? (Please answer yes or no)',
             'previous_employer' => 'What is the name of your previous employer/company?',
             'country_of_experience' => 'In which country did you gain your work experience?',
-            'keyskills' => 'What are your skills? (Please list at least 3-5 skills, separated by commas, e.g., loading/unloading, cleaning, technical assistance, general work)',
-            'highest_education' => 'What is your highest education level? (basic, bachelor, masters, or doctorate)',
+            'keyskills' => 'Thank you! Now, let\'s move on to your skills. Please list at least 3 to 5 skills you have, separated by commas. For example: driving, loading/unloading, customer service, cleaning, or any other relevant skills.',
             'working_hours_ability' => 'Can you work long hours? (Please answer yes or no)',
             'overtime_acceptance' => 'Do you accept overtime work? (Please answer yes or no)',
-            'accommodation_provided' => 'Do you need accommodation from the company? (Please answer yes or no)',
-            'food_provided' => 'Do you need food from the company? (Please answer yes or no)',
+            'accommodation_provided' => 'Now, can you tell me about accommodation? Will you need accommodation provided by the company, or is it not required? Please answer with "yes" or "no".',
+            'food_provided' => 'Now, could you please let me know if food will be provided by the company or if it\'s not required? Please answer with "yes" or "no".',
             'has_driver_license' => 'Do you have a valid driving license? (Please answer yes or no)',
             'expected_salary' => 'What is your expected salary in AED? (Please provide a number)',
             'languages' => 'What languages do you speak? (e.g., Arabic, English (Basic), Other)',

@@ -710,15 +710,19 @@ export class VoiceInputComponent implements OnDestroy {
       const fileSizeKB = (audioFile.size / 1024).toFixed(2);
       const recordingDuration = Date.now() - this.recordingStartTime;
       
+      // Auto-detect language - Whisper will detect Arabic or English automatically
+      const language = 'auto';
+      
       console.log('📤 Sending audio file to speech-to-text API:', {
         fileName: audioFile.name,
         fileSize: `${fileSizeKB} KB`,
         fileType: audioFile.type,
-        language: 'ar',
+        language: language,
         duration: `${(recordingDuration / 1000).toFixed(1)}s`,
         maxAudioLevel: this.maxAudioLevel,
         avgAudioLevel: this.getAverageAudioLevel().toFixed(2),
-        samples: this.audioLevelSamples.length
+        samples: this.audioLevelSamples.length,
+        note: 'Language will be auto-detected from speech'
       });
 
       // Additional safety check: if file is suspiciously small for the duration, warn
@@ -727,7 +731,7 @@ export class VoiceInputComponent implements OnDestroy {
         console.warn('⚠️ Audio file size seems too small for recording duration');
       }
 
-      this.voiceService.speechToText(audioFile, 'ar').subscribe({
+      this.voiceService.speechToText(audioFile, language).subscribe({
         next: (response) => {
           console.log('Speech-to-text success:', response);
           this.transcribedText.set(response.text || '');

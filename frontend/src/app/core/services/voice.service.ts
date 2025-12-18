@@ -25,8 +25,9 @@ export class VoiceService {
 
   /**
    * Convert speech to text
+   * Language: 'ar' for Arabic, 'en' for English, 'auto' for auto-detection
    */
-  speechToText(audioFile: File, language: string = 'ar'): Observable<SpeechToTextResponse> {
+  speechToText(audioFile: File, language: string = 'auto'): Observable<SpeechToTextResponse> {
     const formData = new FormData();
     formData.append('audio', audioFile);
     formData.append('language', language);

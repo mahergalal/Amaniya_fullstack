@@ -15,13 +15,14 @@ class VoiceService
     /**
      * Convert speech to text and extract structured data
      */
-    public function speechToText(UploadedFile $audioFile, string $language = 'ar'): array
+    public function speechToText(UploadedFile $audioFile, string $language = 'auto'): array
     {
         try {
             // Transcribe audio to text
+            // If language is 'auto', pass null to let Whisper auto-detect
             $transcribedText = $this->openAIService->transcribeAudio(
                 $audioFile->getRealPath(),
-                $language
+                $language === 'auto' ? null : $language
             );
 
             if (empty($transcribedText)) {

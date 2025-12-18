@@ -100,18 +100,24 @@ class OpenAIService
     /**
      * Transcribe audio using Whisper API
      */
-    public function transcribeAudio($audioFile, string $language = 'ar'): string
+    public function transcribeAudio($audioFile, ?string $language = null): string
     {
         try {
+            $params = [
+                'model' => $this->whisperModel,
+            ];
+            
+            // Only include language parameter if specified (null means auto-detect)
+            if ($language !== null) {
+                $params['language'] = $language;
+            }
+            
             $response = Http::timeout($this->timeout)
                 ->withHeaders([
                     'Authorization' => 'Bearer ' . $this->apiKey,
                 ])
                 ->attach('file', file_get_contents($audioFile), 'audio.webm')
-                ->post('https://api.openai.com/v1/audio/transcriptions', [
-                    'model' => $this->whisperModel,
-                    'language' => $language,
-                ]);
+                ->post('https://api.openai.com/v1/audio/transcriptions', $params);
 
             if ($response->failed()) {
                 Log::error('OpenAI Whisper API Error', [

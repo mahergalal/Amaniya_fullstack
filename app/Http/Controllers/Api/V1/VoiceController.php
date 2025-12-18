@@ -35,8 +35,8 @@ class VoiceController extends BaseController
      *                 @OA\Property(
      *                     property="language",
      *                     type="string",
-     *                     default="ar",
-     *                     description="Language code (ar, en)"
+     *                     default="auto",
+     *                     description="Language code: 'ar' for Arabic, 'en' for English, 'auto' for auto-detection (default)"
      *                 )
      *             )
      *         )
@@ -56,7 +56,7 @@ class VoiceController extends BaseController
     {
         $validator = Validator::make($request->all(), [
             'audio' => 'required|file|mimes:webm,mp3,wav,m4a|max:10240', // 10MB max
-            'language' => 'sometimes|string|in:ar,en',
+            'language' => 'sometimes|string|in:ar,en,auto',
         ]);
 
         if ($validator->fails()) {
@@ -65,7 +65,7 @@ class VoiceController extends BaseController
 
         try {
             $audioFile = $request->file('audio');
-            $language = $request->input('language', 'ar');
+            $language = $request->input('language', 'auto');
 
             $result = $this->voiceService->speechToText($audioFile, $language);
 
