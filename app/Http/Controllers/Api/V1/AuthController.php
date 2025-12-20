@@ -167,6 +167,13 @@ class AuthController extends Controller
             return $this->created($data, 'User registered successfully with complete profile');
 
         } catch (\Exception $e) {
+            \Log::error('Multi-step registration failed', [
+                'error' => $e->getMessage(),
+                'trace' => $e->getTraceAsString(),
+                'file' => $e->getFile(),
+                'line' => $e->getLine(),
+                'request_data' => $request->all()
+            ]);
             return $this->serverError('Registration failed', $e->getMessage());
         }
     }

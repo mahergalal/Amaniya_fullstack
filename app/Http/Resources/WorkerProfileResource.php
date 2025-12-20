@@ -30,6 +30,7 @@ use Illuminate\Support\Facades\Storage;
  *     @OA\Property(property="formatted_phone", type="string", description="Formatted phone number", example="+1 1234567890"),
      *     @OA\Property(property="nationality", type="string", description="Worker nationality", example="American"),
      *     @OA\Property(property="profession", type="string", description="Worker profession", example="Software Engineer"),
+     *     @OA\Property(property="profession_type", type="string", enum={"skilled", "unskilled"}, description="Profession classification: skilled or unskilled", example="skilled"),
      *     @OA\Property(property="worker_type", type="string", enum={"employee", "contractor", "freelancer", "consultant", "intern", "student"}, description="Worker type", example="employee"),
  *     
  *     @OA\Property(property="education_records", type="array", @OA\Items(
@@ -101,6 +102,7 @@ class WorkerProfileResource extends JsonResource
             'formatted_phone' => $this->formatted_phone,
             'nationality' => $this->getCountryLabel($this->nationality),
             'profession' => $this->getProfessionLabel($this->profession),
+            'profession_type' => $this->profession_type, // 'skilled' or 'unskilled'
             'worker_type' => $this->worker_type?->getDisplayName() ?? $this->worker_type,
             'has_driver_license' => $this->has_driver_license,
             

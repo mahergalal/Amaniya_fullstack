@@ -65,7 +65,8 @@ class UpdatePersonalInformationRequest extends FormRequest
             'profession' => [
                 'nullable',
                 'string',
-                'in:' . implode(',', array_merge(SkilledProfessional::values(), UnskilledWorker::values()))
+                'max:255'
+                // Allow any profession string - classification will be done automatically
             ],
             'worker_type' => [
                 'nullable',
@@ -118,7 +119,7 @@ class UpdatePersonalInformationRequest extends FormRequest
             'languages.max' => 'Maximum 10 languages allowed.',
             'languages.*.in' => 'Invalid language selected.',
             'nationality.in' => 'Invalid nationality selected.',
-            'profession.in' => 'Invalid profession selected.',
+            'profession.max' => 'Profession must not exceed 255 characters.',
             'worker_type.in' => 'Invalid worker type selected.',
         ];
     }

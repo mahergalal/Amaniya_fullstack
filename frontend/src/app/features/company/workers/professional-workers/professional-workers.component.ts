@@ -1398,13 +1398,19 @@ export class ProfessionalWorkersComponent implements OnInit, AfterViewInit {
         return false; // Exclude workers without profession
       }
 
-      // Check if the profession is in the unskilled list (case insensitive)
-      const profession = worker.profession.toLowerCase().trim();
+      // Use profession_type field if available (preferred method)
+      if (worker.profession_type) {
+        const isSkilled = worker.profession_type === 'skilled';
+        console.log(`🔍 Worker: ${worker.first_name} ${worker.last_name} - Profession: "${worker.profession}" - Type: ${worker.profession_type} -> ${isSkilled ? 'INCLUDED' : 'EXCLUDED'}`);
+        return isSkilled;
+      }
       
-      // Convert worker's profession to the same format as our unskilled list
+      // Fallback: Check if the profession is in the unskilled list (case insensitive)
+      // This is for backward compatibility with profiles that don't have profession_type set yet
+      const profession = worker.profession?.toLowerCase().trim() || '';
       const normalizedProfession = profession.replace(/\s+/g, ' ').trim();
       
-      console.log(`🔍 Checking worker: ${worker.first_name} ${worker.last_name} - Profession: "${worker.profession}" -> Normalized: "${normalizedProfession}"`);
+      console.log(`🔍 Checking worker (fallback): ${worker.first_name} ${worker.last_name} - Profession: "${worker.profession}" -> Normalized: "${normalizedProfession}"`);
       
       // First, check if this is a skilled profession (even if it's in the unskilled enum)
       const isSkilledProfession = skilledProfessions.some(skilled => 
@@ -1413,25 +1419,19 @@ export class ProfessionalWorkersComponent implements OnInit, AfterViewInit {
       
       if (isSkilledProfession) {
         console.log(`✅ INCLUDING as SKILLED PROFESSION: ${worker.first_name} ${worker.last_name} - Profession: "${worker.profession}"`);
-        console.log(`✅ INCLUDING skilled worker: ${worker.first_name} ${worker.last_name} - Profession: "${worker.profession}"`);
         return true;
       }
       
       // Check for exact match or very close match with unskilled professions
       const isUnskilled = uniqueUnskilledProfessions.some(unskilled => {
-        // Exact match
         if (normalizedProfession === unskilled) {
           console.log(`   ✅ EXACT MATCH with unskilled: "${unskilled}"`);
           return true;
         }
-        
-        // More conservative matching: only match if the profession contains the unskilled profession as a complete phrase
-        // This prevents words like "manager" from matching "machine operator"
         if (normalizedProfession.includes(unskilled)) {
           console.log(`   ✅ PHRASE MATCH with unskilled: "${unskilled}"`);
           return true;
         }
-        
         return false;
       });
 
@@ -1440,7 +1440,8 @@ export class ProfessionalWorkersComponent implements OnInit, AfterViewInit {
         return false;
       }
 
-      console.log(`✅ INCLUDING skilled worker: ${worker.first_name} ${worker.last_name} - Profession: "${worker.profession}"`);
+      // Default to including if we can't determine (assume skilled)
+      console.log(`✅ INCLUDING skilled worker (default): ${worker.first_name} ${worker.last_name} - Profession: "${worker.profession}"`);
       return true;
     });
 
@@ -2174,7 +2175,7 @@ export class ProfessionalWorkersComponent implements OnInit, AfterViewInit {
         // The backend route expects a profile ID, not a user ID
         const profileId = worker.id;
         if (profileId) {
-          this.router.navigate(['/company/workers/view', profileId]);
+          this.router.navigate(['/company/allcvs/view', profileId]);
         }
       },
       error: () => {

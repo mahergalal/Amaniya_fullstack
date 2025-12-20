@@ -1062,27 +1062,22 @@
               <span>Loading professions...</span>
             </div>
             } @else {
-            <p-dropdown
+            <input 
+              pInputText
               id="profession"
               formControlName="profession"
-              [options]="professions"
-              optionLabel="label"
-              optionValue="value"
-              placeholder="Select your profession..."
-              [filter]="true"
-              filterPlaceholder="Search professions"
-              appendTo="body"
-              styleClass="modern-dropdown"
-            >
-              <ng-template pTemplate="item" let-option>
-                <div class="flex items-center justify-between">
-                  <span>{{ option.label }}</span>
-                  <small class="text-gray-500 ml-2">{{ option.category }}</small>
-                </div>
-              </ng-template>
-            </p-dropdown>
+              type="text"
+              list="profession-list"
+              placeholder="Select or type your profession"
+              class="modern-input w-full"
+              autocomplete="off" />
+            <datalist id="profession-list">
+              @for (profession of professions; track profession.value) {
+                <option [value]="profession.label">{{ profession.label }}</option>
+              }
+            </datalist>
             }
-            <small class="field-help">Select your profession from the dropdown</small>
+            <small class="field-help">You can select from the list or type your own profession. Spelling will be corrected automatically on submission.</small>
           </div>
           <div class="form-field full-width">
             <label for="languages" class="field-label">Languages</label>
@@ -1739,26 +1734,22 @@
                   <span>Loading professions...</span>
                 </div>
                 } @else {
-                <p-dropdown
+                <input 
+                  pInputText
                   [id]="'profession_' + i"
                   formControlName="profession"
-                  [options]="professions"
-                  optionLabel="label"
-                  optionValue="value"
-                  placeholder="Select your profession..."
-                  [filter]="true"
-                  filterPlaceholder="Search professions"
-                  styleClass="modern-dropdown"
-                >
-                  <ng-template pTemplate="item" let-option>
-                    <div class="flex items-center justify-between">
-                      <span>{{ option.label }}</span>
-                      <small class="text-gray-500 ml-2">{{ option.category }}</small>
-                    </div>
-                  </ng-template>
-                </p-dropdown>
+                  type="text"
+                  [attr.list]="'profession-list-' + i"
+                  placeholder="Select or type your profession"
+                  class="modern-input w-full"
+                  autocomplete="off" />
+                <datalist [attr.id]="'profession-list-' + i">
+                  @for (profession of professions; track profession.value) {
+                    <option [value]="profession.label">{{ profession.label }}</option>
+                  }
+                </datalist>
                 }
-                <small class="field-help">Select your profession from the dropdown</small>
+                <small class="field-help">You can select from the list or type your own profession. Spelling will be corrected automatically on submission.</small>
               </div>
               <div class="form-field full-width">
                 <label [for]="'languages_' + i" class="field-label">Languages</label>

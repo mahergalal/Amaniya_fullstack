@@ -17,6 +17,7 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
 use Throwable;
 use Tymon\JWTAuth\Facades\JWTAuth;
@@ -117,6 +118,47 @@ class AuthService implements AuthServiceInterface
 
         // Create worker profile with complete information
         $profileData = $dto->toWorkerProfileArray();
+        
+        // Validate and correct profession spelling if provided
+        if (isset($profileData['profession']) && !empty($profileData['profession'])) {
+            try {
+                $professionValidationService = app(\App\Application\Services\ProfessionValidationService::class);
+                $validation = $professionValidationService->validateProfession($profileData['profession']);
+                
+                // If spelling correction is available, use the corrected spelling
+                if ($validation['corrected'] && $validation['corrected'] !== $profileData['profession']) {
+                    \Log::info('Profession spelling corrected during registration', [
+                        'original' => $profileData['profession'],
+                        'corrected' => $validation['corrected']
+                    ]);
+                    $profileData['profession'] = $validation['corrected'];
+                }
+                
+                // If it's not a profession, log it but still allow registration
+                if (!$validation['is_profession']) {
+                    \Log::warning('Non-profession entered during registration', [
+                        'input' => $profileData['profession'],
+                        'message' => $validation['message'] ?? 'Not recognized as a profession'
+                    ]);
+                    // Still allow registration, but log for review
+                }
+                
+                // Classify profession type if column exists
+                if (\Schema::hasColumn('worker_profiles', 'profession_type')) {
+                    $professionClassificationService = app(\App\Application\Services\ProfessionClassificationService::class);
+                    $profileData['profession_type'] = $professionClassificationService->classifyProfession($profileData['profession']);
+                }
+            } catch (\Exception $e) {
+                // Log the error but don't fail registration
+                \Log::warning('Failed to validate/correct profession during registration', [
+                    'profession' => $profileData['profession'],
+                    'error' => $e->getMessage(),
+                    'trace' => $e->getTraceAsString()
+                ]);
+                // Continue with original profession if validation fails
+            }
+        }
+        
         $user->workerProfile()->create($profileData);
 
         // Handle profile photo upload if provided

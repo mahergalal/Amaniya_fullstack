@@ -279,7 +279,7 @@ export class ViewJobComponent implements OnInit {
     const workerProfileId = application?.worker_profile?.id || application?.worker_id;
     
     if (workerProfileId) {
-      this.router.navigate(['/company/workers/view', workerProfileId]);
+      this.router.navigate(['/company/allcvs/view', workerProfileId]);
     } else {
       this.messageService.add({
         severity: 'warn',

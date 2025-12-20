@@ -105,16 +105,20 @@ export class HeaderComponent implements OnInit, OnDestroy {
         routerLink: this.homeRoute(),
       },
       {
-        label: 'About',
-        icon: 'pi pi-info-circle',
-        routerLink: '/about',
-      },
-      {
         label: 'Jobs',
         icon: 'pi pi-briefcase',
         routerLink: '/jobs',
       },
     ];
+
+    // Add "About" only for guest users (not authenticated)
+    if (!this.isAuthenticated()) {
+      baseItems.splice(1, 0, {
+        label: 'About',
+        icon: 'pi pi-info-circle',
+        routerLink: '/about',
+      });
+    }
 
     // Add Tawteen and Workers menu items only for company admin users
     if (this.isAuthenticated()) {
@@ -129,9 +133,9 @@ export class HeaderComponent implements OnInit, OnDestroy {
             routerLink: '/company/tawteen',
           },
           {
-            label: 'Workers',
+            label: 'All CVs',
             icon: 'pi pi-user',
-            routerLink: '/company/workers',
+            routerLink: '/company/allcvs',
           },
           {
             label: 'Freelancer',
@@ -142,6 +146,11 @@ export class HeaderComponent implements OnInit, OnDestroy {
             label: 'Professional',
             icon: 'pi pi-users',
             routerLink: '/company/professionals',
+          },
+          {
+            label: 'Workers',
+            icon: 'pi pi-users',
+            routerLink: '/company/workers',
           }
         );
       }
@@ -274,9 +283,9 @@ export class HeaderComponent implements OnInit, OnDestroy {
           routerLink: '/company/tawteen',
         },
         {
-          label: 'Workers',
+          label: 'All CVs',
           icon: 'pi pi-user',
-          routerLink: '/company/workers',
+          routerLink: '/company/allcvs',
         },
         {
           label: 'Freelancer',
@@ -287,6 +296,11 @@ export class HeaderComponent implements OnInit, OnDestroy {
           label: 'Professional',
           icon: 'pi pi-users',
           routerLink: '/company/professionals',
+        },
+        {
+          label: 'Workers',
+          icon: 'pi pi-users',
+          routerLink: '/company/workers',
         },
         {
           label: 'Posted Jobs',

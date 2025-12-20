@@ -19,6 +19,7 @@ import { ProgressBarModule } from 'primeng/progressbar';
 import { CalendarModule } from 'primeng/calendar';
 import { InputTextareaModule } from 'primeng/inputtextarea';
 import { InputNumberModule } from 'primeng/inputnumber';
+import { AutoCompleteModule } from 'primeng/autocomplete';
 import { AuthService } from '../../../../core/services/auth.service';
 import { WorkerProfileService } from '../../../../core/services/worker-profile.service';
 import { VoiceService } from '../../../../core/services/voice.service';
@@ -111,6 +112,7 @@ export interface RegistrationData {
     CalendarModule,
     InputTextareaModule,
     InputNumberModule,
+    AutoCompleteModule,
     VoiceInputComponent
   ],
   providers: [MessageService],
@@ -167,6 +169,9 @@ export class MultiStepRegisterComponent implements OnInit, OnDestroy {
     'rediffmail.com',
     'ymail.com'
   ];
+  
+  // Filtered professions for autocomplete
+  filteredProfessions: any[] = [];
 
   countryCodes = [
     '+966', // Saudi Arabia
@@ -2601,43 +2606,110 @@ export class MultiStepRegisterComponent implements OnInit, OnDestroy {
           console.log('Profession updated:', profession.label);
         }
       } else {
-        console.warn('Could not match profession:', professionValue);
-        console.log('Available professions:', this.professions.map(p => p.label).slice(0, 10));
-        
-        // Show helpful message with suggestions
-        const suggestions = this.professions
-          .filter(p => {
-            const labelLower = p.label.toLowerCase();
-            return labelLower.includes(professionSpoken.substring(0, 3)) ||
-                   professionSpoken.substring(0, 3).includes(labelLower.substring(0, 3));
-          })
-          .slice(0, 3)
-          .map(p => p.label);
+        // If no match found, allow custom profession
+        console.log('No match found, using custom profession:', professionValue);
+        this.step1Form.patchValue({ profession: professionValue });
         
         try {
           this.messageService.add({
-            severity: 'warn',
-            summary: 'Profession Not Found',
-            detail: `Heard: "${rawText}". ${suggestions.length > 0 ? 'Did you mean: ' + suggestions.join(', ') + '?' : 'Please select your profession from the dropdown.'}`,
-            life: 6000
+            severity: 'success',
+            summary: 'Custom Profession Set',
+            detail: `Profession set to: "${professionValue}". It will be automatically classified as skilled or unskilled.`,
+            life: 4000
           });
         } catch (e) {
-          console.log('Profession not matched:', rawText);
+          console.log('Custom profession set:', professionValue);
         }
       }
     } else if (rawText) {
-      try {
-        this.messageService.add({
-          severity: 'info',
-          summary: 'No Profession Detected',
-          detail: `Heard: "${rawText}". Please try speaking your profession clearly or select from the dropdown.`,
-          life: 5000
-        });
-      } catch (e) {
-        console.log('No profession detected:', rawText);
+      // Try to extract and use the raw text as custom profession
+      const extracted = this.extractProfessionFromText(rawText);
+      if (extracted) {
+        this.step1Form.patchValue({ profession: extracted });
+        try {
+          this.messageService.add({
+            severity: 'info',
+            summary: 'Profession Set',
+            detail: `Profession set to: "${extracted}". It will be automatically classified.`,
+            life: 4000
+          });
+        } catch (e) {
+          console.log('Profession set from raw text:', extracted);
+        }
+      } else {
+        try {
+          this.messageService.add({
+            severity: 'info',
+            summary: 'No Profession Detected',
+            detail: `Heard: "${rawText}". Please try speaking your profession clearly or type it manually.`,
+            life: 5000
+          });
+        } catch (e) {
+          console.log('No profession detected:', rawText);
+        }
       }
     }
   }
+
+  /**
+   * Filter professions for autocomplete
+   */
+  filterProfessions(event: any): void {
+    const query = event.query?.toLowerCase() || '';
+    
+    if (!query) {
+      this.filteredProfessions = this.professions.slice(0, 20);
+      return;
+    }
+    
+    // Filter professions that match the query
+    this.filteredProfessions = this.professions.filter(p => {
+      const label = p.label.toLowerCase();
+      const value = p.value.toLowerCase();
+      return label.includes(query) || value.includes(query);
+    }).slice(0, 20);
+  }
+
+  /**
+   * Get profession display value for autocomplete
+   */
+  getProfessionDisplayValue(value: string): string {
+    if (!value) return '';
+    
+    // Check if it's an enum value
+    const profession = this.professions.find(p => p.value === value);
+    if (profession) {
+      return profession.label;
+    }
+    
+    // Otherwise return the custom value
+    return value;
+  }
+
+  /**
+   * Handle profession selection from autocomplete
+   */
+  onProfessionSelect(event: any): void {
+    if (event && typeof event === 'object' && 'value' in event) {
+      // Selected from dropdown list - store the enum value
+      this.step1Form.patchValue({ profession: event.value });
+    } else if (typeof event === 'string') {
+      // Custom typed profession - store the string directly
+      this.step1Form.patchValue({ profession: event });
+    } else if (event && typeof event === 'object' && 'label' in event) {
+      // Fallback: if object has label but no value, use label as custom profession
+      this.step1Form.patchValue({ profession: event.label });
+    }
+  }
+
+  /**
+   * Handle profession clear
+   */
+  onProfessionClear(): void {
+    this.step1Form.patchValue({ profession: '' });
+    this.filteredProfessions = [];
+  }
+
 
   onVoiceNationality(data: any): void {
     console.log('onVoiceNationality - Received data:', data);

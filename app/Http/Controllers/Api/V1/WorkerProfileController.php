@@ -384,6 +384,37 @@ class WorkerProfileController extends Controller
             $data = $request->validated();
             $data['user_id'] = $request->user()->id;
 
+            // Validate and correct profession spelling if provided
+            if (isset($data['profession']) && !empty($data['profession'])) {
+                try {
+                    $professionValidationService = app(\App\Application\Services\ProfessionValidationService::class);
+                    $validation = $professionValidationService->validateProfession($data['profession']);
+                    
+                    // If spelling correction is available, use the corrected spelling
+                    if ($validation['corrected'] && $validation['corrected'] !== $data['profession']) {
+                        \Log::info('Profession spelling corrected during profile creation', [
+                            'original' => $data['profession'],
+                            'corrected' => $validation['corrected']
+                        ]);
+                        $data['profession'] = $validation['corrected'];
+                    }
+                    
+                    // Classify profession type
+                    $professionClassificationService = app(\App\Application\Services\ProfessionClassificationService::class);
+                    $data['profession_type'] = $professionClassificationService->classifyProfession($data['profession']);
+                } catch (\Exception $e) {
+                    \Log::warning('Failed to validate/correct profession during profile creation', [
+                        'profession' => $data['profession'],
+                        'error' => $e->getMessage()
+                    ]);
+                    // Continue with original profession if validation fails
+                    if (isset($data['profession'])) {
+                        $professionClassificationService = app(\App\Application\Services\ProfessionClassificationService::class);
+                        $data['profession_type'] = $professionClassificationService->classifyProfession($data['profession']);
+                    }
+                }
+            }
+
             $dto = CreateWorkerProfileDTO::fromArray($data);
             $profile = $this->workerProfileService->createProfile($dto);
 
@@ -1190,6 +1221,38 @@ class WorkerProfileController extends Controller
                 'birth_date_raw' => $data['birth_date'] ?? 'null'
             ]);
             
+            // Validate and correct profession spelling if provided
+            $professionType = null;
+            if (isset($data['profession']) && !empty($data['profession'])) {
+                try {
+                    $professionValidationService = app(\App\Application\Services\ProfessionValidationService::class);
+                    $validation = $professionValidationService->validateProfession($data['profession']);
+                    
+                    // If spelling correction is available, use the corrected spelling
+                    if ($validation['corrected'] && $validation['corrected'] !== $data['profession']) {
+                        \Log::info('Profession spelling corrected during profile update', [
+                            'original' => $data['profession'],
+                            'corrected' => $validation['corrected']
+                        ]);
+                        $data['profession'] = $validation['corrected'];
+                    }
+                    
+                    // Classify profession type
+                    $professionClassificationService = app(\App\Application\Services\ProfessionClassificationService::class);
+                    $professionType = $professionClassificationService->classifyProfession($data['profession']);
+                } catch (\Exception $e) {
+                    \Log::warning('Failed to validate/correct profession during profile update', [
+                        'profession' => $data['profession'],
+                        'error' => $e->getMessage()
+                    ]);
+                    // Continue with original profession if validation fails
+                    if (isset($data['profession'])) {
+                        $professionClassificationService = app(\App\Application\Services\ProfessionClassificationService::class);
+                        $professionType = $professionClassificationService->classifyProfession($data['profession']);
+                    }
+                }
+            }
+            
             // Update user table fields
             // Note: Personal fields now only exist in worker_profiles table
 
@@ -1205,6 +1268,7 @@ class WorkerProfileController extends Controller
                 'phone_country_code' => $data['phone_country_code'] ?? null,
                 'nationality' => $data['nationality'] ?? null,
                 'profession' => $data['profession'] ?? null,
+                'profession_type' => $professionType,
                 'worker_type' => $data['worker_type'] ?? null,
                 'has_driver_license' => $data['has_driver_license'] ?? null,
                 'languages' => $data['languages'] ?? [],
@@ -1568,7 +1632,40 @@ class WorkerProfileController extends Controller
                 return $this->notFound('Worker profile');
             }
 
-            $dto = UpdateWorkerProfileDTO::fromArray($request->validated());
+            $data = $request->validated();
+            
+            // Validate and correct profession spelling if provided
+            if (isset($data['profession']) && !empty($data['profession'])) {
+                try {
+                    $professionValidationService = app(\App\Application\Services\ProfessionValidationService::class);
+                    $validation = $professionValidationService->validateProfession($data['profession']);
+                    
+                    // If spelling correction is available, use the corrected spelling
+                    if ($validation['corrected'] && $validation['corrected'] !== $data['profession']) {
+                        \Log::info('Profession spelling corrected during profile update', [
+                            'original' => $data['profession'],
+                            'corrected' => $validation['corrected']
+                        ]);
+                        $data['profession'] = $validation['corrected'];
+                    }
+                    
+                    // Classify profession type
+                    $professionClassificationService = app(\App\Application\Services\ProfessionClassificationService::class);
+                    $data['profession_type'] = $professionClassificationService->classifyProfession($data['profession']);
+                } catch (\Exception $e) {
+                    \Log::warning('Failed to validate/correct profession during profile update', [
+                        'profession' => $data['profession'],
+                        'error' => $e->getMessage()
+                    ]);
+                    // Continue with original profession if validation fails
+                    if (isset($data['profession'])) {
+                        $professionClassificationService = app(\App\Application\Services\ProfessionClassificationService::class);
+                        $data['profession_type'] = $professionClassificationService->classifyProfession($data['profession']);
+                    }
+                }
+            }
+            
+            $dto = UpdateWorkerProfileDTO::fromArray($data);
             $updatedProfile = $this->workerProfileService->updateProfile($profile->id, $dto);
 
             return $this->success(

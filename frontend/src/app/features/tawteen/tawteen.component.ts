@@ -1131,7 +1131,7 @@ export class TawteenComponent implements OnInit, AfterViewInit, OnDestroy {
     // The backend route expects a profile ID, not a user ID
     const profileId = worker.id;
     if (profileId) {
-      this.router.navigate(['/company/workers/view', profileId]);
+      this.router.navigate(['/company/allcvs/view', profileId]);
     } else {
       this.messageService.add({ severity: 'error', summary: 'Error', detail: 'Worker profile ID not available' });
     }

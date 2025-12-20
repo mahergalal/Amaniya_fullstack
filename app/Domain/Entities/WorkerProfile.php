@@ -51,6 +51,7 @@ class WorkerProfile extends Model
         'phone_country_code',
         'nationality',
         'profession',
+        'profession_type',
         'worker_type',
         'education',
         'highest_education',

@@ -43,6 +43,7 @@ interface WorkerSearchParams {
   nationality?: string;
   location?: string;
   profession?: string;
+  profession_type?: string;
   worker_type?: string;
   min_experience?: number;
   max_experience?: number;
@@ -1235,7 +1236,7 @@ export class CompanyWorkersComponent implements OnInit, AfterViewInit, OnDestroy
     // The backend route expects a profile ID, not a user ID
     const profileId = worker.id;
     if (profileId) {
-      this.router.navigate(['/company/workers/view', profileId]);
+      this.router.navigate(['/company/allcvs/view', profileId]);
     } else {
       this.messageService.add({ 
         severity: 'error', 

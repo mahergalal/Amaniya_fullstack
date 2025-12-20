@@ -6,8 +6,8 @@
   position: sticky;
   top: 0;
   z-index: 1000;
-  background-color: #F8F5ED;
-  border-bottom: 1px solid #E0E0E0;
+  background-color: #f8f5ed;
+  border-bottom: 1px solid #e0e0e0;
   box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -1px rgba(0, 0, 0, 0.03);
   backdrop-filter: blur(10px);
   transition: all 0.3s ease-in-out;
@@ -22,7 +22,7 @@
 
   &:hover {
     box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.08), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
-    
+
     .dark-theme & {
       box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.4), 0 4px 6px -2px rgba(0, 0, 0, 0.3);
     }
@@ -48,6 +48,12 @@
   display: flex;
   align-items: center;
   gap: 1rem;
+  margin-left: -1.5rem; // Move to left edge by offsetting container padding
+  flex-shrink: 0;
+
+  @media (max-width: 767px) {
+    margin-left: -1rem;
+  }
 }
 
 .logo-link {
@@ -63,13 +69,13 @@
     transform: translateY(-2px);
 
     .logo-icon-wrapper {
-      background: linear-gradient(135deg, #A38B5D 0%, #B09265 100%);
+      background: linear-gradient(135deg, #a38b5d 0%, #b09265 100%);
       box-shadow: 0 8px 16px -4px rgba(163, 139, 93, 0.4);
       transform: rotate(5deg);
     }
 
     .logo-text {
-      background: linear-gradient(135deg, #A38B5D 0%, #B09265 100%);
+      background: linear-gradient(135deg, #a38b5d 0%, #b09265 100%);
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
       background-clip: text;
@@ -83,7 +89,7 @@
   justify-content: center;
   width: 45px;
   height: 45px;
-  background: linear-gradient(135deg, #A38B5D 0%, #B09265 100%);
+  background: linear-gradient(135deg, #a38b5d 0%, #b09265 100%);
   border-radius: 12px;
   box-shadow: 0 4px 12px -2px rgba(163, 139, 93, 0.3);
   transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
@@ -101,7 +107,7 @@
   color: #1e293b;
   letter-spacing: -0.025em;
   transition: all 0.3s ease;
-  
+
   .dark-theme & {
     color: #f1f5f9;
   }
@@ -135,13 +141,14 @@
     content: '';
     position: absolute;
     inset: 0;
-    background: linear-gradient(135deg, #A38B5D 0%, #B09265 100%);
+    background: linear-gradient(135deg, #a38b5d 0%, #b09265 100%);
     border-radius: 0.625rem;
     opacity: 0;
     transition: opacity 0.25s ease;
   }
 
-  span, .nav-link-icon {
+  span,
+  .nav-link-icon {
     position: relative;
     z-index: 1;
     transition: all 0.25s ease;
@@ -152,14 +159,14 @@
   }
 
   &:hover {
-    color: #A38B5D;
+    color: #a38b5d;
     background-color: rgba(163, 139, 93, 0.1);
     transform: translateY(-1px);
 
     .nav-link-icon {
       transform: scale(1.1);
     }
-    
+
     .dark-theme & {
       background-color: rgba(51, 65, 85, 0.5);
       color: #60a5fa;
@@ -169,13 +176,13 @@
 
   &.nav-link-active {
     color: white;
-    background: linear-gradient(135deg, #A38B5D 0%, #B09265 100%);
+    background: linear-gradient(135deg, #a38b5d 0%, #b09265 100%);
     box-shadow: 0 4px 12px -2px rgba(163, 139, 93, 0.4);
 
     &::before {
       opacity: 1;
     }
-    
+
     .dark-theme & {
       background: linear-gradient(135deg, #60a5fa 0%, #3b82f6 100%);
       box-shadow: 0 4px 12px rgba(96, 165, 250, 0.4);
@@ -197,7 +204,7 @@
   border: none;
   background: transparent;
   cursor: pointer;
-  
+
   &:focus {
     outline: none;
   }
@@ -209,7 +216,9 @@
   transition: transform 0.25s ease;
 }
 
-.nav-dropdown-icon.rotated { transform: rotate(180deg); }
+.nav-dropdown-icon.rotated {
+  transform: rotate(180deg);
+}
 
 .nav-dropdown-menu-list {
   position: absolute;
@@ -234,7 +243,9 @@
     backdrop-filter: blur(12px);
   }
 
-  li { margin: 2px 0; }
+  li {
+    margin: 2px 0;
+  }
 
   .nav-dropdown-link {
     display: flex;
@@ -246,21 +257,39 @@
     text-decoration: none;
     transition: all 0.2s ease;
 
-    i { color: #64748b; transition: all 0.2s ease; }
+    i {
+      color: #64748b;
+      transition: all 0.2s ease;
+    }
 
     &:hover {
-      background: linear-gradient(135deg, rgba(163, 139, 93, 0.1) 0%, rgba(176, 146, 101, 0.1) 100%);
-      color: #A38B5D;
-      i { color: #A38B5D; transform: scale(1.05); }
+      background: linear-gradient(
+        135deg,
+        rgba(163, 139, 93, 0.1) 0%,
+        rgba(176, 146, 101, 0.1) 100%
+      );
+      color: #a38b5d;
+      i {
+        color: #a38b5d;
+        transform: scale(1.05);
+      }
 
       .dark-theme & {
-        background: linear-gradient(135deg, rgba(96, 165, 250, 0.15) 0%, rgba(59, 130, 246, 0.15) 100%);
+        background: linear-gradient(
+          135deg,
+          rgba(96, 165, 250, 0.15) 0%,
+          rgba(59, 130, 246, 0.15) 100%
+        );
         color: #60a5fa;
-        i { color: #60a5fa; }
+        i {
+          color: #60a5fa;
+        }
       }
     }
 
-    .dark-theme & { color: #e2e8f0; }
+    .dark-theme & {
+      color: #e2e8f0;
+    }
   }
 }
 
@@ -324,7 +353,7 @@
     transform: translateY(-2px);
     box-shadow: 0 6px 12px -2px rgba(0, 0, 0, 0.1);
   }
-  
+
   // Ensure icon is centered
   ::ng-deep .p-button-icon {
     margin: 0;
@@ -355,23 +384,27 @@
   line-height: 1;
   // Prevent text wrapping
   white-space: nowrap;
-  
+
   // For numbers 10-99, make it slightly larger
   // Use a more flexible approach - badge will adapt to content
   // Numbers 10-99 will naturally be wider due to content
   // For numbers 100+, show "99+" and make it wider
-  &[data-count="99+"] {
+  &[data-count='99+'] {
     min-width: 28px;
     padding: 0 0.5rem;
     font-size: 0.625rem;
   }
-  
+
   // For 2-digit numbers (10-99), ensure proper sizing
-  &[data-count]:not([data-count="1"]):not([data-count="2"]):not([data-count="3"]):not([data-count="4"]):not([data-count="5"]):not([data-count="6"]):not([data-count="7"]):not([data-count="8"]):not([data-count="9"]):not([data-count="99+"]) {
+  &[data-count]:not([data-count='1']):not([data-count='2']):not([data-count='3']):not(
+      [data-count='4']
+    ):not([data-count='5']):not([data-count='6']):not([data-count='7']):not([data-count='8']):not(
+      [data-count='9']
+    ):not([data-count='99+']) {
     min-width: 22px;
     padding: 0 0.4375rem;
   }
-  
+
   // Dark theme badge border
   .dark-theme & {
     box-shadow: 0 2px 8px rgba(239, 68, 68, 0.5), 0 0 0 2px rgba(15, 23, 42, 0.95);
@@ -379,7 +412,8 @@
 }
 
 @keyframes pulse {
-  0%, 100% {
+  0%,
+  100% {
     opacity: 1;
   }
   50% {
@@ -438,7 +472,7 @@
 
   &:hover {
     background: rgba(148, 163, 184, 0.05);
-    
+
     .dark-theme & {
       background: rgba(148, 163, 184, 0.08);
     }
@@ -535,7 +569,7 @@
 }
 
 ::ng-deep .user-avatar {
-  background: linear-gradient(135deg, #A38B5D 0%, #B09265 100%) !important;
+  background: linear-gradient(135deg, #a38b5d 0%, #b09265 100%) !important;
   cursor: pointer;
   transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
   box-shadow: 0 4px 12px -2px rgba(163, 139, 93, 0.3);
@@ -560,34 +594,34 @@
 }
 
 .login-btn {
-  border: 2px solid #C7A76E;
-  color: #C7A76E;
+  border: 2px solid #c7a76e;
+  color: #c7a76e;
   background-color: transparent;
   font-weight: 600;
   transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-  
+
   .dark-theme & {
     background-color: rgba(51, 65, 85, 0.5);
-    border: 2px solid #C7A76E;
-    color: #C7A76E;
+    border: 2px solid #c7a76e;
+    color: #c7a76e;
   }
-  
+
   &:hover {
-    background-color: #C7A76E;
-    border-color: #C7A76E;
+    background-color: #c7a76e;
+    border-color: #c7a76e;
     color: white;
     transform: translateY(-2px);
     box-shadow: 0 8px 20px -4px rgba(199, 167, 110, 0.4);
     border-width: 2px;
-    
+
     .dark-theme & {
-      background-color: #C7A76E;
-      border-color: #C7A76E;
+      background-color: #c7a76e;
+      border-color: #c7a76e;
       color: white;
       box-shadow: 0 8px 20px -4px rgba(199, 167, 110, 0.4);
     }
   }
-  
+
   &:active {
     transform: translateY(0);
     box-shadow: 0 4px 12px -2px rgba(199, 167, 110, 0.4);
@@ -595,33 +629,33 @@
 }
 
 .register-btn {
-  background: linear-gradient(135deg, #C7A76E 0%, #B8965A 100%);
-  border: 2px solid #C7A76E;
+  background: linear-gradient(135deg, #c7a76e 0%, #b8965a 100%);
+  border: 2px solid #c7a76e;
   color: white;
   font-weight: 600;
   box-shadow: 0 4px 12px -2px rgba(199, 167, 110, 0.4);
   transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
 
   .dark-theme & {
-    background: linear-gradient(135deg, #C7A76E 0%, #B8965A 100%);
-    border: 2px solid #C7A76E;
+    background: linear-gradient(135deg, #c7a76e 0%, #b8965a 100%);
+    border: 2px solid #c7a76e;
     box-shadow: 0 4px 12px -2px rgba(199, 167, 110, 0.4);
   }
 
   &:hover {
-    background: linear-gradient(135deg, #B8965A 0%, #A8955F 100%);
-    border: 2px solid #D4B882;
+    background: linear-gradient(135deg, #b8965a 0%, #a8955f 100%);
+    border: 2px solid #d4b882;
     transform: translateY(-2px);
     box-shadow: 0 8px 20px -4px rgba(199, 167, 110, 0.5);
     filter: brightness(1.05);
-    
+
     .dark-theme & {
-      background: linear-gradient(135deg, #B8965A 0%, #A8955F 100%);
-      border: 2px solid #D4B882;
+      background: linear-gradient(135deg, #b8965a 0%, #a8955f 100%);
+      border: 2px solid #d4b882;
       box-shadow: 0 8px 20px -4px rgba(199, 167, 110, 0.5);
     }
   }
-  
+
   &:active {
     transform: translateY(0);
     box-shadow: 0 4px 12px -2px rgba(199, 167, 110, 0.4);
@@ -649,11 +683,19 @@
     transition: all 0.2s ease;
 
     &:hover {
-      background: linear-gradient(135deg, rgba(163, 139, 93, 0.1) 0%, rgba(176, 146, 101, 0.1) 100%);
-      color: #A38B5D;
-      
+      background: linear-gradient(
+        135deg,
+        rgba(163, 139, 93, 0.1) 0%,
+        rgba(176, 146, 101, 0.1) 100%
+      );
+      color: #a38b5d;
+
       .dark-theme & {
-        background: linear-gradient(135deg, rgba(96, 165, 250, 0.15) 0%, rgba(59, 130, 246, 0.15) 100%);
+        background: linear-gradient(
+          135deg,
+          rgba(96, 165, 250, 0.15) 0%,
+          rgba(59, 130, 246, 0.15) 100%
+        );
         color: #60a5fa;
       }
     }
@@ -662,16 +704,16 @@
   .p-menuitem-icon {
     color: #64748b;
     transition: all 0.2s ease;
-    
+
     .dark-theme & {
       color: #94a3b8;
     }
   }
 
   .p-menuitem-link:hover .p-menuitem-icon {
-    color: #A38B5D;
+    color: #a38b5d;
     transform: scale(1.1);
-    
+
     .dark-theme & {
       color: #60a5fa;
     }
@@ -720,11 +762,19 @@
     gap: 0.75rem;
 
     &:hover {
-      background: linear-gradient(135deg, rgba(163, 139, 93, 0.1) 0%, rgba(176, 146, 101, 0.1) 100%);
-      color: #A38B5D;
-      
+      background: linear-gradient(
+        135deg,
+        rgba(163, 139, 93, 0.1) 0%,
+        rgba(176, 146, 101, 0.1) 100%
+      );
+      color: #a38b5d;
+
       .dark-theme & {
-        background: linear-gradient(135deg, rgba(96, 165, 250, 0.15) 0%, rgba(59, 130, 246, 0.15) 100%);
+        background: linear-gradient(
+          135deg,
+          rgba(96, 165, 250, 0.15) 0%,
+          rgba(59, 130, 246, 0.15) 100%
+        );
         color: #60a5fa;
       }
     }
@@ -734,16 +784,16 @@
     color: #64748b;
     transition: all 0.2s ease;
     font-size: 1rem;
-    
+
     .dark-theme & {
       color: #94a3b8;
     }
   }
 
   .p-menuitem-link:hover .p-menuitem-icon {
-    color: #A38B5D;
+    color: #a38b5d;
     transform: scale(1.1);
-    
+
     .dark-theme & {
       color: #60a5fa;
     }
@@ -752,7 +802,7 @@
   .p-menuitem-text {
     font-weight: 500;
     font-size: 0.9375rem;
-    
+
     .dark-theme & {
       color: #e2e8f0;
     }
@@ -810,9 +860,8 @@
 // Alternative: Target the menu panel directly
 ::ng-deep body .tablet-dropdown-menu {
   margin-top: 0.5rem !important;
-  
+
   .p-menu-list {
     padding: 0.5rem 0 !important;
   }
 }
-

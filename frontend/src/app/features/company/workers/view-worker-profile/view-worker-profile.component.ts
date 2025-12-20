@@ -112,7 +112,7 @@ export class ViewWorkerProfileComponent implements OnInit {
   }
 
   goBack(): void {
-    this.router.navigate(['/company/workers']);
+    this.router.navigate(['/company/allcvs']);
   }
 
   contactViaWhatsApp(): void {

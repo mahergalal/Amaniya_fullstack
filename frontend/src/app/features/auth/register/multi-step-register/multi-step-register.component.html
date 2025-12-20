@@ -274,18 +274,22 @@
                       </span>
                     }
                   </label>
-                  <p-dropdown 
+                  <input 
+                    pInputText
                     id="profession"
                     formControlName="profession"
-                    [options]="professions"
-                    optionLabel="label"
-                    optionValue="value"
-                    placeholder="Select your profession"
-                    [filter]="true"
-                    [showClear]="true"
+                    type="text"
+                    list="profession-list"
+                    placeholder="Select or type your profession"
                     [class.ng-invalid]="isFieldInvalid(step1Form, 'profession')"
-                    styleClass="form-input">
-                  </p-dropdown>
+                    class="form-input w-full"
+                    autocomplete="off" />
+                  <datalist id="profession-list">
+                    @for (profession of professions; track profession.value) {
+                      <option [value]="profession.value">{{ profession.label }}</option>
+                    }
+                  </datalist>
+                  <small class="field-hint">You can select from the list or type your own profession. Spelling will be corrected automatically on submission.</small>
                   @if (isFieldInvalid(step1Form, 'profession')) {
                     <small class="field-error">{{ getFieldError(step1Form, 'profession') }}</small>
                   }

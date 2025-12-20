@@ -1360,6 +1360,8 @@ export class WorkerProfileComponent implements OnInit, AfterViewInit {
   }
 
   // Helper method to convert profession label to value
+  // For text input with datalist, we want to display the label if it's an enum value,
+  // or the original value if it's a custom profession
   private convertProfessionLabelToValue(professionLabel: string): string {
     if (!professionLabel) return '';
 
@@ -1374,15 +1376,23 @@ export class WorkerProfileComponent implements OnInit, AfterViewInit {
       (prof) => prof.label.toLowerCase() === professionLabel.toLowerCase()
     );
 
-    // If not found by label, try by value (in case API returns value directly)
-    if (!option) {
-      const valueOption = this.professions.find(
-        (prof) => prof.value.toLowerCase() === professionLabel.toLowerCase()
-      );
-      return valueOption ? valueOption.value : professionLabel;
+    // If found by label, return the label (for display in text input)
+    if (option) {
+      return option.label;
     }
 
-    return option.value;
+    // If not found by label, try by value (in case API returns value directly)
+    const valueOption = this.professions.find(
+      (prof) => prof.value.toLowerCase() === professionLabel.toLowerCase()
+    );
+    
+    // If found by value, return the label for display
+    if (valueOption) {
+      return valueOption.label;
+    }
+
+    // If not found in enum, it's a custom profession - return as-is
+    return professionLabel;
   }
 
   // Helper method to convert worker type label to value

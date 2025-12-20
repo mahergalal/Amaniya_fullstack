@@ -54,6 +54,7 @@ export interface WorkerProfile {
   phone_country_code?: string;
   nationality?: string;
   profession?: string;
+  profession_type?: 'skilled' | 'unskilled';
   worker_type?: WorkerType;
   education?: string;
   highest_education?: string;

@@ -1037,7 +1037,7 @@ export class FreelancerWorkersComponent implements OnInit, AfterViewInit {
         // The backend route expects a profile ID, not a user ID
         const profileId = worker.id;
         if (profileId) {
-          this.router.navigate(['/company/workers/view', profileId]);
+          this.router.navigate(['/company/allcvs/view', profileId]);
         }
       },
       error: () => {

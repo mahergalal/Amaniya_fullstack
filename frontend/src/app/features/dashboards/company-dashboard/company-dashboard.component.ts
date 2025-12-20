@@ -97,7 +97,7 @@ export class CompanyDashboardComponent implements OnInit {
       description: 'Browse through qualified worker profiles',
       icon: 'pi pi-users',
       color: 'linear-gradient(135deg, #f093fb 0%, #f5576c 100%)',
-      route: '/company/workers',
+      route: '/company/allcvs',
       badge: null,
     },
     {

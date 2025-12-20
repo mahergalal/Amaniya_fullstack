@@ -55,7 +55,8 @@ class UpdateWorkerProfileRequest extends FormRequest
         'profession' => [
             'sometimes',
             'string',
-            'in:' . implode(',', array_merge(SkilledProfessional::values(), UnskilledWorker::values()))
+            'max:255'
+            // Allow any profession string - classification will be done automatically
         ],
         'desired_job_titles.*' => [
             'sometimes',
@@ -139,7 +140,7 @@ class UpdateWorkerProfileRequest extends FormRequest
     {
         return [
             'nationality.regex' => 'Nationality must only contain letters and spaces.',
-            'profession.in' => 'Invalid profession selected. Please choose from the available options.',
+            'profession.max' => 'Profession must not exceed 255 characters.',
         'desired_job_titles.*.in' => 'Invalid job title selected. Please choose from the available options.',
         'desired_countries.*.in' => 'Invalid country selected. Please choose from the available options.',
             'experience.max' => 'Experience cannot exceed 50 years.',

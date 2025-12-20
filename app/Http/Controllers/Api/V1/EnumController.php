@@ -543,6 +543,64 @@ class EnumController extends Controller
     }
 
     /**
+     * Validate profession using AI
+     * 
+     * @OA\Post(
+     *     path="/api/v1/enums/validate-profession",
+     *     summary="Validate profession",
+     *     description="Validate if the entered text is a valid profession and check spelling",
+     *     tags={"Enums"},
+     *     @OA\RequestBody(
+     *         required=true,
+     *         @OA\JsonContent(
+     *             required={"profession"},
+     *             @OA\Property(property="profession", type="string", example="Software Engineer")
+     *         )
+     *     ),
+     *     @OA\Response(
+     *         response=200,
+     *         description="Profession validation result",
+     *         @OA\JsonContent(
+     *             @OA\Property(property="success", type="boolean", example=true),
+     *             @OA\Property(property="data", type="object",
+     *                 @OA\Property(property="is_valid", type="boolean", example=true),
+     *                 @OA\Property(property="is_profession", type="boolean", example=true),
+     *                 @OA\Property(property="corrected", type="string", nullable=true, example="Software Engineer"),
+     *                 @OA\Property(property="message", type="string", nullable=true)
+     *             )
+     *         )
+     *     )
+     * )
+     */
+    public function validateProfession(\Illuminate\Http\Request $request): JsonResponse
+    {
+        $request->validate([
+            'profession' => 'required|string|max:255'
+        ]);
+
+        try {
+            $profession = $request->input('profession');
+            $validationService = app(\App\Application\Services\ProfessionValidationService::class);
+            $result = $validationService->validateProfession($profession);
+
+            return $this->success($result, 'Profession validation completed');
+        } catch (\Exception $e) {
+            \Log::error('Profession validation failed', [
+                'profession' => $request->input('profession'),
+                'error' => $e->getMessage()
+            ]);
+            
+            // Return a safe default response
+            return $this->success([
+                'is_valid' => true,
+                'is_profession' => true,
+                'corrected' => null,
+                'message' => null
+            ], 'Profession validation completed');
+        }
+    }
+
+    /**
      * Get combined professions from both skilled and unskilled workers.
      */
     private function getCombinedProfessions(): array

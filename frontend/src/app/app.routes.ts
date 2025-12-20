@@ -253,14 +253,14 @@ export const routes: Routes = [
           ),
       },
       {
-        path: 'workers',
+        path: 'allcvs',
         loadComponent: () =>
           import('./features/company/workers/company-workers.component').then(
             (m) => m.CompanyWorkersComponent
           ),
       },
       {
-        path: 'workers/view/:id',
+        path: 'allcvs/view/:id',
         loadComponent: () =>
           import(
             './features/company/workers/view-worker-profile/view-worker-profile.component'
@@ -285,6 +285,13 @@ export const routes: Routes = [
           import(
             './features/company/workers/professional-workers/professional-workers.component'
           ).then((m) => m.ProfessionalWorkersComponent),
+      },
+      {
+        path: 'workers',
+        loadComponent: () =>
+          import(
+            './features/company/workers/unskilled-workers/unskilled-workers.component'
+          ).then((m) => m.UnskilledWorkersComponent),
       },
       {
         path: 'jobs',

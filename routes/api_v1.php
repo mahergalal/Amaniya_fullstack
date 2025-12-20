@@ -466,6 +466,9 @@ Route::prefix('enums')->name('enums.')->group(function () {
     Route::get('/', [EnumController::class, 'index'])->name('index');
     Route::get('user-roles', [EnumController::class, 'userRoles'])->name('user-roles');
     Route::get('user-statuses', [EnumController::class, 'userStatuses'])->name('user-statuses');
+    
+    // Profession validation endpoint
+    Route::post('validate-profession', [EnumController::class, 'validateProfession'])->name('validate-profession');
     Route::get('job-types', [EnumController::class, 'jobTypes'])->name('job-types');
     Route::get('job-statuses', [EnumController::class, 'jobStatuses'])->name('job-statuses');
     Route::get('application-statuses', [EnumController::class, 'applicationStatuses'])->name('application-statuses');

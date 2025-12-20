@@ -7,6 +7,7 @@ use App\Domain\Entities\WorkerProfile;
 use App\Application\Services\BooleanSearchParser;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Pagination\LengthAwarePaginator;
+use Illuminate\Support\Facades\Schema;
 
 /**
  * Worker Profile Repository Implementation
@@ -496,19 +497,56 @@ class WorkerProfileRepository implements WorkerProfileRepositoryInterface
 
     /**
      * Apply profession type filter (skilled vs unskilled)
+     * Now uses profession_type field for efficient filtering
      */
     private function applyProfessionTypeFilter($query, string $professionType): void
     {
+        // Check if profession_type column exists
+        if (!\Schema::hasColumn('worker_profiles', 'profession_type')) {
+            // Column doesn't exist yet - use enum-based filtering only
+            if ($professionType === 'skilled') {
+                $skilledProfessions = \App\Enums\SkilledProfessional::getOptions();
+                $skilledValues = array_column($skilledProfessions, 'value');
+                if (!empty($skilledValues)) {
+                    $query->whereIn('profession', $skilledValues);
+                }
+            } elseif ($professionType === 'unskilled') {
+                $unskilledProfessions = \App\Enums\UnskilledWorker::getOptions();
+                $unskilledValues = array_column($unskilledProfessions, 'value');
+                if (!empty($unskilledValues)) {
+                    $query->whereIn('profession', $unskilledValues);
+                }
+            }
+            return;
+        }
+
+        // Column exists - use profession_type field with fallback to enum check
         if ($professionType === 'skilled') {
-            // Only include skilled professionals
-            $skilledProfessions = \App\Enums\SkilledProfessional::getOptions();
-            $skilledValues = array_column($skilledProfessions, 'value');
-            $query->whereIn('profession', $skilledValues);
+            $query->where(function($q) {
+                $q->where('profession_type', 'skilled')
+                  ->orWhere(function($subQ) {
+                      // Fallback: check if profession is in skilled enum
+                      $skilledProfessions = \App\Enums\SkilledProfessional::getOptions();
+                      $skilledValues = array_column($skilledProfessions, 'value');
+                      if (!empty($skilledValues)) {
+                          $subQ->whereIn('profession', $skilledValues)
+                               ->whereNull('profession_type');
+                      }
+                  });
+            });
         } elseif ($professionType === 'unskilled') {
-            // Only include unskilled workers
-            $unskilledProfessions = \App\Enums\UnskilledWorker::getOptions();
-            $unskilledValues = array_column($unskilledProfessions, 'value');
-            $query->whereIn('profession', $unskilledValues);
+            $query->where(function($q) {
+                $q->where('profession_type', 'unskilled')
+                  ->orWhere(function($subQ) {
+                      // Fallback: check if profession is in unskilled enum
+                      $unskilledProfessions = \App\Enums\UnskilledWorker::getOptions();
+                      $unskilledValues = array_column($unskilledProfessions, 'value');
+                      if (!empty($unskilledValues)) {
+                          $subQ->whereIn('profession', $unskilledValues)
+                               ->whereNull('profession_type');
+                      }
+                  });
+            });
         }
     }
 
@@ -517,6 +555,9 @@ class WorkerProfileRepository implements WorkerProfileRepositoryInterface
      */
     private function applyExclusionFilters($query, array $criteria): void
     {
+        // Check if profession_type column exists
+        $hasProfessionTypeColumn = Schema::hasColumn('worker_profiles', 'profession_type');
+        
         // Exclude unskilled profession types
         if (!empty($criteria['exclude_profession_types'])) {
             $excludeTypes = $criteria['exclude_profession_types'];
@@ -527,17 +568,53 @@ class WorkerProfileRepository implements WorkerProfileRepositoryInterface
             }
             
             if (in_array('unskilled', $excludeTypes)) {
-                // Exclude all unskilled worker professions
-                $unskilledProfessions = \App\Enums\UnskilledWorker::getOptions();
-                $unskilledValues = array_column($unskilledProfessions, 'value');
-                $query->whereNotIn('profession', $unskilledValues);
+                if ($hasProfessionTypeColumn) {
+                    // Exclude unskilled workers using profession_type field
+                    $query->where(function($q) {
+                        $q->where('profession_type', '!=', 'unskilled')
+                          ->orWhereNull('profession_type')
+                          ->orWhere(function($subQ) {
+                              // Fallback: exclude unskilled enum values if profession_type is null
+                              $unskilledProfessions = \App\Enums\UnskilledWorker::getOptions();
+                              $unskilledValues = array_column($unskilledProfessions, 'value');
+                              if (!empty($unskilledValues)) {
+                                  $subQ->whereNotIn('profession', $unskilledValues);
+                              }
+                          });
+                    });
+                } else {
+                    // Column doesn't exist - use enum-based filtering only
+                    $unskilledProfessions = \App\Enums\UnskilledWorker::getOptions();
+                    $unskilledValues = array_column($unskilledProfessions, 'value');
+                    if (!empty($unskilledValues)) {
+                        $query->whereNotIn('profession', $unskilledValues);
+                    }
+                }
             }
             
             if (in_array('skilled', $excludeTypes)) {
-                // Exclude all skilled professional professions
-                $skilledProfessions = \App\Enums\SkilledProfessional::getOptions();
-                $skilledValues = array_column($skilledProfessions, 'value');
-                $query->whereNotIn('profession', $skilledValues);
+                if ($hasProfessionTypeColumn) {
+                    // Exclude skilled professionals using profession_type field
+                    $query->where(function($q) {
+                        $q->where('profession_type', '!=', 'skilled')
+                          ->orWhereNull('profession_type')
+                          ->orWhere(function($subQ) {
+                              // Fallback: exclude skilled enum values if profession_type is null
+                              $skilledProfessions = \App\Enums\SkilledProfessional::getOptions();
+                              $skilledValues = array_column($skilledProfessions, 'value');
+                              if (!empty($skilledValues)) {
+                                  $subQ->whereNotIn('profession', $skilledValues);
+                              }
+                          });
+                    });
+                } else {
+                    // Column doesn't exist - use enum-based filtering only
+                    $skilledProfessions = \App\Enums\SkilledProfessional::getOptions();
+                    $skilledValues = array_column($skilledProfessions, 'value');
+                    if (!empty($skilledValues)) {
+                        $query->whereNotIn('profession', $skilledValues);
+                    }
+                }
             }
         }
 

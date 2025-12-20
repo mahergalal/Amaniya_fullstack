@@ -130,4 +130,22 @@ export class EnumService {
 
     return this.professionsCache$;
   }
+
+  /**
+   * Validate profession using AI
+   * Checks if the text is a valid profession and corrects spelling if needed
+   */
+  validateProfession(profession: string): Observable<ApiResponse<{
+    is_valid: boolean;
+    is_profession: boolean;
+    corrected: string | null;
+    message: string | null;
+  }>> {
+    return this.apiService.post<{
+      is_valid: boolean;
+      is_profession: boolean;
+      corrected: string | null;
+      message: string | null;
+    }>('/enums/validate-profession', { profession });
+  }
 }
