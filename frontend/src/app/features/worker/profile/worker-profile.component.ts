@@ -57,6 +57,7 @@ import {
   getNationalityLabel,
 } from '../../../core/models';
 import { MessageService } from 'primeng/api';
+import { calculateProfileCompletionPercentage } from '../../../core/utils/profile-completion.util';
 
 @Component({
   selector: 'app-worker-profile',
@@ -1551,40 +1552,7 @@ export class WorkerProfileComponent implements OnInit, AfterViewInit {
 
   // Calculate and cache profile completion percentage
   private calculateProfileCompletionPercentage(): number {
-    const profile = this.profile();
-    if (!profile) return 0;
-
-    let completedFields = 0;
-    const totalFields = 15; // Total number of fields we're tracking
-
-    // Basic info (5 fields)
-    if (profile.full_name || profile.user?.name) completedFields++;
-    if (profile.phone_number) completedFields++;
-    if (profile.email || profile.user?.email) completedFields++;
-    if (profile.birth_date) completedFields++;
-    if (profile.gender) completedFields++;
-
-    // Professional info (4 fields)
-    if (profile.education || profile.highest_education) completedFields++;
-    if (profile.experience !== undefined && profile.experience > 0) completedFields++;
-    if (
-      (profile.skills && profile.skills.length > 0) ||
-      (profile.keyskills && profile.keyskills.length > 0)
-    )
-      completedFields++;
-    if (profile.interests && profile.interests.length > 0) completedFields++;
-
-    // Location info (2 fields)
-    if (profile.nationality) completedFields++;
-    if (profile.country_of_residence) completedFields++;
-
-    // Additional info (4 fields)
-    if (profile.bio) completedFields++;
-    if (profile.profile_photo_url || profile.profile_photo_path) completedFields++;
-    if (profile.cv_path || profile.has_cv) completedFields++;
-    if (profile.desired_job_titles && profile.desired_job_titles.length > 0) completedFields++;
-
-    return Math.round((completedFields / totalFields) * 100);
+    return calculateProfileCompletionPercentage(this.profile());
   }
 
   // Update profile completion percentage

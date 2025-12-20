@@ -25,6 +25,7 @@ import { NotificationService, Notification } from '../../../core/services/notifi
 import { CompanyService } from '../../../core/services/company.service';
 import { Job, Application, WorkerProfile, JobCategoryOptions } from '../../../core/models';
 import { FormattingUtil } from '../../../core/utils/formatting.util';
+import { calculateProfileCompletionPercentage } from '../../../core/utils/profile-completion.util';
 
 @Component({
   selector: 'app-worker-dashboard',
@@ -422,33 +423,7 @@ export class WorkerDashboardComponent implements OnInit {
   }
 
   getProfileCompletionPercentage(): number {
-    const profile = this.profile();
-    if (!profile) return 0;
-    
-    let completed = 0;
-    const total = 12; // Total fields to check
-    
-    // Basic Information (4 points)
-    if (profile.first_name) completed++;
-    if (profile.last_name) completed++;
-    if (profile.phone_number) completed++;
-    if (profile.birth_date) completed++;
-    
-    // Professional Information (3 points)
-    if (profile.profession) completed++;
-    if (profile.work_experiences && profile.work_experiences.length > 0) completed++;
-    if (profile.skills && profile.skills.length > 0) completed++;
-    
-    // Education (2 points)
-    if (profile.education_records && profile.education_records.length > 0) completed++;
-    if (profile.highest_education) completed++;
-    
-    // Additional Information (3 points)
-    if (this.hasCV()) completed++;
-    if (this.getProfilePhotoUrl()) completed++;
-    if (profile.nationality) completed++;
-    
-    return Math.round((completed / total) * 100);
+    return calculateProfileCompletionPercentage(this.profile());
   }
 
   getSearchAppearances(): number {

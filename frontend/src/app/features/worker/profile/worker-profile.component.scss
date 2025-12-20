@@ -26,6 +26,10 @@
   main {
     background: var(--color-bg) !important;
   }
+
+  main.bg-gray-50 {
+    background: var(--color-bg) !important;
+  }
 }
 
 // Modern Employer View Dialog Styles
@@ -2557,6 +2561,10 @@
       background: var(--color-bg) !important;
     }
 
+    main.bg-gray-50 {
+      background: var(--color-bg) !important;
+    }
+
     .bg-white,
     .bg-gray-50,
     .bg-gray-100 {
@@ -2623,6 +2631,52 @@
     .hover\:bg-gray-200:hover {
       background-color: var(--color-border) !important;
     }
+
+    // Ensure main element background is always dark in dark mode
+    main.bg-gray-50,
+    main[class*='bg-gray'] {
+      background: var(--color-bg) !important;
+      background-color: var(--color-bg) !important;
+    }
+
+    // CV Headline section - override light blue gradient for dark mode
+    .bg-gradient-to-r.from-blue-50.to-indigo-50,
+    [class*='from-blue-50'][class*='to-indigo-50'],
+    [class*='bg-gradient-to-r'][class*='from-blue-50'][class*='to-indigo-50'] {
+      background: linear-gradient(135deg, var(--color-bg) 0%, var(--color-surface) 100%) !important;
+      background-image: linear-gradient(135deg, var(--color-bg) 0%, var(--color-surface) 100%) !important;
+      border-color: var(--color-border) !important;
+    }
+
+    .border-blue-200,
+    [class*='border-blue'] {
+      border-color: var(--color-border) !important;
+    }
+
+    .text-gray-800 {
+      color: var(--color-text-primary) !important;
+    }
+
+    // Override any blue gradient backgrounds
+    [class*='from-blue'][class*='to-indigo'],
+    [class*='from-blue-50'],
+    [class*='to-indigo-50'] {
+      background: linear-gradient(135deg, var(--color-bg) 0%, var(--color-surface) 100%) !important;
+      background-image: linear-gradient(135deg, var(--color-bg) 0%, var(--color-surface) 100%) !important;
+    }
+
+    // Override yellow/orange gradient backgrounds (Work Experience section)
+    [class*='from-yellow-50'][class*='to-orange-50'],
+    [class*='bg-gradient-to-r'][class*='from-yellow-50'][class*='to-orange-50'] {
+      background: linear-gradient(135deg, var(--color-bg) 0%, var(--color-surface) 100%) !important;
+      background-image: linear-gradient(135deg, var(--color-bg) 0%, var(--color-surface) 100%) !important;
+      border-color: var(--color-border) !important;
+    }
+
+    .border-yellow-200,
+    [class*='border-yellow'] {
+      border-color: var(--color-border) !important;
+    }
   }
 }
 
@@ -2671,6 +2725,28 @@
 
   // Replace hardcoded borders
   [class*='border-gray'] {
+    border-color: var(--color-border) !important;
+  }
+
+  // Replace blue gradient backgrounds (CV Headline section)
+  [class*='from-blue-50'][class*='to-indigo-50'],
+  [class*='bg-gradient-to-r'][class*='from-blue-50'][class*='to-indigo-50'] {
+    background: linear-gradient(135deg, var(--color-bg) 0%, var(--color-surface) 100%) !important;
+  }
+
+  // Replace yellow/orange gradient backgrounds
+  [class*='from-yellow-50'][class*='to-orange-50'],
+  [class*='bg-gradient-to-r'][class*='from-yellow-50'][class*='to-orange-50'] {
+    background: linear-gradient(135deg, var(--color-bg) 0%, var(--color-surface) 100%) !important;
+  }
+
+  // Replace blue borders
+  [class*='border-blue'] {
+    border-color: var(--color-border) !important;
+  }
+
+  // Replace yellow borders
+  [class*='border-yellow'] {
     border-color: var(--color-border) !important;
   }
 }
