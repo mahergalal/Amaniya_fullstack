@@ -263,10 +263,14 @@ class ChatbotController extends BaseController
             // Get PDF URL
             $pdfUrl = Storage::disk('public')->url($pdfPath);
 
+            // URL encode the base64 encoded path to ensure it's safe for URL
+            $encodedPath = base64_encode($pdfPath);
+            $downloadUrl = url('/api/v1/chatbot/download-cv/' . urlencode($encodedPath));
+
             return $this->success([
                 'cv_path' => $pdfPath,
                 'cv_url' => $pdfUrl,
-                'download_url' => url('/api/v1/chatbot/download-cv/' . base64_encode($pdfPath)),
+                'download_url' => $downloadUrl,
             ], 'CV generated and saved successfully');
         } catch (\Exception $e) {
             \Log::error('CV Generation Error', [
@@ -285,19 +289,76 @@ class ChatbotController extends BaseController
     public function downloadCv(Request $request, string $path): \Symfony\Component\HttpFoundation\BinaryFileResponse
     {
         try {
-            $decodedPath = base64_decode($path);
+            // The path parameter might be URL encoded by Laravel router, so decode it first
+            $decodedPathFromUrl = urldecode($path);
+            
+            // Then base64 decode
+            $decodedPath = base64_decode($decodedPathFromUrl, true);
+            
+            if ($decodedPath === false) {
+                \Log::error('CV Download Error: Invalid base64 path', [
+                    'raw_path' => $path,
+                    'url_decoded_path' => $decodedPathFromUrl,
+                    'user_id' => $request->user()->id ?? null,
+                ]);
+                abort(400, 'Invalid CV path');
+            }
+            
+            if (empty($decodedPath)) {
+                \Log::error('CV Download Error: Empty decoded path', [
+                    'raw_path' => $path,
+                    'url_decoded_path' => $decodedPathFromUrl,
+                    'user_id' => $request->user()->id ?? null,
+                ]);
+                abort(400, 'CV path is empty');
+            }
             
             if (!Storage::disk('public')->exists($decodedPath)) {
+                \Log::error('CV Download Error: File not found in storage', [
+                    'decoded_path' => $decodedPath,
+                    'raw_path' => $path,
+                    'url_decoded_path' => $decodedPathFromUrl,
+                    'storage_disk' => 'public',
+                    'user_id' => $request->user()->id ?? null,
+                ]);
                 abort(404, 'CV file not found');
             }
 
             $filePath = Storage::disk('public')->path($decodedPath);
             
+            if (!file_exists($filePath)) {
+                \Log::error('CV Download Error: Physical file does not exist', [
+                    'file_path' => $filePath,
+                    'decoded_path' => $decodedPath,
+                    'storage_path' => Storage::disk('public')->path(''),
+                    'user_id' => $request->user()->id ?? null,
+                ]);
+                abort(404, 'CV file not found on disk');
+            }
+            
+            if (!is_readable($filePath)) {
+                \Log::error('CV Download Error: File is not readable', [
+                    'file_path' => $filePath,
+                    'file_permissions' => substr(sprintf('%o', fileperms($filePath)), -4),
+                    'user_id' => $request->user()->id ?? null,
+                ]);
+                abort(403, 'CV file is not accessible');
+            }
+            
             return response()->download($filePath, basename($decodedPath), [
                 'Content-Type' => 'application/pdf',
             ]);
+        } catch (\Symfony\Component\HttpKernel\Exception\HttpException $e) {
+            // Re-throw HTTP exceptions (abort calls)
+            throw $e;
         } catch (\Exception $e) {
-            abort(500, 'Failed to download CV');
+            \Log::error('CV Download Error: Exception occurred', [
+                'error' => $e->getMessage(),
+                'trace' => $e->getTraceAsString(),
+                'raw_path' => $path ?? 'N/A',
+                'user_id' => $request->user()->id ?? null,
+            ]);
+            abort(500, 'Failed to download CV: ' . $e->getMessage());
         }
     }
 }

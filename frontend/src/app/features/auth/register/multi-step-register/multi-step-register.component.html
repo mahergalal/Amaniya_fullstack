@@ -7,43 +7,44 @@
           <i class="pi pi-briefcase header-icon"></i>
         </div>
       </div>
-      <h1 class="text-4xl font-bold text-gray-900 dark:text-aman-text-primary-dark mb-3">Create your account!</h1>
-      <p class="text-lg text-gray-600 dark:text-aman-text-secondary-dark">Get explored by employers & apply to jobs in one click</p>
+      <h1 class="text-4xl font-bold text-gray-900 dark:text-aman-text-primary-dark mb-3">
+        Create your account!
+      </h1>
+      <p class="text-lg text-gray-600 dark:text-aman-text-secondary-dark">
+        Get explored by employers & apply to jobs in one click
+      </p>
     </div>
 
     <!-- Progress Indicator -->
     <div class="flex justify-center mb-8">
       <div class="flex items-center space-x-2 lg:space-x-4">
         @for (step of [1,2,3,4,5,6]; track step) {
-          <div class="flex items-center">
-            <div class="flex flex-col items-center">
-              <div class="progress-step-circle"
-                   [class.active]="step === currentStep()"
-                   [class.completed]="step < currentStep()"
-                   [class.pending]="step > currentStep()">
-                @if (step < currentStep()) {
-                  <i class="pi pi-check text-sm lg:text-lg"></i>
-                } @else {
-                  {{ step }}
-                }
-              </div>
-              <span class="text-xs mt-2 text-center max-w-20 font-medium hidden lg:block"
-                    [class]="step <= currentStep() ? 'text-blue-600 font-semibold' : 'text-gray-500'">
-                @switch (step) {
-                  @case (1) { Basic Info }
-                  @case (2) { Education }
-                  @case (3) { Experience }
-                  @case (4) { Personal }
-                  @case (5) { Preferences }
-                  @case (6) { Photo }
-                }
-              </span>
+        <div class="flex items-center">
+          <div class="flex flex-col items-center">
+            <div
+              class="progress-step-circle"
+              [class.active]="step === currentStep()"
+              [class.completed]="step < currentStep()"
+              [class.pending]="step > currentStep()"
+            >
+              @if (step < currentStep()) {
+              <i class="pi pi-check text-sm lg:text-lg"></i>
+              } @else {
+              {{ step }}
+              }
             </div>
-            @if (step < 6) {
-              <div class="progress-connector"
-                   [class.completed]="step < currentStep()"></div>
-            }
+            <span
+              class="text-xs mt-2 text-center max-w-20 font-medium hidden lg:block"
+              [class]="step <= currentStep() ? 'text-[#a38b5d] font-semibold' : 'text-gray-500'"
+            >
+              @switch (step) { @case (1) { Basic Info } @case (2) { Education } @case (3) {
+              Experience } @case (4) { Personal } @case (5) { Preferences } @case (6) { Photo } }
+            </span>
           </div>
+          @if (step < 6) {
+          <div class="progress-connector" [class.completed]="step < currentStep()"></div>
+          }
+        </div>
         }
       </div>
     </div>
@@ -58,946 +59,1109 @@
 
     <!-- Main Content -->
     <div class="max-w-3xl mx-auto">
-      <div class="bg-white dark:bg-aman-surface-dark shadow-xl border border-gray-200 dark:border-aman-border-dark rounded-2xl overflow-hidden">
+      <div
+        class="bg-white dark:bg-aman-surface-dark shadow-xl border border-gray-200 dark:border-aman-border-dark rounded-2xl overflow-hidden"
+      >
         <!-- Step Header -->
         <div class="step-header">
-          @switch (currentStep()) {
-            @case (1) {
-              <h2 class="text-2xl font-bold mb-2">Create Your Account</h2>
-              <p>Get started with your job search journey</p>
-            }
-            @case (2) {
-              <h2 class="text-2xl font-bold mb-2">Education Details</h2>
-              <p>Tell us about your educational background</p>
-            }
-            @case (3) {
-              <h2 class="text-2xl font-bold mb-2">Work Experience</h2>
-              <p>Share your professional experience</p>
-            }
-            @case (4) {
-              <h2 class="text-2xl font-bold mb-2">Personal Information</h2>
-              <p>Complete your profile with personal details</p>
-            }
-            @case (5) {
-              <h2 class="text-2xl font-bold mb-2">Job Preferences</h2>
-              <p>Tell us what you're looking for</p>
-            }
-            @case (6) {
-              <h2 class="text-2xl font-bold mb-2">Profile Photo</h2>
-              <p>Add a professional photo to your profile</p>
-            }
-          }
+          @switch (currentStep()) { @case (1) {
+          <h2 class="text-2xl font-bold mb-2">Create Your Account</h2>
+          <p>Get started with your job search journey</p>
+          } @case (2) {
+          <h2 class="text-2xl font-bold mb-2">Education Details</h2>
+          <p>Tell us about your educational background</p>
+          } @case (3) {
+          <h2 class="text-2xl font-bold mb-2">Work Experience</h2>
+          <p>Share your professional experience</p>
+          } @case (4) {
+          <h2 class="text-2xl font-bold mb-2">Personal Information</h2>
+          <p>Complete your profile with personal details</p>
+          } @case (5) {
+          <h2 class="text-2xl font-bold mb-2">Job Preferences</h2>
+          <p>Tell us what you're looking for</p>
+          } @case (6) {
+          <h2 class="text-2xl font-bold mb-2">Profile Photo</h2>
+          <p>Add a professional photo to your profile</p>
+          } }
         </div>
 
         <!-- Form Content -->
         <div class="form-content">
           @if (errorMessage) {
-            <p-message severity="error" [text]="errorMessage" styleClass="mb-6 w-full"></p-message>
+          <p-message severity="error" [text]="errorMessage" styleClass="mb-6 w-full"></p-message>
           }
 
           <!-- Step 1: Basic Account Creation -->
           @if (currentStep() === 1) {
-            <form [formGroup]="step1Form" class="registration-form">
-              <!-- First Name & Last Name -->
-              <div class="form-row">
-                <div class="form-field">
-                  <label for="first_name" class="field-label inline-label">
-                    <span>First Name <span class="required">*</span></span>
-                    @if (!step1Form.get('first_name')?.value) {
-                      <span class="voice-button-wrapper">
-                        <app-voice-input [compact]="true" (dataExtracted)="onVoiceFirstName($event)"></app-voice-input>
-                      </span>
-                    }
-                  </label>
-                  <input 
-                    pInputText 
-                    id="first_name" 
-                    type="text" 
-                    formControlName="first_name"
-                    placeholder="Enter your first name"
-                    [class.ng-invalid]="isFieldInvalid(step1Form, 'first_name')"
-                    class="form-input" />
-                  @if (isFieldInvalid(step1Form, 'first_name')) {
-                    <small class="field-error">{{ getFieldError(step1Form, 'first_name') }}</small>
+          <form [formGroup]="step1Form" class="registration-form">
+            <!-- First Name & Last Name -->
+            <div class="form-row">
+              <div class="form-field">
+                <label for="first_name" class="field-label inline-label">
+                  <span>First Name <span class="required">*</span></span>
+                  @if (!step1Form.get('first_name')?.value) {
+                  <span class="voice-button-wrapper">
+                    <app-voice-input
+                      [compact]="true"
+                      (dataExtracted)="onVoiceFirstName($event)"
+                    ></app-voice-input>
+                  </span>
                   }
-                </div>
-
-                <div class="form-field">
-                  <label for="last_name" class="field-label inline-label">
-                    <span>Last Name <span class="required">*</span></span>
-                    @if (!step1Form.get('last_name')?.value) {
-                      <span class="voice-button-wrapper">
-                        <app-voice-input [compact]="true" (dataExtracted)="onVoiceLastName($event)"></app-voice-input>
-                      </span>
-                    }
-                  </label>
-                  <input 
-                    pInputText 
-                    id="last_name" 
-                    type="text" 
-                    formControlName="last_name"
-                    placeholder="Enter your last name"
-                    [class.ng-invalid]="isFieldInvalid(step1Form, 'last_name')"
-                    class="form-input" />
-                  @if (isFieldInvalid(step1Form, 'last_name')) {
-                    <small class="field-error">{{ getFieldError(step1Form, 'last_name') }}</small>
-                  }
-                </div>
-              </div>
-
-              <!-- Email with Domain Suggestions -->
-              <div class="form-field full-width">
-                <label for="email" class="field-label">
-                  Email ID <span class="required">*</span>
                 </label>
-                <input 
-                  pInputText 
-                  id="email" 
-                  type="email" 
-                  formControlName="email"
-                  placeholder="Enter your personal Email ID"
-                  [class.ng-invalid]="isFieldInvalid(step1Form, 'email')"
-                  class="form-input" />
-                
-                <!-- Email Domain Suggestions -->
-                <div class="email-domain-suggestions">
-                  @for (domain of emailDomains; track domain) {
-                    <button 
-                      type="button"
-                      class="email-domain-btn"
-                      (click)="updateEmailDomain(domain)">
-                      {{ domain }}
-                    </button>
-                  }
-                </div>
-                
-                @if (isFieldInvalid(step1Form, 'email')) {
-                  <small class="field-error">{{ getFieldError(step1Form, 'email') }}</small>
+                <input
+                  pInputText
+                  id="first_name"
+                  type="text"
+                  formControlName="first_name"
+                  placeholder="Enter your first name"
+                  [class.ng-invalid]="isFieldInvalid(step1Form, 'first_name')"
+                  class="form-input"
+                />
+                @if (isFieldInvalid(step1Form, 'first_name')) {
+                <small class="field-error">{{ getFieldError(step1Form, 'first_name') }}</small>
                 }
               </div>
 
-              <!-- Mobile Number -->
-              <div class="form-field full-width">
-                <label for="phoneNumber" class="field-label">
-                  Mobile Number <span class="required">*</span>
+              <div class="form-field">
+                <label for="last_name" class="field-label inline-label">
+                  <span>Last Name <span class="required">*</span></span>
+                  @if (!step1Form.get('last_name')?.value) {
+                  <span class="voice-button-wrapper">
+                    <app-voice-input
+                      [compact]="true"
+                      (dataExtracted)="onVoiceLastName($event)"
+                    ></app-voice-input>
+                  </span>
+                  }
                 </label>
-                <div class="phone-input-group">
-                  <p-dropdown 
-                    id="phoneCountryCode"
-                    formControlName="phoneCountryCode"
-                    [options]="countryCodes"
-                    placeholder="Code"
-                    styleClass="phone-code-dropdown">
-                  </p-dropdown>
-                  <input 
-                    pInputText 
-                    id="phoneNumber" 
-                    type="tel" 
-                    formControlName="phoneNumber"
-                    placeholder="Enter your mobile number"
-                    [class.ng-invalid]="isFieldInvalid(step1Form, 'phoneNumber')"
-                    class="form-input phone-number-input" />
-                </div>
-                @if (isFieldInvalid(step1Form, 'phoneNumber')) {
-                  <small class="field-error">{{ getFieldError(step1Form, 'phoneNumber') }}</small>
+                <input
+                  pInputText
+                  id="last_name"
+                  type="text"
+                  formControlName="last_name"
+                  placeholder="Enter your last name"
+                  [class.ng-invalid]="isFieldInvalid(step1Form, 'last_name')"
+                  class="form-input"
+                />
+                @if (isFieldInvalid(step1Form, 'last_name')) {
+                <small class="field-error">{{ getFieldError(step1Form, 'last_name') }}</small>
+                }
+              </div>
+            </div>
+
+            <!-- Email with Domain Suggestions -->
+            <div class="form-field full-width">
+              <label for="email" class="field-label">
+                Email ID <span class="required">*</span>
+              </label>
+              <input
+                pInputText
+                id="email"
+                type="email"
+                formControlName="email"
+                placeholder="Enter your personal Email ID"
+                [class.ng-invalid]="isFieldInvalid(step1Form, 'email')"
+                class="form-input"
+              />
+
+              <!-- Email Domain Suggestions -->
+              <div class="email-domain-suggestions">
+                @for (domain of emailDomains; track domain) {
+                <button type="button" class="email-domain-btn" (click)="updateEmailDomain(domain)">
+                  {{ domain }}
+                </button>
                 }
               </div>
 
-              <!-- Birth Date & Gender (Optional) -->
-              <div class="form-row">
-                <div class="form-field">
-                  <label for="birth_date" class="field-label">
-                    Birth Date <span class="optional">(Optional)</span>
-                  </label>
-                  <p-calendar 
-                    id="birth_date"
-                    formControlName="birth_date"
-                    placeholder="Select your birth date"
-                    [showIcon]="true"
-                    dateFormat="yy-mm-dd"
-                    [maxDate]="maxDate"
-                    styleClass="form-input">
-                  </p-calendar>
-                </div>
-
-                <div class="form-field">
-                  <label for="gender" class="field-label">
-                    Gender <span class="optional">(Optional)</span>
-                  </label>
-                  <p-dropdown 
-                    id="gender"
-                    formControlName="gender"
-                    [options]="genders"
-                    placeholder="Select your gender"
-                    optionLabel="label"
-                    optionValue="value"
-                    [showClear]="true"
-                    styleClass="form-input">
-                  </p-dropdown>
-                </div>
-              </div>
-
-              <!-- Nationality & Profession -->
-              <div class="form-row">
-                <div class="form-field">
-                  <label for="nationality" class="field-label inline-label">
-                    <span>Nationality <span class="required">*</span></span>
-                    @if (!step1Form.get('nationality')?.value) {
-                      <span class="voice-button-wrapper">
-                        <app-voice-input [compact]="true" (dataExtracted)="onVoiceNationality($event)"></app-voice-input>
-                      </span>
-                    }
-                  </label>
-                  <p-dropdown 
-                    id="nationality"
-                    formControlName="nationality"
-                    [options]="nationalities"
-                    optionLabel="label"
-                    optionValue="value"
-                    placeholder="Select / type your passport issuing country"
-                    [filter]="true"
-                    [showClear]="true"
-                    [class.ng-invalid]="isFieldInvalid(step1Form, 'nationality')"
-                    styleClass="form-input">
-                  </p-dropdown>
-                  @if (isFieldInvalid(step1Form, 'nationality')) {
-                    <small class="field-error">{{ getFieldError(step1Form, 'nationality') }}</small>
-                  }
-                </div>
-
-                <div class="form-field">
-                  <label for="profession" class="field-label inline-label">
-                    <span>Profession  <span class="required">*</span></span>
-                    @if (!step1Form.get('profession')?.value) {
-                      <span class="voice-button-wrapper">
-                        <app-voice-input [compact]="true" (dataExtracted)="onVoiceProfession($event)"></app-voice-input>
-                      </span>
-                    }
-                  </label>
-                  <input 
-                    pInputText
-                    id="profession"
-                    formControlName="profession"
-                    type="text"
-                    list="profession-list"
-                    placeholder="Select or type your profession"
-                    [class.ng-invalid]="isFieldInvalid(step1Form, 'profession')"
-                    class="form-input w-full"
-                    autocomplete="off" />
-                  <datalist id="profession-list">
-                    @for (profession of professions; track profession.value) {
-                      <option [value]="profession.value">{{ profession.label }}</option>
-                    }
-                  </datalist>
-                  <small class="field-hint">You can select from the list or type your own profession. Spelling will be corrected automatically on submission.</small>
-                  @if (isFieldInvalid(step1Form, 'profession')) {
-                    <small class="field-error">{{ getFieldError(step1Form, 'profession') }}</small>
-                  }
-                </div>
-              </div>
-
-              <!-- Years of Experience & Driver License -->
-              <div class="form-row">
-                <div class="form-field">
-                  <label for="experience" class="field-label">
-                    Years of Experience <span class="optional">(Optional)</span>
-                  </label>
-                  <p-inputNumber 
-                    id="experience"
-                    formControlName="experience"
-                    placeholder="Enter years of experience"
-                    [min]="0"
-                    [max]="50"
-                    [showButtons]="true"
-                    [class.ng-invalid]="isFieldInvalid(step1Form, 'experience')"
-                    styleClass="form-input">
-                  </p-inputNumber>
-                  @if (isFieldInvalid(step1Form, 'experience')) {
-                    <small class="field-error">{{ getFieldError(step1Form, 'experience') }}</small>
-                  }
-                  <small class="field-hint">Enter 0 if you have no experience</small>
-                </div>
-
-                <div class="form-field">
-                  <label for="has_driver_license" class="field-label">
-                    Has Driver License <span class="required">*</span>
-                  </label>
-                  <p-dropdown 
-                    id="has_driver_license"
-                    formControlName="has_driver_license"
-                    [options]="driverLicenseOptions"
-                    optionLabel="label"
-                    optionValue="value"
-                    placeholder="Select Yes/No"
-                    [class.ng-invalid]="isFieldInvalid(step1Form, 'has_driver_license')"
-                    styleClass="form-input">
-                  </p-dropdown>
-                  @if (isFieldInvalid(step1Form, 'has_driver_license')) {
-                    <small class="field-error">{{ getFieldError(step1Form, 'has_driver_license') }}</small>
-                  }
-                </div>
-              </div>
-
-              <!-- Password (only show if not from Google OAuth) -->
-              @if (!googleOAuthData) {
-                <!-- Password -->
-                <div class="form-field full-width">
-                  <div class="password-label-row">
-                    <label for="password" class="field-label">
-                      Create Password <span class="required">*</span>
-                    </label>
-                    <button 
-                      type="button"
-                      class="suggest-password-btn"
-                      (click)="suggestPassword()"
-                      title="Click to generate a new secure password (you can click multiple times for different passwords)">
-                      <i class="pi pi-refresh"></i>
-                      <span>Generate New Password</span>
-                    </button>
-                  </div>
-                  <div class="password-input-wrapper">
-                    <input 
-                      pInputText 
-                      id="password" 
-                      [type]="showPassword() ? 'text' : 'password'"
-                      formControlName="password"
-                      placeholder="Create a password for your account"
-                      [class.ng-invalid]="isFieldInvalid(step1Form, 'password')"
-                      class="form-input password-input" />
-                    <button 
-                      type="button"
-                      class="password-toggle-btn"
-                      (click)="togglePasswordVisibility()"
-                      [title]="showPassword() ? 'Hide password' : 'Show password'">
-                      <i [class]="showPassword() ? 'pi pi-eye-slash' : 'pi pi-eye'"></i>
-                    </button>
-                  </div>
-                  @if (isFieldInvalid(step1Form, 'password')) {
-                    <small class="field-error">{{ getPasswordError(step1Form, 'password') }}</small>
-                  }
-                  <div class="password-requirements">
-                    <p class="requirements-title">Password must contain:</p>
-                    <ul class="requirements-list">
-                      <li [class.valid]="hasMinLength()" [class.invalid]="!hasMinLength()">
-                        <i [class]="hasMinLength() ? 'pi pi-check-circle' : 'pi pi-circle'"></i>
-                        At least 8 characters
-                      </li>
-                      <li [class.valid]="hasLowercase()" [class.invalid]="!hasLowercase()">
-                        <i [class]="hasLowercase() ? 'pi pi-check-circle' : 'pi pi-circle'"></i>
-                        At least one lowercase letter
-                      </li>
-                      <li [class.valid]="hasUppercase()" [class.invalid]="!hasUppercase()">
-                        <i [class]="hasUppercase() ? 'pi pi-check-circle' : 'pi pi-circle'"></i>
-                        At least one uppercase letter
-                      </li>
-                      <li [class.valid]="hasNumber()" [class.invalid]="!hasNumber()">
-                        <i [class]="hasNumber() ? 'pi pi-check-circle' : 'pi pi-circle'"></i>
-                        At least one number
-                      </li>
-                      <li [class.valid]="hasSpecialChar()" [class.invalid]="!hasSpecialChar()">
-                        <i [class]="hasSpecialChar() ? 'pi pi-check-circle' : 'pi pi-circle'"></i>
-                        At least one special character (@$!%*?&)
-                      </li>
-                    </ul>
-                  </div>
-                </div>
-
-                <!-- Confirm Password -->
-                <div class="form-field full-width">
-                  <label for="password_confirmation" class="field-label">
-                    Confirm Password <span class="required">*</span>
-                  </label>
-                  <div class="password-input-wrapper">
-                    <input 
-                      pInputText 
-                      id="password_confirmation" 
-                      [type]="showConfirmPassword() ? 'text' : 'password'"
-                      formControlName="password_confirmation"
-                      placeholder="Re-enter your password"
-                      [class.ng-invalid]="isFieldInvalid(step1Form, 'password_confirmation')"
-                      class="form-input password-input" />
-                    <button 
-                      type="button"
-                      class="password-toggle-btn"
-                      (click)="toggleConfirmPasswordVisibility()"
-                      [title]="showConfirmPassword() ? 'Hide password' : 'Show password'">
-                      <i [class]="showConfirmPassword() ? 'pi pi-eye-slash' : 'pi pi-eye'"></i>
-                    </button>
-                  </div>
-                  @if (isFieldInvalid(step1Form, 'password_confirmation')) {
-                    <small class="field-error">{{ getFieldError(step1Form, 'password_confirmation') }}</small>
-                  }
-                </div>
-              } @else {
-                <!-- Google OAuth message -->
-                <div class="field bg-green-50 border border-green-200 rounded-lg p-4">
-                  <div class="flex items-center gap-2 text-green-700">
-                    <i class="pi pi-check-circle text-green-600"></i>
-                    <p class="text-sm font-medium">Signed in with Google</p>
-                  </div>
-                  <p class="text-xs text-green-600 mt-1">Your account will be linked to your Google account. No password needed.</p>
-                </div>
+              @if (isFieldInvalid(step1Form, 'email')) {
+              <small class="field-error">{{ getFieldError(step1Form, 'email') }}</small>
               }
+            </div>
 
-              <!-- CV Upload (Optional) -->
-              <div class="form-field full-width">
-                <label class="field-label">
-                  Upload CV <span class="optional">(Optional)</span>
+            <!-- Mobile Number -->
+            <div class="form-field full-width">
+              <label for="phoneNumber" class="field-label">
+                Mobile Number <span class="required">*</span>
+              </label>
+              <div class="phone-input-group">
+                <p-dropdown
+                  id="phoneCountryCode"
+                  formControlName="phoneCountryCode"
+                  [options]="countryCodes"
+                  placeholder="Code"
+                  styleClass="form-input phone-code-dropdown"
+                >
+                </p-dropdown>
+                <input
+                  pInputText
+                  id="phoneNumber"
+                  type="tel"
+                  formControlName="phoneNumber"
+                  placeholder="Enter your mobile number"
+                  [class.ng-invalid]="isFieldInvalid(step1Form, 'phoneNumber')"
+                  class="form-input phone-number-input"
+                />
+              </div>
+              @if (isFieldInvalid(step1Form, 'phoneNumber')) {
+              <small class="field-error">{{ getFieldError(step1Form, 'phoneNumber') }}</small>
+              }
+            </div>
+
+            <!-- Birth Date & Gender (Optional) -->
+            <div class="form-row">
+              <div class="form-field">
+                <label for="birth_date" class="field-label">
+                  Birth Date <span class="optional">(Optional)</span>
                 </label>
-                <p class="text-sm text-gray-600 mb-2">
-                  <i class="pi pi-info-circle mr-1"></i>
-                  Upload your CV (PDF) to auto-fill all fields automatically using AI
-                </p>
-                <p-fileUpload 
-                  mode="basic"
-                  chooseLabel="Choose CV File (PDF)"
-                  accept=".pdf,application/pdf"
-                  [maxFileSize]="10485760"
-                  (onSelect)="onCVSelected($event)"
-                  (onError)="onCVUploadError($event)"
-                  [auto]="false"
-                  [showUploadButton]="false"
-                  [showCancelButton]="false"
-                  [disabled]="isParsingCV()"
-                  styleClass="cv-upload">
-                </p-fileUpload>
-                @if (selectedCVFileName() && !isParsingCV() && !cvParseError()) {
-                  <div class="mt-2 p-2 bg-green-50 border border-green-200 rounded flex items-center gap-2">
-                    <i class="pi pi-check-circle text-green-600"></i>
-                    <span class="text-sm text-green-700 font-medium">{{ selectedCVFileName() }}</span>
-                  </div>
-                }
-                @if (isParsingCV()) {
-                  <div class="mt-3 p-3 bg-blue-50 border border-blue-200 rounded-lg flex items-center gap-3">
-                    <i class="pi pi-spin pi-spinner text-blue-600"></i>
-                    <div>
-                      <p class="text-sm font-medium text-blue-900">Parsing CV and extracting data...</p>
-                      <p class="text-xs text-blue-700 mt-1">This may take a few moments. Please wait.</p>
-                    </div>
-                  </div>
-                }
-                @if (cvParseError()) {
-                  <div class="mt-3 p-3 bg-red-50 border border-red-200 rounded-lg">
-                    <div class="flex items-start gap-2">
-                      <i class="pi pi-exclamation-triangle text-red-600 mt-0.5"></i>
-                      <div>
-                        <p class="text-sm font-medium text-red-900">Error</p>
-                        <p class="text-sm text-red-700 mt-1">{{ cvParseError() }}</p>
-                      </div>
-                    </div>
-                  </div>
+                <p-calendar
+                  id="birth_date"
+                  formControlName="birth_date"
+                  placeholder="Select your birth date"
+                  [showIcon]="true"
+                  dateFormat="yy-mm-dd"
+                  [maxDate]="maxDate"
+                  styleClass="form-input"
+                >
+                </p-calendar>
+              </div>
+
+              <div class="form-field">
+                <label for="gender" class="field-label">
+                  Gender <span class="optional">(Optional)</span>
+                </label>
+                <p-dropdown
+                  id="gender"
+                  formControlName="gender"
+                  [options]="genders"
+                  placeholder="Select your gender"
+                  optionLabel="label"
+                  optionValue="value"
+                  [showClear]="hasFieldValue(step1Form, 'gender')"
+                  styleClass="form-input"
+                >
+                </p-dropdown>
+              </div>
+            </div>
+
+            <!-- Nationality & Profession -->
+            <div class="form-row">
+              <div class="form-field">
+                <label for="nationality" class="field-label inline-label">
+                  <span>Nationality <span class="required">*</span></span>
+                  @if (!step1Form.get('nationality')?.value) {
+                  <span class="voice-button-wrapper">
+                    <app-voice-input
+                      [compact]="true"
+                      (dataExtracted)="onVoiceNationality($event)"
+                    ></app-voice-input>
+                  </span>
+                  }
+                </label>
+                <p-dropdown
+                  id="nationality"
+                  formControlName="nationality"
+                  [options]="nationalities"
+                  optionLabel="label"
+                  optionValue="value"
+                  placeholder="Select / type your passport issuing country"
+                  [filter]="true"
+                  [showClear]="hasFieldValue(step1Form, 'nationality')"
+                  [class.ng-invalid]="isFieldInvalid(step1Form, 'nationality')"
+                  styleClass="form-input"
+                >
+                </p-dropdown>
+                @if (isFieldInvalid(step1Form, 'nationality')) {
+                <small class="field-error">{{ getFieldError(step1Form, 'nationality') }}</small>
                 }
               </div>
 
-              <!-- Terms & Conditions -->
-              <div class="form-field full-width terms-field">
-                <div class="terms-checkbox-wrapper">
-                  <p-checkbox 
-                    formControlName="agreeToTerms" 
-                    [binary]="true" 
-                    inputId="agreeToTerms">
-                  </p-checkbox>
-                  <label for="agreeToTerms" class="terms-label">
-                    I agree to 
-                    <a routerLink="/terms" target="_blank" class="terms-link">Terms And Conditions</a> 
-                    & 
-                    <a routerLink="/privacy" target="_blank" class="terms-link">Privacy Policy</a> 
-                    governing the use of this platform.
-                  </label>
+              <div class="form-field">
+                <label for="profession" class="field-label inline-label">
+                  <span>Profession <span class="required">*</span></span>
+                  @if (!step1Form.get('profession')?.value) {
+                  <span class="voice-button-wrapper">
+                    <app-voice-input
+                      [compact]="true"
+                      (dataExtracted)="onVoiceProfession($event)"
+                    ></app-voice-input>
+                  </span>
+                  }
+                </label>
+                <input
+                  pInputText
+                  id="profession"
+                  formControlName="profession"
+                  type="text"
+                  list="profession-list"
+                  placeholder="Select or type your profession"
+                  [class.ng-invalid]="isFieldInvalid(step1Form, 'profession')"
+                  class="form-input profession-input"
+                  autocomplete="off"
+                />
+                <datalist id="profession-list">
+                  @for (profession of professions; track profession.value) {
+                  <option [value]="profession.label">{{ profession.label }}</option>
+                  }
+                </datalist>
+                @if (isFieldInvalid(step1Form, 'profession')) {
+                <small class="field-error">{{ getFieldError(step1Form, 'profession') }}</small>
+                }
+              </div>
+            </div>
+
+            <!-- Years of Experience & Driver License -->
+            <div class="form-row">
+              <div class="form-field">
+                <label for="experience" class="field-label">
+                  Years of Experience <span class="optional">(Optional)</span>
+                </label>
+                <p-inputNumber
+                  id="experience"
+                  formControlName="experience"
+                  placeholder="Enter years of experience"
+                  [min]="0"
+                  [max]="50"
+                  [showButtons]="true"
+                  [class.ng-invalid]="isFieldInvalid(step1Form, 'experience')"
+                  styleClass="form-input"
+                >
+                </p-inputNumber>
+                @if (isFieldInvalid(step1Form, 'experience')) {
+                <small class="field-error">{{ getFieldError(step1Form, 'experience') }}</small>
+                }
+                <small class="field-hint">Enter 0 if you have no experience</small>
+              </div>
+
+              <div class="form-field">
+                <label for="has_driver_license" class="field-label">
+                  Has Driver License <span class="required">*</span>
+                </label>
+                <p-dropdown
+                  id="has_driver_license"
+                  formControlName="has_driver_license"
+                  [options]="driverLicenseOptions"
+                  optionLabel="label"
+                  optionValue="value"
+                  placeholder="Select Yes/No"
+                  [class.ng-invalid]="isFieldInvalid(step1Form, 'has_driver_license')"
+                  styleClass="form-input"
+                >
+                </p-dropdown>
+                @if (isFieldInvalid(step1Form, 'has_driver_license')) {
+                <small class="field-error">{{
+                  getFieldError(step1Form, 'has_driver_license')
+                }}</small>
+                }
+              </div>
+            </div>
+
+            <!-- Password (only show if not from Google OAuth) -->
+            @if (!googleOAuthData) {
+            <!-- Password -->
+            <div class="form-field full-width">
+              <div class="password-label-row">
+                <label for="password" class="field-label">
+                  Create Password <span class="required">*</span>
+                </label>
+                <button
+                  type="button"
+                  class="suggest-password-btn"
+                  (click)="suggestPassword()"
+                  title="Click to generate a new secure password (you can click multiple times for different passwords)"
+                >
+                  <i class="pi pi-refresh"></i>
+                  <span>Generate New Password</span>
+                </button>
+              </div>
+              <div class="password-input-wrapper">
+                <input
+                  pInputText
+                  id="password"
+                  [type]="showPassword() ? 'text' : 'password'"
+                  formControlName="password"
+                  placeholder="Create a password for your account"
+                  [class.ng-invalid]="isFieldInvalid(step1Form, 'password')"
+                  class="form-input password-input"
+                />
+                <button
+                  type="button"
+                  class="password-toggle-btn"
+                  (click)="togglePasswordVisibility()"
+                  [title]="showPassword() ? 'Hide password' : 'Show password'"
+                >
+                  <i [class]="showPassword() ? 'pi pi-eye-slash' : 'pi pi-eye'"></i>
+                </button>
+              </div>
+              @if (isFieldInvalid(step1Form, 'password')) {
+              <small class="field-error">{{ getPasswordError(step1Form, 'password') }}</small>
+              }
+              <div class="password-requirements">
+                <p class="requirements-title">Password must contain:</p>
+                <ul class="requirements-list">
+                  <li [class.valid]="hasMinLength()" [class.invalid]="!hasMinLength()">
+                    <i [class]="hasMinLength() ? 'pi pi-check-circle' : 'pi pi-circle'"></i>
+                    At least 8 characters
+                  </li>
+                  <li [class.valid]="hasLowercase()" [class.invalid]="!hasLowercase()">
+                    <i [class]="hasLowercase() ? 'pi pi-check-circle' : 'pi pi-circle'"></i>
+                    At least one lowercase letter
+                  </li>
+                  <li [class.valid]="hasUppercase()" [class.invalid]="!hasUppercase()">
+                    <i [class]="hasUppercase() ? 'pi pi-check-circle' : 'pi pi-circle'"></i>
+                    At least one uppercase letter
+                  </li>
+                  <li [class.valid]="hasNumber()" [class.invalid]="!hasNumber()">
+                    <i [class]="hasNumber() ? 'pi pi-check-circle' : 'pi pi-circle'"></i>
+                    At least one number
+                  </li>
+                  <li [class.valid]="hasSpecialChar()" [class.invalid]="!hasSpecialChar()">
+                    <i [class]="hasSpecialChar() ? 'pi pi-check-circle' : 'pi pi-circle'"></i>
+                    At least one special character (@$!%*?&)
+                  </li>
+                </ul>
+              </div>
+            </div>
+
+            <!-- Confirm Password -->
+            <div class="form-field full-width">
+              <label for="password_confirmation" class="field-label">
+                Confirm Password <span class="required">*</span>
+              </label>
+              <div class="password-input-wrapper">
+                <input
+                  pInputText
+                  id="password_confirmation"
+                  [type]="showConfirmPassword() ? 'text' : 'password'"
+                  formControlName="password_confirmation"
+                  placeholder="Re-enter your password"
+                  [class.ng-invalid]="isFieldInvalid(step1Form, 'password_confirmation')"
+                  class="form-input password-input"
+                />
+                <button
+                  type="button"
+                  class="password-toggle-btn"
+                  (click)="toggleConfirmPasswordVisibility()"
+                  [title]="showConfirmPassword() ? 'Hide password' : 'Show password'"
+                >
+                  <i [class]="showConfirmPassword() ? 'pi pi-eye-slash' : 'pi pi-eye'"></i>
+                </button>
+              </div>
+              @if (isFieldInvalid(step1Form, 'password_confirmation')) {
+              <small class="field-error">{{
+                getFieldError(step1Form, 'password_confirmation')
+              }}</small>
+              }
+            </div>
+            } @else {
+            <!-- Google OAuth message -->
+            <div class="field bg-green-50 border border-green-200 rounded-lg p-4">
+              <div class="flex items-center gap-2 text-green-700">
+                <i class="pi pi-check-circle text-green-600"></i>
+                <p class="text-sm font-medium">Signed in with Google</p>
+              </div>
+              <p class="text-xs text-green-600 mt-1">
+                Your account will be linked to your Google account. No password needed.
+              </p>
+            </div>
+            }
+
+            <!-- CV Upload (Optional) -->
+            <div class="form-field full-width">
+              <label class="field-label">
+                Upload CV <span class="optional">(Optional)</span>
+              </label>
+              <p class="text-sm text-gray-600 mb-2">
+                <i class="pi pi-info-circle mr-1"></i>
+                Upload your CV (PDF) to auto-fill all fields automatically using AI
+              </p>
+              <p-fileUpload
+                mode="basic"
+                chooseLabel="Choose CV File (PDF)"
+                accept=".pdf,application/pdf"
+                [maxFileSize]="10485760"
+                (onSelect)="onCVSelected($event)"
+                (onError)="onCVUploadError($event)"
+                [auto]="false"
+                [showUploadButton]="false"
+                [showCancelButton]="false"
+                [disabled]="isParsingCV()"
+                styleClass="cv-upload"
+              >
+              </p-fileUpload>
+              @if (selectedCVFileName() && !isParsingCV() && !cvParseError()) {
+              <div
+                class="mt-2 p-2 bg-green-50 border border-green-200 rounded flex items-center gap-2"
+              >
+                <i class="pi pi-check-circle text-green-600"></i>
+                <span class="text-sm text-green-700 font-medium">{{ selectedCVFileName() }}</span>
+              </div>
+              } @if (isParsingCV()) {
+              <div
+                class="mt-3 p-3 bg-amber-50 border border-amber-200 rounded-lg flex items-center gap-3"
+              >
+                <i class="pi pi-spin pi-spinner text-[#a38b5d]"></i>
+                <div>
+                  <p class="text-sm font-medium text-amber-900">
+                    Parsing CV and extracting data...
+                  </p>
+                  <p class="text-xs text-amber-700 mt-1">
+                    This may take a few moments. Please wait.
+                  </p>
                 </div>
-                @if (isFieldInvalid(step1Form, 'agreeToTerms')) {
-                  <small class="field-error">You must agree to the terms and conditions</small>
-                }
               </div>
-            </form>
-
-            <!-- Register Now Button -->
-            <div class="mt-6">
-              <button 
-                pButton 
-                type="button"
-                label="Register Now and Complete Profile Later" 
-                icon="pi pi-check-circle"
-                (click)="registerNowCompleteLater()"
-                [disabled]="!isStep1Valid() || isLoading()"
-                [loading]="isLoading()"
-                class="w-full px-6 py-3 bg-gradient-to-r from-green-600 to-green-700 hover:from-green-700 hover:to-green-800 text-white font-semibold rounded-lg shadow-lg hover:shadow-xl transition-all duration-200">
-              </button>
-              <p class="text-sm text-gray-500 text-center mt-2">
-                Complete your profile later from your dashboard
-              </p>
+              } @if (cvParseError()) {
+              <div class="mt-3 p-3 bg-red-50 border border-red-200 rounded-lg">
+                <div class="flex items-start gap-2">
+                  <i class="pi pi-exclamation-triangle text-red-600 mt-0.5"></i>
+                  <div>
+                    <p class="text-sm font-medium text-red-900">Error</p>
+                    <p class="text-sm text-red-700 mt-1">{{ cvParseError() }}</p>
+                  </div>
+                </div>
+              </div>
+              }
             </div>
 
-            <!-- Google Sign Up Section (Outside form) -->
-            <div class="mt-6">
-              <!-- Divider -->
-              <p-divider align="center">
-                <span class="text-sm text-gray-500">OR</span>
-              </p-divider>
-
-              <!-- Google Sign Up -->
-              <button 
-                pButton 
-                type="button"
-                label="Continue with Google" 
-                icon="pi pi-google"
-                [outlined]="true"
-                severity="secondary"
-                (click)="onGoogleSignUp($event)"
-                [disabled]="isLoading()"
-                class="w-full mt-4 border-2 border-gray-300 hover:border-gray-400 text-gray-700 hover:text-gray-900 font-semibold py-3 px-6 rounded-lg transition-all duration-200 hover:bg-gray-50">
-              </button>
-
-              <p class="text-sm text-gray-500 text-center mt-2">
-                Sign up with Google to skip password setup. You can complete your profile after registration.
-              </p>
+            <!-- Terms & Conditions -->
+            <div class="form-field full-width terms-field">
+              <div class="terms-checkbox-wrapper">
+                <p-checkbox formControlName="agreeToTerms" [binary]="true" inputId="agreeToTerms">
+                </p-checkbox>
+                <label for="agreeToTerms" class="terms-label">
+                  I agree to
+                  <a routerLink="/terms" target="_blank" class="terms-link">Terms And Conditions</a>
+                  &
+                  <a routerLink="/privacy" target="_blank" class="terms-link">Privacy Policy</a>
+                  governing the use of this platform.
+                </label>
+              </div>
+              @if (isFieldInvalid(step1Form, 'agreeToTerms')) {
+              <small class="field-error">You must agree to the terms and conditions</small>
+              }
             </div>
+          </form>
+
+          <!-- Register Now Button -->
+          <div class="mt-6">
+            <button
+              pButton
+              type="button"
+              label="Register Now and Complete Profile Later"
+              icon="pi pi-check-circle"
+              (click)="registerNowCompleteLater()"
+              [disabled]="!isStep1Valid() || isLoading()"
+              [loading]="isLoading()"
+              class="w-full px-6 py-3 bg-gradient-to-r from-green-600 to-green-700 hover:from-green-700 hover:to-green-800 text-white font-semibold rounded-lg shadow-lg hover:shadow-xl transition-all duration-200"
+            ></button>
+            <p class="text-sm text-gray-500 text-center mt-2">
+              Complete your profile later from your dashboard
+            </p>
+          </div>
+
+          <!-- Google Sign Up Section (Outside form) -->
+          <div class="mt-6">
+            <!-- Divider -->
+            <p-divider align="center">
+              <span class="text-sm text-gray-500">OR</span>
+            </p-divider>
+
+            <!-- Google Sign Up -->
+            <button
+              pButton
+              type="button"
+              label="Continue with Google"
+              icon="pi pi-google"
+              [outlined]="true"
+              severity="secondary"
+              (click)="onGoogleSignUp($event)"
+              [disabled]="isLoading()"
+              class="w-full mt-4 border-2 border-gray-300 hover:border-gray-400 text-gray-700 hover:text-gray-900 font-semibold py-3 px-6 rounded-lg transition-all duration-200 hover:bg-gray-50"
+            ></button>
+
+            <p class="text-sm text-gray-500 text-center mt-2">
+              Sign up with Google to skip password setup. You can complete your profile after
+              registration.
+            </p>
+          </div>
           }
 
           <!-- Step 2: Education Details -->
           @if (currentStep() === 2) {
-            <form [formGroup]="step2Form" class="space-y-6">
-              <div class="flex justify-between items-center mb-4">
-                <h3 class="text-lg font-semibold">Education Records</h3>
-                <button 
-                  pButton 
-                  type="button"
-                  label="Add Education" 
-                  icon="pi pi-plus"
-                  size="small"
-                  class="p-button-outlined"
-                  (click)="addEducationRecord()">
-                </button>
-              </div>
-              
-              <div formArrayName="education_records" class="space-y-4">
-                @for (record of educationRecordsArray.controls; track $index; let i = $index) {
-                  <div class="border border-gray-200 rounded-lg p-4 bg-gray-50" [formGroupName]="i">
-                    <div class="flex justify-between items-center mb-4">
-                      <h4 class="font-medium text-gray-700">Education Record {{ i + 1 }}</h4>
-                      @if (educationRecordsArray.length > 1) {
-                        <button 
-                          pButton 
-                          type="button"
-                          icon="pi pi-trash"
-                          size="small"
-                          class="p-button-outlined p-button-danger"
-                          (click)="removeEducationRecord(i)">
-                        </button>
-                      }
-                    </div>
-                    
-                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                      <div class="field">
-                        <label [for]="'education_level_' + i">Education Level</label>
-                        <p-dropdown 
-                          [id]="'education_level_' + i"
-                          formControlName="education_level" 
-                          [options]="educationLevels" 
-                          placeholder="Select education level"
-                          optionLabel="label"
-                          optionValue="value">
-                        </p-dropdown>
-                        @if (isFieldInvalid(record, 'education_level')) {
-                          <small class="text-red-500 mt-1 block">{{ getFieldError(record, 'education_level') }}</small>
-                        }
-                      </div>
-                      
-                      <div class="field">
-                        <label [for]="'university_' + i">University</label>
-                        <input pInputText [id]="'university_' + i" formControlName="university" placeholder="University name" />
-                        @if (isFieldInvalid(record, 'university')) {
-                          <small class="text-red-500 mt-1 block">{{ getFieldError(record, 'university') }}</small>
-                        }
-                      </div>
-                      
-                      <div class="field">
-                        <label [for]="'major_' + i">Major</label>
-                        <p-dropdown 
-                          [id]="'major_' + i"
-                          formControlName="major" 
-                          [options]="specializations" 
-                          placeholder="Select / type your major"
-                          [filter]="true"
-                          [showClear]="true">
-                        </p-dropdown>
-                        @if (isFieldInvalid(record, 'major')) {
-                          <small class="text-red-500 mt-1 block">{{ getFieldError(record, 'major') }}</small>
-                        }
-                      </div>
-                      
-                      <div class="field">
-                        <label [for]="'education_country_' + i">Country</label>
-                        <p-dropdown 
-                          [id]="'education_country_' + i"
-                          formControlName="education_country" 
-                          [options]="countries" 
-                          placeholder="Select country"
-                          [filter]="true"
-                          [showClear]="true">
-                        </p-dropdown>
-                        @if (isFieldInvalid(record, 'education_country')) {
-                          <small class="text-red-500 mt-1 block">{{ getFieldError(record, 'education_country') }}</small>
-                        }
-                      </div>
-                      
-                      <div class="field md:col-span-2">
-                        <label [for]="'graduation_date_' + i">Graduation Date</label>
-                        <p-calendar [id]="'graduation_date_' + i" formControlName="graduation_date" dateFormat="yy-mm-dd" placeholder="Select graduation date"></p-calendar>
-                        @if (isFieldInvalid(record, 'graduation_date')) {
-                          <small class="text-red-500 mt-1 block">{{ getFieldError(record, 'graduation_date') }}</small>
-                        }
-                      </div>
-                    </div>
+          <form [formGroup]="step2Form" class="space-y-6">
+            <div class="flex justify-between items-center mb-4">
+              <h3 class="text-lg font-semibold">Education Records</h3>
+              <button
+                pButton
+                type="button"
+                label="Add Education"
+                icon="pi pi-plus"
+                size="small"
+                class="p-button-outlined"
+                (click)="addEducationRecord()"
+              ></button>
+            </div>
+
+            <div formArrayName="education_records" class="space-y-4">
+              @for (record of educationRecordsArray.controls; track $index; let i = $index) {
+              <div class="border border-gray-200 rounded-lg p-4 bg-gray-50" [formGroupName]="i">
+                <div class="flex justify-between items-center mb-4">
+                  <h4 class="font-medium text-gray-700">Education Record {{ i + 1 }}</h4>
+                  @if (educationRecordsArray.length > 1) {
+                  <button
+                    pButton
+                    type="button"
+                    icon="pi pi-trash"
+                    size="small"
+                    class="p-button-outlined p-button-danger"
+                    (click)="removeEducationRecord(i)"
+                  ></button>
+                  }
+                </div>
+
+                <div class="form-row">
+                  <div class="form-field">
+                    <label [for]="'education_level_' + i" class="field-label">
+                      Education Level <span class="required">*</span>
+                    </label>
+                    <p-dropdown
+                      [id]="'education_level_' + i"
+                      formControlName="education_level"
+                      [options]="educationLevels"
+                      placeholder="Select education level"
+                      optionLabel="label"
+                      optionValue="value"
+                      [class.ng-invalid]="isFieldInvalid(record, 'education_level')"
+                      styleClass="form-input"
+                    >
+                    </p-dropdown>
+                    @if (isFieldInvalid(record, 'education_level')) {
+                    <small class="field-error">{{
+                      getFieldError(record, 'education_level')
+                    }}</small>
+                    }
                   </div>
-                }
+
+                  <div class="form-field">
+                    <label [for]="'university_' + i" class="field-label">
+                      University <span class="required">*</span>
+                    </label>
+                    <input
+                      pInputText
+                      [id]="'university_' + i"
+                      formControlName="university"
+                      placeholder="University name"
+                      [class.ng-invalid]="isFieldInvalid(record, 'university')"
+                      class="form-input"
+                    />
+                    @if (isFieldInvalid(record, 'university')) {
+                    <small class="field-error">{{ getFieldError(record, 'university') }}</small>
+                    }
+                  </div>
+
+                  <div class="form-field">
+                    <label [for]="'major_' + i" class="field-label">
+                      Major <span class="required">*</span>
+                    </label>
+                    <p-dropdown
+                      [id]="'major_' + i"
+                      formControlName="major"
+                      [options]="specializations"
+                      placeholder="Select / type your major"
+                      [filter]="true"
+                      [showClear]="true"
+                      [class.ng-invalid]="isFieldInvalid(record, 'major')"
+                      styleClass="form-input"
+                    >
+                    </p-dropdown>
+                    @if (isFieldInvalid(record, 'major')) {
+                    <small class="field-error">{{ getFieldError(record, 'major') }}</small>
+                    }
+                  </div>
+
+                  <div class="form-field">
+                    <label [for]="'education_country_' + i" class="field-label">
+                      Country <span class="required">*</span>
+                    </label>
+                    <p-dropdown
+                      [id]="'education_country_' + i"
+                      formControlName="education_country"
+                      [options]="countries"
+                      placeholder="Select country"
+                      [filter]="true"
+                      [showClear]="true"
+                      [class.ng-invalid]="isFieldInvalid(record, 'education_country')"
+                      styleClass="form-input"
+                    >
+                    </p-dropdown>
+                    @if (isFieldInvalid(record, 'education_country')) {
+                    <small class="field-error">{{
+                      getFieldError(record, 'education_country')
+                    }}</small>
+                    }
+                  </div>
+
+                  <div class="form-field full-width">
+                    <label [for]="'graduation_date_' + i" class="field-label">
+                      Graduation Date <span class="required">*</span>
+                    </label>
+                    <p-calendar
+                      [id]="'graduation_date_' + i"
+                      formControlName="graduation_date"
+                      dateFormat="yy-mm-dd"
+                      placeholder="Select graduation date"
+                      [class.ng-invalid]="isFieldInvalid(record, 'graduation_date')"
+                      styleClass="form-input"
+                    >
+                    </p-calendar>
+                    @if (isFieldInvalid(record, 'graduation_date')) {
+                    <small class="field-error">{{
+                      getFieldError(record, 'graduation_date')
+                    }}</small>
+                    }
+                  </div>
+                </div>
               </div>
-            </form>
+              }
+            </div>
+          </form>
           }
 
           <!-- Step 3: Work Experience -->
           @if (currentStep() === 3) {
-            <form [formGroup]="step3Form" class="space-y-6">
-              <div class="bg-blue-50 border-l-4 border-blue-500 p-4 mb-6">
-                <p class="text-sm text-blue-800">
-                  <i class="pi pi-info-circle mr-2"></i>
-                  This information is optional but helps employers understand your background better.
-                </p>
-              </div>
+          <form [formGroup]="step3Form" class="space-y-6">
+            <div class="bg-amber-50 border-l-4 border-[#a38b5d] p-4 mb-6">
+              <p class="text-sm text-amber-800">
+                <i class="pi pi-info-circle mr-2"></i>
+                This information is optional but helps employers understand your background better.
+              </p>
+            </div>
 
-              <div class="flex justify-between items-center mb-4">
-                <h3 class="text-lg font-semibold">Work Experience Records</h3>
-                <button 
-                  pButton 
-                  type="button"
-                  label="Add Experience" 
-                  icon="pi pi-plus"
-                  size="small"
-                  class="p-button-outlined"
-                  (click)="addWorkExperienceRecord()">
-                </button>
-              </div>
-              
-              <div formArrayName="work_experiences" class="space-y-4">
-                @for (record of workExperienceArray.controls; track $index; let i = $index) {
-                  <div class="border border-gray-200 rounded-lg p-4 bg-gray-50" [formGroupName]="i">
-                    <div class="flex justify-between items-center mb-4">
-                      <h4 class="font-medium text-gray-700">Work Experience {{ i + 1 }}</h4>
-                      @if (workExperienceArray.length > 1) {
-                        <button 
-                          pButton 
-                          type="button"
-                          icon="pi pi-trash"
-                          size="small"
-                          class="p-button-outlined p-button-danger"
-                          (click)="removeWorkExperienceRecord(i)">
-                        </button>
-                      }
-                    </div>
-                    
-                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                      <div class="field">
-                        <label [for]="'job_title_' + i">Job Title</label>
-                        <input pInputText [id]="'job_title_' + i" formControlName="job_title" placeholder="e.g. Software Engineer" />
-                      </div>
-                      
-                      <div class="field">
-                        <label [for]="'company_name_' + i">Company Name</label>
-                        <input pInputText [id]="'company_name_' + i" formControlName="company_name" placeholder="Company name" />
-                      </div>
-                      
-                      <div class="field">
-                        <label [for]="'company_industry_' + i">Industry</label>
-                        <input pInputText [id]="'company_industry_' + i" formControlName="company_industry" placeholder="e.g. Technology, Finance" />
-                      </div>
-                      
-                      <div class="field">
-                        <label [for]="'city_' + i">City</label>
-                        <input pInputText [id]="'city_' + i" formControlName="city" placeholder="City" />
-                      </div>
-                      
-                      <div class="field">
-                        <label [for]="'job_location_' + i">Country/State</label>
-                        <input pInputText [id]="'job_location_' + i" formControlName="job_location" placeholder="Country or State" />
-                      </div>
-                      
-                      <div class="field">
-                        <label [for]="'start_date_' + i">Start Date</label>
-                        <p-calendar [id]="'start_date_' + i" formControlName="start_date" dateFormat="yy-mm-dd" placeholder="Select start date"></p-calendar>
-                      </div>
-                      
-                      <div class="field">
-                        <label [for]="'end_date_' + i">End Date</label>
-                        <p-calendar [id]="'end_date_' + i" formControlName="end_date" dateFormat="yy-mm-dd" placeholder="Select end date"></p-calendar>
-                      </div>
-                      
-                      <div class="field">
-                        <div class="flex items-center space-x-2">
-                          <p-checkbox formControlName="is_current_job" [binary]="true" [inputId]="'is_current_job_' + i"></p-checkbox>
-                          <label [for]="'is_current_job_' + i" class="text-sm text-gray-700">Currently working here</label>
-                        </div>
-                      </div>
-                      
-                      <div class="field md:col-span-2">
-                        <label [for]="'description_' + i">Job Description</label>
-                        <textarea pInputTextarea [id]="'description_' + i" formControlName="description" rows="3" placeholder="Describe your role and responsibilities..."></textarea>
-                      </div>
+            <div class="flex justify-between items-center mb-4">
+              <h3 class="text-lg font-semibold">Work Experience Records</h3>
+              <button
+                pButton
+                type="button"
+                label="Add Experience"
+                icon="pi pi-plus"
+                size="small"
+                class="p-button-outlined"
+                (click)="addWorkExperienceRecord()"
+              ></button>
+            </div>
+
+            <div formArrayName="work_experiences" class="space-y-4">
+              @for (record of workExperienceArray.controls; track $index; let i = $index) {
+              <div class="border border-gray-200 rounded-lg p-4 bg-gray-50" [formGroupName]="i">
+                <div class="flex justify-between items-center mb-4">
+                  <h4 class="font-medium text-gray-700">Work Experience {{ i + 1 }}</h4>
+                  @if (workExperienceArray.length > 1) {
+                  <button
+                    pButton
+                    type="button"
+                    icon="pi pi-trash"
+                    size="small"
+                    class="p-button-outlined p-button-danger"
+                    (click)="removeWorkExperienceRecord(i)"
+                  ></button>
+                  }
+                </div>
+
+                <div class="form-row">
+                  <div class="form-field">
+                    <label [for]="'job_title_' + i" class="field-label">
+                      Job Title <span class="optional">(Optional)</span>
+                    </label>
+                    <input
+                      pInputText
+                      [id]="'job_title_' + i"
+                      formControlName="job_title"
+                      placeholder="e.g. Software Engineer"
+                      class="form-input"
+                    />
+                  </div>
+
+                  <div class="form-field">
+                    <label [for]="'company_name_' + i" class="field-label">
+                      Company Name <span class="optional">(Optional)</span>
+                    </label>
+                    <input
+                      pInputText
+                      [id]="'company_name_' + i"
+                      formControlName="company_name"
+                      placeholder="Company name"
+                      class="form-input"
+                    />
+                  </div>
+
+                  <div class="form-field">
+                    <label [for]="'company_industry_' + i" class="field-label">
+                      Industry <span class="optional">(Optional)</span>
+                    </label>
+                    <input
+                      pInputText
+                      [id]="'company_industry_' + i"
+                      formControlName="company_industry"
+                      placeholder="e.g. Technology, Finance"
+                      class="form-input"
+                    />
+                  </div>
+
+                  <div class="form-field">
+                    <label [for]="'city_' + i" class="field-label">
+                      City <span class="optional">(Optional)</span>
+                    </label>
+                    <input
+                      pInputText
+                      [id]="'city_' + i"
+                      formControlName="city"
+                      placeholder="City"
+                      class="form-input"
+                    />
+                  </div>
+
+                  <div class="form-field">
+                    <label [for]="'job_location_' + i" class="field-label">
+                      Country/State <span class="optional">(Optional)</span>
+                    </label>
+                    <input
+                      pInputText
+                      [id]="'job_location_' + i"
+                      formControlName="job_location"
+                      placeholder="Country or State"
+                      class="form-input"
+                    />
+                  </div>
+
+                  <div class="form-field">
+                    <label [for]="'start_date_' + i" class="field-label">
+                      Start Date <span class="optional">(Optional)</span>
+                    </label>
+                    <p-calendar
+                      [id]="'start_date_' + i"
+                      formControlName="start_date"
+                      dateFormat="yy-mm-dd"
+                      placeholder="Select start date"
+                      styleClass="form-input"
+                    >
+                    </p-calendar>
+                  </div>
+
+                  <div class="form-field">
+                    <label [for]="'end_date_' + i" class="field-label">
+                      End Date <span class="optional">(Optional)</span>
+                    </label>
+                    <p-calendar
+                      [id]="'end_date_' + i"
+                      formControlName="end_date"
+                      dateFormat="yy-mm-dd"
+                      placeholder="Select end date"
+                      styleClass="form-input"
+                    >
+                    </p-calendar>
+                  </div>
+
+                  <div class="form-field">
+                    <div class="flex items-center space-x-2">
+                      <p-checkbox
+                        formControlName="is_current_job"
+                        [binary]="true"
+                        [inputId]="'is_current_job_' + i"
+                      ></p-checkbox>
+                      <label
+                        [for]="'is_current_job_' + i"
+                        class="field-label"
+                        style="margin-bottom: 0"
+                        >Currently working here</label
+                      >
                     </div>
                   </div>
-                }
-              </div>
 
-              <div class="text-center text-gray-500 py-4">
-                <p class="text-sm">You can add multiple work experiences</p>
-                <p class="text-xs mt-1">This step is optional - you can skip if you prefer</p>
+                  <div class="form-field full-width">
+                    <label [for]="'description_' + i" class="field-label">
+                      Job Description <span class="optional">(Optional)</span>
+                    </label>
+                    <textarea
+                      pInputTextarea
+                      [id]="'description_' + i"
+                      formControlName="description"
+                      rows="3"
+                      placeholder="Describe your role and responsibilities..."
+                      class="form-input"
+                    >
+                    </textarea>
+                  </div>
+                </div>
               </div>
-            </form>
+              }
+            </div>
+
+            <div class="text-center text-gray-500 py-4">
+              <p class="text-sm">You can add multiple work experiences</p>
+              <p class="text-xs mt-1">This step is optional - you can skip if you prefer</p>
+            </div>
+          </form>
           }
 
           <!-- Step 4: Personal Details -->
           @if (currentStep() === 4) {
-            <form [formGroup]="step4Form" class="space-y-6">
-              <div class="field">
-                <label for="keyskills" class="block text-sm font-medium text-gray-700 mb-2">
-                  Key Skills <span class="text-red-500">*</span>
-                </label>
-                <p class="text-sm text-gray-600 mb-3">Select your professional strengths and skills</p>
-                <p-multiSelect 
-                  id="keyskills"
-                  formControlName="keyskills"
-                  [options]="skills"
-                  optionLabel="label"
-                  optionValue="value"
-                  placeholder="Select your skills"
-                  [filter]="true"
-                  [showClear]="true"
-                  [showHeader]="true"
-                  [maxSelectedLabels]="3"
-                  selectedItemsLabel="{0} skills selected"
-                  [class.ng-invalid]="isFieldInvalid(step4Form, 'keyskills')"
-                  styleClass="w-full">
-                </p-multiSelect>
-                @if (isFieldInvalid(step4Form, 'keyskills')) {
-                  <small class="text-red-500 mt-1 block">{{ getFieldError(step4Form, 'keyskills') }}</small>
-                }
-              </div>
+          <form [formGroup]="step4Form" class="space-y-6">
+            <div class="form-field full-width">
+              <label for="keyskills" class="field-label">
+                Key Skills <span class="required">*</span>
+              </label>
+              <p class="field-hint">Select your professional strengths and skills</p>
+              <p-multiSelect
+                id="keyskills"
+                formControlName="keyskills"
+                [options]="skills"
+                optionLabel="label"
+                optionValue="value"
+                placeholder="Select your skills"
+                [filter]="true"
+                [showClear]="true"
+                [showHeader]="true"
+                [maxSelectedLabels]="3"
+                selectedItemsLabel="{0} skills selected"
+                [class.ng-invalid]="isFieldInvalid(step4Form, 'keyskills')"
+                styleClass="form-input"
+              >
+              </p-multiSelect>
+              @if (isFieldInvalid(step4Form, 'keyskills')) {
+              <small class="field-error">{{ getFieldError(step4Form, 'keyskills') }}</small>
+              }
+            </div>
 
-              <div class="field">
-                <label for="interests" class="block text-sm font-medium text-gray-700 mb-2">
-                  Interests <span class="text-gray-400">(Optional)</span>
-                </label>
-                <p class="text-sm text-gray-600 mb-3">Select your professional interests and areas of passion</p>
-                <p-multiSelect 
-                  id="interests"
-                  formControlName="interests"
-                  [options]="interests"
-                  optionLabel="label"
-                  optionValue="value"
-                  placeholder="Select your interests"
-                  [filter]="true"
-                  [showClear]="true"
-                  [showHeader]="true"
-                  [maxSelectedLabels]="3"
-                  selectedItemsLabel="{0} interests selected"
-                  styleClass="w-full">
-                </p-multiSelect>
-              </div>
+            <div class="form-field full-width">
+              <label for="interests" class="field-label">
+                Interests <span class="optional">(Optional)</span>
+              </label>
+              <p class="field-hint">Select your professional interests and areas of passion</p>
+              <p-multiSelect
+                id="interests"
+                formControlName="interests"
+                [options]="interests"
+                optionLabel="label"
+                optionValue="value"
+                placeholder="Select your interests"
+                [filter]="true"
+                [showClear]="true"
+                [showHeader]="true"
+                [maxSelectedLabels]="3"
+                selectedItemsLabel="{0} interests selected"
+                styleClass="form-input"
+              >
+              </p-multiSelect>
+            </div>
 
-              <div class="field">
-                <label for="currentCountry" class="block text-sm font-medium text-gray-700 mb-2">
-                  Current Country <span class="text-red-500">*</span>
-                </label>
-                <p-dropdown 
-                  id="currentCountry"
-                  formControlName="currentCountry"
-                  [options]="countries"
-                  placeholder="Select your current country"
-                  [filter]="true"
-                  [showClear]="true"
-                  styleClass="w-full">
-                </p-dropdown>
-                @if (isFieldInvalid(step4Form, 'currentCountry')) {
-                  <small class="text-red-500 mt-1 block">{{ getFieldError(step4Form, 'currentCountry') }}</small>
-                }
-              </div>
+            <div class="form-field full-width">
+              <label for="currentCountry" class="field-label">
+                Current Country <span class="required">*</span>
+              </label>
+              <p-dropdown
+                id="currentCountry"
+                formControlName="currentCountry"
+                [options]="countries"
+                placeholder="Select your current country"
+                [filter]="true"
+                [showClear]="true"
+                [class.ng-invalid]="isFieldInvalid(step4Form, 'currentCountry')"
+                styleClass="form-input"
+              >
+              </p-dropdown>
+              @if (isFieldInvalid(step4Form, 'currentCountry')) {
+              <small class="field-error">{{ getFieldError(step4Form, 'currentCountry') }}</small>
+              }
+            </div>
 
-              <div class="field">
-                <label for="bio" class="block text-sm font-medium text-gray-700 mb-2">
-                  Professional Bio <span class="text-gray-400">(Optional)</span>
-                </label>
-                <textarea 
-                  pInputTextarea
-                  id="bio"
-                  formControlName="bio"
-                  placeholder="Tell us about yourself, your experience, and what makes you unique..."
-                  rows="4"
-                  maxlength="500"
-                  class="w-full">
-                </textarea>
-                <small class="text-gray-500 mt-1 block">{{ step4Form.get('bio')?.value?.length || 0 }} / 500 characters</small>
-              </div>
-            </form>
+            <div class="form-field full-width">
+              <label for="bio" class="field-label">
+                Professional Bio <span class="optional">(Optional)</span>
+              </label>
+              <textarea
+                pInputTextarea
+                id="bio"
+                formControlName="bio"
+                placeholder="Tell us about yourself, your experience, and what makes you unique..."
+                rows="4"
+                maxlength="500"
+                class="form-input"
+              >
+              </textarea>
+              <small class="field-hint"
+                >{{ step4Form.get('bio')?.value?.length || 0 }} / 500 characters</small
+              >
+            </div>
+          </form>
           }
 
           <!-- Step 5: Job Preferences -->
           @if (currentStep() === 5) {
-            <form [formGroup]="step5Form" class="space-y-6">
-              <div class="bg-blue-50 border-l-4 border-blue-500 p-4 mb-6">
-                <p class="text-sm text-blue-800">
-                  <i class="pi pi-info-circle mr-2"></i>
-                  Help us match you with the right opportunities by sharing your preferences.
-                </p>
-              </div>
+          <form [formGroup]="step5Form" class="space-y-6">
+            <div class="bg-amber-50 border-l-4 border-[#a38b5d] p-4 mb-6">
+              <p class="text-sm text-amber-800">
+                <i class="pi pi-info-circle mr-2"></i>
+                Help us match you with the right opportunities by sharing your preferences.
+              </p>
+            </div>
 
-              <div class="field">
-                <label for="desired_job_titles" class="block text-sm font-medium text-gray-700 mb-2">
-                  Desired Job Titles <span class="text-gray-400">(Optional)</span>
-                </label>
-                <p class="text-sm text-gray-600 mb-3">What job titles are you interested in?</p>
-                <p-multiSelect 
-                  id="desired_job_titles"
-                  formControlName="desired_job_titles"
-                  [options]="jobTitles"
-                  optionLabel="label"
-                  optionValue="value"
-                  placeholder="Select desired job titles"
-                  [filter]="true"
-                  [showClear]="true"
-                  [showHeader]="true"
-                  [maxSelectedLabels]="3"
-                  selectedItemsLabel="{0} job titles selected"
-                  styleClass="w-full">
-                </p-multiSelect>
-                <small class="text-gray-500 mt-1 block">Start typing to search for job titles</small>
-              </div>
+            <div class="form-field full-width">
+              <label for="desired_job_titles" class="field-label">
+                Desired Job Titles <span class="optional">(Optional)</span>
+              </label>
+              <p class="field-hint">What job titles are you interested in?</p>
+              <p-multiSelect
+                id="desired_job_titles"
+                formControlName="desired_job_titles"
+                [options]="jobTitles"
+                optionLabel="label"
+                optionValue="value"
+                placeholder="Select desired job titles"
+                [filter]="true"
+                [showClear]="true"
+                [showHeader]="true"
+                [maxSelectedLabels]="3"
+                selectedItemsLabel="{0} job titles selected"
+                styleClass="form-input"
+              >
+              </p-multiSelect>
+              <small class="field-hint">Start typing to search for job titles</small>
+            </div>
 
-              <div class="field">
-                <label for="desired_countries" class="block text-sm font-medium text-gray-700 mb-2">
-                  Preferred Work Countries <span class="text-gray-400">(Optional)</span>
-                </label>
-                <p class="text-sm text-gray-600 mb-3">Where would you like to work?</p>
-                <p-multiSelect 
-                  id="desired_countries"
-                  formControlName="desired_countries"
-                  [options]="countriesForPreferences"
-                  optionLabel="label"
-                  optionValue="value"
-                  placeholder="Select preferred work countries"
-                  [filter]="true"
-                  [showClear]="true"
-                  [showHeader]="true"
-                  [maxSelectedLabels]="3"
-                  selectedItemsLabel="{0} countries selected"
-                  styleClass="w-full">
-                </p-multiSelect>
-                <small class="text-gray-500 mt-1 block">Start typing to search for countries</small>
-              </div>
+            <div class="form-field full-width">
+              <label for="desired_countries" class="field-label">
+                Preferred Work Countries <span class="optional">(Optional)</span>
+              </label>
+              <p class="field-hint">Where would you like to work?</p>
+              <p-multiSelect
+                id="desired_countries"
+                formControlName="desired_countries"
+                [options]="countriesForPreferences"
+                optionLabel="label"
+                optionValue="value"
+                placeholder="Select preferred work countries"
+                [filter]="true"
+                [showClear]="true"
+                [showHeader]="true"
+                [maxSelectedLabels]="3"
+                selectedItemsLabel="{0} countries selected"
+                styleClass="form-input"
+              >
+              </p-multiSelect>
+              <small class="field-hint">Start typing to search for countries</small>
+            </div>
 
-              <div class="text-center text-gray-500 py-4">
-                <p class="text-sm">These preferences help us recommend better job matches</p>
-                <p class="text-xs mt-1">You can update these anytime from your profile</p>
-              </div>
-            </form>
+            <div class="text-center text-gray-500 py-4">
+              <p class="text-sm">These preferences help us recommend better job matches</p>
+              <p class="text-xs mt-1">You can update these anytime from your profile</p>
+            </div>
+          </form>
           }
 
           <!-- Step 6: Profile Photo -->
           @if (currentStep() === 6) {
-            <div class="space-y-6">
-              <div class="text-center">
-                <div class="w-32 h-32 mx-auto mb-4 bg-gray-100 rounded-full flex items-center justify-center">
-                  @if (registrationData.profilePhoto) {
-                    <img [src]="getImagePreview()" alt="Profile Preview" class="w-full h-full rounded-full object-cover">
-                  } @else {
-                    <i class="pi pi-user text-4xl text-gray-400"></i>
-                  }
-                </div>
-                <h3 class="text-lg font-semibold mb-2">Upload Profile Photo</h3>
-                <p class="text-sm text-gray-600 mb-4">Supported file format png, jpg, jpeg, gif | upto 3 MB</p>
+          <div class="space-y-6">
+            <div class="text-center">
+              <div
+                class="w-32 h-32 mx-auto mb-4 bg-gray-100 rounded-full flex items-center justify-center"
+              >
+                @if (registrationData.profilePhoto) {
+                <img
+                  [src]="getImagePreview()"
+                  alt="Profile Preview"
+                  class="w-full h-full rounded-full object-cover"
+                />
+                } @else {
+                <i class="pi pi-user text-4xl text-gray-400"></i>
+                }
               </div>
-
-              <p-fileUpload 
-                mode="basic" 
-                name="profilePhoto"
-                accept="image/*"
-                maxFileSize="3000000"
-                [customUpload]="true"
-                (onSelect)="onFileSelect($event)"
-                chooseLabel="Browse file to upload"
-                styleClass="w-full">
-              </p-fileUpload>
+              <h3 class="text-lg font-semibold mb-2">Upload Profile Photo</h3>
+              <p class="text-sm text-gray-600 mb-4">
+                Supported file format png, jpg, jpeg, gif | upto 3 MB
+              </p>
             </div>
+
+            <p-fileUpload
+              mode="basic"
+              name="profilePhoto"
+              accept="image/*"
+              maxFileSize="3000000"
+              [customUpload]="true"
+              (onSelect)="onFileSelect($event)"
+              chooseLabel="Browse file to upload"
+              styleClass="w-full"
+            >
+            </p-fileUpload>
+          </div>
           }
 
           <!-- Navigation Buttons -->
           <div class="flex justify-between items-center mt-8 pt-6 border-t border-gray-200">
             @if (currentStep() > 1) {
-              <button 
-                pButton 
-                type="button"
-                label="Previous" 
-                icon="pi pi-arrow-left"
-                [outlined]="true"
-                severity="secondary"
-                (click)="previousStep()"
-                class="px-6 py-3">
-              </button>
+            <button
+              pButton
+              type="button"
+              label="Previous"
+              icon="pi pi-arrow-left"
+              [outlined]="true"
+              severity="secondary"
+              (click)="previousStep()"
+              class="px-6 py-3"
+            ></button>
             } @else {
-              <div></div>
-            }
-
-            @if (currentStep() < totalSteps) {
-              <button 
-                pButton 
-                type="button"
-                label="Next Step" 
-                icon="pi pi-arrow-right"
-                iconPos="right"
-                (click)="nextStep()"
-                [loading]="isLoading()"
-                class="px-8 py-3 bg-blue-600 hover:bg-blue-700 text-white font-semibold rounded-lg shadow-lg hover:shadow-xl transition-all duration-200">
-              </button>
+            <div></div>
+            } @if (currentStep() < totalSteps) {
+            <button
+              pButton
+              type="button"
+              label="Next Step"
+              icon="pi pi-arrow-right"
+              iconPos="right"
+              (click)="nextStep()"
+              [loading]="isLoading()"
+              class="px-8 py-3 bg-[#a38b5d] hover:bg-[#b09265] text-white font-semibold rounded-lg shadow-lg hover:shadow-xl transition-all duration-200"
+            ></button>
             } @else {
-              <button 
-                pButton 
-                type="button"
-                [label]="isUploadingPhoto() ? 'Uploading Photo...' : 'Complete Registration'" 
-                [icon]="isUploadingPhoto() ? 'pi pi-spin pi-spinner' : 'pi pi-check'"
-                (click)="completeRegistration()"
-                [loading]="isLoading() || isUploadingPhoto()"
-                [disabled]="isUploadingPhoto()"
-                class="px-8 py-3 bg-green-600 hover:bg-green-700 text-white font-semibold rounded-lg shadow-lg hover:shadow-xl transition-all duration-200">
-              </button>
+            <button
+              pButton
+              type="button"
+              [label]="isUploadingPhoto() ? 'Uploading Photo...' : 'Complete Registration'"
+              [icon]="isUploadingPhoto() ? 'pi pi-spin pi-spinner' : 'pi pi-check'"
+              (click)="completeRegistration()"
+              [loading]="isLoading() || isUploadingPhoto()"
+              [disabled]="isUploadingPhoto()"
+              class="px-8 py-3 bg-green-600 hover:bg-green-700 text-white font-semibold rounded-lg shadow-lg hover:shadow-xl transition-all duration-200"
+            ></button>
             }
           </div>
         </div>
 
         <!-- Social Login Section (Only for Step 1) -->
         @if (currentStep() === 1) {
-          <div class="bg-gray-50 px-8 py-6 border-t border-gray-200">
-            <div class="text-center">
-              <p class="text-sm text-gray-600 mb-4">Or create account faster using</p>
-              <div class="flex gap-3 justify-center">
-                <button 
-                  pButton 
-                  label="Google" 
-                  icon="pi pi-google"
-                  [outlined]="true"
-                  severity="secondary"
-                  class="px-6 py-2 border border-gray-300 hover:border-gray-400 text-gray-700 hover:text-gray-900 bg-white rounded-lg">
-                </button>
-                
-                <button 
-                  pButton 
-                  label="Facebook" 
-                  icon="pi pi-facebook"
-                  [outlined]="true"
-                  severity="secondary"
-                  class="px-6 py-2 border border-gray-300 hover:border-gray-400 text-gray-700 hover:text-gray-900 bg-white rounded-lg">
-                </button>
-              </div>
-              <p class="text-xs text-gray-500 mt-3">All your activity will remain private.</p>
+        <div class="bg-gray-50 px-8 py-6 border-t border-gray-200">
+          <div class="text-center">
+            <p class="text-sm text-gray-600 mb-4">Or create account faster using</p>
+            <div class="flex gap-3 justify-center">
+              <button
+                pButton
+                label="Google"
+                icon="pi pi-google"
+                [outlined]="true"
+                severity="secondary"
+                class="px-6 py-2 border border-gray-300 hover:border-gray-400 text-gray-700 hover:text-gray-900 bg-white rounded-lg"
+              ></button>
+
+              <button
+                pButton
+                label="Facebook"
+                icon="pi pi-facebook"
+                [outlined]="true"
+                severity="secondary"
+                class="px-6 py-2 border border-gray-300 hover:border-gray-400 text-gray-700 hover:text-gray-900 bg-white rounded-lg"
+              ></button>
             </div>
+            <p class="text-xs text-gray-500 mt-3">All your activity will remain private.</p>
           </div>
+        </div>
         }
       </div>
     </div>
@@ -1005,7 +1169,7 @@
     <!-- Login Link -->
     <div class="text-center mt-8">
       <p class="text-sm text-gray-600">
-        Already have an account? 
+        Already have an account?
         <a routerLink="/auth/login" class="text-primary-600 hover:text-primary-700 font-medium">
           Sign in here
         </a>
@@ -1018,48 +1182,52 @@
 <p-toast></p-toast>
 
 <!-- Photo Adjustment Modal -->
-<p-dialog 
-  header="Adjust your photo before we save it!" 
-  [visible]="showPhotoAdjustment()" 
-  [modal]="true" 
+<p-dialog
+  header="Adjust your photo before we save it!"
+  [visible]="showPhotoAdjustment()"
+  [modal]="true"
   [closable]="false"
   [draggable]="false"
   [resizable]="false"
   styleClass="p-fluid"
-  [style]="{width: '500px'}">
-  
+  [style]="{ width: '500px' }"
+>
   <div class="text-center">
     <div class="mb-4">
-      <p class="text-sm text-gray-600">Drag the blue circles to adjust the position</p>
+      <p class="text-sm text-gray-600">Drag the circles to adjust the position</p>
     </div>
-    
+
     <div class="relative inline-block">
       @if (registrationData.profilePhoto) {
-        <img [src]="getImagePreview()" alt="Profile Photo" class="w-48 h-48 object-cover rounded-lg border-2 border-primary-500">
-        <!-- Adjustment overlay would go here -->
+      <img
+        [src]="getImagePreview()"
+        alt="Profile Photo"
+        class="w-48 h-48 object-cover rounded-lg border-2 border-primary-500"
+      />
+      <!-- Adjustment overlay would go here -->
       }
     </div>
-    
+
     <div class="flex justify-center space-x-4 mt-6">
-      <button 
-        pButton 
+      <button
+        pButton
         type="button"
-        label="Change Photo" 
+        label="Change Photo"
         icon="pi pi-refresh"
         [outlined]="true"
         severity="secondary"
         (click)="changePhoto()"
-        class="px-4 py-2">
-      </button>
-      
-      <button 
-        pButton 
+        class="px-4 py-2"
+      ></button>
+
+      <button
+        pButton
         type="button"
-        label="Save Photo" 
+        label="Save Photo"
         icon="pi pi-check"
         (click)="savePhoto()"
-        class="px-4 py-2 bg-primary-600 hover:bg-primary-700">
-      </button>
+        class="px-4 py-2 bg-primary-600 hover:bg-primary-700"
+      ></button>
     </div>
   </div>
 </p-dialog>

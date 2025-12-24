@@ -29,8 +29,7 @@ class ChatbotService
         'marital_status',
         // Passport fields removed as requested
         'has_previous_work',
-        'previous_employer',
-        'country_of_experience',
+        // Work experiences are handled dynamically as an array, not as individual fields
         // 'basic_skills', // Merged with keyskills
         'working_hours_ability',
         'overtime_acceptance',
@@ -234,12 +233,26 @@ Personal Information:
 
 Job Information:
 9. Highest Education Level (highest_education: basic, bachelor, masters, doctorate)
+   - If user answers bachelor, masters, or doctorate, ask for:
+     a. Degree/Qualification (education_degree)
+     b. University/Institute Name (education_university)
+     c. Year (education_year)
+     d. Country (education_country)
+   - If user answers basic, skip the above details and continue to trade/category
 10. Trade/Category (trade_category - e.g., worker, assistant, cleaner, loader, general work)
 11. Years of Experience (experience - number)
 12. Previous Work Experience (has_previous_work - boolean: yes/no)
-13. If has_previous_work is TRUE, ask for Previous Employer Name (previous_employer). If FALSE, skip this field.
-14. Country of Experience (country_of_experience)
-15. Skills (keyskills - array) - ask: "Thank you! Now, let's move on to your skills. Please list at least 3 to 5 skills you have, separated by commas. For example: driving, loading/unloading, customer service, cleaning, or any other relevant skills."
+13. If has_previous_work is TRUE, collect work experience(s). For EACH experience, ask for:
+    a. Previous Employer/Company Name (employer)
+    b. Country of Experience (country)
+    c. Job Title (job_title)
+    d. Main Responsibilities / Achievements (responsibilities)
+    e. From Date - To Date (from_date, to_date - format: YYYY-MM or YYYY-MM-DD)
+    f. After collecting all fields for one experience, ask: \"Do you want to add another experience?\" (has_more_experience - yes/no)
+    - If yes, repeat steps a-f for the next experience
+    - If no, continue to the next section (Skills)
+14. Store all work experiences in work_experiences array
+15. Skills (keyskills - array) - ask: \"Thank you! Now, let's move on to your skills. Please list at least 3 to 5 skills you have, separated by commas. For example: driving, loading/unloading, customer service, cleaning, or any other relevant skills.\"
 
 Work Details:
 16. Working Hours Ability (working_hours_ability - boolean: yes/no - can work long hours)
@@ -273,8 +286,13 @@ MISSING INFORMATION:
 " . implode(', ', $missingFields) . "
 
 IMPORTANT: 
-- If has_previous_work is FALSE, DO NOT ask for previous_employer OR country_of_experience. Skip both fields completely and move to the next missing field.
-- Only ask for previous_employer and country_of_experience if has_previous_work is TRUE.
+- If has_previous_work is FALSE, DO NOT ask for any work experience details. Skip all work experience fields completely and move to the next missing field (Skills).
+- Only ask for work experience details if has_previous_work is TRUE.
+- For work experiences, collect ALL fields (employer, country, job_title, responsibilities, from_date, to_date) for ONE experience before asking if they want to add another.
+- If user says yes to adding another experience, repeat the questions for the next experience.
+- If user says no, move on to Skills section.
+- If highest_education is bachelor, masters, or doctorate, you MUST ask for education_degree, education_university, education_year, and education_country BEFORE asking about trade_category.
+- If highest_education is basic, skip all education detail fields (education_degree, education_university, education_year, education_country) and move directly to trade_category.
 
 CONVERSATION RULES:
 - Ask ONE question at a time
@@ -493,6 +511,61 @@ IMPORTANT:
             }
         }
 
+        // Extract education degree/qualification (only if highest_education is bachelor, masters, or doctorate)
+        if (empty($collectedData['education_degree'])) {
+            $highestEducation = $collectedData['highest_education'] ?? null;
+            if (in_array($highestEducation, ['bachelor', 'masters', 'doctorate'])) {
+                if (stripos($lastAssistantMessage, 'degree') !== false || 
+                    stripos($lastAssistantMessage, 'qualification') !== false ||
+                    (stripos($lastAssistantMessage, 'education') !== false && stripos($lastAssistantMessage, 'degree') !== false)) {
+                    $collectedData['education_degree'] = ucwords($trimmedMessage);
+                }
+            }
+        }
+
+        // Extract education university/institute name
+        if (empty($collectedData['education_university'])) {
+            $highestEducation = $collectedData['highest_education'] ?? null;
+            if (in_array($highestEducation, ['bachelor', 'masters', 'doctorate'])) {
+                if (stripos($lastAssistantMessage, 'university') !== false || 
+                    stripos($lastAssistantMessage, 'institute') !== false ||
+                    stripos($lastAssistantMessage, 'college') !== false ||
+                    (stripos($lastAssistantMessage, 'education') !== false && (stripos($lastAssistantMessage, 'university') !== false || stripos($lastAssistantMessage, 'institute') !== false))) {
+                    $collectedData['education_university'] = ucwords($trimmedMessage);
+                }
+            }
+        }
+
+        // Extract education year
+        if (empty($collectedData['education_year'])) {
+            $highestEducation = $collectedData['highest_education'] ?? null;
+            if (in_array($highestEducation, ['bachelor', 'masters', 'doctorate'])) {
+                if (stripos($lastAssistantMessage, 'year') !== false && 
+                    (stripos($lastAssistantMessage, 'education') !== false || stripos($lastAssistantMessage, 'graduat') !== false)) {
+                    // Extract year (4 digits, usually between 1900 and current year + 10)
+                    if (preg_match('/\b(19|20)\d{2}\b/', $message, $matches)) {
+                        $year = (int) $matches[0];
+                        $currentYear = (int) date('Y');
+                        if ($year >= 1900 && $year <= $currentYear + 10) {
+                            $collectedData['education_year'] = $year;
+                        }
+                    }
+                }
+            }
+        }
+
+        // Extract education country
+        if (empty($collectedData['education_country'])) {
+            $highestEducation = $collectedData['highest_education'] ?? null;
+            if (in_array($highestEducation, ['bachelor', 'masters', 'doctorate'])) {
+                if ((stripos($lastAssistantMessage, 'country') !== false && stripos($lastAssistantMessage, 'education') !== false) ||
+                    (stripos($lastAssistantMessage, 'country') !== false && stripos($lastAssistantMessage, 'university') !== false) ||
+                    (stripos($lastAssistantMessage, 'country') !== false && stripos($lastAssistantMessage, 'institute') !== false)) {
+                    $collectedData['education_country'] = ucwords($trimmedMessage);
+                }
+            }
+        }
+
         // Extract driving license
         if (!isset($collectedData['has_driver_license'])) {
             if (stripos($lastAssistantMessage, 'driving') !== false || 
@@ -566,35 +639,107 @@ IMPORTANT:
             }
         }
 
-        // Extract previous employer (only if has_previous_work is true)
-        if (!empty($collectedData['has_previous_work']) && empty($collectedData['previous_employer'])) {
-            if (stripos($lastAssistantMessage, 'employer') !== false || 
-                stripos($lastAssistantMessage, 'company') !== false) {
-                $collectedData['previous_employer'] = ucwords($trimmedMessage);
+        // Extract work experience data (only if has_previous_work is true)
+        if (!empty($collectedData['has_previous_work'])) {
+            // Initialize work_experiences array if not exists
+            if (!isset($collectedData['work_experiences']) || !is_array($collectedData['work_experiences'])) {
+                $collectedData['work_experiences'] = [];
             }
-        }
-
-        // Extract country of experience
-        if (empty($collectedData['country_of_experience'])) {
-            // Check if the last assistant message was asking about country of experience
-            $isAskingAboutCountryOfExperience = 
-                stripos($lastAssistantMessage, 'country of experience') !== false || 
-                stripos($lastAssistantMessage, 'experience country') !== false ||
-                (stripos($lastAssistantMessage, 'country') !== false && stripos($lastAssistantMessage, 'experience') !== false) ||
-                (stripos($lastAssistantMessage, 'country') !== false && stripos($lastAssistantMessage, 'gain') !== false) ||
-                (stripos($lastAssistantMessage, 'country') !== false && stripos($lastAssistantMessage, 'did you') !== false);
             
-            if ($isAskingAboutCountryOfExperience) {
-                // Extract country name (capitalize first letter of each word)
-                // Remove common words that might be in the response
-                $countryName = $trimmedMessage;
-                $countryName = preg_replace('/\b(in|from|at|the|a|an)\b/i', '', $countryName);
-                $countryName = trim($countryName);
-                
-                if (!empty($countryName) && strlen($countryName) > 1) {
-                    $collectedData['country_of_experience'] = ucwords(strtolower($countryName));
+            // Get current experience index (which experience we're currently collecting)
+            $currentIndex = $collectedData['current_experience_index'] ?? 0;
+            
+            // Ensure we have an array entry for current experience
+            if (!isset($collectedData['work_experiences'][$currentIndex])) {
+                $collectedData['work_experiences'][$currentIndex] = [];
+            }
+            
+            $currentExperience = &$collectedData['work_experiences'][$currentIndex];
+
+            // Extract employer/company name
+            if (empty($currentExperience['employer'])) {
+                if ((stripos($lastAssistantMessage, 'employer') !== false || stripos($lastAssistantMessage, 'company') !== false) &&
+                    stripos($lastAssistantMessage, 'previous') !== false) {
+                    $currentExperience['employer'] = ucwords($trimmedMessage);
                 }
             }
+
+            // Extract country of experience
+            if (empty($currentExperience['country'])) {
+                $isAskingAboutCountryOfExperience = 
+                    stripos($lastAssistantMessage, 'country where you gained') !== false ||
+                    stripos($lastAssistantMessage, 'country of experience') !== false ||
+                    (stripos($lastAssistantMessage, 'country') !== false && stripos($lastAssistantMessage, 'experience') !== false && stripos($lastAssistantMessage, 'gain') !== false);
+                
+                if ($isAskingAboutCountryOfExperience) {
+                    $countryName = $trimmedMessage;
+                    $countryName = preg_replace('/\b(in|from|at|the|a|an)\b/i', '', $countryName);
+                    $countryName = trim($countryName);
+                    
+                    if (!empty($countryName) && strlen($countryName) > 1) {
+                        $currentExperience['country'] = ucwords(strtolower($countryName));
+                    }
+                }
+            }
+
+            // Extract job title
+            if (empty($currentExperience['job_title'])) {
+                if (stripos($lastAssistantMessage, 'job title') !== false || 
+                    stripos($lastAssistantMessage, 'position') !== false) {
+                    $currentExperience['job_title'] = ucwords($trimmedMessage);
+                }
+            }
+
+            // Extract responsibilities/achievements
+            if (empty($currentExperience['responsibilities'])) {
+                if (stripos($lastAssistantMessage, 'responsibilities') !== false || 
+                    stripos($lastAssistantMessage, 'achievements') !== false ||
+                    stripos($lastAssistantMessage, 'main responsibilities') !== false) {
+                    $currentExperience['responsibilities'] = $trimmedMessage;
+                }
+            }
+
+            // Extract from_date and to_date
+            if (empty($currentExperience['from_date']) || empty($currentExperience['to_date'])) {
+                if (stripos($lastAssistantMessage, 'from') !== false && stripos($lastAssistantMessage, 'to') !== false) {
+                    // Try to extract dates in format "YYYY-MM to YYYY-MM" or "YYYY-MM-DD to YYYY-MM-DD" or "From YYYY-MM to YYYY-MM"
+                    if (preg_match('/(?:from\s+)?(\d{4}-\d{2}(?:-\d{2})?)\s*(?:to|–|-|until|–)\s*(\d{4}-\d{2}(?:-\d{2})?)/i', $message, $matches)) {
+                        $currentExperience['from_date'] = $matches[1];
+                        $currentExperience['to_date'] = $matches[2];
+                    } elseif (preg_match('/(\d{4}-\d{2}(?:-\d{2})?)/', $message, $matches)) {
+                        // If only one date found, check if it's from or to based on context and what's already collected
+                        if (empty($currentExperience['from_date']) && (stripos($message, 'from') !== false || stripos($lastAssistantMessage, 'from') !== false)) {
+                            $currentExperience['from_date'] = $matches[1];
+                        } elseif (empty($currentExperience['to_date']) && (stripos($message, 'to') !== false || stripos($message, 'until') !== false || stripos($lastAssistantMessage, 'to') !== false)) {
+                            $currentExperience['to_date'] = $matches[1];
+                        } elseif (empty($currentExperience['from_date'])) {
+                            // If from_date is empty and we only have one date, assume it's from_date
+                            $currentExperience['from_date'] = $matches[1];
+                        } elseif (empty($currentExperience['to_date'])) {
+                            // If to_date is empty and we only have one date, assume it's to_date
+                            $currentExperience['to_date'] = $matches[1];
+                        }
+                    }
+                }
+            }
+
+            // Extract has_more_experience (do you want to add another experience?)
+            if (!isset($currentExperience['has_more_experience']) && 
+                (stripos($lastAssistantMessage, 'another experience') !== false || 
+                 stripos($lastAssistantMessage, 'add another') !== false)) {
+                if (stripos($lowerMessage, 'yes') !== false || stripos($lowerMessage, 'y') !== false) {
+                    $currentExperience['has_more_experience'] = true;
+                    // Increment index for next experience
+                    $collectedData['current_experience_index'] = $currentIndex + 1;
+                } elseif (stripos($lowerMessage, 'no') !== false || stripos($lowerMessage, 'n') !== false) {
+                    $currentExperience['has_more_experience'] = false;
+                    // Mark work experience collection as complete
+                    $collectedData['work_experience_complete'] = true;
+                }
+            }
+            
+            // Update the experience back to the array
+            $collectedData['work_experiences'][$currentIndex] = $currentExperience;
         }
 
         // Basic skills are now merged with keyskills - no separate extraction needed
@@ -748,21 +893,96 @@ IMPORTANT:
     {
         $missing = [];
         $hasPreviousWork = $collectedData['has_previous_work'] ?? null;
+        $highestEducation = $collectedData['highest_education'] ?? null;
+
+        // Education detail fields - only required if highest_education is bachelor, masters, or doctorate
+        $educationDetailFields = ['education_degree', 'education_university', 'education_year', 'education_country'];
+        $requiresEducationDetails = in_array($highestEducation, ['bachelor', 'masters', 'doctorate']);
 
         foreach (self::REQUIRED_FIELDS as $field) {
-            // Skip previous_employer and country_of_experience if has_previous_work is false
-            if ($field === 'previous_employer' || $field === 'country_of_experience') {
-                if ($hasPreviousWork === false) {
-                    continue; // Skip these fields if user has no previous work
-                }
-            }
-
             if (!isset($collectedData[$field]) || 
                 $collectedData[$field] === null || 
                 $collectedData[$field] === '' ||
                 (is_array($collectedData[$field]) && empty($collectedData[$field]))
             ) {
                 $missing[] = $field;
+            }
+        }
+
+        // Handle work experiences dynamically (only if has_previous_work is true)
+        if ($hasPreviousWork === true && (!isset($collectedData['work_experience_complete']) || !$collectedData['work_experience_complete'])) {
+            $workExperiences = $collectedData['work_experiences'] ?? [];
+            $currentIndex = $collectedData['current_experience_index'] ?? 0;
+            $currentExperience = $workExperiences[$currentIndex] ?? [];
+            
+            // Required fields for each work experience
+            $requiredExperienceFields = ['employer', 'country', 'job_title', 'responsibilities', 'from_date', 'to_date'];
+            
+            // Check which fields are missing for current experience
+            $allFieldsCollected = true;
+            foreach ($requiredExperienceFields as $expField) {
+                if (empty($currentExperience[$expField])) {
+                    $allFieldsCollected = false;
+                    break;
+                }
+            }
+            
+            // If there are missing fields, add work_experience to missing array
+            if (!$allFieldsCollected) {
+                $hasPreviousWorkIndex = array_search('has_previous_work', $missing);
+                if ($hasPreviousWorkIndex !== false && !in_array('work_experience', $missing)) {
+                    array_splice($missing, $hasPreviousWorkIndex + 1, 0, 'work_experience');
+                } elseif (!in_array('work_experience', $missing)) {
+                    $missing[] = 'work_experience';
+                }
+            } else {
+                // All fields collected for current experience, check if user wants to add another
+                if (!isset($currentExperience['has_more_experience'])) {
+                    if (!in_array('work_experience_more', $missing)) {
+                        $workExpIndex = array_search('work_experience', $missing);
+                        $hasPreviousWorkIndex = array_search('has_previous_work', $missing);
+                        $insertPos = ($workExpIndex !== false) ? $workExpIndex + 1 : (($hasPreviousWorkIndex !== false) ? $hasPreviousWorkIndex + 1 : count($missing));
+                        array_splice($missing, $insertPos, 0, 'work_experience_more');
+                    }
+                } elseif ($currentExperience['has_more_experience'] === true) {
+                    // User wants to add another, check next experience
+                    $nextExperience = $workExperiences[$currentIndex + 1] ?? [];
+                    $nextAllFieldsCollected = true;
+                    foreach ($requiredExperienceFields as $expField) {
+                        if (empty($nextExperience[$expField])) {
+                            $nextAllFieldsCollected = false;
+                            break;
+                        }
+                    }
+                    if (!$nextAllFieldsCollected && !in_array('work_experience', $missing)) {
+                        $hasPreviousWorkIndex = array_search('has_previous_work', $missing);
+                        $insertPos = ($hasPreviousWorkIndex !== false) ? $hasPreviousWorkIndex + 1 : count($missing);
+                        array_splice($missing, $insertPos, 0, 'work_experience');
+                    }
+                }
+                // If has_more_experience is false, work_experience_complete should be set by extractDataFromMessage
+            }
+        }
+
+        // Add education detail fields if highest_education is collected and requires details
+        // Only add these after highest_education is already collected (not when it's still missing)
+        if ($requiresEducationDetails && !empty($highestEducation) && !in_array('highest_education', $missing)) {
+            foreach ($educationDetailFields as $field) {
+                if (!isset($collectedData[$field]) || 
+                    $collectedData[$field] === null || 
+                    $collectedData[$field] === '' ||
+                    (is_array($collectedData[$field]) && empty($collectedData[$field]))
+                ) {
+                    if (!in_array($field, $missing)) {
+                        // Insert before trade_category to maintain flow
+                        $tradeCategoryPos = array_search('trade_category', $missing);
+                        if ($tradeCategoryPos !== false) {
+                            array_splice($missing, $tradeCategoryPos, 0, $field);
+                        } else {
+                            $missing[] = $field;
+                        }
+                    }
+                }
             }
         }
 
@@ -846,12 +1066,13 @@ Let's start! What is your full name? (First name and last name)";
 
         $nextField = $missingFields[0];
         $hasPreviousWork = $collectedData['has_previous_work'] ?? null;
+        $highestEducation = $collectedData['highest_education'] ?? null;
         
-        // Skip previous_employer and country_of_experience if has_previous_work is false
-        if ($nextField === 'previous_employer' || $nextField === 'country_of_experience') {
+        // Handle work experience fields dynamically
+        if ($nextField === 'work_experience') {
             if ($hasPreviousWork === false) {
-                // Remove these fields from missing fields and get next field
-                $missingFields = array_filter($missingFields, fn($f) => $f !== 'previous_employer' && $f !== 'country_of_experience');
+                // Skip work experience if user has no previous work
+                $missingFields = array_filter($missingFields, fn($f) => $f !== 'work_experience' && $f !== 'work_experience_more');
                 if (empty($missingFields)) {
                     return [
                         'message' => 'Perfect! 🎉 I\'ve collected all the necessary information. Your profile will be updated shortly.',
@@ -859,7 +1080,62 @@ Let's start! What is your full name? (First name and last name)";
                     ];
                 }
                 $nextField = $missingFields[0];
+            } else {
+                // Determine which work experience field to ask next
+                $workExperiences = $collectedData['work_experiences'] ?? [];
+                $currentIndex = $collectedData['current_experience_index'] ?? 0;
+                $currentExperience = $workExperiences[$currentIndex] ?? [];
+                
+                if (empty($currentExperience['employer'])) {
+                    return [
+                        'message' => 'Thank you! What was the name of your previous employer/company?',
+                        'completed' => false,
+                    ];
+                } elseif (empty($currentExperience['country'])) {
+                    return [
+                        'message' => 'Thank you for that! Now, could you please tell me the country where you gained your work experience?',
+                        'completed' => false,
+                    ];
+                } elseif (empty($currentExperience['responsibilities'])) {
+                    return [
+                        'message' => 'What were your main responsibilities / achievements?',
+                        'completed' => false,
+                    ];
+                } elseif (empty($currentExperience['job_title'])) {
+                    return [
+                        'message' => 'What was your job title?',
+                        'completed' => false,
+                    ];
+                } elseif (empty($currentExperience['from_date']) || empty($currentExperience['to_date'])) {
+                    return [
+                        'message' => 'What was the duration of this job? Please provide the dates in format: From YYYY-MM to YYYY-MM (e.g., From 2020-01 to 2022-12)',
+                        'completed' => false,
+                    ];
+                } else {
+                    // All fields collected, ask if they want to add another
+                    $nextField = 'work_experience_more';
+                }
             }
+        }
+        
+        if ($nextField === 'work_experience_more') {
+            return [
+                'message' => 'Do you want to add another experience? (Please answer yes or no)',
+                'completed' => false,
+            ];
+        }
+
+        // Skip education detail fields if highest_education is basic
+        $educationDetailFields = ['education_degree', 'education_university', 'education_year', 'education_country'];
+        if ($highestEducation === 'basic' && in_array($nextField, $educationDetailFields)) {
+            $missingFields = array_filter($missingFields, fn($f) => !in_array($f, $educationDetailFields));
+            if (empty($missingFields)) {
+                return [
+                    'message' => 'Perfect! 🎉 I\'ve collected all the necessary information. Your profile will be updated shortly.',
+                    'completed' => true,
+                ];
+            }
+            $nextField = $missingFields[0];
         }
         
         $questions = [
@@ -870,14 +1146,18 @@ Let's start! What is your full name? (First name and last name)";
             'nationality' => 'What is your nationality?',
             'current_country' => 'Now, in which country are you currently located?',
             'birth_date' => 'What is your date of birth? (Format: YYYY-MM-DD, e.g., 1990-05-15)',
-            'marital_status' => 'What is your marital status? (single, married, divorced, or widowed)',
+            //'marital_status' => 'What is your marital status? (single, married, divorced, or widowed)',
             // Passport questions removed as requested
-            'highest_education' => 'Now, could you tell me your highest education level? Is it basic, bachelor, masters, or doctorate?',
+            'highest_education' => 'Next, could you please tell me your highest education level? Your options are: basic, bachelor, masters, or doctorate.',
+            'education_degree' => 'What is the Degree / Qualification you obtained?',
+            'education_university' => 'What is the name of the University / Institute where you studied?',
+            'education_year' => 'In which year did you complete your degree? (Please provide the year, e.g., 2020)',
+            'education_country' => 'In which country did you complete your education?',
             'trade_category' => 'Now, let\'s move on to your job information. What is your trade or category? For example, are you a worker, assistant, cleaner, loader, or do you have another title?',
             'experience' => 'How many years of experience do you have? (Please provide a number)',
             'has_previous_work' => 'Have you worked before? (Please answer yes or no)',
-            'previous_employer' => 'What is the name of your previous employer/company?',
-            'country_of_experience' => 'In which country did you gain your work experience?',
+            'work_experience' => 'Thank you! What was the name of your previous employer/company?',
+            'work_experience_more' => 'Do you want to add another experience? (Please answer yes or no)',
             'keyskills' => 'Thank you! Now, let\'s move on to your skills. Please list at least 3 to 5 skills you have, separated by commas. For example: driving, loading/unloading, customer service, cleaning, or any other relevant skills.',
             'working_hours_ability' => 'Can you work long hours? (Please answer yes or no)',
             'overtime_acceptance' => 'Do you accept overtime work? (Please answer yes or no)',

@@ -1566,10 +1566,30 @@ export class MultiStepRegisterComponent implements OnInit, OnDestroy {
     });
   }
 
+  /**
+   * Convert profession label to enum value for backend
+   */
+  private convertProfessionLabelToValue(professionLabel: string): string {
+    if (!professionLabel) return '';
+    
+    // Find the profession by label
+    const profession = this.professions.find(
+      p => p.label.toLowerCase() === professionLabel.toLowerCase()
+    );
+    
+    // If found, return the enum value; otherwise return the label (custom profession)
+    return profession ? profession.value : professionLabel;
+  }
+
   private saveCurrentStepData(): void {
     switch (this.currentStep()) {
       case 1:
-        this.registrationData = { ...this.registrationData, ...this.step1Form.value };
+        const step1Data = { ...this.step1Form.value };
+        // Convert profession label to enum value if it's a label
+        if (step1Data.profession) {
+          step1Data.profession = this.convertProfessionLabelToValue(step1Data.profession);
+        }
+        this.registrationData = { ...this.registrationData, ...step1Data };
         break;
       case 2:
         this.registrationData = { ...this.registrationData, ...this.step2Form.value };
@@ -1685,7 +1705,7 @@ export class MultiStepRegisterComponent implements OnInit, OnDestroy {
       // Personal information
       nationality: this.registrationData.nationality!,
       currentCountry: this.registrationData.currentCountry!,
-      profession: this.registrationData.profession!,
+      profession: this.convertProfessionLabelToValue(this.registrationData.profession!),
       experience: this.registrationData.experience || 0,
       has_driver_license: this.registrationData.has_driver_license,
       keyskills: this.registrationData.keyskills || [],
@@ -1755,6 +1775,12 @@ export class MultiStepRegisterComponent implements OnInit, OnDestroy {
 
   getProgressPercentage(): number {
     return Math.round((this.currentStep() / this.totalSteps) * 100);
+  }
+
+  hasFieldValue(form: FormGroup | any, fieldName: string): boolean {
+    const control = form.get ? form.get(fieldName) : form;
+    const value = control?.value;
+    return value !== null && value !== undefined && value !== '';
   }
 
   isFieldInvalid(form: FormGroup | any, fieldName: string): boolean {
@@ -1926,7 +1952,7 @@ export class MultiStepRegisterComponent implements OnInit, OnDestroy {
       
       // Required fields from Step 1
       nationality: this.registrationData.nationality!,
-      profession: this.registrationData.profession!,
+      profession: this.convertProfessionLabelToValue(this.registrationData.profession!),
       experience: this.registrationData.experience || 0,
       has_driver_license: this.registrationData.has_driver_license,
       

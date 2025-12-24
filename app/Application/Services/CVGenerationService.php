@@ -62,9 +62,9 @@ class CVGenerationService
         * { margin: 0; padding: 0; box-sizing: border-box; }
         body {
             font-family: "DejaVu Sans", Arial, sans-serif;
-            font-size: 12px;
-            line-height: 1.6;
-            color: #333;
+            font-size: 11px;
+            line-height: 1.5;
+            color: #000;
             padding: 20px;
             background: #fff;
         }
@@ -73,71 +73,118 @@ class CVGenerationService
             margin: 0 auto;
             background: #fff;
         }
-        .header {
+        .cv-title {
             text-align: center;
-            border-bottom: 3px solid #2563eb;
-            padding-bottom: 20px;
-            margin-bottom: 30px;
-        }
-        .header h1 {
-            color: #2563eb;
-            font-size: 28px;
-            margin-bottom: 10px;
-        }
-        .header .contact-info {
-            font-size: 11px;
-            color: #666;
-            margin-top: 10px;
+            font-size: 18px;
+            font-weight: bold;
+            margin-bottom: 20px;
+            text-decoration: underline;
         }
         .section {
-            margin-bottom: 25px;
+            margin-bottom: 20px;
             page-break-inside: avoid;
         }
         .section-title {
-            background: #2563eb;
-            color: white;
-            padding: 8px 15px;
-            font-size: 16px;
+            font-size: 13px;
             font-weight: bold;
-            margin-bottom: 15px;
-            border-radius: 4px;
+            margin-bottom: 10px;
+            text-decoration: underline;
         }
         .section-content {
-            padding: 0 15px;
+            padding-left: 5px;
         }
-        .info-row {
-            display: flex;
-            margin-bottom: 10px;
-            padding: 8px 0;
-            border-bottom: 1px solid #e5e7eb;
+        .personal-info-row {
+            display: table;
+            width: 100%;
+            margin-bottom: 8px;
+        }
+        .personal-info-left {
+            display: table-cell;
+            width: 50%;
+            vertical-align: top;
+        }
+        .personal-info-right {
+            display: table-cell;
+            width: 50%;
+            vertical-align: top;
+            text-align: right;
+        }
+        .info-line {
+            margin-bottom: 5px;
         }
         .info-label {
             font-weight: bold;
-            width: 200px;
-            color: #374151;
+            display: inline;
         }
         .info-value {
-            flex: 1;
-            color: #1f2937;
+            display: inline;
+            margin-left: 5px;
         }
-        .skills-list, .languages-list {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 8px;
+        .separator {
+            margin: 0 10px;
+            color: #333;
         }
-        .skill-tag, .language-tag {
-            background: #e0e7ff;
-            color: #3730a3;
-            padding: 4px 12px;
-            border-radius: 12px;
-            font-size: 11px;
+        .summary-text {
+            margin-top: 5px;
+            text-align: justify;
         }
-        .two-column {
-            display: flex;
-            gap: 20px;
+        .skills-list {
+            margin-top: 5px;
         }
-        .column {
-            flex: 1;
+        .skill-item {
+            margin-bottom: 3px;
+            margin-left: 15px;
+        }
+        .skill-item:before {
+            content: "• ";
+            margin-right: 5px;
+        }
+        .experience-item {
+            margin-bottom: 15px;
+        }
+        .experience-header {
+            margin-bottom: 5px;
+            line-height: 1.8;
+        }
+        .experience-company {
+            display: inline;
+        }
+        .experience-job-title {
+            display: inline;
+            margin-left: 10px;
+        }
+        .experience-period {
+            display: inline;
+            margin-left: 10px;
+        }
+        .responsibilities {
+            margin-top: 5px;
+            margin-left: 15px;
+        }
+        .responsibility-item {
+            margin-bottom: 3px;
+        }
+        .responsibility-item:before {
+            content: "• ";
+            margin-right: 5px;
+        }
+        .education-row {
+            margin-bottom: 5px;
+        }
+        .education-degree {
+            display: inline;
+            font-weight: bold;
+        }
+        .blank-line {
+            height: 15px;
+            margin-bottom: 5px;
+            border-bottom: 1px solid #ddd;
+        }
+        .languages-row {
+            margin-bottom: 5px;
+        }
+        .availability-row {
+            margin-bottom: 5px;
         }
         @media print {
             body { padding: 10px; }
@@ -147,27 +194,33 @@ class CVGenerationService
 </head>
 <body>
     <div class="cv-container">
-        <div class="header">
-            <h1>' . htmlspecialchars(($data['first_name'] ?? '') . ' ' . ($data['last_name'] ?? '')) . '</h1>
-            <div class="contact-info">
-                ' . $this->formatContactInfo($data) . '
-            </div>
-        </div>';
 
         // Personal Information Section
         $html .= $this->generatePersonalInfoSection($data);
 
-        // Job Information Section
-        $html .= $this->generateJobInfoSection($data);
+        // Professional Summary Section
+        $html .= $this->generateProfessionalSummarySection($data);
 
-        // Work Details Section
-        $html .= $this->generateWorkDetailsSection($data);
+        // Core Skills Section
+        $html .= $this->generateCoreSkillsSection($data);
 
-        // Skills Section
-        $html .= $this->generateSkillsSection($data);
+        // Professional Experience Section
+        $html .= $this->generateProfessionalExperienceSection($data);
+
+        // Education Section
+        $html .= $this->generateEducationSection($data);
+
+        // Certifications & Licenses Section
+        $html .= $this->generateCertificationsSection($data);
+
+        // Technical Skills Section
+        $html .= $this->generateTechnicalSkillsSection($data);
 
         // Languages Section
         $html .= $this->generateLanguagesSection($data);
+
+        // Availability Section
+        $html .= $this->generateAvailabilitySection($data);
 
         $html .= '
     </div>
@@ -175,29 +228,6 @@ class CVGenerationService
 </html>';
 
         return $html;
-    }
-
-    /**
-     * Format contact information
-     */
-    private function formatContactInfo(array $data): string
-    {
-        $info = [];
-        
-        if (!empty($data['phone_number'])) {
-            $phone = ($data['phone_country_code'] ?? '') . ' ' . $data['phone_number'];
-            $info[] = '📱 ' . htmlspecialchars($phone);
-        }
-        
-        if (!empty($data['current_country'])) {
-            $info[] = '📍 ' . htmlspecialchars($data['current_country']);
-        }
-        
-        if (!empty($data['nationality'])) {
-            $info[] = '🌍 ' . htmlspecialchars($data['nationality']);
-        }
-
-        return implode(' | ', $info);
     }
 
     /**
@@ -209,112 +239,283 @@ class CVGenerationService
             <div class="section-title">Personal Information</div>
             <div class="section-content">';
 
-        $fields = [
-            'Full Name' => ($data['first_name'] ?? '') . ' ' . ($data['last_name'] ?? ''),
-            'Nationality' => $data['nationality'] ?? '',
-            'Date of Birth' => $data['birth_date'] ?? '',
-            'Marital Status' => $this->formatMaritalStatus($data['marital_status'] ?? ''),
-            // Passport fields removed as requested
-            'Current Location' => $data['current_country'] ?? '',
-            'Contact Number' => ($data['phone_country_code'] ?? '') . ' ' . ($data['phone_number'] ?? ''),
-        ];
+        $fullName = trim(($data['first_name'] ?? '') . ' ' . ($data['last_name'] ?? ''));
+        $mobile = trim(($data['phone_country_code'] ?? '') . ' ' . ($data['phone_number'] ?? ''));
+        $location = $data['current_country'] ?? '';
+        $jobTitle = $data['trade_category'] ?? '';
+        $email = ''; // Email is not collected in chatbot, but we'll leave space for it
+        $visaStatus = $data['visa_type'] ?? '';
 
-        foreach ($fields as $label => $value) {
-            if (!empty($value)) {
-                $html .= '<div class="info-row">
-                    <div class="info-label">' . htmlspecialchars($label) . ':</div>
-                    <div class="info-value">' . htmlspecialchars($value) . '</div>
-                </div>';
-            }
-        }
+        // First row: Full Name (left) | Job Title (right)
+        $html .= '<div class="personal-info-row">
+            <div class="personal-info-left">
+                <div class="info-line">
+                    <span class="info-label">Full Name:</span>
+                    <span class="info-value">' . htmlspecialchars($fullName) . '</span>
+                </div>
+            </div>
+            <div class="personal-info-right">
+                <div class="info-line">
+                    <span class="info-label">Job Title:</span>
+                    <span class="info-value">' . htmlspecialchars($jobTitle) . '</span>
+                </div>
+            </div>
+        </div>';
 
-        $html .= '</div></div>';
-        return $html;
-    }
+        // Second row: Mobile (left) | Email (right)
+        $html .= '<div class="personal-info-row">
+            <div class="personal-info-left">
+                <div class="info-line">
+                    <span class="info-label">Mobile:</span>
+                    <span class="info-value">' . htmlspecialchars($mobile) . '</span>
+                </div>
+            </div>
+            <div class="personal-info-right">
+                <div class="info-line">
+                    <span class="info-label">Email:</span>
+                    <span class="info-value">' . htmlspecialchars($email) . '</span>
+                </div>
+            </div>
+        </div>';
 
-    /**
-     * Generate Job Information Section
-     */
-    private function generateJobInfoSection(array $data): string
-    {
-        $html = '<div class="section">
-            <div class="section-title">Job Information</div>
-            <div class="section-content">';
-
-        $fields = [
-            'Trade / Category' => $data['trade_category'] ?? '',
-            'Years of Experience' => ($data['experience'] ?? '') . ' years',
-            'Previous Employer' => $data['previous_employer'] ?? ($data['has_previous_work'] ? 'N/A' : 'No previous work'),
-            'Country of Experience' => $data['country_of_experience'] ?? '',
-        ];
-
-        foreach ($fields as $label => $value) {
-            if (!empty($value)) {
-                $html .= '<div class="info-row">
-                    <div class="info-label">' . htmlspecialchars($label) . ':</div>
-                    <div class="info-value">' . htmlspecialchars($value) . '</div>
-                </div>';
-            }
-        }
-
-        // Skills are rendered only in the dedicated Skills section to avoid duplicates
-
-        $html .= '</div></div>';
-        return $html;
-    }
-
-    /**
-     * Generate Work Details Section
-     */
-    private function generateWorkDetailsSection(array $data): string
-    {
-        $html = '<div class="section">
-            <div class="section-title">Work Details</div>
-            <div class="section-content">';
-
-        $fields = [
-            'Working Hours Ability' => $this->formatBoolean($data['working_hours_ability'] ?? null),
-            'Overtime Acceptance' => $this->formatBoolean($data['overtime_acceptance'] ?? null),
-            'Accommodation Provided' => $this->formatAccommodation($data['accommodation_provided'] ?? ''),
-            'Food Provided' => $this->formatFood($data['food_provided'] ?? ''),
-            'Driving License' => $this->formatBoolean($data['has_driver_license'] ?? null),
-            'Visa Type' => $data['visa_type'] ?? '',
-            'Can Join Within 30 Days' => $this->formatBoolean($data['can_join_within_30_days'] ?? null),
-            'Expected Salary (AED)' => !empty($data['expected_salary']) ? number_format($data['expected_salary']) . ' AED' : '',
-        ];
-
-        foreach ($fields as $label => $value) {
-            if (!empty($value) || $value === 'No') {
-                $html .= '<div class="info-row">
-                    <div class="info-label">' . htmlspecialchars($label) . ':</div>
-                    <div class="info-value">' . htmlspecialchars($value) . '</div>
-                </div>';
-            }
-        }
+        // Third row: Location (left) | Visa Status (right)
+        $html .= '<div class="personal-info-row">
+            <div class="personal-info-left">
+                <div class="info-line">
+                    <span class="info-label">Location:</span>
+                    <span class="info-value">' . htmlspecialchars($location) . '</span>
+                </div>
+            </div>
+            <div class="personal-info-right">
+                <div class="info-line">
+                    <span class="info-label">Visa Status:</span>
+                    <span class="info-value">' . htmlspecialchars($this->formatVisaStatus($visaStatus)) . '</span>
+                </div>
+            </div>
+        </div>';
 
         $html .= '</div></div>';
         return $html;
     }
 
     /**
-     * Generate Skills Section
+     * Generate Professional Summary Section
      */
-    private function generateSkillsSection(array $data): string
+    private function generateProfessionalSummarySection(array $data): string
     {
-        if (empty($data['keyskills']) && empty($data['basic_skills'])) {
-            return '';
+        $html = '<div class="section">
+            <div class="section-title">Professional Summary</div>
+            <div class="section-content">
+                <div class="summary-text">';
+
+        // Create a professional summary from available data
+        $summaryParts = [];
+        
+        if (!empty($data['trade_category'])) {
+            $summaryParts[] = 'Experienced ' . htmlspecialchars($data['trade_category']);
+        }
+        
+        if (!empty($data['experience'])) {
+            $summaryParts[] = 'with ' . $data['experience'] . ' years of experience';
+        }
+        
+        if (!empty($data['current_country'])) {
+            $summaryParts[] = 'currently based in ' . htmlspecialchars($data['current_country']);
         }
 
+        $summary = !empty($summaryParts) ? implode(' ', $summaryParts) . '.' : '';
+        $html .= htmlspecialchars($summary);
+
+        $html .= '</div></div></div>';
+        return $html;
+    }
+
+    /**
+     * Generate Core Skills Section
+     */
+    private function generateCoreSkillsSection(array $data): string
+    {
         $html = '<div class="section">
-            <div class="section-title">Skills</div>
+            <div class="section-title">Core Skills</div>
             <div class="section-content">
                 <div class="skills-list">';
 
-        // Use keyskills (which now includes all skills)
         $skills = $data['keyskills'] ?? [];
+        
+        if (!empty($skills)) {
+            foreach ($skills as $skill) {
+                $html .= '<div class="skill-item">' . htmlspecialchars($skill) . '</div>';
+            }
+        }
 
-        foreach ($skills as $skill) {
-            $html .= '<span class="skill-tag">' . htmlspecialchars($skill) . '</span>';
+        $html .= '</div></div></div>';
+        return $html;
+    }
+
+    /**
+     * Generate Professional Experience Section
+     */
+    private function generateProfessionalExperienceSection(array $data): string
+    {
+        $html = '<div class="section">
+            <div class="section-title">Professional Experience</div>
+            <div class="section-content">';
+
+        $workExperiences = $data['work_experiences'] ?? [];
+        
+        // If we have work experiences array, use it
+        if (!empty($workExperiences) && is_array($workExperiences)) {
+            foreach ($workExperiences as $index => $exp) {
+                if ($index === 0) {
+                    // First experience goes in "Professional Experience"
+                    $html .= $this->formatExperienceItem($exp, false);
+                } else {
+                    // Additional experiences go in "Previous Experience" section
+                }
+            }
+        }
+
+        $html .= '</div></div>';
+
+        // Previous Experience Section (if any additional experiences)
+        if (!empty($workExperiences) && count($workExperiences) > 1) {
+            $html .= '<div class="section">
+                <div class="section-title"><em>Previous Experience (if any)</em></div>
+                <div class="section-content">';
+            
+            for ($i = 1; $i < count($workExperiences); $i++) {
+                $html .= $this->formatExperienceItem($workExperiences[$i], true);
+            }
+            
+            $html .= '</div></div>';
+        }
+
+        return $html;
+    }
+
+    /**
+     * Format a single experience item
+     */
+    private function formatExperienceItem(array $exp, bool $isPrevious = false): string
+    {
+        $html = '<div class="experience-item">';
+        
+        $companyName = $exp['employer'] ?? '';
+        $jobTitle = $exp['job_title'] ?? '';
+        $fromDate = $exp['from_date'] ?? '';
+        $toDate = $exp['to_date'] ?? '';
+        $responsibilities = $exp['responsibilities'] ?? '';
+
+        // Experience header: Company Name | Job Title | From – To
+        $html .= '<div class="experience-header">';
+        $html .= '<span class="experience-company">Company Name: ' . htmlspecialchars($companyName) . '</span>';
+        
+        if (!empty($jobTitle)) {
+            $html .= '<span class="experience-job-title">| Job Title: ' . htmlspecialchars($jobTitle) . '</span>';
+        }
+        
+        if (!empty($fromDate) && !empty($toDate)) {
+            $html .= '<span class="experience-period">| From – To: ' . htmlspecialchars($fromDate) . ' to ' . htmlspecialchars($toDate) . '</span>';
+        }
+        
+        $html .= '</div>';
+
+        // Responsibilities
+        if (!empty($responsibilities)) {
+            $html .= '<div class="responsibilities">';
+            if ($isPrevious) {
+                $html .= '<div><strong>Responsibilities / Achievements:</strong></div>';
+            } else {
+                $html .= '<div><strong>Main Responsibilities / Achievements:</strong></div>';
+            }
+            
+            // Split responsibilities by newlines or bullet points
+            $responsibilityList = preg_split('/[\n\r•\-]+/', $responsibilities, -1, PREG_SPLIT_NO_EMPTY);
+            
+            foreach ($responsibilityList as $resp) {
+                $resp = trim($resp);
+                if (!empty($resp)) {
+                    $html .= '<div class="responsibility-item">' . htmlspecialchars($resp) . '</div>';
+                }
+            }
+            
+            $html .= '</div>';
+        }
+
+        $html .= '</div>';
+        return $html;
+    }
+
+    /**
+     * Generate Education Section
+     */
+    private function generateEducationSection(array $data): string
+    {
+        $html = '<div class="section">
+            <div class="section-title">Education</div>
+            <div class="section-content">
+                <div class="education-row">';
+
+        $degree = $data['education_degree'] ?? '';
+        $university = $data['education_university'] ?? '';
+        $year = $data['education_year'] ?? '';
+
+        if (!empty($degree) || !empty($university) || !empty($year)) {
+            $html .= '<span class="education-degree">Degree / Qualification: ' . htmlspecialchars($degree) . '</span>';
+            
+            if (!empty($university)) {
+                $html .= '<span class="separator">|</span>';
+                $html .= '<span>University / Institute: ' . htmlspecialchars($university) . '</span>';
+            }
+            
+            if (!empty($year)) {
+                $html .= '<span class="separator">|</span>';
+                $html .= '<span>Year: ' . htmlspecialchars($year) . '</span>';
+            }
+        } else {
+            // Show blank lines if no education data
+            $html .= '<div class="blank-line"></div>';
+        }
+
+        $html .= '</div></div></div>';
+        return $html;
+    }
+
+    /**
+     * Generate Certifications & Licenses Section
+     */
+    private function generateCertificationsSection(array $data): string
+    {
+        $html = '<div class="section">
+            <div class="section-title">Certifications & Licenses</div>
+            <div class="section-content">';
+
+        // Show blank lines for certifications (not collected in chatbot)
+        for ($i = 0; $i < 3; $i++) {
+            $html .= '<div class="blank-line"></div>';
+        }
+
+        $html .= '</div></div>';
+        return $html;
+    }
+
+    /**
+     * Generate Technical Skills Section
+     */
+    private function generateTechnicalSkillsSection(array $data): string
+    {
+        $html = '<div class="section">
+            <div class="section-title">Technical Skills</div>
+            <div class="section-content">
+                <div class="skills-list">';
+
+        // Use keyskills as technical skills (same as core skills in this case)
+        $skills = $data['keyskills'] ?? [];
+        
+        if (!empty($skills)) {
+            foreach ($skills as $skill) {
+                $html .= '<div class="skill-item">' . htmlspecialchars($skill) . '</div>';
+            }
         }
 
         $html .= '</div></div></div>';
@@ -326,20 +527,74 @@ class CVGenerationService
      */
     private function generateLanguagesSection(array $data): string
     {
-        if (empty($data['languages']) || !is_array($data['languages'])) {
-            return '';
-        }
-
         $html = '<div class="section">
             <div class="section-title">Languages</div>
-            <div class="section-content">
-                <div class="languages-list">';
+            <div class="section-content">';
 
-        foreach ($data['languages'] as $language) {
-            $html .= '<span class="language-tag">' . htmlspecialchars($language) . '</span>';
+        $languages = $data['languages'] ?? [];
+        
+        // Extract Arabic, English, and Other from languages array
+        $arabic = '';
+        $english = '';
+        $other = [];
+
+        if (!empty($languages) && is_array($languages)) {
+            foreach ($languages as $lang) {
+                $langLower = strtolower($lang);
+                if (strpos($langLower, 'arabic') !== false) {
+                    $arabic = $lang;
+                } elseif (strpos($langLower, 'english') !== false) {
+                    $english = $lang;
+                } else {
+                    $other[] = $lang;
+                }
+            }
         }
 
-        $html .= '</div></div></div>';
+        $html .= '<div class="languages-row">';
+        $html .= '<span class="info-label">Arabic:</span>';
+        $html .= '<span class="info-value">' . htmlspecialchars($arabic) . '</span>';
+        $html .= '</div>';
+
+        $html .= '<div class="languages-row">';
+        $html .= '<span class="info-label">English:</span>';
+        $html .= '<span class="info-value">' . htmlspecialchars($english) . '</span>';
+        $html .= '</div>';
+
+        $html .= '<div class="languages-row">';
+        $html .= '<span class="info-label">Other:</span>';
+        $html .= '<span class="info-value">' . htmlspecialchars(implode(', ', $other)) . '</span>';
+        $html .= '</div>';
+
+        $html .= '</div></div>';
+        return $html;
+    }
+
+    /**
+     * Generate Availability Section
+     */
+    private function generateAvailabilitySection(array $data): string
+    {
+        $html = '<div class="section">
+            <div class="section-title">Availability</div>
+            <div class="section-content">';
+
+        $availableToJoin = $this->formatBoolean($data['can_join_within_30_days'] ?? null);
+        $expectedSalary = !empty($data['expected_salary']) ? number_format($data['expected_salary']) . ' AED' : '';
+        $acceptAccommodation = $this->formatAccommodation($data['accommodation_provided'] ?? '');
+
+        $html .= '<div class="availability-row">';
+        $html .= '<span class="info-label">Available to Join:</span>';
+        $html .= '<span class="info-value">' . htmlspecialchars($availableToJoin) . '</span>';
+        $html .= '<span class="separator">|</span>';
+        $html .= '<span class="info-label">Expected Salary:</span>';
+        $html .= '<span class="info-value">' . htmlspecialchars($expectedSalary) . '</span>';
+        $html .= '<span class="separator">|</span>';
+        $html .= '<span class="info-label">Accept Accommodation:</span>';
+        $html .= '<span class="info-value">' . htmlspecialchars($acceptAccommodation) . '</span>';
+        $html .= '</div>';
+
+        $html .= '</div></div>';
         return $html;
     }
 
@@ -390,6 +645,17 @@ class CVGenerationService
             return 'From Company';
         } elseif ($value === 'not_required') {
             return 'Not Required';
+        }
+        return ucfirst($value);
+    }
+
+    /**
+     * Format visa status
+     */
+    private function formatVisaStatus(string $value): string
+    {
+        if (empty($value) || $value === 'n/a' || $value === 'N/A') {
+            return 'N/A';
         }
         return ucfirst($value);
     }
