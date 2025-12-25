@@ -106,6 +106,113 @@
   }
 }
 
+// Vision and Mission Section
+.vision-mission-section {
+  padding: 5rem 0;
+  background: linear-gradient(135deg, rgba(196, 167, 106, 0.05) 0%, rgba(196, 167, 106, 0.02) 100%);
+}
+
+:host-context(.dark) .vision-mission-section {
+  background: linear-gradient(135deg, rgba(196, 167, 106, 0.08) 0%, rgba(196, 167, 106, 0.04) 100%);
+}
+
+.vision-mission-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+  gap: 2rem;
+  max-width: 1200px;
+  margin: 0 auto;
+
+  @media (max-width: 768px) {
+    grid-template-columns: 1fr;
+    gap: 1.5rem;
+  }
+}
+
+.vision-mission-card {
+  background: var(--aman-surface-ground);
+  border-radius: 20px;
+  padding: 3rem;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
+  border: 2px solid transparent;
+  transition: all 0.3s ease;
+
+  &:hover {
+    transform: translateY(-8px);
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+  }
+
+  @media (max-width: 768px) {
+    padding: 2rem;
+  }
+}
+
+.vision-card {
+  border-color: rgba(196, 167, 106, 0.2);
+
+  &:hover {
+    border-color: #c4a76a;
+  }
+
+  .card-icon {
+    background: linear-gradient(135deg, #c4a76a 0%, #b89658 100%);
+  }
+}
+
+.mission-card {
+  border-color: rgba(59, 130, 246, 0.2);
+
+  &:hover {
+    border-color: #3b82f6;
+  }
+
+  .card-icon {
+    background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
+  }
+}
+
+.vision-mission-card .card-header {
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+  margin-bottom: 2rem;
+  padding-bottom: 1.5rem;
+  border-bottom: 2px solid var(--aman-border-color);
+}
+
+.vision-mission-card .card-icon {
+  width: 60px;
+  height: 60px;
+  border-radius: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+
+  i {
+    font-size: 2rem;
+    color: white;
+  }
+}
+
+.vision-mission-card .card-title {
+  font-size: 1.75rem;
+  font-weight: 800;
+  color: var(--aman-text-color);
+  margin: 0;
+  letter-spacing: 0.5px;
+}
+
+.vision-mission-card .card-content {
+  .card-text {
+    font-size: 1.125rem;
+    line-height: 1.9;
+    color: var(--aman-text-color-secondary);
+    margin: 0;
+    text-align: justify;
+  }
+}
+
 // Why Unique Section
 .why-unique-section {
   padding: 5rem 0;
@@ -186,7 +293,7 @@
 }
 
 .why-jobseekers-section {
-  background: linear-gradient(135deg, rgba(59, 130, 246, 0.05) 0%, rgba(37, 99, 235, 0.02) 100%);
+  background: linear-gradient(135deg, rgba(196, 167, 106, 0.05) 0%, rgba(196, 167, 106, 0.02) 100%);
 }
 
 :host-context(.dark) .why-employers-section {
@@ -194,7 +301,7 @@
 }
 
 :host-context(.dark) .why-jobseekers-section {
-  background: linear-gradient(135deg, rgba(59, 130, 246, 0.08) 0%, rgba(37, 99, 235, 0.04) 100%);
+  background: linear-gradient(135deg, rgba(196, 167, 106, 0.08) 0%, rgba(196, 167, 106, 0.04) 100%);
 }
 
 .benefits-container {
@@ -225,10 +332,10 @@
 }
 
 .jobseeker-card {
-  border-color: rgba(59, 130, 246, 0.2);
+  border-color: rgba(196, 167, 106, 0.2);
 
   &:hover {
-    border-color: #3b82f6;
+    border-color: #c4a76a;
   }
 }
 
@@ -261,7 +368,7 @@
 }
 
 .jobseeker-card .card-icon {
-  background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
+  background: linear-gradient(135deg, #c4a76a 0%, #b89658 100%);
 }
 
 .card-title {
@@ -316,22 +423,22 @@
 }
 
 .jobseeker-card .benefit-item {
-  background: rgba(59, 130, 246, 0.05);
+  background: rgba(196, 167, 106, 0.05);
 
   i {
-    color: #3b82f6;
+    color: #c4a76a;
   }
 
   &:hover {
-    background: rgba(59, 130, 246, 0.1);
+    background: rgba(196, 167, 106, 0.1);
   }
 }
 
 :host-context(.dark) .jobseeker-card .benefit-item {
-  background: rgba(59, 130, 246, 0.08);
+  background: rgba(196, 167, 106, 0.08);
 
   &:hover {
-    background: rgba(59, 130, 246, 0.15);
+    background: rgba(196, 167, 106, 0.15);
   }
 }
 
@@ -349,7 +456,7 @@
 }
 
 .jobseeker-card .card-footer p {
-  color: #3b82f6;
+  color: #c4a76a;
 }
 
 // Promise Section

@@ -27,11 +27,11 @@ import { COUNTRY_OPTIONS } from '../../core/models/company-enums';
     ButtonModule,
     ToastModule,
     CompanyHeaderComponent,
-    FooterComponent
+    FooterComponent,
   ],
   providers: [MessageService],
   templateUrl: './contact.component.html',
-  styleUrl: './contact.component.scss'
+  styleUrl: './contact.component.scss',
 })
 export class ContactComponent {
   private fb = inject(FormBuilder);
@@ -48,7 +48,7 @@ export class ContactComponent {
     { label: 'Sales Inquiry', value: 'sales' },
     { label: 'Partnership', value: 'partnership' },
     { label: 'Feedback', value: 'feedback' },
-    { label: 'Other', value: 'other' }
+    { label: 'Other', value: 'other' },
   ];
 
   contactInfo = [
@@ -56,26 +56,27 @@ export class ContactComponent {
       icon: 'pi pi-map-marker',
       title: 'Office Address',
       content: 'Dubai, United Arab Emirates',
-      link: null
+      link: null,
     },
     {
       icon: 'pi pi-phone',
       title: 'Phone',
-      content: '+971 XX XXX XXXX',
-      link: 'tel:+971XXXXXXXXX'
+      content: '+971509359276',
+      link: 'https://wa.me/971509359276',
     },
+
     {
       icon: 'pi pi-envelope',
       title: 'Email',
       content: 'info@amaniyaworkers.com',
-      link: 'mailto:info@amaniyaworkers.com'
+      link: 'mailto:info@amaniyaworkers.com',
     },
     {
       icon: 'pi pi-clock',
       title: 'Business Hours',
       content: 'Sunday - Thursday: 9:00 AM - 6:00 PM',
-      link: null
-    }
+      link: null,
+    },
   ];
 
   constructor() {
@@ -85,7 +86,7 @@ export class ContactComponent {
       phone: ['', Validators.required],
       country: [''],
       subject: ['general', Validators.required],
-      message: ['', [Validators.required, Validators.minLength(10)]]
+      message: ['', [Validators.required, Validators.minLength(10)]],
     });
   }
 
@@ -94,7 +95,7 @@ export class ContactComponent {
       this.messageService.add({
         severity: 'warn',
         summary: 'Validation Error',
-        detail: 'Please fill in all required fields correctly'
+        detail: 'Please fill in all required fields correctly',
       });
       return;
     }
@@ -109,7 +110,7 @@ export class ContactComponent {
         contact_number: formValue.phone,
         country: formValue.country || null,
         subject: formValue.subject,
-        message: formValue.message
+        message: formValue.message,
       };
 
       const response = await firstValueFrom(
@@ -120,20 +121,20 @@ export class ContactComponent {
         this.messageService.add({
           severity: 'success',
           summary: 'Success',
-          detail: 'Your message has been sent successfully! We will get back to you soon.'
+          detail: 'Your message has been sent successfully! We will get back to you soon.',
         });
 
         // Reset form
         this.contactForm.reset({
           subject: 'general',
-          country: ''
+          country: '',
         });
       }
     } catch (error: any) {
       this.messageService.add({
         severity: 'error',
         summary: 'Error',
-        detail: error?.error?.message || 'Failed to send message. Please try again.'
+        detail: error?.error?.message || 'Failed to send message. Please try again.',
       });
     } finally {
       this.isLoading.set(false);
@@ -143,11 +144,11 @@ export class ContactComponent {
   scrollToContactForm(): void {
     const element = document.getElementById('contact-form');
     if (element) {
-      element.scrollIntoView({ 
-        behavior: 'smooth', 
-        block: 'start' 
+      element.scrollIntoView({
+        behavior: 'smooth',
+        block: 'start',
       });
-      
+
       setTimeout(() => {
         const firstInput = element.querySelector('input');
         if (firstInput) {
@@ -157,13 +158,3 @@ export class ContactComponent {
     }
   }
 }
-
-
-
-
-
-
-
-
-
-

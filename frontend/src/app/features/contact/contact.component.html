@@ -15,18 +15,17 @@
             <i class="pi pi-comments"></i>
             <span>We're Here to Help</span>
           </div>
-          <h1 class="hero-title">
-            Get in <span class="gradient-text">Touch</span>
-          </h1>
+          <h1 class="hero-title">Get in <span class="gradient-text">Touch</span></h1>
           <p class="hero-subtitle">
-            Have questions? We'd love to hear from you. Send us a message and we'll respond as soon as possible.
+            Have questions? We'd love to hear from you. Send us a message and we'll respond as soon
+            as possible.
           </p>
           <div class="hero-actions">
-            <a (click)="scrollToContactForm()" class="cta-primary" style="cursor: pointer;">
+            <a (click)="scrollToContactForm()" class="cta-primary" style="cursor: pointer">
               <i class="pi pi-send"></i>
               <span>Send Message</span>
             </a>
-            <a href="mailto:info@amaniyaworkers.com" class="cta-secondary">
+            <a href="mailto:‏info@amaniyajobs.com" class="cta-secondary">
               <i class="pi pi-envelope"></i>
               <span>Email Us</span>
             </a>
@@ -45,44 +44,64 @@
             </div>
             <form [formGroup]="contactForm" (ngSubmit)="submitContactForm()" class="contact-form">
               <div class="form-group">
-                <input pInputText formControlName="name" placeholder="Your Full Name" class="modern-input">
+                <input
+                  pInputText
+                  formControlName="name"
+                  placeholder="Your Full Name"
+                  class="modern-input"
+                />
                 <i class="pi pi-user input-icon"></i>
               </div>
               <div class="form-group">
-                <input pInputText formControlName="email" type="email" placeholder="Email Address" class="modern-input">
+                <input
+                  pInputText
+                  formControlName="email"
+                  type="email"
+                  placeholder="Email Address"
+                  class="modern-input"
+                />
                 <i class="pi pi-envelope input-icon"></i>
               </div>
               <div class="form-group">
-                <input pInputText formControlName="phone" placeholder="Contact Number" class="modern-input">
+                <input
+                  pInputText
+                  formControlName="phone"
+                  placeholder="Contact Number"
+                  class="modern-input"
+                />
                 <i class="pi pi-phone input-icon"></i>
               </div>
               <div class="form-group">
                 <i class="pi pi-globe input-icon"></i>
-                <p-dropdown 
-                  formControlName="country" 
-                  [options]="countryOptions" 
-                  optionLabel="label" 
+                <p-dropdown
+                  formControlName="country"
+                  [options]="countryOptions"
+                  optionLabel="label"
                   optionValue="value"
                   placeholder="Select Country"
                   [filter]="true"
                   [showClear]="true"
                   filterPlaceholder="Search countries..."
-                  class="modern-select-dropdown">
+                  class="modern-select-dropdown"
+                >
                 </p-dropdown>
               </div>
               <div class="form-group">
                 <select formControlName="subject" class="modern-select">
-                  <option *ngFor="let opt of subjectOptions" [value]="opt.value">{{opt.label}}</option>
+                  <option *ngFor="let opt of subjectOptions" [value]="opt.value">
+                    {{ opt.label }}
+                  </option>
                 </select>
                 <i class="pi pi-tag input-icon"></i>
               </div>
               <div class="form-group">
-                <textarea 
-                  pInputTextarea 
-                  formControlName="message" 
-                  placeholder="Your Message" 
+                <textarea
+                  pInputTextarea
+                  formControlName="message"
+                  placeholder="Your Message"
                   rows="5"
-                  class="modern-textarea">
+                  class="modern-textarea"
+                >
                 </textarea>
                 <i class="pi pi-comment input-icon textarea-icon"></i>
               </div>
@@ -102,23 +121,29 @@
   <section class="contact-info-section bg-white dark:bg-aman-surface-dark">
     <div class="container mx-auto px-4">
       <div class="section-header">
-        <h2 class="section-title text-gray-900 dark:text-aman-text-primary-dark">Contact Information</h2>
-        <p class="section-subtitle text-gray-600 dark:text-aman-text-secondary-dark">Reach out to us through any of these channels</p>
+        <h2 class="section-title text-gray-900 dark:text-aman-text-primary-dark">
+          Contact Information
+        </h2>
+        <p class="section-subtitle text-gray-600 dark:text-aman-text-secondary-dark">
+          Reach out to us through any of these channels
+        </p>
       </div>
-      
+
       <div class="contact-info-grid">
         @for (info of contactInfo; track info.title) {
-          <div class="contact-info-card bg-white dark:bg-aman-surface-dark border-gray-200 dark:border-aman-border-dark">
-            <div class="info-icon">
-              <i [class]="info.icon"></i>
-            </div>
-            <h3 class="info-title">{{ info.title }}</h3>
-            @if (info.link) {
-              <a [href]="info.link" class="info-content">{{ info.content }}</a>
-            } @else {
-              <p class="info-content">{{ info.content }}</p>
-            }
+        <div
+          class="contact-info-card bg-white dark:bg-aman-surface-dark border-gray-200 dark:border-aman-border-dark"
+        >
+          <div class="info-icon">
+            <i [class]="info.icon"></i>
           </div>
+          <h3 class="info-title">{{ info.title }}</h3>
+          @if (info.link) {
+          <a [href]="info.link" class="info-content">{{ info.content }}</a>
+          } @else {
+          <p class="info-content">{{ info.content }}</p>
+          }
+        </div>
         }
       </div>
     </div>
@@ -147,13 +172,3 @@
 
 <app-footer></app-footer>
 <p-toast></p-toast>
-
-
-
-
-
-
-
-
-
-
