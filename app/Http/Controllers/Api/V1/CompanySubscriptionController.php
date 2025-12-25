@@ -6,9 +6,16 @@ use App\Http\Controllers\Controller;
 use App\Application\Services\CompanySubscriptionService;
 use App\Http\Requests\CompanySubscriptionRequest;
 use App\Http\Resources\CompanySubscriptionResource;
+use App\Models\CompanySubscriptionPlan;
 use Illuminate\Http\Request;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
+use Stripe\Stripe;
+use Stripe\PaymentIntent;
+use Stripe\PaymentMethod;
 
 class CompanySubscriptionController extends Controller
 {
@@ -324,5 +331,365 @@ class CompanySubscriptionController extends Controller
         $subscriptions = $this->subscriptionService->getExpiringSoon($days);
         
         return CompanySubscriptionResource::collection($subscriptions);
+    }
+
+    /**
+     * Initialize Stripe with API key
+     */
+    private function initializeStripe(): void
+    {
+        Stripe::setApiKey(env('STRIPE_SECRET_KEY', 'sk_test_51ShX3R6aP1417JajZMnVHdRZls8skItSgTKHKvPCXVrOLRrvXiwVnqzz8HUTMYMmSyzTu7B67isqPzdBWhBTgFZG00MHQDgKt4'));
+    }
+
+    /**
+     * Create Stripe Payment Intent for company subscription
+     */
+    public function createStripePayment(Request $request): JsonResponse
+    {
+        try {
+            $request->validate([
+                'company_subscription_plan_id' => 'required|integer|exists:company_subscription_plans,id',
+            ]);
+
+            $plan = CompanySubscriptionPlan::findOrFail($request->company_subscription_plan_id);
+            
+            // Get company ID from authenticated user
+            $user = Auth::user();
+            if (!$user) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'User not authenticated'
+                ], 401);
+            }
+
+            // Get company ID
+            $companyId = null;
+            if ($user->isCompanyAdmin()) {
+                $company = \App\Domain\Entities\Company::where('user_id', $user->id)->first();
+                if ($company) {
+                    $companyId = $company->id;
+                }
+            }
+
+            if (!$companyId) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Company not found for this user'
+                ], 404);
+            }
+
+            // Check if company already has an active subscription
+            $existingSubscription = $this->subscriptionService->getCompanyActiveSubscription($companyId);
+            
+            if ($existingSubscription) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'You already have an active subscription. You can only have one active subscription at a time.',
+                    'data' => [
+                        'current_subscription' => [
+                            'plan_name' => $existingSubscription->subscriptionPlan->name ?? 'Unknown',
+                            'expires_at' => $existingSubscription->expires_at,
+                            'status' => $existingSubscription->status
+                        ]
+                    ]
+                ], 400);
+            }
+            
+            // Initialize Stripe
+            $this->initializeStripe();
+            $amount = (float) $plan->price * 100; // Convert to cents
+
+            $intent = PaymentIntent::create([
+                'amount' => $amount,
+                'currency' => 'aed', // AED for UAE
+                'payment_method_types' => ['card'],
+                'metadata' => [
+                    'company_id' => $companyId,
+                    'company_subscription_plan_id' => $plan->id,
+                    'plan_name' => $plan->name,
+                    'user_id' => $user->id,
+                ],
+                'description' => "Company Subscription: {$plan->name}",
+            ]);
+
+            return response()->json([
+                'success' => true,
+                'data' => [
+                    'client_secret' => $intent->client_secret,
+                    'payment_intent_id' => $intent->id,
+                ],
+                'message' => 'Stripe payment intent created successfully'
+            ]);
+
+        } catch (\Illuminate\Validation\ValidationException $e) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Validation failed',
+                'errors' => $e->errors()
+            ], 422);
+        } catch (\Exception $e) {
+            Log::error('Stripe payment creation failed for company subscription', [
+                'error' => $e->getMessage(),
+                'trace' => $e->getTraceAsString()
+            ]);
+            return response()->json([
+                'success' => false,
+                'message' => 'Failed to create payment intent: ' . $e->getMessage()
+            ], 500);
+        }
+    }
+
+    /**
+     * Confirm Stripe payment and create subscription
+     */
+    public function confirmStripePayment(Request $request): JsonResponse
+    {
+        try {
+            $request->validate([
+                'payment_intent_id' => 'required|string',
+                'company_subscription_plan_id' => 'required|integer|exists:company_subscription_plans,id',
+                'card_number' => 'required|string',
+                'expiry_date' => 'required|string',
+                'cvv' => 'required|string',
+                'cardholder_name' => 'required|string',
+            ]);
+
+            $this->initializeStripe();
+            $paymentIntent = PaymentIntent::retrieve($request->payment_intent_id);
+
+            // Parse expiry date (MM/YY format)
+            $expiryParts = explode('/', $request->expiry_date);
+            $expMonth = isset($expiryParts[0]) ? (int)trim($expiryParts[0]) : null;
+            $expYear = isset($expiryParts[1]) ? (int)trim($expiryParts[1]) : null;
+            
+            if (!$expMonth || !$expYear) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Invalid expiry date format. Use MM/YY'
+                ], 400);
+            }
+
+            // Convert YY to YYYY
+            $expYear = 2000 + $expYear;
+
+            // Create payment method with card details
+            // Note: In production, use Stripe.js Elements to securely collect card details
+            // For testing, Stripe requires "Allow unsafe raw card data" to be enabled in dashboard
+            // Settings > Payment methods > Card > Allow unsafe raw card data (Test mode only)
+            try {
+                // Clean card number - remove spaces and dashes
+                $cardNumber = preg_replace('/[\s-]/', '', $request->card_number);
+                
+                // Validate card number format (basic check)
+                if (strlen($cardNumber) < 13 || strlen($cardNumber) > 19 || !is_numeric($cardNumber)) {
+                    return response()->json([
+                        'success' => false,
+                        'message' => 'Invalid card number format. Please check your card number and try again.'
+                    ], 400);
+                }
+
+                // Validate expiry month
+                if ($expMonth < 1 || $expMonth > 12) {
+                    return response()->json([
+                        'success' => false,
+                        'message' => 'Invalid expiry month. Month must be between 01 and 12.'
+                    ], 400);
+                }
+
+                // Validate expiry year (not in the past)
+                $currentYear = (int)date('Y');
+                if ($expYear < $currentYear || ($expYear == $currentYear && $expMonth < (int)date('m'))) {
+                    return response()->json([
+                        'success' => false,
+                        'message' => 'Card has expired. Please use a valid expiry date.'
+                    ], 400);
+                }
+
+                // For test mode, Stripe allows raw card data if enabled in dashboard
+                // For production, you MUST use Stripe.js Elements
+                $paymentMethod = PaymentMethod::create([
+                    'type' => 'card',
+                    'card' => [
+                        'number' => $cardNumber,
+                        'exp_month' => $expMonth,
+                        'exp_year' => $expYear,
+                        'cvc' => $request->cvv,
+                    ],
+                    'billing_details' => [
+                        'name' => $request->cardholder_name,
+                    ],
+                ]);
+
+                // Update payment intent with payment method
+                $paymentIntent->update([
+                    'payment_method' => $paymentMethod->id,
+                ]);
+
+                // Attach payment method to payment intent and confirm
+                $paymentIntent->confirm([
+                    'payment_method' => $paymentMethod->id,
+                ]);
+
+                // Refresh payment intent to get updated status
+                $paymentIntent = PaymentIntent::retrieve($request->payment_intent_id);
+
+                if ($paymentIntent->status !== 'succeeded') {
+                    $errorMessage = 'Payment could not be processed';
+                    if (isset($paymentIntent->last_payment_error)) {
+                        $errorMessage = $paymentIntent->last_payment_error->message ?? $errorMessage;
+                    }
+                    return response()->json([
+                        'success' => false,
+                        'message' => $errorMessage,
+                        'payment_intent_status' => $paymentIntent->status
+                    ], 400);
+                }
+            } catch (\Stripe\Exception\CardException $e) {
+                Log::error('Stripe card error', [
+                    'error' => $e->getMessage(),
+                    'code' => $e->getStripeCode(),
+                    'decline_code' => $e->getDeclineCode() ?? null
+                ]);
+                
+                $userMessage = 'Card payment failed';
+                $errorMessage = strtolower($e->getMessage());
+                
+                if ($e->getDeclineCode()) {
+                    $userMessage = 'Your card was declined. Please check your card details or try a different card.';
+                } elseif (str_contains($errorMessage, 'raw card data') || str_contains($errorMessage, 'unsafe') || str_contains($errorMessage, 'unexpected error')) {
+                    // Stripe is blocking raw card data - need to enable in dashboard
+                    $userMessage = 'Card processing is temporarily unavailable. Please ensure you are using a valid Stripe test card (e.g., 4242 4242 4242 4242) with a future expiry date and valid CVC. If this persists, contact support.';
+                } else {
+                    // Show user-friendly message, hide technical details
+                    $userMessage = 'Card payment failed. Please verify your card details and try again.';
+                }
+                
+                return response()->json([
+                    'success' => false,
+                    'message' => $userMessage,
+                    'error_code' => $e->getStripeCode(),
+                    'decline_code' => $e->getDeclineCode() ?? null
+                ], 400);
+            } catch (\Stripe\Exception\InvalidRequestException $e) {
+                Log::error('Stripe invalid request', [
+                    'error' => $e->getMessage(),
+                    'param' => $e->getStripeParam() ?? null
+                ]);
+                
+                $errorMessage = strtolower($e->getMessage());
+                $userMessage = 'Invalid payment information. Please check your card details.';
+                
+                if (str_contains($errorMessage, 'raw card data') || str_contains($errorMessage, 'unsafe')) {
+                    $userMessage = 'Card processing error. Please use a valid Stripe test card: 4242 4242 4242 4242, any future expiry date (e.g., 12/25), and any 3-digit CVC.';
+                } elseif (str_contains($errorMessage, 'invalid number')) {
+                    $userMessage = 'Invalid card number. Please check your card number and try again. For testing, use: 4242 4242 4242 4242';
+                } elseif (str_contains($errorMessage, 'invalid expiry')) {
+                    $userMessage = 'Invalid expiry date. Please use a valid future date in MM/YY format.';
+                } elseif (str_contains($errorMessage, 'invalid cvc')) {
+                    $userMessage = 'Invalid CVC. Please check the 3-digit security code on your card.';
+                }
+                
+                return response()->json([
+                    'success' => false,
+                    'message' => $userMessage,
+                    'error_code' => $e->getStripeCode()
+                ], 400);
+            } catch (\Exception $e) {
+                Log::error('Stripe payment method creation failed', [
+                    'error' => $e->getMessage(),
+                    'trace' => $e->getTraceAsString()
+                ]);
+                
+                $errorMessage = strtolower($e->getMessage());
+                $userMessage = 'Failed to process payment. Please try again or contact support.';
+                
+                if (str_contains($errorMessage, 'raw card data') || str_contains($errorMessage, 'unsafe')) {
+                    $userMessage = 'Card processing temporarily unavailable. Please use Stripe test card: 4242 4242 4242 4242, any future expiry, and any 3-digit CVC.';
+                }
+                
+                return response()->json([
+                    'success' => false,
+                    'message' => $userMessage
+                ], 400);
+            }
+
+            // Get company ID from metadata or request
+            $companyId = $paymentIntent->metadata->company_id ?? null;
+            
+            // If company_id is not in metadata, get it from the authenticated user
+            if (!$companyId) {
+                $user = Auth::user();
+                if ($user && $user->isCompanyAdmin()) {
+                    $company = \App\Domain\Entities\Company::where('user_id', $user->id)->first();
+                    if ($company) {
+                        $companyId = $company->id;
+                    }
+                }
+            }
+            
+            if (!$companyId) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Company not found'
+                ], 404);
+            }
+            
+            $planId = $request->company_subscription_plan_id;
+            $plan = CompanySubscriptionPlan::findOrFail($planId);
+
+            DB::beginTransaction();
+            try {
+                // Calculate dates
+                $startsAt = now();
+                $expiresAt = now()->addMonth(); // 1 month subscription
+
+                $subscription = $this->subscriptionService->createSubscription(
+                    $companyId,
+                    $planId,
+                    [
+                        'starts_at' => $startsAt,
+                        'expires_at' => $expiresAt,
+                        'status' => 'active',
+                        'amount_paid' => $paymentIntent->amount / 100, // Convert from cents
+                        'payment_method' => 'stripe',
+                        'transaction_id' => $paymentIntent->id,
+                    ]
+                );
+
+                DB::commit();
+
+                Log::info('Company subscription created via Stripe payment', [
+                    'company_id' => $companyId,
+                    'subscription_id' => $subscription->id,
+                    'payment_intent_id' => $paymentIntent->id
+                ]);
+
+                $subscription->load(['company', 'subscriptionPlan']);
+
+                return response()->json([
+                    'success' => true,
+                    'message' => 'Payment successful and subscription created',
+                    'data' => new CompanySubscriptionResource($subscription)
+                ]);
+
+            } catch (\Exception $e) {
+                DB::rollBack();
+                Log::error('Failed to create subscription after Stripe payment', [
+                    'error' => $e->getMessage(),
+                    'trace' => $e->getTraceAsString()
+                ]);
+                throw $e;
+            }
+
+        } catch (\Exception $e) {
+            Log::error('Stripe payment confirmation failed', [
+                'error' => $e->getMessage(),
+                'trace' => $e->getTraceAsString()
+            ]);
+            return response()->json([
+                'success' => false,
+                'message' => 'Failed to confirm payment: ' . $e->getMessage()
+            ], 500);
+        }
     }
 }

@@ -1,3 +1,102 @@
+// Payment Method Selection Dialog Styles
+::ng-deep .payment-dialog {
+  .p-dialog-header {
+    background: linear-gradient(135deg, var(--color-accent) 0%, var(--color-accent-hover) 100%);
+    color: white;
+    padding: 1.5rem 2rem;
+    border-radius: 12px 12px 0 0;
+    border-bottom: none;
+  }
+
+  .p-dialog-header-icons {
+    .p-dialog-header-icon {
+      color: white;
+      
+      &:hover {
+        background: rgba(255, 255, 255, 0.1);
+      }
+    }
+  }
+
+  .p-dialog-content {
+    padding: 2rem;
+    background: #ffffff;
+  }
+}
+
+// Dark mode
+:host-context(.dark) ::ng-deep .payment-dialog {
+  .p-dialog-content {
+    background: #1e293b;
+    color: #e2e8f0;
+  }
+}
+
+.payment-methods {
+  .payment-method-card-modern {
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+
+    &:hover {
+      transform: translateY(-2px);
+    }
+
+    .method-icon-modern {
+      transition: all 0.3s ease;
+    }
+
+    &:hover .method-icon-modern {
+      transform: scale(1.05);
+    }
+  }
+}
+
+// Payment Form Dialog Styles - Matching Subscription Request Dialog Pattern
+// Using Amaniya theme colors (golden beige) instead of red
+::ng-deep .payment-form-dialog {
+  .p-dialog-header {
+    background: linear-gradient(135deg, var(--color-accent) 0%, var(--color-accent-hover) 100%);
+    color: white;
+    padding: 1.5rem 2rem;
+    border-radius: 12px 12px 0 0;
+    border-bottom: none;
+  }
+
+  .p-dialog-header-icons {
+    .p-dialog-header-icon {
+      color: white;
+      
+      &:hover {
+        background: rgba(255, 255, 255, 0.1);
+      }
+    }
+  }
+
+  .p-dialog-content {
+    padding: 2rem;
+    background: #ffffff;
+  }
+
+  .p-dialog-footer {
+    padding: 1.5rem 2rem;
+    background: #f8fafc;
+    border-top: 1px solid #e2e8f0;
+    border-radius: 0 0 12px 12px;
+  }
+}
+
+// Dark mode
+:host-context(.dark) ::ng-deep .payment-form-dialog {
+  .p-dialog-content {
+    background: #1e293b;
+    color: #e2e8f0;
+  }
+
+  .p-dialog-footer {
+    background: #0f172a;
+    border-top-color: #334155;
+  }
+}
+
 // Subscription Request Dialog Styles
 ::ng-deep .subscription-request-dialog {
   .p-dialog-header {
@@ -96,13 +195,13 @@
   align-items: flex-start;
   gap: 0.75rem;
   padding: 1rem;
-  background: linear-gradient(135deg, rgba(59, 130, 246, 0.1) 0%, rgba(37, 99, 235, 0.1) 100%);
-  border: 1px solid rgba(59, 130, 246, 0.3);
+  background: linear-gradient(135deg, rgba(196, 167, 106, 0.1) 0%, rgba(182, 150, 87, 0.1) 100%);
+  border: 1px solid rgba(196, 167, 106, 0.3);
   border-radius: 8px;
   
   i {
     font-size: 1.25rem;
-    color: #3b82f6;
+    color: var(--color-accent);
     margin-top: 0.125rem;
   }
   
@@ -115,11 +214,11 @@
 }
 
 :host-context(.dark) .dialog-intro {
-  background: linear-gradient(135deg, rgba(59, 130, 246, 0.15) 0%, rgba(37, 99, 235, 0.15) 100%);
-  border-color: rgba(59, 130, 246, 0.4);
+  background: linear-gradient(135deg, rgba(196, 167, 106, 0.15) 0%, rgba(182, 150, 87, 0.15) 100%);
+  border-color: rgba(196, 167, 106, 0.4);
   
   i {
-    color: #60a5fa;
+    color: var(--color-accent);
   }
   
   p {
@@ -144,11 +243,11 @@
   
   i {
     font-size: 1rem;
-    color: #ef4444;
+    color: var(--color-accent);
   }
   
   .required {
-    color: #ef4444;
+    color: var(--color-accent);
     margin-left: auto;
   }
 }
@@ -157,7 +256,7 @@
   color: #e2e8f0;
   
   i {
-    color: #f87171;
+    color: var(--color-accent);
   }
 }
 
@@ -176,8 +275,8 @@
   }
   
   &:focus {
-    border-color: #ef4444;
-    box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.1);
+    border-color: var(--color-accent);
+    box-shadow: 0 0 0 3px rgba(196, 167, 106, 0.1);
     outline: none;
   }
   
@@ -196,8 +295,8 @@
   }
   
   &:focus {
-    border-color: #f87171;
-    box-shadow: 0 0 0 3px rgba(248, 113, 113, 0.15);
+    border-color: var(--color-accent);
+    box-shadow: 0 0 0 3px rgba(196, 167, 106, 0.15);
   }
   
   &::placeholder {
@@ -217,8 +316,8 @@
     }
     
     &.p-focus {
-      border-color: #ef4444;
-      box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.1);
+      border-color: var(--color-accent);
+      box-shadow: 0 0 0 3px rgba(196, 167, 106, 0.1);
     }
   }
 }
@@ -234,8 +333,8 @@
     }
     
     &.p-focus {
-      border-color: #f87171;
-      box-shadow: 0 0 0 3px rgba(248, 113, 113, 0.15);
+      border-color: var(--color-accent);
+      box-shadow: 0 0 0 3px rgba(196, 167, 106, 0.15);
     }
   }
 }
@@ -355,18 +454,18 @@
 
 .dialog-btn-submit {
   padding: 0.75rem 2rem;
-  background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+  background: linear-gradient(135deg, var(--color-accent) 0%, var(--color-accent-hover) 100%);
   border: none;
   border-radius: 8px;
   font-weight: 700;
   color: white;
   transition: all 0.3s ease;
-  box-shadow: 0 4px 12px rgba(239, 68, 68, 0.3);
+  box-shadow: 0 4px 12px rgba(196, 167, 106, 0.3);
   
   &:hover:not(:disabled) {
     transform: translateY(-2px);
-    box-shadow: 0 6px 20px rgba(239, 68, 68, 0.4);
-    background: linear-gradient(135deg, #dc2626 0%, #b91c1c 100%);
+    box-shadow: 0 6px 20px rgba(196, 167, 106, 0.4);
+    background: linear-gradient(135deg, var(--color-accent-hover) 0%, #A68B4A 100%);
   }
   
   &:active:not(:disabled) {

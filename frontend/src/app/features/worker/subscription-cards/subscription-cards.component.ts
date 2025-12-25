@@ -35,7 +35,7 @@ interface PaymentMethod {
     TagModule
   ],
   templateUrl: './subscription-cards.component.html',
-  styleUrl: './subscription-cards.component.scss',
+  styleUrls: ['./subscription-cards.component.scss', './payment-dialog-styles.scss'],
   providers: [MessageService]
 })
 export class SubscriptionCardsComponent implements OnInit {
@@ -60,16 +60,16 @@ export class SubscriptionCardsComponent implements OnInit {
   // Payment methods
   paymentMethods: PaymentMethod[] = [
     {
+      id: 'visa',
+      name: 'Credit/Debit Card',
+      icon: 'pi pi-credit-card',
+      description: 'Pay with Visa, MasterCard, or other cards'
+    },
+    {
       id: 'paypal',
       name: 'PayPal',
       icon: 'pi pi-paypal',
       description: 'Pay securely with PayPal'
-    },
-    {
-      id: 'visa',
-      name: 'Visa/MasterCard',
-      icon: 'pi pi-credit-card',
-      description: 'Pay with your credit or debit card'
     }
   ];
 
@@ -85,6 +85,78 @@ export class SubscriptionCardsComponent implements OnInit {
 
   ngOnInit(): void {
     this.loadPlans();
+    this.setupFormatters();
+  }
+
+  setupFormatters(): void {
+    // Card number - only allow digits
+    this.paymentForm.get('cardNumber')?.valueChanges.subscribe(value => {
+      if (value) {
+        const digitsOnly = value.replace(/\D/g, '');
+        if (digitsOnly !== value) {
+          this.paymentForm.get('cardNumber')?.setValue(digitsOnly, { emitEvent: false });
+        }
+      }
+    });
+
+    // CVV - only allow digits
+    this.paymentForm.get('cvv')?.valueChanges.subscribe(value => {
+      if (value) {
+        const digitsOnly = value.replace(/\D/g, '');
+        if (digitsOnly !== value) {
+          this.paymentForm.get('cvv')?.setValue(digitsOnly, { emitEvent: false });
+        }
+      }
+    });
+
+    // Format expiry date as MM/YY with auto-formatting
+    this.paymentForm.get('expiryDate')?.valueChanges.subscribe(value => {
+      if (value) {
+        const cleaned = value.replace(/\D/g, '');
+        let formatted = cleaned;
+        
+        if (cleaned.length === 1) {
+          const digit = parseInt(cleaned);
+          // If digit is 2-9, auto-pad to 0X/ (e.g., 5 -> 05/)
+          if (digit >= 2 && digit <= 9) {
+            formatted = '0' + cleaned + '/';
+          }
+          // If digit is 0 or 1, wait for second digit (could be 01-12)
+          else {
+            formatted = cleaned;
+          }
+        }
+        else if (cleaned.length >= 2) {
+          const month = cleaned.substring(0, 2);
+          const monthNum = parseInt(month);
+          
+          // Validate month is 01-12
+          if (monthNum >= 1 && monthNum <= 12) {
+            // If we have exactly 2 digits, add the slash
+            if (cleaned.length === 2) {
+              formatted = month + '/';
+            }
+            // If we have more than 2 digits, format as MM/YY
+            else if (cleaned.length > 2) {
+              const year = cleaned.substring(2, 4);
+              formatted = month + '/' + year;
+            }
+          } else {
+            // Invalid month - if first digit is 0 or 1, keep it for next digit
+            if (cleaned.length === 2 && (cleaned[0] === '0' || cleaned[0] === '1')) {
+              // Keep only first digit if second makes invalid month
+              formatted = cleaned[0];
+            } else {
+              formatted = cleaned;
+            }
+          }
+        }
+        
+        if (formatted !== value) {
+          this.paymentForm.get('expiryDate')?.setValue(formatted, { emitEvent: false });
+        }
+      }
+    });
   }
 
   async loadPlans(): Promise<void> {
@@ -125,10 +197,11 @@ export class SubscriptionCardsComponent implements OnInit {
     let errorMessage = '';
 
     if (paymentMethod === 'visa') {
-      // Validate credit card fields
-      if (!formValue.cardNumber || formValue.cardNumber.length !== 16) {
+      // Validate credit card fields (remove spaces for validation)
+      const cardNumber = formValue.cardNumber?.replace(/\s/g, '') || '';
+      if (!cardNumber || cardNumber.length < 13 || cardNumber.length > 19) {
         isValid = false;
-        errorMessage = 'Please enter a valid 16-digit card number';
+        errorMessage = 'Please enter a valid card number';
       } else if (!formValue.expiryDate || !/^(0[1-9]|1[0-2])\/\d{2}$/.test(formValue.expiryDate)) {
         isValid = false;
         errorMessage = 'Please enter a valid expiry date (MM/YY)';
@@ -166,7 +239,7 @@ export class SubscriptionCardsComponent implements OnInit {
       
       if (paymentMethod === 'visa') {
         paymentDataToSend = {
-          card_number: formValue.cardNumber,
+          card_number: formValue.cardNumber?.replace(/\s/g, '') || '',
           expiry_date: formValue.expiryDate,
           cvv: formValue.cvv,
           cardholder_name: formValue.cardholderName

@@ -593,6 +593,10 @@ Route::prefix('company-subscriptions')->middleware(['auth:api'])->group(function
     // Company's own subscription requests
     Route::post('requests', [CompanySubscriptionRequestController::class, 'store'])->name('company-subscriptions.requests.store');
     Route::get('my-requests', [CompanySubscriptionRequestController::class, 'myRequests'])->name('company-subscriptions.requests.my-requests');
+    
+    // Company subscription payment (Stripe)
+    Route::post('stripe/create-payment', [CompanySubscriptionController::class, 'createStripePayment'])->name('company-subscriptions.stripe.create');
+    Route::post('stripe/confirm-payment', [CompanySubscriptionController::class, 'confirmStripePayment'])->name('company-subscriptions.stripe.confirm');
 });
 
 /*
@@ -606,6 +610,8 @@ Route::prefix('system-settings')->middleware(['auth:api', 'permission:admin:mana
     Route::put('{key}', [App\Http\Controllers\Api\V1\SystemSettingController::class, 'update'])->name('system-settings.update');
     Route::get('company-job-posting/requires-subscription', [App\Http\Controllers\Api\V1\SystemSettingController::class, 'getCompanyJobPostingSetting'])->name('system-settings.company-job-posting.get');
     Route::put('company-job-posting/requires-subscription', [App\Http\Controllers\Api\V1\SystemSettingController::class, 'updateCompanyJobPostingSetting'])->name('system-settings.company-job-posting.update');
+    Route::get('company-subscription/payment-mode', [App\Http\Controllers\Api\V1\SystemSettingController::class, 'getCompanySubscriptionPaymentMode'])->name('system-settings.company-subscription.payment-mode.get');
+    Route::put('company-subscription/payment-mode', [App\Http\Controllers\Api\V1\SystemSettingController::class, 'updateCompanySubscriptionPaymentMode'])->name('system-settings.company-subscription.payment-mode.update');
 });
 
 /*

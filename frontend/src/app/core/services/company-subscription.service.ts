@@ -3,6 +3,7 @@ import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable, of } from 'rxjs';
 import { map, catchError } from 'rxjs/operators';
 import { environment } from '../../../environments/environment';
+import { ApiResponse } from '../models';
 import {
   CompanySubscriptionPlan,
   CompanySubscription,
@@ -125,6 +126,34 @@ export class CompanySubscriptionService {
   getExpiringSoon(days: number = 7): Observable<CompanySubscription[]> {
     const params = new HttpParams().set('days', days.toString());
     return this.http.get<CompanySubscription[]>(`${this.baseUrl}/subscriptions/expiring-soon`, { params });
+  }
+
+  // Stripe Payment Methods
+  createStripePayment(companySubscriptionPlanId: number): Observable<ApiResponse<{client_secret: string, payment_intent_id: string}>> {
+    return this.http.post<ApiResponse<{client_secret: string, payment_intent_id: string}>>(
+      `${this.baseUrl}/stripe/create-payment`,
+      { company_subscription_plan_id: companySubscriptionPlanId }
+    );
+  }
+
+  confirmStripePayment(
+    paymentIntentId: string, 
+    companySubscriptionPlanId: number,
+    cardDetails: {
+      card_number: string;
+      expiry_date: string;
+      cvv: string;
+      cardholder_name: string;
+    }
+  ): Observable<CompanySubscriptionResponse> {
+    return this.http.post<CompanySubscriptionResponse>(
+      `${this.baseUrl}/stripe/confirm-payment`,
+      {
+        payment_intent_id: paymentIntentId,
+        company_subscription_plan_id: companySubscriptionPlanId,
+        ...cardDetails
+      }
+    );
   }
 
   // Company-specific subscription management

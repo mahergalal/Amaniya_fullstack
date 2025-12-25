@@ -20,7 +20,14 @@ import { SubscriptionRequestService } from '../../../core/services/subscription-
 import { AuthService } from '../../../core/services/auth.service';
 import { CompanyService } from '../../../core/services/company.service';
 import { EnumService, EnumOption } from '../../../core/services/enum.service';
-import { CompanySubscriptionPlan } from '../../../core/models/company-subscription.model';
+import { CompanySubscriptionPlan, CreateCompanySubscriptionRequest } from '../../../core/models/company-subscription.model';
+
+interface PaymentMethod {
+  id: string;
+  name: string;
+  icon: string;
+  description: string;
+}
 
 @Component({
   selector: 'app-company-products',
@@ -60,6 +67,7 @@ export class CompanyProductsComponent implements OnInit {
   plans = signal<CompanySubscriptionPlan[]>([]);
   isLoadingPlans = signal(false);
   jobPostingRequiresSubscription = signal(false);
+  subscriptionAsRequest = signal(true); // Default to true (as request mode)
   showRequestDialog = signal(false);
   selectedPlanForRequest = signal<CompanySubscriptionPlan | null>(null);
   isSubmittingRequest = signal(false);
@@ -67,9 +75,37 @@ export class CompanyProductsComponent implements OnInit {
   activeSubscription = signal<any>(null);
   isLoadingSubscription = signal(false);
   pendingRequests = signal<any[]>([]);
+  isCreatingSubscription = signal(false);
+  
+  // Payment dialog states
+  showPaymentMethodDialog = signal(false);
+  showPaymentFormDialog = signal(false);
+  selectedPlanForPayment = signal<CompanySubscriptionPlan | null>(null);
+  selectedPaymentMethod = signal<PaymentMethod | null>(null);
+  stripeClientSecret = signal<string | null>(null);
+  paymentIntentId = signal<string | null>(null);
 
   // Request Form
   requestForm: FormGroup;
+  
+  // Payment Form
+  paymentForm: FormGroup;
+  
+  // Payment methods
+  paymentMethods: PaymentMethod[] = [
+    // {
+    //   id: 'paypal',
+    //   name: 'PayPal',
+    //   icon: 'pi pi-paypal',
+    //   description: 'Pay securely with PayPal'
+    // },
+    {
+      id: 'stripe',
+      name: 'Credit/Debit Card',
+      icon: 'pi pi-credit-card',
+      description: 'Pay with Visa, MasterCard, or other cards'
+    }
+  ];
 
   constructor() {
     // Initialize request form
@@ -79,6 +115,15 @@ export class CompanyProductsComponent implements OnInit {
       contact_phone: ['', [Validators.required, Validators.maxLength(50)]],
       country: ['', [Validators.required]],
       city: ['', [Validators.required, Validators.maxLength(255)]],
+    });
+    
+    // Initialize payment form
+    this.paymentForm = this.fb.group({
+      cardNumber: [''],
+      expiryDate: [''],
+      cvv: [''],
+      cardholderName: [''],
+      email: ['']
     });
   }
 
@@ -131,10 +176,83 @@ export class CompanyProductsComponent implements OnInit {
   ngOnInit(): void {
     this.loadPlans();
     this.loadJobPostingSetting();
+    this.loadSubscriptionPaymentMode();
     this.loadCountries();
     this.loadActiveSubscription();
     this.loadPendingRequests();
     this.prefillFormWithUserData();
+    this.setupFormatters();
+  }
+
+  setupFormatters(): void {
+    // Card number - only allow digits
+    this.paymentForm.get('cardNumber')?.valueChanges.subscribe(value => {
+      if (value) {
+        const digitsOnly = value.replace(/\D/g, '');
+        if (digitsOnly !== value) {
+          this.paymentForm.get('cardNumber')?.setValue(digitsOnly, { emitEvent: false });
+        }
+      }
+    });
+
+    // CVV - only allow digits
+    this.paymentForm.get('cvv')?.valueChanges.subscribe(value => {
+      if (value) {
+        const digitsOnly = value.replace(/\D/g, '');
+        if (digitsOnly !== value) {
+          this.paymentForm.get('cvv')?.setValue(digitsOnly, { emitEvent: false });
+        }
+      }
+    });
+
+    // Format expiry date as MM/YY with auto-formatting
+    this.paymentForm.get('expiryDate')?.valueChanges.subscribe(value => {
+      if (value) {
+        const cleaned = value.replace(/\D/g, '');
+        let formatted = cleaned;
+        
+        if (cleaned.length === 1) {
+          const digit = parseInt(cleaned);
+          // If digit is 2-9, auto-pad to 0X/ (e.g., 5 -> 05/)
+          if (digit >= 2 && digit <= 9) {
+            formatted = '0' + cleaned + '/';
+          }
+          // If digit is 0 or 1, wait for second digit (could be 01-12)
+          else {
+            formatted = cleaned;
+          }
+        }
+        else if (cleaned.length >= 2) {
+          const month = cleaned.substring(0, 2);
+          const monthNum = parseInt(month);
+          
+          // Validate month is 01-12
+          if (monthNum >= 1 && monthNum <= 12) {
+            // If we have exactly 2 digits, add the slash
+            if (cleaned.length === 2) {
+              formatted = month + '/';
+            }
+            // If we have more than 2 digits, format as MM/YY
+            else if (cleaned.length > 2) {
+              const year = cleaned.substring(2, 4);
+              formatted = month + '/' + year;
+            }
+          } else {
+            // Invalid month - if first digit is 0 or 1, keep it for next digit
+            if (cleaned.length === 2 && (cleaned[0] === '0' || cleaned[0] === '1')) {
+              // Keep only first digit if second makes invalid month
+              formatted = cleaned[0];
+            } else {
+              formatted = cleaned;
+            }
+          }
+        }
+        
+        if (formatted !== value) {
+          this.paymentForm.get('expiryDate')?.setValue(formatted, { emitEvent: false });
+        }
+      }
+    });
   }
 
   async loadPlans(): Promise<void> {
@@ -156,6 +274,17 @@ export class CompanyProductsComponent implements OnInit {
     } catch (error) {
       console.error('Failed to load job posting setting:', error);
       this.jobPostingRequiresSubscription.set(false);
+    }
+  }
+
+  async loadSubscriptionPaymentMode(): Promise<void> {
+    try {
+      const response = await this.systemSettingsService.getCompanySubscriptionPaymentMode().toPromise();
+      this.subscriptionAsRequest.set(response?.value ?? true);
+    } catch (error) {
+      console.error('Failed to load subscription payment mode setting:', error);
+      // Default to true (as request mode)
+      this.subscriptionAsRequest.set(true);
     }
   }
 
@@ -271,7 +400,7 @@ export class CompanyProductsComponent implements OnInit {
     return this.isPlanActive(plan) || this.hasPendingRequest(plan);
   }
 
-  selectPlan(plan: CompanySubscriptionPlan): void {
+  async selectPlan(plan: CompanySubscriptionPlan): Promise<void> {
     // Check if user is logged in
     const user = this.authService.currentUser();
     if (!user) {
@@ -303,10 +432,245 @@ export class CompanyProductsComponent implements OnInit {
       return;
     }
 
-    // Open request dialog
-    this.selectedPlanForRequest.set(plan);
-    this.showRequestDialog.set(true);
-    this.prefillFormWithUserData();
+    // Check payment mode setting
+    if (this.subscriptionAsRequest()) {
+      // As Request mode: Open request dialog
+      this.selectedPlanForRequest.set(plan);
+      this.showRequestDialog.set(true);
+      this.prefillFormWithUserData();
+    } else {
+      // Pay Automatically mode: Show payment method dialog
+      this.selectedPlanForPayment.set(plan);
+      this.showPaymentMethodDialog.set(true);
+    }
+  }
+
+  async selectPaymentMethod(method: PaymentMethod): Promise<void> {
+    this.selectedPaymentMethod.set(method);
+    
+    const plan = this.selectedPlanForPayment();
+    if (!plan) {
+      console.error('No plan selected for payment');
+      this.messageService.add({
+        severity: 'error',
+        summary: 'Error',
+        detail: 'No plan selected. Please try again.',
+        life: 5000,
+      });
+      return;
+    }
+
+    // For Stripe, create payment intent first (but don't block the dialog from opening)
+    if (method.id === 'stripe') {
+      // Close payment method dialog first
+      this.showPaymentMethodDialog.set(false);
+      
+      // Open payment form dialog immediately
+      setTimeout(() => {
+        this.showPaymentFormDialog.set(true);
+      }, 150);
+      
+      // Create payment intent in the background
+      this.isCreatingSubscription.set(true);
+      try {
+        console.log('Creating Stripe payment intent for plan:', plan.id);
+        const response = await this.subscriptionService.createStripePayment(plan.id).toPromise();
+        console.log('Stripe payment intent response:', response);
+        
+        if (response?.success && response?.data) {
+          this.stripeClientSecret.set(response.data.client_secret);
+          this.paymentIntentId.set(response.data.payment_intent_id);
+          console.log('Stripe payment intent created successfully');
+        } else {
+          throw new Error(response?.message || 'Failed to create payment intent');
+        }
+      } catch (error: any) {
+        console.error('Failed to create Stripe payment intent:', error);
+        this.messageService.add({
+          severity: 'error',
+          summary: 'Payment Error',
+          detail: error?.error?.message || error?.message || 'Failed to initialize payment. Please try again.',
+          life: 5000,
+        });
+        // Close the payment form dialog if payment intent creation failed
+        this.showPaymentFormDialog.set(false);
+      } finally {
+        this.isCreatingSubscription.set(false);
+      }
+    } else {
+      // For other payment methods, just transition dialogs
+      this.showPaymentMethodDialog.set(false);
+      setTimeout(() => {
+        this.showPaymentFormDialog.set(true);
+      }, 150);
+    }
+  }
+
+  closePaymentDialogs(): void {
+    this.showPaymentMethodDialog.set(false);
+    this.showPaymentFormDialog.set(false);
+    this.selectedPlanForPayment.set(null);
+    this.selectedPaymentMethod.set(null);
+    this.stripeClientSecret.set(null);
+    this.paymentIntentId.set(null);
+    this.paymentForm.reset();
+  }
+  
+  onPaymentMethodDialogHide(): void {
+    // Only close if we're not transitioning to payment form
+    // Check after a small delay to allow the payment form dialog to open
+    setTimeout(() => {
+      if (!this.showPaymentFormDialog()) {
+        // If payment form dialog didn't open, fully close everything
+        this.closePaymentDialogs();
+      }
+    }, 300);
+  }
+
+  async processPayment(): Promise<void> {
+    const paymentMethod = this.selectedPaymentMethod()?.id;
+    const plan = this.selectedPlanForPayment();
+    const formValue = this.paymentForm.value;
+    
+    if (!paymentMethod || !plan) {
+      return;
+    }
+
+    // Validate based on payment method
+    let isValid = true;
+    let errorMessage = '';
+
+    if (paymentMethod === 'stripe') {
+      // Validate credit card fields
+      if (!formValue.cardNumber || formValue.cardNumber.replace(/\s/g, '').length < 13) {
+        isValid = false;
+        errorMessage = 'Please enter a valid card number';
+      } else if (!formValue.expiryDate || !/^(0[1-9]|1[0-2])\/\d{2}$/.test(formValue.expiryDate)) {
+        isValid = false;
+        errorMessage = 'Please enter a valid expiry date (MM/YY)';
+      } else if (!formValue.cvv || formValue.cvv.length < 3) {
+        isValid = false;
+        errorMessage = 'Please enter a valid CVV';
+      } else if (!formValue.cardholderName) {
+        isValid = false;
+        errorMessage = 'Please enter the cardholder name';
+      }
+      
+      // Check if Stripe client secret is available
+      if (!this.stripeClientSecret() || !this.paymentIntentId()) {
+        isValid = false;
+        errorMessage = 'Payment not initialized. Please try selecting the payment method again.';
+      }
+    }
+
+    if (!isValid) {
+      this.messageService.add({
+        severity: 'warn',
+        summary: 'Validation Error',
+        detail: errorMessage,
+        life: 5000,
+      });
+      return;
+    }
+
+    this.isCreatingSubscription.set(true);
+
+    try {
+      const user = this.authService.currentUser();
+      if (!user) {
+        this.messageService.add({
+          severity: 'error',
+          summary: 'Error',
+          detail: 'Please log in to continue',
+          life: 5000,
+        });
+        return;
+      }
+
+      // Get company ID
+      const response = await this.companyService.getMyCompany().toPromise();
+      const companyId = response?.data?.id;
+
+      if (!companyId) {
+        this.messageService.add({
+          severity: 'error',
+          summary: 'Error',
+          detail: 'Company not found. Please try again.',
+          life: 5000,
+        });
+        return;
+      }
+
+      // Process Stripe payment
+      if (paymentMethod === 'stripe') {
+        // Prepare card details for payment confirmation
+        const cardDetails = {
+          card_number: formValue.cardNumber.replace(/\s/g, ''),
+          expiry_date: formValue.expiryDate,
+          cvv: formValue.cvv,
+          cardholder_name: formValue.cardholderName
+        };
+        
+        // Confirm payment with backend (backend will process the payment with Stripe)
+        try {
+          const confirmResponse = await this.subscriptionService.confirmStripePayment(
+            this.paymentIntentId()!,
+            plan.id,
+            cardDetails
+          ).toPromise();
+
+          if (!confirmResponse?.success) {
+            throw new Error(confirmResponse?.message || 'Payment confirmation failed');
+          }
+        } catch (error: any) {
+          console.error('Payment confirmation error:', error);
+          
+          // Extract error message from response
+          let errorMessage = 'Payment could not be processed. Please try again.';
+          
+          if (error?.error?.message) {
+            errorMessage = error.error.message;
+          } else if (error?.message) {
+            errorMessage = error.message;
+          }
+          
+          // Show user-friendly error message
+          this.messageService.add({
+            severity: 'error',
+            summary: 'Payment Failed',
+            detail: errorMessage,
+            life: 7000,
+          });
+          
+          throw error;
+        }
+      }
+
+      this.messageService.add({
+        severity: 'success',
+        summary: 'Payment Successful',
+        detail: `Successfully subscribed to ${plan.name} plan! Your subscription is now active.`,
+        life: 5000,
+      });
+
+      // Close dialogs and reset forms
+      this.closePaymentDialogs();
+
+      // Reload active subscription to update UI
+      await this.loadActiveSubscription();
+    } catch (error: any) {
+      console.error('Failed to process payment:', error);
+      const errorMessage =
+        error?.error?.message || 'Payment could not be processed. Please try again.';
+      this.messageService.add({
+        severity: 'error',
+        summary: 'Payment Failed',
+        detail: errorMessage,
+        life: 5000,
+      });
+    } finally {
+      this.isCreatingSubscription.set(false);
+    }
   }
 
   async loadCountries(): Promise<void> {

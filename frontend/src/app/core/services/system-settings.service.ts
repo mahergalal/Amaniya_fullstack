@@ -19,6 +19,13 @@ export interface CompanyJobPostingSetting {
   description: string;
 }
 
+export interface CompanySubscriptionPaymentModeSetting {
+  key: string;
+  value: boolean;
+  type: 'boolean';
+  description: string;
+}
+
 @Injectable({
   providedIn: 'root',
 })
@@ -74,6 +81,31 @@ export class SystemSettingsService {
       .put<ApiResponse<CompanyJobPostingSetting>>(
         `${this.baseUrl}/company-job-posting/requires-subscription`,
         { requires_subscription: requiresSubscription }
+      )
+      .pipe(map((response) => response.data!));
+  }
+
+  /**
+   * Get company subscription payment mode setting
+   */
+  getCompanySubscriptionPaymentMode(): Observable<CompanySubscriptionPaymentModeSetting> {
+    return this.http
+      .get<ApiResponse<CompanySubscriptionPaymentModeSetting>>(
+        `${this.baseUrl}/company-subscription/payment-mode`
+      )
+      .pipe(map((response) => response.data!));
+  }
+
+  /**
+   * Update company subscription payment mode setting
+   */
+  updateCompanySubscriptionPaymentMode(
+    asRequest: boolean
+  ): Observable<CompanySubscriptionPaymentModeSetting> {
+    return this.http
+      .put<ApiResponse<CompanySubscriptionPaymentModeSetting>>(
+        `${this.baseUrl}/company-subscription/payment-mode`,
+        { as_request: asRequest }
       )
       .pipe(map((response) => response.data!));
   }

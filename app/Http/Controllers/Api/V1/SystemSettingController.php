@@ -140,4 +140,54 @@ class SystemSettingController extends BaseController
             return $this->serverError('Failed to update job posting setting', $e->getMessage());
         }
     }
+
+    /**
+     * Get company subscription payment mode setting.
+     * 
+     * @return JsonResponse
+     */
+    public function getCompanySubscriptionPaymentMode(): JsonResponse
+    {
+        $asRequest = SystemSetting::companySubscriptionAsRequest();
+
+        return $this->success([
+            'key' => 'company_subscription_as_request',
+            'value' => $asRequest,
+            'type' => 'boolean',
+            'description' => 'If true, companies submit subscription requests that require admin approval. If false, companies can pay automatically and get subscription immediately.',
+        ], 'Company subscription payment mode setting retrieved successfully');
+    }
+
+    /**
+     * Update company subscription payment mode setting.
+     * 
+     * @param Request $request
+     * @return JsonResponse
+     */
+    public function updateCompanySubscriptionPaymentMode(Request $request): JsonResponse
+    {
+        try {
+            $request->validate([
+                'as_request' => 'required|boolean',
+            ]);
+
+            $asRequest = $request->boolean('as_request');
+            SystemSetting::setCompanySubscriptionAsRequest($asRequest);
+
+            return $this->success([
+                'key' => 'company_subscription_as_request',
+                'value' => $asRequest,
+                'type' => 'boolean',
+                'description' => 'If true, companies submit subscription requests that require admin approval. If false, companies can pay automatically and get subscription immediately.',
+            ], 'Company subscription payment mode setting updated successfully');
+        } catch (\Illuminate\Validation\ValidationException $e) {
+            return $this->validationError($e->errors(), 'Validation failed');
+        } catch (\Exception $e) {
+            \Log::error('Failed to update company subscription payment mode setting', [
+                'error' => $e->getMessage(),
+                'trace' => $e->getTraceAsString()
+            ]);
+            return $this->serverError('Failed to update subscription payment mode setting', $e->getMessage());
+        }
+    }
 }

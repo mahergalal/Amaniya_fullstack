@@ -106,6 +106,8 @@ export class CompanySubscriptionManagementComponent implements OnInit {
   selectedSubscription = signal<CompanySubscription | null>(null);
   jobPostingRequiresSubscription = signal<boolean>(false);
   isUpdatingJobPostingSetting = signal(false);
+  subscriptionAsRequest = signal<boolean>(true);
+  isUpdatingSubscriptionPaymentMode = signal(false);
   profileViewingTypes = [
     {
       label: 'Applied Workers Only',
@@ -175,6 +177,7 @@ export class CompanySubscriptionManagementComponent implements OnInit {
       this.loadPlanStats(),
       this.loadSubscriptionStats(),
       this.loadJobPostingSetting(),
+      this.loadSubscriptionPaymentMode(),
     ]).finally(() => {
       this.isLoading.set(false);
     });
@@ -653,6 +656,47 @@ export class CompanySubscriptionManagementComponent implements OnInit {
       });
     } finally {
       this.isUpdatingJobPostingSetting.set(false);
+    }
+  }
+
+  // Subscription Payment Mode Methods
+  async loadSubscriptionPaymentMode(): Promise<void> {
+    try {
+      const setting = await this.systemSettingsService.getCompanySubscriptionPaymentMode().toPromise();
+      this.subscriptionAsRequest.set(setting?.value ?? true);
+    } catch (error) {
+      console.error('Failed to load subscription payment mode setting:', error);
+      // Default to true (as request mode)
+      this.subscriptionAsRequest.set(true);
+    }
+  }
+
+  async toggleSubscriptionPaymentMode(): Promise<void> {
+    const currentValue = this.subscriptionAsRequest();
+    const newValue = !currentValue;
+    this.isUpdatingSubscriptionPaymentMode.set(true);
+
+    try {
+      await this.systemSettingsService.updateCompanySubscriptionPaymentMode(newValue).toPromise();
+      this.subscriptionAsRequest.set(newValue);
+      this.messageService.add({
+        severity: 'success',
+        summary: 'Success',
+        detail: newValue
+          ? 'Company subscriptions now work as request (require admin approval)'
+          : 'Company subscriptions now work with automatic payment',
+      });
+    } catch (error) {
+      console.error('Failed to update subscription payment mode setting:', error);
+      // Revert to previous value on error
+      this.subscriptionAsRequest.set(currentValue);
+      this.messageService.add({
+        severity: 'error',
+        summary: 'Error',
+        detail: 'Failed to update subscription payment mode setting. Please try again.',
+      });
+    } finally {
+      this.isUpdatingSubscriptionPaymentMode.set(false);
     }
   }
 }

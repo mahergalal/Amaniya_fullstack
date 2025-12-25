@@ -118,4 +118,31 @@ class SystemSetting extends Model
             'If true, companies must have an active subscription to post jobs. If false, all companies can post jobs without subscription.'
         );
     }
+
+    /**
+     * Check if company subscriptions work as request (require admin approval).
+     * If false, companies can pay automatically and get subscription immediately.
+     * 
+     * @return bool
+     */
+    public static function companySubscriptionAsRequest(): bool
+    {
+        return self::get('company_subscription_as_request', true);
+    }
+
+    /**
+     * Set if company subscriptions work as request (require admin approval).
+     * 
+     * @param bool $asRequest If true, companies submit requests that need admin approval. If false, companies can pay automatically.
+     * @return self
+     */
+    public static function setCompanySubscriptionAsRequest(bool $asRequest): self
+    {
+        return self::set(
+            'company_subscription_as_request',
+            $asRequest,
+            'boolean',
+            'If true, companies submit subscription requests that require admin approval. If false, companies can pay automatically and get subscription immediately.'
+        );
+    }
 }

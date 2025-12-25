@@ -122,9 +122,18 @@
             <span>Your request is under review</span>
           </div>
           } @else {
-          <button class="pricing-btn" (click)="selectPlan(plan)">
-            <i class="pi pi-shopping-cart"></i>
-            <span>Select Plan</span>
+          <button 
+            class="pricing-btn" 
+            (click)="selectPlan(plan)"
+            [disabled]="isCreatingSubscription()"
+          >
+            @if (isCreatingSubscription()) {
+              <i class="pi pi-spin pi-spinner"></i>
+              <span>Processing...</span>
+            } @else {
+              <i class="pi pi-shopping-cart"></i>
+              <span>Select Plan</span>
+            }
           </button>
           }
         </div>
@@ -415,6 +424,219 @@
         [loading]="isSubmittingRequest()"
         (click)="submitRequest()"
       ></button>
+    </div>
+  </ng-template>
+</p-dialog>
+
+<!-- Payment Method Selection Dialog -->
+<p-dialog
+  [(visible)]="showPaymentMethodDialog"
+  [modal]="true"
+  [style]="{ width: '550px', maxWidth: '90vw' }"
+  [closable]="true"
+  [draggable]="false"
+  [resizable]="false"
+  styleClass="payment-dialog"
+  (onHide)="onPaymentMethodDialogHide()"
+>
+  <ng-template pTemplate="header">
+    <div class="dialog-header">
+      <div class="dialog-header-icon">
+        <i class="pi pi-credit-card"></i>
+      </div>
+      <div class="dialog-header-text">
+        <h3 class="dialog-title">Choose Payment Method</h3>
+        <p class="dialog-subtitle">{{ selectedPlanForPayment()?.name || 'Plan' }}</p>
+      </div>
+    </div>
+  </ng-template>
+
+  <div class="payment-methods">
+    <div class="request-dialog-content">
+      <div class="space-y-3">
+        @for (method of paymentMethods; track method.id) {
+          <div
+            class="payment-method-card-modern group flex items-center gap-4 p-5 bg-white dark:bg-aman-surface-dark border-2 border-aman-border dark:border-aman-border-dark rounded-xl cursor-pointer hover:shadow-lg hover:border-aman-primary dark:hover:border-aman-accent transition-all duration-300"
+            (click)="selectPaymentMethod(method)"
+          >
+            <div class="method-icon-modern w-14 h-14 bg-aman-primary/10 dark:bg-aman-accent/20 rounded-xl flex items-center justify-center flex-shrink-0 group-hover:bg-aman-primary/20 dark:group-hover:bg-aman-accent/30 transition-colors">
+              <i [class]="method.icon + ' text-aman-primary dark:text-aman-accent text-2xl'"></i>
+            </div>
+            <div class="method-info-modern flex-1 min-w-0">
+              <h4 class="text-base font-semibold text-aman-text-primary dark:text-aman-text-primary-dark mb-1">{{ method.name }}</h4>
+              <p class="text-sm text-aman-text-secondary dark:text-aman-text-secondary-dark">{{ method.description }}</p>
+            </div>
+            <div class="method-arrow-modern text-aman-text-secondary dark:text-aman-text-secondary-dark group-hover:text-aman-primary dark:group-hover:text-aman-accent transition-colors flex-shrink-0">
+              <i class="pi pi-chevron-right text-xl"></i>
+            </div>
+          </div>
+        }
+      </div>
+    </div>
+  </div>
+</p-dialog>
+
+<!-- Payment Form Dialog -->
+<p-dialog
+  [(visible)]="showPaymentFormDialog"
+  [modal]="true"
+  [style]="{ width: '650px', maxWidth: '90vw' }"
+  [closable]="true"
+  [draggable]="false"
+  [resizable]="false"
+  styleClass="payment-form-dialog"
+  (onHide)="closePaymentDialogs()"
+>
+  <ng-template pTemplate="header">
+    <div class="dialog-header">
+      <div class="dialog-header-icon">
+        <i class="pi pi-credit-card"></i>
+      </div>
+      <div class="dialog-header-text">
+        <h3 class="dialog-title">Complete Payment</h3>
+        <p class="dialog-subtitle">{{ selectedPlanForPayment()?.name || 'Plan' }} - {{ selectedPlanForPayment()?.formatted_price || '' }}</p>
+      </div>
+    </div>
+  </ng-template>
+
+  <form [formGroup]="paymentForm" (ngSubmit)="processPayment()">
+    <div class="request-dialog-content">
+      <div class="dialog-intro">
+        <i class="pi pi-info-circle"></i>
+        <p>
+          @if (selectedPaymentMethod()?.id === 'stripe') {
+            Complete your payment using your credit or debit card. All transactions are secure and encrypted. Use Stripe test card: 4242 4242 4242 4242, any future expiry date, and any 3-digit CVV.
+          } @else {
+            Complete your payment using PayPal. You will be redirected to PayPal to complete the transaction.
+          }
+        </p>
+      </div>
+
+      @if (selectedPaymentMethod()?.id === 'stripe') {
+        <!-- Loading state while creating payment intent -->
+        @if (isCreatingSubscription() && !stripeClientSecret()) {
+          <div class="text-center py-8">
+            <i class="pi pi-spin pi-spinner text-4xl text-aman-primary mb-4"></i>
+            <p class="text-slate-600 dark:text-slate-400">Initializing payment...</p>
+          </div>
+        } @else {
+          <!-- Credit Card Form -->
+          <div class="dialog-form-group">
+            <label for="cardNumber" class="dialog-label">
+              <i class="pi pi-credit-card"></i>
+              <span>Card Number</span>
+              <span class="required">*</span>
+            </label>
+            <input
+              pInputText
+              id="cardNumber"
+              formControlName="cardNumber"
+              placeholder="4242424242424242"
+              maxlength="16"
+              type="text"
+              inputmode="numeric"
+              pattern="[0-9]*"
+              class="dialog-input"
+            />
+          </div>
+
+          <div class="grid grid-cols-2 gap-4">
+            <div class="dialog-form-group">
+              <label for="expiryDate" class="dialog-label">
+                <i class="pi pi-calendar"></i>
+                <span>Expiry Date</span>
+                <span class="required">*</span>
+              </label>
+              <input
+                pInputText
+                id="expiryDate"
+                formControlName="expiryDate"
+                placeholder="MM/YY"
+                maxlength="5"
+                type="text"
+                inputmode="numeric"
+                pattern="[0-9/]*"
+                class="dialog-input"
+              />
+            </div>
+            <div class="dialog-form-group">
+              <label for="cvv" class="dialog-label">
+                <i class="pi pi-lock"></i>
+                <span>CVV</span>
+                <span class="required">*</span>
+              </label>
+              <input
+                pInputText
+                id="cvv"
+                formControlName="cvv"
+                type="password"
+                placeholder="•••"
+                maxlength="4"
+                inputmode="numeric"
+                pattern="[0-9]*"
+                class="dialog-input"
+              />
+            </div>
+          </div>
+
+          <div class="dialog-form-group">
+            <label for="cardholderName" class="dialog-label">
+              <i class="pi pi-user"></i>
+              <span>Cardholder Name</span>
+              <span class="required">*</span>
+            </label>
+            <input
+              pInputText
+              id="cardholderName"
+              formControlName="cardholderName"
+              placeholder="John Doe"
+              class="dialog-input"
+            />
+          </div>
+        }
+      } @else {
+        <!-- PayPal Form -->
+        <div class="dialog-form-group">
+          <label for="email" class="dialog-label">
+            <i class="pi pi-envelope"></i>
+            <span>PayPal Email</span>
+            <span class="required">*</span>
+          </label>
+          <input
+            pInputText
+            id="email"
+            type="email"
+            formControlName="email"
+            placeholder="your.email@example.com"
+            class="dialog-input"
+          />
+        </div>
+      }
+    </div>
+  </form>
+
+  <ng-template pTemplate="footer">
+    <div class="dialog-footer">
+      <button
+        pButton
+        type="button"
+        label="Cancel"
+        class="dialog-btn-cancel"
+        (click)="closePaymentDialogs()"
+        [disabled]="isCreatingSubscription()"
+      ></button>
+      <button
+        type="button"
+        [disabled]="paymentForm.invalid || isCreatingSubscription() || (selectedPaymentMethod()?.id === 'stripe' && !stripeClientSecret())"
+        class="dialog-btn-submit"
+        (click)="processPayment()">
+        @if (isCreatingSubscription()) {
+          <i class="pi pi-spin pi-spinner mr-2"></i>
+          Processing...
+        } @else {
+          Complete Payment
+        }
+      </button>
     </div>
   </ng-template>
 </p-dialog>
