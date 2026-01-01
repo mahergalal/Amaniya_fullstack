@@ -21,7 +21,7 @@
                   (click)="triggerPhotoUpload()"
                   class="cursor-pointer hover:opacity-80 transition-opacity duration-200"
                   [title]="
-                    profile()?.profile_photo_url ? 'Change Profile Photo' : 'Upload Profile Photo'
+                    profile()?.profile_photo_url ? ('worker_profile.change_photo' | translate) : ('worker_profile.upload_photo' | translate)
                   "
                 >
                   @if (profile()?.profile_photo_url) {
@@ -66,11 +66,11 @@
                 <p class="text-blue-100 mb-1">{{ getLocationDisplay() }}</p>
                 @if ((profile()?.experience ?? 0) > 0) {
                 <p class="text-blue-100 text-sm mb-2">
-                  <i class="pi pi-briefcase mr-2"></i>{{ getExperienceDisplay() }} of Experience
+                  <i class="pi pi-briefcase mr-2"></i>{{ getExperienceDisplay() }} {{ 'worker_profile.of_experience' | translate }}
                 </p>
                 } @if (profile()?.has_driver_license) {
                 <p class="text-blue-100 text-sm mb-2">
-                  <i class="pi pi-id-card mr-2"></i>Has Driver License
+                  <i class="pi pi-id-card mr-2"></i>{{ 'worker_profile.has_driver_license' | translate }}
                 </p>
                 } @if (profile()?.phone_number) {
                 <p class="text-blue-100 text-sm mb-1">
@@ -92,15 +92,15 @@
         <div class="flex items-center justify-between mb-6">
           <div>
             <h3 class="text-2xl font-bold text-gray-900 mb-1">
-              {{ getProfileCompletionPercentage() }}% Profile Complete
+              {{ getProfileCompletionPercentage() }}% {{ 'worker_profile.profile_complete' | translate }}
             </h3>
             <p class="text-sm text-gray-600 flex items-center">
-              <i class="pi pi-clock mr-2"></i>Updated Today
+              <i class="pi pi-clock mr-2"></i>{{ 'worker_profile.updated_today' | translate }}
             </p>
           </div>
           <div class="text-right">
             <p class="text-sm font-medium text-gray-700 mb-2">
-              {{ getProfileCompletionPercentage() }}% Complete
+              {{ getProfileCompletionPercentage() }}% {{ 'worker_profile.complete' | translate }}
             </p>
             <div class="progress-bar w-48 h-3 rounded-full bg-gray-200 overflow-hidden">
               <div
@@ -117,21 +117,21 @@
           <div class="profile-completion-card p-6">
             <div class="flex items-center justify-between mb-3">
               <h4 class="font-semibold text-gray-900 flex items-center">
-                <i class="pi pi-file-pdf mr-2 text-blue-600"></i>Upload CV
+                <i class="pi pi-file-pdf mr-2 text-blue-600"></i>{{ 'worker_profile.upload_cv' | translate }}
               </h4>
               <span class="completion-badge">ADD 8%</span>
             </div>
             <p class="text-sm text-gray-600 mb-4">
-              Upload your CV for greater visibility from employers.
+              {{ 'worker_profile.upload_cv_desc' | translate }}
             </p>
             @if (profile()?.cv_path || profile()?.has_cv) {
             <div class="flex items-center mb-3">
               <i class="pi pi-check-circle text-green-600 mr-2"></i>
-              <span class="text-sm font-medium text-green-700">CV Uploaded</span>
+              <span class="text-sm font-medium text-green-700">{{ 'worker_profile.cv_uploaded' | translate }}</span>
             </div>
             <button
               pButton
-              label="Update CV"
+              [label]="'worker_profile.update_cv' | translate"
               size="small"
               class="quick-action-button outlined w-full"
               (click)="triggerCVUpload()"
@@ -149,13 +149,13 @@
               <div class="upload-icon">
                 <i class="pi pi-upload"></i>
               </div>
-              <p class="text-sm text-gray-600 mb-3">Drop your CV here or click to browse</p>
+              <p class="text-sm text-gray-600 mb-3">{{ 'worker_profile.drop_cv' | translate }}</p>
               <p-fileUpload
                 mode="basic"
                 name="cv"
                 accept=".pdf,.doc,.docx"
                 maxFileSize="5000000"
-                label="Upload CV"
+                [chooseLabel]="'worker_profile.upload_cv' | translate"
                 (onSelect)="onCVUpload($event)"
                 class="w-full"
               >
@@ -168,21 +168,21 @@
           <div class="profile-completion-card p-6">
             <div class="flex items-center justify-between mb-3">
               <h4 class="font-semibold text-gray-900 flex items-center">
-                <i class="pi pi-image mr-2 text-yellow-600"></i>Upload Photo
+                <i class="pi pi-image mr-2 text-yellow-600"></i>{{ 'worker_profile.upload_photo_title' | translate }}
               </h4>
               <span class="completion-badge">ADD 8%</span>
             </div>
             <p class="text-sm text-gray-600 mb-4">
-              Profile photo can get you more views from employers.
+              {{ 'worker_profile.upload_photo_desc' | translate }}
             </p>
             @if (profile()?.profile_photo_url) {
             <div class="flex items-center mb-3">
               <i class="pi pi-check-circle text-green-600 mr-2"></i>
-              <span class="text-sm font-medium text-green-700">Photo Uploaded</span>
+              <span class="text-sm font-medium text-green-700">{{ 'worker_profile.photo_uploaded' | translate }}</span>
             </div>
             <button
               pButton
-              label="Update Photo"
+              [label]="'worker_profile.update_photo' | translate"
               size="small"
               class="quick-action-button outlined w-full"
             ></button>
@@ -191,13 +191,13 @@
               <div class="upload-icon">
                 <i class="pi pi-camera"></i>
               </div>
-              <p class="text-sm text-gray-600 mb-3">Upload a professional photo</p>
+              <p class="text-sm text-gray-600 mb-3">{{ 'worker_profile.upload_professional_photo' | translate }}</p>
               <p-fileUpload
                 mode="basic"
                 name="profile_photo"
                 accept="image/*"
                 maxFileSize="2000000"
-                label="Upload Photo"
+                [chooseLabel]="'worker_profile.upload_photo_title' | translate"
                 (onSelect)="onProfilePhotoUpload($event)"
                 class="w-full"
               >
@@ -210,21 +210,21 @@
           <div class="profile-completion-card p-6">
             <div class="flex items-center justify-between mb-3">
               <h4 class="font-semibold text-gray-900 flex items-center">
-                <i class="pi pi-pencil mr-2 text-green-600"></i>Profile Summary
+                <i class="pi pi-pencil mr-2 text-green-600"></i>{{ 'worker_profile.profile_summary' | translate }}
               </h4>
               <span class="completion-badge">ADD 1%</span>
             </div>
             <p class="text-sm text-gray-600 mb-4">
-              Outline the key highlights of your career to employers.
+              {{ 'worker_profile.profile_summary_desc' | translate }}
             </p>
             @if (profile()?.bio) {
             <div class="flex items-center mb-3">
               <i class="pi pi-check-circle text-green-600 mr-2"></i>
-              <span class="text-sm font-medium text-green-700">Bio Added</span>
+              <span class="text-sm font-medium text-green-700">{{ 'worker_profile.bio_added' | translate }}</span>
             </div>
             <button
               pButton
-              label="Update Bio"
+              [label]="'worker_profile.update_bio' | translate"
               size="small"
               class="quick-action-button outlined w-full"
               (click)="startEditing('personal')"
@@ -232,7 +232,7 @@
             } @else {
             <button
               pButton
-              label="Add Bio"
+              [label]="'worker_profile.add_bio' | translate"
               size="small"
               class="quick-action-button w-full"
               (click)="startEditing('personal')"
@@ -288,7 +288,7 @@
                 </div>
                 <div class="detail-item">
                   <i class="pi pi-map-marker"></i>
-                  <span><strong>Current Country:</strong> {{ getCurrentCountryDisplay() }}</span>
+                  <span><strong>{{ 'worker_profile.current_country' | translate }}:</strong> {{ getCurrentCountryDisplay() }}</span>
                 </div>
                 <div class="detail-item">
                   <i class="pi pi-globe"></i>
@@ -325,14 +325,14 @@
     <!-- Profile Sections Navigation -->
     <div class="profile-tabs mb-6">
       <nav class="flex flex-wrap" aria-label="Tabs">
-        <button class="tab-item active">CV Headline</button>
-        <button class="tab-item">Key Skills</button>
-        <button class="tab-item incomplete">Professional</button>
-        <button class="tab-item">Employment</button>
-        <button class="tab-item incomplete">Education</button>
-        <button class="tab-item incomplete">Profile Summary</button>
-        <button class="tab-item">Personal</button>
-        <button class="tab-item incomplete">Desired Job</button>
+        <button class="tab-item active">{{ 'worker_profile.cv_headline' | translate }}</button>
+        <button class="tab-item">{{ 'worker_profile.key_skills' | translate }}</button>
+        <button class="tab-item incomplete">{{ 'worker_profile.professional' | translate }}</button>
+        <button class="tab-item">{{ 'worker_profile.employment' | translate }}</button>
+        <button class="tab-item incomplete">{{ 'worker_profile.education' | translate }}</button>
+        <button class="tab-item incomplete">{{ 'worker_profile.profile_summary' | translate }}</button>
+        <button class="tab-item">{{ 'worker_profile.personal' | translate }}</button>
+        <button class="tab-item incomplete">{{ 'worker_profile.desired_job' | translate }}</button>
       </nav>
     </div>
 
@@ -346,10 +346,10 @@
             <div class="flex justify-between items-start">
               <div>
                 <h3 class="text-lg font-semibold text-gray-900 flex items-center">
-                  <i class="pi pi-star mr-2 text-yellow-500"></i>CV Headline
+                  <i class="pi pi-star mr-2 text-yellow-500"></i>{{ 'worker_profile.cv_headline' | translate }}
                 </h3>
                 <p class="text-sm text-gray-600 mt-1">
-                  Keep it updated for better job opportunities.
+                  {{ 'worker_profile.cv_headline_desc' | translate }}
                 </p>
               </div>
             </div>
@@ -369,10 +369,10 @@
             <div class="flex justify-between items-start">
               <div>
                 <h3 class="text-lg font-semibold text-gray-900 flex items-center">
-                  <i class="pi pi-cog mr-2 text-blue-500"></i>Key Skills
+                  <i class="pi pi-cog mr-2 text-blue-500"></i>{{ 'worker_profile.key_skills' | translate }}
                 </h3>
                 <p class="text-sm text-gray-600 mt-1">
-                  Highlight your technical and professional skills.
+                  {{ 'worker_profile.key_skills_desc' | translate }}
                 </p>
               </div>
             </div>
@@ -400,7 +400,7 @@
             <div class="flex gap-3">
               <input
                 pInputText
-                placeholder="Add a skill..."
+                [placeholder]="'worker_profile.add_skill_placeholder' | translate"
                 class="flex-1"
                 #skillInput
                 (keyup.enter)="addSkillFromInput(skillInput)"
@@ -425,13 +425,13 @@
             <div class="flex justify-between items-start">
               <div>
                 <h3 class="text-lg font-semibold text-gray-900 flex items-center">
-                  <i class="pi pi-briefcase mr-2 text-yellow-600"></i>Work Experience
+                  <i class="pi pi-briefcase mr-2 text-yellow-600"></i>{{ 'worker_profile.work_experience' | translate }}
                 </h3>
-                <p class="text-sm text-gray-600 mt-1">Your professional work history</p>
+                <p class="text-sm text-gray-600 mt-1">{{ 'worker_profile.work_experience_desc' | translate }}</p>
               </div>
               <button
                 pButton
-                label="Edit"
+                [label]="'worker_profile.edit' | translate"
                 icon="pi pi-pencil"
                 size="small"
                 class="p-button-outlined"
@@ -449,8 +449,8 @@
                   <div class="flex items-center gap-3">
                     <i class="pi pi-briefcase text-2xl text-yellow-600"></i>
                     <div>
-                      <h4 class="font-semibold text-gray-900">Years of Experience</h4>
-                      <p class="text-sm text-gray-600">Total professional experience</p>
+                      <h4 class="font-semibold text-gray-900">{{ 'worker_profile.years_of_experience' | translate }}</h4>
+                      <p class="text-sm text-gray-600">{{ 'worker_profile.total_professional_experience' | translate }}</p>
                     </div>
                   </div>
                   <div class="text-right">
@@ -488,7 +488,7 @@
                   </div>
                   <div>
                     <i class="pi pi-calendar mr-2"></i>{{ record.start_date | date : 'MMM yyyy' }} -
-                    {{ record.is_current_job ? 'Present' : (record.end_date | date : 'MMM yyyy') }}
+                    {{ record.is_current_job ? ('worker_profile.present' | translate) : (record.end_date | date : 'MMM yyyy') }}
                   </div>
                 </div>
                 @if (record.description) {
@@ -514,13 +514,13 @@
             <div class="flex justify-between items-start">
               <div>
                 <h3 class="text-lg font-semibold text-gray-900 flex items-center">
-                  <i class="pi pi-graduation-cap mr-2 text-green-600"></i>Education
+                  <i class="pi pi-graduation-cap mr-2 text-green-600"></i>{{ 'worker_profile.education' | translate }}
                 </h3>
-                <p class="text-sm text-gray-600 mt-1">Your academic qualifications</p>
+                <p class="text-sm text-gray-600 mt-1">{{ 'worker_profile.education_desc' | translate }}</p>
               </div>
               <button
                 pButton
-                label="Edit"
+                [label]="'worker_profile.edit' | translate"
                 icon="pi pi-pencil"
                 size="small"
                 class="p-button-outlined"
@@ -538,32 +538,32 @@
                       >Education Level</label
                     >
                     <p class="text-gray-900 capitalize">
-                      {{ record.education_level?.replace('_', ' ') || 'Not specified' }}
+                      {{ record.education_level?.replace('_', ' ') || ('worker_profile.not_specified' | translate) }}
                     </p>
                   </div>
                   <div>
-                    <label class="block text-sm font-medium text-gray-700 mb-1">University</label>
-                    <p class="text-gray-900">{{ record.university || 'Not specified' }}</p>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">{{ 'worker_profile.university' | translate }}</label>
+                    <p class="text-gray-900">{{ record.university || ('worker_profile.not_specified' | translate) }}</p>
                   </div>
                   <div>
-                    <label class="block text-sm font-medium text-gray-700 mb-1">Major</label>
-                    <p class="text-gray-900">{{ record.major || 'Not specified' }}</p>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">{{ 'worker_profile.major' | translate }}</label>
+                    <p class="text-gray-900">{{ record.major || ('worker_profile.not_specified' | translate) }}</p>
                   </div>
                   <div>
-                    <label class="block text-sm font-medium text-gray-700 mb-1">Country</label>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">{{ 'worker_profile.country' | translate }}</label>
                     <p class="text-gray-900">
                       {{ getCountryDisplayName(record.education_country) }}
                     </p>
                   </div>
                   <div>
                     <label class="block text-sm font-medium text-gray-700 mb-1"
-                      >Graduation Date</label
+                      >{{ 'worker_profile.graduation_date' | translate }}</label
                     >
                     <p class="text-gray-900">
                       {{
                         record.graduation_date
                           ? (record.graduation_date | date : 'mediumDate')
-                          : 'Not specified'
+                          : ('worker_profile.not_specified' | translate)
                       }}
                     </p>
                   </div>
@@ -590,11 +590,11 @@
                 <h3 class="text-lg font-semibold text-gray-900 flex items-center">
                   <i class="pi pi-file-edit mr-2 text-orange-600"></i>Profile Summary
                 </h3>
-                <p class="text-sm text-gray-600 mt-1">Your professional overview</p>
+                <p class="text-sm text-gray-600 mt-1">{{ 'worker_profile.profile_summary_desc_section' | translate }}</p>
               </div>
               <button
                 pButton
-                label="Edit"
+                [label]="'worker_profile.edit' | translate"
                 icon="pi pi-pencil"
                 size="small"
                 class="p-button-outlined"
@@ -608,13 +608,13 @@
               <div class="border border-gray-200 rounded-lg p-4 bg-gray-50">
                 <div class="flex justify-between items-start mb-3">
                   <div class="flex-1">
-                    <h4 class="font-semibold text-gray-900 mb-2">Professional Summary</h4>
+                    <h4 class="font-semibold text-gray-900 mb-2">{{ 'worker_profile.professional_summary' | translate }}</h4>
                     <p class="text-gray-700 text-sm leading-relaxed">{{ getProfileSummary() }}</p>
                   </div>
                 </div>
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-2 text-sm text-gray-600">
-                  <div><i class="pi pi-user mr-2"></i>Updated {{ getLastUpdated() }}</div>
-                  <div><i class="pi pi-eye mr-2"></i>{{ getSummaryViews() }} views</div>
+                  <div><i class="pi pi-user mr-2"></i>{{ 'worker_profile.updated' | translate }} {{ getLastUpdated() }}</div>
+                  <div><i class="pi pi-eye mr-2"></i>{{ getSummaryViews() }} {{ 'worker_profile.views' | translate }}</div>
                 </div>
               </div>
               } @else {
@@ -638,13 +638,13 @@
             <div class="flex justify-between items-start">
               <div>
                 <h3 class="text-lg font-semibold text-gray-900 flex items-center">
-                  <i class="pi pi-user mr-2 text-indigo-600"></i>Personal Information
+                  <i class="pi pi-user mr-2 text-indigo-600"></i>{{ 'worker_profile.personal_info' | translate }}
                 </h3>
-                <p class="text-sm text-gray-600 mt-1">Your personal details</p>
+                <p class="text-sm text-gray-600 mt-1">{{ 'worker_profile.personal_info_desc' | translate }}</p>
               </div>
               <button
                 pButton
-                label="Edit"
+                [label]="'worker_profile.edit' | translate"
                 icon="pi pi-pencil"
                 size="small"
                 class="p-button-outlined"
@@ -660,35 +660,35 @@
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                   <div>
                     <label class="block text-sm font-medium text-gray-700 mb-1"
-                      >Date of Birth</label
+                      >{{ 'worker_profile.date_of_birth' | translate }}</label
                     >
                     <p class="text-gray-900">
                       {{
                         info.date_of_birth
                           ? (info.date_of_birth | date : 'mediumDate')
-                          : 'Not specified'
+                          : ('worker_profile.not_specified' | translate)
                       }}
                     </p>
                   </div>
                   <div>
                     <label class="block text-sm font-medium text-gray-700 mb-1">Gender</label>
                     <p class="text-gray-900">
-                      {{ info.gender ? (info.gender | titlecase) : 'Not specified' }}
+                      {{ info.gender ? (info.gender | titlecase) : ('worker_profile.not_specified' | translate) }}
                     </p>
                   </div>
                   <div>
                     <label class="block text-sm font-medium text-gray-700 mb-1">Nationality</label>
                     <p class="text-gray-900">
                       {{
-                        info.nationality ? getNationalityLabel(info.nationality) : 'Not specified'
+                        info.nationality ? getNationalityLabel(info.nationality) : ('worker_profile.not_specified' | translate)
                       }}
                     </p>
                   </div>
                   <div>
                     <label class="block text-sm font-medium text-gray-700 mb-1"
-                      >Current Country</label
+                      >{{ 'worker_profile.current_country' | translate }}</label
                     >
-                    <p class="text-gray-900">{{ info.country_of_residence || 'Not specified' }}</p>
+                    <p class="text-gray-900">{{ info.country_of_residence || ('worker_profile.not_specified' | translate) }}</p>
                   </div>
                   <div>
                     <label class="block text-sm font-medium text-gray-700 mb-1">Worker Type</label>
@@ -704,7 +704,7 @@
                   </div>
                   <div>
                     <label class="block text-sm font-medium text-gray-700 mb-1"
-                      >Driver License</label
+                      >{{ 'worker_profile.driver_license' | translate }}</label
                     >
                     <p class="text-gray-900">
                       @if (info.has_driver_license) {
@@ -755,11 +755,11 @@
                 <h3 class="text-lg font-semibold text-gray-900 flex items-center">
                   <i class="pi pi-heart mr-2 text-red-600"></i>Desired Job
                 </h3>
-                <p class="text-sm text-gray-600 mt-1">Your job preferences</p>
+                <p class="text-sm text-gray-600 mt-1">{{ 'worker_profile.desired_job_desc' | translate }}</p>
               </div>
               <button
                 pButton
-                label="Edit"
+                [label]="'worker_profile.edit' | translate"
                 icon="pi pi-pencil"
                 size="small"
                 class="p-button-outlined"
@@ -780,7 +780,7 @@
                     <div class="space-y-3">
                       <div>
                         <label class="block text-sm font-medium text-gray-700 mb-1"
-                          >Professional Level</label
+                          >{{ 'worker_profile.professional_level' | translate }}</label
                         >
                         <p class="text-gray-900">
                           {{ getProfessionalLevelDisplayName(preference.professional_level) }}
@@ -799,7 +799,7 @@
                           >Expected Salary</label
                         >
                         <p class="text-gray-900">
-                          {{ preference.expected_salary || 'Not specified' }}
+                          {{ preference.expected_salary || ('worker_profile.not_specified' | translate) }}
                         </p>
                       </div>
                       <div>
@@ -837,8 +837,8 @@
               } } @else {
               <div class="text-center py-8 text-gray-500">
                 <i class="pi pi-briefcase text-4xl mb-3 text-gray-400"></i>
-                <p class="italic">No job preferences added yet</p>
-                <p class="text-sm mt-2">Add your job preferences to help employers find you</p>
+                <p class="italic">{{ 'worker_profile.no_job_preferences' | translate }}</p>
+                <p class="text-sm mt-2">{{ 'worker_profile.add_job_preferences_desc' | translate }}</p>
               </div>
               }
             </div>
@@ -858,7 +858,7 @@
           <div class="section-content space-y-3">
             <button
               pButton
-              label="Download CV"
+              [label]="'worker_profile.download_cv' | translate"
               icon="pi pi-download"
               class="quick-action-button outlined w-full"
               [disabled]="!profile()?.cv_path && !profile()?.has_cv"
@@ -901,19 +901,19 @@
           <div class="space-y-4">
             <div class="flex justify-between items-center py-2 border-b border-gray-100">
               <span class="text-sm text-gray-600 flex items-center">
-                <i class="pi pi-eye mr-2 text-blue-500"></i>Profile Views
+                <i class="pi pi-eye mr-2 text-blue-500"></i>{{ 'worker_profile.profile_views' | translate }}
               </span>
               <span class="font-semibold text-gray-900">0</span>
             </div>
             <div class="flex justify-between items-center py-2 border-b border-gray-100">
               <span class="text-sm text-gray-600 flex items-center">
-                <i class="pi pi-file mr-2 text-green-500"></i>Applications
+                <i class="pi pi-file mr-2 text-green-500"></i>{{ 'worker_profile.applications' | translate }}
               </span>
               <span class="font-semibold text-gray-900">0</span>
             </div>
             <div class="flex justify-between items-center py-2">
               <span class="text-sm text-gray-600 flex items-center">
-                <i class="pi pi-star mr-2 text-yellow-500"></i>Profile Score
+                <i class="pi pi-star mr-2 text-yellow-500"></i>{{ 'worker_profile.profile_score' | translate }}
               </span>
               <span class="font-semibold text-gray-900"
                 >{{ getProfileCompletionPercentage() }}/100</span
@@ -962,60 +962,60 @@
     <form [formGroup]="personalInfoForm" (ngModelChange)="checkFormChanges()" class="modern-form">
       <div class="form-section">
         <h4 class="section-title">
-          <i class="pi pi-user mr-2 text-blue-600"></i>Personal Information
+          <i class="pi pi-user mr-2 text-blue-600"></i>{{ 'worker_profile.personal_info' | translate }}
         </h4>
         <div class="form-grid">
           <div class="form-field">
             <label for="first_name" class="field-label"
-              >First Name <span class="required">*</span></label
+              >{{ 'worker_profile.first_name' | translate }} <span class="required">*</span></label
             >
             <input
               pInputText
               id="first_name"
               formControlName="first_name"
               class="modern-input"
-              placeholder="Enter your first name"
+              [placeholder]="'worker_profile.enter_first_name' | translate"
             />
           </div>
           <div class="form-field">
             <label for="last_name" class="field-label"
-              >Last Name <span class="required">*</span></label
+              >{{ 'worker_profile.last_name' | translate }} <span class="required">*</span></label
             >
             <input
               pInputText
               id="last_name"
               formControlName="last_name"
               class="modern-input"
-              placeholder="Enter your last name"
+              [placeholder]="'worker_profile.enter_last_name' | translate"
             />
           </div>
           <div class="form-field">
-            <label for="birth_date" class="field-label">Birth Date</label>
+            <label for="birth_date" class="field-label">{{ 'worker_profile.date_of_birth' | translate }}</label>
             <p-calendar
               id="birth_date"
               formControlName="birth_date"
               dateFormat="yy-mm-dd"
-              placeholder="Select your birth date"
+              [placeholder]="'worker_profile.select_birth_date' | translate"
               styleClass="modern-calendar"
             ></p-calendar>
           </div>
           <div class="form-field">
-            <label for="gender" class="field-label">Gender</label>
+            <label for="gender" class="field-label">{{ 'worker_profile.gender' | translate }}</label>
             <p-dropdown
               id="gender"
               formControlName="gender"
-              [options]="genders"
+              [options]="genders()"
               optionLabel="label"
               optionValue="value"
-              placeholder="Select gender"
+              [placeholder]="'worker_profile.select_gender' | translate"
               [filter]="true"
-              filterPlaceholder="Search gender"
+              [filterPlaceholder]="'worker_profile.search_gender' | translate"
               appendTo="body"
               styleClass="modern-dropdown"
             ></p-dropdown>
           </div>
           <div class="form-field">
-            <label for="nationality" class="field-label">Nationality</label>
+            <label for="nationality" class="field-label">{{ 'worker_profile.nationality' | translate }}</label>
             <p-dropdown
               id="nationality"
               formControlName="nationality"
@@ -1023,14 +1023,14 @@
               optionLabel="label"
               optionValue="value"
               [filter]="true"
-              filterPlaceholder="Search nationality"
-              placeholder="Select nationality"
+              [filterPlaceholder]="'worker_profile.search_nationality' | translate"
+              [placeholder]="'worker_profile.select_nationality' | translate"
               appendTo="body"
               styleClass="modern-dropdown"
             ></p-dropdown>
           </div>
           <div class="form-field">
-            <label for="country_of_residence" class="field-label">Country of Residence</label>
+            <label for="country_of_residence" class="field-label">{{ 'worker_profile.country_of_residence' | translate }}</label>
             <p-dropdown
               id="country_of_residence"
               formControlName="country_of_residence"
@@ -1045,7 +1045,7 @@
             ></p-dropdown>
           </div>
           <div class="form-field full-width">
-            <label for="phone_number" class="field-label">Phone Number</label>
+            <label for="phone_number" class="field-label">{{ 'worker_profile.phone_number' | translate }}</label>
             <input
               pInputText
               id="phone_number"
@@ -1055,7 +1055,7 @@
             />
           </div>
           <div class="form-field full-width">
-            <label for="profession" class="field-label">Profession</label>
+            <label for="profession" class="field-label">{{ 'worker_profile.profession' | translate }}</label>
             @if (professionsLoading()) {
             <div class="flex items-center gap-2 text-gray-600">
               <i class="pi pi-spinner pi-spin"></i>
@@ -1087,9 +1087,8 @@
               [options]="languages"
               optionLabel="label"
               optionValue="value"
-              placeholder="Select languages you speak..."
+              [placeholder]="'worker_profile.select_languages' | translate"
               [filter]="true"
-              filterPlaceHolder="Search languages"
               [showToggleAll]="false"
               display="chip"
               styleClass="modern-multiselect"
@@ -1099,11 +1098,11 @@
             <small class="field-help">Select multiple languages from the dropdown</small>
           </div>
           <div class="form-field full-width">
-            <label for="worker_type" class="field-label">Worker Type</label>
+            <label for="worker_type" class="field-label">{{ 'worker_profile.worker_type' | translate }}</label>
             <p-dropdown
               id="worker_type"
               formControlName="worker_type"
-              [options]="workerTypes"
+              [options]="workerTypes()"
               optionLabel="label"
               optionValue="value"
               [filter]="true"
@@ -1114,7 +1113,7 @@
             ></p-dropdown>
           </div>
           <div class="form-field full-width">
-            <label for="bio" class="field-label">Professional Bio</label>
+            <label for="bio" class="field-label">{{ 'worker_profile.professional_bio' | translate }}</label>
             <textarea
               pInputTextarea
               id="bio"
@@ -1124,7 +1123,7 @@
               placeholder="Tell us about yourself, your professional background, and career goals..."
               class="modern-textarea"
             ></textarea>
-            <small class="field-help">Maximum 500 characters</small>
+            <small class="field-help">{{ 'worker_profile.maximum_characters' | translate }}</small>
           </div>
         </div>
       </div>
@@ -1134,12 +1133,12 @@
       <div class="form-section">
         <div class="section-header">
           <h4 class="section-title">
-            <i class="pi pi-graduation-cap mr-2 text-green-600"></i>Education Records
+            <i class="pi pi-graduation-cap mr-2 text-green-600"></i>{{ 'worker_profile.education_records' | translate }}
           </h4>
           <button
             pButton
             type="button"
-            label="+ Add Education"
+            [label]="'worker_profile.add_education' | translate"
             icon="pi pi-plus"
             size="small"
             class="add-button"
@@ -1152,7 +1151,7 @@
           <div class="record-card" [formGroupName]="i">
             <div class="record-header">
               <h5 class="record-title">
-                <i class="pi pi-book mr-2"></i>Education Record {{ i + 1 }}
+                <i class="pi pi-book mr-2"></i>{{ 'worker_profile.education_record' | translate }} {{ i + 1 }}
               </h5>
               @if (educationRecordsArray.length > 1) {
               <button
@@ -1178,28 +1177,28 @@
                   [options]="educationLevels"
                   optionLabel="label"
                   optionValue="value"
-                  placeholder="Select education level"
+                  [placeholder]="'worker_profile.select_education_level' | translate"
                   [filter]="true"
-                  filterPlaceholder="Search education levels"
+                  [filterPlaceholder]="'worker_profile.search_education_levels' | translate"
                   appendTo="body"
                   styleClass="modern-dropdown"
                 ></p-dropdown>
               </div>
               <div class="form-field">
                 <label [for]="'university_' + i" class="field-label"
-                  >University <span class="required">*</span></label
+                  >{{ 'worker_profile.university' | translate }} <span class="required">*</span></label
                 >
                 <input
                   pInputText
                   [id]="'university_' + i"
                   formControlName="university"
                   class="modern-input"
-                  placeholder="University name"
+                  [placeholder]="'worker_profile.university_name' | translate"
                 />
               </div>
               <div class="form-field">
                 <label [for]="'major_' + i" class="field-label"
-                  >Major/Field of Study <span class="required">*</span></label
+                  >{{ 'worker_profile.major_field_of_study' | translate }} <span class="required">*</span></label
                 >
                 <p-dropdown
                   [id]="'major_' + i"
@@ -1208,15 +1207,15 @@
                   optionLabel="label"
                   optionValue="value"
                   [filter]="true"
-                  filterPlaceholder="Search majors"
-                  placeholder="Select your major"
+                  [filterPlaceholder]="'worker_profile.search_majors' | translate"
+                  [placeholder]="'worker_profile.select_major' | translate"
                   appendTo="body"
                   styleClass="modern-dropdown"
                 ></p-dropdown>
               </div>
               <div class="form-field">
                 <label [for]="'education_country_' + i" class="field-label"
-                  >Country <span class="required">*</span></label
+                  >{{ 'worker_profile.country' | translate }} <span class="required">*</span></label
                 >
                 <p-dropdown
                   [id]="'education_country_' + i"
@@ -1225,27 +1224,27 @@
                   optionLabel="label"
                   optionValue="value"
                   [filter]="true"
-                  filterPlaceholder="Search countries"
-                  placeholder="Select country"
+                  [filterPlaceholder]="'worker_profile.search_countries' | translate"
+                  [placeholder]="'worker_profile.select_country' | translate"
                   appendTo="body"
                   styleClass="modern-dropdown"
                 ></p-dropdown>
               </div>
               <div class="form-field full-width">
                 <label [for]="'graduation_date_' + i" class="field-label"
-                  >Graduation Date <span class="required">*</span></label
+                  >{{ 'worker_profile.graduation_date' | translate }} <span class="required">*</span></label
                 >
                 <p-calendar
                   [id]="'graduation_date_' + i"
                   formControlName="graduation_date"
                   dateFormat="yy-mm-dd"
-                  placeholder="Select graduation date"
+                  [placeholder]="'worker_profile.select_graduation_date' | translate"
                   styleClass="modern-calendar"
                   [maxDate]="today"
                 ></p-calendar>
                 @if (record.get('graduation_date')?.hasError('futureDate') &&
                 record.get('graduation_date')?.touched) {
-                <small class="p-error block mt-1">Graduation date cannot be in the future</small>
+                <small class="p-error block mt-1">{{ 'worker_profile.graduation_date_future_error' | translate }}</small>
                 }
               </div>
             </div>
@@ -1259,12 +1258,12 @@
       <div class="form-section">
         <div class="section-header">
           <h4 class="section-title">
-            <i class="pi pi-briefcase mr-2 text-yellow-600"></i>Work Experience Records
+            <i class="pi pi-briefcase mr-2 text-yellow-600"></i>{{ 'worker_profile.work_experience_records' | translate }}
           </h4>
           <button
             pButton
             type="button"
-            label="+ Add Experience"
+            [label]="'worker_profile.add_experience' | translate"
             icon="pi pi-plus"
             size="small"
             class="add-button"
@@ -1274,7 +1273,7 @@
 
         <div class="form-grid mb-4">
           <div class="form-field">
-            <label for="experience_years" class="field-label">Years of Experience</label>
+            <label for="experience_years" class="field-label">{{ 'worker_profile.years_of_experience' | translate }}</label>
             <input
               pInputText
               id="experience_years"
@@ -1293,7 +1292,7 @@
           <div class="record-card" [formGroupName]="i">
             <div class="record-header">
               <h5 class="record-title">
-                <i class="pi pi-building mr-2"></i>Work Experience {{ i + 1 }}
+                <i class="pi pi-building mr-2"></i>{{ 'worker_profile.work_experience_record' | translate }} {{ i + 1 }}
               </h5>
               @if (workExperienceArray.length > 1) {
               <button
@@ -1311,7 +1310,7 @@
             <div class="form-grid">
               <div class="form-field">
                 <label [for]="'job_title_' + i" class="field-label"
-                  >Job Title <span class="required">*</span></label
+                  >{{ 'worker_profile.job_title' | translate }} <span class="required">*</span></label
                 >
                 <p-dropdown
                   [id]="'job_title_' + i"
@@ -1329,7 +1328,7 @@
               </div>
               <div class="form-field">
                 <label [for]="'company_name_' + i" class="field-label"
-                  >Company Name <span class="required">*</span></label
+                  >{{ 'worker_profile.company_name' | translate }} <span class="required">*</span></label
                 >
                 <input
                   pInputText
@@ -1395,7 +1394,7 @@
               </div>
               <div class="form-field">
                 <label [for]="'start_date_' + i" class="field-label"
-                  >Start Date <span class="required">*</span></label
+                  >{{ 'worker_profile.start_date' | translate }} <span class="required">*</span></label
                 >
                 <p-calendar
                   [id]="'start_date_' + i"
@@ -1406,7 +1405,7 @@
                 ></p-calendar>
               </div>
               <div class="form-field">
-                <label [for]="'end_date_' + i" class="field-label">End Date</label>
+                <label [for]="'end_date_' + i" class="field-label">{{ 'worker_profile.end_date' | translate }}</label>
                 <p-calendar
                   [id]="'end_date_' + i"
                   formControlName="end_date"
@@ -1423,12 +1422,12 @@
                     [inputId]="'is_current_job_' + i"
                   ></p-checkbox>
                   <label [for]="'is_current_job_' + i" class="checkbox-label"
-                    >Currently working here</label
+                    >{{ 'worker_profile.current_job' | translate }}</label
                   >
                 </div>
               </div>
               <div class="form-field full-width">
-                <label [for]="'description_' + i" class="field-label">Job Description</label>
+                <label [for]="'description_' + i" class="field-label">{{ 'worker_profile.job_description' | translate }}</label>
                 <textarea
                   pInputTextarea
                   [id]="'description_' + i"
@@ -1451,7 +1450,7 @@
         <div class="form-grid">
           <div class="form-field">
             <label for="desired_professional_level" class="field-label"
-              >Desired Professional Level</label
+              >{{ 'worker_profile.desired_professional_level' | translate }}</label
             >
             <p-dropdown
               id="desired_professional_level"
@@ -1495,7 +1494,7 @@
             <small class="field-help">Enter your expected salary range</small>
           </div>
           <div class="form-field full-width">
-            <label for="desired_job_titles" class="field-label">Desired Job Titles</label>
+            <label for="desired_job_titles" class="field-label">{{ 'worker_profile.desired_job_titles' | translate }}</label>
             <p-multiSelect
               id="desired_job_titles"
               formControlName="desired_job_titles"
@@ -1541,11 +1540,11 @@
     <form [formGroup]="profileSummaryForm" (ngModelChange)="checkFormChanges()" class="modern-form">
       <div class="form-section">
         <h4 class="section-title">
-          <i class="pi pi-file-edit mr-2 text-orange-600"></i>Professional Summary
+          <i class="pi pi-file-edit mr-2 text-orange-600"></i>{{ 'worker_profile.professional_summary' | translate }}
         </h4>
         <div class="form-grid">
           <div class="form-field full-width">
-            <label for="bio" class="field-label">Professional Summary</label>
+            <label for="bio" class="field-label">{{ 'worker_profile.professional_summary' | translate }}</label>
             <textarea
               pInputTextarea
               id="bio"
@@ -1570,7 +1569,7 @@
       <div class="form-section">
         <div class="section-header">
           <h4 class="section-title">
-            <i class="pi pi-user mr-2 text-indigo-600"></i>Personal Information Records
+            <i class="pi pi-user mr-2 text-indigo-600"></i>{{ 'worker_profile.personal_info_records' | translate }}
           </h4>
           <!--  <<button pButton type="button" label="+ Add Information" icon="pi pi-plus" size="small"
                   class="add-button" (click)="addPersonalInformationRecord()"></button>-->
@@ -1581,7 +1580,7 @@
           <div class="record-card" [formGroupName]="i">
             <div class="record-header">
               <h5 class="record-title">
-                <i class="pi pi-info-circle mr-2"></i>Personal Information {{ i + 1 }}
+                <i class="pi pi-info-circle mr-2"></i>{{ 'worker_profile.personal_info' | translate }} {{ i + 1 }}
               </h5>
               @if (personalInformationArray.length > 1) {
               <button
@@ -1622,7 +1621,7 @@
                 />
               </div>
               <div class="form-field">
-                <label [for]="'date_of_birth_' + i" class="field-label">Date of Birth</label>
+                <label [for]="'date_of_birth_' + i" class="field-label">{{ 'worker_profile.date_of_birth' | translate }}</label>
                 <p-calendar
                   [id]="'date_of_birth_' + i"
                   formControlName="date_of_birth"
@@ -1636,7 +1635,7 @@
                 <p-dropdown
                   [id]="'gender_' + i"
                   formControlName="gender"
-                  [options]="genderOptions"
+                  [options]="genderOptions()"
                   optionLabel="label"
                   optionValue="value"
                   placeholder="Select gender"
@@ -1666,7 +1665,7 @@
                 <p-dropdown
                   [id]="'worker_type_' + i"
                   formControlName="worker_type"
-                  [options]="workerTypes"
+                  [options]="workerTypes()"
                   optionLabel="label"
                   optionValue="value"
                   [filter]="true"
@@ -1678,7 +1677,7 @@
               </div>
               <div class="form-field">
                 <label [for]="'has_driver_license_' + i" class="field-label"
-                  >Has Driver License</label
+                  >{{ 'worker_profile.has_driver_license' | translate }}</label
                 >
                 <p-dropdown
                   [id]="'has_driver_license_' + i"
@@ -1759,9 +1758,8 @@
                   [options]="languages"
                   optionLabel="label"
                   optionValue="value"
-                  placeholder="Select languages you speak..."
+                  [placeholder]="'worker_profile.select_languages' | translate"
                   [filter]="true"
-                  filterPlaceHolder="Search languages"
                   [showToggleAll]="false"
                   display="chip"
                   styleClass="modern-multiselect"
@@ -1792,7 +1790,7 @@
       <div class="footer-actions">
         <button
           pButton
-          label="Cancel"
+          [label]="'worker_profile.cancel' | translate"
           icon="pi pi-times"
           class="cancel-button"
           (click)="cancelEditing()"
@@ -1800,7 +1798,7 @@
         ></button>
         <button
           pButton
-          label="Save Changes"
+          [label]="'worker_profile.save_changes' | translate"
           icon="pi pi-check"
           class="save-button"
           (click)="saveSection()"
@@ -1909,7 +1907,7 @@
       <div class="skills-section">
         <h3 class="section-title">
           <i class="pi pi-cog"></i>
-          Skills & Expertise
+          {{ 'worker_profile.skills_expertise' | translate }}
         </h3>
         @if (hasSkills()) {
         <div class="skills-grid">
@@ -2045,7 +2043,7 @@
     <div class="cv-dialog-footer">
       <button
         pButton
-        label="Cancel"
+        [label]="'worker_profile.cancel' | translate"
         icon="pi pi-times"
         class="cancel-btn"
         (click)="cancelCVUpload()"

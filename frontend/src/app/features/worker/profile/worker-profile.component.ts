@@ -4,6 +4,7 @@ import {
   AfterViewInit,
   inject,
   signal,
+  computed,
   ChangeDetectorRef,
   ViewChild,
   ElementRef,
@@ -42,6 +43,8 @@ import { AvatarModule } from 'primeng/avatar';
 import { BadgeModule } from 'primeng/badge';
 import { TooltipModule } from 'primeng/tooltip';
 
+import { TranslateModule } from '@ngx-translate/core';
+import { TranslateService } from '@ngx-translate/core';
 import { HeaderComponent } from '../../../shared/components/header/header.component';
 import { FooterComponent } from '../../../shared/components/footer/footer.component';
 import { WorkerProfileService } from '../../../core/services/worker-profile.service';
@@ -88,6 +91,7 @@ import { calculateProfileCompletionPercentage } from '../../../core/utils/profil
     AvatarModule,
     BadgeModule,
     TooltipModule,
+    TranslateModule,
     HeaderComponent,
     FooterComponent,
   ],
@@ -104,6 +108,7 @@ export class WorkerProfileComponent implements OnInit, AfterViewInit {
   private messageService = inject(MessageService);
   private cdr = inject(ChangeDetectorRef);
   private router = inject(Router);
+  private translateService = inject(TranslateService);
 
   // Signals for reactive state
   profile = this.workerProfileService.profile; // Use service's profile signal
@@ -144,20 +149,20 @@ export class WorkerProfileComponent implements OnInit, AfterViewInit {
   @ViewChild('cvInput', { static: false }) cvInput!: ElementRef<HTMLInputElement>;
 
   // Dropdown options
-  genders = [
-    { label: 'Male', value: 'male' },
-    { label: 'Female', value: 'female' },
-    { label: 'Other', value: 'other' },
-  ];
+  genders = computed(() => [
+    { label: this.translateService.instant('worker_profile.gender_male'), value: 'male' },
+    { label: this.translateService.instant('worker_profile.gender_female'), value: 'female' },
+    { label: this.translateService.instant('worker_profile.gender_other'), value: 'other' },
+  ]);
 
-  workerTypes = [
-    { label: 'Employee', value: 'employee' },
-    { label: 'Contractor', value: 'contractor' },
-    { label: 'Freelancer', value: 'freelancer' },
-    { label: 'Consultant', value: 'consultant' },
-    { label: 'Intern', value: 'intern' },
-    { label: 'Student', value: 'student' },
-  ];
+  workerTypes = computed(() => [
+    { label: this.translateService.instant('worker_profile.worker_type_employee'), value: 'employee' },
+    { label: this.translateService.instant('worker_profile.worker_type_contractor'), value: 'contractor' },
+    { label: this.translateService.instant('worker_profile.worker_type_freelancer'), value: 'freelancer' },
+    { label: this.translateService.instant('worker_profile.worker_type_consultant'), value: 'consultant' },
+    { label: this.translateService.instant('worker_profile.worker_type_intern'), value: 'intern' },
+    { label: this.translateService.instant('worker_profile.worker_type_student'), value: 'student' },
+  ]);
 
   educationLevels = [
     { label: 'High School', value: 'high_school' },
@@ -255,12 +260,12 @@ export class WorkerProfileComponent implements OnInit, AfterViewInit {
     { label: 'Remote', value: 'remote' },
   ];
 
-  genderOptions = [
-    { label: 'Male', value: 'male' },
-    { label: 'Female', value: 'female' },
-    { label: 'Other', value: 'other' },
-    { label: 'Prefer not to say', value: 'prefer_not_to_say' },
-  ];
+  genderOptions = computed(() => [
+    { label: this.translateService.instant('worker_profile.gender_male'), value: 'male' },
+    { label: this.translateService.instant('worker_profile.gender_female'), value: 'female' },
+    { label: this.translateService.instant('worker_profile.gender_other'), value: 'other' },
+    { label: this.translateService.instant('worker_profile.gender_prefer_not_to_say'), value: 'prefer_not_to_say' },
+  ]);
 
   driverLicenseOptions = [
     { label: 'Yes', value: true },
@@ -1400,14 +1405,15 @@ export class WorkerProfileComponent implements OnInit, AfterViewInit {
     if (!workerTypeLabel) return '';
 
     // Find the worker type option that matches the label
-    const option = this.workerTypes.find(
-      (wt) => wt.label.toLowerCase() === workerTypeLabel.toLowerCase()
+    const workerTypesArray = this.workerTypes();
+    const option = workerTypesArray.find(
+      (wt: any) => wt.label.toLowerCase() === workerTypeLabel.toLowerCase()
     );
 
     // If not found by label, try by value (in case API returns value directly)
     if (!option) {
-      const valueOption = this.workerTypes.find(
-        (wt) => wt.value.toLowerCase() === workerTypeLabel.toLowerCase()
+      const valueOption = workerTypesArray.find(
+        (wt: any) => wt.value.toLowerCase() === workerTypeLabel.toLowerCase()
       );
       return valueOption ? valueOption.value : workerTypeLabel;
     }
@@ -1439,7 +1445,7 @@ export class WorkerProfileComponent implements OnInit, AfterViewInit {
 
   // Helper method to get display name for country (handles both database values and dropdown values)
   getCountryDisplayName(countryValue: string): string {
-    if (!countryValue) return 'Not specified';
+    if (!countryValue) return this.translateService.instant('worker_profile.not_specified');
 
     // First try to find by value (for dropdown values like 'saudi_arabia')
     let option = this.countriesForPreferences.find((country) => country.value === countryValue);
@@ -1456,7 +1462,7 @@ export class WorkerProfileComponent implements OnInit, AfterViewInit {
 
   // Helper method to get display name for job title
   getJobTitleDisplayName(jobTitleValue: string): string {
-    if (!jobTitleValue) return 'Not specified';
+    if (!jobTitleValue) return this.translateService.instant('worker_profile.not_specified');
 
     // First try to find by value (for dropdown values like 'software_engineer')
     let option = this.jobTitles.find((title) => title.value === jobTitleValue);
@@ -1518,7 +1524,7 @@ export class WorkerProfileComponent implements OnInit, AfterViewInit {
   }
 
   getLanguageDisplayName(languageValue: string): string {
-    if (!languageValue) return 'Not specified';
+    if (!languageValue) return this.translateService.instant('worker_profile.not_specified');
 
     // First try to find by value (for dropdown values like 'english')
     let option = this.languages.find((lang) => lang.value === languageValue);
@@ -1535,7 +1541,7 @@ export class WorkerProfileComponent implements OnInit, AfterViewInit {
 
   // Helper method to get display name for work type
   getWorkTypeDisplayName(workTypeValue: string): string {
-    if (!workTypeValue) return 'Not specified';
+    if (!workTypeValue) return this.translateService.instant('worker_profile.not_specified');
 
     const option = this.workTypes.find((type) => type.value === workTypeValue);
 
@@ -1546,7 +1552,7 @@ export class WorkerProfileComponent implements OnInit, AfterViewInit {
 
   // Helper method to get display name for professional level
   getProfessionalLevelDisplayName(levelValue: string): string {
-    if (!levelValue) return 'Not specified';
+    if (!levelValue) return this.translateService.instant('worker_profile.not_specified');
 
     const option = this.professionalLevels.find((level) => level.value === levelValue);
 
@@ -2508,44 +2514,44 @@ export class WorkerProfileComponent implements OnInit, AfterViewInit {
       profile.full_name ||
       `${profile.first_name || ''} ${profile.last_name || ''}`.trim() ||
       profile.user?.name ||
-      'Not specified'
+      this.translateService.instant('worker_profile.not_specified')
     );
   }
 
   getLocationDisplay(): string {
     const profile = this.profile();
-    if (!profile) return 'Not specified';
+    if (!profile) return this.translateService.instant('worker_profile.not_specified');
 
     const parts = [];
     if (profile.country_of_residence) parts.push(profile.country_of_residence);
     if (profile.nationality) parts.push(getNationalityLabel(profile.nationality));
 
-    return parts.length > 0 ? parts.join(', ') : 'Not specified';
+    return parts.length > 0 ? parts.join(', ') : this.translateService.instant('worker_profile.not_specified');
   }
 
   getNationalityDisplay(): string {
     const profile = this.profile();
     if (!profile?.nationality) {
-      return 'Not specified';
+      return this.translateService.instant('worker_profile.not_specified');
     }
     return getNationalityLabel(profile.nationality);
   }
 
   getCurrentCountryDisplay(): string {
     const profile = this.profile();
-    return profile?.country_of_residence || 'Not specified';
+    return profile?.country_of_residence || this.translateService.instant('worker_profile.not_specified');
   }
 
   getLanguagesDisplay(): string {
     const profile = this.profile();
     if (!profile?.languages) {
-      return 'Not specified';
+      return this.translateService.instant('worker_profile.not_specified');
     }
 
     // Handle object format with proficiency levels - extract only language names
     if (typeof profile.languages === 'object' && !Array.isArray(profile.languages)) {
       const languageEntries = Object.entries(profile.languages);
-      if (languageEntries.length === 0) return 'Not specified';
+      if (languageEntries.length === 0) return this.translateService.instant('worker_profile.not_specified');
 
       return languageEntries
         .map(
@@ -2562,35 +2568,37 @@ export class WorkerProfileComponent implements OnInit, AfterViewInit {
         .join(', ');
     }
 
-    return 'Not specified';
+    return this.translateService.instant('worker_profile.not_specified');
   }
 
   getWorkerTypeDisplay(): string {
     const profile = this.profile();
-    if (!profile?.worker_type) return 'Not specified';
+    if (!profile?.worker_type) return this.translateService.instant('worker_profile.not_specified');
 
-    const workerType = this.workerTypes.find((wt) => wt.value === profile.worker_type);
+    const workerTypesArray = this.workerTypes();
+    const workerType = workerTypesArray.find((wt: any) => wt.value === profile.worker_type);
     return workerType ? workerType.label : profile.worker_type;
   }
 
   // Helper method to get worker type display from a value
   getWorkerTypeDisplayFromValue(workerTypeValue: string): string {
-    if (!workerTypeValue) return 'Not specified';
+    if (!workerTypeValue) return this.translateService.instant('worker_profile.not_specified');
 
     // First try to find by value
-    const workerType = this.workerTypes.find((wt) => wt.value === workerTypeValue);
+    const workerTypesArray = this.workerTypes();
+    const workerType = workerTypesArray.find((wt: any) => wt.value === workerTypeValue);
     if (workerType) return workerType.label;
 
     // If not found by value, try by label (in case it's already a label)
-    const labelOption = this.workerTypes.find(
-      (wt) => wt.label.toLowerCase() === workerTypeValue.toLowerCase()
+    const labelOption = workerTypesArray.find(
+      (wt: any) => wt.label.toLowerCase() === workerTypeValue.toLowerCase()
     );
     return labelOption ? labelOption.label : workerTypeValue;
   }
 
   // Helper method to get profession display from a value
   getProfessionDisplayFromValue(professionValue: string): string {
-    if (!professionValue) return 'Not specified';
+    if (!professionValue) return this.translateService.instant('worker_profile.not_specified');
 
     // First try to find by value
     const profession = this.professions.find((prof) => prof.value === professionValue);
@@ -2608,28 +2616,28 @@ export class WorkerProfileComponent implements OnInit, AfterViewInit {
 
   // Display methods for work experience enum values
   getJobTitleDisplay(jobTitle: string): string {
-    if (!jobTitle) return 'Not specified';
+    if (!jobTitle) return this.translateService.instant('worker_profile.not_specified');
 
     const jobTitleOption = this.jobTitles.find((option) => option.value === jobTitle);
     return jobTitleOption ? jobTitleOption.label : this.formatEnumValue(jobTitle);
   }
 
   getIndustryDisplay(industry: string): string {
-    if (!industry) return 'Not specified';
+    if (!industry) return this.translateService.instant('worker_profile.not_specified');
 
     const industryOption = this.industries.find((option) => option.value === industry);
     return industryOption ? industryOption.label : this.formatEnumValue(industry);
   }
 
   getCityDisplay(city: string): string {
-    if (!city) return 'Not specified';
+    if (!city) return this.translateService.instant('worker_profile.not_specified');
 
     const cityOption = this.cities.find((option) => option.value === city);
     return cityOption ? cityOption.label : this.formatEnumValue(city);
   }
 
   getCountryDisplay(country: string): string {
-    if (!country) return 'Not specified';
+    if (!country) return this.translateService.instant('worker_profile.not_specified');
 
     const countryOption = this.countriesForPreferences.find((option) => option.value === country);
     return countryOption ? countryOption.label : this.formatEnumValue(country);
@@ -2648,22 +2656,27 @@ export class WorkerProfileComponent implements OnInit, AfterViewInit {
   getExperienceDisplay(): string {
     const profile = this.profile();
     if (!profile || !profile.experience || profile.experience === 0) {
-      return 'No Experience';
+      return this.translateService.instant('worker_profile.no_experience');
     }
 
     const years = profile.experience;
-    return years === 1 ? '1 year' : `${years} years`;
+    const yearLabel = years === 1 
+      ? this.translateService.instant('worker_profile.year')
+      : this.translateService.instant('worker_profile.years');
+    return `${years} ${yearLabel}`;
   }
 
   getCVHeadline(): string {
     const profile = this.profile();
-    if (!profile) return 'Complete your profile to create a compelling headline';
+    if (!profile) return this.translateService.instant('worker_profile.complete_profile_headline');
 
     const experience = this.getExperienceDisplay();
     const profession = this.getProfessionDisplay();
-    const location = profile.country_of_residence || 'Available for remote work';
+    const location = profile.country_of_residence || this.translateService.instant('worker_profile.available_for_remote_work');
+    const professionalWith = this.translateService.instant('worker_profile.professional_with');
+    const inLocation = this.translateService.instant('worker_profile.in_location');
 
-    return `${experience} professional with ${profession} in ${location}`;
+    return `${experience} ${professionalWith} ${profession} ${inLocation} ${location}`;
   }
 
   toggleEmployerView(): void {
@@ -3234,7 +3247,7 @@ export class WorkerProfileComponent implements OnInit, AfterViewInit {
   // Updated education display methods
   getEducationDisplay(): string {
     const profile = this.profile();
-    if (!profile) return 'Not specified';
+    if (!profile) return this.translateService.instant('worker_profile.not_specified');
 
     // Try education_records first
     if (profile.education_records && profile.education_records.length > 0) {
@@ -3257,12 +3270,12 @@ export class WorkerProfileComponent implements OnInit, AfterViewInit {
     if (profile.course) parts.push(profile.course);
     if (profile.specialization) parts.push(profile.specialization);
 
-    return parts.length > 0 ? parts.join(' in ') : 'Not specified';
+    return parts.length > 0 ? parts.join(' in ') : this.translateService.instant('worker_profile.not_specified');
   }
 
   getProfessionDisplay(): string {
     const profile = this.profile();
-    if (!profile) return 'Not specified';
+    if (!profile) return this.translateService.instant('worker_profile.not_specified');
 
     // Return profession if available
     if (profile.profession) {
@@ -3307,7 +3320,7 @@ export class WorkerProfileComponent implements OnInit, AfterViewInit {
   }
 
   getWorkExperienceDuration(record: any): string {
-    if (!record.start_date) return 'Duration not specified';
+    if (!record.start_date) return this.translateService.instant('worker_profile.not_specified');
 
     const startDate = new Date(record.start_date);
     const endDate = record.end_date ? new Date(record.end_date) : new Date();
@@ -3598,19 +3611,19 @@ export class WorkerProfileComponent implements OnInit, AfterViewInit {
     const section = this.editingSection();
     switch (section) {
       case 'personal':
-        return 'Edit Personal Information';
+        return this.translateService.instant('worker_profile.edit_personal_info');
       case 'education':
-        return 'Edit Education Records';
+        return this.translateService.instant('worker_profile.edit_education');
       case 'work-experience':
-        return 'Edit Work Experience';
+        return this.translateService.instant('worker_profile.edit_work_experience');
       case 'job-preferences':
-        return 'Edit Job Preferences';
+        return this.translateService.instant('worker_profile.edit_job_preferences');
       case 'profile-summary':
-        return 'Edit Professional Summary';
+        return this.translateService.instant('worker_profile.edit_professional_summary');
       case 'personal-information':
-        return 'Edit Personal Information';
+        return this.translateService.instant('worker_profile.edit_personal_info');
       default:
-        return 'Edit Profile';
+        return this.translateService.instant('worker_profile.edit_profile');
     }
   }
 

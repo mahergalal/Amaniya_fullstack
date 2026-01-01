@@ -311,6 +311,194 @@ export const AR_TRANSLATIONS = {
     bahrain: 'البحرين',
     yemen: 'اليمن',
   },
+  worker_profile: {
+    // Header
+    change_photo: 'تغيير صورة الملف الشخصي',
+    upload_photo: 'رفع صورة الملف الشخصي',
+    of_experience: 'من الخبرة',
+    has_driver_license: 'لديه رخصة قيادة',
+    profile_complete: 'اكتمال الملف الشخصي',
+    updated_today: 'تم التحديث اليوم',
+    complete: 'مكتمل',
+
+    // Pending Actions
+    upload_cv: 'رفع السيرة الذاتية',
+    add_8_percent: 'أضف 8%',
+    add_1_percent: 'أضف 1%',
+    upload_cv_desc: 'قم برفع سيرتك الذاتية لزيادة ظهورك لأصحاب العمل.',
+    cv_uploaded: 'تم رفع السيرة الذاتية',
+    update_cv: 'تحديث السيرة الذاتية',
+    drop_cv: 'أسقط سيرتك الذاتية هنا أو انقر للتصفح',
+
+    upload_photo_title: 'رفع صورة',
+    upload_photo_desc: 'صورة الملف الشخصي يمكن أن تحصل على المزيد من المشاهدات من أصحاب العمل.',
+    photo_uploaded: 'تم رفع الصورة',
+    update_photo: 'تحديث الصورة',
+    upload_professional_photo: 'قم برفع صورة احترافية',
+
+    profile_summary: 'ملخص الملف الشخصي',
+    profile_summary_desc: 'حدد أبرز نقاط مسيرتك المهنية لأصحاب العمل.',
+    bio_added: 'تمت إضافة النبذة',
+    update_bio: 'تحديث النبذة',
+    add_bio: 'إضافة نبذة',
+
+    // Tabs
+    key_skills: 'المهارات الأساسية',
+    work_experience: 'الخبرة العملية',
+    education: 'التعليم',
+    personal_info: 'المعلومات الشخصية',
+
+    // Skills Section
+    skills_expertise: 'المهارات والخبرات',
+    add_skill: 'إضافة مهارة',
+    more: 'المزيد',
+
+    // Work Experience
+    years_of_experience: 'سنوات الخبرة',
+    add_experience: '+ إضافة خبرة عملية',
+    work_experience_records: 'سجلات الخبرة العملية',
+    work_experience_record: 'الخبرة العملية',
+    company_name: 'اسم الشركة',
+    job_title: 'المسمى الوظيفي',
+    start_date: 'تاريخ البدء',
+    end_date: 'تاريخ الانتهاء',
+    current_job: 'أعمل حالياً هنا',
+    job_description: 'وصف الوظيفة',
+    present: 'حالياً',
+    select_education_level: 'اختر المستوى التعليمي',
+    search_education_levels: 'ابحث عن المستويات التعليمية',
+    university_name: 'اسم الجامعة',
+    major_field_of_study: 'التخصص/مجال الدراسة',
+    select_major: 'اختر تخصصك',
+    search_majors: 'ابحث عن التخصصات',
+    select_country: 'اختر البلد',
+    search_countries: 'ابحث عن البلدان',
+    select_graduation_date: 'اختر تاريخ التخرج',
+    graduation_date_future_error: 'لا يمكن أن يكون تاريخ التخرج في المستقبل',
+
+    // Education
+    add_education: '+ إضافة تعليم',
+    education_record: 'سجل التعليم',
+    education_level: 'المستوى التعليمي',
+    institution_name: 'اسم المؤسسة',
+    field_of_study: 'مجال الدراسة',
+    graduation_year: 'سنة التخرج',
+    university: 'الجامعة',
+    major: 'التخصص',
+    country: 'البلد',
+    graduation_date: 'تاريخ التخرج',
+
+    // Personal Information
+    first_name: 'الاسم الأول',
+    last_name: 'اسم العائلة',
+    email: 'البريد الإلكتروني',
+    phone_number: 'رقم الهاتف',
+    date_of_birth: 'تاريخ الميلاد',
+    gender: 'الجنس',
+    nationality: 'الجنسية',
+    city: 'المدينة',
+    languages: 'اللغات',
+    profession: 'المهنة / المسمى الوظيفي',
+    experience: 'الخبرة (بالسنوات)',
+    worker_type: 'نوع العامل',
+    bio: 'نبذة عني',
+
+    // Actions
+    save_changes: 'حفظ التغييرات',
+    cancel: 'إلغاء',
+    edit: 'تعديل',
+    delete: 'حذف',
+    download_cv: 'تحميل السيرة الذاتية',
+
+    // Dialog Titles
+    edit_personal_info: 'تعديل المعلومات الشخصية',
+    edit_education: 'تعديل سجلات التعليم',
+    edit_work_experience: 'تعديل الخبرة العملية',
+    edit_job_preferences: 'تعديل تفضيلات الوظيفة',
+    edit_professional_summary: 'تعديل الملخص المهني',
+    edit_profile: 'تعديل الملف الشخصي',
+
+    // Form Fields
+    country_of_residence: 'بلد الإقامة',
+    maximum_characters: 'الحد الأقصى 500 حرف',
+    select_languages: 'اختر اللغات التي تتحدثها...',
+    search_languages: 'ابحث عن اللغات',
+    select_gender: 'اختر الجنس',
+    search_gender: 'ابحث عن الجنس',
+    select_nationality: 'اختر الجنسية',
+    search_nationality: 'ابحث عن الجنسية',
+    enter_first_name: 'أدخل اسمك الأول',
+    enter_last_name: 'أدخل اسم عائلتك',
+    select_birth_date: 'اختر تاريخ ميلادك',
+
+    // Gender Options
+    gender_male: 'ذكر',
+    gender_female: 'أنثى',
+    gender_other: 'آخر',
+    gender_prefer_not_to_say: 'أفضل عدم الإفصاح',
+
+    // Worker Type Options
+    worker_type_employee: 'موظف',
+    worker_type_contractor: 'مقاول',
+    worker_type_freelancer: 'عامل مستقل',
+    worker_type_consultant: 'استشاري',
+    worker_type_intern: 'متدرب',
+    worker_type_student: 'طالب',
+
+    // Messages
+    save_success: 'تم تحديث الملف الشخصي بنجاح',
+    save_error: 'فشل تحديث الملف الشخصي',
+    required_field: 'هذا الحقل مطلوب',
+
+    // Tabs
+    cv_headline: 'عنوان السيرة الذاتية',
+    professional: 'المهني',
+    employment: 'التوظيف',
+    personal: 'الشخصي',
+    desired_job: 'الوظيفة المطلوبة',
+
+    // Section Descriptions
+    cv_headline_desc: 'احتفظ به محدثاً للحصول على فرص عمل أفضل.',
+    key_skills_desc: 'أبرز مهاراتك التقنية والمهنية.',
+    work_experience_desc: 'تاريخك المهني',
+    education_desc: 'مؤهلاتك الأكاديمية',
+    profile_summary_desc_section: 'نظرة عامة على مسيرتك المهنية',
+    personal_info_desc: 'تفاصيلك الشخصية',
+    desired_job_desc: 'تفضيلاتك الوظيفية',
+
+    // Section Labels
+    total_professional_experience: 'إجمالي الخبرة المهنية',
+    professional_summary: 'الملخص المهني',
+    education_records: 'سجلات التعليم',
+    personal_info_records: 'سجلات المعلومات الشخصية',
+    professional_bio: 'السيرة المهنية',
+    desired_professional_level: 'المستوى المهني المطلوب',
+    desired_job_titles: 'المسميات الوظيفية المطلوبة',
+    professional_level: 'المستوى المهني',
+
+    // Buttons and Actions
+    add_skill_placeholder: 'إضافة مهارة...',
+    add_information: '+ إضافة معلومات',
+    no_job_preferences: 'لم تتم إضافة تفضيلات وظيفية بعد',
+    add_job_preferences_desc: 'أضف تفضيلاتك الوظيفية لمساعدة أصحاب العمل في العثور عليك',
+
+    // Other Labels
+    updated: 'تم التحديث',
+    views: 'مشاهدات',
+    current_country: 'البلد الحالي',
+    driver_license: 'رخصة القيادة',
+    not_specified: 'غير محدد',
+    profile_views: 'مشاهدات الملف الشخصي',
+    applications: 'الطلبات',
+    profile_score: 'نقاط الملف الشخصي',
+    year: 'سنة',
+    years: 'سنوات',
+    professional_with: 'مهني مع',
+    in_location: 'في',
+    available_for_remote_work: 'متاح للعمل عن بُعد',
+    complete_profile_headline: 'أكمل ملفك الشخصي لإنشاء عنوان مقنع',
+    no_experience: 'لا توجد خبرة',
+  },
   footer: {
     description:
       'نربط المهنيين الموهوبين بوظائف أحلامهم. شريكك الموثوق في البحث عن الوظائف والتوظيف.',

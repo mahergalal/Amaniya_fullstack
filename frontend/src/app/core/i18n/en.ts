@@ -314,6 +314,194 @@ export const EN_TRANSLATIONS = {
     bahrain: 'Bahrain',
     yemen: 'Yemen',
   },
+  worker_profile: {
+    // Header
+    change_photo: 'Change Profile Photo',
+    upload_photo: 'Upload Profile Photo',
+    of_experience: 'of Experience',
+    has_driver_license: 'Has Driver License',
+    profile_complete: 'Profile Complete',
+    updated_today: 'Updated Today',
+    complete: 'Complete',
+
+    // Pending Actions
+    upload_cv: 'Upload CV',
+    add_8_percent: 'ADD 8%',
+    add_1_percent: 'ADD 1%',
+    upload_cv_desc: 'Upload your CV for greater visibility from employers.',
+    cv_uploaded: 'CV Uploaded',
+    update_cv: 'Update CV',
+    drop_cv: 'Drop your CV here or click to browse',
+
+    upload_photo_title: 'Upload Photo',
+    upload_photo_desc: 'Profile photo can get you more views from employers.',
+    photo_uploaded: 'Photo Uploaded',
+    update_photo: 'Update Photo',
+    upload_professional_photo: 'Upload a professional photo',
+
+    profile_summary: 'Profile Summary',
+    profile_summary_desc: 'Outline the key highlights of your career to employers.',
+    bio_added: 'Bio Added',
+    update_bio: 'Update Bio',
+    add_bio: 'Add Bio',
+
+    // Tabs
+    key_skills: 'Key Skills',
+    work_experience: 'Work Experience',
+    education: 'Education',
+    personal_info: 'Personal Information',
+
+    // Skills Section
+    skills_expertise: 'Skills & Expertise',
+    add_skill: 'Add Skill',
+    more: 'more',
+
+    // Work Experience
+    years_of_experience: 'Years of Experience',
+    add_experience: '+ Add Work Experience',
+    work_experience_records: 'Work Experience Records',
+    work_experience_record: 'Work Experience',
+    company_name: 'Company Name',
+    job_title: 'Job Title',
+    start_date: 'Start Date',
+    end_date: 'End Date',
+    current_job: 'Currently Working Here',
+    job_description: 'Job Description',
+    present: 'Present',
+    select_education_level: 'Select education level',
+    search_education_levels: 'Search education levels',
+    university_name: 'University name',
+    major_field_of_study: 'Major/Field of Study',
+    select_major: 'Select your major',
+    search_majors: 'Search majors',
+    select_country: 'Select country',
+    search_countries: 'Search countries',
+    select_graduation_date: 'Select graduation date',
+    graduation_date_future_error: 'Graduation date cannot be in the future',
+
+    // Education
+    add_education: '+ Add Education',
+    education_record: 'Education Record',
+    education_level: 'Education Level',
+    institution_name: 'Institution Name',
+    field_of_study: 'Field of Study',
+    graduation_year: 'Graduation Year',
+    university: 'University',
+    major: 'Major',
+    country: 'Country',
+    graduation_date: 'Graduation Date',
+
+    // Personal Information
+    first_name: 'First Name',
+    last_name: 'Last Name',
+    email: 'Email',
+    phone_number: 'Phone Number',
+    date_of_birth: 'Date of Birth',
+    gender: 'Gender',
+    nationality: 'Nationality',
+    city: 'City',
+    languages: 'Languages',
+    profession: 'Profession / Job Title',
+    experience: 'Experience (Years)',
+    worker_type: 'Worker Type',
+    bio: 'Bio / About Me',
+
+    // Actions
+    save_changes: 'Save Changes',
+    cancel: 'Cancel',
+    edit: 'Edit',
+    delete: 'Delete',
+    download_cv: 'Download CV',
+
+    // Dialog Titles
+    edit_personal_info: 'Edit Personal Information',
+    edit_education: 'Edit Education Records',
+    edit_work_experience: 'Edit Work Experience',
+    edit_job_preferences: 'Edit Job Preferences',
+    edit_professional_summary: 'Edit Professional Summary',
+    edit_profile: 'Edit Profile',
+
+    // Form Fields
+    country_of_residence: 'Country of Residence',
+    maximum_characters: 'Maximum 500 characters',
+    select_languages: 'Select languages you speak...',
+    search_languages: 'Search languages',
+    select_gender: 'Select gender',
+    search_gender: 'Search gender',
+    select_nationality: 'Select nationality',
+    search_nationality: 'Search nationality',
+    enter_first_name: 'Enter your first name',
+    enter_last_name: 'Enter your last name',
+    select_birth_date: 'Select your birth date',
+
+    // Gender Options
+    gender_male: 'Male',
+    gender_female: 'Female',
+    gender_other: 'Other',
+    gender_prefer_not_to_say: 'Prefer not to say',
+
+    // Worker Type Options
+    worker_type_employee: 'Employee',
+    worker_type_contractor: 'Contractor',
+    worker_type_freelancer: 'Freelancer',
+    worker_type_consultant: 'Consultant',
+    worker_type_intern: 'Intern',
+    worker_type_student: 'Student',
+
+    // Messages
+    save_success: 'Profile updated successfully',
+    save_error: 'Failed to update profile',
+    required_field: 'This field is required',
+
+    // Tabs
+    cv_headline: 'CV Headline',
+    professional: 'Professional',
+    employment: 'Employment',
+    personal: 'Personal',
+    desired_job: 'Desired Job',
+
+    // Section Descriptions
+    cv_headline_desc: 'Keep it updated for better job opportunities.',
+    key_skills_desc: 'Highlight your technical and professional skills.',
+    work_experience_desc: 'Your professional work history',
+    education_desc: 'Your academic qualifications',
+    profile_summary_desc_section: 'Your professional overview',
+    personal_info_desc: 'Your personal details',
+    desired_job_desc: 'Your job preferences',
+
+    // Section Labels
+    total_professional_experience: 'Total professional experience',
+    professional_summary: 'Professional Summary',
+    education_records: 'Education Records',
+    personal_info_records: 'Personal Information Records',
+    professional_bio: 'Professional Bio',
+    desired_professional_level: 'Desired Professional Level',
+    desired_job_titles: 'Desired Job Titles',
+    professional_level: 'Professional Level',
+
+    // Buttons and Actions
+    add_skill_placeholder: 'Add a skill...',
+    add_information: '+ Add Information',
+    no_job_preferences: 'No job preferences added yet',
+    add_job_preferences_desc: 'Add your job preferences to help employers find you',
+
+    // Other Labels
+    updated: 'Updated',
+    views: 'views',
+    current_country: 'Current Country',
+    driver_license: 'Driver License',
+    not_specified: 'Not specified',
+    profile_views: 'Profile Views',
+    applications: 'Applications',
+    profile_score: 'Profile Score',
+    year: 'year',
+    years: 'years',
+    professional_with: 'professional with',
+    in_location: 'in',
+    available_for_remote_work: 'Available for remote work',
+    complete_profile_headline: 'Complete your profile to create a compelling headline',
+    no_experience: 'No Experience',
+  },
   footer: {
     description:
       'Connect talented professionals with their dream careers. Your trusted partner in job search and recruitment.',
