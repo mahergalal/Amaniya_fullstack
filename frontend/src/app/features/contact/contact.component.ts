@@ -1,4 +1,4 @@
-import { Component, inject, signal } from '@angular/core';
+import { Component, inject, signal, computed } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterModule } from '@angular/router';
 import { ReactiveFormsModule, FormBuilder, FormGroup, Validators } from '@angular/forms';
@@ -9,6 +9,8 @@ import { ButtonModule } from 'primeng/button';
 import { ToastModule } from 'primeng/toast';
 import { MessageService } from 'primeng/api';
 import { firstValueFrom } from 'rxjs';
+import { TranslateModule, TranslateService } from '@ngx-translate/core';
+import { LanguageService } from '../../core/services/language.service';
 import { CompanyHeaderComponent } from '../../shared/components/company-header/company-header.component';
 import { FooterComponent } from '../../shared/components/footer/footer.component';
 import { ApiService } from '../../core/services/api.service';
@@ -26,6 +28,7 @@ import { COUNTRY_OPTIONS } from '../../core/models/company-enums';
     DropdownModule,
     ButtonModule,
     ToastModule,
+    TranslateModule,
     CompanyHeaderComponent,
     FooterComponent,
   ],
@@ -37,47 +40,65 @@ export class ContactComponent {
   private fb = inject(FormBuilder);
   private apiService = inject(ApiService);
   private messageService = inject(MessageService);
+  translateService = inject(TranslateService);
+  languageService = inject(LanguageService);
 
   contactForm: FormGroup;
   isLoading = signal(false);
   countryOptions = COUNTRY_OPTIONS;
 
-  subjectOptions = [
-    { label: 'General Inquiry', value: 'general' },
-    { label: 'Support Request', value: 'support' },
-    { label: 'Sales Inquiry', value: 'sales' },
-    { label: 'Partnership', value: 'partnership' },
-    { label: 'Feedback', value: 'feedback' },
-    { label: 'Other', value: 'other' },
-  ];
+  // Reactive to language changes
+  subjectOptions = computed(() => {
+    // Access currentLanguage to trigger recomputation on language change
+    this.languageService.currentLanguage();
 
-  contactInfo = [
-    {
-      icon: 'pi pi-map-marker',
-      title: 'Office Address',
-      content: 'Dubai, United Arab Emirates',
-      link: null,
-    },
-    {
-      icon: 'pi pi-phone',
-      title: 'Phone',
-      content: '+971509359276',
-      link: 'https://wa.me/971509359276',
-    },
+    return [
+      { label: this.translateService.instant('contact.subject_options.general'), value: 'general' },
+      { label: this.translateService.instant('contact.subject_options.support'), value: 'support' },
+      { label: this.translateService.instant('contact.subject_options.sales'), value: 'sales' },
+      {
+        label: this.translateService.instant('contact.subject_options.partnership'),
+        value: 'partnership',
+      },
+      {
+        label: this.translateService.instant('contact.subject_options.feedback'),
+        value: 'feedback',
+      },
+      { label: this.translateService.instant('contact.subject_options.other'), value: 'other' },
+    ];
+  });
 
-    {
-      icon: 'pi pi-envelope',
-      title: 'Email',
-      content: 'info@amaniyaworkers.com',
-      link: 'mailto:info@amaniyaworkers.com',
-    },
-    {
-      icon: 'pi pi-clock',
-      title: 'Business Hours',
-      content: 'Sunday - Thursday: 9:00 AM - 6:00 PM',
-      link: null,
-    },
-  ];
+  contactInfo = computed(() => {
+    // Access currentLanguage to trigger recomputation on language change
+    this.languageService.currentLanguage();
+
+    return [
+      {
+        icon: 'pi pi-map-marker',
+        title: this.translateService.instant('contact.office_address'),
+        content: 'Dubai, United Arab Emirates',
+        link: null,
+      },
+      {
+        icon: 'pi pi-phone',
+        title: this.translateService.instant('contact.phone_label'),
+        content: '+971509359276',
+        link: 'https://wa.me/971509359276',
+      },
+      {
+        icon: 'pi pi-envelope',
+        title: this.translateService.instant('contact.email_label'),
+        content: 'info@amaniyaworkers.com',
+        link: 'mailto:info@amaniyaworkers.com',
+      },
+      {
+        icon: 'pi pi-clock',
+        title: this.translateService.instant('contact.business_hours'),
+        content: 'Sunday - Thursday: 9:00 AM - 6:00 PM',
+        link: null,
+      },
+    ];
+  });
 
   constructor() {
     this.contactForm = this.fb.group({
@@ -94,8 +115,8 @@ export class ContactComponent {
     if (this.contactForm.invalid) {
       this.messageService.add({
         severity: 'warn',
-        summary: 'Validation Error',
-        detail: 'Please fill in all required fields correctly',
+        summary: this.translateService.instant('contact.validation_error'),
+        detail: this.translateService.instant('contact.fill_required_fields'),
       });
       return;
     }
@@ -120,8 +141,8 @@ export class ContactComponent {
       if (response.success) {
         this.messageService.add({
           severity: 'success',
-          summary: 'Success',
-          detail: 'Your message has been sent successfully! We will get back to you soon.',
+          summary: this.translateService.instant('common.success'),
+          detail: this.translateService.instant('contact.message_sent'),
         });
 
         // Reset form
@@ -133,8 +154,8 @@ export class ContactComponent {
     } catch (error: any) {
       this.messageService.add({
         severity: 'error',
-        summary: 'Error',
-        detail: error?.error?.message || 'Failed to send message. Please try again.',
+        summary: this.translateService.instant('common.error'),
+        detail: error?.error?.message || this.translateService.instant('contact.message_failed'),
       });
     } finally {
       this.isLoading.set(false);

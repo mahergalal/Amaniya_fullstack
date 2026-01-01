@@ -1,40 +1,62 @@
-import { Component } from '@angular/core';
+import { Component, inject, computed } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { RouterModule } from '@angular/router';
+import { TranslateModule, TranslateService } from '@ngx-translate/core';
+import { LanguageService } from '../../core/services/language.service';
 import { CompanyHeaderComponent } from '../../shared/components/company-header/company-header.component';
 import { FooterComponent } from '../../shared/components/footer/footer.component';
 
 @Component({
   selector: 'app-about',
   standalone: true,
-  imports: [CommonModule, CompanyHeaderComponent, FooterComponent],
+  imports: [CommonModule, RouterModule, TranslateModule, CompanyHeaderComponent, FooterComponent],
   templateUrl: './about.component.html',
   styleUrl: './about.component.scss'
 })
 export class AboutComponent {
-  whyUniqueFeatures = [
-    'Simple, friendly, and fast',
-    'Clear pricing and flexible plans',
-    'Visibility options that help people get noticed',
-    'Support when companies need it',
-    'Practical without unnecessary complexity',
-    'Focus on real hiring, not just advertising'
-  ];
+  translateService = inject(TranslateService);
+  languageService = inject(LanguageService);
 
-  employerBenefits = [
-    { icon: 'pi-clock', text: 'Post jobs easily in minutes' },
-    { icon: 'pi-users', text: 'Get candidates faster' },
-    { icon: 'pi-star', text: 'Promoted listings for higher reach' },
-    { icon: 'pi-file', text: 'Access to CVs with monthly plans' },
-    { icon: 'pi-phone', text: 'Real support when needed' },
-    { icon: 'pi-dollar', text: 'Affordable for small and large companies' }
-  ];
+  // Reactive to language changes
+  whyUniqueFeatures = computed(() => {
+    // Access currentLanguage to trigger recomputation on language change
+    this.languageService.currentLanguage();
 
-  jobSeekerBenefits = [
-    { icon: 'pi-check-circle', text: 'Free profile and job applications' },
-    { icon: 'pi-star-fill', text: 'Featured profile to appear at the top' },
-    { icon: 'pi-eye', text: 'More visibility to employers' },
-    { icon: 'pi-send', text: 'Direct contact through the platform' },
-    { icon: 'pi-trophy', text: 'Higher chance of being selected' }
-  ];
+    return [
+      this.translateService.instant('about.why_unique_features.simple'),
+      this.translateService.instant('about.why_unique_features.pricing'),
+      this.translateService.instant('about.why_unique_features.visibility'),
+      this.translateService.instant('about.why_unique_features.support'),
+      this.translateService.instant('about.why_unique_features.practical'),
+      this.translateService.instant('about.why_unique_features.focus')
+    ];
+  });
+
+  employerBenefits = computed(() => {
+    // Access currentLanguage to trigger recomputation on language change
+    this.languageService.currentLanguage();
+
+    return [
+      { icon: 'pi-clock', text: this.translateService.instant('about.employer_benefits.post_jobs') },
+      { icon: 'pi-users', text: this.translateService.instant('about.employer_benefits.get_candidates') },
+      { icon: 'pi-star', text: this.translateService.instant('about.employer_benefits.promoted_listings') },
+      { icon: 'pi-file', text: this.translateService.instant('about.employer_benefits.access_cvs') },
+      { icon: 'pi-phone', text: this.translateService.instant('about.employer_benefits.real_support') },
+      { icon: 'pi-dollar', text: this.translateService.instant('about.employer_benefits.affordable') }
+    ];
+  });
+
+  jobSeekerBenefits = computed(() => {
+    // Access currentLanguage to trigger recomputation on language change
+    this.languageService.currentLanguage();
+
+    return [
+      { icon: 'pi-check-circle', text: this.translateService.instant('about.jobseeker_benefits.free_profile') },
+      { icon: 'pi-star-fill', text: this.translateService.instant('about.jobseeker_benefits.featured_profile') },
+      { icon: 'pi-eye', text: this.translateService.instant('about.jobseeker_benefits.more_visibility') },
+      { icon: 'pi-send', text: this.translateService.instant('about.jobseeker_benefits.direct_contact') },
+      { icon: 'pi-trophy', text: this.translateService.instant('about.jobseeker_benefits.higher_chance') }
+    ];
+  });
 }
 

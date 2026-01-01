@@ -5,43 +5,56 @@
     <div class="header-content">
       <!-- Logo -->
       <div class="logo-section">
-        <a routerLink="/employer-home" class="logo-link" (click)="closeMobileMenu()">
+        <a [routerLink]="languageService.getRouteWithLanguage('/employer-home')" class="logo-link" (click)="closeMobileMenu()">
           <div class="logo-icon-wrapper">
             <i class="pi pi-briefcase logo-icon"></i>
           </div>
-          <span class="logo-text">Amaniya</span>
+          <span class="logo-text">{{ 'app.name' | translate }}</span>
         </a>
       </div>
 
       <!-- Desktop Navigation Menu -->
       <nav class="nav-menu desktop-nav">
-        <a routerLink="/employer-home" routerLinkActive="nav-link-active" class="nav-link">HOME</a>
-        <a routerLink="/about" routerLinkActive="nav-link-active" class="nav-link">ABOUT</a>
-        <a routerLink="/company/products" routerLinkActive="nav-link-active" class="nav-link"
-          >PRODUCTS</a
-        >
+        <a [routerLink]="languageService.getRouteWithLanguage('/employer-home')" routerLinkActive="nav-link-active" class="nav-link">{{ 'company_header.home' | translate }}</a>
+        <a [routerLink]="languageService.getRouteWithLanguage('/about')" routerLinkActive="nav-link-active" class="nav-link">{{ 'company_header.about' | translate }}</a>
+        <a [routerLink]="languageService.getRouteWithLanguage('/company/products')" routerLinkActive="nav-link-active" class="nav-link">{{ 'company_header.products' | translate }}</a>
         <a
-          routerLink="/company/employers-speak"
+          [routerLink]="languageService.getRouteWithLanguage('/company/employers-speak')"
           routerLinkActive="nav-link-active"
           class="nav-link nav-link-nowrap"
-          >EMPLOYERS SPEAK</a
+          >{{ 'company_header.employers_speak' | translate }}</a
         >
-        <a routerLink="/contact" routerLinkActive="nav-link-active" class="nav-link">CONTACT</a>
+        <a [routerLink]="languageService.getRouteWithLanguage('/contact')" routerLinkActive="nav-link-active" class="nav-link">{{ 'company_header.contact' | translate }}</a>
       </nav>
 
       <!-- Desktop Right Section -->
       <div class="actions-section desktop-actions">
+        <!-- Language Toggle -->
+        <button
+          pButton
+          [icon]="'pi pi-globe'"
+          [text]="true"
+          severity="secondary"
+          [label]="getLanguageLabel()"
+          (click)="toggleLanguage()"
+          class="language-toggle-btn"
+          [title]="'language.switch_language' | translate"
+        ></button>
+
+        <!-- Theme Toggle -->
+        <app-theme-toggle></app-theme-toggle>
+
         @if (isAuthenticated()) {
         <!-- User Menu for authenticated company users -->
         <button
           pButton
-          label="Dashboard"
-          routerLink="/company/dashboard"
+          [label]="'company_header.dashboard' | translate"
+          [routerLink]="languageService.getRouteWithLanguage('/company/dashboard')"
           class="dashboard-btn"
         ></button>
         <button
           pButton
-          label="Logout"
+          [label]="'company_header.logout' | translate"
           (click)="logout()"
           [outlined]="true"
           class="logout-btn"
@@ -50,15 +63,15 @@
         <!-- Guest buttons -->
         <button
           pButton
-          label="LOGIN"
-          routerLink="/company/auth/login"
+          [label]="'company_header.login' | translate"
+          [routerLink]="languageService.getRouteWithLanguage('/company/auth/login')"
           [outlined]="true"
           class="login-btn"
         ></button>
         <button
           pButton
-          label="Register"
-          routerLink="/company/auth/register"
+          [label]="'company_header.register' | translate"
+          [routerLink]="languageService.getRouteWithLanguage('/company/auth/register')"
           class="demo-btn demo-btn-nowrap"
         ></button>
         }
@@ -83,58 +96,75 @@
     <!-- Mobile Navigation Menu -->
     <nav class="mobile-nav" [class.open]="mobileMenuOpen()">
       <a
-        routerLink="/employer-home"
+        [routerLink]="languageService.getRouteWithLanguage('/employer-home')"
         routerLinkActive="nav-link-active"
         class="mobile-nav-link"
         (click)="closeMobileMenu()"
       >
-        HOME
+        {{ 'company_header.home' | translate }}
       </a>
       <a
-        routerLink="/about"
+        [routerLink]="languageService.getRouteWithLanguage('/about')"
         routerLinkActive="nav-link-active"
         class="mobile-nav-link"
         (click)="closeMobileMenu()"
       >
-        ABOUT
+        {{ 'company_header.about' | translate }}
       </a>
       <a
-        routerLink="/company/products"
+        [routerLink]="languageService.getRouteWithLanguage('/company/products')"
         routerLinkActive="nav-link-active"
         class="mobile-nav-link"
         (click)="closeMobileMenu()"
       >
-        PRODUCTS
+        {{ 'company_header.products' | translate }}
       </a>
       <a
-        routerLink="/company/employers-speak"
+        [routerLink]="languageService.getRouteWithLanguage('/company/employers-speak')"
         routerLinkActive="nav-link-active"
         class="mobile-nav-link"
         (click)="closeMobileMenu()"
       >
-        EMPLOYERS SPEAK
+        {{ 'company_header.employers_speak' | translate }}
       </a>
       <a
-        routerLink="/contact"
+        [routerLink]="languageService.getRouteWithLanguage('/contact')"
         routerLinkActive="nav-link-active"
         class="mobile-nav-link"
         (click)="closeMobileMenu()"
       >
-        CONTACT
+        {{ 'company_header.contact' | translate }}
       </a>
 
       <div class="mobile-actions">
+        <!-- Language Toggle -->
+        <button
+          pButton
+          [icon]="'pi pi-globe'"
+          [text]="true"
+          severity="secondary"
+          [label]="getLanguageLabel()"
+          (click)="toggleLanguage()"
+          class="language-toggle-btn mobile-btn"
+          [title]="'language.switch_language' | translate"
+        ></button>
+
+        <!-- Theme Toggle -->
+        <div class="mobile-btn theme-toggle-wrapper">
+          <app-theme-toggle></app-theme-toggle>
+        </div>
+
         @if (isAuthenticated()) {
         <button
           pButton
-          label="Dashboard"
-          routerLink="/company/dashboard"
+          [label]="'company_header.dashboard' | translate"
+          [routerLink]="languageService.getRouteWithLanguage('/company/dashboard')"
           class="dashboard-btn mobile-btn"
           (click)="closeMobileMenu()"
         ></button>
         <button
           pButton
-          label="Logout"
+          [label]="'company_header.logout' | translate"
           (click)="logout()"
           [outlined]="true"
           class="logout-btn mobile-btn"
@@ -142,16 +172,16 @@
         } @else {
         <button
           pButton
-          label="LOGIN"
-          routerLink="/company/auth/login"
+          [label]="'company_header.login' | translate"
+          [routerLink]="languageService.getRouteWithLanguage('/company/auth/login')"
           [outlined]="true"
           class="login-btn mobile-btn"
           (click)="closeMobileMenu()"
         ></button>
         <button
           pButton
-          label="Register"
-          routerLink="/company/auth/register"
+          [label]="'company_header.register' | translate"
+          [routerLink]="languageService.getRouteWithLanguage('/company/auth/register')"
           class="demo-btn mobile-btn"
           (click)="closeMobileMenu()"
         ></button>

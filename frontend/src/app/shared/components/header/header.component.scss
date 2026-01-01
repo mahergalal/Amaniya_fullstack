@@ -315,6 +315,28 @@
   }
 }
 
+// Language Toggle Button
+.language-toggle-btn {
+  min-width: 60px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  font-weight: 600;
+  transition: all 0.25s ease;
+  border-radius: 0.75rem;
+  
+  &:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 8px -2px rgba(0, 0, 0, 0.1);
+  }
+  
+  // RTL support
+  .rtl & {
+    direction: ltr; // Keep button direction LTR even in RTL mode
+  }
+}
+
 // Tablet/Mobile Menu Button (in actions section)
 .tablet-menu-wrapper {
   display: none;

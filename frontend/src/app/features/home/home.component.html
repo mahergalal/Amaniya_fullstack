@@ -12,10 +12,10 @@
       <div class="max-w-6xl mx-auto">
         <div class="text-center mb-8">
           <h1 class="text-4xl md:text-5xl font-bold mb-4 text-aman-text-primary dark:text-aman-text-primary-dark">
-            Search through 92,003 Jobs
+            {{ 'home.hero_title' | translate: {count: totalJobCount.toLocaleString()} }}
           </h1>
           <p class="text-xl text-aman-text-secondary dark:text-aman-text-secondary-dark max-w-2xl mx-auto">
-            Discover your next career opportunity with our advanced job matching system
+            {{ 'home.hero_description' | translate }}
           </p>
         </div>
         
@@ -29,7 +29,7 @@
                   <input 
                     pInputText 
                     formControlName="keyword"
-                    placeholder="Search by keywords, designation, company"
+                    [placeholder]="'home.search_placeholder' | translate"
                     class="w-full h-14 pl-12 pr-4 text-aman-text-primary dark:text-aman-text-primary-dark text-lg rounded-xl border-2 border-aman-border dark:border-aman-border-dark focus:border-aman-accent focus:ring-4 focus:ring-aman-accent/20 bg-aman-surface dark:bg-aman-surface-dark placeholder-aman-text-secondary dark:placeholder-aman-text-secondary-dark transition-all duration-200" />
                 </div>
               </div>
@@ -39,7 +39,7 @@
                   [options]="jobCategories"
                   optionLabel="label"
                   optionValue="value"
-                  placeholder="Category"
+                  [placeholder]="'home.category_placeholder' | translate"
                   [showClear]="true"
                   [appendTo]="'body'"
                   class="modern-search-dropdown category-dropdown"
@@ -51,7 +51,7 @@
                         <span>{{ selectedOption.label }}</span>
                       </div>
                     } @else {
-                      <span>Category</span>
+                      <span>{{ 'home.category_placeholder' | translate }}</span>
                     }
                   </ng-template>
                   <ng-template pTemplate="item" let-option>
@@ -64,7 +64,7 @@
                 <button 
                   pButton 
                   type="submit"
-                  label="Search Jobs" 
+                  [label]="'home.search_button' | translate" 
                   icon="pi pi-search"
                   class="h-14 px-8 bg-aman-accent hover:bg-aman-accent-hover dark:hover:bg-aman-accent-hoverDark text-white rounded-xl font-semibold text-lg shadow-lg hover:shadow-xl transition-all duration-200 transform hover:-translate-y-0.5 gap-2">
                 </button>
@@ -76,19 +76,19 @@
         <!-- Employer CTA Card -->
         <div class="max-w-4xl mx-auto mt-8">
           <div class="bg-aman-surface dark:bg-aman-surface-dark border border-aman-border dark:border-aman-border-dark rounded-2xl shadow-lg p-8 text-center">
-            <h3 class="text-2xl font-bold text-aman-text-primary dark:text-aman-text-primary-dark mb-4">Let Employers Find You!</h3>
-            <p class="text-aman-text-secondary dark:text-aman-text-secondary-dark mb-6">Register now and get access to exclusive job opportunities</p>
+            <h3 class="text-2xl font-bold text-aman-text-primary dark:text-aman-text-primary-dark mb-4">{{ 'home.employer_cta_title' | translate }}</h3>
+            <p class="text-aman-text-secondary dark:text-aman-text-secondary-dark mb-6">{{ 'home.employer_cta_description' | translate }}</p>
             <div class="flex gap-4 justify-center flex-wrap">
               <button 
                 pButton 
-                label="Register For Free" 
+                [label]="'home.register_free' | translate" 
                 icon="pi pi-user-plus"
-                routerLink="/auth/register/step-by-step"
+                [routerLink]="languageService.getRouteWithLanguage('/auth/register/step-by-step')"
                 class="bg-aman-accent hover:bg-aman-accent-hover dark:hover:bg-aman-accent-hoverDark text-white border-0 px-8 py-3 rounded-xl font-semibold shadow-lg hover:shadow-xl transition-all duration-200 transform hover:-translate-y-0.5">
               </button>
               <button 
                 pButton 
-                label="Create Job Alert" 
+                [label]="'home.create_job_alert' | translate" 
                 icon="pi pi-bell"
                 [outlined]="true"
                 class="border-2 border-aman-accent text-aman-accent hover:bg-aman-accent hover:text-white px-8 py-3 rounded-xl font-semibold transition-all duration-200 transform hover:-translate-y-0.5">
@@ -111,7 +111,7 @@
               <div class="w-10 h-10 bg-gradient-to-r from-yellow-500 to-yellow-600 rounded-lg flex items-center justify-center mr-3">
                 <i class="pi pi-map-marker text-white text-lg"></i>
               </div>
-              <h3 class="text-xl font-bold text-gray-900">Jobs By Location</h3>
+              <h3 class="text-xl font-bold text-gray-900">{{ 'home.jobs_by_location' | translate }}</h3>
             </div>
             <div class="flex flex-wrap gap-2">
               @for (location of popularLocations; track location) {
@@ -125,7 +125,7 @@
               <button 
                 type="button"
                 class="px-4 py-2 bg-gray-100 text-gray-700 rounded-lg text-sm font-medium hover:bg-gray-200 transition-colors">
-                +30 More
+                {{ 'home.more_locations' | translate: {count: 30} }}
               </button>
             </div>
           </div>
@@ -136,7 +136,7 @@
               <div class="w-10 h-10 bg-gradient-to-r from-yellow-500 to-yellow-600 rounded-lg flex items-center justify-center mr-3">
                 <i class="pi pi-briefcase text-white text-lg"></i>
               </div>
-              <h3 class="text-xl font-bold text-gray-900">Jobs By Category</h3>
+              <h3 class="text-xl font-bold text-gray-900">{{ 'home.jobs_by_category' | translate }}</h3>
             </div>
             <div class="flex flex-wrap gap-2">
               @for (category of popularCategories; track category) {
@@ -150,7 +150,7 @@
               <button 
                 type="button"
                 class="px-4 py-2 bg-gray-100 text-gray-700 rounded-lg text-sm font-medium hover:bg-gray-200 transition-colors">
-                +97 More
+                {{ 'home.more_categories' | translate: {count: 97} }}
               </button>
             </div>
           </div>
@@ -167,7 +167,7 @@
           <div class="w-12 h-12 bg-gradient-to-r from-yellow-500 to-yellow-600 rounded-xl flex items-center justify-center mr-4">
             <i class="pi pi-building text-white text-xl"></i>
           </div>
-          <h3 class="text-2xl font-bold text-gray-900 dark:text-gray-100">Jobs By Top Employers</h3>
+          <h3 class="text-2xl font-bold text-gray-900 dark:text-gray-100">{{ 'home.jobs_by_employers' | translate }}</h3>
         </div>
         <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4">
           @for (company of topEmployers; track company.name) {
@@ -192,11 +192,11 @@
             <div class="w-12 h-12 bg-gradient-to-r from-yellow-500 to-yellow-600 rounded-xl flex items-center justify-center mr-4">
               <i class="pi pi-book text-white text-xl"></i>
             </div>
-            <h3 class="text-2xl font-bold text-gray-900">Here are some good reads for your career!</h3>
+            <h3 class="text-2xl font-bold text-gray-900">{{ 'home.career_reads_title' | translate }}</h3>
           </div>
           <button 
             pButton 
-            label="View All" 
+            [label]="'home.view_all' | translate" 
             icon="pi pi-arrow-right"
             iconPos="right"
             [text]="true"
@@ -204,24 +204,54 @@
           </button>
         </div>
         <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
-          @for (article of careerReads; track article.title) {
-            <div class="group bg-aman-surface dark:bg-aman-surface-dark rounded-2xl shadow-lg border border-aman-border dark:border-aman-border-dark overflow-hidden hover:shadow-xl hover:border-yellow-400 transition-all duration-300 cursor-pointer transform hover:-translate-y-1">
-              <div class="h-48 bg-gradient-to-br from-yellow-100 to-yellow-200 flex items-center justify-center">
-                <i class="pi pi-book text-5xl text-yellow-600"></i>
-              </div>
-              <div class="p-6">
-                <h4 class="font-bold text-lg text-gray-900 dark:text-gray-100 mb-2 group-hover:text-yellow-600 transition-colors">{{ article.title }}</h4>
-                <p class="text-gray-600 text-sm mb-4">{{ article.description }}</p>
-                <div class="flex justify-between items-center text-sm">
-                  <span class="flex items-center text-gray-500">
-                    <i class="pi pi-eye mr-2"></i>
-                    {{ article.views }} views
-                  </span>
-                  <span class="text-gray-400">{{ article.date }}</span>
-                </div>
+          <div class="group bg-aman-surface dark:bg-aman-surface-dark rounded-2xl shadow-lg border border-aman-border dark:border-aman-border-dark overflow-hidden hover:shadow-xl hover:border-yellow-400 transition-all duration-300 cursor-pointer transform hover:-translate-y-1">
+            <div class="h-48 bg-gradient-to-br from-yellow-100 to-yellow-200 flex items-center justify-center">
+              <i class="pi pi-book text-5xl text-yellow-600"></i>
+            </div>
+            <div class="p-6">
+              <h4 class="font-bold text-lg text-gray-900 dark:text-gray-100 mb-2 group-hover:text-yellow-600 transition-colors">{{ 'career_articles.resume_title' | translate }}</h4>
+              <p class="text-gray-600 text-sm mb-4">{{ 'career_articles.resume_description' | translate }}</p>
+              <div class="flex justify-between items-center text-sm">
+                <span class="flex items-center text-gray-500">
+                  <i class="pi pi-eye mr-2"></i>
+                  {{ 'home.views' | translate: {count: '1.2K'} }}
+                </span>
+                <span class="text-gray-400">{{ 'career_articles.days_ago' | translate: {count: 2} }}</span>
               </div>
             </div>
-          }
+          </div>
+          <div class="group bg-aman-surface dark:bg-aman-surface-dark rounded-2xl shadow-lg border border-aman-border dark:border-aman-border-dark overflow-hidden hover:shadow-xl hover:border-yellow-400 transition-all duration-300 cursor-pointer transform hover:-translate-y-1">
+            <div class="h-48 bg-gradient-to-br from-yellow-100 to-yellow-200 flex items-center justify-center">
+              <i class="pi pi-book text-5xl text-yellow-600"></i>
+            </div>
+            <div class="p-6">
+              <h4 class="font-bold text-lg text-gray-900 dark:text-gray-100 mb-2 group-hover:text-yellow-600 transition-colors">{{ 'career_articles.interview_title' | translate }}</h4>
+              <p class="text-gray-600 text-sm mb-4">{{ 'career_articles.interview_description' | translate }}</p>
+              <div class="flex justify-between items-center text-sm">
+                <span class="flex items-center text-gray-500">
+                  <i class="pi pi-eye mr-2"></i>
+                  {{ 'home.views' | translate: {count: '856'} }}
+                </span>
+                <span class="text-gray-400">{{ 'career_articles.days_ago' | translate: {count: 5} }}</span>
+              </div>
+            </div>
+          </div>
+          <div class="group bg-aman-surface dark:bg-aman-surface-dark rounded-2xl shadow-lg border border-aman-border dark:border-aman-border-dark overflow-hidden hover:shadow-xl hover:border-yellow-400 transition-all duration-300 cursor-pointer transform hover:-translate-y-1">
+            <div class="h-48 bg-gradient-to-br from-yellow-100 to-yellow-200 flex items-center justify-center">
+              <i class="pi pi-book text-5xl text-yellow-600"></i>
+            </div>
+            <div class="p-6">
+              <h4 class="font-bold text-lg text-gray-900 dark:text-gray-100 mb-2 group-hover:text-yellow-600 transition-colors">{{ 'career_articles.growth_title' | translate }}</h4>
+              <p class="text-gray-600 text-sm mb-4">{{ 'career_articles.growth_description' | translate }}</p>
+              <div class="flex justify-between items-center text-sm">
+                <span class="flex items-center text-gray-500">
+                  <i class="pi pi-eye mr-2"></i>
+                  {{ 'home.views' | translate: {count: '2.1K'} }}
+                </span>
+                <span class="text-gray-400">{{ 'career_articles.week_ago' | translate }}</span>
+              </div>
+            </div>
+          </div>
         </div>
       </div>
     </div>
@@ -237,19 +267,19 @@
               <div class="w-10 h-10 bg-gradient-to-r from-yellow-500 to-yellow-600 rounded-lg flex items-center justify-center mr-3">
                 <i class="pi pi-search text-white text-lg"></i>
               </div>
-              <h3 class="text-xl font-bold text-gray-900">What kind of jobs are you looking for?</h3>
+              <h3 class="text-xl font-bold text-gray-900">{{ 'home.job_search_question' | translate }}</h3>
             </div>
             <div class="flex gap-3">
               <div class="flex-1 relative">
                 <i class="pi pi-search absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400"></i>
                 <input 
                   pInputText 
-                  placeholder="Enter job title, skills, or company"
+                  [placeholder]="'home.job_search_placeholder' | translate"
                   class="w-full h-12 pl-10 text-sm rounded-xl border-2 border-gray-200 focus:border-yellow-500 focus:ring-4 focus:ring-yellow-100" />
               </div>
               <button 
                 pButton 
-                label="Search" 
+                [label]="'home.search' | translate" 
                 icon="pi pi-search"
                 class="h-12 px-6 bg-gradient-to-r from-yellow-600 to-yellow-500 hover:from-yellow-700 hover:to-yellow-600 text-white rounded-xl font-semibold shadow-lg hover:shadow-xl transition-all duration-200">
               </button>
@@ -260,15 +290,15 @@
               <div class="w-10 h-10 bg-gradient-to-r from-yellow-500 to-yellow-600 rounded-lg flex items-center justify-center mr-3">
                 <i class="pi pi-chart-line text-white text-lg"></i>
               </div>
-              <h4 class="text-xl font-bold text-gray-900">Trending Searches</h4>
+              <h4 class="text-xl font-bold text-gray-900">{{ 'home.trending_searches' | translate }}</h4>
             </div>
             <div class="flex flex-wrap gap-2">
-              @for (search of trendingSearches; track search) {
+              @for (search of trendingSearches; track search.key) {
                 <button 
                   type="button"
-                  (click)="searchForm.patchValue({keyword: search}); onSearch()"
+                  (click)="onTrendingSearchClick(search.value)"
                   class="px-4 py-2 bg-gray-100 text-gray-700 rounded-lg text-sm font-medium hover:bg-yellow-500 hover:text-white transition-all duration-200 transform hover:-translate-y-0.5">
-                  {{ search }}
+                  {{ search.key | translate }}
                 </button>
               }
             </div>
@@ -291,18 +321,18 @@
                   <i class="pi pi-mobile text-white text-3xl"></i>
                 </div>
                 <div>
-                  <h3 class="text-3xl font-bold text-gray-900 mb-2">Get access to 90k+ jobs on the Amaniya app</h3>
+                  <h3 class="text-3xl font-bold text-gray-900 mb-2">{{ 'home.mobile_app_title' | translate: {appName: ('app.name' | translate)} }}</h3>
                 </div>
               </div>
-              <p class="text-gray-700 text-lg mb-8">Get real-time job updates & new job notifications! Apply on the go with our mobile app.</p>
+              <p class="text-gray-700 text-lg mb-8">{{ 'home.mobile_app_description' | translate }}</p>
               <div class="flex flex-col sm:flex-row gap-4 items-start">
                 <div class="flex items-center gap-3">
                   <div class="w-20 h-20 bg-yellow-500 rounded-xl flex items-center justify-center shadow-lg">
                     <i class="pi pi-qrcode text-3xl text-white"></i>
                   </div>
                   <div>
-                    <p class="text-sm font-semibold text-gray-900">Scan QR Code</p>
-                    <p class="text-xs text-gray-600">Download the app</p>
+                    <p class="text-sm font-semibold text-gray-900">{{ 'home.scan_qr_code' | translate }}</p>
+                    <p class="text-xs text-gray-600">{{ 'home.download_app' | translate }}</p>
                   </div>
                 </div>
                 
@@ -310,16 +340,16 @@
                   <button class="flex items-center gap-3 bg-gradient-to-r from-yellow-600 to-yellow-500 text-white px-6 py-3 rounded-xl hover:from-yellow-700 hover:to-yellow-600 shadow-lg hover:shadow-xl transition-all duration-200 transform hover:-translate-y-0.5">
                     <i class="pi pi-android text-2xl"></i>
                     <div class="text-left">
-                      <p class="text-xs">GET IT ON</p>
-                      <p class="text-base font-semibold">Google Play</p>
+                      <p class="text-xs">{{ 'home.get_it_on' | translate }}</p>
+                      <p class="text-base font-semibold">{{ 'home.google_play' | translate }}</p>
                     </div>
                   </button>
                   
                   <button class="flex items-center gap-3 bg-gradient-to-r from-yellow-600 to-yellow-500 text-white px-6 py-3 rounded-xl hover:from-yellow-700 hover:to-yellow-600 shadow-lg hover:shadow-xl transition-all duration-200 transform hover:-translate-y-0.5">
                     <i class="pi pi-apple text-2xl"></i>
                     <div class="text-left">
-                      <p class="text-xs">Download on the</p>
-                      <p class="text-base font-semibold">App Store</p>
+                      <p class="text-xs">{{ 'home.download_on' | translate }}</p>
+                      <p class="text-base font-semibold">{{ 'home.app_store' | translate }}</p>
                     </div>
                   </button>
                 </div>
@@ -350,7 +380,7 @@
             </div>
             <div class="flex-1">
               <p class="text-aman-text-primary dark:text-aman-text-primary-dark text-base leading-relaxed">
-                Amania Network and Website Services is a technology platform for posting advertisements and CVs only. It is not a recruitment agency or manpower supply office, does not charge any commission for employment, and bears no responsibility for any agreements or contracts made between companies and candidates.
+                {{ 'home.disclaimer' | translate }}
               </p>
             </div>
           </div>

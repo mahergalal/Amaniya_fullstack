@@ -14,12 +14,12 @@
           <h1
             class="text-3xl md:text-4xl lg:text-5xl font-bold mb-3 md:mb-4 text-aman-text-primary dark:text-aman-text-primary-dark tracking-tight"
           >
-            Welcome Back, {{ getFullName() }}!
+            {{ 'worker_dashboard.welcome_back' | translate: {name: getFullName()} }}
           </h1>
           <p
             class="text-base md:text-lg text-aman-text-secondary dark:text-aman-text-secondary-dark max-w-2xl mx-auto leading-relaxed"
           >
-            Discover your next career opportunity with our advanced job matching system
+            {{ 'worker_dashboard.hero_description' | translate }}
           </p>
         </div>
 
@@ -39,7 +39,7 @@
                   <input
                     pInputText
                     formControlName="keyword"
-                    placeholder="Search by skills, job titles, or companies"
+                    [placeholder]="'worker_dashboard.search_placeholder' | translate"
                     class="w-full h-14 pl-12 pr-4 text-aman-text-primary dark:text-aman-text-primary-dark text-lg rounded-xl border-2 border-aman-border dark:border-aman-border-dark focus:border-aman-accent focus:ring-4 focus:ring-aman-accent/20 bg-aman-surface dark:bg-aman-surface-dark placeholder-aman-text-secondary dark:placeholder-aman-text-secondary-dark transition-all duration-200"
                   />
                 </div>
@@ -49,7 +49,7 @@
                   [options]="jobCategories"
                   optionLabel="label"
                   optionValue="value"
-                  placeholder="All Categories"
+                  [placeholder]="'worker_dashboard.all_categories' | translate"
                   formControlName="category"
                   [showClear]="true"
                   [appendTo]="'body'"
@@ -62,7 +62,7 @@
                       <span>{{ selectedOption.label }}</span>
                     </div>
                     } @else {
-                    <span>All Categories</span>
+                    <span>{{ 'worker_dashboard.all_categories' | translate }}</span>
                     }
                   </ng-template>
                   <ng-template pTemplate="item" let-option>
@@ -76,7 +76,7 @@
               <div class="md:w-48">
                 <p-dropdown
                   [options]="popularLocations"
-                  placeholder="Location"
+                  [placeholder]="'home.location_placeholder' | translate"
                   formControlName="location"
                   [showClear]="true"
                   [appendTo]="'body'"
@@ -89,7 +89,7 @@
                       <span>{{ selectedOption }}</span>
                     </div>
                     } @else {
-                    <span>Location</span>
+                    <span>{{ 'home.location_placeholder' | translate }}</span>
                     }
                   </ng-template>
                   <ng-template pTemplate="item" let-option>
@@ -103,7 +103,7 @@
               <button
                 pButton
                 type="submit"
-                label="Search Jobs"
+                [label]="'home.search_button' | translate"
                 icon="pi pi-search"
                 class="h-14 px-8 bg-aman-accent hover:bg-aman-accent-hover dark:hover:bg-aman-accent-hoverDark text-white rounded-xl font-semibold text-lg shadow-lg hover:shadow-xl transition-all duration-200 transform hover:-translate-y-0.5 gap-2"
               ></button>
@@ -131,7 +131,7 @@
             <div
               class="text-sm text-aman-text-secondary dark:text-aman-text-secondary-dark font-medium"
             >
-              Applications Sent
+              {{ 'worker_dashboard.applications_sent' | translate }}
             </div>
           </div>
           <div
@@ -152,7 +152,7 @@
             <div
               class="text-sm text-aman-text-secondary dark:text-aman-text-secondary-dark font-medium"
             >
-              Profile Views
+              {{ 'worker_dashboard.profile_views' | translate }}
             </div>
           </div>
           <div
@@ -200,10 +200,10 @@
                 <h3
                   class="text-lg md:text-xl font-bold text-aman-text-primary dark:text-aman-text-primary-dark mb-1"
                 >
-                  Complete Your Profile
+                  {{ 'worker_dashboard.complete_profile' | translate }}
                 </h3>
                 <p class="text-sm text-aman-text-secondary dark:text-aman-text-secondary-dark">
-                  Boost your visibility to employers
+                  {{ 'worker_dashboard.profile_description' | translate }}
                 </p>
               </div>
             </div>
@@ -238,10 +238,10 @@
             </div>
             <button
               pButton
-              label="Complete Profile Now"
+              [label]="'worker_dashboard.update_profile' | translate"
               icon="pi pi-arrow-right"
               iconPos="right"
-              routerLink="/worker/profile"
+              [routerLink]="languageService.getRouteWithLanguage('/worker/profile')"
               class="bg-aman-accent hover:bg-aman-accent-hover text-white px-6 py-2.5 rounded-lg font-semibold text-sm shadow-sm hover:shadow-md transition-all duration-200"
             ></button>
           </div>

@@ -13,21 +13,20 @@
         <div class="hero-text">
           <div class="hero-badge">
             <i class="pi pi-comments"></i>
-            <span>We're Here to Help</span>
+            <span>{{ 'contact.badge' | translate }}</span>
           </div>
-          <h1 class="hero-title">Get in <span class="gradient-text">Touch</span></h1>
+          <h1 class="hero-title">{{ 'contact.title' | translate }}</h1>
           <p class="hero-subtitle">
-            Have questions? We'd love to hear from you. Send us a message and we'll respond as soon
-            as possible.
+            {{ 'contact.subtitle' | translate }}
           </p>
           <div class="hero-actions">
             <a (click)="scrollToContactForm()" class="cta-primary" style="cursor: pointer">
               <i class="pi pi-send"></i>
-              <span>Send Message</span>
+              <span>{{ 'contact.send_message' | translate }}</span>
             </a>
             <a href="mailto:‏info@amaniyajobs.com" class="cta-secondary">
               <i class="pi pi-envelope"></i>
-              <span>Email Us</span>
+              <span>{{ 'contact.email_us' | translate }}</span>
             </a>
           </div>
         </div>
@@ -39,15 +38,15 @@
               <div class="form-icon">
                 <i class="pi pi-envelope"></i>
               </div>
-              <h3 class="form-title">Contact Us</h3>
-              <p class="form-subtitle">Fill out the form below and we'll get back to you</p>
+              <h3 class="form-title">{{ 'contact.form_title' | translate }}</h3>
+              <p class="form-subtitle">{{ 'contact.form_subtitle' | translate }}</p>
             </div>
             <form [formGroup]="contactForm" (ngSubmit)="submitContactForm()" class="contact-form">
               <div class="form-group">
                 <input
                   pInputText
                   formControlName="name"
-                  placeholder="Your Full Name"
+                  [placeholder]="'contact.full_name' | translate"
                   class="modern-input"
                 />
                 <i class="pi pi-user input-icon"></i>
@@ -57,7 +56,7 @@
                   pInputText
                   formControlName="email"
                   type="email"
-                  placeholder="Email Address"
+                  [placeholder]="'contact.email' | translate"
                   class="modern-input"
                 />
                 <i class="pi pi-envelope input-icon"></i>
@@ -66,7 +65,7 @@
                 <input
                   pInputText
                   formControlName="phone"
-                  placeholder="Contact Number"
+                  [placeholder]="'contact.phone' | translate"
                   class="modern-input"
                 />
                 <i class="pi pi-phone input-icon"></i>
@@ -78,17 +77,17 @@
                   [options]="countryOptions"
                   optionLabel="label"
                   optionValue="value"
-                  placeholder="Select Country"
+                  [placeholder]="'contact.country' | translate"
                   [filter]="true"
                   [showClear]="true"
-                  filterPlaceholder="Search countries..."
+                  [filterPlaceholder]="'contact.search_countries' | translate"
                   class="modern-select-dropdown"
                 >
                 </p-dropdown>
               </div>
               <div class="form-group">
                 <select formControlName="subject" class="modern-select">
-                  <option *ngFor="let opt of subjectOptions" [value]="opt.value">
+                  <option *ngFor="let opt of subjectOptions()" [value]="opt.value">
                     {{ opt.label }}
                   </option>
                 </select>
@@ -98,7 +97,7 @@
                 <textarea
                   pInputTextarea
                   formControlName="message"
-                  placeholder="Your Message"
+                  [placeholder]="'contact.message' | translate"
                   rows="5"
                   class="modern-textarea"
                 >
@@ -108,7 +107,11 @@
               <button pButton type="submit" class="contact-submit-btn" [disabled]="isLoading()">
                 <i class="pi pi-send" *ngIf="!isLoading()"></i>
                 <i class="pi pi-spin pi-spinner" *ngIf="isLoading()"></i>
-                <span>{{ isLoading() ? 'Sending...' : 'Send Message' }}</span>
+                <span>{{
+                  isLoading()
+                    ? ('contact.sending' | translate)
+                    : ('contact.send_message' | translate)
+                }}</span>
               </button>
             </form>
           </div>
@@ -122,15 +125,15 @@
     <div class="container mx-auto px-4">
       <div class="section-header">
         <h2 class="section-title text-gray-900 dark:text-aman-text-primary-dark">
-          Contact Information
+          {{ 'contact.contact_info' | translate }}
         </h2>
         <p class="section-subtitle text-gray-600 dark:text-aman-text-secondary-dark">
-          Reach out to us through any of these channels
+          {{ 'contact.reach_out' | translate }}
         </p>
       </div>
 
       <div class="contact-info-grid">
-        @for (info of contactInfo; track info.title) {
+        @for (info of contactInfo(); track info.title) {
         <div
           class="contact-info-card bg-white dark:bg-aman-surface-dark border-gray-200 dark:border-aman-border-dark"
         >
@@ -153,16 +156,16 @@
   <section class="cta-section">
     <div class="container mx-auto px-4">
       <div class="cta-content">
-        <h2 class="cta-title">Ready to Get Started?</h2>
-        <p class="cta-subtitle">Join thousands of companies already using our platform</p>
+        <h2 class="cta-title">{{ 'contact.ready_to_start' | translate }}</h2>
+        <p class="cta-subtitle">{{ 'contact.join_thousands' | translate }}</p>
         <div class="cta-actions">
           <a routerLink="/company/auth/register" class="cta-primary large">
             <i class="pi pi-rocket"></i>
-            <span>Start Free Trial</span>
+            <span>{{ 'contact.start_free_trial' | translate }}</span>
           </a>
           <a routerLink="/company/auth/login" class="cta-secondary large">
             <i class="pi pi-sign-in"></i>
-            <span>Login to Dashboard</span>
+            <span>{{ 'contact.login_to_dashboard' | translate }}</span>
           </a>
         </div>
       </div>

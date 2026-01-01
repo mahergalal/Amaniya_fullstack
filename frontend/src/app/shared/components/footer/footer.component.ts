@@ -1,11 +1,12 @@
 import { Component } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterModule } from '@angular/router';
+import { TranslateModule } from '@ngx-translate/core';
 
 @Component({
   selector: 'app-footer',
   standalone: true,
-  imports: [CommonModule, RouterModule],
+  imports: [CommonModule, RouterModule, TranslateModule],
   templateUrl: './footer.component.html',
   styleUrl: './footer.component.scss'
 })
@@ -20,24 +21,24 @@ export class FooterComponent {
   ];
 
   quickLinks = [
-    { label: 'About Us', route: '/about' },
-    { label: 'Contact', route: '/contact' },
-    { label: 'Terms of Service', route: '/terms' },
-    { label: 'Privacy Policy', route: '/privacy' }
+    { labelKey: 'footer.about_us', route: '/about' },
+    { labelKey: 'footer.contact', route: '/contact' },
+    { labelKey: 'footer.terms_of_service', route: '/terms' },
+    { labelKey: 'footer.privacy_policy', route: '/privacy' }
   ];
 
   jobSeekerLinks = [
-    { label: 'Browse Jobs', route: '/jobs' },
-    { label: 'Career Advice', route: '/career-advice' },
-    { label: 'Resume Tips', route: '/resume-tips' },
-    { label: 'Interview Preparation', route: '/interview-prep' }
+    { labelKey: 'footer.browse_jobs', route: '/jobs' },
+    { labelKey: 'footer.create_profile', route: '/profile' },
+    { labelKey: 'footer.saved_jobs', route: '/saved-jobs' },
+    { labelKey: 'footer.job_alerts', route: '/job-alerts' }
   ];
 
   employerLinks = [
-    { label: 'Post a Job', route: '/company/jobs' },
-    { label: 'Browse Candidates', route: '/candidates' },
-    { label: 'Pricing', route: '/pricing' },
-    { label: 'Employer Resources', route: '/employer-resources' }
+    { labelKey: 'footer.post_job', route: '/company/jobs' },
+    { labelKey: 'footer.search_candidates', route: '/candidates' },
+    { labelKey: 'footer.pricing_plans', route: '/pricing' },
+    { labelKey: 'footer.employer_resources', route: '/employer-resources' }
   ];
 }
 

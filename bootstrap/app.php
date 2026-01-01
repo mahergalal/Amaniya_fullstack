@@ -19,15 +19,14 @@ return Application::configure(basePath: dirname(__DIR__))
             'auth' => \App\Http\Middleware\Authenticate::class,
         ]);
         
-        // Add security headers to all responses
-        $middleware->append(\App\Http\Middleware\SecurityHeaders::class);
-        
-        // API middleware group configuration
-        // Note: EnsureFrontendRequestsAreStateful is removed to prevent CSRF issues with API clients
-        // This middleware is only needed for SPA frontends, not for API endpoints
+        // Add localization middleware to API routes to detect language from Accept-Language header
         $middleware->api(prepend: [
+            \App\Http\Middleware\LocalizationMiddleware::class,
             // \Laravel\Sanctum\Http\Middleware\EnsureFrontendRequestsAreStateful::class,
         ]);
+        
+        // Add security headers to all responses
+        $middleware->append(\App\Http\Middleware\SecurityHeaders::class);
         
         // JWT middleware is applied per route, not globally
     })

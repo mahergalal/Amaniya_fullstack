@@ -6,8 +6,11 @@ import {
   OnInit,
   OnDestroy,
   effect,
+  EffectRef,
   signal,
   ViewChild,
+  Injector,
+  ChangeDetectorRef,
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterModule, Router } from '@angular/router';
@@ -25,6 +28,10 @@ import { ThemeToggleComponent } from '../theme-toggle/theme-toggle.component';
 import { ConnectivityStatusComponent } from '../connectivity-status/connectivity-status.component';
 import { ConnectivityTestComponent } from '../connectivity-test/connectivity-test.component';
 import { ToastModule } from 'primeng/toast';
+import { TranslateModule, TranslateService } from '@ngx-translate/core';
+import { LanguageService } from '../../../core/services/language.service';
+import { TranslationService } from '../../../core/services/translation.service';
+import { toSignal } from '@angular/core/rxjs-interop';
 
 @Component({
   selector: 'app-header',
@@ -39,6 +46,7 @@ import { ToastModule } from 'primeng/toast';
     MenuModule,
     OverlayPanelModule,
     ToastModule,
+    TranslateModule,
     ThemeToggleComponent,
     ConnectivityStatusComponent,
     ConnectivityTestComponent,
@@ -52,6 +60,20 @@ export class HeaderComponent implements OnInit, OnDestroy {
   notificationService = inject(NotificationService);
   router = inject(Router);
   messageService = inject(MessageService);
+  languageService = inject(LanguageService);
+  translationService = inject(TranslationService);
+  private injector = inject(Injector);
+  private cdr = inject(ChangeDetectorRef);
+
+  // Convert translation currentLang to signal for reactivity
+  translationLangSignal = toSignal(this.translationService.currentLang, { 
+    initialValue: 'en' 
+  });
+  
+  // Public method for translating text
+  translate(key: string, params?: any): string {
+    return this.translationService.translate(key, params);
+  }
 
   @ViewChild('notificationPanel') notificationPanel!: OverlayPanel;
   @ViewChild('tabletMenu') tabletMenu: any;
@@ -78,6 +100,15 @@ export class HeaderComponent implements OnInit, OnDestroy {
         this.notificationService.unreadCount.set(0);
       }
     });
+
+    // Watch for language changes and trigger menu rebuild
+    effect(() => {
+      const currentLang = this.languageService.currentLanguage();
+      const translationLang = this.translationLangSignal();
+      // Force change detection when language or translations change
+      // This ensures menu items are rebuilt with new translations
+      this.cdr.markForCheck();
+    });
   }
 
   // Dynamic home route based on user role
@@ -98,25 +129,36 @@ export class HeaderComponent implements OnInit, OnDestroy {
   });
 
   menuItems = computed<MenuItem[]>(() => {
+    // Force recompute when language changes by accessing currentLanguage
+    const currentLang = this.languageService.currentLanguage();
+    // Also depend on translation language to rebuild when translations load
+    const translationLang = this.translationLangSignal();
+    
+    // Get routes with language prefix
+    const homeRoute = this.languageService.getRouteWithLanguage(this.homeRoute());
+    const jobsRoute = this.languageService.getRouteWithLanguage('/jobs');
+    
+    // Use translation service to get translated labels
     const baseItems: MenuItem[] = [
       {
-        label: 'Home',
+        label: this.translate('common.home'),
         icon: 'pi pi-home',
-        routerLink: this.homeRoute(),
+        routerLink: homeRoute,
       },
       {
-        label: 'Jobs',
+        label: this.translate('common.jobs'),
         icon: 'pi pi-briefcase',
-        routerLink: '/jobs',
+        routerLink: jobsRoute,
       },
     ];
 
     // Add "About" only for guest users (not authenticated)
     if (!this.isAuthenticated()) {
+      const aboutRoute = this.languageService.getRouteWithLanguage('/about');
       baseItems.splice(1, 0, {
-        label: 'About',
+        label: this.translate('common.about'),
         icon: 'pi pi-info-circle',
-        routerLink: '/about',
+        routerLink: aboutRoute,
       });
     }
 
@@ -128,29 +170,29 @@ export class HeaderComponent implements OnInit, OnDestroy {
           2,
           0,
           {
-            label: 'Tawteen',
+            label: this.translate('header.tawteen'),
             icon: 'pi pi-users',
-            routerLink: '/company/tawteen',
+            routerLink: this.languageService.getRouteWithLanguage('/company/tawteen'),
           },
           {
-            label: 'All CVs',
+            label: this.translate('header.all_cvs'),
             icon: 'pi pi-user',
-            routerLink: '/company/allcvs',
+            routerLink: this.languageService.getRouteWithLanguage('/company/allcvs'),
           },
           {
-            label: 'Freelancer',
+            label: this.translate('header.freelancer'),
             icon: 'pi pi-users',
-            routerLink: '/company/freelancers',
+            routerLink: this.languageService.getRouteWithLanguage('/company/freelancers'),
           },
           {
-            label: 'Professional',
+            label: this.translate('header.professional'),
             icon: 'pi pi-users',
-            routerLink: '/company/professionals',
+            routerLink: this.languageService.getRouteWithLanguage('/company/professionals'),
           },
           {
-            label: 'Workers',
+            label: this.translate('header.workers'),
             icon: 'pi pi-users',
-            routerLink: '/company/workers',
+            routerLink: this.languageService.getRouteWithLanguage('/company/workers'),
           }
         );
       }
@@ -158,15 +200,20 @@ export class HeaderComponent implements OnInit, OnDestroy {
 
     // Show Employer dropdown only for guest users (not logged in)
     if (!this.isAuthenticated()) {
+      const employerHomeRoute = this.languageService.getRouteWithLanguage('/employer-home');
+      const companyLoginRoute = this.languageService.getRouteWithLanguage('/company/auth/login');
+      const companyRegisterRoute = this.languageService.getRouteWithLanguage('/company/auth/register');
+      const contactRoute = this.languageService.getRouteWithLanguage('/contact');
+      
       const employerItems: MenuItem[] = [
-        { label: 'Home', icon: 'pi pi-home', routerLink: '/employer-home' },
-        { label: 'Login', icon: 'pi pi-sign-in', routerLink: '/company/auth/login' },
-        { label: 'Register', icon: 'pi pi-user-plus', routerLink: '/company/auth/register' },
-        { label: 'Contact Us', icon: 'pi pi-envelope', routerLink: '/contact' },
+        { label: this.translate('common.home'), icon: 'pi pi-home', routerLink: employerHomeRoute },
+        { label: this.translate('common.login'), icon: 'pi pi-sign-in', routerLink: companyLoginRoute },
+        { label: this.translate('common.register'), icon: 'pi pi-user-plus', routerLink: companyRegisterRoute },
+        { label: this.translate('header.contact_us'), icon: 'pi pi-envelope', routerLink: contactRoute },
       ];
 
       baseItems.push({
-        label: 'Employer',
+        label: this.translate('header.employer'),
         icon: 'pi pi-briefcase',
         items: employerItems,
       });
@@ -177,26 +224,30 @@ export class HeaderComponent implements OnInit, OnDestroy {
       if (user) {
         // Add role-specific items
         if (user.role === 'worker') {
+          const companiesRoute = this.languageService.getRouteWithLanguage('/companies');
+          const workerApplicationsRoute = this.languageService.getRouteWithLanguage('/worker/applications');
           baseItems.push({
-            label: 'Companies',
+            label: this.translate('header.companies'),
             icon: 'pi pi-building',
-            routerLink: '/companies',
+            routerLink: companiesRoute,
           });
           baseItems.push({
-            label: 'My Applications',
+            label: this.translate('header.my_applications'),
             icon: 'pi pi-file',
-            routerLink: '/worker/applications',
+            routerLink: workerApplicationsRoute,
           });
         } else if (user.role === 'company_admin' || user.role === 'hr_company') {
+          const companyJobsRoute = this.languageService.getRouteWithLanguage('/company/jobs');
+          const companyApplicationsRoute = this.languageService.getRouteWithLanguage('/company/applications');
           baseItems.push({
-            label: 'Posted Jobs',
+            label: this.translate('header.posted_jobs'),
             icon: 'pi pi-plus-circle',
-            routerLink: '/company/jobs',
+            routerLink: companyJobsRoute,
           });
           baseItems.push({
-            label: 'Applications',
+            label: this.translate('header.applications'),
             icon: 'pi pi-inbox',
-            routerLink: '/company/applications',
+            routerLink: companyApplicationsRoute,
           });
         }
       }
@@ -229,21 +280,25 @@ export class HeaderComponent implements OnInit, OnDestroy {
 
   userMenuItems = computed<MenuItem[]>(() => {
     const user = this.user();
+    const translationLang = this.translationLangSignal(); // Depend on translations
     if (!user) return [];
+    
+    // Force recompute when language changes
+    this.languageService.currentLanguage();
 
     const items: MenuItem[] = [
       {
-        label: 'Dashboard',
+        label: this.translate('common.dashboard'),
         icon: 'pi pi-th-large',
         command: () => this.navigateToDashboard(),
       },
       {
-        label: 'Profile',
+        label: this.translate('common.profile'),
         icon: 'pi pi-user',
         command: () => this.navigateToProfile(),
       },
       {
-        label: 'Settings',
+        label: this.translate('common.settings'),
         icon: 'pi pi-cog',
         routerLink: '/settings',
       },
@@ -251,7 +306,7 @@ export class HeaderComponent implements OnInit, OnDestroy {
         separator: true,
       },
       {
-        label: 'Logout',
+        label: this.translate('common.logout'),
         icon: 'pi pi-sign-out',
         command: () => this.logout(),
       },
@@ -263,54 +318,58 @@ export class HeaderComponent implements OnInit, OnDestroy {
   // Tablet menu items for company admin/HR users - includes all menu items
   tabletMenuItems = computed<MenuItem[]>(() => {
     const user = this.user();
+    const translationLang = this.translationLangSignal(); // Depend on translations
     if (!this.isAuthenticated() || !user) return [];
 
     if (user.role === 'company_admin' || user.role === 'hr_company') {
+      // Force recompute when language changes
+      this.languageService.currentLanguage();
+      
       return [
         {
-          label: 'Home',
+          label: this.translate('common.home'),
           icon: 'pi pi-home',
-          routerLink: this.homeRoute(),
+          routerLink: this.languageService.getRouteWithLanguage(this.homeRoute()),
         },
         {
-          label: 'Jobs',
+          label: this.translate('common.jobs'),
           icon: 'pi pi-briefcase',
-          routerLink: '/jobs',
+          routerLink: this.languageService.getRouteWithLanguage('/jobs'),
         },
         {
-          label: 'Tawteen',
+          label: this.translate('header.tawteen'),
           icon: 'pi pi-users',
-          routerLink: '/company/tawteen',
+          routerLink: this.languageService.getRouteWithLanguage('/company/tawteen'),
         },
         {
-          label: 'All CVs',
+          label: this.translate('header.all_cvs'),
           icon: 'pi pi-user',
-          routerLink: '/company/allcvs',
+          routerLink: this.languageService.getRouteWithLanguage('/company/allcvs'),
         },
         {
-          label: 'Freelancer',
+          label: this.translate('header.freelancer'),
           icon: 'pi pi-users',
-          routerLink: '/company/freelancers',
+          routerLink: this.languageService.getRouteWithLanguage('/company/freelancers'),
         },
         {
-          label: 'Professional',
+          label: this.translate('header.professional'),
           icon: 'pi pi-users',
-          routerLink: '/company/professionals',
+          routerLink: this.languageService.getRouteWithLanguage('/company/professionals'),
         },
         {
-          label: 'Workers',
+          label: this.translate('header.workers'),
           icon: 'pi pi-users',
-          routerLink: '/company/workers',
+          routerLink: this.languageService.getRouteWithLanguage('/company/workers'),
         },
         {
-          label: 'Posted Jobs',
+          label: this.translate('header.posted_jobs'),
           icon: 'pi pi-plus-circle',
-          routerLink: '/company/jobs',
+          routerLink: this.languageService.getRouteWithLanguage('/company/jobs'),
         },
         {
-          label: 'Applications',
+          label: this.translate('header.applications'),
           icon: 'pi pi-inbox',
-          routerLink: '/company/applications',
+          routerLink: this.languageService.getRouteWithLanguage('/company/applications'),
         },
       ];
     }
@@ -328,16 +387,17 @@ export class HeaderComponent implements OnInit, OnDestroy {
     const user = this.user();
     if (!user) return;
 
+    const currentLang = this.languageService.currentLanguage();
     switch (user.role) {
       case 'super_admin':
-        this.router.navigate(['/superadmin/dashboard']);
+        this.router.navigate([`/${currentLang}/superadmin/dashboard`]);
         break;
       case 'company_admin':
       case 'hr_company':
-        this.router.navigate(['/company/dashboard']);
+        this.router.navigate([`/${currentLang}/company/dashboard`]);
         break;
       case 'worker':
-        this.router.navigate(['/worker/dashboard']);
+        this.router.navigate([`/${currentLang}/worker/dashboard`]);
         break;
     }
   }
@@ -347,19 +407,20 @@ export class HeaderComponent implements OnInit, OnDestroy {
     console.log('HeaderComponent: navigateToProfile called, user:', user);
     if (!user) return;
 
+    const currentLang = this.languageService.currentLanguage();
     switch (user.role) {
       case 'worker':
         console.log('HeaderComponent: Navigating to worker profile');
-        this.router.navigate(['/worker/profile']);
+        this.router.navigate([`/${currentLang}/worker/profile`]);
         break;
       case 'company_admin':
       case 'hr_company':
         console.log('HeaderComponent: Navigating to company profile');
-        this.router.navigate(['/company/profile']);
+        this.router.navigate([`/${currentLang}/company/profile`]);
         break;
       default:
         console.log('HeaderComponent: Navigating to default profile');
-        this.router.navigate(['/profile']);
+        this.router.navigate([`/${currentLang}/profile`]);
     }
   }
 
@@ -380,12 +441,13 @@ export class HeaderComponent implements OnInit, OnDestroy {
         // Show success message
         this.messageService.add({
           severity: 'success',
-          summary: 'Logged Out',
-          detail: 'You have been successfully logged out',
+          summary: this.translate('auth.logged_out'),
+          detail: this.translate('auth.logged_out_success'),
           life: 3000,
         });
-        // Navigate to home page
-        this.router.navigate(['/']);
+        // Navigate to home page with language prefix
+        const currentLang = this.languageService.currentLanguage();
+        this.router.navigate([`/${currentLang}`]);
       },
       error: (error) => {
         console.error('Header: Logout error (still clearing local session):', error);
@@ -393,12 +455,13 @@ export class HeaderComponent implements OnInit, OnDestroy {
         // Session and localStorage are already cleared in finalize()
         this.messageService.add({
           severity: 'info',
-          summary: 'Logged Out',
-          detail: 'You have been logged out locally',
+          summary: this.translate('auth.logged_out'),
+          detail: this.translate('auth.logged_out_local'),
           life: 3000,
         });
-        // Navigate to home page
-        this.router.navigate(['/']);
+        // Navigate to home page with language prefix
+        const currentLang = this.languageService.currentLanguage();
+        this.router.navigate([`/${currentLang}`]);
       },
     });
   }
@@ -406,6 +469,12 @@ export class HeaderComponent implements OnInit, OnDestroy {
   ngOnInit(): void {
     // Listen for real-time notification events
     window.addEventListener('notification-received', this.onNotificationReceived.bind(this));
+
+    // Subscribe to translation changes
+    this.translationService.currentLang.subscribe((lang) => {
+      // Force change detection when translations change
+      this.cdr.detectChanges();
+    });
   }
 
   ngOnDestroy(): void {
@@ -498,7 +567,8 @@ export class HeaderComponent implements OnInit, OnDestroy {
   }
 
   viewAllNotifications(): void {
-    this.router.navigate(['/notifications']);
+    const currentLang = this.languageService.currentLanguage();
+    this.router.navigate([`/${currentLang}/notifications`]);
   }
 
   markAsRead(notification: Notification, event: Event): void {
@@ -552,14 +622,16 @@ export class HeaderComponent implements OnInit, OnDestroy {
         actionUrl = actionUrl.slice(1);
       }
 
+      const currentLang = this.languageService.currentLanguage();
+      
       // Check if it's a company job view URL (e.g., "company/jobs/view/71")
       if (actionUrl.startsWith('company/jobs/view/')) {
         // Extract job ID from "company/jobs/view/71"
         const parts = actionUrl.split('/');
         if (parts.length >= 4) {
           const jobId = parts[3];
-          // Navigate to company job view page
-          this.router.navigate(['/company/jobs/view', jobId]).then(() => {
+          // Navigate to company job view page with language prefix
+          this.router.navigate([`/${currentLang}/company/jobs/view`, jobId]).then(() => {
             console.log('Navigated to company job view:', jobId);
           });
         }
@@ -570,14 +642,15 @@ export class HeaderComponent implements OnInit, OnDestroy {
         const parts = actionUrl.split('/');
         if (parts.length >= 2) {
           const jobId = parts[1];
-          // Navigate to job details page
-          this.router.navigate(['/jobs', jobId]).then(() => {
+          // Navigate to job details page with language prefix
+          this.router.navigate([`/${currentLang}/jobs`, jobId]).then(() => {
             console.log('Navigated to job:', jobId);
           });
         }
       } else {
-        // Navigate to other URLs
-        this.router.navigateByUrl('/' + actionUrl);
+        // Navigate to other URLs with language prefix
+        const routeWithLang = this.languageService.getRouteWithLanguage('/' + actionUrl);
+        this.router.navigateByUrl(routeWithLang);
       }
     }
   }
@@ -588,16 +661,33 @@ export class HeaderComponent implements OnInit, OnDestroy {
     const diffInSeconds = Math.floor((now.getTime() - date.getTime()) / 1000);
 
     if (diffInSeconds < 60) {
-      return 'Just now';
+      return this.translate('header.just_now');
     } else if (diffInSeconds < 3600) {
       const minutes = Math.floor(diffInSeconds / 60);
-      return `${minutes}m ago`;
+      return this.translate('header.minutes_ago', { minutes });
     } else if (diffInSeconds < 86400) {
       const hours = Math.floor(diffInSeconds / 3600);
-      return `${hours}h ago`;
+      return this.translate('header.hours_ago', { hours });
     } else {
       return date.toLocaleDateString();
     }
+  }
+  
+  // Get current language label for display
+  getLanguageLabel(): string {
+    return this.languageService.getLanguageLabel();
+  }
+  
+  // Toggle language
+  toggleLanguage(): void {
+    const newLang = this.languageService.currentLanguage() === 'en' ? 'ar' : 'en';
+    console.log('[HeaderComponent] Toggling language to:', newLang);
+    
+    // Update translation service first
+    this.translationService.setLanguage(newLang);
+    
+    // Then update language service and route
+    this.languageService.toggleLanguage();
   }
 
   getNotificationIcon(type: string): string {

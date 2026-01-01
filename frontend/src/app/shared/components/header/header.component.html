@@ -9,11 +9,11 @@
     <div class="header-content">
       <!-- Logo -->
       <div class="logo-section">
-        <a [routerLink]="homeRoute()" class="logo-link">
+        <a [routerLink]="languageService.getRouteWithLanguage(homeRoute())" class="logo-link">
           <div class="logo-icon-wrapper">
             <i class="pi pi-briefcase logo-icon"></i>
           </div>
-          <span class="logo-text">Amaniya</span>
+          <span class="logo-text">{{ 'app.name' | translate }}</span>
         </a>
       </div>
 
@@ -35,27 +35,27 @@
             class="nav-dropdown-menu-list bg-white dark:bg-aman-surface-dark border border-gray-200 dark:border-aman-border-dark"
           >
             <li>
-              <a class="nav-dropdown-link" routerLink="/employer-home">
+              <a class="nav-dropdown-link" [routerLink]="languageService.getRouteWithLanguage('/employer-home')">
                 <i class="pi pi-home"></i>
-                <span>Home</span>
+                <span>{{ 'common.home' | translate }}</span>
               </a>
             </li>
             <li>
-              <a class="nav-dropdown-link" routerLink="/company/auth/login">
+              <a class="nav-dropdown-link" [routerLink]="languageService.getRouteWithLanguage('/company/auth/login')">
                 <i class="pi pi-sign-in"></i>
-                <span>Login</span>
+                <span>{{ 'common.login' | translate }}</span>
               </a>
             </li>
             <li>
-              <a class="nav-dropdown-link" routerLink="/company/auth/register">
+              <a class="nav-dropdown-link" [routerLink]="languageService.getRouteWithLanguage('/company/auth/register')">
                 <i class="pi pi-user-plus"></i>
-                <span>Register</span>
+                <span>{{ 'common.register' | translate }}</span>
               </a>
             </li>
             <li>
-              <a class="nav-dropdown-link" routerLink="/contact">
+              <a class="nav-dropdown-link" [routerLink]="languageService.getRouteWithLanguage('/contact')">
                 <i class="pi pi-envelope"></i>
-                <span>Contact Us</span>
+                <span>{{ 'header.contact_us' | translate }}</span>
               </a>
             </li>
           </ul>
@@ -78,6 +78,18 @@
 
       <!-- Right Section -->
       <div class="actions-section">
+        <!-- Language Toggle -->
+        <button
+          pButton
+          [icon]="'pi pi-globe'"
+          [text]="true"
+          severity="secondary"
+          [label]="getLanguageLabel()"
+          (click)="toggleLanguage()"
+          class="language-toggle-btn"
+          [title]="'language.switch_language' | translate"
+        ></button>
+
         <!-- Theme Toggle -->
         <app-theme-toggle></app-theme-toggle>
 
@@ -110,7 +122,7 @@
             (onShow)="onNotificationPanelShow()"
           >
             <div class="notification-header">
-              <h3>Notifications</h3>
+              <h3>{{ 'header.notifications' | translate }}</h3>
               <button
                 pButton
                 icon="pi pi-external-link"
@@ -119,7 +131,7 @@
                 size="small"
                 (click)="viewAllNotifications()"
               >
-                View All
+                {{ 'header.view_all' | translate }}
               </button>
             </div>
 
@@ -127,7 +139,7 @@
               @if (recentNotifications().length === 0) {
               <div class="empty-notifications">
                 <i class="pi pi-bell" style="font-size: 2rem; opacity: 0.3"></i>
-                <p>No notifications</p>
+                <p>{{ 'header.no_notifications' | translate }}</p>
               </div>
               } @else { @for (notification of recentNotifications(); track notification.id) {
               <div
@@ -196,17 +208,17 @@
         <!-- Guest Buttons -->
         <button
           pButton
-          label="Login"
+          [label]="'common.login' | translate"
           icon="pi pi-sign-in"
           [outlined]="true"
-          routerLink="/auth/login"
+          [routerLink]="languageService.getRouteWithLanguage('/auth/login')"
           class="auth-btn login-btn"
         ></button>
         <button
           pButton
-          label="Register"
+          [label]="'common.register' | translate"
           icon="pi pi-user-plus"
-          routerLink="/auth/register/step-by-step"
+          [routerLink]="languageService.getRouteWithLanguage('/auth/register/step-by-step')"
           class="auth-btn register-btn"
         ></button>
         }

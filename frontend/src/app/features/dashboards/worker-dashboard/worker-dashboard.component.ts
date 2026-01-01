@@ -14,6 +14,7 @@ import { AvatarModule } from 'primeng/avatar';
 import { BadgeModule } from 'primeng/badge';
 import { DividerModule } from 'primeng/divider';
 import { TabViewModule } from 'primeng/tabview';
+import { TranslateModule } from '@ngx-translate/core';
 import { HeaderComponent } from '../../../shared/components/header/header.component';
 import { FooterComponent } from '../../../shared/components/footer/footer.component';
 import { ProfessionalSubscriptionCardsComponent } from '../../worker/professional-subscription-cards/professional-subscription-cards.component';
@@ -23,6 +24,7 @@ import { ApplicationService } from '../../../core/services/application.service';
 import { WorkerProfileService } from '../../../core/services/worker-profile.service';
 import { NotificationService, Notification } from '../../../core/services/notification.service';
 import { CompanyService } from '../../../core/services/company.service';
+import { LanguageService } from '../../../core/services/language.service';
 import { Job, Application, WorkerProfile, JobCategoryOptions } from '../../../core/models';
 import { FormattingUtil } from '../../../core/utils/formatting.util';
 import { calculateProfileCompletionPercentage } from '../../../core/utils/profile-completion.util';
@@ -47,6 +49,7 @@ import { calculateProfileCompletionPercentage } from '../../../core/utils/profil
     BadgeModule,
     DividerModule,
     TabViewModule,
+    TranslateModule,
     HeaderComponent,
     FooterComponent,
     ProfessionalSubscriptionCardsComponent
@@ -63,6 +66,7 @@ export class WorkerDashboardComponent implements OnInit {
   profileService = inject(WorkerProfileService);
   notificationService = inject(NotificationService);
   companyService = inject(CompanyService);
+  languageService = inject(LanguageService);
 
   user = this.authService.currentUser;
   profile = this.profileService.profile;

@@ -5,7 +5,7 @@
   <section class="about-hero">
     <div class="container mx-auto px-4">
       <div class="hero-content">
-        <h1 class="hero-title">ABOUT US</h1>
+        <h1 class="hero-title">{{ 'about.title' | translate }}</h1>
         <div class="hero-divider"></div>
       </div>
     </div>
@@ -16,24 +16,16 @@
     <div class="container mx-auto px-4">
       <div class="description-card">
         <p class="description-text">
-          Amaniya Employment is a smart, practical recruitment platform designed to make hiring
-          fast, simple, and highly effective. We connect companies with qualified candidates through
-          a streamlined process, clear visibility, and a focus on real results — not complicated
-          systems or expensive fees.
+          {{ 'about.description_1' | translate }}
         </p>
         <p class="description-text">
-          Our platform offers job postings, access to job seekers, and premium visibility options
-          that help both employers and candidates reach each other quickly. Companies save time in
-          screening, and job seekers get the chance to stand out and be noticed.
+          {{ 'about.description_2' | translate }}
         </p>
         <p class="description-text">
-          What makes Amaniya different is the personal attention behind every connection. Instead of
-          automated filters that hide talent, we ensure real people are seen. Every CV, every job,
-          and every match matters.
+          {{ 'about.description_3' | translate }}
         </p>
         <p class="description-text">
-          Whether you are a company hiring or a candidate looking for your next opportunity, Amaniya
-          provides value, speed, and trust — all in one place.
+          {{ 'about.description_4' | translate }}
         </p>
       </div>
     </div>
@@ -49,14 +41,11 @@
             <div class="card-icon">
               <i class="pi pi-eye"></i>
             </div>
-            <h2 class="card-title">VISION</h2>
+            <h2 class="card-title">{{ 'about.vision' | translate }}</h2>
           </div>
           <div class="card-content">
             <p class="card-text">
-              To position Amania Network and Website Services as a leading entity in the development
-              of specialized digital platforms by providing modern technical infrastructure for
-              networks and websites that enables companies and individuals to post advertisements
-              and CVs and to communicate electronically with ease and reliability.
+              {{ 'about.vision_text' | translate }}
             </p>
           </div>
         </div>
@@ -67,14 +56,11 @@
             <div class="card-icon">
               <i class="pi pi-bullseye"></i>
             </div>
-            <h2 class="card-title">MISSION</h2>
+            <h2 class="card-title">{{ 'about.mission' | translate }}</h2>
           </div>
           <div class="card-content">
             <p class="card-text">
-              To provide integrated digital solutions in the field of networks and websites by
-              developing a specialized online platform for posting jobs and CVs, enabling direct
-              communication through secure and efficient technical tools, without involvement in any
-              employment or contracting processes between the parties.
+              {{ 'about.mission_text' | translate }}
             </p>
           </div>
         </div>
@@ -86,11 +72,11 @@
   <section class="why-unique-section">
     <div class="container mx-auto px-4">
       <div class="section-header">
-        <h2 class="section-title">WHY AMANIYA IS UNIQUE</h2>
+        <h2 class="section-title">{{ 'about.why_unique_title' | translate }}</h2>
         <div class="title-underline"></div>
       </div>
       <div class="features-grid">
-        @for (feature of whyUniqueFeatures; track feature) {
+        @for (feature of whyUniqueFeatures(); track feature) {
         <div class="feature-box">
           <i class="pi pi-check-circle"></i>
           <span>{{ feature }}</span>
@@ -109,10 +95,10 @@
             <div class="card-icon">
               <i class="pi pi-building"></i>
             </div>
-            <h2 class="card-title">WHY EMPLOYERS SHOULD USE US</h2>
+            <h2 class="card-title">{{ 'about.why_employers_title' | translate }}</h2>
           </div>
           <div class="benefits-list">
-            @for (benefit of employerBenefits; track benefit.text) {
+            @for (benefit of employerBenefits(); track benefit.text) {
             <div class="benefit-item">
               <i class="pi {{ benefit.icon }}"></i>
               <span>{{ benefit.text }}</span>
@@ -120,7 +106,7 @@
             }
           </div>
           <div class="card-footer">
-            <p>Hiring becomes easier, faster, and cost-effective.</p>
+            <p>{{ 'about.employer_footer' | translate }}</p>
           </div>
         </div>
       </div>
@@ -136,10 +122,10 @@
             <div class="card-icon">
               <i class="pi pi-user"></i>
             </div>
-            <h2 class="card-title">WHY JOB SEEKERS LOVE IT</h2>
+            <h2 class="card-title">{{ 'about.why_jobseekers_title' | translate }}</h2>
           </div>
           <div class="benefits-list">
-            @for (benefit of jobSeekerBenefits; track benefit.text) {
+            @for (benefit of jobSeekerBenefits(); track benefit.text) {
             <div class="benefit-item">
               <i class="pi {{ benefit.icon }}"></i>
               <span>{{ benefit.text }}</span>
@@ -147,7 +133,7 @@
             }
           </div>
           <div class="card-footer">
-            <p>Stand out and get noticed.</p>
+            <p>{{ 'about.jobseeker_footer' | translate }}</p>
           </div>
         </div>
       </div>
@@ -161,10 +147,9 @@
         <div class="promise-icon">
           <i class="pi pi-heart-fill"></i>
         </div>
-        <h2 class="promise-title">OUR PROMISE</h2>
+        <h2 class="promise-title">{{ 'about.promise_title' | translate }}</h2>
         <p class="promise-text">
-          We care about results, not just clicks. Every user — company or candidate — receives
-          value, clarity, and support.
+          {{ 'about.promise_text' | translate }}
         </p>
       </div>
     </div>
@@ -174,18 +159,18 @@
   <section class="cta-section">
     <div class="container mx-auto px-4">
       <div class="cta-content">
-        <h2 class="cta-title">Ready to Get Started?</h2>
+        <h2 class="cta-title">{{ 'about.cta_title' | translate }}</h2>
         <p class="cta-subtitle">
-          Join thousands of companies and job seekers already using our platform
+          {{ 'about.cta_subtitle' | translate }}
         </p>
         <div class="cta-actions">
           <a routerLink="/company/auth/register" class="cta-btn cta-btn-primary">
             <i class="pi pi-building"></i>
-            <span>For Employers</span>
+            <span>{{ 'about.cta_for_employers' | translate }}</span>
           </a>
           <a routerLink="/worker/auth/register" class="cta-btn cta-btn-secondary">
             <i class="pi pi-user"></i>
-            <span>For Job Seekers</span>
+            <span>{{ 'about.cta_for_jobseekers' | translate }}</span>
           </a>
         </div>
       </div>

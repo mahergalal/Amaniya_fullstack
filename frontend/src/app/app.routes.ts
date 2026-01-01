@@ -3,56 +3,68 @@ import { authGuard } from './core/guards/auth.guard';
 import { guestGuard } from './core/guards/guest.guard';
 import { workerGuard, companyGuard, companyAdminGuard, adminGuard } from './core/guards/role.guard';
 import { CompanySubscriptionGuard } from './core/guards/company-subscription.guard';
+import { languageGuard } from './core/guards/language.guard';
 
 export const routes: Routes = [
-  // Public Routes
+  // Redirect root to default language
   {
     path: '',
-    loadComponent: () => import('./features/home/home.component').then((m) => m.HomeComponent),
+    redirectTo: 'en',
+    pathMatch: 'full',
   },
-  // Public Employer Landing
+  // Language-prefixed routes
   {
-    path: 'employer-home',
-    loadComponent: () =>
-      import('./features/employer/home/employer-home.component').then(
-        (m) => m.EmployerHomeComponent
-      ),
-  },
-  // Public About Page
-  {
-    path: 'about',
-    loadComponent: () => import('./features/about/about.component').then((m) => m.AboutComponent),
-  },
-  // Public Company Products Page
-  {
-    path: 'company/products',
-    loadComponent: () =>
-      import('./features/company/products/products.component').then(
-        (m) => m.CompanyProductsComponent
-      ),
-  },
-  // Public Employers Speak Page
-  {
-    path: 'company/employers-speak',
-    loadComponent: () =>
-      import('./features/company/employers-speak/employers-speak.component').then(
-        (m) => m.EmployersSpeakComponent
-      ),
-  },
+    path: ':lang',
+    canActivate: [languageGuard],
+    children: [
+      // Public Routes
+      {
+        path: '',
+        loadComponent: () => import('./features/home/home.component').then((m) => m.HomeComponent),
+      },
+      // Public Employer Landing
+      {
+        path: 'employer-home',
+        loadComponent: () =>
+          import('./features/employer/home/employer-home.component').then(
+            (m) => m.EmployerHomeComponent
+          ),
+      },
+      // Public About Page
+      {
+        path: 'about',
+        loadComponent: () => import('./features/about/about.component').then((m) => m.AboutComponent),
+      },
+      // Public Company Products Page
+      {
+        path: 'company/products',
+        loadComponent: () =>
+          import('./features/company/products/products.component').then(
+            (m) => m.CompanyProductsComponent
+          ),
+      },
+      // Public Employers Speak Page
+      {
+        path: 'company/employers-speak',
+        loadComponent: () =>
+          import('./features/company/employers-speak/employers-speak.component').then(
+            (m) => m.EmployersSpeakComponent
+          ),
+      },
 
-  // OAuth Callback (no guard - allows authentication)
-  {
-    path: 'auth/oauth/callback',
-    loadComponent: () =>
-      import('./features/auth/oauth-callback/oauth-callback.component').then(
-        (m) => m.OAuthCallbackComponent
-      ),
-  },
+      // OAuth Callback (no guard - allows authentication)
+      {
+        path: 'auth/oauth/callback',
+        loadComponent: () =>
+          import('./features/auth/oauth-callback/oauth-callback.component').then(
+            (m) => m.OAuthCallbackComponent
+          ),
+      },
 
-  // Worker Authentication Routes (Guest only)
-  {
-    path: 'auth',
-    canActivate: [guestGuard],
+      // Worker Authentication Routes (Guest only)
+      {
+        path: 'auth',
+        canActivate: [guestGuard],
     children: [
       {
         path: 'login',
@@ -81,10 +93,10 @@ export const routes: Routes = [
     ],
   },
 
-  // Company Authentication Routes (Guest only)
-  {
-    path: 'company/auth',
-    canActivate: [guestGuard],
+      // Company Authentication Routes (Guest only)
+      {
+        path: 'company/auth',
+        canActivate: [guestGuard],
     children: [
       {
         path: 'login',
@@ -110,37 +122,37 @@ export const routes: Routes = [
     ],
   },
 
-  // Hidden Admin Authentication Route
-  {
-    path: 'system/admin/login',
-    canActivate: [guestGuard],
-    loadComponent: () =>
-      import('./features/admin-auth/login/admin-login.component').then(
-        (m) => m.AdminLoginComponent
-      ),
-  },
+      // Hidden Admin Authentication Route
+      {
+        path: 'system/admin/login',
+        canActivate: [guestGuard],
+        loadComponent: () =>
+          import('./features/admin-auth/login/admin-login.component').then(
+            (m) => m.AdminLoginComponent
+          ),
+      },
 
-  // Notifications Route (Authenticated users only)
-  {
-    path: 'notifications',
-    canActivate: [authGuard],
-    loadComponent: () =>
-      import('./features/notifications/list/list.component').then(
-        (m) => m.NotificationsListComponent
-      ),
-  },
+      // Notifications Route (Authenticated users only)
+      {
+        path: 'notifications',
+        canActivate: [authGuard],
+        loadComponent: () =>
+          import('./features/notifications/list/list.component').then(
+            (m) => m.NotificationsListComponent
+          ),
+      },
 
-  // Account Settings (Authenticated users only)
-  {
-    path: 'settings',
-    canActivate: [authGuard],
-    loadComponent: () =>
-      import('./features/settings/settings.component').then((m) => m.SettingsComponent),
-  },
+      // Account Settings (Authenticated users only)
+      {
+        path: 'settings',
+        canActivate: [authGuard],
+        loadComponent: () =>
+          import('./features/settings/settings.component').then((m) => m.SettingsComponent),
+      },
 
-  // Jobs Routes (Public)
-  {
-    path: 'jobs',
+      // Jobs Routes (Public)
+      {
+        path: 'jobs',
     children: [
       {
         path: '',
@@ -157,9 +169,9 @@ export const routes: Routes = [
     ],
   },
 
-  // Companies Routes (Public)
-  {
-    path: 'companies',
+      // Companies Routes (Public)
+      {
+        path: 'companies',
     children: [
       {
         path: '',
@@ -178,10 +190,10 @@ export const routes: Routes = [
     ],
   },
 
-  // Worker Routes
-  {
-    path: 'worker',
-    canActivate: [authGuard, workerGuard],
+      // Worker Routes
+      {
+        path: 'worker',
+        canActivate: [authGuard, workerGuard],
     children: [
       {
         path: 'dashboard',
@@ -219,10 +231,10 @@ export const routes: Routes = [
     ],
   },
 
-  // Company Routes
-  {
-    path: 'company',
-    canActivate: [authGuard, companyGuard],
+      // Company Routes
+      {
+        path: 'company',
+        canActivate: [authGuard, companyGuard],
     children: [
       {
         path: 'dashboard',
@@ -335,10 +347,10 @@ export const routes: Routes = [
     ],
   },
 
-  // Admin Routes
-  {
-    path: 'admin',
-    canActivate: [authGuard, adminGuard],
+      // Admin Routes
+      {
+        path: 'admin',
+        canActivate: [authGuard, adminGuard],
     children: [
       {
         path: 'dashboard',
@@ -360,10 +372,10 @@ export const routes: Routes = [
     ],
   },
 
-  // Super Admin Routes
-  {
-    path: 'superadmin',
-    canActivate: [authGuard, adminGuard],
+      // Super Admin Routes
+      {
+        path: 'superadmin',
+        canActivate: [authGuard, adminGuard],
     children: [
       {
         path: 'dashboard',
@@ -408,31 +420,34 @@ export const routes: Routes = [
     ],
   },
 
-  // Public Legal Pages
-  {
-    path: 'terms',
-    loadComponent: () => import('./features/terms/terms.component').then((m) => m.TermsComponent),
-  },
-  {
-    path: 'privacy',
-    loadComponent: () =>
-      import('./features/privacy/privacy.component').then((m) => m.PrivacyComponent),
-  },
-  // Public Contact Page
-  {
-    path: 'contact',
-    loadComponent: () =>
-      import('./features/contact/contact.component').then((m) => m.ContactComponent),
-  },
+      // Public Legal Pages
+      {
+        path: 'terms',
+        loadComponent: () => import('./features/terms/terms.component').then((m) => m.TermsComponent),
+      },
+      {
+        path: 'privacy',
+        loadComponent: () =>
+          import('./features/privacy/privacy.component').then((m) => m.PrivacyComponent),
+      },
+      // Public Contact Page
+      {
+        path: 'contact',
+        loadComponent: () =>
+          import('./features/contact/contact.component').then((m) => m.ContactComponent),
+      },
 
-  // Error Routes
-  {
-    path: 'unauthorized',
-    loadComponent: () =>
-      import('./features/error/unauthorized/unauthorized.component').then(
-        (m) => m.UnauthorizedComponent
-      ),
+      // Error Routes
+      {
+        path: 'unauthorized',
+        loadComponent: () =>
+          import('./features/error/unauthorized/unauthorized.component').then(
+            (m) => m.UnauthorizedComponent
+          ),
+      },
+    ],
   },
+  // Catch-all for routes without language prefix (redirect to default language)
   {
     path: '**',
     loadComponent: () =>

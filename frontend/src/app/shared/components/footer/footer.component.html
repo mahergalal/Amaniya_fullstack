@@ -5,10 +5,10 @@
       <div>
         <div class="flex items-center space-x-2 mb-4">
           <i class="pi pi-briefcase text-3xl text-yellow-600"></i>
-          <span class="text-2xl font-bold text-gray-900">Amaniya</span>
+          <span class="text-2xl font-bold text-gray-900">{{ 'app.name' | translate }}</span>
         </div>
         <p class="text-sm mb-4 text-gray-600">
-          Connect talented professionals with their dream careers. Your trusted partner in job search and recruitment.
+          {{ 'footer.description' | translate }}
         </p>
         <div class="flex space-x-3">
           @for (social of socialLinks; track social.label) {
@@ -25,12 +25,12 @@
 
       <!-- Job Seekers -->
       <div>
-        <h3 class="text-gray-900 font-semibold text-lg mb-4">For Job Seekers</h3>
+        <h3 class="text-gray-900 font-semibold text-lg mb-4">{{ 'footer.job_seekers' | translate }}</h3>
         <ul class="space-y-2">
-          @for (link of jobSeekerLinks; track link.label) {
+          @for (link of jobSeekerLinks; track link.labelKey) {
             <li>
               <a [routerLink]="link.route" class="hover:text-yellow-600 transition-colors text-sm text-gray-600">
-                {{ link.label }}
+                {{ link.labelKey | translate }}
               </a>
             </li>
           }
@@ -39,12 +39,12 @@
 
       <!-- Employers -->
       <div>
-        <h3 class="text-gray-900 font-semibold text-lg mb-4">For Employers</h3>
+        <h3 class="text-gray-900 font-semibold text-lg mb-4">{{ 'footer.employers' | translate }}</h3>
         <ul class="space-y-2">
-          @for (link of employerLinks; track link.label) {
+          @for (link of employerLinks; track link.labelKey) {
             <li>
               <a [routerLink]="link.route" class="hover:text-yellow-600 transition-colors text-sm text-gray-600">
-                {{ link.label }}
+                {{ link.labelKey | translate }}
               </a>
             </li>
           }
@@ -53,12 +53,12 @@
 
       <!-- Quick Links -->
       <div>
-        <h3 class="text-gray-900 font-semibold text-lg mb-4">Company</h3>
+        <h3 class="text-gray-900 font-semibold text-lg mb-4">{{ 'footer.company' | translate }}</h3>
         <ul class="space-y-2">
-          @for (link of quickLinks; track link.label) {
+          @for (link of quickLinks; track link.labelKey) {
             <li>
               <a [routerLink]="link.route" class="hover:text-yellow-600 transition-colors text-sm text-gray-600">
-                {{ link.label }}
+                {{ link.labelKey | translate }}
               </a>
             </li>
           }
@@ -69,17 +69,17 @@
     <!-- Bottom Bar -->
     <div class="border-t border-gray-300 mt-8 pt-8 flex flex-col md:flex-row justify-between items-center">
       <p class="text-sm text-gray-500">
-        © {{ currentYear }} Amaniya Job Portal. All rights reserved.
+        © {{ currentYear }} {{ 'app.name' | translate }} {{ 'footer.all_rights_reserved' | translate }}
       </p>
       <div class="flex space-x-6 mt-4 md:mt-0">
         <a routerLink="/terms" class="text-sm text-gray-500 hover:text-yellow-600 transition-colors">
-          Terms
+          {{ 'footer.terms' | translate }}
         </a>
         <a routerLink="/privacy" class="text-sm text-gray-500 hover:text-yellow-600 transition-colors">
-          Privacy
+          {{ 'footer.privacy' | translate }}
         </a>
         <a routerLink="/cookies" class="text-sm text-gray-500 hover:text-yellow-600 transition-colors">
-          Cookies
+          {{ 'footer.cookies' | translate }}
         </a>
       </div>
     </div>
