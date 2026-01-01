@@ -13,6 +13,9 @@ import { TagModule } from 'primeng/tag';
 import { MessageService } from 'primeng/api';
 import { ToastModule } from 'primeng/toast';
 
+// Translation
+import { TranslateModule } from '@ngx-translate/core';
+
 // Services
 import { SubscriptionService } from '../../../core/services/subscription.service';
 import { ApiService } from '../../../core/services/api.service';
@@ -32,7 +35,8 @@ import { SubscriptionPlan, UserSubscription } from '../../../core/models/subscri
     InputTextModule,
     DropdownModule,
     TagModule,
-    ToastModule
+    ToastModule,
+    TranslateModule
   ],
   providers: [MessageService],
   templateUrl: './professional-subscription-cards.component.html',

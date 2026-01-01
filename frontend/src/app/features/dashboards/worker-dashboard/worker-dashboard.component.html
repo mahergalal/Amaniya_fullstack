@@ -46,7 +46,7 @@
               </div>
               <div class="md:w-56">
                 <p-dropdown
-                  [options]="jobCategories"
+                  [options]="jobCategories()"
                   optionLabel="label"
                   optionValue="value"
                   [placeholder]="'worker_dashboard.all_categories' | translate"
@@ -75,7 +75,9 @@
               </div>
               <div class="md:w-48">
                 <p-dropdown
-                  [options]="popularLocations"
+                  [options]="popularLocations()"
+                  optionLabel="label"
+                  optionValue="value"
                   [placeholder]="'home.location_placeholder' | translate"
                   formControlName="location"
                   [showClear]="true"
@@ -86,7 +88,7 @@
                     @if (selectedOption) {
                     <div class="flex items-center gap-2">
                       <i class="pi pi-map-marker text-aman-text-secondary"></i>
-                      <span>{{ selectedOption }}</span>
+                      <span>{{ selectedOption.label }}</span>
                     </div>
                     } @else {
                     <span>{{ 'home.location_placeholder' | translate }}</span>
@@ -95,7 +97,7 @@
                   <ng-template pTemplate="item" let-option>
                     <div class="flex items-center gap-2 py-2">
                       <i class="pi pi-map-marker text-aman-text-secondary"></i>
-                      <span>{{ option }}</span>
+                      <span>{{ option.label }}</span>
                     </div>
                   </ng-template>
                 </p-dropdown>
@@ -173,7 +175,7 @@
             <div
               class="text-sm text-aman-text-secondary dark:text-aman-text-secondary-dark font-medium"
             >
-              Employer Actions
+              {{ 'dashboard.employer_actions' | translate }}
             </div>
           </div>
         </div>
@@ -210,18 +212,17 @@
             <p
               class="text-aman-text-primary dark:text-aman-text-primary-dark mb-6 text-sm md:text-base leading-relaxed"
             >
-              Your profile is
+              {{ 'dashboard.your_profile_is' | translate }}
               <span class="font-semibold text-aman-accent"
                 >{{ getProfileCompletionPercentage() }}%</span
               >
-              complete. A complete profile helps employers find you and increases your chances of
-              landing your dream job!
+              {{ 'dashboard.complete' | translate }}. {{ 'dashboard.profile_complete_desc' | translate }}
             </p>
             <div class="mb-6">
               <div class="flex justify-between items-center mb-2">
                 <span
                   class="text-xs md:text-sm font-semibold text-aman-text-primary dark:text-aman-text-primary-dark"
-                  >Profile Progress</span
+                  >{{ 'dashboard.profile_progress' | translate }}</span
                 >
                 <span class="text-xs md:text-sm font-bold text-aman-accent"
                   >{{ getProfileCompletionPercentage() }}%</span
@@ -276,15 +277,15 @@
                 <h2
                   class="text-xl md:text-2xl font-bold text-aman-text-primary dark:text-aman-text-primary-dark mb-1"
                 >
-                  Personalized Job Recommendations
+                  {{ 'dashboard.personalized_recommendations' | translate }}
                 </h2>
                 <p class="text-sm text-aman-text-secondary dark:text-aman-text-secondary-dark">
-                  Jobs tailored to your profile and preferences
+                  {{ 'dashboard.jobs_tailored' | translate }}
                 </p>
               </div>
               <button
                 pButton
-                label="View All Jobs"
+                [label]="'dashboard.view_all_jobs' | translate"
                 icon="pi pi-arrow-right"
                 iconPos="right"
                 [outlined]="true"
@@ -296,7 +297,7 @@
 
           <div class="p-8">
             <p-tabView styleClass="modern-tabs">
-              <p-tabPanel header="Matching Jobs ({{ getProfileBasedJobsCount() }})">
+              <p-tabPanel [header]="('dashboard.matching_jobs' | translate) + ' (' + getProfileBasedJobsCount() + ')'">
                 <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                   @for (job of profileBasedJobs(); track job.id) {
                   <div
@@ -341,7 +342,7 @@
                     </div>
                     <button
                       pButton
-                      label="View Details"
+                      [label]="'dashboard.view_details' | translate"
                       [text]="true"
                       (click)="viewJobDetails(job.id); $event.stopPropagation()"
                       class="text-aman-accent hover:text-aman-accent-hover font-semibold text-sm p-0"
@@ -357,13 +358,12 @@
                     <h3
                       class="text-xl font-bold text-gray-900 dark:text-aman-text-primary-dark mb-2"
                     >
-                      No Matching Jobs Found
+                      {{ 'dashboard.no_matching_jobs' | translate }}
                     </h3>
                     <p
                       class="text-gray-600 dark:text-aman-text-secondary-dark mb-6 max-w-md mx-auto"
                     >
-                      We couldn't find any jobs matching your profile. Try updating your skills and
-                      preferences to get better matches!
+                      {{ 'dashboard.no_jobs_matching_profile' | translate }}
                     </p>
                     <button
                       pButton
@@ -377,7 +377,7 @@
                 </div>
               </p-tabPanel>
 
-              <p-tabPanel header="Applied ({{ getTotalApplications() }})">
+              <p-tabPanel [header]="('dashboard.applied' | translate) + ' (' + getTotalApplications() + ')'">
                 <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                   @for (job of appliedJobs(); track job.id) {
                   <div
@@ -393,7 +393,7 @@
                       </div>
                       <span
                         class="text-xs text-green-600 dark:text-green-400 bg-green-100 dark:bg-green-900/30 px-2 py-1 rounded-md font-semibold"
-                        >Applied</span
+                        >{{ 'dashboard.applied' | translate }}</span
                       >
                     </div>
                     <h3
@@ -422,7 +422,7 @@
                     </div>
                     <button
                       pButton
-                      label="Track Application"
+                      [label]="'dashboard.track_application' | translate"
                       [text]="true"
                       class="text-green-600 dark:text-green-400 hover:text-green-700 dark:hover:text-green-300 font-semibold text-sm p-0"
                     ></button>
@@ -431,7 +431,7 @@
                 </div>
               </p-tabPanel>
 
-              <p-tabPanel [header]="'Alerts (' + getNotificationsCount() + ')'">
+              <p-tabPanel [header]="('dashboard.alerts' | translate) + ' (' + getNotificationsCount() + ')'">
                 <div class="space-y-4">
                   @if (notifications().length === 0) {
                   <div class="text-center py-12">
@@ -528,7 +528,7 @@
               {{ getNotificationsCount() }}
             </div>
             <p class="text-xs text-aman-text-secondary dark:text-aman-text-secondary-dark mb-2">
-              Total notifications
+              {{ 'dashboard.total_notifications' | translate }}
             </p>
             @if (getUnreadNotificationsCount() > 0) {
             <p class="text-xs text-aman-accent font-semibold mb-4">
@@ -536,7 +536,7 @@
             </p>
             } @else {
             <p class="text-xs text-aman-text-secondary dark:text-aman-text-secondary-dark mb-4">
-              All read
+              {{ 'dashboard.all_read' | translate }}
             </p>
             }
           </div>
@@ -552,13 +552,13 @@
             <h3
               class="text-base font-bold text-aman-text-primary dark:text-aman-text-primary-dark mb-2"
             >
-              Messages
+              {{ 'dashboard.messages' | translate }}
             </h3>
             <div class="text-2xl md:text-3xl font-bold text-blue-600 dark:text-blue-400 mb-1">
               0
             </div>
             <p class="text-xs text-aman-text-secondary dark:text-aman-text-secondary-dark mb-4">
-              No new messages
+              {{ 'dashboard.no_new_messages' | translate }}
             </p>
             <button
               pButton
@@ -579,13 +579,13 @@
             <h3
               class="text-base font-bold text-aman-text-primary dark:text-aman-text-primary-dark mb-2"
             >
-              Applied Jobs
+              {{ 'dashboard.applied_jobs' | translate }}
             </h3>
             <div class="text-2xl md:text-3xl font-bold text-green-600 dark:text-green-400 mb-1">
               {{ getTotalApplications() }}
             </div>
             <p class="text-xs text-aman-text-secondary dark:text-aman-text-secondary-dark mb-4">
-              Track your applications
+              {{ 'dashboard.track_applications' | translate }}
             </p>
             <button
               pButton
@@ -606,15 +606,15 @@
                 <h2
                   class="text-xl md:text-2xl font-bold text-aman-text-primary dark:text-aman-text-primary-dark mb-1"
                 >
-                  Jobs By Top Employers
+                  {{ 'dashboard.jobs_by_top_employers' | translate }}
                 </h2>
                 <p class="text-sm text-aman-text-secondary dark:text-aman-text-secondary-dark">
-                  Explore opportunities from leading companies
+                  {{ 'dashboard.explore_opportunities' | translate }}
                 </p>
               </div>
               <button
                 pButton
-                label="View All Companies"
+                [label]="'dashboard.view_all_companies' | translate"
                 icon="pi pi-arrow-right"
                 iconPos="right"
                 [outlined]="true"
@@ -736,11 +736,11 @@
               <h2
                 class="text-xl md:text-2xl font-bold text-aman-text-primary dark:text-aman-text-primary-dark"
               >
-                Career Tips
+                {{ 'dashboard.career_tips' | translate }}
               </h2>
               <button
                 pButton
-                label="View All"
+                [label]="'dashboard.view_all' | translate"
                 icon="pi pi-arrow-right"
                 iconPos="right"
                 [text]="true"
@@ -795,31 +795,31 @@
                 <p
                   class="text-sm md:text-base text-aman-accent dark:text-aman-accent font-semibold mb-4"
                 >
-                  It is AI enabled & faster!
+                  {{ 'dashboard.ai_enabled_faster' | translate }}
                 </p>
                 <ul class="space-y-2.5 mb-6">
                   <li
                     class="flex items-center text-sm text-aman-text-secondary dark:text-aman-text-secondary-dark"
                   >
                     <i class="pi pi-check-circle text-green-500 mr-3 text-base"></i>
-                    Choose from multiple templates
+                    {{ 'dashboard.multiple_templates' | translate }}
                   </li>
                   <li
                     class="flex items-center text-sm text-aman-text-secondary dark:text-aman-text-secondary-dark"
                   >
                     <i class="pi pi-check-circle text-green-500 mr-3 text-base"></i>
-                    Fill in your details & let AI assist you
+                    {{ 'dashboard.fill_details_ai' | translate }}
                   </li>
                   <li
                     class="flex items-center text-sm text-aman-text-secondary dark:text-aman-text-secondary-dark"
                   >
                     <i class="pi pi-check-circle text-green-500 mr-3 text-base"></i>
-                    Download in PDF format
+                    {{ 'dashboard.download_pdf' | translate }}
                   </li>
                 </ul>
                 <button
                   pButton
-                  label="Create CV"
+                  [label]="'dashboard.create_cv' | translate"
                   icon="pi pi-plus"
                   iconPos="right"
                   class="bg-aman-accent hover:bg-aman-accent-hover text-white px-6 py-2.5 rounded-lg font-semibold text-sm shadow-sm hover:shadow-md transition-all duration-200"
@@ -921,7 +921,7 @@
                 </h3>
                 <button
                   pButton
-                  label="View All"
+                  [label]="'dashboard.view_all' | translate"
                   [text]="true"
                   size="small"
                   class="text-aman-accent hover:text-aman-accent-hover text-xs font-semibold"
@@ -960,7 +960,7 @@
                 </h3>
                 <button
                   pButton
-                  label="View All"
+                  [label]="'dashboard.view_all' | translate"
                   [text]="true"
                   size="small"
                   class="text-aman-accent hover:text-aman-accent-hover text-xs font-semibold"
@@ -1246,7 +1246,7 @@
               <div class="flex justify-between items-center mb-2">
                 <span
                   class="text-sm font-semibold text-aman-text-primary dark:text-aman-text-primary-dark"
-                  >Profile Completion</span
+                  >{{ 'dashboard.profile_completion' | translate }}</span
                 >
                 <span class="text-sm font-bold text-aman-accent"
                   >{{ getProfileCompletionPercentage() }}%</span
@@ -1261,7 +1261,7 @@
                 ></div>
               </div>
               <p class="text-xs text-aman-text-secondary dark:text-aman-text-secondary-dark">
-                Updated {{ user()?.updated_at | date : 'MMM dd' }}
+                {{ 'dashboard.updated' | translate }} {{ user()?.updated_at | date : 'MMM dd' }}
               </p>
             </div>
 
@@ -1276,7 +1276,7 @@
                     <p
                       class="text-sm font-medium text-aman-text-primary dark:text-aman-text-primary-dark"
                     >
-                      Email
+                      {{ 'dashboard.email' | translate }}
                     </p>
                     <p
                       class="text-xs text-aman-text-secondary dark:text-aman-text-secondary-dark truncate"
@@ -1306,13 +1306,13 @@
                     <p
                       class="text-sm font-medium text-aman-text-primary dark:text-aman-text-primary-dark"
                     >
-                      CV/Resume
+                      {{ 'dashboard.cv_resume' | translate }}
                     </p>
                     @if (hasCV()) {
                     <p
                       class="text-xs text-green-600 dark:text-green-400 font-semibold flex items-center"
                     >
-                      <i class="pi pi-check-circle mr-1"></i>Uploaded
+                      <i class="pi pi-check-circle mr-1"></i>{{ 'dashboard.uploaded' | translate }}
                     </p>
                     } @else {
                     <p
@@ -1337,7 +1337,7 @@
             <!-- View & Edit Profile Button -->
             <button
               pButton
-              label="View & Edit Profile"
+              [label]="'dashboard.view_edit_profile' | translate"
               routerLink="/worker/profile"
               class="w-full mb-6 bg-aman-accent hover:bg-aman-accent-hover text-white py-2.5 rounded-lg font-semibold text-sm shadow-sm hover:shadow-md transition-all duration-200"
             ></button>
@@ -1395,7 +1395,7 @@
                     >Search Appearances Trend</span
                   >
                   <span class="text-xs text-aman-text-secondary dark:text-aman-text-secondary-dark"
-                    >Last 3 months</span
+                    >{{ 'dashboard.last_3_months' | translate }}</span
                   >
                 </div>
                 <div class="flex items-end justify-between h-14 md:h-16 gap-2">
@@ -1406,7 +1406,7 @@
                     ></div>
                     <span
                       class="text-xs text-aman-text-secondary dark:text-aman-text-secondary-dark"
-                      >Jul</span
+                      >{{ 'dashboard.month_jul' | translate }}</span
                     >
                   </div>
                   <div class="flex flex-col items-center flex-1">
@@ -1416,7 +1416,7 @@
                     ></div>
                     <span
                       class="text-xs text-aman-text-secondary dark:text-aman-text-secondary-dark"
-                      >Aug</span
+                      >{{ 'dashboard.month_aug' | translate }}</span
                     >
                   </div>
                   <div class="flex flex-col items-center flex-1">
@@ -1426,7 +1426,7 @@
                     ></div>
                     <span
                       class="text-xs text-aman-text-secondary dark:text-aman-text-secondary-dark"
-                      >Sep</span
+                      >{{ 'dashboard.month_sep' | translate }}</span
                     >
                   </div>
                 </div>
@@ -1442,7 +1442,7 @@
               <h3
                 class="text-base md:text-lg font-bold text-aman-text-primary dark:text-aman-text-primary-dark"
               >
-                Frequently Asked Questions
+                {{ 'dashboard.faq' | translate }}
               </h3>
             </div>
           </ng-template>
@@ -1457,7 +1457,7 @@
                   <i [class]="faq.icon + ' text-aman-accent mr-3 flex-shrink-0'"></i>
                   <span
                     class="text-sm text-aman-text-primary dark:text-aman-text-primary-dark group-hover:text-aman-accent transition-colors"
-                    >{{ faq.question }}</span
+                    >{{ faq.question | translate }}</span
                   >
                 </div>
                 <i
@@ -1475,12 +1475,12 @@
             <h3
               class="text-base md:text-lg font-bold text-aman-text-primary dark:text-aman-text-primary-dark mb-3"
             >
-              YOUR OPINION MATTERS!
+              {{ 'dashboard.your_opinion_matters' | translate }}
             </h3>
             <p
               class="text-xs md:text-sm text-aman-text-secondary dark:text-aman-text-secondary-dark mb-4 leading-relaxed"
             >
-              Which element of salary negotiation is the most uncomfortable for you?
+              {{ 'dashboard.poll_question' | translate }}
             </p>
 
             <div class="space-y-2.5 mb-4">
@@ -1496,7 +1496,7 @@
                   [for]="'poll-' + $index"
                   class="text-xs md:text-sm text-aman-text-primary dark:text-aman-text-primary-dark cursor-pointer group-hover:text-aman-accent transition-colors flex-1"
                 >
-                  {{ option }}
+                  {{ option | translate }}
                 </label>
               </div>
               }
@@ -1506,7 +1506,7 @@
               class="text-xs text-aman-text-secondary dark:text-aman-text-secondary-dark mb-4 flex items-center"
             >
               <i class="pi pi-users mr-2 text-aman-accent"></i>
-              Total votes: 347
+              {{ 'dashboard.total_votes' | translate:{count: 347} }}
             </div>
             <button
               pButton
@@ -1527,9 +1527,9 @@
         <div class="p-8">
           <div class="flex flex-col lg:flex-row items-center justify-between">
             <div class="flex-1 text-center lg:text-left mb-6 lg:mb-0">
-              <h2 class="text-3xl font-bold mb-4">Get access to 90k+ jobs on the Amaniya app</h2>
+              <h2 class="text-3xl font-bold mb-4">{{ 'dashboard.get_access_app' | translate }}</h2>
               <p class="text-gray-600 text-lg mb-6">
-                Get real-time job updates & new job notifications!
+                {{ 'dashboard.realtime_job_updates' | translate }}
               </p>
 
               <div class="flex flex-col sm:flex-row gap-4 justify-center lg:justify-start">
@@ -1538,8 +1538,8 @@
                     <i class="pi pi-qrcode text-2xl text-white"></i>
                   </div>
                   <div>
-                    <p class="text-sm font-semibold">Scan QR Code</p>
-                    <p class="text-xs text-gray-500">Download the app</p>
+                    <p class="text-sm font-semibold">{{ 'dashboard.scan_qr_code' | translate }}</p>
+                    <p class="text-xs text-gray-500">{{ 'dashboard.download_app' | translate }}</p>
                   </div>
                 </div>
 
@@ -1549,8 +1549,8 @@
                   >
                     <i class="pi pi-google-play text-xl"></i>
                     <div class="text-left">
-                      <p class="text-xs text-gray-200">GET IT ON</p>
-                      <p class="text-sm font-semibold">Google Play</p>
+                      <p class="text-xs text-gray-200">{{ 'dashboard.get_it_on' | translate }}</p>
+                      <p class="text-sm font-semibold">{{ 'dashboard.google_play' | translate }}</p>
                     </div>
                   </button>
 
@@ -1559,8 +1559,8 @@
                   >
                     <i class="pi pi-apple text-xl"></i>
                     <div class="text-left">
-                      <p class="text-xs text-gray-200">Download on the</p>
-                      <p class="text-sm font-semibold">App Store</p>
+                      <p class="text-xs text-gray-200">{{ 'dashboard.download_on' | translate }}</p>
+                      <p class="text-sm font-semibold">{{ 'dashboard.app_store' | translate }}</p>
                     </div>
                   </button>
                 </div>

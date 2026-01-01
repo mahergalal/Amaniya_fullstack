@@ -12,6 +12,63 @@ export const routes: Routes = [
     redirectTo: 'en',
     pathMatch: 'full',
   },
+  // Catch-all redirect for routes without language prefix
+  // This ensures /worker/dashboard redirects to /en/worker/dashboard
+  {
+    path: 'worker',
+    redirectTo: 'en/worker',
+    pathMatch: 'prefix',
+  },
+  {
+    path: 'company',
+    redirectTo: 'en/company',
+    pathMatch: 'prefix',
+  },
+  {
+    path: 'jobs',
+    redirectTo: 'en/jobs',
+    pathMatch: 'prefix',
+  },
+  {
+    path: 'companies',
+    redirectTo: 'en/companies',
+    pathMatch: 'prefix',
+  },
+  {
+    path: 'auth',
+    redirectTo: 'en/auth',
+    pathMatch: 'prefix',
+  },
+  {
+    path: 'admin',
+    redirectTo: 'en/admin',
+    pathMatch: 'prefix',
+  },
+  {
+    path: 'superadmin',
+    redirectTo: 'en/superadmin',
+    pathMatch: 'prefix',
+  },
+  {
+    path: 'about',
+    redirectTo: 'en/about',
+    pathMatch: 'prefix',
+  },
+  {
+    path: 'contact',
+    redirectTo: 'en/contact',
+    pathMatch: 'prefix',
+  },
+  {
+    path: 'notifications',
+    redirectTo: 'en/notifications',
+    pathMatch: 'prefix',
+  },
+  {
+    path: 'settings',
+    redirectTo: 'en/settings',
+    pathMatch: 'prefix',
+  },
   // Language-prefixed routes
   {
     path: ':lang',

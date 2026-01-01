@@ -4,12 +4,12 @@
     <h2
       class="text-2xl md:text-3xl font-bold text-aman-text-primary dark:text-aman-text-primary-dark mb-3"
     >
-      Choose Your Subscription Plan
+      {{ 'dashboard.choose_plan' | translate }}
     </h2>
     <p
       class="text-base md:text-lg text-aman-text-secondary dark:text-aman-text-secondary-dark max-w-2xl mx-auto"
     >
-      Boost your visibility and get more job opportunities
+      {{ 'dashboard.boost_visibility' | translate }}
     </p>
   </div>
 
@@ -133,7 +133,7 @@
         <button
           pButton
           type="button"
-          label="Request Subscription"
+          [label]="'dashboard.request_subscription' | translate"
           [loading]="isLoading()"
           (click)="selectPlan(plan)"
           class="subscribe-btn-modern w-full bg-aman-accent hover:bg-aman-accent-hover text-white py-2.5 rounded-lg font-semibold text-sm shadow-sm hover:shadow-md transition-all duration-200"
@@ -188,13 +188,12 @@
       <h4
         class="text-base md:text-lg font-bold text-aman-text-primary dark:text-aman-text-primary-dark mb-2"
       >
-        Secure Payment
+        {{ 'dashboard.secure_payment' | translate }}
       </h4>
       <p
         class="text-sm text-aman-text-secondary dark:text-aman-text-secondary-dark leading-relaxed"
       >
-        All payments are processed securely through Stripe and PayPal. Your payment information is
-        encrypted and never stored on our servers.
+        {{ 'dashboard.secure_payment_desc' | translate }}
       </p>
     </div>
 
@@ -209,13 +208,12 @@
       <h4
         class="text-base md:text-lg font-bold text-aman-text-primary dark:text-aman-text-primary-dark mb-2"
       >
-        Instant Activation
+        {{ 'dashboard.instant_activation' | translate }}
       </h4>
       <p
         class="text-sm text-aman-text-secondary dark:text-aman-text-secondary-dark leading-relaxed"
       >
-        Your subscription will be activated immediately after successful payment. No waiting time
-        required.
+        {{ 'dashboard.instant_activation_desc' | translate }}
       </p>
     </div>
 
@@ -230,13 +228,12 @@
       <h4
         class="text-base md:text-lg font-bold text-aman-text-primary dark:text-aman-text-primary-dark mb-2"
       >
-        Easy Cancellation
+        {{ 'dashboard.easy_cancellation' | translate }}
       </h4>
       <p
         class="text-sm text-aman-text-secondary dark:text-aman-text-secondary-dark leading-relaxed"
       >
-        You can cancel your subscription at any time from your dashboard. No hidden fees or
-        long-term commitments.
+        {{ 'dashboard.easy_cancellation_desc' | translate }}
       </p>
     </div>
   </div>

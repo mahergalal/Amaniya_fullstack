@@ -194,6 +194,7 @@ class CVGenerationService
 </head>
 <body>
     <div class="cv-container">
+';
 
         // Personal Information Section
         $html .= $this->generatePersonalInfoSection($data);

@@ -1,4 +1,4 @@
-import { Component, inject, OnInit, signal } from '@angular/core';
+import { Component, inject, OnInit, signal, computed } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterModule, Router } from '@angular/router';
 import { FormsModule, ReactiveFormsModule, FormBuilder, FormGroup } from '@angular/forms';
@@ -14,7 +14,7 @@ import { AvatarModule } from 'primeng/avatar';
 import { BadgeModule } from 'primeng/badge';
 import { DividerModule } from 'primeng/divider';
 import { TabViewModule } from 'primeng/tabview';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { HeaderComponent } from '../../../shared/components/header/header.component';
 import { FooterComponent } from '../../../shared/components/footer/footer.component';
 import { ProfessionalSubscriptionCardsComponent } from '../../worker/professional-subscription-cards/professional-subscription-cards.component';
@@ -25,7 +25,7 @@ import { WorkerProfileService } from '../../../core/services/worker-profile.serv
 import { NotificationService, Notification } from '../../../core/services/notification.service';
 import { CompanyService } from '../../../core/services/company.service';
 import { LanguageService } from '../../../core/services/language.service';
-import { Job, Application, WorkerProfile, JobCategoryOptions } from '../../../core/models';
+import { Job, Application, WorkerProfile, JobCategory } from '../../../core/models';
 import { FormattingUtil } from '../../../core/utils/formatting.util';
 import { calculateProfileCompletionPercentage } from '../../../core/utils/profile-completion.util';
 
@@ -67,6 +67,7 @@ export class WorkerDashboardComponent implements OnInit {
   notificationService = inject(NotificationService);
   companyService = inject(CompanyService);
   languageService = inject(LanguageService);
+  translateService = inject(TranslateService);
 
   user = this.authService.currentUser;
   profile = this.profileService.profile;
@@ -83,16 +84,33 @@ export class WorkerDashboardComponent implements OnInit {
   searchQuery = signal<string>('');
   searchForm!: FormGroup;
   
-  // Popular locations for dropdown
-  popularLocations = [
-    'UAE', 'Saudi Arabia', 'Qatar', 'Kuwait', 'Oman', 'Bahrain','Yemen'
-  ];
+  // Popular locations for dropdown - will be translated dynamically
+  popularLocations = computed(() => [
+    { label: this.translateService.instant('locations.uae'), value: 'UAE' },
+    { label: this.translateService.instant('locations.saudi_arabia'), value: 'Saudi Arabia' },
+    { label: this.translateService.instant('locations.qatar'), value: 'Qatar' },
+    { label: this.translateService.instant('locations.kuwait'), value: 'Kuwait' },
+    { label: this.translateService.instant('locations.oman'), value: 'Oman' },
+    { label: this.translateService.instant('locations.bahrain'), value: 'Bahrain' },
+    { label: this.translateService.instant('locations.yemen'), value: 'Yemen' }
+  ]);
 
-  // Job categories for dropdown
-  jobCategories = [
-    { label: 'All Categories', value: null },
-    ...JobCategoryOptions
-  ];
+  // Job categories for dropdown - will be translated dynamically
+  jobCategories = computed(() => [
+    { label: this.translateService.instant('job_categories.all_categories'), value: null },
+    { label: this.translateService.instant('job_categories.top_management'), value: JobCategory.TOP_MANAGEMENT },
+    { label: this.translateService.instant('job_categories.accounts_tax'), value: JobCategory.ACCOUNTS_TAX },
+    { label: this.translateService.instant('job_categories.banking_financial'), value: JobCategory.BANKING_FINANCIAL },
+    { label: this.translateService.instant('job_categories.construction'), value: JobCategory.CONSTRUCTION },
+    { label: this.translateService.instant('job_categories.hr_industrial'), value: JobCategory.HR_INDUSTRIAL },
+    { label: this.translateService.instant('job_categories.it_software'), value: JobCategory.IT_SOFTWARE },
+    { label: this.translateService.instant('job_categories.sales_business'), value: JobCategory.SALES_BUSINESS },
+    { label: this.translateService.instant('job_categories.marketing'), value: JobCategory.MARKETING },
+    { label: this.translateService.instant('job_categories.healthcare'), value: JobCategory.HEALTHCARE },
+    { label: this.translateService.instant('job_categories.education'), value: JobCategory.EDUCATION },
+    { label: this.translateService.instant('job_categories.engineering'), value: JobCategory.ENGINEERING },
+    { label: this.translateService.instant('job_categories.customer_service'), value: JobCategory.CUSTOMER_SERVICE }
+  ]);
   
   // Mock data for demonstration
   topEmployers = signal<any[]>([]);
@@ -158,16 +176,16 @@ export class WorkerDashboardComponent implements OnInit {
   ];
 
   faqs = [
-    { question: 'Applying to Jobs', icon: 'pi-file' },
-    { question: 'Jobseeker Profile', icon: 'pi-user' },
-    { question: 'Account & Email Settings', icon: 'pi-cog' }
+    { question: 'dashboard.applying_to_jobs', icon: 'pi-file' },
+    { question: 'dashboard.jobseeker_profile', icon: 'pi-user' },
+    { question: 'dashboard.account_email_settings', icon: 'pi-cog' }
   ];
 
   pollOptions = [
-    'Discussing annual bonus/benefits',
-    'Stating your expected figure first',
-    'Justifying your current salary',
-    'Pushing back on a low offer'
+    'dashboard.poll_option_1',
+    'dashboard.poll_option_2',
+    'dashboard.poll_option_3',
+    'dashboard.poll_option_4'
   ];
 
   ngOnInit(): void {
@@ -412,7 +430,8 @@ export class WorkerDashboardComponent implements OnInit {
       
       if (Object.keys(queryParams).length > 0) {
         console.log('Searching for:', searchData);
-        this.router.navigate(['/jobs'], { queryParams });
+        const jobsRoute = this.languageService.getRouteWithLanguage('/jobs');
+        this.router.navigate([jobsRoute], { queryParams });
       }
     }
   }
