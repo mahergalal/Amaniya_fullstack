@@ -129,36 +129,62 @@
 
       <!-- Request Subscription Button -->
       <div class="plan-action-modern px-6 pb-6">
-        @if (shouldShowSubscribeButton(plan)) {
-        <button
-          pButton
-          type="button"
-          [label]="'dashboard.request_subscription' | translate"
-          [loading]="isLoading()"
-          (click)="selectPlan(plan)"
-          class="subscribe-btn-modern w-full bg-aman-accent hover:bg-aman-accent-hover text-white py-2.5 rounded-lg font-semibold text-sm shadow-sm hover:shadow-md transition-all duration-200"
-        ></button>
-        } @else {
+        @if (isSubscribed()) {
+        <!-- Already Subscribed Status -->
         <div
           class="subscription-status-modern p-4 bg-gray-50 dark:bg-aman-surface-dark rounded-lg border border-gray-200 dark:border-aman-border-dark"
         >
-          @if (isSubscribed()) {
           <div class="current-subscription-info text-center">
             <p
               class="text-green-600 dark:text-green-400 font-semibold mb-2 flex items-center justify-center"
             >
               <i class="pi pi-check-circle mr-2"></i>
-              You are currently subscribed
+              {{ 'worker_profile.subscription_currently_subscribed' | translate }}
             </p>
             <div
               class="space-y-1 text-xs text-aman-text-secondary dark:text-aman-text-secondary-dark"
             >
-              <p>Plan: {{ getCurrentSubscriptionPlan()?.name }}</p>
-              <p>Expires: {{ getSubscriptionExpiryDate() }}</p>
-              <p>Days remaining: {{ getDaysRemaining() }}</p>
+              <p>{{ 'worker_profile.subscription_plan' | translate }}: {{ getCurrentSubscriptionPlan()?.name }}</p>
+              <p>{{ 'worker_profile.subscription_expires' | translate }}: {{ getSubscriptionExpiryDate() }}</p>
+              <p>{{ 'worker_profile.subscription_days_remaining' | translate }}: {{ getDaysRemaining() }}</p>
             </div>
           </div>
-          } @else {
+        </div>
+        } @else if (hasPendingRequestForPlan(plan)) {
+        <!-- Pending Request Status for This Plan -->
+        <div
+          class="subscription-status-modern p-4 bg-yellow-50 dark:bg-yellow-900/20 rounded-lg border border-yellow-200 dark:border-yellow-800"
+        >
+          <div class="pending-request-info text-center">
+            <p
+              class="text-yellow-600 dark:text-yellow-400 font-semibold mb-2 flex items-center justify-center"
+            >
+              <i class="pi pi-clock mr-2 animate-spin"></i>
+              {{ 'worker_profile.subscription_request_pending' | translate }}
+            </p>
+            <p
+              class="text-xs text-aman-text-secondary dark:text-aman-text-secondary-dark"
+            >
+              {{ 'worker_profile.subscription_waiting_approval' | translate }}
+            </p>
+          </div>
+        </div>
+        } @else if (shouldShowSubscribeButton(plan)) {
+        <!-- Subscribe Button (Disabled if any pending request exists) -->
+        <button
+          pButton
+          type="button"
+          [label]="'dashboard.request_subscription' | translate"
+          [loading]="isLoading()"
+          [disabled]="hasPendingRequest() || isLoading()"
+          (click)="selectPlan(plan)"
+          class="subscribe-btn-modern w-full bg-aman-accent hover:bg-aman-accent-hover text-white py-2.5 rounded-lg font-semibold text-sm shadow-sm hover:shadow-md transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:bg-aman-accent"
+        ></button>
+        } @else {
+        <!-- Other Status -->
+        <div
+          class="subscription-status-modern p-4 bg-gray-50 dark:bg-aman-surface-dark rounded-lg border border-gray-200 dark:border-aman-border-dark"
+        >
           <div class="no-subscription-info text-center">
             <p
               class="text-sm text-aman-text-secondary dark:text-aman-text-secondary-dark flex items-center justify-center"
@@ -167,7 +193,6 @@
               {{ getSubscribeButtonText(plan) }}
             </p>
           </div>
-          }
         </div>
         }
       </div>

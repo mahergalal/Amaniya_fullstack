@@ -155,4 +155,9 @@ export class SubscriptionService {
   getSubscriptionRequestStats(): Observable<ApiResponse<SubscriptionRequestStats>> {
     return this.apiService.get('/subscriptions/subscription-requests/stats');
   }
+
+  // Get current user's subscription requests
+  getMySubscriptionRequests(): Observable<ApiResponse<SubscriptionRequest[]>> {
+    return this.apiService.get('/subscriptions/my-subscription-requests');
+  }
 }
