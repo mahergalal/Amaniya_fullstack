@@ -1,5 +1,7 @@
-import { Component } from '@angular/core';
+import { Component, inject, computed } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { TranslateModule, TranslateService } from '@ngx-translate/core';
+import { LanguageService } from '../../core/services/language.service';
 import { HeaderComponent } from '../../shared/components/header/header.component';
 import { FooterComponent } from '../../shared/components/footer/footer.component';
 
@@ -8,6 +10,7 @@ import { FooterComponent } from '../../shared/components/footer/footer.component
   standalone: true,
   imports: [
     CommonModule,
+    TranslateModule,
     HeaderComponent,
     FooterComponent
   ],
@@ -15,10 +18,16 @@ import { FooterComponent } from '../../shared/components/footer/footer.component
   styleUrl: './terms.component.scss'
 })
 export class TermsComponent {
-  currentDate = new Date().toLocaleDateString('en-US', { 
-    year: 'numeric', 
-    month: 'long', 
-    day: 'numeric' 
+  translateService = inject(TranslateService);
+  languageService = inject(LanguageService);
+
+  currentDate = computed(() => {
+    const lang = this.languageService.currentLanguage();
+    return new Date().toLocaleDateString(lang === 'ar' ? 'ar-SA' : 'en-US', { 
+      year: 'numeric', 
+      month: 'long', 
+      day: 'numeric' 
+    });
   });
 }
 

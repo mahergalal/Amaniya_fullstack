@@ -164,11 +164,11 @@
           {{ 'about.cta_subtitle' | translate }}
         </p>
         <div class="cta-actions">
-          <a routerLink="/company/auth/register" class="cta-btn cta-btn-primary">
+          <a [routerLink]="languageService.getRouteWithLanguage('/company/auth/register')" class="cta-btn cta-btn-primary">
             <i class="pi pi-building"></i>
             <span>{{ 'about.cta_for_employers' | translate }}</span>
           </a>
-          <a routerLink="/worker/auth/register" class="cta-btn cta-btn-secondary">
+          <a [routerLink]="languageService.getRouteWithLanguage('/worker/auth/register')" class="cta-btn cta-btn-secondary">
             <i class="pi pi-user"></i>
             <span>{{ 'about.cta_for_jobseekers' | translate }}</span>
           </a>
