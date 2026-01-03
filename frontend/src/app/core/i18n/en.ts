@@ -368,6 +368,8 @@ export const EN_TRANSLATIONS = {
     current_job: 'Currently Working Here',
     job_description: 'Job Description',
     present: 'Present',
+    industry: 'Industry',
+    country_state: 'Country/State',
     select_education_level: 'Select education level',
     search_education_levels: 'Search education levels',
     university_name: 'University name',
@@ -405,6 +407,8 @@ export const EN_TRANSLATIONS = {
     experience: 'Experience (Years)',
     worker_type: 'Worker Type',
     bio: 'Bio / About Me',
+    current_location: 'Current Location',
+    country_code: 'Country Code',
 
     // Actions
     save_changes: 'Save Changes',
@@ -491,6 +495,11 @@ export const EN_TRANSLATIONS = {
     current_country: 'Current Country',
     driver_license: 'Driver License',
     not_specified: 'Not specified',
+    yes: 'Yes',
+    no: 'No',
+    employers_view: "Employer's View",
+    preview_professional_profile: 'Preview your professional profile',
+    employers_view_description: 'This is how employers see your profile when searching for candidates. Make sure your information is complete and professional.',
     profile_views: 'Profile Views',
     applications: 'Applications',
     profile_score: 'Profile Score',
@@ -501,6 +510,26 @@ export const EN_TRANSLATIONS = {
     available_for_remote_work: 'Available for remote work',
     complete_profile_headline: 'Complete your profile to create a compelling headline',
     no_experience: 'No Experience',
+    
+    // Job Preferences
+    job_preferences: 'Job Preferences',
+    work_type: 'Work Type',
+    expected_salary: 'Expected Salary',
+    desired_countries: 'Desired Countries',
+    select_preferred_work_countries: 'Select preferred work countries',
+    select_desired_career_level: 'Select your desired career level',
+    work_type_help: 'Full-time, part-time, contract, etc.',
+    enter_expected_salary_range: 'Enter your expected salary range',
+    start_typing_search_job_titles: 'Start typing to search for job titles',
+    start_typing_search_countries: 'Start typing to search for countries',
+    
+    // Work Type Options
+    work_type_full_time: 'Full Time',
+    work_type_part_time: 'Part Time',
+    work_type_contract: 'Contract',
+    work_type_freelance: 'Freelance',
+    work_type_internship: 'Internship',
+    work_type_remote: 'Remote',
     // Toast Messages
     toast_request_submitted: 'Request Submitted',
     toast_subscription_request_success: 'Your subscription request for {{planName}} plan has been submitted successfully. Please wait for admin approval.',

@@ -251,14 +251,14 @@ export class WorkerProfileComponent implements OnInit, AfterViewInit {
     { label: 'Executive', value: 'executive' },
   ];
 
-  workTypes = [
-    { label: 'Full Time', value: 'full_time' },
-    { label: 'Part Time', value: 'part_time' },
-    { label: 'Contract', value: 'contract' },
-    { label: 'Freelance', value: 'freelance' },
-    { label: 'Internship', value: 'internship' },
-    { label: 'Remote', value: 'remote' },
-  ];
+  workTypes = computed(() => [
+    { label: this.translateService.instant('worker_profile.work_type_full_time'), value: 'full_time' },
+    { label: this.translateService.instant('worker_profile.work_type_part_time'), value: 'part_time' },
+    { label: this.translateService.instant('worker_profile.work_type_contract'), value: 'contract' },
+    { label: this.translateService.instant('worker_profile.work_type_freelance'), value: 'freelance' },
+    { label: this.translateService.instant('worker_profile.work_type_internship'), value: 'internship' },
+    { label: this.translateService.instant('worker_profile.work_type_remote'), value: 'remote' },
+  ]);
 
   genderOptions = computed(() => [
     { label: this.translateService.instant('worker_profile.gender_male'), value: 'male' },
@@ -1543,7 +1543,7 @@ export class WorkerProfileComponent implements OnInit, AfterViewInit {
   getWorkTypeDisplayName(workTypeValue: string): string {
     if (!workTypeValue) return this.translateService.instant('worker_profile.not_specified');
 
-    const option = this.workTypes.find((type) => type.value === workTypeValue);
+    const option = this.workTypes().find((type) => type.value === workTypeValue);
 
     return option
       ? option.label

@@ -252,8 +252,8 @@
               <i class="pi pi-eye"></i>
             </div>
             <div class="header-text">
-              <h3 class="card-title">Employer's View</h3>
-              <p class="card-subtitle">Preview your professional profile</p>
+              <h3 class="card-title">{{ 'worker_profile.employers_view' | translate }}</h3>
+              <p class="card-subtitle">{{ 'worker_profile.preview_professional_profile' | translate }}</p>
             </div>
           </div>
           <div class="header-right">
@@ -284,7 +284,7 @@
               <div class="preview-details">
                 <div class="detail-item">
                   <i class="pi pi-flag"></i>
-                  <span><strong>Nationality:</strong> {{ getNationalityDisplay() }}</span>
+                  <span><strong>{{ 'worker_profile.nationality' | translate }}:</strong> {{ getNationalityDisplay() }}</span>
                 </div>
                 <div class="detail-item">
                   <i class="pi pi-map-marker"></i>
@@ -292,7 +292,7 @@
                 </div>
                 <div class="detail-item">
                   <i class="pi pi-globe"></i>
-                  <span><strong>Languages:</strong> {{ getLanguagesDisplay() }}</span>
+                  <span><strong>{{ 'worker_profile.languages' | translate }}:</strong> {{ getLanguagesDisplay() }}</span>
                 </div>
               </div>
               <div class="preview-experience">
@@ -304,8 +304,7 @@
 
           <div class="preview-description">
             <p>
-              This is how employers see your profile when searching for candidates. Make sure your
-              information is complete and professional.
+              {{ 'worker_profile.employers_view_description' | translate }}
             </p>
           </div>
         </div>
@@ -535,7 +534,7 @@
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                   <div>
                     <label class="block text-sm font-medium text-gray-700 mb-1"
-                      >Education Level</label
+                      >{{ 'worker_profile.education_level' | translate }}</label
                     >
                     <p class="text-gray-900 capitalize">
                       {{ record.education_level?.replace('_', ' ') || ('worker_profile.not_specified' | translate) }}
@@ -588,7 +587,7 @@
             <div class="flex justify-between items-start">
               <div>
                 <h3 class="text-lg font-semibold text-gray-900 flex items-center">
-                  <i class="pi pi-file-edit mr-2 text-orange-600"></i>Profile Summary
+                  <i class="pi pi-file-edit mr-2 text-orange-600"></i>{{ 'worker_profile.professional_summary' | translate }}
                 </h3>
                 <p class="text-sm text-gray-600 mt-1">{{ 'worker_profile.profile_summary_desc_section' | translate }}</p>
               </div>
@@ -671,13 +670,13 @@
                     </p>
                   </div>
                   <div>
-                    <label class="block text-sm font-medium text-gray-700 mb-1">Gender</label>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">{{ 'worker_profile.gender' | translate }}</label>
                     <p class="text-gray-900">
                       {{ info.gender ? (info.gender | titlecase) : ('worker_profile.not_specified' | translate) }}
                     </p>
                   </div>
                   <div>
-                    <label class="block text-sm font-medium text-gray-700 mb-1">Nationality</label>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">{{ 'worker_profile.nationality' | translate }}</label>
                     <p class="text-gray-900">
                       {{
                         info.nationality ? getNationalityLabel(info.nationality) : ('worker_profile.not_specified' | translate)
@@ -691,13 +690,13 @@
                     <p class="text-gray-900">{{ info.country_of_residence || ('worker_profile.not_specified' | translate) }}</p>
                   </div>
                   <div>
-                    <label class="block text-sm font-medium text-gray-700 mb-1">Worker Type</label>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">{{ 'worker_profile.worker_type' | translate }}</label>
                     <p class="text-gray-900">
                       {{ getWorkerTypeDisplayFromValue(info.worker_type) }}
                     </p>
                   </div>
                   <div>
-                    <label class="block text-sm font-medium text-gray-700 mb-1">Profession</label>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">{{ 'worker_profile.profession' | translate }}</label>
                     <p class="text-gray-900">
                       {{ getProfessionDisplayFromValue(info.profession) }}
                     </p>
@@ -711,13 +710,13 @@
                       <span
                         class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800"
                       >
-                        <i class="pi pi-check mr-1 text-xs"></i>Yes
+                        <i class="pi pi-check mr-1 text-xs"></i>{{ 'worker_profile.yes' | translate }}
                       </span>
                       } @else {
                       <span
                         class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-gray-100 text-gray-800"
                       >
-                        No
+                        {{ 'worker_profile.no' | translate }}
                       </span>
                       }
                     </p>
@@ -753,7 +752,7 @@
             <div class="flex justify-between items-start">
               <div>
                 <h3 class="text-lg font-semibold text-gray-900 flex items-center">
-                  <i class="pi pi-heart mr-2 text-red-600"></i>Desired Job
+                  <i class="pi pi-heart mr-2 text-red-600"></i>{{ 'worker_profile.desired_job' | translate }}
                 </h3>
                 <p class="text-sm text-gray-600 mt-1">{{ 'worker_profile.desired_job_desc' | translate }}</p>
               </div>
@@ -1080,7 +1079,7 @@
             <small class="field-help">You can select from the list or type your own profession. Spelling will be corrected automatically on submission.</small>
           </div>
           <div class="form-field full-width">
-            <label for="languages" class="field-label">Languages</label>
+            <label for="languages" class="field-label">{{ 'worker_profile.languages' | translate }}</label>
             <p-multiSelect
               id="languages"
               formControlName="languages"
@@ -1169,7 +1168,7 @@
             <div class="form-grid">
               <div class="form-field">
                 <label [for]="'education_level_' + i" class="field-label"
-                  >Education Level <span class="required">*</span></label
+                  >{{ 'worker_profile.education_level' | translate }} <span class="required">*</span></label
                 >
                 <p-dropdown
                   [id]="'education_level_' + i"
@@ -1340,7 +1339,7 @@
               </div>
               <div class="form-field">
                 <label [for]="'company_industry_' + i" class="field-label"
-                  >Industry <span class="required">*</span></label
+                  >{{ 'worker_profile.industry' | translate }} <span class="required">*</span></label
                 >
                 <p-dropdown
                   [id]="'company_industry_' + i"
@@ -1358,7 +1357,7 @@
               </div>
               <div class="form-field">
                 <label [for]="'city_' + i" class="field-label"
-                  >City <span class="required">*</span></label
+                  >{{ 'worker_profile.city' | translate }} <span class="required">*</span></label
                 >
                 <p-dropdown
                   [id]="'city_' + i"
@@ -1376,7 +1375,7 @@
               </div>
               <div class="form-field">
                 <label [for]="'job_location_' + i" class="field-label"
-                  >Country/State <span class="required">*</span></label
+                  >{{ 'worker_profile.country_state' | translate }} <span class="required">*</span></label
                 >
                 <p-dropdown
                   [id]="'job_location_' + i"
@@ -1446,7 +1445,7 @@
     } @case ('job-preferences') {
     <form [formGroup]="jobPreferencesForm" (ngModelChange)="checkFormChanges()" class="modern-form">
       <div class="form-section">
-        <h4 class="section-title"><i class="pi pi-heart mr-2 text-red-600"></i>Job Preferences</h4>
+        <h4 class="section-title"><i class="pi pi-heart mr-2 text-red-600"></i>{{ 'worker_profile.job_preferences' | translate }}</h4>
         <div class="form-grid">
           <div class="form-field">
             <label for="desired_professional_level" class="field-label"
@@ -1464,14 +1463,14 @@
               appendTo="body"
               styleClass="modern-dropdown"
             ></p-dropdown>
-            <small class="field-help">Select your desired career level</small>
+            <small class="field-help">{{ 'worker_profile.select_desired_career_level' | translate }}</small>
           </div>
           <div class="form-field">
-            <label for="desired_work_type" class="field-label">Work Type</label>
+            <label for="desired_work_type" class="field-label">{{ 'worker_profile.work_type' | translate }}</label>
             <p-dropdown
               id="desired_work_type"
               formControlName="desired_work_type"
-              [options]="workTypes"
+              [options]="workTypes()"
               optionLabel="label"
               optionValue="value"
               placeholder="Select work type"
@@ -1480,10 +1479,10 @@
               appendTo="body"
               styleClass="modern-dropdown"
             ></p-dropdown>
-            <small class="field-help">Full-time, part-time, contract, etc.</small>
+            <small class="field-help">{{ 'worker_profile.work_type_help' | translate }}</small>
           </div>
           <div class="form-field full-width">
-            <label for="expected_salary" class="field-label">Expected Salary</label>
+            <label for="expected_salary" class="field-label">{{ 'worker_profile.expected_salary' | translate }}</label>
             <input
               pInputText
               id="expected_salary"
@@ -1491,7 +1490,7 @@
               class="modern-input"
               placeholder="e.g., $80,000 - $100,000 per year"
             />
-            <small class="field-help">Enter your expected salary range</small>
+            <small class="field-help">{{ 'worker_profile.enter_expected_salary_range' | translate }}</small>
           </div>
           <div class="form-field full-width">
             <label for="desired_job_titles" class="field-label">{{ 'worker_profile.desired_job_titles' | translate }}</label>
@@ -1511,17 +1510,17 @@
               styleClass="modern-multiselect"
             >
             </p-multiSelect>
-            <small class="field-help">Start typing to search for job titles</small>
+            <small class="field-help">{{ 'worker_profile.start_typing_search_job_titles' | translate }}</small>
           </div>
           <div class="form-field full-width">
-            <label for="desired_countries" class="field-label">Desired Countries</label>
+            <label for="desired_countries" class="field-label">{{ 'worker_profile.desired_countries' | translate }}</label>
             <p-multiSelect
               id="desired_countries"
               formControlName="desired_countries"
               [options]="countriesForPreferences"
               optionLabel="label"
               optionValue="value"
-              placeholder="Select preferred work countries"
+              [placeholder]="'worker_profile.select_preferred_work_countries' | translate"
               [filter]="true"
               [showClear]="true"
               [showHeader]="true"
@@ -1531,7 +1530,7 @@
               styleClass="modern-multiselect"
             >
             </p-multiSelect>
-            <small class="field-help">Start typing to search for countries</small>
+            <small class="field-help">{{ 'worker_profile.start_typing_search_countries' | translate }}</small>
           </div>
         </div>
       </div>
@@ -1598,7 +1597,7 @@
             <div class="form-grid">
               <div class="form-field">
                 <label [for]="'first_name_' + i" class="field-label"
-                  >First Name <span class="required">*</span></label
+                  >{{ 'worker_profile.first_name' | translate }} <span class="required">*</span></label
                 >
                 <input
                   pInputText
@@ -1610,7 +1609,7 @@
               </div>
               <div class="form-field">
                 <label [for]="'last_name_' + i" class="field-label"
-                  >Last Name <span class="required">*</span></label
+                  >{{ 'worker_profile.last_name' | translate }} <span class="required">*</span></label
                 >
                 <input
                   pInputText
@@ -1631,7 +1630,7 @@
                 ></p-calendar>
               </div>
               <div class="form-field">
-                <label [for]="'gender_' + i" class="field-label">Gender</label>
+                <label [for]="'gender_' + i" class="field-label">{{ 'worker_profile.gender' | translate }}</label>
                 <p-dropdown
                   [id]="'gender_' + i"
                   formControlName="gender"
@@ -1646,7 +1645,7 @@
                 ></p-dropdown>
               </div>
               <div class="form-field">
-                <label [for]="'nationality_' + i" class="field-label">Nationality</label>
+                <label [for]="'nationality_' + i" class="field-label">{{ 'worker_profile.nationality' | translate }}</label>
                 <p-dropdown
                   [id]="'nationality_' + i"
                   formControlName="nationality"
@@ -1661,7 +1660,7 @@
                 ></p-dropdown>
               </div>
               <div class="form-field">
-                <label [for]="'worker_type_' + i" class="field-label">Worker Type</label>
+                <label [for]="'worker_type_' + i" class="field-label">{{ 'worker_profile.worker_type' | translate }}</label>
                 <p-dropdown
                   [id]="'worker_type_' + i"
                   formControlName="worker_type"
@@ -1691,7 +1690,7 @@
                 ></p-dropdown>
               </div>
               <div class="form-field">
-                <label [for]="'location_' + i" class="field-label">Current Location</label>
+                <label [for]="'location_' + i" class="field-label">{{ 'worker_profile.current_location' | translate }}</label>
                 <p-dropdown
                   [id]="'location_' + i"
                   formControlName="location"
@@ -1706,7 +1705,7 @@
                 ></p-dropdown>
               </div>
               <div class="form-field">
-                <label [for]="'phone_number_' + i" class="field-label">Phone Number</label>
+                <label [for]="'phone_number_' + i" class="field-label">{{ 'worker_profile.phone_number' | translate }}</label>
                 <input
                   pInputText
                   [id]="'phone_number_' + i"
@@ -1716,7 +1715,7 @@
                 />
               </div>
               <div class="form-field">
-                <label [for]="'phone_country_code_' + i" class="field-label">Country Code</label>
+                <label [for]="'phone_country_code_' + i" class="field-label">{{ 'worker_profile.country_code' | translate }}</label>
                 <input
                   pInputText
                   [id]="'phone_country_code_' + i"
@@ -1726,7 +1725,7 @@
                 />
               </div>
               <div class="form-field full-width">
-                <label [for]="'profession_' + i" class="field-label">Profession</label>
+                <label [for]="'profession_' + i" class="field-label">{{ 'worker_profile.profession' | translate }}</label>
                 @if (professionsLoading()) {
                 <div class="flex items-center gap-2 text-gray-600">
                   <i class="pi pi-spinner pi-spin"></i>
@@ -1751,7 +1750,7 @@
                 <small class="field-help">You can select from the list or type your own profession. Spelling will be corrected automatically on submission.</small>
               </div>
               <div class="form-field full-width">
-                <label [for]="'languages_' + i" class="field-label">Languages</label>
+                <label [for]="'languages_' + i" class="field-label">{{ 'worker_profile.languages' | translate }}</label>
                 <p-multiSelect
                   [id]="'languages_' + i"
                   formControlName="languages"
@@ -1829,8 +1828,8 @@
           <i class="pi pi-eye"></i>
         </div>
         <div class="header-text">
-          <h2 class="dialog-title">Employer's View</h2>
-          <p class="dialog-subtitle">Preview your professional profile</p>
+          <h2 class="dialog-title">{{ 'worker_profile.employers_view' | translate }}</h2>
+          <p class="dialog-subtitle">{{ 'worker_profile.preview_professional_profile' | translate }}</p>
         </div>
       </div>
       <button

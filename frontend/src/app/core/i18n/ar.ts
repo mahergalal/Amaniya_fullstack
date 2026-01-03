@@ -365,6 +365,8 @@ export const AR_TRANSLATIONS = {
     current_job: 'أعمل حالياً هنا',
     job_description: 'وصف الوظيفة',
     present: 'حالياً',
+    industry: 'القطاع ',
+    country_state: 'البلد/الولاية',
     select_education_level: 'اختر المستوى التعليمي',
     search_education_levels: 'ابحث عن المستويات التعليمية',
     university_name: 'اسم الجامعة',
@@ -390,7 +392,7 @@ export const AR_TRANSLATIONS = {
 
     // Personal Information
     first_name: 'الاسم الأول',
-    last_name: 'اسم العائلة',
+    last_name: 'اسم العائلة / اللقب',
     email: 'البريد الإلكتروني',
     phone_number: 'رقم الهاتف',
     date_of_birth: 'تاريخ الميلاد',
@@ -402,6 +404,8 @@ export const AR_TRANSLATIONS = {
     experience: 'الخبرة (بالسنوات)',
     worker_type: 'نوع العامل',
     bio: 'نبذة عني',
+    current_location: 'الموقع الحالي',
+    country_code: 'رمز الدولة',
 
     // Actions
     save_changes: 'حفظ التغييرات',
@@ -488,6 +492,12 @@ export const AR_TRANSLATIONS = {
     current_country: 'البلد الحالي',
     driver_license: 'رخصة القيادة',
     not_specified: 'غير محدد',
+    yes: 'نعم',
+    no: 'لا',
+    employers_view: 'عرض صاحب العمل',
+    preview_professional_profile: 'معاينة ملفك المهني',
+    employers_view_description:
+      'هذه هي الطريقة التي يرى بها أصحاب العمل ملفك الشخصي عند البحث عن المرشحين. تأكد من أن معلوماتك كاملة ومهنية.',
     profile_views: 'مشاهدات الملف الشخصي',
     applications: 'الطلبات',
     profile_score: 'نقاط الملف الشخصي',
@@ -498,16 +508,38 @@ export const AR_TRANSLATIONS = {
     available_for_remote_work: 'متاح للعمل عن بُعد',
     complete_profile_headline: 'أكمل ملفك الشخصي لإنشاء عنوان مقنع',
     no_experience: 'لا توجد خبرة',
+
+    // Job Preferences
+    job_preferences: 'تفضيلات الوظيفة',
+    work_type: 'نوع العمل',
+    expected_salary: 'الراتب المتوقع',
+    desired_countries: 'البلدان المطلوبة',
+    select_preferred_work_countries: 'اختر البلدان المفضلة للعمل',
+    select_desired_career_level: 'اختر المستوى المهني المطلوب',
+    work_type_help: 'دوام كامل، دوام جزئي، عقد، إلخ.',
+    enter_expected_salary_range: 'أدخل نطاق الراتب المتوقع',
+    start_typing_search_job_titles: 'ابدأ الكتابة للبحث عن المسميات الوظيفية',
+    start_typing_search_countries: 'ابدأ الكتابة للبحث عن البلدان',
+
+    // Work Type Options
+    work_type_full_time: 'دوام كامل',
+    work_type_part_time: 'دوام جزئي',
+    work_type_contract: 'عقد',
+    work_type_freelance: 'عمل حر',
+    work_type_internship: 'تدريب',
+    work_type_remote: 'عن بُعد',
     // Toast Messages
     toast_request_submitted: 'تم إرسال الطلب',
-    toast_subscription_request_success: 'تم إرسال طلب الاشتراك الخاص بك لخطة {{planName}} بنجاح. يرجى انتظار موافقة المسؤول.',
+    toast_subscription_request_success:
+      'تم إرسال طلب الاشتراك الخاص بك لخطة {{planName}} بنجاح. يرجى انتظار موافقة المسؤول.',
     toast_request_already_exists: 'الطلب موجود بالفعل',
     toast_request_failed: 'فشل الطلب',
     toast_failed_submit_request: 'فشل إرسال طلب الاشتراك. يرجى المحاولة مرة أخرى.',
     toast_failed_load_plans: 'فشل تحميل خطط الاشتراك',
     toast_failed_load_subscription: 'فشل تحميل الاشتراك الحالي',
     toast_already_subscribed: 'مشترك بالفعل',
-    toast_already_subscribed_detail: 'لديك بالفعل اشتراك نشط. يمكنك الحصول على اشتراك نشط واحد فقط في كل مرة.',
+    toast_already_subscribed_detail:
+      'لديك بالفعل اشتراك نشط. يمكنك الحصول على اشتراك نشط واحد فقط في كل مرة.',
     toast_stripe_payment: 'دفع Stripe',
     toast_stripe_payment_detail: 'يرجى إكمال تفاصيل بطاقتك أدناه',
     toast_stripe_payment_demo: 'دفع Stripe (وضع التجربة)',
@@ -515,8 +547,10 @@ export const AR_TRANSLATIONS = {
     toast_paypal_payment: 'دفع PayPal',
     toast_paypal_payment_detail: 'يرجى إدخال عنوان بريدك الإلكتروني في PayPal أدناه',
     toast_paypal_payment_demo: 'دفع PayPal (وضع التجربة)',
-    toast_paypal_payment_demo_detail: 'يرجى إدخال عنوان بريدك الإلكتروني في PayPal أدناه (وضع التجربة)',
-    toast_pending_request_exists: 'لديك بالفعل طلب اشتراك قيد الانتظار. يرجى انتظار موافقة المسؤول.',
+    toast_paypal_payment_demo_detail:
+      'يرجى إدخال عنوان بريدك الإلكتروني في PayPal أدناه (وضع التجربة)',
+    toast_pending_request_exists:
+      'لديك بالفعل طلب اشتراك قيد الانتظار. يرجى انتظار موافقة المسؤول.',
     subscription_already_subscribed: 'مشترك بالفعل',
     subscription_request_pending: 'طلب قيد الانتظار',
     subscription_has_pending_request: 'لديك طلب قيد الانتظار لخطة أخرى',
