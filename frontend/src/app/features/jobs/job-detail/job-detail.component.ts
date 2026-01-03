@@ -18,8 +18,9 @@ import { FooterComponent } from '../../../shared/components/footer/footer.compon
 import { JobService } from '../../../core/services/job.service';
 import { ApplicationService } from '../../../core/services/application.service';
 import { AuthService } from '../../../core/services/auth.service';
-import { Job } from '../../../core/models';
+import { Job, JobType } from '../../../core/models';
 import { FormattingUtil } from '../../../core/utils/formatting.util';
+import { TranslateModule, TranslateService } from '@ngx-translate/core';
 
 @Component({
   selector: 'app-job-detail',
@@ -38,6 +39,7 @@ import { FormattingUtil } from '../../../core/utils/formatting.util';
     MessageModule,
     SkeletonModule,
     ToastModule,
+    TranslateModule,
     HeaderComponent,
     FooterComponent
   ],
@@ -53,6 +55,7 @@ export class JobDetailComponent implements OnInit {
   private applicationService = inject(ApplicationService);
   private authService = inject(AuthService);
   private messageService = inject(MessageService);
+  private translateService = inject(TranslateService);
 
   job = signal<Job | null>(null);
   isLoading = signal<boolean>(false);
@@ -100,8 +103,8 @@ export class JobDetailComponent implements OnInit {
         this.isLoading.set(false);
         this.messageService.add({
           severity: 'error',
-          summary: 'Error',
-          detail: 'Failed to load job details'
+          summary: this.translateService.instant('job_detail.error'),
+          detail: this.translateService.instant('job_detail.failed_load_job')
         });
       }
     });
@@ -243,7 +246,14 @@ export class JobDetailComponent implements OnInit {
   }
 
   formatJobType(type: string): string {
-    return FormattingUtil.formatJobType(type);
+    const typeMap: { [key: string]: string } = {
+      'full_time': this.translateService.instant('jobs.full_time'),
+      'part_time': this.translateService.instant('jobs.part_time'),
+      'contract': this.translateService.instant('jobs.contract'),
+      'freelance': this.translateService.instant('jobs.freelance'),
+      'internship': this.translateService.instant('jobs.internship')
+    };
+    return typeMap[type] || FormattingUtil.formatJobType(type);
   }
 
   formatCountry(country?: string): string {

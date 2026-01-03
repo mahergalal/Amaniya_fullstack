@@ -559,6 +559,114 @@ export const EN_TRANSLATIONS = {
     subscription_days_remaining: 'Days remaining',
     subscription_waiting_approval: 'Waiting for admin approval',
   },
+  jobs: {
+    // Filter Section
+    search_filters: 'Search Filters',
+    refine_job_search: 'Refine your job search',
+    keywords: 'Keywords',
+    keyword_placeholder: 'Job title, skills, company...',
+    location: 'Location',
+    location_placeholder: 'Country, city, remote...',
+    job_type: 'Job Type',
+    all_job_types: 'All job types',
+    job_category: 'Job Category',
+    all_categories: 'All categories',
+    salary_range: 'Salary Range',
+    salary_to: 'to',
+    popular_locations: 'Popular Locations',
+    popular_categories: 'Popular Categories',
+    search_jobs: 'Search Jobs',
+    clear_all: 'Clear All',
+    
+    // Results Section
+    browse_jobs: 'Browse Jobs',
+    showing_jobs: 'Showing {{count}} of {{total}} jobs',
+    active_filters: 'Active Filters:',
+    
+    // Job Card
+    company: 'Company',
+    applicant: 'Applicant',
+    applicants: 'Applicants',
+    apply_now: 'Apply Now',
+    applied: 'Applied',
+    view_details: 'View Details',
+    
+    // Empty State
+    no_jobs_found: 'No jobs found',
+    no_jobs_matching_filters: "We couldn't find any jobs matching your current filters.",
+    no_jobs_available: 'There are no jobs available at the moment.',
+    clear_all_filters: 'Clear All Filters',
+    try_removing_filters: 'Try removing some filters to see more results',
+    browse_all_jobs: 'Browse All Jobs',
+    
+    // Apply Dialog
+    apply_for_job: 'Apply for this Job',
+    cover_letter: 'Cover Letter',
+    optional: 'Optional',
+    cover_letter_placeholder: "Share your story and explain why you're the perfect fit for this role. Highlight your relevant experience, skills, and what excites you about this opportunity...",
+    cover_letter_min_length: 'Cover letter must be at least 50 characters if provided',
+    profile_complete_info: 'Make sure your profile is complete before applying to increase your chances.',
+    cancel: 'Cancel',
+    submit_application: 'Submit Application',
+    
+    // Job Types
+    all_types: 'All Types',
+    full_time: 'Full Time',
+    part_time: 'Part Time',
+    contract: 'Contract',
+    freelance: 'Freelance',
+    internship: 'Internship',
+  },
+  job_detail: {
+    // Header
+    back_to_jobs: 'Back to Jobs',
+    new: 'New',
+    applied: 'Applied',
+    apply_now: 'Apply Now',
+    
+    // Sections
+    job_description: 'Job Description',
+    requirements: 'Requirements',
+    job_overview: 'Job Overview',
+    about_company: 'About Company',
+    view_company: 'View Company',
+    
+    // Job Overview Fields
+    job_type: 'Job Type',
+    location: 'Location',
+    city: 'City',
+    country: 'Country',
+    experience: 'Experience',
+    applications: 'Applications',
+    posted: 'Posted',
+    applicants: 'applicants',
+    not_specified: 'Not specified',
+    
+    // Application Status
+    application_submitted: 'Application Submitted',
+    ready_to_apply: 'Ready to Apply?',
+    already_applied: 'You have already applied to this job',
+    submit_application_message: 'Submit your application and take the next step in your career',
+    
+    // Error State
+    job_not_found: 'Job Not Found',
+    job_not_found_message: "The job you're looking for doesn't exist or has been removed. Don't worry, there are plenty of other opportunities waiting for you!",
+    browse_all_jobs: 'Browse All Jobs',
+    
+    // Apply Dialog
+    apply_for_job: 'Apply for this Job',
+    cover_letter: 'Cover Letter',
+    optional: 'Optional',
+    cover_letter_placeholder: "Share your story and explain why you're the perfect fit for this role. Highlight your relevant experience, skills, and what excites you about this opportunity...",
+    cover_letter_min_length: 'Cover letter must be at least 50 characters if provided',
+    profile_complete_info: 'Make sure your profile is complete before applying to increase your chances.',
+    cancel: 'Cancel',
+    submit_application: 'Submit Application',
+    
+    // Error Messages
+    error: 'Error',
+    failed_load_job: 'Failed to load job details',
+  },
   footer: {
     description:
       'Connect talented professionals with their dream careers. Your trusted partner in job search and recruitment.',

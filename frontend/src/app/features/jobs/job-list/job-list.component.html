@@ -9,9 +9,9 @@
           <div class="filter-header">
             <h3 class="filter-title">
               <i class="pi pi-filter"></i>
-              Search Filters
+              {{ 'jobs.search_filters' | translate }}
             </h3>
-            <p class="filter-subtitle">Refine your job search</p>
+            <p class="filter-subtitle">{{ 'jobs.refine_job_search' | translate }}</p>
           </div>
           
           <form [formGroup]="filterForm" class="filter-form">
@@ -19,14 +19,14 @@
             <div class="filter-group">
               <label for="keyword" class="filter-label">
                 <i class="pi pi-search"></i>
-                Keywords
+                {{ 'jobs.keywords' | translate }}
               </label>
               <div class="input-wrapper">
                 <input 
                   pInputText 
                   id="keyword"
                   formControlName="keyword"
-                  placeholder="Job title, skills, company..."
+                  [placeholder]="'jobs.keyword_placeholder' | translate"
                   class="modern-input" />
                 <div class="input-focus-border"></div>
               </div>
@@ -36,14 +36,14 @@
             <div class="filter-group">
               <label for="location" class="filter-label">
                 <i class="pi pi-map-marker"></i>
-                Location
+                {{ 'jobs.location' | translate }}
               </label>
               <div class="input-wrapper">
                 <input 
                   pInputText 
                   id="location"
                   formControlName="location"
-                  placeholder="Country, city, remote..."
+                  [placeholder]="'jobs.location_placeholder' | translate"
                   class="modern-input" />
                 <div class="input-focus-border"></div>
               </div>
@@ -53,15 +53,15 @@
             <div class="filter-group">
               <label for="type" class="filter-label">
                 <i class="pi pi-briefcase"></i>
-                Job Type
+                {{ 'jobs.job_type' | translate }}
               </label>
               <p-dropdown 
                 id="type"
                 formControlName="type"
-                [options]="jobTypes"
+                [options]="jobTypes()"
                 optionLabel="label"
                 optionValue="value"
-                placeholder="All job types"
+                [placeholder]="'jobs.all_job_types' | translate"
                 styleClass="modern-dropdown">
               </p-dropdown>
             </div>
@@ -70,15 +70,15 @@
             <div class="filter-group">
               <label for="category" class="filter-label">
                 <i class="pi pi-tags"></i>
-                Job Category
+                {{ 'jobs.job_category' | translate }}
               </label>
               <p-dropdown 
                 id="category"
                 formControlName="category"
-                [options]="jobCategories"
+                [options]="jobCategories()"
                 optionLabel="label"
                 optionValue="value"
-                placeholder="All categories"
+                [placeholder]="'jobs.all_categories' | translate"
                 styleClass="modern-dropdown">
               </p-dropdown>
             </div>
@@ -87,7 +87,7 @@
             <div class="filter-group">
               <label class="filter-label">
                 <i class="pi pi-dollar"></i>
-                Salary Range
+                {{ 'jobs.salary_range' | translate }}
               </label>
               <div class="salary-container">
                 <p-slider 
@@ -102,7 +102,7 @@
                 </p-slider>
                 <div class="salary-display">
                   <span class="salary-min">{{ formatSalary(salaryRange()[0]) }}</span>
-                  <span class="salary-separator">to</span>
+                  <span class="salary-separator">{{ 'jobs.salary_to' | translate }}</span>
                   <span class="salary-max">{{ formatSalary(salaryRange()[1]) }}</span>
                 </div>
               </div>
@@ -113,7 +113,7 @@
               <div class="quick-filter-group">
                 <h4 class="quick-filter-title">
                   <i class="pi pi-map"></i>
-                  Popular Locations
+                  {{ 'jobs.popular_locations' | translate }}
                 </h4>
                 <div class="tag-container">
                   @for (location of popularLocations; track location) {
@@ -131,7 +131,7 @@
               <div class="quick-filter-group">
                 <h4 class="quick-filter-title">
                   <i class="pi pi-tags"></i>
-                  Popular Categories
+                  {{ 'jobs.popular_categories' | translate }}
                 </h4>
                 <div class="tag-container">
                   @for (category of popularCategories; track category) {
@@ -151,7 +151,7 @@
             <div class="filter-actions">
               <button 
                 pButton 
-                label="Search Jobs" 
+                [label]="'jobs.search_jobs' | translate" 
                 icon="pi pi-search"
                 (click)="onSearch()"
                 class="search-btn"
@@ -159,7 +159,7 @@
               </button>
               <button 
                 pButton 
-                label="Clear All" 
+                [label]="'jobs.clear_all' | translate" 
                 icon="pi pi-refresh"
                 [outlined]="true"
                 severity="secondary"
@@ -177,10 +177,10 @@
         <div class="premium-results-header">
           <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
             <div>
-              <h1 class="text-2xl font-bold text-gray-900 dark:text-gray-100 mb-1">Browse Jobs</h1>
+              <h1 class="text-2xl font-bold text-gray-900 dark:text-gray-100 mb-1">{{ 'jobs.browse_jobs' | translate }}</h1>
               @if (!isLoading()) {
                 <p class="text-gray-600 dark:text-gray-300">
-                  Showing {{ jobs().length }} of {{ totalRecords() }} jobs
+                  {{ 'jobs.showing_jobs' | translate: {count: jobs().length, total: totalRecords()} }}
                 </p>
               }
             </div>
@@ -189,7 +189,7 @@
           <!-- Active Filters -->
           @if (hasActiveFilters()) {
             <div class="active-filters mt-4">
-              <p class="text-sm text-gray-700 mb-2 font-medium">Active Filters:</p>
+              <p class="text-sm text-gray-700 mb-2 font-medium">{{ 'jobs.active_filters' | translate }}</p>
               @for (filter of activeFilters(); track filter.key) {
                 <span class="filter-tag">
                   {{ filter.label }}: {{ filter.value }}
@@ -259,7 +259,7 @@
                     @if (job.applications_count !== undefined) {
                       <span class="applications-count">
                         <i class="pi pi-users"></i>
-                        {{ job.applications_count }} {{ job.applications_count === 1 ? 'Applicant' : 'Applicants' }}
+                        {{ job.applications_count }} {{ job.applications_count === 1 ? ('jobs.applicant' | translate) : ('jobs.applicants' | translate) }}
                       </span>
                     }
                   </div>
@@ -269,7 +269,7 @@
                   @if (appliedJobIds().has(job.id)) {
                     <button 
                       pButton 
-                      label="Applied" 
+                      [label]="'jobs.applied' | translate" 
                       icon="pi pi-check"
                       [disabled]="false"
                       severity="success"
@@ -281,7 +281,7 @@
                   } @else {
                     <button 
                       pButton 
-                      label="Apply Now" 
+                      [label]="'jobs.apply_now' | translate" 
                       icon="pi pi-send"
                       severity="primary"
                       (click)="onApplyJob(job, $event)"
@@ -291,7 +291,7 @@
                   }
                   <button 
                     pButton 
-                    label="View Details" 
+                    [label]="'jobs.view_details' | translate" 
                     icon="pi pi-arrow-right" 
                     [outlined]="true"
                     (click)="onViewDetailsClick(job, $event)"
@@ -318,31 +318,31 @@
           <div class="empty-state-modern">
             <div class="max-w-md mx-auto">
               <i class="pi pi-search text-6xl text-gray-300 mb-4"></i>
-              <h3 class="text-xl font-semibold text-gray-900 dark:text-gray-100 mb-2">No jobs found</h3>
+              <h3 class="text-xl font-semibold text-gray-900 dark:text-gray-100 mb-2">{{ 'jobs.no_jobs_found' | translate }}</h3>
               <p class="text-gray-600 dark:text-gray-300 mb-6">
                 @if (hasActiveFilters()) {
-                  We couldn't find any jobs matching your current filters.
+                  {{ 'jobs.no_jobs_matching_filters' | translate }}
                 } @else {
-                  There are no jobs available at the moment.
+                  {{ 'jobs.no_jobs_available' | translate }}
                 }
               </p>
               @if (hasActiveFilters()) {
                 <div class="space-y-3">
                   <button 
                     pButton 
-                    label="Clear All Filters" 
+                    [label]="'jobs.clear_all_filters' | translate" 
                     icon="pi pi-times"
                     (click)="onClearFilters()"
                     class="w-full sm:w-auto">
                   </button>
                   <p class="text-sm text-gray-500">
-                    Try removing some filters to see more results
+                    {{ 'jobs.try_removing_filters' | translate }}
                   </p>
                 </div>
               } @else {
                 <button 
                   pButton 
-                  label="Browse All Jobs" 
+                  [label]="'jobs.browse_all_jobs' | translate" 
                   icon="pi pi-refresh"
                   (click)="loadJobs()"
                   class="w-full sm:w-auto">
@@ -360,7 +360,7 @@
 
 <!-- Apply Dialog -->
 <p-dialog 
-  header="Apply for this Job" 
+  [header]="'jobs.apply_for_job' | translate" 
   [(visible)]="showApplyDialog"
   [modal]="true"
   [style]="{width: '650px'}"
@@ -401,21 +401,21 @@
       <!-- Cover Letter Section -->
       <div class="form-section">
         <label for="cover_letter" class="form-label">
-          <span class="label-text">Cover Letter</span>
-          <span class="label-optional">Optional</span>
+          <span class="label-text">{{ 'jobs.cover_letter' | translate }}</span>
+          <span class="label-optional">{{ 'jobs.optional' | translate }}</span>
         </label>
         <textarea 
           pTextarea 
           id="cover_letter"
           formControlName="cover_letter"
           rows="8"
-          placeholder="Share your story and explain why you're the perfect fit for this role. Highlight your relevant experience, skills, and what excites you about this opportunity..."
+          [placeholder]="'jobs.cover_letter_placeholder' | translate"
           class="modern-textarea">
         </textarea>
         @if (applyForm.get('cover_letter')?.invalid && applyForm.get('cover_letter')?.touched) {
           <small class="error-message">
             <i class="pi pi-exclamation-circle"></i>
-            Cover letter must be at least 50 characters if provided
+            {{ 'jobs.cover_letter_min_length' | translate }}
           </small>
         }
       </div>
@@ -424,7 +424,7 @@
       <div class="info-message-wrapper">
         <div class="info-message">
           <i class="pi pi-info-circle"></i>
-          <span>Make sure your profile is complete before applying to increase your chances.</span>
+          <span>{{ 'jobs.profile_complete_info' | translate }}</span>
         </div>
       </div>
     </div>
@@ -433,7 +433,7 @@
     <div class="dialog-actions">
       <button 
         pButton 
-        label="Cancel" 
+        [label]="'jobs.cancel' | translate" 
         [text]="true"
         type="button"
         (click)="showApplyDialog.set(false)"
@@ -441,7 +441,7 @@
       </button>
       <button 
         pButton 
-        label="Submit Application" 
+        [label]="'jobs.submit_application' | translate" 
         icon="pi pi-send"
         type="submit"
         [loading]="isApplying()"

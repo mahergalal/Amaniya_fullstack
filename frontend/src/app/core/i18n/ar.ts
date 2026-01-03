@@ -561,6 +561,117 @@ export const AR_TRANSLATIONS = {
     subscription_days_remaining: 'الأيام المتبقية',
     subscription_waiting_approval: 'في انتظار موافقة المسؤول',
   },
+  jobs: {
+    // Filter Section
+    search_filters: 'مرشحات البحث',
+    refine_job_search: 'قم بتحسين بحثك عن الوظائف',
+    keywords: 'الكلمات المفتاحية',
+    keyword_placeholder: 'المسمى الوظيفي، المهارات، الشركة...',
+    location: 'الموقع',
+    location_placeholder: 'البلد، المدينة، عن بُعد...',
+    job_type: 'نوع الوظيفة',
+    all_job_types: 'جميع أنواع الوظائف',
+    job_category: 'فئة الوظيفة',
+    all_categories: 'جميع الفئات',
+    salary_range: 'نطاق الراتب',
+    salary_to: 'إلى',
+    popular_locations: 'المواقع الشائعة',
+    popular_categories: 'الفئات الشائعة',
+    search_jobs: 'البحث عن الوظائف',
+    clear_all: 'مسح الكل',
+
+    // Results Section
+    browse_jobs: 'تصفح الوظائف',
+    showing_jobs: 'عرض {{count}} من {{total}} وظيفة',
+    active_filters: 'المرشحات النشطة:',
+
+    // Job Card
+    company: 'الشركة',
+    applicant: 'مقدم طلب',
+    applicants: 'مقدمي طلبات',
+    apply_now: 'قدم الآن',
+    applied: 'تم التقديم',
+    view_details: 'عرض التفاصيل',
+
+    // Empty State
+    no_jobs_found: 'لم يتم العثور على وظائف',
+    no_jobs_matching_filters: 'لم نتمكن من العثور على أي وظائف تطابق المرشحات الحالية.',
+    no_jobs_available: 'لا توجد وظائف متاحة في الوقت الحالي.',
+    clear_all_filters: 'مسح جميع المرشحات',
+    try_removing_filters: 'حاول إزالة بعض المرشحات لرؤية المزيد من النتائج',
+    browse_all_jobs: 'تصفح جميع الوظائف',
+
+    // Apply Dialog
+    apply_for_job: 'التقدم لهذه الوظيفة',
+    cover_letter: 'خطاب التقديم',
+    optional: 'اختياري',
+    cover_letter_placeholder:
+      'شارك قصتك واشرح لماذا أنت المرشح المثالي لهذا المنصب. أبرز خبرتك ذات الصلة ومهاراتك وما يثيرك في هذه الفرصة...',
+    cover_letter_min_length: 'يجب أن يكون خطاب التقديم 50 حرفاً على الأقل إذا تم تقديمه',
+    profile_complete_info: 'تأكد من اكتمال ملفك الشخصي قبل التقديم لزيادة فرصك.',
+    cancel: 'إلغاء',
+    submit_application: 'إرسال الطلب',
+
+    // Job Types
+    all_types: 'جميع الأنواع',
+    full_time: 'دوام كامل',
+    part_time: 'دوام جزئي',
+    contract: 'عقد',
+    freelance: 'عمل حر',
+    internship: 'تدريب',
+  },
+  job_detail: {
+    // Header
+    back_to_jobs: 'العودة إلى الوظائف',
+    new: 'جديد',
+    applied: 'تم التقديم',
+    apply_now: 'تقدم الآن',
+
+    // Sections
+    job_description: 'وصف الوظيفة',
+    requirements: 'المتطلبات',
+    job_overview: 'نظرة عامة على الوظيفة',
+    about_company: 'حول الشركة',
+    view_company: 'عرض الشركة',
+
+    // Job Overview Fields
+    job_type: 'نوع الوظيفة',
+    location: 'الموقع',
+    city: 'المدينة',
+    country: 'البلد',
+    experience: 'الخبرة',
+    applications: 'الطلبات',
+    posted: 'نُشر',
+    applicants: 'مقدمي طلبات',
+    not_specified: 'غير محدد',
+
+    // Application Status
+    application_submitted: 'تم إرسال الطلب',
+    ready_to_apply: 'جاهز للتقديم؟',
+    already_applied: 'لقد تقدمت بالفعل لهذه الوظيفة',
+    submit_application_message: 'أرسل طلبك واتخذ الخطوة التالية في مسيرتك المهنية',
+
+    // Error State
+    job_not_found: 'الوظيفة غير موجودة',
+    job_not_found_message:
+      'الوظيفة التي تبحث عنها غير موجودة أو تم حذفها. لا تقلق، هناك الكثير من الفرص الأخرى في انتظارك!',
+    browse_all_jobs: 'تصفح جميع الوظائف',
+
+    // Apply Dialog
+    apply_for_job: 'التقدم لهذه الوظيفة',
+    cover_letter: 'خطاب التقديم',
+    optional: 'اختياري',
+    cover_letter_placeholder:
+      'شارك قصتك واشرح لماذا أنت المرشح المثالي لهذا المنصب. أبرز خبرتك ذات الصلة ومهاراتك وما يثيرك في هذه الفرصة...',
+    cover_letter_min_length: 'يجب أن يكون خطاب التقديم 50 حرفاً على الأقل إذا تم تقديمه',
+    profile_complete_info: 'تأكد من اكتمال ملفك الشخصي قبل التقديم لزيادة فرصك.',
+    cancel: 'إلغاء',
+    submit_application: 'إرسال الطلب',
+
+    // Error Messages
+    error: 'خطأ',
+    failed_load_job: 'فشل تحميل تفاصيل الوظيفة',
+  },
   footer: {
     description:
       'نربط المهنيين الموهوبين بوظائف أحلامهم. شريكك الموثوق في البحث عن الوظائف والتوظيف.',

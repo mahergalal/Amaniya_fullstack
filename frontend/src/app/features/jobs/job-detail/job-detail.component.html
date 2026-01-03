@@ -24,9 +24,9 @@
       <div class="relative container mx-auto px-4 py-12">
         <div class="max-w-7xl mx-auto">
           <!-- Back Button -->
-          <button 
+            <button 
             pButton 
-            label="Back to Jobs" 
+            [label]="'job_detail.back_to_jobs' | translate" 
             icon="pi pi-arrow-left"
             [text]="true"
             (click)="goBack()"
@@ -60,7 +60,7 @@
                   </p-tag>
                   @if (job()?.is_recent) {
                     <p-tag 
-                      value="New" 
+                      [value]="'job_detail.new' | translate" 
                       severity="success"
                       styleClass="text-xs font-medium">
                     </p-tag>
@@ -103,7 +103,7 @@
               <div class="flex-shrink-0">
                 <button 
                   pButton 
-                  [label]="job()?.user_has_applied ? 'Applied' : 'Apply Now'" 
+                  [label]="job()?.user_has_applied ? ('job_detail.applied' | translate) : ('job_detail.apply_now' | translate)" 
                   [icon]="job()?.user_has_applied ? 'pi pi-check' : 'pi pi-send'"
                   size="large"
                   [disabled]="job()?.user_has_applied"
@@ -128,7 +128,7 @@
             <!-- Job Description -->
             <div class="bg-aman-surface dark:bg-aman-surface-dark rounded-lg shadow-sm border border-aman-border dark:border-aman-border-dark">
               <div class="px-6 py-4 border-b border-aman-border dark:border-aman-border-dark">
-                <h2 class="text-xl font-semibold text-aman-text-primary dark:text-aman-text-primary-dark">Job Description</h2>
+                <h2 class="text-xl font-semibold text-aman-text-primary dark:text-aman-text-primary-dark">{{ 'job_detail.job_description' | translate }}</h2>
               </div>
               <div class="px-6 py-6">
                 <div class="prose max-w-none">
@@ -141,7 +141,7 @@
             @if (job()?.requirements) {
               <div class="bg-aman-surface dark:bg-aman-surface-dark rounded-lg shadow-sm border border-aman-border dark:border-aman-border-dark">
                 <div class="px-6 py-4 border-b border-aman-border dark:border-aman-border-dark">
-                  <h2 class="text-xl font-semibold text-aman-text-primary dark:text-aman-text-primary-dark">Requirements</h2>
+                  <h2 class="text-xl font-semibold text-aman-text-primary dark:text-aman-text-primary-dark">{{ 'job_detail.requirements' | translate }}</h2>
                 </div>
                 <div class="px-6 py-6">
                   <div class="prose max-w-none">
@@ -154,11 +154,11 @@
             <!-- Job Overview Card -->
             <div class="bg-aman-surface dark:bg-aman-surface-dark rounded-lg shadow-sm border border-aman-border dark:border-aman-border-dark">
               <div class="px-6 py-4 border-b border-aman-border dark:border-aman-border-dark">
-                <h3 class="text-lg font-semibold text-aman-text-primary dark:text-aman-text-primary-dark">Job Overview</h3>
+                <h3 class="text-lg font-semibold text-aman-text-primary dark:text-aman-text-primary-dark">{{ 'job_detail.job_overview' | translate }}</h3>
               </div>
               <div class="p-6 space-y-4">
                 <div class="flex justify-between items-center py-2">
-                  <span class="text-sm text-aman-text-secondary dark:text-aman-text-secondary-dark">Job Type</span>
+                  <span class="text-sm text-aman-text-secondary dark:text-aman-text-secondary-dark">{{ 'job_detail.job_type' | translate }}</span>
                   <p-tag 
                     [value]="formatJobType(job()!.type)" 
                     [severity]="getJobTypeColor(job()!.type)"
@@ -167,34 +167,34 @@
                 </div>
 
                 <div class="flex justify-between items-center py-2">
-                  <span class="text-sm text-aman-text-secondary dark:text-aman-text-secondary-dark">Location</span>
+                  <span class="text-sm text-aman-text-secondary dark:text-aman-text-secondary-dark">{{ 'job_detail.location' | translate }}</span>
                   <span class="text-sm font-medium text-aman-text-primary dark:text-aman-text-primary-dark">{{ formatLocation(job()) }}</span>
                 </div>
 
                 @if (job()?.city && job()?.country) {
                   <div class="flex justify-between items-center py-2">
-                    <span class="text-sm text-aman-text-secondary dark:text-aman-text-secondary-dark">City</span>
+                    <span class="text-sm text-aman-text-secondary dark:text-aman-text-secondary-dark">{{ 'job_detail.city' | translate }}</span>
                     <span class="text-sm font-medium text-aman-text-primary dark:text-aman-text-primary-dark">{{ formatCity(job()?.city) }}</span>
                   </div>
                   
                   <div class="flex justify-between items-center py-2">
-                    <span class="text-sm text-aman-text-secondary dark:text-aman-text-secondary-dark">Country</span>
+                    <span class="text-sm text-aman-text-secondary dark:text-aman-text-secondary-dark">{{ 'job_detail.country' | translate }}</span>
                     <span class="text-sm font-medium text-aman-text-primary dark:text-aman-text-primary-dark">{{ job()?.formatted_country || job()?.country }}</span>
                   </div>
                 }
 
                 <div class="flex justify-between items-center py-2">
-                  <span class="text-sm text-aman-text-secondary dark:text-aman-text-secondary-dark">Experience</span>
-                  <span class="text-sm font-medium text-aman-text-primary dark:text-aman-text-primary-dark">{{ job()?.experience_required || 'Not specified' }}</span>
+                  <span class="text-sm text-aman-text-secondary dark:text-aman-text-secondary-dark">{{ 'job_detail.experience' | translate }}</span>
+                  <span class="text-sm font-medium text-aman-text-primary dark:text-aman-text-primary-dark">{{ job()?.experience_required || ('job_detail.not_specified' | translate) }}</span>
                 </div>
 
                 <div class="flex justify-between items-center py-2">
-                  <span class="text-sm text-aman-text-secondary dark:text-aman-text-secondary-dark">Applications</span>
-                  <span class="text-sm font-medium text-aman-text-primary dark:text-aman-text-primary-dark">{{ job()?.applications_count || 0 }} applicants</span>
+                  <span class="text-sm text-aman-text-secondary dark:text-aman-text-secondary-dark">{{ 'job_detail.applications' | translate }}</span>
+                  <span class="text-sm font-medium text-aman-text-primary dark:text-aman-text-primary-dark">{{ job()?.applications_count || 0 }} {{ 'job_detail.applicants' | translate }}</span>
                 </div>
 
                 <div class="flex justify-between items-center py-2">
-                  <span class="text-sm text-aman-text-secondary dark:text-aman-text-secondary-dark">Posted</span>
+                  <span class="text-sm text-aman-text-secondary dark:text-aman-text-secondary-dark">{{ 'job_detail.posted' | translate }}</span>
                   <span class="text-sm font-medium text-aman-text-primary dark:text-aman-text-primary-dark">{{ job()?.posted_ago }}</span>
                 </div>
               </div>
@@ -211,16 +211,16 @@
                     : 'pi pi-send text-xl text-yellow-600'"></i>
                 </div>
                 <h3 class="text-lg font-semibold text-aman-text-primary dark:text-aman-text-primary-dark mb-2">
-                  {{ job()?.user_has_applied ? 'Application Submitted' : 'Ready to Apply?' }}
+                  {{ job()?.user_has_applied ? ('job_detail.application_submitted' | translate) : ('job_detail.ready_to_apply' | translate) }}
                 </h3>
                 <p class="text-sm text-aman-text-secondary dark:text-aman-text-secondary-dark mb-6">
                   {{ job()?.user_has_applied 
-                    ? 'You have already applied to this job' 
-                    : 'Submit your application and take the next step in your career' }}
+                    ? ('job_detail.already_applied' | translate)
+                    : ('job_detail.submit_application_message' | translate) }}
                 </p>
                 <button 
                   pButton 
-                  [label]="job()?.user_has_applied ? 'Applied' : 'Apply Now'" 
+                  [label]="job()?.user_has_applied ? ('job_detail.applied' | translate) : ('job_detail.apply_now' | translate)" 
                   [icon]="job()?.user_has_applied ? 'pi pi-check' : 'pi pi-send'"
                   [disabled]="job()?.user_has_applied"
                   (click)="onApplyClick()"
@@ -238,7 +238,7 @@
             @if (job()?.company) {
               <div class="bg-aman-surface dark:bg-aman-surface-dark rounded-lg shadow-sm border border-aman-border dark:border-aman-border-dark">
                 <div class="px-6 py-4 border-b border-aman-border dark:border-aman-border-dark">
-                  <h3 class="text-lg font-semibold text-aman-text-primary dark:text-aman-text-primary-dark">About Company</h3>
+                  <h3 class="text-lg font-semibold text-aman-text-primary dark:text-aman-text-primary-dark">{{ 'job_detail.about_company' | translate }}</h3>
                 </div>
                 <div class="p-6">
                   <div class="mb-4">
@@ -270,7 +270,7 @@
 
                   <button 
                     pButton 
-                    label="View Company" 
+                    [label]="'job_detail.view_company' | translate" 
                     icon="pi pi-arrow-right"
                     iconPos="right"
                     [outlined]="true"
@@ -292,22 +292,21 @@
           <div class="w-16 h-16 bg-red-100 rounded-lg flex items-center justify-center mx-auto mb-6">
             <i class="pi pi-exclamation-triangle text-2xl text-red-500"></i>
           </div>
-          <h2 class="text-2xl font-bold text-aman-text-primary dark:text-aman-text-primary-dark mb-4">Job Not Found</h2>
+          <h2 class="text-2xl font-bold text-aman-text-primary dark:text-aman-text-primary-dark mb-4">{{ 'job_detail.job_not_found' | translate }}</h2>
           <p class="text-aman-text-secondary dark:text-aman-text-secondary-dark mb-8 leading-relaxed">
-            The job you're looking for doesn't exist or has been removed. 
-            Don't worry, there are plenty of other opportunities waiting for you!
+            {{ 'job_detail.job_not_found_message' | translate }}
           </p>
           <div class="flex flex-col sm:flex-row gap-4 justify-center">
             <button 
               pButton 
-              label="Back to Jobs" 
+              [label]="'job_detail.back_to_jobs' | translate" 
               icon="pi pi-arrow-left"
               (click)="goBack()"
               class="bg-aman-accent hover:bg-aman-accent-hover dark:hover:bg-aman-accent-hoverDark border-0 text-white font-semibold px-8 py-3 rounded-lg transition-all duration-200">
             </button>
             <button 
               pButton 
-              label="Browse All Jobs" 
+              [label]="'job_detail.browse_all_jobs' | translate" 
               icon="pi pi-search"
               [routerLink]="['/jobs']"
               [outlined]="true"
@@ -322,7 +321,7 @@
 
 <!-- Apply Dialog -->
 <p-dialog 
-  header="Apply for this Job" 
+  [header]="'job_detail.apply_for_job' | translate" 
   [(visible)]="showApplyDialog"
   [modal]="true"
   [style]="{width: '650px'}"
@@ -361,21 +360,21 @@
       <!-- Cover Letter Section -->
       <div class="form-section">
         <label for="cover_letter" class="form-label">
-          <span class="label-text">Cover Letter</span>
-          <span class="label-optional">Optional</span>
+          <span class="label-text">{{ 'job_detail.cover_letter' | translate }}</span>
+          <span class="label-optional">{{ 'job_detail.optional' | translate }}</span>
         </label>
         <textarea 
           pTextarea 
           id="cover_letter"
           formControlName="cover_letter"
           rows="8"
-          placeholder="Share your story and explain why you're the perfect fit for this role. Highlight your relevant experience, skills, and what excites you about this opportunity..."
+          [placeholder]="'job_detail.cover_letter_placeholder' | translate"
           class="modern-textarea">
         </textarea>
         @if (applyForm.get('cover_letter')?.invalid && applyForm.get('cover_letter')?.touched) {
           <small class="error-message">
             <i class="pi pi-exclamation-circle"></i>
-            Cover letter must be at least 50 characters if provided
+            {{ 'job_detail.cover_letter_min_length' | translate }}
           </small>
         }
       </div>
@@ -384,7 +383,7 @@
       <div class="info-message-wrapper">
         <div class="info-message">
           <i class="pi pi-info-circle"></i>
-          <span>Make sure your profile is complete before applying to increase your chances.</span>
+          <span>{{ 'job_detail.profile_complete_info' | translate }}</span>
         </div>
       </div>
     </div>
@@ -393,7 +392,7 @@
     <div class="dialog-actions">
       <button 
         pButton 
-        label="Cancel" 
+        [label]="'job_detail.cancel' | translate" 
         [text]="true"
         type="button"
         (click)="showApplyDialog.set(false)"
@@ -401,7 +400,7 @@
       </button>
       <button 
         pButton 
-        label="Submit Application" 
+        [label]="'job_detail.submit_application' | translate" 
         icon="pi pi-send"
         type="submit"
         [loading]="isApplying()"

@@ -1,4 +1,4 @@
-import { Component, inject, OnInit, OnDestroy, signal } from '@angular/core';
+import { Component, inject, OnInit, OnDestroy, signal, computed } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterModule, ActivatedRoute, Router } from '@angular/router';
 import { FormBuilder, FormGroup, ReactiveFormsModule, FormsModule, Validators, AbstractControl, ValidationErrors } from '@angular/forms';
@@ -23,6 +23,7 @@ import { JobService } from '../../../core/services/job.service';
 import { ApplicationService } from '../../../core/services/application.service';
 import { AuthService } from '../../../core/services/auth.service';
 import { Job, JobType, JobsApiResponse, JobCategory, JobCategoryOptions, PopularJobCategories } from '../../../core/models';
+import { TranslateModule, TranslateService } from '@ngx-translate/core';
 
 @Component({
   selector: 'app-job-list',
@@ -45,6 +46,7 @@ import { Job, JobType, JobsApiResponse, JobCategory, JobCategoryOptions, Popular
     InputTextareaModule,
     MessageModule,
     ToastModule,
+    TranslateModule,
     HeaderComponent,
     FooterComponent
   ],
@@ -60,6 +62,7 @@ export class JobListComponent implements OnInit, OnDestroy {
   private route = inject(ActivatedRoute);
   private router = inject(Router);
   private messageService = inject(MessageService);
+  private translateService = inject(TranslateService);
 
   // For cleanup
   private destroy$ = new Subject<void>();
@@ -76,19 +79,19 @@ export class JobListComponent implements OnInit, OnDestroy {
   
   isAuthenticated = this.authService.isAuthenticated;
 
-  jobTypes = [
-    { label: 'All Types', value: null },
-    { label: 'Full Time', value: JobType.FULL_TIME },
-    { label: 'Part Time', value: JobType.PART_TIME },
-    { label: 'Contract', value: JobType.CONTRACT },
-    { label: 'Freelance', value: JobType.FREELANCE },
-    { label: 'Internship', value: JobType.INTERNSHIP }
-  ];
+  jobTypes = computed(() => [
+    { label: this.translateService.instant('jobs.all_types'), value: null },
+    { label: this.translateService.instant('jobs.full_time'), value: JobType.FULL_TIME },
+    { label: this.translateService.instant('jobs.part_time'), value: JobType.PART_TIME },
+    { label: this.translateService.instant('jobs.contract'), value: JobType.CONTRACT },
+    { label: this.translateService.instant('jobs.freelance'), value: JobType.FREELANCE },
+    { label: this.translateService.instant('jobs.internship'), value: JobType.INTERNSHIP }
+  ]);
 
-  jobCategories = [
-    { label: 'All Categories', value: null },
+  jobCategories = computed(() => [
+    { label: this.translateService.instant('jobs.all_categories'), value: null },
     ...JobCategoryOptions
-  ];
+  ]);
 
   popularLocations = [
     'United Arab Emirates', 'Saudi Arabia', 'Qatar', 'Kuwait', 'Oman', 'Bahrain',
@@ -384,11 +387,11 @@ export class JobListComponent implements OnInit, OnDestroy {
 
   formatJobType(type: JobType): string {
     const typeMap: { [key in JobType]: string } = {
-      [JobType.FULL_TIME]: 'Full Time',
-      [JobType.PART_TIME]: 'Part Time',
-      [JobType.CONTRACT]: 'Contract',
-      [JobType.FREELANCE]: 'Freelance',
-      [JobType.INTERNSHIP]: 'Internship'
+      [JobType.FULL_TIME]: this.translateService.instant('jobs.full_time'),
+      [JobType.PART_TIME]: this.translateService.instant('jobs.part_time'),
+      [JobType.CONTRACT]: this.translateService.instant('jobs.contract'),
+      [JobType.FREELANCE]: this.translateService.instant('jobs.freelance'),
+      [JobType.INTERNSHIP]: this.translateService.instant('jobs.internship')
     };
     return typeMap[type] || 'Unknown';
   }
@@ -567,10 +570,10 @@ export class JobListComponent implements OnInit, OnDestroy {
     }
 
     if (formValue.type) {
-      const jobType = this.jobTypes.find(t => t.value === formValue.type);
+      const jobType = this.jobTypes().find((t: any) => t.value === formValue.type);
       filters.push({
         key: 'type',
-        label: 'Job Type',
+        label: this.translateService.instant('jobs.job_type'),
         value: jobType?.label || formValue.type
       });
     }
