@@ -672,6 +672,74 @@ export const AR_TRANSLATIONS = {
     error: 'خطأ',
     failed_load_job: 'فشل تحميل تفاصيل الوظيفة',
   },
+  companies: {
+    // Filter Section
+    search_companies: 'البحث عن الشركات',
+    find_next_employer: 'ابحث عن صاحب العمل التالي',
+    company_name_or_industry: 'اسم الشركة أو القطاع',
+    search_companies_placeholder: 'ابحث عن الشركات...',
+    search_companies_btn: 'البحث عن الشركات',
+    clear_all: 'مسح الكل',
+
+    // Results Section
+    browse_companies: 'تصفح الشركات',
+    showing_companies: 'عرض {{count}} من {{total}} شركة',
+
+    // Company Card
+    view_company: 'عرض الشركة',
+    job: 'وظيفة',
+    jobs: 'وظائف',
+
+    // Empty State
+    no_companies_found: 'لم يتم العثور على شركات',
+    no_companies_matching_search: 'لم نتمكن من العثور على أي شركات تطابق بحثك.',
+    no_companies_available: 'لا توجد شركات متاحة في الوقت الحالي.',
+    clear_search: 'مسح البحث',
+    try_removing_search: 'حاول إزالة بحثك لرؤية المزيد من النتائج',
+    refresh: 'تحديث',
+  },
+  company_detail: {
+    // Header
+    back_to_companies: 'العودة إلى الشركات',
+    active_job: 'وظيفة نشطة',
+    active_jobs: 'وظائف نشطة',
+
+    // Sections
+    about_company: 'حول {{companyName}}',
+    open_positions: 'الوظائف المتاحة',
+    company_information: 'معلومات الشركة',
+    quick_actions: 'إجراءات سريعة',
+
+    // Company Info Fields
+    location: 'الموقع',
+    industry: 'القطاع',
+    company_size: 'حجم الشركة',
+    active_jobs_label: 'الوظائف النشطة',
+    jobs: 'وظائف',
+
+    // About Section
+    no_description_available: 'لا يوجد وصف متاح',
+
+    // Jobs Section
+    no_open_positions: 'لا توجد وظائف متاحة',
+    no_active_jobs_message: '{{companyName}} لا تملك أي وظائف نشطة في الوقت الحالي.',
+    browse_other_companies: 'تصفح شركات أخرى',
+
+    // Quick Actions
+    view_all_jobs: 'عرض جميع الوظائف',
+    browse_companies: 'تصفح الشركات',
+
+    // Error State
+    company_not_found: 'الشركة غير موجودة',
+    company_not_found_message:
+      'الشركة التي تبحث عنها غير موجودة أو تم حذفها. لا تقلق، هناك الكثير من الشركات الأخرى لاستكشافها!',
+    back_to_companies_btn: 'العودة إلى الشركات',
+    browse_all_jobs: 'تصفح جميع الوظائف',
+
+    // Error Messages
+    error: 'خطأ',
+    failed_load_company: 'فشل تحميل تفاصيل الشركة',
+  },
   footer: {
     description:
       'نربط المهنيين الموهوبين بوظائف أحلامهم. شريكك الموثوق في البحث عن الوظائف والتوظيف.',

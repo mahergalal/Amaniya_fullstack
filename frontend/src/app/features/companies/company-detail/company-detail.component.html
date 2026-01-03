@@ -26,7 +26,7 @@
           <!-- Back Button -->
           <button 
             pButton 
-            label="Back to Companies" 
+            [label]="'company_detail.back_to_companies' | translate" 
             icon="pi pi-arrow-left"
             [text]="true"
             (click)="goBack()"
@@ -74,7 +74,7 @@
                   @if (hasActiveJobs()) {
                     <div class="flex items-center">
                       <i class="pi pi-briefcase mr-2 text-aman-text-secondary dark:text-aman-text-secondary-dark"></i>
-                      <span class="font-medium">{{ company()?.active_jobs_count }} {{ company()?.active_jobs_count === 1 ? 'Active Job' : 'Active Jobs' }}</span>
+                      <span class="font-medium">{{ company()?.active_jobs_count }} {{ company()?.active_jobs_count === 1 ? ('company_detail.active_job' | translate) : ('company_detail.active_jobs' | translate) }}</span>
                     </div>
                   }
                 </div>
@@ -94,7 +94,7 @@
             <!-- About Company -->
             <div class="bg-aman-surface dark:bg-aman-surface-dark rounded-lg shadow-sm border border-aman-border dark:border-aman-border-dark">
               <div class="px-6 py-4 border-b border-aman-border dark:border-aman-border-dark">
-                <h2 class="text-xl font-semibold text-aman-text-primary dark:text-aman-text-primary-dark">About {{ company()?.name }}</h2>
+                <h2 class="text-xl font-semibold text-aman-text-primary dark:text-aman-text-primary-dark">{{ 'company_detail.about_company' | translate: {companyName: company()?.name} }}</h2>
               </div>
               <div class="px-6 py-6">
                 <div class="prose max-w-none">
@@ -103,7 +103,7 @@
                   } @else {
                     <div class="text-center py-8">
                       <i class="pi pi-info-circle text-4xl text-gray-400 dark:text-gray-500 mb-4"></i>
-                      <p class="text-aman-text-secondary dark:text-aman-text-secondary-dark">No description available</p>
+                      <p class="text-aman-text-secondary dark:text-aman-text-secondary-dark">{{ 'company_detail.no_description_available' | translate }}</p>
                     </div>
                   }
                 </div>
@@ -113,7 +113,7 @@
             <!-- Jobs Section -->
             <div class="bg-aman-surface dark:bg-aman-surface-dark rounded-lg shadow-sm border border-aman-border dark:border-aman-border-dark">
               <div class="px-6 py-4 border-b border-aman-border dark:border-aman-border-dark">
-                <h2 class="text-xl font-semibold text-aman-text-primary dark:text-aman-text-primary-dark">Open Positions</h2>
+                <h2 class="text-xl font-semibold text-aman-text-primary dark:text-aman-text-primary-dark">{{ 'company_detail.open_positions' | translate }}</h2>
               </div>
               <div class="px-6 py-6">
                 @if (isLoadingJobs()) {
@@ -152,13 +152,13 @@
                     <div class="w-16 h-16 bg-gray-100 dark:bg-gray-700 rounded-lg flex items-center justify-center mx-auto mb-4">
                       <i class="pi pi-briefcase text-2xl text-gray-400 dark:text-gray-500"></i>
                     </div>
-                    <h3 class="text-lg font-semibold text-aman-text-primary dark:text-aman-text-primary-dark mb-2">No Open Positions</h3>
+                    <h3 class="text-lg font-semibold text-aman-text-primary dark:text-aman-text-primary-dark mb-2">{{ 'company_detail.no_open_positions' | translate }}</h3>
                     <p class="text-aman-text-secondary dark:text-aman-text-secondary-dark mb-6">
-                      {{ company()?.name }} doesn't have any active job postings at the moment.
+                      {{ 'company_detail.no_active_jobs_message' | translate: {companyName: company()?.name} }}
                     </p>
                     <button 
                       pButton 
-                      label="Browse Other Companies" 
+                      [label]="'company_detail.browse_other_companies' | translate" 
                       icon="pi pi-arrow-left"
                       [outlined]="true"
                       (click)="goBack()"
@@ -175,21 +175,21 @@
             <!-- Company Info Card -->
             <div class="bg-aman-surface dark:bg-aman-surface-dark rounded-lg shadow-sm border border-aman-border dark:border-aman-border-dark">
               <div class="px-6 py-4 border-b border-aman-border dark:border-aman-border-dark">
-                <h3 class="text-lg font-semibold text-aman-text-primary dark:text-aman-text-primary-dark">Company Information</h3>
+                <h3 class="text-lg font-semibold text-aman-text-primary dark:text-aman-text-primary-dark">{{ 'company_detail.company_information' | translate }}</h3>
               </div>
               <div class="p-6 space-y-4">
                 <div class="flex justify-between items-center py-2">
-                  <span class="text-sm text-aman-text-secondary dark:text-aman-text-secondary-dark">Location</span>
+                  <span class="text-sm text-aman-text-secondary dark:text-aman-text-secondary-dark">{{ 'company_detail.location' | translate }}</span>
                   <span class="text-sm font-medium text-aman-text-primary dark:text-aman-text-primary-dark">{{ company()?.location }}</span>
                 </div>
 
                 <div class="flex justify-between items-center py-2">
-                  <span class="text-sm text-aman-text-secondary dark:text-aman-text-secondary-dark">Industry</span>
+                  <span class="text-sm text-aman-text-secondary dark:text-aman-text-secondary-dark">{{ 'company_detail.industry' | translate }}</span>
                   <span class="text-sm font-medium text-aman-text-primary dark:text-aman-text-primary-dark">{{ formatIndustry(company()?.industry) }}</span>
                 </div>
 
                 <div class="flex justify-between items-center py-2">
-                  <span class="text-sm text-aman-text-secondary dark:text-aman-text-secondary-dark">Company Size</span>
+                  <span class="text-sm text-aman-text-secondary dark:text-aman-text-secondary-dark">{{ 'company_detail.company_size' | translate }}</span>
                   <p-tag 
                     [value]="getCompanySizeLabel(company()?.size)" 
                     [severity]="getCompanySizeColor(company()?.size || '')"
@@ -199,8 +199,8 @@
 
                 @if (company()?.active_jobs_count !== undefined) {
                   <div class="flex justify-between items-center py-2">
-                    <span class="text-sm text-aman-text-secondary dark:text-aman-text-secondary-dark">Active Jobs</span>
-                    <span class="text-sm font-medium text-aman-text-primary dark:text-aman-text-primary-dark">{{ company()?.active_jobs_count }} jobs</span>
+                    <span class="text-sm text-aman-text-secondary dark:text-aman-text-secondary-dark">{{ 'company_detail.active_jobs_label' | translate }}</span>
+                    <span class="text-sm font-medium text-aman-text-primary dark:text-aman-text-primary-dark">{{ company()?.active_jobs_count }} {{ 'company_detail.jobs' | translate }}</span>
                   </div>
                 }
               </div>
@@ -209,12 +209,12 @@
             <!-- Quick Actions Card -->
             <div class="bg-aman-surface dark:bg-aman-surface-dark rounded-lg shadow-sm border border-aman-border dark:border-aman-border-dark">
               <div class="px-6 py-4 border-b border-aman-border dark:border-aman-border-dark">
-                <h3 class="text-lg font-semibold text-aman-text-primary dark:text-aman-text-primary-dark">Quick Actions</h3>
+                <h3 class="text-lg font-semibold text-aman-text-primary dark:text-aman-text-primary-dark">{{ 'company_detail.quick_actions' | translate }}</h3>
               </div>
               <div class="p-6 space-y-3">
                 <button 
                   pButton 
-                  label="View All Jobs" 
+                  [label]="'company_detail.view_all_jobs' | translate" 
                   icon="pi pi-briefcase"
                   [outlined]="true"
                   [routerLink]="['/jobs']"
@@ -224,7 +224,7 @@
                 
                 <button 
                   pButton 
-                  label="Browse Companies" 
+                  [label]="'company_detail.browse_companies' | translate" 
                   icon="pi pi-building"
                   [outlined]="true"
                   (click)="goBack()"
@@ -243,22 +243,21 @@
           <div class="w-16 h-16 bg-red-100 rounded-lg flex items-center justify-center mx-auto mb-6">
             <i class="pi pi-exclamation-triangle text-2xl text-red-500"></i>
           </div>
-          <h2 class="text-2xl font-bold text-aman-text-primary dark:text-aman-text-primary-dark mb-4">Company Not Found</h2>
+          <h2 class="text-2xl font-bold text-aman-text-primary dark:text-aman-text-primary-dark mb-4">{{ 'company_detail.company_not_found' | translate }}</h2>
           <p class="text-aman-text-secondary dark:text-aman-text-secondary-dark mb-8 leading-relaxed">
-            The company you're looking for doesn't exist or has been removed. 
-            Don't worry, there are plenty of other companies to explore!
+            {{ 'company_detail.company_not_found_message' | translate }}
           </p>
           <div class="flex flex-col sm:flex-row gap-4 justify-center">
             <button 
               pButton 
-              label="Back to Companies" 
+              [label]="'company_detail.back_to_companies_btn' | translate" 
               icon="pi pi-arrow-left"
               (click)="goBack()"
               class="bg-aman-accent hover:bg-aman-accent-hover dark:hover:bg-aman-accent-hoverDark border-0 text-white font-semibold px-8 py-3 rounded-lg transition-all duration-200">
             </button>
             <button 
               pButton 
-              label="Browse All Jobs" 
+              [label]="'company_detail.browse_all_jobs' | translate" 
               icon="pi pi-search"
               [routerLink]="['/jobs']"
               [outlined]="true"

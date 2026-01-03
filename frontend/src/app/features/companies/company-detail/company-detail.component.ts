@@ -17,6 +17,7 @@ import { CompanyService } from '../../../core/services/company.service';
 import { AuthService } from '../../../core/services/auth.service';
 import { Company, Job } from '../../../core/models';
 import { FormattingUtil } from '../../../core/utils/formatting.util';
+import { TranslateModule, TranslateService } from '@ngx-translate/core';
 
 @Component({
   selector: 'app-company-detail',
@@ -34,7 +35,8 @@ import { FormattingUtil } from '../../../core/utils/formatting.util';
     PaginatorModule,
     HeaderComponent,
     FooterComponent,
-    JobCardComponent
+    JobCardComponent,
+    TranslateModule
   ],
   providers: [MessageService],
   templateUrl: './company-detail.component.html',
@@ -46,6 +48,7 @@ export class CompanyDetailComponent implements OnInit {
   private companyService = inject(CompanyService);
   private authService = inject(AuthService);
   private messageService = inject(MessageService);
+  private translateService = inject(TranslateService);
 
   company = signal<Company | null>(null);
   jobs = signal<Job[]>([]);
@@ -84,8 +87,8 @@ export class CompanyDetailComponent implements OnInit {
         this.isLoadingCompany.set(false);
         this.messageService.add({
           severity: 'error',
-          summary: 'Error',
-          detail: 'Failed to load company details'
+          summary: this.translateService.instant('company_detail.error'),
+          detail: this.translateService.instant('company_detail.failed_load_company')
         });
       }
     });

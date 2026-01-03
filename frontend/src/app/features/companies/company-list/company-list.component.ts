@@ -13,6 +13,7 @@ import { FooterComponent } from '../../../shared/components/footer/footer.compon
 import { CompanyService } from '../../../core/services/company.service';
 import { Company } from '../../../core/models';
 import { FormattingUtil } from '../../../core/utils/formatting.util';
+import { TranslateModule, TranslateService } from '@ngx-translate/core';
 
 @Component({
   selector: 'app-company-list',
@@ -28,6 +29,7 @@ import { FormattingUtil } from '../../../core/utils/formatting.util';
     PaginatorModule,
     SkeletonModule,
     TagModule,
+    TranslateModule,
     HeaderComponent,
     FooterComponent
   ],
@@ -39,6 +41,7 @@ export class CompanyListComponent implements OnInit {
   private companyService = inject(CompanyService);
   private route = inject(ActivatedRoute);
   private router = inject(Router);
+  private translateService = inject(TranslateService);
 
   filterForm: FormGroup;
   companies = signal<Company[]>([]);

@@ -667,6 +667,73 @@ export const EN_TRANSLATIONS = {
     error: 'Error',
     failed_load_job: 'Failed to load job details',
   },
+  companies: {
+    // Filter Section
+    search_companies: 'Search Companies',
+    find_next_employer: 'Find your next employer',
+    company_name_or_industry: 'Company Name or Industry',
+    search_companies_placeholder: 'Search companies...',
+    search_companies_btn: 'Search Companies',
+    clear_all: 'Clear All',
+    
+    // Results Section
+    browse_companies: 'Browse Companies',
+    showing_companies: 'Showing {{count}} of {{total}} companies',
+    
+    // Company Card
+    view_company: 'View Company',
+    job: 'Job',
+    jobs: 'Jobs',
+    
+    // Empty State
+    no_companies_found: 'No companies found',
+    no_companies_matching_search: "We couldn't find any companies matching your search.",
+    no_companies_available: 'There are no companies available at the moment.',
+    clear_search: 'Clear Search',
+    try_removing_search: 'Try removing your search to see more results',
+    refresh: 'Refresh',
+  },
+  company_detail: {
+    // Header
+    back_to_companies: 'Back to Companies',
+    active_job: 'Active Job',
+    active_jobs: 'Active Jobs',
+    
+    // Sections
+    about_company: 'About {{companyName}}',
+    open_positions: 'Open Positions',
+    company_information: 'Company Information',
+    quick_actions: 'Quick Actions',
+    
+    // Company Info Fields
+    location: 'Location',
+    industry: 'Industry',
+    company_size: 'Company Size',
+    active_jobs_label: 'Active Jobs',
+    jobs: 'jobs',
+    
+    // About Section
+    no_description_available: 'No description available',
+    
+    // Jobs Section
+    no_open_positions: 'No Open Positions',
+    no_active_jobs_message: "{{companyName}} doesn't have any active job postings at the moment.",
+    browse_other_companies: 'Browse Other Companies',
+    
+    // Quick Actions
+    view_all_jobs: 'View All Jobs',
+    browse_companies: 'Browse Companies',
+    
+    // Error State
+    company_not_found: 'Company Not Found',
+    company_not_found_message: "The company you're looking for doesn't exist or has been removed. Don't worry, there are plenty of other companies to explore!",
+    back_to_companies_btn: 'Back to Companies',
+    browse_all_jobs: 'Browse All Jobs',
+    
+    // Error Messages
+    error: 'Error',
+    failed_load_company: 'Failed to load company details',
+  },
   footer: {
     description:
       'Connect talented professionals with their dream careers. Your trusted partner in job search and recruitment.',
