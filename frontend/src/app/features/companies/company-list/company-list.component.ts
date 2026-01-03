@@ -11,6 +11,7 @@ import { TagModule } from 'primeng/tag';
 import { HeaderComponent } from '../../../shared/components/header/header.component';
 import { FooterComponent } from '../../../shared/components/footer/footer.component';
 import { CompanyService } from '../../../core/services/company.service';
+import { LanguageService } from '../../../core/services/language.service';
 import { Company } from '../../../core/models';
 import { FormattingUtil } from '../../../core/utils/formatting.util';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
@@ -42,6 +43,7 @@ export class CompanyListComponent implements OnInit {
   private route = inject(ActivatedRoute);
   private router = inject(Router);
   private translateService = inject(TranslateService);
+  private languageService = inject(LanguageService);
 
   filterForm: FormGroup;
   companies = signal<Company[]>([]);
@@ -146,7 +148,7 @@ export class CompanyListComponent implements OnInit {
   }
 
   onViewCompany(company: Company): void {
-    this.router.navigate(['/companies', company.id]);
+    this.router.navigate([this.languageService.getRouteWithLanguage(`/companies/${company.id}`)]);
   }
 
   hasActiveFilters(): boolean {

@@ -734,6 +734,69 @@ export const EN_TRANSLATIONS = {
     error: 'Error',
     failed_load_company: 'Failed to load company details',
   },
+  worker_applications: {
+    // Page Header
+    my_applications: 'My Applications',
+    track_manage_applications: 'Track and manage your job applications',
+    
+    // Filters
+    all_applications: 'All Applications',
+    applied: 'Applied',
+    under_review: 'Under Review',
+    cancelled: 'Cancelled',
+    show: 'Show:',
+    
+    // Status Labels
+    status_applied: 'Applied',
+    status_under_review: 'Under Review',
+    status_cancelled: 'Cancelled',
+    
+    // Application Card
+    your_cover_letter: 'Your Cover Letter:',
+    show_less: 'Show less',
+    read_more: 'Read more',
+    applied_date: 'Applied',
+    updated: 'Updated',
+    view_job: 'View Job',
+    withdraw: 'Withdraw',
+    withdrawing: 'Withdrawing...',
+    
+    // Withdraw Modal
+    withdraw_application: 'Withdraw Application',
+    withdraw_confirmation: 'Are you sure you want to withdraw your application for <strong>{{jobTitle}}</strong>? This action cannot be undone.',
+    yes_withdraw: 'Yes, Withdraw',
+    cancel: 'Cancel',
+    
+    // Empty State
+    no_applications_found: 'No applications found',
+    no_applications_with_status: 'No applications with this status.',
+    no_applications_yet: "You haven't applied to any jobs yet.",
+    browse_jobs: 'Browse Jobs',
+    
+    // Pagination
+    showing_applications: 'Showing {{start}} to {{end}} of {{total}} applications',
+    previous: 'Previous',
+    next: 'Next',
+    
+    // Salary
+    from_salary: 'From ${{amount}}',
+    up_to_salary: 'Up to ${{amount}}',
+    salary_range: '${{min}} - ${{max}}',
+    salary_not_specified: 'Salary not specified',
+    
+    // Date Formatting
+    just_now: 'just now',
+    minutes_ago: '{{count}} minutes ago',
+    hours_ago: '{{count}} hours ago',
+    hour_ago: '1 hour ago',
+    yesterday: 'yesterday',
+    days_ago: '{{count}} days ago',
+    day_ago: '1 day ago',
+    weeks_ago: '{{count}} weeks ago',
+    week_ago: '1 week ago',
+    months_ago: '{{count}} months ago',
+    month_ago: '1 month ago',
+  },
   footer: {
     description:
       'Connect talented professionals with their dream careers. Your trusted partner in job search and recruitment.',

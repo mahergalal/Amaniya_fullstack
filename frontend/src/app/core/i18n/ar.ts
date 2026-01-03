@@ -740,6 +740,70 @@ export const AR_TRANSLATIONS = {
     error: 'خطأ',
     failed_load_company: 'فشل تحميل تفاصيل الشركة',
   },
+  worker_applications: {
+    // Page Header
+    my_applications: 'طلباتي',
+    track_manage_applications: 'تتبع وإدارة طلبات الوظائف الخاصة بك',
+
+    // Filters
+    all_applications: 'جميع الطلبات',
+    applied: 'تم التقديم',
+    under_review: 'قيد المراجعة',
+    cancelled: 'ملغاة',
+    show: 'عرض:',
+
+    // Status Labels
+    status_applied: 'تم التقديم',
+    status_under_review: 'قيد المراجعة',
+    status_cancelled: 'ملغاة',
+
+    // Application Card
+    your_cover_letter: 'خطاب التقديم الخاص بك:',
+    show_less: 'عرض أقل',
+    read_more: 'اقرأ المزيد',
+    applied_date: 'تم التقديم',
+    updated: 'تم التحديث',
+    view_job: 'عرض الوظيفة',
+    withdraw: 'سحب',
+    withdrawing: 'جاري السحب...',
+
+    // Withdraw Modal
+    withdraw_application: 'سحب الطلب',
+    withdraw_confirmation:
+      'هل أنت متأكد أنك تريد سحب طلبك على <strong>{{jobTitle}}</strong>؟ لا يمكن التراجع عن هذا الإجراء.',
+    yes_withdraw: 'نعم، سحب',
+    cancel: 'إلغاء',
+
+    // Empty State
+    no_applications_found: 'لم يتم العثور على طلبات',
+    no_applications_with_status: 'لا توجد طلبات بهذه الحالة.',
+    no_applications_yet: 'لم تتقدم على أي وظائف بعد.',
+    browse_jobs: 'تصفح الوظائف',
+
+    // Pagination
+    showing_applications: 'عرض {{start}} إلى {{end}} من {{total}} طلب',
+    previous: 'السابق',
+    next: 'التالي',
+
+    // Salary
+    from_salary: 'من ${{amount}}',
+    up_to_salary: 'حتى ${{amount}}',
+    salary_range: '${{min}} - ${{max}}',
+    salary_not_specified: 'الراتب غير محدد',
+
+    // Date Formatting
+    just_now: 'الآن',
+    minutes_ago: 'منذ {{count}} دقيقة',
+    hours_ago: 'منذ {{count}} ساعة',
+    hour_ago: 'منذ ساعة واحدة',
+    yesterday: 'أمس',
+    days_ago: 'منذ {{count}} يوم',
+    day_ago: 'منذ يوم واحد',
+    weeks_ago: 'منذ {{count}} أسبوع',
+    week_ago: 'منذ أسبوع واحد',
+    months_ago: 'منذ {{count}} شهر',
+    month_ago: 'منذ شهر واحد',
+  },
   footer: {
     description:
       'نربط المهنيين الموهوبين بوظائف أحلامهم. شريكك الموثوق في البحث عن الوظائف والتوظيف.',

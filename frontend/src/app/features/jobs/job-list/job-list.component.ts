@@ -22,6 +22,7 @@ import { FooterComponent } from '../../../shared/components/footer/footer.compon
 import { JobService } from '../../../core/services/job.service';
 import { ApplicationService } from '../../../core/services/application.service';
 import { AuthService } from '../../../core/services/auth.service';
+import { LanguageService } from '../../../core/services/language.service';
 import { Job, JobType, JobsApiResponse, JobCategory, JobCategoryOptions, PopularJobCategories } from '../../../core/models';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 
@@ -63,6 +64,7 @@ export class JobListComponent implements OnInit, OnDestroy {
   private router = inject(Router);
   private messageService = inject(MessageService);
   private translateService = inject(TranslateService);
+  private languageService = inject(LanguageService);
 
   // For cleanup
   private destroy$ = new Subject<void>();
@@ -464,7 +466,7 @@ export class JobListComponent implements OnInit, OnDestroy {
     }
     
     if (!this.isAuthenticated()) {
-      this.router.navigate(['/auth/login']);
+      this.router.navigate([this.languageService.getRouteWithLanguage('/auth/login')]);
       return;
     }
     
@@ -533,7 +535,7 @@ export class JobListComponent implements OnInit, OnDestroy {
     });
     
     event.stopPropagation();
-    this.router.navigate(['/jobs', job.id]);
+    this.router.navigate([this.languageService.getRouteWithLanguage(`/jobs/${job.id}`)]);
   }
 
   onViewJob(job: Job, event?: Event): void {
@@ -546,7 +548,7 @@ export class JobListComponent implements OnInit, OnDestroy {
     if (event) {
       event.stopPropagation();
     }
-    this.router.navigate(['/jobs', job.id]);
+    this.router.navigate([this.languageService.getRouteWithLanguage(`/jobs/${job.id}`)]);
   }
 
   updateActiveFilters(): void {

@@ -73,7 +73,7 @@
                 <!-- Company Link -->
                 @if (job()?.company) {
                   <a 
-                    [routerLink]="['/companies', job()?.company?.id]"
+                    [routerLink]="getCompanyDetailRoute(job()?.company?.id)"
                     class="text-lg text-aman-accent hover:text-aman-accent-hover dark:hover:text-aman-accent-hoverDark mb-4 inline-flex items-center font-medium transition-colors duration-200">
                     {{ job()?.company?.name }}
                     <i class="pi pi-external-link ml-2 text-sm"></i>
@@ -274,7 +274,7 @@
                     icon="pi pi-arrow-right"
                     iconPos="right"
                     [outlined]="true"
-                    [routerLink]="['/companies', job()?.company?.id]"
+                    [routerLink]="getCompanyDetailRoute(job()?.company?.id)"
                     class="w-full text-aman-accent border-aman-accent hover:bg-aman-accent hover:text-white font-medium py-2 rounded-lg transition-all duration-200">
                   </button>
                 </div>
@@ -308,7 +308,7 @@
               pButton 
               [label]="'job_detail.browse_all_jobs' | translate" 
               icon="pi pi-search"
-              [routerLink]="['/jobs']"
+              [routerLink]="getRouteWithLanguage('/jobs')"
               [outlined]="true"
               class="border border-aman-accent text-aman-accent hover:bg-aman-accent hover:text-white font-semibold px-8 py-3 rounded-lg transition-all duration-200">
             </button>

@@ -217,7 +217,7 @@
                   [label]="'company_detail.view_all_jobs' | translate" 
                   icon="pi pi-briefcase"
                   [outlined]="true"
-                  [routerLink]="['/jobs']"
+                  [routerLink]="getRouteWithLanguage('/jobs')"
                   [queryParams]="{search: company()?.name}"
                   class="w-full text-aman-accent border-aman-accent hover:bg-aman-accent hover:text-white font-medium py-2 rounded-lg transition-all duration-200">
                 </button>
@@ -259,7 +259,7 @@
               pButton 
               [label]="'company_detail.browse_all_jobs' | translate" 
               icon="pi pi-search"
-              [routerLink]="['/jobs']"
+              [routerLink]="getRouteWithLanguage('/jobs')"
               [outlined]="true"
               class="border border-aman-accent text-aman-accent hover:bg-aman-accent hover:text-white font-semibold px-8 py-3 rounded-lg transition-all duration-200">
             </button>

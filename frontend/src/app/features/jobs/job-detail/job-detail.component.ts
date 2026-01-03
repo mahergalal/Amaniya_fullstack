@@ -18,6 +18,7 @@ import { FooterComponent } from '../../../shared/components/footer/footer.compon
 import { JobService } from '../../../core/services/job.service';
 import { ApplicationService } from '../../../core/services/application.service';
 import { AuthService } from '../../../core/services/auth.service';
+import { LanguageService } from '../../../core/services/language.service';
 import { Job, JobType } from '../../../core/models';
 import { FormattingUtil } from '../../../core/utils/formatting.util';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
@@ -56,6 +57,7 @@ export class JobDetailComponent implements OnInit {
   private authService = inject(AuthService);
   private messageService = inject(MessageService);
   private translateService = inject(TranslateService);
+  protected languageService = inject(LanguageService);
 
   job = signal<Job | null>(null);
   isLoading = signal<boolean>(false);
@@ -296,7 +298,22 @@ export class JobDetailComponent implements OnInit {
   }
 
   goBack(): void {
-    this.router.navigate(['/jobs']);
+    this.router.navigate([this.languageService.getRouteWithLanguage('/jobs')]);
+  }
+
+  /**
+   * Get route with language prefix
+   */
+  getRouteWithLanguage(route: string): string {
+    return this.languageService.getRouteWithLanguage(route);
+  }
+
+  /**
+   * Get company detail route with language prefix
+   */
+  getCompanyDetailRoute(companyId: number | undefined): string {
+    if (!companyId) return this.languageService.getRouteWithLanguage('/companies');
+    return this.languageService.getRouteWithLanguage(`/companies/${companyId}`);
   }
 
   incrementViewCount(jobId: number): void {

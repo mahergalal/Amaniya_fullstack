@@ -4,8 +4,8 @@
   <div class="container mx-auto px-4 max-w-7xl">
     <!-- Page Header -->
     <div class="mb-8">
-      <h1 class="text-3xl font-bold text-gray-900 mb-2">My Applications</h1>
-      <p class="text-gray-600">Track and manage your job applications</p>
+      <h1 class="text-3xl font-bold text-gray-900 mb-2">{{ 'worker_applications.my_applications' | translate }}</h1>
+      <p class="text-gray-600">{{ 'worker_applications.track_manage_applications' | translate }}</p>
     </div>
 
     <!-- Filters and Stats -->
@@ -18,7 +18,7 @@
             [class]="getFilterButtonClass(null)"
             class="px-4 py-2 rounded-lg text-sm font-medium transition-colors"
           >
-            All Applications
+            {{ 'worker_applications.all_applications' | translate }}
             <span class="ml-1.5 bg-white bg-opacity-30 px-2 py-0.5 rounded-full text-xs">
               {{ totalApplications }}
             </span>
@@ -28,27 +28,27 @@
             [class]="getFilterButtonClass('applied')"
             class="px-4 py-2 rounded-lg text-sm font-medium transition-colors"
           >
-            Applied
+            {{ 'worker_applications.applied' | translate }}
           </button>
           <button
             (click)="filterByStatus('under_review')"
             [class]="getFilterButtonClass('under_review')"
             class="px-4 py-2 rounded-lg text-sm font-medium transition-colors"
           >
-            Under Review
+            {{ 'worker_applications.under_review' | translate }}
           </button>
           <button
             (click)="filterByStatus('rejected')"
             [class]="getFilterButtonClass('rejected')"
             class="px-4 py-2 rounded-lg text-sm font-medium transition-colors"
           >
-            Cancelled
+            {{ 'worker_applications.cancelled' | translate }}
           </button>
         </div>
 
         <!-- Per Page Selector -->
         <div class="flex items-center gap-2">
-          <label for="perPage" class="text-sm text-gray-600">Show:</label>
+          <label for="perPage" class="text-sm text-gray-600">{{ 'worker_applications.show' | translate }}</label>
           <select
             id="perPage"
             [(ngModel)]="perPage"
@@ -86,18 +86,18 @@
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" 
                 d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
         </svg>
-        <h3 class="text-xl font-semibold text-gray-900 mb-2">No applications found</h3>
+        <h3 class="text-xl font-semibold text-gray-900 mb-2">{{ 'worker_applications.no_applications_found' | translate }}</h3>
         <p class="text-gray-600 mb-6">
-          {{ selectedStatus ? 'No applications with this status.' : 'You haven\'t applied to any jobs yet.' }}
+          {{ selectedStatus ? ('worker_applications.no_applications_with_status' | translate) : ('worker_applications.no_applications_yet' | translate) }}
         </p>
         <a 
-          routerLink="/jobs"
+          [routerLink]="getRouteWithLanguage('/jobs')"
           class="inline-flex items-center px-6 py-3 bg-blue-600 text-white font-medium rounded-lg hover:bg-blue-700 transition-colors"
         >
           <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
           </svg>
-          Browse Jobs
+          {{ 'worker_applications.browse_jobs' | translate }}
         </a>
       </div>
     </div>
@@ -262,13 +262,13 @@
 
           <!-- Cover Letter Preview -->
           <div *ngIf="application.cover_letter" class="bg-gray-50 rounded-lg p-4 mb-4">
-            <p class="text-sm text-gray-600 font-medium mb-2">Your Cover Letter:</p>
+                <p class="text-sm text-gray-600 font-medium mb-2">{{ 'worker_applications.your_cover_letter' | translate }}</p>
             <p class="text-sm text-gray-700 line-clamp-3">{{ application.cover_letter }}</p>
             <button 
               (click)="toggleCoverLetter(application.id)"
               class="text-blue-600 hover:text-blue-700 text-sm font-medium mt-2"
             >
-              {{ expandedCoverLetters.has(application.id) ? 'Show less' : 'Read more' }}
+              {{ expandedCoverLetters.has(application.id) ? ('worker_applications.show_less' | translate) : ('worker_applications.read_more' | translate) }}
             </button>
             <div *ngIf="expandedCoverLetters.has(application.id)" class="mt-2 text-sm text-gray-700 whitespace-pre-wrap">
               {{ application.cover_letter }}
@@ -282,23 +282,23 @@
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" 
                       d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
               </svg>
-              Applied {{ formatDate(application.created_at) }}
+              {{ 'worker_applications.applied' | translate }} {{ formatDate(application.created_at) }}
               <span *ngIf="application.created_at !== application.updated_at" class="ml-3">
                 <span class="text-gray-400">•</span>
-                <span class="ml-3">Updated {{ formatDate(application.updated_at) }}</span>
+                <span class="ml-3">{{ 'worker_applications.updated' | translate }} {{ formatDate(application.updated_at) }}</span>
               </span>
             </div>
             
             <div class="flex gap-2">
               <a
-                [routerLink]="['/jobs', application.job_id]"
+                [routerLink]="getJobDetailRoute(application.job_id)"
                 class="inline-flex items-center px-4 py-2 border border-gray-300 rounded-lg text-sm font-medium text-gray-700 bg-white hover:bg-gray-50 transition-colors"
               >
                 <svg class="w-4 h-4 mr-1.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
                   <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
                 </svg>
-                View Job
+                {{ 'worker_applications.view_job' | translate }}
               </a>
               
               <button
@@ -314,7 +314,7 @@
                   <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
                   <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
                 </svg>
-                {{ withdrawingId === application.id ? 'Withdrawing...' : 'Withdraw' }}
+                {{ withdrawingId === application.id ? ('worker_applications.withdrawing' | translate) : ('worker_applications.withdraw' | translate) }}
               </button>
             </div>
           </div>
@@ -325,7 +325,7 @@
     <!-- Pagination -->
     <div *ngIf="!isLoading && totalPages > 1" class="mt-8 flex flex-col sm:flex-row items-center justify-between gap-4">
       <div class="text-sm text-gray-600">
-        Showing {{ (currentPage - 1) * perPage + 1 }} to {{ Math.min(currentPage * perPage, totalApplications) }} of {{ totalApplications }} applications
+        {{ 'worker_applications.showing_applications' | translate: {start: (currentPage - 1) * perPage + 1, end: Math.min(currentPage * perPage, totalApplications), total: totalApplications} }}
       </div>
       
       <div class="flex gap-2">
@@ -334,7 +334,7 @@
           [disabled]="currentPage === 1"
           class="px-4 py-2 border border-gray-300 rounded-lg text-sm font-medium text-gray-700 bg-white hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
         >
-          Previous
+          {{ 'worker_applications.previous' | translate }}
         </button>
         
         <div class="flex gap-1">
@@ -357,7 +357,7 @@
           [disabled]="currentPage === totalPages"
           class="px-4 py-2 border border-gray-300 rounded-lg text-sm font-medium text-gray-700 bg-white hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
         >
-          Next
+          {{ 'worker_applications.next' | translate }}
         </button>
       </div>
     </div>
@@ -373,11 +373,10 @@
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
         </svg>
       </div>
-      <h3 class="text-lg font-semibold text-gray-900">Withdraw Application</h3>
+      <h3 class="text-lg font-semibold text-gray-900">{{ 'worker_applications.withdraw_application' | translate }}</h3>
     </div>
     
-    <p class="text-gray-600 mb-6">
-      Are you sure you want to withdraw your application for <strong>{{ applicationToWithdraw?.job?.title }}</strong>? This action cannot be undone.
+    <p class="text-gray-600 mb-6" [innerHTML]="'worker_applications.withdraw_confirmation' | translate: {jobTitle: applicationToWithdraw?.job?.title}">
     </p>
     
     <div class="flex gap-3 justify-end">
@@ -385,13 +384,13 @@
         (click)="cancelWithdraw()"
         class="px-4 py-2 border border-gray-300 rounded-lg text-sm font-medium text-gray-700 bg-white hover:bg-gray-50 transition-colors"
       >
-        Cancel
+        {{ 'worker_applications.cancel' | translate }}
       </button>
       <button
         (click)="withdrawApplication()"
         class="px-4 py-2 bg-red-600 text-white rounded-lg text-sm font-medium hover:bg-red-700 transition-colors"
       >
-        Yes, Withdraw
+        {{ 'worker_applications.yes_withdraw' | translate }}
       </button>
     </div>
   </div>

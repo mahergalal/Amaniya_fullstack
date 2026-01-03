@@ -6,8 +6,10 @@ import { HeaderComponent } from '../../../shared/components/header/header.compon
 import { FooterComponent } from '../../../shared/components/footer/footer.component';
 import { ApplicationService } from '../../../core/services/application.service';
 import { AuthService } from '../../../core/services/auth.service';
+import { LanguageService } from '../../../core/services/language.service';
 import { Application, ApplicationStatus } from '../../../core/models/application.model';
 import { Job, JobType } from '../../../core/models/job.model';
+import { TranslateModule, TranslateService } from '@ngx-translate/core';
 
 @Component({
   selector: 'app-worker-applications',
@@ -16,6 +18,7 @@ import { Job, JobType } from '../../../core/models/job.model';
     CommonModule, 
     RouterLink, 
     FormsModule,
+    TranslateModule,
     HeaderComponent, 
     FooterComponent
   ],
@@ -25,6 +28,8 @@ import { Job, JobType } from '../../../core/models/job.model';
 export class WorkerApplicationsComponent implements OnInit {
   private applicationService = inject(ApplicationService);
   private authService = inject(AuthService);
+  private translateService = inject(TranslateService);
+  protected languageService = inject(LanguageService);
 
   // Data
   applications: Application[] = [];
@@ -197,13 +202,13 @@ export class WorkerApplicationsComponent implements OnInit {
   formatStatus(status: ApplicationStatus): string {
     switch (status) {
       case ApplicationStatus.APPLIED:
-        return 'Applied';
+        return this.translateService.instant('worker_applications.status_applied');
       case ApplicationStatus.UNDER_REVIEW:
-        return 'Under Review';
+        return this.translateService.instant('worker_applications.status_under_review');
       case ApplicationStatus.ACCEPTED:
-        return 'Accepted';
+        return this.translateService.instant('worker_applications.status_applied'); // Using applied for accepted
       case ApplicationStatus.REJECTED:
-        return 'Cancelled'; // Display as "Cancelled" in UI for better UX
+        return this.translateService.instant('worker_applications.status_cancelled');
       default:
         return status;
     }
@@ -218,19 +223,19 @@ export class WorkerApplicationsComponent implements OnInit {
     switch (type) {
       case JobType.FULL_TIME:
       case 'full_time':
-        return 'Full Time';
+        return this.translateService.instant('jobs.full_time');
       case JobType.PART_TIME:
       case 'part_time':
-        return 'Part Time';
+        return this.translateService.instant('jobs.part_time');
       case JobType.CONTRACT:
       case 'contract':
-        return 'Contract';
+        return this.translateService.instant('jobs.contract');
       case JobType.FREELANCE:
       case 'freelance':
-        return 'Freelance';
+        return this.translateService.instant('jobs.freelance');
       case JobType.INTERNSHIP:
       case 'internship':
-        return 'Internship';
+        return this.translateService.instant('jobs.internship');
       default:
         return type.toString();
     }
@@ -246,14 +251,21 @@ export class WorkerApplicationsComponent implements OnInit {
     const max = job.salary_max;
 
     if (min && max) {
-      return `$${this.formatNumber(min)} - $${this.formatNumber(max)}`;
+      return this.translateService.instant('worker_applications.salary_range', {
+        min: this.formatNumber(min),
+        max: this.formatNumber(max)
+      });
     } else if (min) {
-      return `From $${this.formatNumber(min)}`;
+      return this.translateService.instant('worker_applications.from_salary', {
+        amount: this.formatNumber(min)
+      });
     } else if (max) {
-      return `Up to $${this.formatNumber(max)}`;
+      return this.translateService.instant('worker_applications.up_to_salary', {
+        amount: this.formatNumber(max)
+      });
     }
     
-    return 'Salary not specified';
+    return this.translateService.instant('worker_applications.salary_not_specified');
   }
 
   /**
@@ -361,6 +373,20 @@ export class WorkerApplicationsComponent implements OnInit {
   cancelWithdraw(): void {
     this.applicationToWithdraw = null;
     this.showWithdrawModal = false;
+  }
+
+  /**
+   * Get route with language prefix
+   */
+  getRouteWithLanguage(route: string): string {
+    return this.languageService.getRouteWithLanguage(route);
+  }
+
+  /**
+   * Get job detail route with language prefix
+   */
+  getJobDetailRoute(jobId: number): string {
+    return this.languageService.getRouteWithLanguage(`/jobs/${jobId}`);
   }
 
   /**

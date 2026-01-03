@@ -15,6 +15,7 @@ import { FooterComponent } from '../../../shared/components/footer/footer.compon
 import { JobCardComponent } from '../../../shared/components/job-card/job-card.component';
 import { CompanyService } from '../../../core/services/company.service';
 import { AuthService } from '../../../core/services/auth.service';
+import { LanguageService } from '../../../core/services/language.service';
 import { Company, Job } from '../../../core/models';
 import { FormattingUtil } from '../../../core/utils/formatting.util';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
@@ -49,6 +50,7 @@ export class CompanyDetailComponent implements OnInit {
   private authService = inject(AuthService);
   private messageService = inject(MessageService);
   private translateService = inject(TranslateService);
+  protected languageService = inject(LanguageService);
 
   company = signal<Company | null>(null);
   jobs = signal<Job[]>([]);
@@ -174,6 +176,13 @@ export class CompanyDetailComponent implements OnInit {
 
   formatIndustry(industry: string | undefined): string {
     return FormattingUtil.formatIndustry(industry);
+  }
+
+  /**
+   * Get route with language prefix
+   */
+  getRouteWithLanguage(route: string): string {
+    return this.languageService.getRouteWithLanguage(route);
   }
 }
 
