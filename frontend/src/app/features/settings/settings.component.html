@@ -7,22 +7,21 @@
   <section class="settings-hero card-aman">
     <div class="hero-content">
       <div>
-        <h1>Account Settings</h1>
+        <h1>{{ 'settings.page_title' | translate }}</h1>
         <p>
-          Personalise Amaniya to match how you work, keep your account secure, and control which
-          updates reach your inbox.
+          {{ 'settings.page_description' | translate }}
         </p>
       </div>
       <div class="hero-highlights">
         <div class="hero-pill">
           <i class="pi pi-user"></i>
-          <span>{{ currentUser()?.name || 'Your profile' }}</span>
+          <span>{{ currentUser()?.name || ('settings.your_profile' | translate) }}</span>
         </div>
         <div class="hero-pill">
           <i class="pi pi-briefcase"></i>
           <span>{{ accountRoleLabel() }}</span>
         </div>
-        <div class="hero-pill status" [class.status-active]="accountStatusLabel() === 'Active'">
+        <div class="hero-pill status" [class.status-active]="accountStatusLabel() === translateService.instant('settings.status_active')">
           <i class="pi pi-check-circle"></i>
           <span>{{ accountStatusLabel() }}</span>
         </div>
@@ -31,7 +30,7 @@
     @if (lastLoginDisplay()) {
       <div class="hero-meta">
         <i class="pi pi-clock"></i>
-        <span>Last sign-in: {{ lastLoginDisplay() }}</span>
+        <span>{{ 'settings.last_sign_in' | translate }} {{ lastLoginDisplay() }}</span>
       </div>
     }
   </section>
@@ -41,67 +40,67 @@
       <section class="settings-card card-aman">
         <div class="card-header">
           <div>
-            <h2>Change password</h2>
-            <p>Use a strong password that you do not reuse on other platforms.</p>
+            <h2>{{ 'settings.change_password' | translate }}</h2>
+            <p>{{ 'settings.change_password_description' | translate }}</p>
           </div>
           <i class="pi pi-shield"></i>
         </div>
 
         <form [formGroup]="changePasswordForm" (ngSubmit)="submitChangePassword()" class="form-grid">
           <div class="form-field">
-            <label for="currentPassword">Current password</label>
+            <label for="currentPassword">{{ 'settings.current_password' | translate }}</label>
             <p-password
               id="currentPassword"
               formControlName="current_password"
               [feedback]="false"
               [toggleMask]="true"
-              placeholder="Enter your current password"
+              [placeholder]="'settings.current_password_placeholder' | translate"
               [inputStyleClass]="'w-full'"
               styleClass="w-full"
             ></p-password>
             @if (changePasswordForm.get('current_password')?.invalid && changePasswordForm.get('current_password')?.touched) {
-              <small class="error">Your current password is required.</small>
+              <small class="error">{{ 'settings.current_password_required' | translate }}</small>
             }
           </div>
 
           <div class="form-field">
-            <label for="newPassword">New password</label>
+            <label for="newPassword">{{ 'settings.new_password' | translate }}</label>
             <p-password
               id="newPassword"
               formControlName="new_password"
               [feedback]="true"
               [toggleMask]="true"
-              placeholder="Create a new password"
+              [placeholder]="'settings.new_password_placeholder' | translate"
               [inputStyleClass]="'w-full'"
               styleClass="w-full"
             ></p-password>
             @if (changePasswordForm.get('new_password')?.hasError('minlength') && changePasswordForm.get('new_password')?.touched) {
-              <small class="error">Use at least 8 characters.</small>
+              <small class="error">{{ 'settings.new_password_minlength' | translate }}</small>
             }
           </div>
 
           <div class="form-field">
-            <label for="confirmPassword">Confirm new password</label>
+            <label for="confirmPassword">{{ 'settings.confirm_password' | translate }}</label>
             <p-password
               id="confirmPassword"
               formControlName="new_password_confirmation"
               [feedback]="false"
               [toggleMask]="true"
-              placeholder="Confirm your new password"
+              [placeholder]="'settings.confirm_password_placeholder' | translate"
               [inputStyleClass]="'w-full'"
               styleClass="w-full"
             ></p-password>
             @if (passwordsMismatch && changePasswordForm.get('new_password_confirmation')?.touched) {
-              <small class="error">Passwords do not match.</small>
+              <small class="error">{{ 'settings.passwords_mismatch' | translate }}</small>
             }
           </div>
 
           <div class="password-tips">
-            <h3>Password tips</h3>
+            <h3>{{ 'settings.password_tips' | translate }}</h3>
             <ul>
-              <li><i class="pi pi-lock"></i>Mix upper & lower case characters</li>
-              <li><i class="pi pi-hashtag"></i>Include numbers and special symbols</li>
-              <li><i class="pi pi-refresh"></i>Rotate credentials every 90 days</li>
+              <li><i class="pi pi-lock"></i>{{ 'settings.password_tip_1' | translate }}</li>
+              <li><i class="pi pi-hashtag"></i>{{ 'settings.password_tip_2' | translate }}</li>
+              <li><i class="pi pi-refresh"></i>{{ 'settings.password_tip_3' | translate }}</li>
             </ul>
           </div>
 
@@ -109,7 +108,7 @@
             <button
               pButton
               type="submit"
-              label="Update password"
+              [label]="'settings.update_password' | translate"
               icon="pi pi-shield"
               [loading]="isUpdatingPassword()"
               class="btn-aman-dark"
@@ -122,67 +121,67 @@
       <section class="settings-card card-aman danger-card">
         <div class="card-header">
           <div>
-            <h2>Delete account</h2>
-            <p>This will remove your Amaniya profile, applications, and saved preferences immediately.</p>
+            <h2>{{ 'settings.delete_account' | translate }}</h2>
+            <p>{{ 'settings.delete_account_description' | translate }}</p>
           </div>
           <i class="pi pi-user-minus"></i>
         </div>
 
         <form [formGroup]="deleteAccountForm" (ngSubmit)="confirmAccountDeletion()" class="form-grid">
           <div class="form-field">
-            <label for="deletePassword">Confirm with password</label>
+            <label for="deletePassword">{{ 'settings.delete_password_label' | translate }}</label>
             <p-password
               id="deletePassword"
               formControlName="password"
               [toggleMask]="true"
               [feedback]="false"
-              placeholder="Enter your password to continue"
+              [placeholder]="'settings.delete_password_placeholder' | translate"
               [inputStyleClass]="'w-full'"
               styleClass="w-full"
             ></p-password>
             @if (deleteAccountForm.get('password')?.invalid && deleteAccountForm.get('password')?.touched) {
-              <small class="error">Your password is required to confirm deletion.</small>
+              <small class="error">{{ 'settings.delete_password_required' | translate }}</small>
             }
           </div>
 
           <div class="form-field">
-            <label for="deleteReason">Why are you leaving? <span>(optional)</span></label>
+            <label for="deleteReason">{{ 'settings.delete_reason_label' | translate }} <span>({{ 'settings.delete_reason_optional' | translate }})</span></label>
             <textarea
               pInputTextarea
               id="deleteReason"
               formControlName="reason"
               rows="3"
               maxlength="500"
-              placeholder="Help us understand what we can improve."
+              [placeholder]="'settings.delete_reason_placeholder' | translate"
             ></textarea>
           </div>
 
           <div class="form-field">
-            <label for="deleteFeedback">Any final feedback? <span>(optional)</span></label>
+            <label for="deleteFeedback">{{ 'settings.delete_feedback_label' | translate }} <span>({{ 'settings.delete_reason_optional' | translate }})</span></label>
             <textarea
               pInputTextarea
               id="deleteFeedback"
               formControlName="feedback"
               rows="3"
               maxlength="1000"
-              placeholder="Share suggestions for the Amaniya team."
+              [placeholder]="'settings.delete_feedback_placeholder' | translate"
             ></textarea>
           </div>
 
           <div class="form-checkbox">
             <p-toggleButton
               formControlName="acknowledge"
-              onLabel="I understand"
-              offLabel="Confirm deletion"
+              [onLabel]="'settings.delete_acknowledge_on' | translate"
+              [offLabel]="'settings.delete_acknowledge_off' | translate"
             ></p-toggleButton>
-            <span>I understand this action cannot be undone.</span>
+            <span>{{ 'settings.delete_acknowledge_text' | translate }}</span>
           </div>
 
           <div class="actions">
             <button
               pButton
               type="submit"
-              label="Delete my account"
+              [label]="'settings.delete_my_account' | translate"
               icon="pi pi-times-circle"
               [loading]="isDeletingAccount()"
               class="p-button-danger"
@@ -197,14 +196,14 @@
       <section class="settings-card card-aman theme-card">
         <div class="card-header">
           <div>
-            <h3>Theme preferences</h3>
-            <p>Switch between light, dark, or automatic mode. Reset to Amaniya defaults anytime.</p>
+            <h3>{{ 'settings.theme_preferences' | translate }}</h3>
+            <p>{{ 'settings.theme_description' | translate }}</p>
           </div>
           <i class="pi pi-palette"></i>
         </div>
 
         <div class="theme-options">
-          @for (mode of themeModes; track mode.value) {
+          @for (mode of themeModes(); track mode.value) {
             <button
               type="button"
               class="theme-option"
@@ -222,56 +221,56 @@
 
         <div class="theme-meta">
           <div class="color-preview" [style.background]="primaryColor()"></div>
-          <span>Accent colour in use</span>
+          <span>{{ 'settings.accent_color' | translate }}</span>
         </div>
 
-        <button pButton type="button" label="Reset theme" icon="pi pi-refresh" (click)="resetTheme()" class="btn-aman-accent"></button>
+        <button pButton type="button" [label]="'settings.reset_theme' | translate" icon="pi pi-refresh" (click)="resetTheme()" class="btn-aman-accent"></button>
       </section>
 
       <section class="settings-card card-aman">
         <div class="card-header">
           <div>
-            <h3>Notification preferences</h3>
-            <p>Choose how Amaniya keeps you in the loop.</p>
+            <h3>{{ 'settings.notification_preferences' | translate }}</h3>
+            <p>{{ 'settings.notification_description' | translate }}</p>
           </div>
           <i class="pi pi-bell"></i>
         </div>
         <form [formGroup]="notificationForm" class="preferences-form">
           <div class="preference-item">
             <div>
-              <h4>Email updates</h4>
-              <p>Essential announcements and weekly recaps.</p>
+              <h4>{{ 'settings.email_updates' | translate }}</h4>
+              <p>{{ 'settings.email_updates_description' | translate }}</p>
             </div>
             <p-toggleButton
               formControlName="emailUpdates"
-              onLabel="On"
-              offLabel="Off"
+              [onLabel]="'settings.toggle_on' | translate"
+              [offLabel]="'settings.toggle_off' | translate"
               (onChange)="onNotificationPreferenceChange('emailUpdates', $event)"
             ></p-toggleButton>
           </div>
 
           <div class="preference-item">
             <div>
-              <h4>Job alerts</h4>
-              <p>Instant alerts when new roles match your profile.</p>
+              <h4>{{ 'settings.job_alerts' | translate }}</h4>
+              <p>{{ 'settings.job_alerts_description' | translate }}</p>
             </div>
             <p-toggleButton
               formControlName="jobAlerts"
-              onLabel="On"
-              offLabel="Off"
+              [onLabel]="'settings.toggle_on' | translate"
+              [offLabel]="'settings.toggle_off' | translate"
               (onChange)="onNotificationPreferenceChange('jobAlerts', $event)"
             ></p-toggleButton>
           </div>
 
           <div class="preference-item">
             <div>
-              <h4>Product announcements</h4>
-              <p>Hear about new features and platform improvements.</p>
+              <h4>{{ 'settings.product_announcements' | translate }}</h4>
+              <p>{{ 'settings.product_announcements_description' | translate }}</p>
             </div>
             <p-toggleButton
               formControlName="productAnnouncements"
-              onLabel="On"
-              offLabel="Off"
+              [onLabel]="'settings.toggle_on' | translate"
+              [offLabel]="'settings.toggle_off' | translate"
               (onChange)="onNotificationPreferenceChange('productAnnouncements', $event)"
             ></p-toggleButton>
           </div>
@@ -281,8 +280,8 @@
       <section class="settings-card card-aman">
         <div class="card-header">
           <div>
-            <h3>Account snapshot</h3>
-            <p>Quick details about your Amaniya profile.</p>
+            <h3>{{ 'settings.account_snapshot' | translate }}</h3>
+            <p>{{ 'settings.account_snapshot_description' | translate }}</p>
           </div>
           <i class="pi pi-id-card"></i>
         </div>
@@ -294,28 +293,28 @@
           </li>
           <li>
             <i class="pi pi-calendar"></i>
-            <span>Member since {{ formatDate(currentUser()?.created_at) }}</span>
+            <span>{{ 'settings.member_since' | translate }} {{ formatDate(currentUser()?.created_at) }}</span>
           </li>
           <li>
             <i class="pi pi-refresh"></i>
-            <span>Last updated {{ formatDate(currentUser()?.updated_at) }}</span>
+            <span>{{ 'settings.last_updated' | translate }} {{ formatDate(currentUser()?.updated_at) }}</span>
           </li>
         </ul>
 
-        <button pButton type="button" label="View full profile" icon="pi pi-external-link" class="btn-aman-dark" (click)="openProfile()"></button>
+        <button pButton type="button" [label]="'settings.view_full_profile' | translate" icon="pi pi-external-link" class="btn-aman-dark" (click)="openProfile()"></button>
       </section>
 
       <section class="settings-card card-aman">
         <div class="card-header">
           <div>
-            <h3>Security checklist</h3>
-            <p>Best practices we recommend for every Amaniya member.</p>
+            <h3>{{ 'settings.security_checklist' | translate }}</h3>
+            <p>{{ 'settings.security_description' | translate }}</p>
           </div>
           <i class="pi pi-list-check"></i>
         </div>
 
         <ul class="recommendations">
-          @for (item of securityRecommendations; track item.title) {
+          @for (item of securityRecommendations(); track item.title) {
             <li>
               <i [class]="item.icon"></i>
               <div>

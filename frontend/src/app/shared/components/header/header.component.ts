@@ -659,6 +659,7 @@ export class HeaderComponent implements OnInit, OnDestroy {
     const date = new Date(dateString);
     const now = new Date();
     const diffInSeconds = Math.floor((now.getTime() - date.getTime()) / 1000);
+    const diffInDays = Math.floor(diffInSeconds / 86400);
 
     if (diffInSeconds < 60) {
       return this.translate('header.just_now');
@@ -668,8 +669,18 @@ export class HeaderComponent implements OnInit, OnDestroy {
     } else if (diffInSeconds < 86400) {
       const hours = Math.floor(diffInSeconds / 3600);
       return this.translate('header.hours_ago', { hours });
+    } else if (diffInDays === 1) {
+      return this.translate('header.yesterday');
+    } else if (diffInDays < 7) {
+      return this.translate('header.days_ago', { days: diffInDays });
     } else {
-      return date.toLocaleDateString();
+      // For older dates, use localized date format
+      const currentLang = this.languageService.currentLanguage();
+      return date.toLocaleDateString(currentLang === 'ar' ? 'ar-SA' : 'en-US', {
+        year: 'numeric',
+        month: 'short',
+        day: 'numeric'
+      });
     }
   }
   

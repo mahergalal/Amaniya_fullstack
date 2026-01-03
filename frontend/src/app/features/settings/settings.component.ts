@@ -20,8 +20,10 @@ import { FooterComponent } from '../../shared/components/footer/footer.component
 
 import { AccountSettingsService, ChangePasswordPayload, DeleteAccountPayload } from '../../core/services/account-settings.service';
 import { AuthService } from '../../core/services/auth.service';
+import { LanguageService } from '../../core/services/language.service';
 import { ThemeService, ThemeMode } from '../../core/services/theme.service';
 import { UserRole, UserStatus } from '../../core/models';
+import { TranslateModule, TranslateService } from '@ngx-translate/core';
 
 interface NotificationPreferences {
   emailUpdates: boolean;
@@ -52,6 +54,7 @@ interface SecurityRecommendation {
     DividerModule,
     ToastModule,
     ConfirmDialogModule,
+    TranslateModule,
     HeaderComponent,
     FooterComponent
   ],
@@ -67,6 +70,8 @@ export class SettingsComponent {
   private readonly authService = inject(AuthService);
   private readonly router = inject(Router);
   private readonly themeService = inject(ThemeService);
+  private readonly languageService = inject(LanguageService);
+  readonly translateService = inject(TranslateService);
 
   private readonly notificationPrefsStorageKey = 'amaniya:notification-preferences';
   private readonly initialNotificationPreferences = this.loadNotificationPreferences();
@@ -105,29 +110,44 @@ export class SettingsComponent {
   readonly accountRoleLabel = computed(() => this.getRoleLabel(this.currentUser()?.role));
   readonly accountStatusLabel = computed(() => this.getStatusLabel(this.currentUser()?.status));
 
-  readonly themeModes: Array<{ label: string; description: string; value: ThemeMode; icon: string }> = [
-    { label: 'Light', description: 'Amaniya cream surfaces for daytime focus', value: 'light', icon: 'pi pi-sun' },
-    { label: 'Dark', description: 'High-contrast gold accents on charcoal', value: 'dark', icon: 'pi pi-moon' },
-    { label: 'System', description: 'Match my device preference automatically', value: 'system', icon: 'pi pi-desktop' }
-  ];
+  readonly themeModes = computed(() => [
+    { 
+      label: this.translateService.instant('settings.theme_light'), 
+      description: this.translateService.instant('settings.theme_light_description'), 
+      value: 'light' as ThemeMode, 
+      icon: 'pi pi-sun' 
+    },
+    { 
+      label: this.translateService.instant('settings.theme_dark'), 
+      description: this.translateService.instant('settings.theme_dark_description'), 
+      value: 'dark' as ThemeMode, 
+      icon: 'pi pi-moon' 
+    },
+    { 
+      label: this.translateService.instant('settings.theme_system'), 
+      description: this.translateService.instant('settings.theme_system_description'), 
+      value: 'system' as ThemeMode, 
+      icon: 'pi pi-desktop' 
+    }
+  ]);
 
-  readonly securityRecommendations: SecurityRecommendation[] = [
+  readonly securityRecommendations = computed(() => [
     {
       icon: 'pi pi-shield',
-      title: 'Enable multi-factor authentication',
-      description: 'We are finalizing two-factor authentication. We will notify you as soon as it is live.'
+      title: this.translateService.instant('settings.security_mfa_title'),
+      description: this.translateService.instant('settings.security_mfa_description')
     },
     {
       icon: 'pi pi-lock',
-      title: 'Rotate your password regularly',
-      description: 'Update your password at least every 90 days to reduce credential reuse risks.'
+      title: this.translateService.instant('settings.security_rotate_title'),
+      description: this.translateService.instant('settings.security_rotate_description')
     },
     {
       icon: 'pi pi-inbox',
-      title: 'Review notification preferences',
-      description: 'Only keep the alerts that help you stay informed about roles that matter to you.'
+      title: this.translateService.instant('settings.security_notifications_title'),
+      description: this.translateService.instant('settings.security_notifications_description')
     }
-  ];
+  ]);
 
   get passwordsMismatch(): boolean {
     const newPassword = this.changePasswordForm.get('new_password')?.value;
@@ -140,8 +160,8 @@ export class SettingsComponent {
       this.markFormGroupTouched(this.changePasswordForm);
       this.messageService.add({
         severity: 'warn',
-        summary: 'Check your inputs',
-        detail: 'Please correct the highlighted fields before saving.'
+        summary: this.translateService.instant('settings.toast_check_inputs'),
+        detail: this.translateService.instant('settings.toast_check_inputs_detail')
       });
       return;
     }
@@ -160,14 +180,18 @@ export class SettingsComponent {
 
       this.messageService.add({
         severity: 'success',
-        summary: 'Password updated',
-        detail: response.message || 'Your password has been updated successfully.'
+        summary: this.translateService.instant('settings.toast_password_updated'),
+        detail: response.message || this.translateService.instant('settings.toast_password_updated_detail')
       });
 
       this.changePasswordForm.reset();
     } catch (error: any) {
-      const detail = this.resolveErrorMessage(error, 'We could not update your password. Please try again.');
-      this.messageService.add({ severity: 'error', summary: 'Update failed', detail });
+      const detail = this.resolveErrorMessage(error, this.translateService.instant('settings.toast_update_failed_detail'));
+      this.messageService.add({ 
+        severity: 'error', 
+        summary: this.translateService.instant('settings.toast_update_failed'), 
+        detail 
+      });
     } finally {
       this.isUpdatingPassword.set(false);
     }
@@ -178,20 +202,20 @@ export class SettingsComponent {
       this.markFormGroupTouched(this.deleteAccountForm);
       this.messageService.add({
         severity: 'warn',
-        summary: 'Missing confirmation',
-        detail: 'Please complete the confirmation checklist before deleting your account.'
+        summary: this.translateService.instant('settings.toast_missing_confirmation'),
+        detail: this.translateService.instant('settings.toast_missing_confirmation_detail')
       });
       return;
     }
 
     this.confirmationService.confirm({
-      header: 'Delete account',
-      message: 'This action is permanent. All of your profile data, job applications, and saved preferences will be removed.',
+      header: this.translateService.instant('settings.confirm_delete_header'),
+      message: this.translateService.instant('settings.confirm_delete_message'),
       icon: 'pi pi-exclamation-triangle',
       acceptButtonStyleClass: 'p-button-danger',
       rejectButtonStyleClass: 'p-button-text',
-      acceptLabel: 'Delete my account',
-      rejectLabel: 'Keep my account',
+      acceptLabel: this.translateService.instant('settings.confirm_delete_accept'),
+      rejectLabel: this.translateService.instant('settings.confirm_delete_reject'),
       closeOnEscape: true,
       dismissableMask: true,
       accept: () => this.executeAccountDeletion()
@@ -204,10 +228,11 @@ export class SettingsComponent {
     }
 
     this.themeService.setThemeMode(mode);
+    const modeLabel = this.translateService.instant(`settings.theme_${mode}`);
     this.messageService.add({
       severity: 'success',
-      summary: 'Theme updated',
-      detail: `Switched to ${mode} mode.`,
+      summary: this.translateService.instant('settings.toast_theme_updated'),
+      detail: this.translateService.instant('settings.toast_theme_switched', { mode: modeLabel }),
       life: 2000
     });
   }
@@ -216,8 +241,8 @@ export class SettingsComponent {
     this.themeService.resetToDefaults();
     this.messageService.add({
       severity: 'info',
-      summary: 'Theme reset',
-      detail: 'Back to the Amaniya gold palette and adaptive mode.',
+      summary: this.translateService.instant('settings.toast_theme_reset'),
+      detail: this.translateService.instant('settings.toast_theme_reset_detail'),
       life: 2000
     });
   }
@@ -234,18 +259,25 @@ export class SettingsComponent {
     this.notificationPreferences.set(updated);
     localStorage.setItem(this.notificationPrefsStorageKey, JSON.stringify(updated));
 
-    const message = value ? 'Preference enabled.' : 'Preference disabled.';
-    this.messageService.add({ severity: 'info', summary: 'Preferences updated', detail: message, life: 1800 });
+    const message = value 
+      ? this.translateService.instant('settings.toast_preference_enabled') 
+      : this.translateService.instant('settings.toast_preference_disabled');
+    this.messageService.add({ 
+      severity: 'info', 
+      summary: this.translateService.instant('settings.toast_preferences_updated'), 
+      detail: message, 
+      life: 1800 
+    });
   }
 
   formatDate(value?: string | null): string {
     if (!value) {
-      return 'Not available';
+      return this.translateService.instant('settings.not_available');
     }
 
     const date = new Date(value);
     if (Number.isNaN(date.getTime())) {
-      return 'Not available';
+      return this.translateService.instant('settings.not_available');
     }
 
     return new Intl.DateTimeFormat(undefined, {
@@ -264,11 +296,11 @@ export class SettingsComponent {
     }
 
     if (user.role === UserRole.COMPANY_ADMIN || user.role === UserRole.HR_COMPANY) {
-      this.router.navigate(['/company/profile']);
+      this.router.navigate([this.languageService.getRouteWithLanguage('/company/profile')]);
     } else if (user.role === UserRole.WORKER) {
-      this.router.navigate(['/worker/profile']);
+      this.router.navigate([this.languageService.getRouteWithLanguage('/worker/profile')]);
     } else {
-      this.router.navigate(['/admin/dashboard']);
+      this.router.navigate([this.languageService.getRouteWithLanguage('/admin/dashboard')]);
     }
   }
 
@@ -292,8 +324,8 @@ export class SettingsComponent {
 
       this.messageService.add({
         severity: 'success',
-        summary: 'Account deleted',
-        detail: response.message || 'Your account has been removed successfully.'
+        summary: this.translateService.instant('settings.toast_account_deleted'),
+        detail: response.message || this.translateService.instant('settings.toast_account_deleted_detail')
       });
 
       this.deleteAccountForm.reset({ acknowledge: false });
@@ -301,8 +333,12 @@ export class SettingsComponent {
       localStorage.removeItem(this.notificationPrefsStorageKey);
       this.router.navigate(['/']);
     } catch (error: any) {
-      const detail = this.resolveErrorMessage(error, 'We could not delete your account. Please verify your password and try again.');
-      this.messageService.add({ severity: 'error', summary: 'Deletion failed', detail });
+      const detail = this.resolveErrorMessage(error, this.translateService.instant('settings.toast_deletion_failed_detail'));
+      this.messageService.add({ 
+        severity: 'error', 
+        summary: this.translateService.instant('settings.toast_deletion_failed'), 
+        detail 
+      });
     } finally {
       this.isDeletingAccount.set(false);
     }
@@ -362,28 +398,28 @@ export class SettingsComponent {
   private getRoleLabel(role?: UserRole): string {
     switch (role) {
       case UserRole.WORKER:
-        return 'Worker';
+        return this.translateService.instant('settings.role_worker');
       case UserRole.COMPANY_ADMIN:
-        return 'Company Admin';
+        return this.translateService.instant('settings.role_company_admin');
       case UserRole.HR_COMPANY:
-        return 'HR Team Member';
+        return this.translateService.instant('settings.role_hr');
       case UserRole.SUPER_ADMIN:
-        return 'Administrator';
+        return this.translateService.instant('settings.role_admin');
       default:
-        return 'Member';
+        return this.translateService.instant('settings.role_member');
     }
   }
 
   private getStatusLabel(status?: UserStatus): string {
     switch (status) {
       case UserStatus.ACTIVE:
-        return 'Active';
+        return this.translateService.instant('settings.status_active');
       case UserStatus.INACTIVE:
-        return 'Inactive';
+        return this.translateService.instant('settings.status_inactive');
       case UserStatus.PENDING:
-        return 'Pending';
+        return this.translateService.instant('settings.status_pending');
       default:
-        return 'Unknown';
+        return this.translateService.instant('settings.status_unknown');
     }
   }
 
