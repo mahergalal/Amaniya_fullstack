@@ -5,6 +5,7 @@ import { CardModule } from 'primeng/card';
 import { ButtonModule } from 'primeng/button';
 import { TagModule } from 'primeng/tag';
 import { ChipModule } from 'primeng/chip';
+import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { Application, ApplicationStatus } from '../../../core/models/application.model';
 
 @Component({
@@ -16,13 +17,15 @@ import { Application, ApplicationStatus } from '../../../core/models/application
     CardModule,
     ButtonModule,
     TagModule,
-    ChipModule
+    ChipModule,
+    TranslateModule
   ],
   templateUrl: './application-card.component.html',
   styleUrl: './application-card.component.scss'
 })
 export class ApplicationCardComponent {
   private router = inject(Router);
+  protected translateService = inject(TranslateService);
 
   @Input({ required: true }) application!: Application;
   @Input() showJob: boolean = true;
@@ -58,13 +61,13 @@ export class ApplicationCardComponent {
   getStatusLabel(status: ApplicationStatus): string {
     switch (status) {
       case ApplicationStatus.APPLIED:
-        return 'Applied';
+        return this.translateService.instant('company_applications.statuses.applied');
       case ApplicationStatus.UNDER_REVIEW:
-        return 'Under Review';
+        return this.translateService.instant('company_applications.statuses.under_review');
       case ApplicationStatus.ACCEPTED:
-        return 'Accepted';
+        return this.translateService.instant('company_applications.statuses.accepted');
       case ApplicationStatus.REJECTED:
-        return 'Rejected';
+        return this.translateService.instant('company_applications.statuses.rejected');
       default:
         return status;
     }
@@ -82,12 +85,12 @@ export class ApplicationCardComponent {
     const past = new Date(date);
     const diffInSeconds = Math.floor((now.getTime() - past.getTime()) / 1000);
     
-    if (diffInSeconds < 60) return 'Just now';
-    if (diffInSeconds < 3600) return `${Math.floor(diffInSeconds / 60)}m ago`;
-    if (diffInSeconds < 86400) return `${Math.floor(diffInSeconds / 3600)}h ago`;
-    if (diffInSeconds < 2592000) return `${Math.floor(diffInSeconds / 86400)}d ago`;
-    if (diffInSeconds < 31536000) return `${Math.floor(diffInSeconds / 2592000)}mo ago`;
-    return `${Math.floor(diffInSeconds / 31536000)}y ago`;
+    if (diffInSeconds < 60) return this.translateService.instant('company_applications.card.just_now');
+    if (diffInSeconds < 3600) return this.translateService.instant('company_applications.card.minutes_ago', { minutes: Math.floor(diffInSeconds / 60) });
+    if (diffInSeconds < 86400) return this.translateService.instant('company_applications.card.hours_ago', { hours: Math.floor(diffInSeconds / 3600) });
+    if (diffInSeconds < 2592000) return this.translateService.instant('company_applications.card.days_ago', { days: Math.floor(diffInSeconds / 86400) });
+    if (diffInSeconds < 31536000) return this.translateService.instant('company_applications.card.months_ago', { months: Math.floor(diffInSeconds / 2592000) });
+    return this.translateService.instant('company_applications.card.years_ago', { years: Math.floor(diffInSeconds / 31536000) });
   }
 
   getInitials(name: string): string {
@@ -125,7 +128,7 @@ export class ApplicationCardComponent {
   }
 
   private createDefaultAvatar(application: Application): string {
-    const name = application.worker?.name || 'Unknown Worker';
+    const name = application.worker?.name || this.translateService.instant('company_applications.card.unknown_worker');
     const initials = this.getInitials(name);
     
     // Create a simple SVG data URI with red gradient (matching dashboard theme)

@@ -37,7 +37,7 @@
       
       <div class="candidate-info">
         <h3 class="candidate-name">
-          {{ application.worker?.name || 'Unknown Worker' }}
+          {{ application.worker?.name || ('company_applications.card.unknown_worker' | translate) }}
         </h3>
         
         <!-- Key Skills/Info Pills -->
@@ -51,7 +51,7 @@
           @if (application.worker_profile?.experience) {
             <span class="info-pill experience">
               <i class="pi pi-star"></i>
-              {{ application.worker_profile?.experience }}y exp
+              {{ application.worker_profile?.experience }}{{ 'company_applications.card.years_exp' | translate }}
             </span>
           }
         </div>
@@ -68,7 +68,7 @@
                 <i class="pi pi-flag"></i>
               </div>
               <div class="detail-content">
-                <span class="detail-label">Nationality</span>
+                <span class="detail-label">{{ 'company_applications.card.nationality' | translate }}</span>
                 <span class="detail-value">{{ application.worker_profile.nationality }}</span>
               </div>
             </div>
@@ -80,7 +80,7 @@
                 <i class="pi pi-user"></i>
               </div>
               <div class="detail-content">
-                <span class="detail-label">Type</span>
+                <span class="detail-label">{{ 'company_applications.card.type' | translate }}</span>
                 <span class="detail-value">{{ application.worker_profile.worker_type }}</span>
               </div>
             </div>
@@ -92,7 +92,7 @@
                 <i class="pi pi-map-marker"></i>
               </div>
               <div class="detail-content">
-                <span class="detail-label">Location</span>
+                <span class="detail-label">{{ 'company_applications.card.location' | translate }}</span>
                 <span class="detail-value">{{ application.worker_profile.country_of_residence }}</span>
               </div>
             </div>
@@ -104,7 +104,7 @@
                 <i class="pi pi-globe"></i>
               </div>
               <div class="detail-content">
-                <span class="detail-label">Languages</span>
+                <span class="detail-label">{{ 'company_applications.card.languages' | translate }}</span>
                 <span class="detail-value">{{ formatLanguages(application.worker_profile.languages) }}</span>
               </div>
             </div>
@@ -118,7 +118,7 @@
       <div class="job-application-section">
         <div class="section-header">
           <i class="pi pi-briefcase"></i>
-          <span>Applied Position</span>
+          <span>{{ 'company_applications.card.applied_position' | translate }}</span>
         </div>
         <div class="job-info">
           <h4 class="job-title">{{ application.job.title }}</h4>
@@ -137,7 +137,7 @@
       <div class="cover-letter-section">
         <div class="section-header">
           <i class="pi pi-file-text"></i>
-          <span>Cover Letter</span>
+          <span>{{ 'company_applications.card.cover_letter' | translate }}</span>
         </div>
         <div class="cover-letter-preview">
           <p class="cover-letter-text">
@@ -154,7 +154,7 @@
     <div class="action-buttons">
       <button 
         pButton 
-        label="View Details" 
+        [label]="'company_applications.card.view_details' | translate" 
         icon="pi pi-eye" 
         [outlined]="true"
         size="small"
@@ -166,7 +166,7 @@
       @if (application.status === ApplicationStatus.APPLIED) {
         <button 
           pButton 
-          label="Review" 
+          [label]="'company_applications.card.review' | translate" 
           icon="pi pi-check" 
           size="small"
           severity="warning"
@@ -178,7 +178,7 @@
       @if (application.status === ApplicationStatus.UNDER_REVIEW) {
         <button 
           pButton 
-          label="Accept" 
+          [label]="'company_applications.card.accept' | translate" 
           icon="pi pi-check" 
           size="small"
           severity="success"
@@ -187,7 +187,7 @@
         </button>
         <button 
           pButton 
-          label="Reject" 
+          [label]="'company_applications.card.reject' | translate" 
           icon="pi pi-times" 
           size="small"
           severity="danger"

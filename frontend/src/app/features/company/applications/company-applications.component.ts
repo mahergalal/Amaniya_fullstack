@@ -15,6 +15,7 @@ import { TooltipModule } from 'primeng/tooltip';
 import { ConfirmDialogModule } from 'primeng/confirmdialog';
 import { ToastModule } from 'primeng/toast';
 import { ConfirmationService, MessageService } from 'primeng/api';
+import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { HeaderComponent } from '../../../shared/components/header/header.component';
 import { FooterComponent } from '../../../shared/components/footer/footer.component';
 import { ApplicationCardComponent } from '../../../shared/components/application-card/application-card.component';
@@ -42,6 +43,7 @@ import { Application, ApplicationStatus } from '../../../core/models/application
     TooltipModule,
     ConfirmDialogModule,
     ToastModule,
+    TranslateModule,
     HeaderComponent,
     FooterComponent,
     ApplicationCardComponent,
@@ -58,6 +60,7 @@ export class CompanyApplicationsComponent implements OnInit, OnDestroy {
   private router = inject(Router);
   private confirmationService = inject(ConfirmationService);
   private messageService = inject(MessageService);
+  protected translateService = inject(TranslateService);
 
   // For cleanup
   private destroy$ = new Subject<void>();
@@ -80,13 +83,7 @@ export class CompanyApplicationsComponent implements OnInit, OnDestroy {
   showApplicationDialog = signal<boolean>(false);
   selectedApplication = signal<Application | null>(null);
 
-  applicationStatuses = [
-    { label: 'All Statuses', value: null },
-    { label: 'Applied', value: ApplicationStatus.APPLIED },
-    { label: 'Under Review', value: ApplicationStatus.UNDER_REVIEW },
-    { label: 'Accepted', value: ApplicationStatus.ACCEPTED },
-    { label: 'Rejected', value: ApplicationStatus.REJECTED },
-  ];
+  applicationStatuses = signal<Array<{ label: string; value: ApplicationStatus | null }>>([]);
 
   constructor() {
     this.filterForm = this.fb.group({
@@ -97,10 +94,19 @@ export class CompanyApplicationsComponent implements OnInit, OnDestroy {
   }
 
   ngOnInit(): void {
+    // Initialize application statuses with translations
+    this.applicationStatuses.set([
+      { label: this.translateService.instant('company_applications.statuses.all'), value: null },
+      { label: this.translateService.instant('company_applications.statuses.applied'), value: ApplicationStatus.APPLIED },
+      { label: this.translateService.instant('company_applications.statuses.under_review'), value: ApplicationStatus.UNDER_REVIEW },
+      { label: this.translateService.instant('company_applications.statuses.accepted'), value: ApplicationStatus.ACCEPTED },
+      { label: this.translateService.instant('company_applications.statuses.rejected'), value: ApplicationStatus.REJECTED },
+    ]);
+
     // Get company name from current user
     const user = this.currentUser();
     if (user?.company) {
-      this.companyName.set(user.company.name || 'Your Company');
+      this.companyName.set(user.company.name || this.translateService.instant('company_applications.your_company'));
     }
 
     // Load applications
@@ -135,8 +141,8 @@ export class CompanyApplicationsComponent implements OnInit, OnDestroy {
           this.isLoading.set(false);
           this.messageService.add({
             severity: 'error',
-            summary: 'Error',
-            detail: 'Failed to load applications. Please try again.',
+            summary: this.translateService.instant('common.error'),
+            detail: this.translateService.instant('company_applications.errors.load_error'),
           });
         },
       });
@@ -239,29 +245,29 @@ export class CompanyApplicationsComponent implements OnInit, OnDestroy {
         <div class="confirmation-icon-wrapper">
           <i class="pi pi-exclamation-triangle"></i>
         </div>
-        <p class="confirmation-main-text">Are you sure you want to update this application status?</p>
+        <p class="confirmation-main-text">${this.translateService.instant('company_applications.confirm.update_message')}</p>
         <div class="confirmation-details">
           <div class="confirmation-detail-row">
-            <span class="detail-label">Current Status:</span>
+            <span class="detail-label">${this.translateService.instant('company_applications.confirm.current_status')}:</span>
             <span class="detail-value current-status">${currentStatusName}</span>
           </div>
           <div class="confirmation-detail-row">
-            <span class="detail-label">New Status:</span>
+            <span class="detail-label">${this.translateService.instant('company_applications.confirm.new_status')}:</span>
             <span class="detail-value new-status status-${status}">${statusDisplayName}</span>
           </div>
           <div class="confirmation-detail-row">
-            <span class="detail-label">Candidate:</span>
+            <span class="detail-label">${this.translateService.instant('company_applications.confirm.candidate')}:</span>
             <span class="detail-value">${candidateName}</span>
           </div>
         </div>
-        <p class="confirmation-warning-text">⚠️ This action cannot be undone.</p>
+        <p class="confirmation-warning-text">⚠️ ${this.translateService.instant('company_applications.confirm.cannot_undo')}</p>
       `,
-      header: 'Confirm Status Update',
+      header: this.translateService.instant('company_applications.confirm.header'),
       icon: 'pi pi-info-circle',
       acceptIcon: 'pi pi-check',
       rejectIcon: 'pi pi-times',
-      acceptLabel: 'Confirm Update',
-      rejectLabel: 'Cancel',
+      acceptLabel: this.translateService.instant('company_applications.confirm.accept'),
+      rejectLabel: this.translateService.instant('common.cancel'),
       acceptButtonStyleClass: 'p-button-confirm stylish-confirm-btn',
       rejectButtonStyleClass: 'p-button-cancel stylish-cancel-btn',
       accept: () => {
@@ -269,8 +275,8 @@ export class CompanyApplicationsComponent implements OnInit, OnDestroy {
           next: () => {
             this.messageService.add({
               severity: 'success',
-              summary: 'Success',
-              detail: 'Application status updated successfully',
+              summary: this.translateService.instant('common.success'),
+              detail: this.translateService.instant('company_applications.messages.update_success'),
             });
             this.loadApplications(); // Reload the list
           },
@@ -278,8 +284,8 @@ export class CompanyApplicationsComponent implements OnInit, OnDestroy {
             console.error('Error updating application status:', error);
             this.messageService.add({
               severity: 'error',
-              summary: 'Error',
-              detail: 'Failed to update application status. Please try again.',
+              summary: this.translateService.instant('common.error'),
+              detail: this.translateService.instant('company_applications.messages.update_error'),
             });
           },
         });
@@ -293,16 +299,16 @@ export class CompanyApplicationsComponent implements OnInit, OnDestroy {
   }
 
   getStatusLabel(value: any): string {
-    const status = this.applicationStatuses.find((s) => s.value === value);
+    const status = this.applicationStatuses().find((s) => s.value === value);
     return status?.label || '';
   }
 
   getStatusDisplayName(status: ApplicationStatus): string {
     const statusMap: { [key: string]: string } = {
-      applied: 'Applied',
-      under_review: 'Under Review',
-      accepted: 'Accepted',
-      rejected: 'Rejected',
+      applied: this.translateService.instant('company_applications.statuses.applied'),
+      under_review: this.translateService.instant('company_applications.statuses.under_review'),
+      accepted: this.translateService.instant('company_applications.statuses.accepted'),
+      rejected: this.translateService.instant('company_applications.statuses.rejected'),
     };
     return statusMap[status] || status;
   }
@@ -350,29 +356,29 @@ export class CompanyApplicationsComponent implements OnInit, OnDestroy {
         <div class="confirmation-icon-wrapper">
           <i class="pi pi-exclamation-triangle"></i>
         </div>
-        <p class="confirmation-main-text">Are you sure you want to update this application status?</p>
+        <p class="confirmation-main-text">${this.translateService.instant('company_applications.confirm.update_message')}</p>
         <div class="confirmation-details">
           <div class="confirmation-detail-row">
-            <span class="detail-label">Current Status:</span>
+            <span class="detail-label">${this.translateService.instant('company_applications.confirm.current_status')}:</span>
             <span class="detail-value current-status">${currentStatusName}</span>
           </div>
           <div class="confirmation-detail-row">
-            <span class="detail-label">New Status:</span>
+            <span class="detail-label">${this.translateService.instant('company_applications.confirm.new_status')}:</span>
             <span class="detail-value new-status status-${status}">${statusDisplayName}</span>
           </div>
           <div class="confirmation-detail-row">
-            <span class="detail-label">Candidate:</span>
+            <span class="detail-label">${this.translateService.instant('company_applications.confirm.candidate')}:</span>
             <span class="detail-value">${candidateName}</span>
           </div>
         </div>
-        <p class="confirmation-warning-text">⚠️ This action cannot be undone.</p>
+        <p class="confirmation-warning-text">⚠️ ${this.translateService.instant('company_applications.confirm.cannot_undo')}</p>
       `,
-      header: 'Confirm Status Update',
+      header: this.translateService.instant('company_applications.confirm.header'),
       icon: 'pi pi-info-circle',
       acceptIcon: 'pi pi-check',
       rejectIcon: 'pi pi-times',
-      acceptLabel: 'Confirm Update',
-      rejectLabel: 'Cancel',
+      acceptLabel: this.translateService.instant('company_applications.confirm.accept'),
+      rejectLabel: this.translateService.instant('common.cancel'),
       acceptButtonStyleClass: 'p-button-confirm stylish-confirm-btn',
       rejectButtonStyleClass: 'p-button-cancel stylish-cancel-btn',
       accept: () => {
@@ -380,8 +386,8 @@ export class CompanyApplicationsComponent implements OnInit, OnDestroy {
           next: () => {
             this.messageService.add({
               severity: 'success',
-              summary: 'Success',
-              detail: 'Application status updated successfully',
+              summary: this.translateService.instant('common.success'),
+              detail: this.translateService.instant('company_applications.messages.update_success'),
             });
             this.loadApplications(); // Reload the list
             this.onApplicationDialogClose(); // Close dialog
@@ -390,8 +396,8 @@ export class CompanyApplicationsComponent implements OnInit, OnDestroy {
             console.error('Error updating application status:', error);
             this.messageService.add({
               severity: 'error',
-              summary: 'Error',
-              detail: 'Failed to update application status. Please try again.',
+              summary: this.translateService.instant('common.error'),
+              detail: this.translateService.instant('company_applications.messages.update_error'),
             });
           },
         });

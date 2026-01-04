@@ -5,6 +5,7 @@ import { ButtonModule } from 'primeng/button';
 import { TagModule } from 'primeng/tag';
 import { DividerModule } from 'primeng/divider';
 import { AvatarModule } from 'primeng/avatar';
+import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { Application, ApplicationStatus } from '../../../core/models/application.model';
 import { ScorecardComponent } from '../../../features/company/applications/scorecard/scorecard.component';
 
@@ -18,6 +19,7 @@ import { ScorecardComponent } from '../../../features/company/applications/score
     TagModule,
     DividerModule,
     AvatarModule,
+    TranslateModule,
     ScorecardComponent
   ],
   templateUrl: './application-detail-dialog.component.html',
@@ -31,6 +33,7 @@ export class ApplicationDetailDialogComponent {
 
   // Make ApplicationStatus enum available in template
   ApplicationStatus = ApplicationStatus;
+  protected translateService = inject(TranslateService);
 
   onClose(): void {
     this.visibleChange.emit(false);
@@ -60,13 +63,13 @@ export class ApplicationDetailDialogComponent {
   getStatusLabel(status: ApplicationStatus): string {
     switch (status) {
       case ApplicationStatus.APPLIED:
-        return 'Applied';
+        return this.translateService.instant('company_applications.statuses.applied');
       case ApplicationStatus.UNDER_REVIEW:
-        return 'Under Review';
+        return this.translateService.instant('company_applications.statuses.under_review');
       case ApplicationStatus.ACCEPTED:
-        return 'Accepted';
+        return this.translateService.instant('company_applications.statuses.accepted');
       case ApplicationStatus.REJECTED:
-        return 'Rejected';
+        return this.translateService.instant('company_applications.statuses.rejected');
       default:
         return status;
     }
@@ -90,10 +93,10 @@ export class ApplicationDetailDialogComponent {
   }
 
   formatSalary(min?: number, max?: number): string {
-    if (!min && !max) return 'Salary not specified';
-    if (!min) return `Up to $${max?.toLocaleString()}`;
-    if (!max) return `From $${min?.toLocaleString()}`;
-    return `$${min?.toLocaleString()} - $${max?.toLocaleString()}`;
+    if (!min && !max) return this.translateService.instant('company_applications.dialog.salary_not_specified');
+    if (!min) return this.translateService.instant('company_applications.dialog.up_to', { amount: max?.toLocaleString() });
+    if (!max) return this.translateService.instant('company_applications.dialog.from', { amount: min?.toLocaleString() });
+    return this.translateService.instant('company_applications.dialog.range', { min: min?.toLocaleString(), max: max?.toLocaleString() });
   }
 
   formatLanguages(languages: string[] | { [key: string]: string }): string {

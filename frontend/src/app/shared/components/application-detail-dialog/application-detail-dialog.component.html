@@ -5,7 +5,7 @@
   [draggable]="false"
   [resizable]="false"
   [style]="{width: '800px', maxWidth: '90vw'}"
-  header="Application Details"
+  [header]="'company_applications.dialog.title' | translate"
   (onHide)="onClose()"
   styleClass="application-detail-dialog">
   
@@ -25,7 +25,7 @@
           
           <!-- Basic Info -->
           <div class="flex-1">
-            <h2 class="text-2xl font-bold text-gray-900 mb-2">{{ application.worker?.name || 'Unknown Worker' }}</h2>
+            <h2 class="text-2xl font-bold text-gray-900 mb-2">{{ application.worker?.name || ('company_applications.dialog.unknown_worker' | translate) }}</h2>
             <p class="text-gray-600 mb-3">{{ application.worker?.email }}</p>
             
             <!-- Status Badge -->
@@ -40,7 +40,7 @@
             <!-- Application Date -->
             <p class="text-sm text-gray-500 flex items-center">
               <i class="pi pi-calendar mr-2 text-red-500"></i>
-              Applied on {{ formatDate(application.created_at) }}
+              {{ 'company_applications.dialog.applied_on' | translate }} {{ formatDate(application.created_at) }}
             </p>
           </div>
         </div>
@@ -53,7 +53,7 @@
         <div class="section">
           <h3 class="section-title">
             <i class="pi pi-briefcase mr-2 text-red-500"></i>
-            Job Information
+            {{ 'company_applications.dialog.job_information' | translate }}
           </h3>
           <div class="job-info-card">
             <h4 class="job-title">{{ application.job.title }}</h4>
@@ -80,13 +80,13 @@
         <div class="section">
           <h3 class="section-title">
             <i class="pi pi-user mr-2 text-red-500"></i>
-            Candidate Profile
+            {{ 'company_applications.dialog.candidate_profile' | translate }}
           </h3>
           <div class="profile-grid">
             @if (application.worker_profile.nationality) {
               <div class="profile-item">
                 <i class="pi pi-flag text-red-500"></i>
-                <span class="label">Nationality:</span>
+                <span class="label">{{ 'company_applications.dialog.nationality' | translate }}:</span>
                 <span class="value">{{ application.worker_profile.nationality }}</span>
               </div>
             }
@@ -94,7 +94,7 @@
             @if (application.worker_profile.profession) {
               <div class="profile-item">
                 <i class="pi pi-briefcase text-red-500"></i>
-                <span class="label">Profession:</span>
+                <span class="label">{{ 'company_applications.dialog.profession' | translate }}:</span>
                 <span class="value">{{ application.worker_profile.profession }}</span>
               </div>
             }
@@ -102,7 +102,7 @@
             @if (application.worker_profile.worker_type) {
               <div class="profile-item">
                 <i class="pi pi-users text-red-500"></i>
-                <span class="label">Worker Type:</span>
+                <span class="label">{{ 'company_applications.dialog.worker_type' | translate }}:</span>
                 <span class="value">{{ application.worker_profile.worker_type }}</span>
               </div>
             }
@@ -110,15 +110,15 @@
             @if (application.worker_profile.experience) {
               <div class="profile-item">
                 <i class="pi pi-clock text-red-500"></i>
-                <span class="label">Experience:</span>
-                <span class="value">{{ application.worker_profile.experience }} years</span>
+                <span class="label">{{ 'company_applications.dialog.experience' | translate }}:</span>
+                <span class="value">{{ application.worker_profile.experience }} {{ 'company_applications.dialog.years' | translate }}</span>
               </div>
             }
             
             @if (application.worker_profile.languages) {
               <div class="profile-item">
                 <i class="pi pi-globe text-red-500"></i>
-                <span class="label">Languages:</span>
+                <span class="label">{{ 'company_applications.dialog.languages' | translate }}:</span>
                 <span class="value">{{ formatLanguages(application.worker_profile.languages) }}</span>
               </div>
             }
@@ -126,7 +126,7 @@
             @if (application.worker_profile.country_of_residence) {
               <div class="profile-item">
                 <i class="pi pi-map-marker text-red-500"></i>
-                <span class="label">Location:</span>
+                <span class="label">{{ 'company_applications.dialog.location' | translate }}:</span>
                 <span class="value">{{ application.worker_profile.country_of_residence }}</span>
               </div>
             }
@@ -134,7 +134,7 @@
             @if (application.worker_profile.education) {
               <div class="profile-item">
                 <i class="pi pi-graduation-cap text-red-500"></i>
-                <span class="label">Education:</span>
+                <span class="label">{{ 'company_applications.dialog.education' | translate }}:</span>
                 <span class="value">{{ application.worker_profile.education }}</span>
               </div>
             }
@@ -148,7 +148,7 @@
       <div class="section">
         <h3 class="section-title">
           <i class="pi pi-chart-line mr-2 text-red-500"></i>
-          AI Match Score
+          {{ 'company_applications.dialog.ai_match_score' | translate }}
         </h3>
         <app-scorecard [applicationId]="application.id"></app-scorecard>
       </div>
@@ -160,7 +160,7 @@
         <div class="section">
           <h3 class="section-title">
             <i class="pi pi-file-edit mr-2 text-red-500"></i>
-            Cover Letter
+            {{ 'company_applications.dialog.cover_letter' | translate }}
           </h3>
           <div class="cover-letter-content">
             <p class="text-gray-700 leading-relaxed whitespace-pre-wrap">{{ application.cover_letter }}</p>
@@ -177,7 +177,7 @@
             @if (application.status === ApplicationStatus.APPLIED) {
               <button 
                 pButton 
-                label="Mark as Under Review" 
+                [label]="'company_applications.dialog.mark_under_review' | translate" 
                 icon="pi pi-eye"
                 severity="warning"
                 (click)="onUpdateStatus(ApplicationStatus.UNDER_REVIEW)"
@@ -187,7 +187,7 @@
             @if (application.status === ApplicationStatus.UNDER_REVIEW) {
               <button 
                 pButton 
-                label="Accept Application" 
+                [label]="'company_applications.dialog.accept_application' | translate" 
                 icon="pi pi-check"
                 severity="success"
                 (click)="onUpdateStatus(ApplicationStatus.ACCEPTED)"
@@ -195,7 +195,7 @@
               </button>
               <button 
                 pButton 
-                label="Reject Application" 
+                [label]="'company_applications.dialog.reject_application' | translate" 
                 icon="pi pi-times"
                 severity="danger"
                 (click)="onUpdateStatus(ApplicationStatus.REJECTED)"
@@ -206,7 +206,7 @@
           
           <button 
             pButton 
-            label="Close" 
+            [label]="'common.close' | translate" 
             icon="pi pi-times"
             [outlined]="true"
             severity="secondary"
