@@ -199,4 +199,11 @@ export class LanguageService {
   getLanguageForApi(): string {
     return this.currentLanguage();
   }
+
+  /**
+   * Get current language (convenience method for SEO service)
+   */
+  getCurrentLanguage(): string {
+    return this.currentLanguage();
+  }
 }

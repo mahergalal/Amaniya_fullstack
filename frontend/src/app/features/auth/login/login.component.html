@@ -6,8 +6,8 @@
           <i class="pi pi-briefcase login-icon"></i>
         </div>
       </div>
-      <h2 class="text-3xl font-bold text-gray-900 dark:text-aman-text-primary-dark mb-2">Welcome Back!</h2>
-      <p class="text-gray-600 dark:text-aman-text-secondary-dark">Sign in to your job seeker account</p>
+      <h2 class="text-3xl font-bold text-gray-900 dark:text-aman-text-primary-dark mb-2">{{ 'auth.login.welcome_back' | translate }}</h2>
+      <p class="text-gray-600 dark:text-aman-text-secondary-dark">{{ 'auth.login.sign_in_job_seeker' | translate }}</p>
     </div>
 
     <div class="bg-white dark:bg-aman-surface-dark shadow-xl border border-gray-200 dark:border-aman-border-dark rounded-2xl overflow-hidden p-8">
@@ -19,14 +19,14 @@
         <!-- Email or Phone Number -->
         <div class="field">
           <label for="identifier" class="block text-sm font-medium text-gray-700 dark:text-aman-text-primary-dark mb-2">
-            Email or Phone Number <span class="text-red-500">*</span>
+            {{ 'auth.login.email_or_phone' | translate }} <span class="text-red-500">*</span>
           </label>
           <input 
             pInputText 
             id="identifier" 
             type="text" 
             formControlName="identifier"
-            placeholder="Enter your email or phone number"
+            [placeholder]="'auth.login.email_or_phone_placeholder' | translate"
             [class.ng-invalid]="isFieldInvalid('identifier')"
             class="w-full" />
           @if (isFieldInvalid('identifier')) {
@@ -37,14 +37,14 @@
         <!-- Password -->
         <div class="field">
           <label for="password" class="block text-sm font-medium text-gray-700 dark:text-aman-text-primary-dark mb-2">
-            Password <span class="text-red-500">*</span>
+            {{ 'auth.login.password' | translate }} <span class="text-red-500">*</span>
           </label>
           <p-password 
             id="password" 
             formControlName="password"
             [feedback]="false"
             [toggleMask]="true"
-            placeholder="Enter your password"
+            [placeholder]="'auth.login.password_placeholder' | translate"
             [inputStyleClass]="'w-full'"
             styleClass="w-full">
           </p-password>
@@ -62,11 +62,11 @@
               inputId="rememberMe">
             </p-checkbox>
             <label for="rememberMe" class="ml-2 text-sm text-gray-700 dark:text-aman-text-primary-dark cursor-pointer">
-              Remember me
+              {{ 'auth.login.remember_me' | translate }}
             </label>
           </div>
-          <a routerLink="/auth/forgot-password" class="text-sm text-aman-accent hover:text-aman-accent-hover dark:text-aman-accent dark:hover:text-aman-accent-hover font-medium transition-colors">
-            Forgot password?
+          <a [routerLink]="forgotPasswordRoute()" class="text-sm text-aman-accent hover:text-aman-accent-hover dark:text-aman-accent dark:hover:text-aman-accent-hover font-medium transition-colors">
+            {{ 'auth.login.forgot_password' | translate }}
           </a>
         </div>
 
@@ -74,7 +74,7 @@
         <button 
           pButton 
           type="submit" 
-          label="Sign In" 
+          [label]="'auth.login.sign_in' | translate" 
           icon="pi pi-sign-in"
           [loading]="isLoading()"
           [disabled]="isLoading()"
@@ -84,14 +84,14 @@
 
       <!-- Divider -->
       <p-divider align="center">
-        <span class="text-sm text-gray-500 dark:text-aman-text-secondary-dark">OR</span>
+        <span class="text-sm text-gray-500 dark:text-aman-text-secondary-dark">{{ 'auth.login.or' | translate }}</span>
       </p-divider>
 
       <!-- Google Sign In -->
       <button 
         pButton 
         type="button"
-        label="Continue with Google" 
+        [label]="'auth.login.continue_with_google' | translate" 
         icon="pi pi-google"
         [outlined]="true"
         severity="secondary"
@@ -103,15 +103,15 @@
       <!-- Register Link -->
       <div class="text-center mt-6">
         <p class="text-sm text-gray-600 dark:text-aman-text-secondary-dark">
-          Don't have an account? 
-          <a routerLink="/auth/register/step-by-step" class="text-aman-accent hover:text-aman-accent-hover dark:text-aman-accent dark:hover:text-aman-accent-hover font-medium transition-colors">
-            Sign up here
+          {{ 'auth.login.no_account' | translate }} 
+          <a [routerLink]="registerRoute()" class="text-aman-accent hover:text-aman-accent-hover dark:text-aman-accent dark:hover:text-aman-accent-hover font-medium transition-colors">
+            {{ 'auth.login.sign_up_here' | translate }}
           </a>
         </p>
         <p class="text-xs text-gray-500 dark:text-aman-text-secondary-dark mt-2">
-          Are you an employer? 
-          <a routerLink="/company/auth/login" class="text-aman-accent hover:text-aman-accent-hover dark:text-aman-accent dark:hover:text-aman-accent-hover font-medium transition-colors">
-            Company Login
+          {{ 'auth.login.are_you_employer' | translate }} 
+          <a [routerLink]="companyLoginRoute()" class="text-aman-accent hover:text-aman-accent-hover dark:text-aman-accent dark:hover:text-aman-accent-hover font-medium transition-colors">
+            {{ 'auth.login.company_login' | translate }}
           </a>
         </p>
       </div>

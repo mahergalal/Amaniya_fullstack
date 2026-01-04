@@ -19,9 +19,12 @@ import { JobService } from '../../../core/services/job.service';
 import { ApplicationService } from '../../../core/services/application.service';
 import { AuthService } from '../../../core/services/auth.service';
 import { LanguageService } from '../../../core/services/language.service';
+import { SeoService } from '../../../core/services/seo.service';
+import { StructuredDataService } from '../../../core/services/structured-data.service';
 import { Job, JobType } from '../../../core/models';
 import { FormattingUtil } from '../../../core/utils/formatting.util';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
+import { environment } from '../../../../environments/environment';
 
 @Component({
   selector: 'app-job-detail',
@@ -57,6 +60,8 @@ export class JobDetailComponent implements OnInit {
   private authService = inject(AuthService);
   private messageService = inject(MessageService);
   private translateService = inject(TranslateService);
+  private seoService = inject(SeoService);
+  private structuredDataService = inject(StructuredDataService);
   protected languageService = inject(LanguageService);
 
   job = signal<Job | null>(null);
@@ -91,7 +96,12 @@ export class JobDetailComponent implements OnInit {
       next: (response: any) => {
         console.log('Job Detail API Response:', response); // Debug log
         if (response && response.data) {
-          this.job.set(response.data);
+          const jobData = response.data;
+          this.job.set(jobData);
+          
+          // Setup SEO after job is loaded
+          this.setupSEO(jobData);
+          
           // Check if user has applied by fetching their applications
           this.checkIfUserApplied(id);
           
@@ -110,6 +120,83 @@ export class JobDetailComponent implements OnInit {
         });
       }
     });
+  }
+
+  setupSEO(job: Job): void {
+    const currentLang = this.languageService.getCurrentLanguage();
+    const jobUrl = `${environment.siteUrl}/${currentLang}/jobs/${job.id}`;
+    const jobDescription = this.truncateDescription(job.description || '', 160);
+    const jobTitle = job.title || 'Job Opportunity';
+    const companyName = job.company?.name || 'Company';
+    
+    // Set SEO meta tags
+    this.seoService.updateSEO({
+      title: jobTitle,
+      description: jobDescription,
+      keywords: this.generateJobKeywords(job),
+      url: jobUrl,
+      type: 'article',
+      image: job.company?.logo_url ? `${environment.siteUrl}${job.company.logo_url}` : (job.company?.logo_path ? `${environment.siteUrl}${job.company.logo_path}` : `${environment.siteUrl}/assets/images/og-job.jpg`),
+      publishedTime: job.created_at || new Date().toISOString(),
+      modifiedTime: job.updated_at || job.created_at || new Date().toISOString(),
+      author: companyName,
+      ogTitle: jobTitle,
+      ogDescription: jobDescription,
+      ogType: 'article',
+      ogUrl: jobUrl,
+      twitterCard: 'summary_large_image',
+      twitterTitle: jobTitle,
+      twitterDescription: jobDescription,
+      locale: currentLang,
+      alternateLocales: currentLang === 'en' ? ['ar'] : ['en']
+    });
+
+    // Generate structured data
+    const jobPostingSchema = this.structuredDataService.generateJobPostingSchema(job, job.company);
+    this.seoService.updateSEO({
+      structuredData: jobPostingSchema
+    });
+
+    // Generate breadcrumb schema
+    const breadcrumbSchema = this.structuredDataService.generateBreadcrumbSchema([
+      { name: 'Home', url: `${environment.siteUrl}/${currentLang}` },
+      { name: 'Jobs', url: `${environment.siteUrl}/${currentLang}/jobs` },
+      { name: jobTitle, url: jobUrl }
+    ]);
+    setTimeout(() => {
+      const script = document.createElement('script');
+      script.type = 'application/ld+json';
+      script.text = JSON.stringify(breadcrumbSchema);
+      document.head.appendChild(script);
+    }, 0);
+  }
+
+  private truncateDescription(description: string, maxLength: number): string {
+    // Remove HTML tags
+    const tempDiv = document.createElement('div');
+    tempDiv.innerHTML = description;
+    let text = tempDiv.textContent || tempDiv.innerText || '';
+    text = text.replace(/\s+/g, ' ').trim();
+    
+    if (text.length <= maxLength) {
+      return text;
+    }
+    return text.substring(0, maxLength - 3) + '...';
+  }
+
+  private generateJobKeywords(job: Job): string {
+    const keywords: string[] = [];
+    
+    if (job.title) keywords.push(job.title);
+    if (job.category) keywords.push(job.category);
+    if (job.type) keywords.push(job.type);
+    if (job.city) keywords.push(`jobs in ${job.city}`);
+    if (job.country) keywords.push(`jobs in ${job.country}`);
+    if (job.company?.name) keywords.push(job.company.name);
+    
+    keywords.push('jobs', 'employment', 'career', 'hiring');
+    
+    return keywords.join(', ');
   }
 
   checkIfUserApplied(jobId: number): void {

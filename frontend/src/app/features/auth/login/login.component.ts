@@ -1,4 +1,4 @@
-import { Component, inject } from '@angular/core';
+import { Component, inject, computed } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormBuilder, FormGroup, Validators, ReactiveFormsModule } from '@angular/forms';
 import { Router, RouterModule, ActivatedRoute } from '@angular/router';
@@ -9,7 +9,9 @@ import { PasswordModule } from 'primeng/password';
 import { CheckboxModule } from 'primeng/checkbox';
 import { MessageModule } from 'primeng/message';
 import { DividerModule } from 'primeng/divider';
+import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { AuthService } from '../../../core/services/auth.service';
+import { LanguageService } from '../../../core/services/language.service';
 
 @Component({
   selector: 'app-login',
@@ -24,7 +26,8 @@ import { AuthService } from '../../../core/services/auth.service';
     PasswordModule,
     CheckboxModule,
     MessageModule,
-    DividerModule
+    DividerModule,
+    TranslateModule
   ],
   templateUrl: './login.component.html',
   styleUrl: './login.component.scss'
@@ -34,10 +37,25 @@ export class LoginComponent {
   private authService = inject(AuthService);
   private router = inject(Router);
   private route = inject(ActivatedRoute);
+  private translateService = inject(TranslateService);
+  private languageService = inject(LanguageService);
 
   loginForm: FormGroup;
   isLoading = this.authService.isLoading;
   errorMessage: string = '';
+  
+  // Language-aware routes
+  registerRoute = computed(() => {
+    return this.languageService.getRouteWithLanguage('/auth/register/step-by-step');
+  });
+  
+  forgotPasswordRoute = computed(() => {
+    return this.languageService.getRouteWithLanguage('/auth/forgot-password');
+  });
+  
+  companyLoginRoute = computed(() => {
+    return this.languageService.getRouteWithLanguage('/company/auth/login');
+  });
 
   constructor() {
     this.loginForm = this.fb.group({
@@ -58,7 +76,7 @@ export class LoginComponent {
           replaceUrl: true
         });
       } else if (params['reason'] === 'inactivity') {
-        this.errorMessage = 'Your session has expired due to inactivity. Please log in again.';
+        this.errorMessage = this.translateService.instant('auth.login.session_expired') || 'Your session has expired due to inactivity. Please log in again.';
         // Clear the reason query parameter
         this.router.navigate([], {
           relativeTo: this.route,
@@ -129,20 +147,20 @@ export class LoginComponent {
             this.errorMessage = errors.password[0];
           } else {
             // Fallback if we have errors object but not on expected fields
-            this.errorMessage = 'Invalid credentials. Please check your email/phone and password.';
+            this.errorMessage = this.translateService.instant('auth.login.invalid_credentials') || 'Invalid credentials. Please check your email/phone and password.';
           }
         } else if (responseBody && responseBody.message) {
           // Use the server provided message if no specific field errors
           this.errorMessage = responseBody.message;
         } else if (httpError && httpError.status === 422) {
-          this.errorMessage = 'Invalid credentials. Please check your email/phone and password.';
+          this.errorMessage = this.translateService.instant('auth.login.invalid_credentials') || 'Invalid credentials. Please check your email/phone and password.';
         } else if (httpError && httpError.status === 401) {
-          this.errorMessage = 'Unauthorized. Please check your credentials.';
+          this.errorMessage = this.translateService.instant('auth.login.unauthorized') || 'Unauthorized. Please check your credentials.';
         } else if (httpError && httpError.status === 0) {
-          this.errorMessage = 'Unable to connect to server. Please check your internet connection.';
+          this.errorMessage = this.translateService.instant('auth.login.connection_error') || 'Unable to connect to server. Please check your internet connection.';
         } else {
           // Fallback to the wrapper message or generic error
-          this.errorMessage = error.message || 'Login failed. Please try again.';
+          this.errorMessage = error.message || this.translateService.instant('auth.login.login_failed') || 'Login failed. Please try again.';
         }
       }
     });
@@ -157,18 +175,19 @@ export class LoginComponent {
     const field = this.loginForm.get(fieldName);
     if (field?.hasError('required')) {
       if (fieldName === 'identifier') {
-        return 'Email or phone number is required';
+        return this.translateService.instant('auth.login.email_required') || 'Email or phone number is required';
       }
-      return `${this.capitalize(fieldName)} is required`;
+      return this.translateService.instant('auth.login.password_required') || 'Password is required';
     }
     if (field?.hasError('invalidIdentifier')) {
-      return 'Please enter a valid email address or phone number';
+      return this.translateService.instant('auth.login.invalid_identifier') || 'Please enter a valid email address or phone number';
     }
     if (field?.hasError('email')) {
-      return 'Please enter a valid email address';
+      return this.translateService.instant('auth.login.email_invalid') || 'Please enter a valid email address';
     }
     if (field?.hasError('minlength')) {
-      return `${this.capitalize(fieldName)} must be at least ${field.errors?.['minlength'].requiredLength} characters`;
+      const requiredLength = field.errors?.['minlength'].requiredLength;
+      return this.translateService.instant('auth.login.password_min_length', { length: requiredLength }) || `Password must be at least ${requiredLength} characters`;
     }
     return '';
   }

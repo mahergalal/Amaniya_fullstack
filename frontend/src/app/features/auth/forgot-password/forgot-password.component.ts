@@ -1,6 +1,6 @@
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, computed, inject, signal, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { RouterModule } from '@angular/router';
+import { RouterModule, ActivatedRoute } from '@angular/router';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { firstValueFrom } from 'rxjs';
 
@@ -11,8 +11,11 @@ import { PasswordModule } from 'primeng/password';
 import { ToastModule } from 'primeng/toast';
 import { DividerModule } from 'primeng/divider';
 import { MessageService } from 'primeng/api';
+import { TranslateModule, TranslateService } from '@ngx-translate/core';
 
 import { AuthService } from '../../../core/services/auth.service';
+import { LanguageService } from '../../../core/services/language.service';
+import { TranslationService } from '../../../core/services/translation.service';
 
 type ForgotPasswordStage = 'request' | 'verify' | 'success';
 
@@ -28,16 +31,21 @@ type ForgotPasswordStage = 'request' | 'verify' | 'success';
     InputTextModule,
     PasswordModule,
     ToastModule,
-    DividerModule
+    DividerModule,
+    TranslateModule
   ],
   providers: [MessageService],
   templateUrl: './forgot-password.component.html',
   styleUrl: './forgot-password.component.scss'
 })
-export class ForgotPasswordComponent {
+export class ForgotPasswordComponent implements OnInit {
   private readonly fb = inject(FormBuilder);
   private readonly authService = inject(AuthService);
   private readonly messageService = inject(MessageService);
+  private readonly translateService = inject(TranslateService);
+  private readonly languageService = inject(LanguageService);
+  private readonly translationService = inject(TranslationService);
+  private readonly route = inject(ActivatedRoute);
 
   readonly stage = signal<ForgotPasswordStage>('request');
   readonly isLoading = signal(false);
@@ -55,6 +63,44 @@ export class ForgotPasswordComponent {
   });
 
   readonly emailForReset = computed(() => this.requestForm.get('email')?.value as string | null);
+
+  constructor() {
+    // Sync language immediately when component is created
+    this.syncLanguage();
+  }
+
+  ngOnInit(): void {
+    // Ensure translations are synced on init
+    this.syncLanguage();
+    
+    // Subscribe to route params to detect language changes
+    this.route.params.subscribe(params => {
+      const langFromRoute = params['lang'];
+      if (langFromRoute && (langFromRoute === 'en' || langFromRoute === 'ar')) {
+        this.syncLanguage();
+      }
+    });
+  }
+
+  private syncLanguage(): void {
+    // Get language from route first, then fallback to language service
+    const routeLang = this.route.snapshot.params['lang'];
+    const currentLang = (routeLang && (routeLang === 'en' || routeLang === 'ar')) 
+      ? routeLang 
+      : this.languageService.currentLanguage();
+    
+    if (currentLang) {
+      // Update language service
+      this.languageService.setLanguage(currentLang as 'en' | 'ar', false);
+      
+      // Update translation service
+      this.translationService.setLanguage(currentLang);
+      this.translateService.use(currentLang);
+      
+      // Force refresh to ensure all translations are loaded
+      this.translationService.refreshTranslations();
+    }
+  }
 
   get passwordsMismatch(): boolean {
     const password = this.resetForm.get('password')?.value;
@@ -79,13 +125,17 @@ export class ForgotPasswordComponent {
       this.maskedEmail.set(this.maskEmail(email));
       this.messageService.add({
         severity: 'success',
-        summary: 'Verification code sent',
-        detail: response.message || 'Please check your inbox for the 6-digit code.',
+        summary: this.translateService.instant('auth.forgot_password.verification_code_sent'),
+        detail: response.message || this.translateService.instant('auth.forgot_password.check_inbox_code'),
         life: 4000
       });
     } catch (error: any) {
-      const detail = this.resolveErrorMessage(error, 'We could not send the verification code. Please try again.');
-      this.messageService.add({ severity: 'error', summary: 'Request failed', detail });
+      const detail = this.resolveErrorMessage(error, this.translateService.instant('auth.forgot_password.could_not_send_code'));
+      this.messageService.add({ 
+        severity: 'error', 
+        summary: this.translateService.instant('auth.forgot_password.request_failed'), 
+        detail 
+      });
     } finally {
       this.isLoading.set(false);
     }
@@ -101,8 +151,8 @@ export class ForgotPasswordComponent {
     if (!email) {
       this.messageService.add({
         severity: 'error',
-        summary: 'Email missing',
-        detail: 'Please restart the reset process and provide your email address.'
+        summary: this.translateService.instant('auth.forgot_password.email_missing'),
+        detail: this.translateService.instant('auth.forgot_password.restart_provide_email')
       });
       this.stage.set('request');
       return;
@@ -125,12 +175,16 @@ export class ForgotPasswordComponent {
       this.stage.set('success');
       this.messageService.add({
         severity: 'success',
-        summary: 'Password updated',
-        detail: response.message || 'You can now sign in with your new password.'
+        summary: this.translateService.instant('auth.forgot_password.password_updated'),
+        detail: response.message || this.translateService.instant('auth.forgot_password.can_sign_in_new_password')
       });
     } catch (error: any) {
-      const detail = this.resolveErrorMessage(error, 'We could not verify the code. Please try again.');
-      this.messageService.add({ severity: 'error', summary: 'Verification failed', detail });
+      const detail = this.resolveErrorMessage(error, this.translateService.instant('auth.forgot_password.could_not_verify_code'));
+      this.messageService.add({ 
+        severity: 'error', 
+        summary: this.translateService.instant('auth.forgot_password.verification_failed'), 
+        detail 
+      });
     } finally {
       this.isSubmittingOtp.set(false);
     }

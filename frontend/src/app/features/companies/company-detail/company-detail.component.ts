@@ -16,9 +16,12 @@ import { JobCardComponent } from '../../../shared/components/job-card/job-card.c
 import { CompanyService } from '../../../core/services/company.service';
 import { AuthService } from '../../../core/services/auth.service';
 import { LanguageService } from '../../../core/services/language.service';
+import { SeoService } from '../../../core/services/seo.service';
+import { StructuredDataService } from '../../../core/services/structured-data.service';
 import { Company, Job } from '../../../core/models';
 import { FormattingUtil } from '../../../core/utils/formatting.util';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
+import { environment } from '../../../../environments/environment';
 
 @Component({
   selector: 'app-company-detail',
@@ -50,6 +53,8 @@ export class CompanyDetailComponent implements OnInit {
   private authService = inject(AuthService);
   private messageService = inject(MessageService);
   private translateService = inject(TranslateService);
+  private seoService = inject(SeoService);
+  private structuredDataService = inject(StructuredDataService);
   protected languageService = inject(LanguageService);
 
   company = signal<Company | null>(null);
@@ -80,7 +85,11 @@ export class CompanyDetailComponent implements OnInit {
       next: (response: any) => {
         console.log('Company Detail API Response:', response);
         if (response && response.data) {
-          this.company.set(response.data);
+          const companyData = response.data;
+          this.company.set(companyData);
+          
+          // Setup SEO after company is loaded
+          this.setupSEO(companyData);
         }
         this.isLoadingCompany.set(false);
       },
@@ -94,6 +103,77 @@ export class CompanyDetailComponent implements OnInit {
         });
       }
     });
+  }
+
+  setupSEO(company: Company): void {
+    const currentLang = this.languageService.getCurrentLanguage();
+    const companyUrl = `${environment.siteUrl}/${currentLang}/companies/${company.id}`;
+    const companyDescription = this.truncateDescription(company.description || '', 160);
+    const companyName = company.name || 'Company';
+    
+    // Set SEO meta tags
+    this.seoService.updateSEO({
+      title: companyName,
+      description: companyDescription || `${companyName} - View company profile, jobs, and career opportunities`,
+      keywords: this.generateCompanyKeywords(company),
+      url: companyUrl,
+      type: 'website',
+      image: company.logo_url ? `${environment.siteUrl}${company.logo_url}` : (company.logo_path ? `${environment.siteUrl}${company.logo_path}` : `${environment.siteUrl}/assets/images/og-company.jpg`),
+      ogTitle: companyName,
+      ogDescription: companyDescription,
+      ogType: 'website',
+      ogUrl: companyUrl,
+      twitterCard: 'summary_large_image',
+      twitterTitle: companyName,
+      twitterDescription: companyDescription,
+      locale: currentLang,
+      alternateLocales: currentLang === 'en' ? ['ar'] : ['en']
+    });
+
+    // Generate structured data
+    const companySchema = this.structuredDataService.generateCompanySchema(company);
+    this.seoService.updateSEO({
+      structuredData: companySchema
+    });
+
+    // Generate breadcrumb schema
+    const breadcrumbSchema = this.structuredDataService.generateBreadcrumbSchema([
+      { name: 'Home', url: `${environment.siteUrl}/${currentLang}` },
+      { name: 'Companies', url: `${environment.siteUrl}/${currentLang}/companies` },
+      { name: companyName, url: companyUrl }
+    ]);
+    setTimeout(() => {
+      const script = document.createElement('script');
+      script.type = 'application/ld+json';
+      script.text = JSON.stringify(breadcrumbSchema);
+      document.head.appendChild(script);
+    }, 0);
+  }
+
+  private truncateDescription(description: string, maxLength: number): string {
+    // Remove HTML tags
+    const tempDiv = document.createElement('div');
+    tempDiv.innerHTML = description;
+    let text = tempDiv.textContent || tempDiv.innerText || '';
+    text = text.replace(/\s+/g, ' ').trim();
+    
+    if (text.length <= maxLength) {
+      return text;
+    }
+    return text.substring(0, maxLength - 3) + '...';
+  }
+
+  private generateCompanyKeywords(company: Company): string {
+    const keywords: string[] = [];
+    
+    if (company.name) keywords.push(company.name);
+    if (company.industry) keywords.push(company.industry);
+    if (company.city) keywords.push(`companies in ${company.city}`);
+    if (company.country) keywords.push(`companies in ${company.country}`);
+    
+    keywords.push('company', 'employer', 'jobs', 'career', 'hiring');
+    
+    return keywords.join(', ');
   }
 
   loadCompanyJobs(companyId: number): void {

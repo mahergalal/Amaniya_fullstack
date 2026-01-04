@@ -23,8 +23,11 @@ import { JobService } from '../../../core/services/job.service';
 import { ApplicationService } from '../../../core/services/application.service';
 import { AuthService } from '../../../core/services/auth.service';
 import { LanguageService } from '../../../core/services/language.service';
+import { SeoService } from '../../../core/services/seo.service';
+import { StructuredDataService } from '../../../core/services/structured-data.service';
 import { Job, JobType, JobsApiResponse, JobCategory, JobCategoryOptions, PopularJobCategories } from '../../../core/models';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
+import { environment } from '../../../../environments/environment';
 
 @Component({
   selector: 'app-job-list',
@@ -65,6 +68,8 @@ export class JobListComponent implements OnInit, OnDestroy {
   private messageService = inject(MessageService);
   private translateService = inject(TranslateService);
   private languageService = inject(LanguageService);
+  private seoService = inject(SeoService);
+  private structuredDataService = inject(StructuredDataService);
 
   // For cleanup
   private destroy$ = new Subject<void>();
@@ -129,6 +134,9 @@ export class JobListComponent implements OnInit, OnDestroy {
   }
 
   ngOnInit(): void {
+    // Setup SEO
+    this.setupSEO();
+    
     // Get query params and apply filters
     this.route.queryParams.pipe(
       takeUntil(this.destroy$)
@@ -236,6 +244,55 @@ export class JobListComponent implements OnInit, OnDestroy {
   }
 
   /**
+   * Setup SEO for job listings page
+   */
+  setupSEO(): void {
+    const currentLang = this.languageService.getCurrentLanguage();
+    const jobsUrl = `${environment.siteUrl}/${currentLang}/jobs`;
+    
+    this.seoService.updateSEO({
+      title: currentLang === 'ar' ? 'البحث عن الوظائف' : 'Browse Jobs',
+      description: currentLang === 'ar'
+        ? 'تصفح آلاف الوظائف المتاحة في الإمارات والخليج. وظائف في دبي، أبوظبي، الرياض، الدوحة والمزيد. ابحث حسب الفئة، الموقع، النوع والراتب.'
+        : 'Browse thousands of available jobs in UAE and GCC. Jobs in Dubai, Abu Dhabi, Riyadh, Doha and more. Search by category, location, type and salary.',
+      keywords: currentLang === 'ar'
+        ? 'وظائف، البحث عن وظيفة، دبي، أبوظبي، الإمارات، السعودية، قطر، الخليج، عمل'
+        : 'jobs, job search, Dubai, Abu Dhabi, UAE, Saudi Arabia, Qatar, GCC, employment',
+      url: jobsUrl,
+      type: 'website',
+      image: `${environment.siteUrl}/assets/images/og-jobs.jpg`,
+      ogType: 'website',
+      twitterCard: 'summary_large_image',
+      locale: currentLang,
+      alternateLocales: currentLang === 'en' ? ['ar'] : ['en']
+    });
+  }
+
+  /**
+   * Update SEO with job count
+   */
+  updateSEOWithJobCount(totalJobs: number): void {
+    const currentLang = this.languageService.getCurrentLanguage();
+    const jobsUrl = `${environment.siteUrl}/${currentLang}/jobs`;
+    
+    // Update description with job count
+    const description = currentLang === 'ar'
+      ? `تصفح ${totalJobs} وظيفة متاحة في الإمارات والخليج. وظائف في دبي، أبوظبي، الرياض، الدوحة والمزيد.`
+      : `Browse ${totalJobs} available jobs in UAE and GCC. Jobs in Dubai, Abu Dhabi, Riyadh, Doha and more.`;
+    
+    this.seoService.updateSEO({
+      description: description,
+      url: jobsUrl
+    });
+
+    // Add structured data for job listing page
+    const jobListingSchema = this.structuredDataService.generateJobListingPageSchema(totalJobs, this.currentPage(), this.perPage());
+    this.seoService.updateSEO({
+      structuredData: jobListingSchema
+    });
+  }
+
+  /**
    * Handle jobs API response
    */
   private handleJobsResponse(response: any): void {
@@ -249,11 +306,19 @@ export class JobListComponent implements OnInit, OnDestroy {
       const meta = response.data.meta || response.meta;
       const pagination = response.pagination;
       
+      let total = 0;
       if (pagination && pagination.total) {
-        this.totalRecords.set(pagination.total);
+        total = pagination.total;
+        this.totalRecords.set(total);
       } else if (meta) {
-        this.totalRecords.set(meta.total || meta.total_jobs || 0);
+        total = meta.total || meta.total_jobs || 0;
+        this.totalRecords.set(total);
         this.currentPage.set(meta.current_page || 1);
+      }
+      
+      // Update SEO with job count
+      if (total > 0) {
+        this.updateSEOWithJobCount(total);
       }
     }
   }

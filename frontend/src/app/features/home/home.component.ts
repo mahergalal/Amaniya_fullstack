@@ -15,7 +15,10 @@ import { JobCardComponent } from '../../shared/components/job-card/job-card.comp
 import { JobService } from '../../core/services/job.service';
 import { CompanyService } from '../../core/services/company.service';
 import { LanguageService } from '../../core/services/language.service';
+import { SeoService } from '../../core/services/seo.service';
+import { StructuredDataService } from '../../core/services/structured-data.service';
 import { Job, Company, JobType, JobCategory, JobCategoryOptions, PopularJobCategories } from '../../core/models';
+import { environment } from '../../../environments/environment';
 
 @Component({
   selector: 'app-home',
@@ -42,6 +45,8 @@ export class HomeComponent implements OnInit {
   private jobService = inject(JobService);
   private companyService = inject(CompanyService);
   private router = inject(Router);
+  private seoService = inject(SeoService);
+  private structuredDataService = inject(StructuredDataService);
   languageService = inject(LanguageService);
 
   searchForm: FormGroup;
@@ -135,8 +140,46 @@ export class HomeComponent implements OnInit {
   }
 
   ngOnInit(): void {
+    this.setupSEO();
     this.loadRecentJobs();
     this.loadFeaturedCompanies();
+  }
+
+  setupSEO(): void {
+    const currentLang = this.languageService.getCurrentLanguage();
+    const siteUrl = `${environment.siteUrl}/${currentLang}`;
+    
+    // Set SEO meta tags
+    this.seoService.updateSEO({
+      title: currentLang === 'ar' 
+        ? 'بوابة أمانية للوظائف - ابحث عن وظيفة أحلامك' 
+        : 'Amaniya Job Portal - Find Your Dream Job',
+      description: currentLang === 'ar'
+        ? 'ابحث عن آلاف الوظائف في الإمارات والخليج. وظائف في دبي، أبوظبي، الرياض، الدوحة والمزيد. تواصل بين أصحاب العمل والباحثين عن عمل.'
+        : 'Find thousands of jobs in UAE and GCC. Jobs in Dubai, Abu Dhabi, Riyadh, Doha and more. Connect employers and job seekers across the Middle East.',
+      keywords: currentLang === 'ar'
+        ? 'وظائف، توظيف، دبي، أبوظبي، الإمارات، السعودية، قطر، الخليج، عمل، وظيفة'
+        : 'jobs, employment, Dubai, Abu Dhabi, UAE, Saudi Arabia, Qatar, GCC, career, job portal',
+      url: siteUrl,
+      type: 'website',
+      image: `${environment.siteUrl}/assets/images/og-home.jpg`,
+      ogType: 'website',
+      twitterCard: 'summary_large_image'
+    });
+
+    // Add structured data
+    const organizationSchema = this.structuredDataService.generateOrganizationSchema();
+    const websiteSchema = this.structuredDataService.generateWebSiteSchema();
+    this.seoService.updateSEO({
+      structuredData: organizationSchema
+    });
+    // Add website schema as second structured data
+    setTimeout(() => {
+      const script = document.createElement('script');
+      script.type = 'application/ld+json';
+      script.text = JSON.stringify(websiteSchema);
+      document.head.appendChild(script);
+    }, 0);
   }
 
   loadRecentJobs(): void {

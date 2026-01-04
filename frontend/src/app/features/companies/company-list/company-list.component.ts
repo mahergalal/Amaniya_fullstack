@@ -12,9 +12,12 @@ import { HeaderComponent } from '../../../shared/components/header/header.compon
 import { FooterComponent } from '../../../shared/components/footer/footer.component';
 import { CompanyService } from '../../../core/services/company.service';
 import { LanguageService } from '../../../core/services/language.service';
+import { SeoService } from '../../../core/services/seo.service';
+import { StructuredDataService } from '../../../core/services/structured-data.service';
 import { Company } from '../../../core/models';
 import { FormattingUtil } from '../../../core/utils/formatting.util';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
+import { environment } from '../../../../environments/environment';
 
 @Component({
   selector: 'app-company-list',
@@ -44,6 +47,8 @@ export class CompanyListComponent implements OnInit {
   private router = inject(Router);
   private translateService = inject(TranslateService);
   private languageService = inject(LanguageService);
+  private seoService = inject(SeoService);
+  private structuredDataService = inject(StructuredDataService);
 
   filterForm: FormGroup;
   companies = signal<Company[]>([]);
@@ -60,6 +65,9 @@ export class CompanyListComponent implements OnInit {
   }
 
   ngOnInit(): void {
+    // Setup SEO
+    this.setupSEO();
+    
     // Get query params and apply filters
     this.route.queryParams.subscribe(params => {
       if (params['search']) {
@@ -71,6 +79,49 @@ export class CompanyListComponent implements OnInit {
 
     // Load companies initially
     this.loadCompanies();
+  }
+
+  setupSEO(): void {
+    const currentLang = this.languageService.getCurrentLanguage();
+    const companiesUrl = `${environment.siteUrl}/${currentLang}/companies`;
+    
+    this.seoService.updateSEO({
+      title: currentLang === 'ar' ? 'دليل الشركات' : 'Company Directory',
+      description: currentLang === 'ar'
+        ? 'تصفح آلاف الشركات في الإمارات والخليج. اعثر على أفضل الشركات والفرص الوظيفية.'
+        : 'Browse thousands of companies in UAE and GCC. Find the best companies and career opportunities.',
+      keywords: currentLang === 'ar'
+        ? 'شركات، دليل الشركات، أصحاب العمل، التوظيف، الإمارات، الخليج'
+        : 'companies, company directory, employers, hiring, UAE, GCC',
+      url: companiesUrl,
+      type: 'website',
+      image: `${environment.siteUrl}/assets/images/og-companies.jpg`,
+      ogType: 'website',
+      twitterCard: 'summary_large_image',
+      locale: currentLang,
+      alternateLocales: currentLang === 'en' ? ['ar'] : ['en']
+    });
+  }
+
+  updateSEOWithCompanyCount(totalCompanies: number): void {
+    const currentLang = this.languageService.getCurrentLanguage();
+    const companiesUrl = `${environment.siteUrl}/${currentLang}/companies`;
+    
+    // Update description with company count
+    const description = currentLang === 'ar'
+      ? `تصفح ${totalCompanies} شركة في الإمارات والخليج. اعثر على أفضل الشركات والفرص الوظيفية.`
+      : `Browse ${totalCompanies} companies in UAE and GCC. Find the best companies and career opportunities.`;
+    
+    this.seoService.updateSEO({
+      description: description,
+      url: companiesUrl
+    });
+
+    // Add structured data for company listing page
+    const companyListingSchema = this.structuredDataService.generateCompanyListingPageSchema(totalCompanies);
+    this.seoService.updateSEO({
+      structuredData: companyListingSchema
+    });
   }
 
   loadCompanies(): void {
@@ -105,11 +156,19 @@ export class CompanyListComponent implements OnInit {
           const meta = response.data.meta || response.meta;
           const pagination = response.pagination;
           
+          let total = 0;
           if (pagination && pagination.total) {
-            this.totalRecords.set(pagination.total);
+            total = pagination.total;
+            this.totalRecords.set(total);
           } else if (meta) {
-            this.totalRecords.set(meta.total || 0);
+            total = meta.total || 0;
+            this.totalRecords.set(total);
             this.currentPage.set(meta.current_page || 1);
+          }
+          
+          // Update SEO with company count
+          if (total > 0) {
+            this.updateSEOWithCompanyCount(total);
           }
         }
         this.isLoading.set(false);

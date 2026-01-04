@@ -1,4 +1,4 @@
-import { Component, inject, signal, OnDestroy, OnInit } from '@angular/core';
+import { Component, inject, signal, computed, OnDestroy, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormBuilder, FormGroup, Validators, ReactiveFormsModule, FormArray, AbstractControl, ValidationErrors } from '@angular/forms';
 import { Router, RouterModule } from '@angular/router';
@@ -20,7 +20,10 @@ import { CalendarModule } from 'primeng/calendar';
 import { InputTextareaModule } from 'primeng/inputtextarea';
 import { InputNumberModule } from 'primeng/inputnumber';
 import { AutoCompleteModule } from 'primeng/autocomplete';
+import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { AuthService } from '../../../../core/services/auth.service';
+import { LanguageService } from '../../../../core/services/language.service';
+import { TranslationService } from '../../../../core/services/translation.service';
 import { WorkerProfileService } from '../../../../core/services/worker-profile.service';
 import { VoiceService } from '../../../../core/services/voice.service';
 import { CVParseService, ParsedCVData } from '../../../../core/services/cv-parse.service';
@@ -113,7 +116,8 @@ export interface RegistrationData {
     InputTextareaModule,
     InputNumberModule,
     AutoCompleteModule,
-    VoiceInputComponent
+    VoiceInputComponent,
+    TranslateModule
   ],
   providers: [MessageService],
   templateUrl: './multi-step-register.component.html',
@@ -128,6 +132,9 @@ export class MultiStepRegisterComponent implements OnInit, OnDestroy {
   private router = inject(Router);
   private route = inject(ActivatedRoute);
   private messageService = inject(MessageService);
+  private translateService = inject(TranslateService);
+  private languageService = inject(LanguageService);
+  private translationService = inject(TranslationService);
   
   // Store Google OAuth data if coming from Google
   googleOAuthData: any = null;
@@ -145,6 +152,11 @@ export class MultiStepRegisterComponent implements OnInit, OnDestroy {
   showPhotoAdjustment = signal(false);
   imagePreviewUrl: string | null = null;
   maxDate = new Date(); // Current date for birth date validation
+  
+  // Language-aware login route
+  loginRoute = computed(() => {
+    return this.languageService.getRouteWithLanguage('/auth/login');
+  });
   
   // Password visibility toggles
   showPassword = signal(false);
@@ -1368,6 +1380,9 @@ export class MultiStepRegisterComponent implements OnInit, OnDestroy {
   }
 
   ngOnInit(): void {
+    // Sync language from route
+    this.syncLanguage();
+    
     // Check if coming from Google OAuth
     this.route.queryParams.subscribe(params => {
       if (params['google'] === '1' && params['email']) {
@@ -3167,5 +3182,25 @@ export class MultiStepRegisterComponent implements OnInit, OnDestroy {
         this.router.navigate(['/worker/dashboard']);
       }
     });
+  }
+
+  private syncLanguage(): void {
+    // Get language from route first, then fallback to language service
+    const routeLang = this.route.snapshot.params['lang'];
+    const currentLang = (routeLang && (routeLang === 'en' || routeLang === 'ar')) 
+      ? routeLang 
+      : this.languageService.currentLanguage();
+    
+    if (currentLang) {
+      // Update language service
+      this.languageService.setLanguage(currentLang as 'en' | 'ar', false);
+      
+      // Update translation service
+      this.translationService.setLanguage(currentLang);
+      this.translateService.use(currentLang);
+      
+      // Force refresh to ensure all translations are loaded
+      this.translationService.refreshTranslations();
+    }
   }
 }

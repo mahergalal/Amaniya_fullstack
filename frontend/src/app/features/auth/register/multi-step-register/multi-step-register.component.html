@@ -8,10 +8,10 @@
         </div>
       </div>
       <h1 class="text-4xl font-bold text-gray-900 dark:text-aman-text-primary-dark mb-3">
-        Create your account!
+        {{ 'auth.step_by_step.create_account' | translate }}
       </h1>
       <p class="text-lg text-gray-600 dark:text-aman-text-secondary-dark">
-        Get explored by employers & apply to jobs in one click
+        {{ 'auth.step_by_step.get_explored' | translate }}
       </p>
     </div>
 
@@ -37,8 +37,14 @@
               class="text-xs mt-2 text-center max-w-20 font-medium hidden lg:block"
               [class]="step <= currentStep() ? 'text-[#a38b5d] font-semibold' : 'text-gray-500'"
             >
-              @switch (step) { @case (1) { Basic Info } @case (2) { Education } @case (3) {
-              Experience } @case (4) { Personal } @case (5) { Preferences } @case (6) { Photo } }
+              @switch (step) { 
+                @case (1) { {{ 'auth.step_by_step.basic_info' | translate }} } 
+                @case (2) { {{ 'auth.step_by_step.education' | translate }} } 
+                @case (3) { {{ 'auth.step_by_step.experience' | translate }} } 
+                @case (4) { {{ 'auth.step_by_step.personal' | translate }} } 
+                @case (5) { {{ 'auth.step_by_step.preferences' | translate }} } 
+                @case (6) { {{ 'auth.step_by_step.photo' | translate }} } 
+              }
             </span>
           </div>
           @if (step < 6) {
@@ -52,7 +58,7 @@
     <!-- Progress Bar -->
     <div class="mb-8 max-w-2xl mx-auto">
       <div class="flex justify-center mb-2">
-        <span class="progress-text">{{ getProgressPercentage() }}% Profile Completed</span>
+        <span class="progress-text">{{ 'auth.step_by_step.profile_completed' | translate: { percent: getProgressPercentage() } }}</span>
       </div>
       <p-progressBar [value]="getProgressPercentage()" styleClass="h-1 bg-gray-200"></p-progressBar>
     </div>
@@ -64,25 +70,32 @@
       >
         <!-- Step Header -->
         <div class="step-header">
-          @switch (currentStep()) { @case (1) {
-          <h2 class="text-2xl font-bold mb-2">Create Your Account</h2>
-          <p>Get started with your job search journey</p>
-          } @case (2) {
-          <h2 class="text-2xl font-bold mb-2">Education Details</h2>
-          <p>Tell us about your educational background</p>
-          } @case (3) {
-          <h2 class="text-2xl font-bold mb-2">Work Experience</h2>
-          <p>Share your professional experience</p>
-          } @case (4) {
-          <h2 class="text-2xl font-bold mb-2">Personal Information</h2>
-          <p>Complete your profile with personal details</p>
-          } @case (5) {
-          <h2 class="text-2xl font-bold mb-2">Job Preferences</h2>
-          <p>Tell us what you're looking for</p>
-          } @case (6) {
-          <h2 class="text-2xl font-bold mb-2">Profile Photo</h2>
-          <p>Add a professional photo to your profile</p>
-          } }
+          @switch (currentStep()) { 
+            @case (1) {
+            <h2 class="text-2xl font-bold mb-2">{{ 'auth.step_by_step.step_1_title' | translate }}</h2>
+            <p>{{ 'auth.step_by_step.step_1_description' | translate }}</p>
+            } 
+            @case (2) {
+            <h2 class="text-2xl font-bold mb-2">{{ 'auth.step_by_step.step_2_title' | translate }}</h2>
+            <p>{{ 'auth.step_by_step.step_2_description' | translate }}</p>
+            } 
+            @case (3) {
+            <h2 class="text-2xl font-bold mb-2">{{ 'auth.step_by_step.step_3_title' | translate }}</h2>
+            <p>{{ 'auth.step_by_step.step_3_description' | translate }}</p>
+            } 
+            @case (4) {
+            <h2 class="text-2xl font-bold mb-2">{{ 'auth.step_by_step.step_4_title' | translate }}</h2>
+            <p>{{ 'auth.step_by_step.step_4_description' | translate }}</p>
+            } 
+            @case (5) {
+            <h2 class="text-2xl font-bold mb-2">{{ 'auth.step_by_step.step_5_title' | translate }}</h2>
+            <p>{{ 'auth.step_by_step.step_5_description' | translate }}</p>
+            } 
+            @case (6) {
+            <h2 class="text-2xl font-bold mb-2">{{ 'auth.step_by_step.step_6_title' | translate }}</h2>
+            <p>{{ 'auth.step_by_step.step_6_description' | translate }}</p>
+            } 
+          }
         </div>
 
         <!-- Form Content -->
@@ -98,7 +111,7 @@
             <div class="form-row">
               <div class="form-field">
                 <label for="first_name" class="field-label inline-label">
-                  <span>First Name <span class="required">*</span></span>
+                  <span>{{ 'auth.step_by_step.first_name' | translate }} <span class="required">*</span></span>
                   @if (!step1Form.get('first_name')?.value) {
                   <span class="voice-button-wrapper">
                     <app-voice-input
@@ -113,7 +126,7 @@
                   id="first_name"
                   type="text"
                   formControlName="first_name"
-                  placeholder="Enter your first name"
+                  [placeholder]="'auth.step_by_step.first_name_placeholder' | translate"
                   [class.ng-invalid]="isFieldInvalid(step1Form, 'first_name')"
                   class="form-input"
                 />
@@ -124,7 +137,7 @@
 
               <div class="form-field">
                 <label for="last_name" class="field-label inline-label">
-                  <span>Last Name <span class="required">*</span></span>
+                  <span>{{ 'auth.step_by_step.last_name' | translate }} <span class="required">*</span></span>
                   @if (!step1Form.get('last_name')?.value) {
                   <span class="voice-button-wrapper">
                     <app-voice-input
@@ -139,7 +152,7 @@
                   id="last_name"
                   type="text"
                   formControlName="last_name"
-                  placeholder="Enter your last name"
+                  [placeholder]="'auth.step_by_step.last_name_placeholder' | translate"
                   [class.ng-invalid]="isFieldInvalid(step1Form, 'last_name')"
                   class="form-input"
                 />
@@ -152,14 +165,14 @@
             <!-- Email with Domain Suggestions -->
             <div class="form-field full-width">
               <label for="email" class="field-label">
-                Email ID <span class="required">*</span>
+                {{ 'auth.step_by_step.email_id' | translate }} <span class="required">*</span>
               </label>
               <input
                 pInputText
                 id="email"
                 type="email"
                 formControlName="email"
-                placeholder="Enter your personal Email ID"
+                [placeholder]="'auth.step_by_step.email_placeholder' | translate"
                 [class.ng-invalid]="isFieldInvalid(step1Form, 'email')"
                 class="form-input"
               />
@@ -181,7 +194,7 @@
             <!-- Mobile Number -->
             <div class="form-field full-width">
               <label for="phoneNumber" class="field-label">
-                Mobile Number <span class="required">*</span>
+                {{ 'auth.step_by_step.mobile_number' | translate }} <span class="required">*</span>
               </label>
               <div class="phone-input-group">
                 <p-dropdown
@@ -197,7 +210,7 @@
                   id="phoneNumber"
                   type="tel"
                   formControlName="phoneNumber"
-                  placeholder="Enter your mobile number"
+                  [placeholder]="'auth.step_by_step.mobile_placeholder' | translate"
                   [class.ng-invalid]="isFieldInvalid(step1Form, 'phoneNumber')"
                   class="form-input phone-number-input"
                 />
@@ -211,12 +224,12 @@
             <div class="form-row">
               <div class="form-field">
                 <label for="birth_date" class="field-label">
-                  Birth Date <span class="optional">(Optional)</span>
+                  {{ 'auth.step_by_step.birth_date' | translate }} <span class="optional">(Optional)</span>
                 </label>
                 <p-calendar
                   id="birth_date"
                   formControlName="birth_date"
-                  placeholder="Select your birth date"
+                  [placeholder]="'auth.step_by_step.birth_date_placeholder' | translate"
                   [showIcon]="true"
                   dateFormat="yy-mm-dd"
                   [maxDate]="maxDate"
@@ -227,13 +240,13 @@
 
               <div class="form-field">
                 <label for="gender" class="field-label">
-                  Gender <span class="optional">(Optional)</span>
+                  {{ 'auth.step_by_step.gender' | translate }} <span class="optional">(Optional)</span>
                 </label>
                 <p-dropdown
                   id="gender"
                   formControlName="gender"
                   [options]="genders"
-                  placeholder="Select your gender"
+                  [placeholder]="'auth.step_by_step.gender_placeholder' | translate"
                   optionLabel="label"
                   optionValue="value"
                   [showClear]="hasFieldValue(step1Form, 'gender')"
@@ -247,7 +260,7 @@
             <div class="form-row">
               <div class="form-field">
                 <label for="nationality" class="field-label inline-label">
-                  <span>Nationality <span class="required">*</span></span>
+                  <span>{{ 'auth.step_by_step.nationality' | translate }} <span class="required">*</span></span>
                   @if (!step1Form.get('nationality')?.value) {
                   <span class="voice-button-wrapper">
                     <app-voice-input
@@ -263,7 +276,7 @@
                   [options]="nationalities"
                   optionLabel="label"
                   optionValue="value"
-                  placeholder="Select / type your passport issuing country"
+                  [placeholder]="'auth.step_by_step.nationality_placeholder' | translate"
                   [filter]="true"
                   [showClear]="hasFieldValue(step1Form, 'nationality')"
                   [class.ng-invalid]="isFieldInvalid(step1Form, 'nationality')"
@@ -277,7 +290,7 @@
 
               <div class="form-field">
                 <label for="profession" class="field-label inline-label">
-                  <span>Profession <span class="required">*</span></span>
+                  <span>{{ 'auth.step_by_step.profession' | translate }} <span class="required">*</span></span>
                   @if (!step1Form.get('profession')?.value) {
                   <span class="voice-button-wrapper">
                     <app-voice-input
@@ -293,7 +306,7 @@
                   formControlName="profession"
                   type="text"
                   list="profession-list"
-                  placeholder="Select or type your profession"
+                  [placeholder]="'auth.step_by_step.profession_placeholder' | translate"
                   [class.ng-invalid]="isFieldInvalid(step1Form, 'profession')"
                   class="form-input profession-input"
                   autocomplete="off"
@@ -313,12 +326,12 @@
             <div class="form-row">
               <div class="form-field">
                 <label for="experience" class="field-label">
-                  Years of Experience <span class="optional">(Optional)</span>
+                  {{ 'auth.step_by_step.years_of_experience' | translate }} <span class="optional">(Optional)</span>
                 </label>
                 <p-inputNumber
                   id="experience"
                   formControlName="experience"
-                  placeholder="Enter years of experience"
+                  [placeholder]="'auth.step_by_step.experience_placeholder' | translate"
                   [min]="0"
                   [max]="50"
                   [showButtons]="true"
@@ -329,12 +342,12 @@
                 @if (isFieldInvalid(step1Form, 'experience')) {
                 <small class="field-error">{{ getFieldError(step1Form, 'experience') }}</small>
                 }
-                <small class="field-hint">Enter 0 if you have no experience</small>
+                <small class="field-hint">{{ 'auth.step_by_step.enter_zero_if_no_experience' | translate }}</small>
               </div>
 
               <div class="form-field">
                 <label for="has_driver_license" class="field-label">
-                  Has Driver License <span class="required">*</span>
+                  {{ 'auth.step_by_step.has_driver_license' | translate }} <span class="required">*</span>
                 </label>
                 <p-dropdown
                   id="has_driver_license"
@@ -342,7 +355,7 @@
                   [options]="driverLicenseOptions"
                   optionLabel="label"
                   optionValue="value"
-                  placeholder="Select Yes/No"
+                  [placeholder]="'auth.step_by_step.driver_license_placeholder' | translate"
                   [class.ng-invalid]="isFieldInvalid(step1Form, 'has_driver_license')"
                   styleClass="form-input"
                 >
@@ -361,16 +374,16 @@
             <div class="form-field full-width">
               <div class="password-label-row">
                 <label for="password" class="field-label">
-                  Create Password <span class="required">*</span>
+                  {{ 'auth.step_by_step.create_password' | translate }} <span class="required">*</span>
                 </label>
                 <button
                   type="button"
                   class="suggest-password-btn"
                   (click)="suggestPassword()"
-                  title="Click to generate a new secure password (you can click multiple times for different passwords)"
+                  [title]="'auth.step_by_step.generate_new_password' | translate"
                 >
                   <i class="pi pi-refresh"></i>
-                  <span>Generate New Password</span>
+                  <span>{{ 'auth.step_by_step.generate_new_password' | translate }}</span>
                 </button>
               </div>
               <div class="password-input-wrapper">
@@ -379,7 +392,7 @@
                   id="password"
                   [type]="showPassword() ? 'text' : 'password'"
                   formControlName="password"
-                  placeholder="Create a password for your account"
+                  [placeholder]="'auth.step_by_step.password_placeholder' | translate"
                   [class.ng-invalid]="isFieldInvalid(step1Form, 'password')"
                   class="form-input password-input"
                 />
@@ -387,7 +400,7 @@
                   type="button"
                   class="password-toggle-btn"
                   (click)="togglePasswordVisibility()"
-                  [title]="showPassword() ? 'Hide password' : 'Show password'"
+                  [title]="showPassword() ? ('auth.step_by_step.hide_password' | translate) : ('auth.step_by_step.show_password' | translate)"
                 >
                   <i [class]="showPassword() ? 'pi pi-eye-slash' : 'pi pi-eye'"></i>
                 </button>
@@ -396,27 +409,27 @@
               <small class="field-error">{{ getPasswordError(step1Form, 'password') }}</small>
               }
               <div class="password-requirements">
-                <p class="requirements-title">Password must contain:</p>
+                <p class="requirements-title">{{ 'auth.step_by_step.password_must_contain' | translate }}</p>
                 <ul class="requirements-list">
                   <li [class.valid]="hasMinLength()" [class.invalid]="!hasMinLength()">
                     <i [class]="hasMinLength() ? 'pi pi-check-circle' : 'pi pi-circle'"></i>
-                    At least 8 characters
+                    {{ 'auth.step_by_step.at_least_8_characters' | translate }}
                   </li>
                   <li [class.valid]="hasLowercase()" [class.invalid]="!hasLowercase()">
                     <i [class]="hasLowercase() ? 'pi pi-check-circle' : 'pi pi-circle'"></i>
-                    At least one lowercase letter
+                    {{ 'auth.step_by_step.at_least_one_lowercase_letter' | translate }}
                   </li>
                   <li [class.valid]="hasUppercase()" [class.invalid]="!hasUppercase()">
                     <i [class]="hasUppercase() ? 'pi pi-check-circle' : 'pi pi-circle'"></i>
-                    At least one uppercase letter
+                    {{ 'auth.step_by_step.at_least_one_uppercase_letter' | translate }}
                   </li>
                   <li [class.valid]="hasNumber()" [class.invalid]="!hasNumber()">
                     <i [class]="hasNumber() ? 'pi pi-check-circle' : 'pi pi-circle'"></i>
-                    At least one number
+                    {{ 'auth.step_by_step.at_least_one_number' | translate }}
                   </li>
                   <li [class.valid]="hasSpecialChar()" [class.invalid]="!hasSpecialChar()">
                     <i [class]="hasSpecialChar() ? 'pi pi-check-circle' : 'pi pi-circle'"></i>
-                    At least one special character (@$!%*?&)
+                    {{ 'auth.step_by_step.at_least_one_special_char' | translate }}
                   </li>
                 </ul>
               </div>
@@ -425,7 +438,7 @@
             <!-- Confirm Password -->
             <div class="form-field full-width">
               <label for="password_confirmation" class="field-label">
-                Confirm Password <span class="required">*</span>
+                {{ 'auth.step_by_step.confirm_password' | translate }} <span class="required">*</span>
               </label>
               <div class="password-input-wrapper">
                 <input
@@ -433,7 +446,7 @@
                   id="password_confirmation"
                   [type]="showConfirmPassword() ? 'text' : 'password'"
                   formControlName="password_confirmation"
-                  placeholder="Re-enter your password"
+                  [placeholder]="'auth.step_by_step.confirm_password_placeholder' | translate"
                   [class.ng-invalid]="isFieldInvalid(step1Form, 'password_confirmation')"
                   class="form-input password-input"
                 />
@@ -441,7 +454,7 @@
                   type="button"
                   class="password-toggle-btn"
                   (click)="toggleConfirmPasswordVisibility()"
-                  [title]="showConfirmPassword() ? 'Hide password' : 'Show password'"
+                  [title]="showConfirmPassword() ? ('auth.step_by_step.hide_password' | translate) : ('auth.step_by_step.show_password' | translate)"
                 >
                   <i [class]="showConfirmPassword() ? 'pi pi-eye-slash' : 'pi pi-eye'"></i>
                 </button>
@@ -457,10 +470,10 @@
             <div class="field bg-green-50 border border-green-200 rounded-lg p-4">
               <div class="flex items-center gap-2 text-green-700">
                 <i class="pi pi-check-circle text-green-600"></i>
-                <p class="text-sm font-medium">Signed in with Google</p>
+                <p class="text-sm font-medium">{{ 'auth.step_by_step.signed_in_with_google' | translate }}</p>
               </div>
               <p class="text-xs text-green-600 mt-1">
-                Your account will be linked to your Google account. No password needed.
+                {{ 'auth.step_by_step.account_linked_google' | translate }}
               </p>
             </div>
             }
@@ -468,15 +481,15 @@
             <!-- CV Upload (Optional) -->
             <div class="form-field full-width">
               <label class="field-label">
-                Upload CV <span class="optional">(Optional)</span>
+                {{ 'auth.step_by_step.upload_cv' | translate }} <span class="optional">(Optional)</span>
               </label>
               <p class="text-sm text-gray-600 mb-2">
                 <i class="pi pi-info-circle mr-1"></i>
-                Upload your CV (PDF) to auto-fill all fields automatically using AI
+                {{ 'auth.step_by_step.upload_cv_description' | translate }}
               </p>
               <p-fileUpload
                 mode="basic"
-                chooseLabel="Choose CV File (PDF)"
+                [chooseLabel]="'auth.step_by_step.choose_cv_file' | translate"
                 accept=".pdf,application/pdf"
                 [maxFileSize]="10485760"
                 (onSelect)="onCVSelected($event)"
@@ -502,10 +515,10 @@
                 <i class="pi pi-spin pi-spinner text-[#a38b5d]"></i>
                 <div>
                   <p class="text-sm font-medium text-amber-900">
-                    Parsing CV and extracting data...
+                    {{ 'auth.step_by_step.parsing_cv_extracting' | translate }}
                   </p>
                   <p class="text-xs text-amber-700 mt-1">
-                    This may take a few moments. Please wait.
+                    {{ 'auth.step_by_step.may_take_few_moments' | translate }}
                   </p>
                 </div>
               </div>
@@ -514,7 +527,7 @@
                 <div class="flex items-start gap-2">
                   <i class="pi pi-exclamation-triangle text-red-600 mt-0.5"></i>
                   <div>
-                    <p class="text-sm font-medium text-red-900">Error</p>
+                    <p class="text-sm font-medium text-red-900">{{ 'auth.step_by_step.cv_parse_error' | translate }}</p>
                     <p class="text-sm text-red-700 mt-1">{{ cvParseError() }}</p>
                   </div>
                 </div>
@@ -528,15 +541,15 @@
                 <p-checkbox formControlName="agreeToTerms" [binary]="true" inputId="agreeToTerms">
                 </p-checkbox>
                 <label for="agreeToTerms" class="terms-label">
-                  I agree to
-                  <a routerLink="/terms" target="_blank" class="terms-link">Terms And Conditions</a>
+                  {{ 'auth.step_by_step.agree_to' | translate }}
+                  <a routerLink="/terms" target="_blank" class="terms-link">{{ 'auth.step_by_step.terms_and_conditions' | translate }}</a>
                   &
-                  <a routerLink="/privacy" target="_blank" class="terms-link">Privacy Policy</a>
-                  governing the use of this platform.
+                  <a routerLink="/privacy" target="_blank" class="terms-link">{{ 'auth.step_by_step.privacy_policy' | translate }}</a>
+                  {{ 'auth.step_by_step.governing_platform' | translate }}
                 </label>
               </div>
               @if (isFieldInvalid(step1Form, 'agreeToTerms')) {
-              <small class="field-error">You must agree to the terms and conditions</small>
+              <small class="field-error">{{ 'auth.step_by_step.must_agree_terms' | translate }}</small>
               }
             </div>
           </form>
@@ -546,7 +559,7 @@
             <button
               pButton
               type="button"
-              label="Register Now and Complete Profile Later"
+              [label]="'auth.step_by_step.register_now_complete_later' | translate"
               icon="pi pi-check-circle"
               (click)="registerNowCompleteLater()"
               [disabled]="!isStep1Valid() || isLoading()"
@@ -554,7 +567,7 @@
               class="w-full px-6 py-3 bg-gradient-to-r from-green-600 to-green-700 hover:from-green-700 hover:to-green-800 text-white font-semibold rounded-lg shadow-lg hover:shadow-xl transition-all duration-200"
             ></button>
             <p class="text-sm text-gray-500 text-center mt-2">
-              Complete your profile later from your dashboard
+              {{ 'auth.step_by_step.complete_profile_later' | translate }}
             </p>
           </div>
 
@@ -562,14 +575,14 @@
           <div class="mt-6">
             <!-- Divider -->
             <p-divider align="center">
-              <span class="text-sm text-gray-500">OR</span>
+              <span class="text-sm text-gray-500">{{ 'auth.step_by_step.or_create_account_faster' | translate }}</span>
             </p-divider>
 
             <!-- Google Sign Up -->
             <button
               pButton
               type="button"
-              label="Continue with Google"
+              [label]="'auth.step_by_step.continue_with_google' | translate"
               icon="pi pi-google"
               [outlined]="true"
               severity="secondary"
@@ -579,8 +592,7 @@
             ></button>
 
             <p class="text-sm text-gray-500 text-center mt-2">
-              Sign up with Google to skip password setup. You can complete your profile after
-              registration.
+              {{ 'auth.step_by_step.sign_up_google_skip_password' | translate }}
             </p>
           </div>
           }
@@ -589,11 +601,11 @@
           @if (currentStep() === 2) {
           <form [formGroup]="step2Form" class="space-y-6">
             <div class="flex justify-between items-center mb-4">
-              <h3 class="text-lg font-semibold">Education Records</h3>
+              <h3 class="text-lg font-semibold">{{ 'auth.step_by_step.education_records' | translate }}</h3>
               <button
                 pButton
                 type="button"
-                label="Add Education"
+                [label]="'auth.step_by_step.add_education' | translate"
                 icon="pi pi-plus"
                 size="small"
                 class="p-button-outlined"
@@ -605,7 +617,7 @@
               @for (record of educationRecordsArray.controls; track $index; let i = $index) {
               <div class="border border-gray-200 rounded-lg p-4 bg-gray-50" [formGroupName]="i">
                 <div class="flex justify-between items-center mb-4">
-                  <h4 class="font-medium text-gray-700">Education Record {{ i + 1 }}</h4>
+                  <h4 class="font-medium text-gray-700">{{ 'auth.step_by_step.education_record' | translate }} {{ i + 1 }}</h4>
                   @if (educationRecordsArray.length > 1) {
                   <button
                     pButton
@@ -621,13 +633,13 @@
                 <div class="form-row">
                   <div class="form-field">
                     <label [for]="'education_level_' + i" class="field-label">
-                      Education Level <span class="required">*</span>
+                      {{ 'auth.step_by_step.education_level' | translate }} <span class="required">*</span>
                     </label>
                     <p-dropdown
                       [id]="'education_level_' + i"
                       formControlName="education_level"
                       [options]="educationLevels"
-                      placeholder="Select education level"
+                      [placeholder]="'auth.step_by_step.education_level_placeholder' | translate"
                       optionLabel="label"
                       optionValue="value"
                       [class.ng-invalid]="isFieldInvalid(record, 'education_level')"
@@ -643,13 +655,13 @@
 
                   <div class="form-field">
                     <label [for]="'university_' + i" class="field-label">
-                      University <span class="required">*</span>
+                      {{ 'auth.step_by_step.university' | translate }} <span class="required">*</span>
                     </label>
                     <input
                       pInputText
                       [id]="'university_' + i"
                       formControlName="university"
-                      placeholder="University name"
+                      [placeholder]="'auth.step_by_step.university_placeholder' | translate"
                       [class.ng-invalid]="isFieldInvalid(record, 'university')"
                       class="form-input"
                     />
@@ -660,13 +672,13 @@
 
                   <div class="form-field">
                     <label [for]="'major_' + i" class="field-label">
-                      Major <span class="required">*</span>
+                      {{ 'auth.step_by_step.major' | translate }} <span class="required">*</span>
                     </label>
                     <p-dropdown
                       [id]="'major_' + i"
                       formControlName="major"
                       [options]="specializations"
-                      placeholder="Select / type your major"
+                      [placeholder]="'auth.step_by_step.major_placeholder' | translate"
                       [filter]="true"
                       [showClear]="true"
                       [class.ng-invalid]="isFieldInvalid(record, 'major')"
@@ -680,13 +692,13 @@
 
                   <div class="form-field">
                     <label [for]="'education_country_' + i" class="field-label">
-                      Country <span class="required">*</span>
+                      {{ 'auth.step_by_step.country' | translate }} <span class="required">*</span>
                     </label>
                     <p-dropdown
                       [id]="'education_country_' + i"
                       formControlName="education_country"
                       [options]="countries"
-                      placeholder="Select country"
+                      [placeholder]="'auth.step_by_step.country_placeholder' | translate"
                       [filter]="true"
                       [showClear]="true"
                       [class.ng-invalid]="isFieldInvalid(record, 'education_country')"
@@ -702,13 +714,13 @@
 
                   <div class="form-field full-width">
                     <label [for]="'graduation_date_' + i" class="field-label">
-                      Graduation Date <span class="required">*</span>
+                      {{ 'auth.step_by_step.graduation_date' | translate }} <span class="required">*</span>
                     </label>
                     <p-calendar
                       [id]="'graduation_date_' + i"
                       formControlName="graduation_date"
                       dateFormat="yy-mm-dd"
-                      placeholder="Select graduation date"
+                      [placeholder]="'auth.step_by_step.graduation_date_placeholder' | translate"
                       [class.ng-invalid]="isFieldInvalid(record, 'graduation_date')"
                       styleClass="form-input"
                     >
@@ -732,16 +744,16 @@
             <div class="bg-amber-50 border-l-4 border-[#a38b5d] p-4 mb-6">
               <p class="text-sm text-amber-800">
                 <i class="pi pi-info-circle mr-2"></i>
-                This information is optional but helps employers understand your background better.
+                {{ 'auth.step_by_step.optional_but_helps' | translate }}
               </p>
             </div>
 
             <div class="flex justify-between items-center mb-4">
-              <h3 class="text-lg font-semibold">Work Experience Records</h3>
+              <h3 class="text-lg font-semibold">{{ 'auth.step_by_step.work_experience_records' | translate }}</h3>
               <button
                 pButton
                 type="button"
-                label="Add Experience"
+                [label]="'auth.step_by_step.add_experience' | translate"
                 icon="pi pi-plus"
                 size="small"
                 class="p-button-outlined"
@@ -753,7 +765,7 @@
               @for (record of workExperienceArray.controls; track $index; let i = $index) {
               <div class="border border-gray-200 rounded-lg p-4 bg-gray-50" [formGroupName]="i">
                 <div class="flex justify-between items-center mb-4">
-                  <h4 class="font-medium text-gray-700">Work Experience {{ i + 1 }}</h4>
+                  <h4 class="font-medium text-gray-700">{{ 'auth.step_by_step.work_experience' | translate }} {{ i + 1 }}</h4>
                   @if (workExperienceArray.length > 1) {
                   <button
                     pButton
@@ -769,78 +781,78 @@
                 <div class="form-row">
                   <div class="form-field">
                     <label [for]="'job_title_' + i" class="field-label">
-                      Job Title <span class="optional">(Optional)</span>
+                      {{ 'auth.step_by_step.job_title' | translate }} <span class="optional">(Optional)</span>
                     </label>
                     <input
                       pInputText
                       [id]="'job_title_' + i"
                       formControlName="job_title"
-                      placeholder="e.g. Software Engineer"
+                      [placeholder]="'auth.step_by_step.job_title_placeholder' | translate"
                       class="form-input"
                     />
                   </div>
 
                   <div class="form-field">
                     <label [for]="'company_name_' + i" class="field-label">
-                      Company Name <span class="optional">(Optional)</span>
+                      {{ 'auth.step_by_step.company_name' | translate }} <span class="optional">(Optional)</span>
                     </label>
                     <input
                       pInputText
                       [id]="'company_name_' + i"
                       formControlName="company_name"
-                      placeholder="Company name"
+                      [placeholder]="'auth.step_by_step.company_name_placeholder' | translate"
                       class="form-input"
                     />
                   </div>
 
                   <div class="form-field">
                     <label [for]="'company_industry_' + i" class="field-label">
-                      Industry <span class="optional">(Optional)</span>
+                      {{ 'auth.step_by_step.industry' | translate }} <span class="optional">(Optional)</span>
                     </label>
                     <input
                       pInputText
                       [id]="'company_industry_' + i"
                       formControlName="company_industry"
-                      placeholder="e.g. Technology, Finance"
+                      [placeholder]="'auth.step_by_step.industry_placeholder' | translate"
                       class="form-input"
                     />
                   </div>
 
                   <div class="form-field">
                     <label [for]="'city_' + i" class="field-label">
-                      City <span class="optional">(Optional)</span>
+                      {{ 'auth.step_by_step.city' | translate }} <span class="optional">(Optional)</span>
                     </label>
                     <input
                       pInputText
                       [id]="'city_' + i"
                       formControlName="city"
-                      placeholder="City"
+                      [placeholder]="'auth.step_by_step.city_placeholder' | translate"
                       class="form-input"
                     />
                   </div>
 
                   <div class="form-field">
                     <label [for]="'job_location_' + i" class="field-label">
-                      Country/State <span class="optional">(Optional)</span>
+                      {{ 'auth.step_by_step.country_state' | translate }} <span class="optional">(Optional)</span>
                     </label>
                     <input
                       pInputText
                       [id]="'job_location_' + i"
                       formControlName="job_location"
-                      placeholder="Country or State"
+                      [placeholder]="'auth.step_by_step.country_state_placeholder' | translate"
                       class="form-input"
                     />
                   </div>
 
                   <div class="form-field">
                     <label [for]="'start_date_' + i" class="field-label">
-                      Start Date <span class="optional">(Optional)</span>
+                      {{ 'auth.step_by_step.start_date' | translate }} <span class="optional">(Optional)</span>
                     </label>
                     <p-calendar
                       [id]="'start_date_' + i"
                       formControlName="start_date"
                       dateFormat="yy-mm-dd"
-                      placeholder="Select start date"
+                      [placeholder]="'auth.step_by_step.start_date_placeholder' | translate"
                       styleClass="form-input"
                     >
                     </p-calendar>
@@ -848,13 +860,13 @@
 
                   <div class="form-field">
                     <label [for]="'end_date_' + i" class="field-label">
-                      End Date <span class="optional">(Optional)</span>
+                      {{ 'auth.step_by_step.end_date' | translate }} <span class="optional">(Optional)</span>
                     </label>
                     <p-calendar
                       [id]="'end_date_' + i"
                       formControlName="end_date"
                       dateFormat="yy-mm-dd"
-                      placeholder="Select end date"
+                      [placeholder]="'auth.step_by_step.end_date_placeholder' | translate"
                       styleClass="form-input"
                     >
                     </p-calendar>
@@ -871,21 +883,21 @@
                         [for]="'is_current_job_' + i"
                         class="field-label"
                         style="margin-bottom: 0"
-                        >Currently working here</label
+                        >{{ 'auth.step_by_step.currently_working_here' | translate }}</label
                       >
                     </div>
                   </div>
 
                   <div class="form-field full-width">
                     <label [for]="'description_' + i" class="field-label">
-                      Job Description <span class="optional">(Optional)</span>
+                      {{ 'auth.step_by_step.job_description' | translate }} <span class="optional">(Optional)</span>
                     </label>
                     <textarea
                       pInputTextarea
                       [id]="'description_' + i"
                       formControlName="description"
                       rows="3"
-                      placeholder="Describe your role and responsibilities..."
+                      [placeholder]="'auth.step_by_step.job_description_placeholder' | translate"
                       class="form-input"
                     >
                     </textarea>
@@ -896,8 +908,8 @@
             </div>
 
             <div class="text-center text-gray-500 py-4">
-              <p class="text-sm">You can add multiple work experiences</p>
-              <p class="text-xs mt-1">This step is optional - you can skip if you prefer</p>
+              <p class="text-sm">{{ 'auth.step_by_step.can_add_multiple_experiences' | translate }}</p>
+              <p class="text-xs mt-1">{{ 'auth.step_by_step.step_optional_can_skip' | translate }}</p>
             </div>
           </form>
           }
@@ -907,21 +919,21 @@
           <form [formGroup]="step4Form" class="space-y-6">
             <div class="form-field full-width">
               <label for="keyskills" class="field-label">
-                Key Skills <span class="required">*</span>
+                {{ 'auth.step_by_step.key_skills' | translate }} <span class="required">*</span>
               </label>
-              <p class="field-hint">Select your professional strengths and skills</p>
+              <p class="field-hint">{{ 'auth.step_by_step.select_professional_strengths' | translate }}</p>
               <p-multiSelect
                 id="keyskills"
                 formControlName="keyskills"
                 [options]="skills"
                 optionLabel="label"
                 optionValue="value"
-                placeholder="Select your skills"
+                [placeholder]="'auth.step_by_step.skills_placeholder' | translate"
                 [filter]="true"
                 [showClear]="true"
                 [showHeader]="true"
                 [maxSelectedLabels]="3"
-                selectedItemsLabel="{0} skills selected"
+                [selectedItemsLabel]="'auth.step_by_step.skills_selected' | translate"
                 [class.ng-invalid]="isFieldInvalid(step4Form, 'keyskills')"
                 styleClass="form-input"
               >
@@ -933,21 +945,21 @@
 
             <div class="form-field full-width">
               <label for="interests" class="field-label">
-                Interests <span class="optional">(Optional)</span>
+                {{ 'auth.step_by_step.interests' | translate }} <span class="optional">(Optional)</span>
               </label>
-              <p class="field-hint">Select your professional interests and areas of passion</p>
+              <p class="field-hint">{{ 'auth.step_by_step.select_professional_interests' | translate }}</p>
               <p-multiSelect
                 id="interests"
                 formControlName="interests"
                 [options]="interests"
                 optionLabel="label"
                 optionValue="value"
-                placeholder="Select your interests"
+                [placeholder]="'auth.step_by_step.interests_placeholder' | translate"
                 [filter]="true"
                 [showClear]="true"
                 [showHeader]="true"
                 [maxSelectedLabels]="3"
-                selectedItemsLabel="{0} interests selected"
+                [selectedItemsLabel]="'auth.step_by_step.interests_selected' | translate"
                 styleClass="form-input"
               >
               </p-multiSelect>
@@ -955,13 +967,13 @@
 
             <div class="form-field full-width">
               <label for="currentCountry" class="field-label">
-                Current Country <span class="required">*</span>
+                {{ 'auth.step_by_step.current_country' | translate }} <span class="required">*</span>
               </label>
               <p-dropdown
                 id="currentCountry"
                 formControlName="currentCountry"
                 [options]="countries"
-                placeholder="Select your current country"
+                [placeholder]="'auth.step_by_step.current_country_placeholder' | translate"
                 [filter]="true"
                 [showClear]="true"
                 [class.ng-invalid]="isFieldInvalid(step4Form, 'currentCountry')"
@@ -975,20 +987,20 @@
 
             <div class="form-field full-width">
               <label for="bio" class="field-label">
-                Professional Bio <span class="optional">(Optional)</span>
+                {{ 'auth.step_by_step.professional_bio' | translate }} <span class="optional">(Optional)</span>
               </label>
               <textarea
                 pInputTextarea
                 id="bio"
                 formControlName="bio"
-                placeholder="Tell us about yourself, your experience, and what makes you unique..."
+                [placeholder]="'auth.step_by_step.bio_placeholder' | translate"
                 rows="4"
                 maxlength="500"
                 class="form-input"
               >
               </textarea>
               <small class="field-hint"
-                >{{ step4Form.get('bio')?.value?.length || 0 }} / 500 characters</small
+                >{{ 'auth.step_by_step.characters' | translate: { count: step4Form.get('bio')?.value?.length || 0 } }}</small
               >
             </div>
           </form>
@@ -1000,59 +1012,59 @@
             <div class="bg-amber-50 border-l-4 border-[#a38b5d] p-4 mb-6">
               <p class="text-sm text-amber-800">
                 <i class="pi pi-info-circle mr-2"></i>
-                Help us match you with the right opportunities by sharing your preferences.
+                {{ 'auth.step_by_step.preferences_help_recommend' | translate }}
               </p>
             </div>
 
             <div class="form-field full-width">
               <label for="desired_job_titles" class="field-label">
-                Desired Job Titles <span class="optional">(Optional)</span>
+                {{ 'auth.step_by_step.desired_job_titles' | translate }} <span class="optional">(Optional)</span>
               </label>
-              <p class="field-hint">What job titles are you interested in?</p>
+              <p class="field-hint">{{ 'auth.step_by_step.what_job_titles_interested' | translate }}</p>
               <p-multiSelect
                 id="desired_job_titles"
                 formControlName="desired_job_titles"
                 [options]="jobTitles"
                 optionLabel="label"
                 optionValue="value"
-                placeholder="Select desired job titles"
+                [placeholder]="'auth.step_by_step.desired_job_titles_placeholder' | translate"
                 [filter]="true"
                 [showClear]="true"
                 [showHeader]="true"
                 [maxSelectedLabels]="3"
-                selectedItemsLabel="{0} job titles selected"
+                [selectedItemsLabel]="'auth.step_by_step.job_titles_selected' | translate"
                 styleClass="form-input"
               >
               </p-multiSelect>
-              <small class="field-hint">Start typing to search for job titles</small>
+              <small class="field-hint">{{ 'auth.step_by_step.start_typing_search_job_titles' | translate }}</small>
             </div>
 
             <div class="form-field full-width">
               <label for="desired_countries" class="field-label">
-                Preferred Work Countries <span class="optional">(Optional)</span>
+                {{ 'auth.step_by_step.preferred_work_countries' | translate }} <span class="optional">(Optional)</span>
               </label>
-              <p class="field-hint">Where would you like to work?</p>
+              <p class="field-hint">{{ 'auth.step_by_step.where_would_like_to_work' | translate }}</p>
               <p-multiSelect
                 id="desired_countries"
                 formControlName="desired_countries"
                 [options]="countriesForPreferences"
                 optionLabel="label"
                 optionValue="value"
-                placeholder="Select preferred work countries"
+                [placeholder]="'auth.step_by_step.preferred_countries_placeholder' | translate"
                 [filter]="true"
                 [showClear]="true"
                 [showHeader]="true"
                 [maxSelectedLabels]="3"
-                selectedItemsLabel="{0} countries selected"
+                [selectedItemsLabel]="'auth.step_by_step.countries_selected' | translate"
                 styleClass="form-input"
               >
               </p-multiSelect>
-              <small class="field-hint">Start typing to search for countries</small>
+              <small class="field-hint">{{ 'auth.step_by_step.start_typing_search_countries' | translate }}</small>
             </div>
 
             <div class="text-center text-gray-500 py-4">
-              <p class="text-sm">These preferences help us recommend better job matches</p>
-              <p class="text-xs mt-1">You can update these anytime from your profile</p>
+              <p class="text-sm">{{ 'auth.step_by_step.preferences_help_recommend' | translate }}</p>
+              <p class="text-xs mt-1">{{ 'auth.step_by_step.can_update_anytime' | translate }}</p>
             </div>
           </form>
           }
@@ -1100,7 +1112,7 @@
             <button
               pButton
               type="button"
-              label="Previous"
+              [label]="'auth.step_by_step.previous' | translate"
               icon="pi pi-arrow-left"
               [outlined]="true"
               severity="secondary"
@@ -1113,7 +1125,7 @@
             <button
               pButton
               type="button"
-              label="Next Step"
+              [label]="'auth.step_by_step.next_step' | translate"
               icon="pi pi-arrow-right"
               iconPos="right"
               (click)="nextStep()"
@@ -1124,7 +1136,7 @@
             <button
               pButton
               type="button"
-              [label]="isUploadingPhoto() ? 'Uploading Photo...' : 'Complete Registration'"
+              [label]="isUploadingPhoto() ? ('auth.step_by_step.uploading_photo' | translate) : ('auth.step_by_step.complete_registration' | translate)"
               [icon]="isUploadingPhoto() ? 'pi pi-spin pi-spinner' : 'pi pi-check'"
               (click)="completeRegistration()"
               [loading]="isLoading() || isUploadingPhoto()"
@@ -1139,7 +1151,7 @@
         @if (currentStep() === 1) {
         <div class="bg-gray-50 px-8 py-6 border-t border-gray-200">
           <div class="text-center">
-            <p class="text-sm text-gray-600 mb-4">Or create account faster using</p>
+            <p class="text-sm text-gray-600 mb-4">{{ 'auth.step_by_step.or_create_account_faster' | translate }}</p>
             <div class="flex gap-3 justify-center">
               <button
                 pButton
@@ -1159,7 +1171,7 @@
                 class="px-6 py-2 border border-gray-300 hover:border-gray-400 text-gray-700 hover:text-gray-900 bg-white rounded-lg"
               ></button>
             </div>
-            <p class="text-xs text-gray-500 mt-3">All your activity will remain private.</p>
+            <p class="text-xs text-gray-500 mt-3">{{ 'auth.step_by_step.all_activity_private' | translate }}</p>
           </div>
         </div>
         }
@@ -1169,9 +1181,9 @@
     <!-- Login Link -->
     <div class="text-center mt-8">
       <p class="text-sm text-gray-600">
-        Already have an account?
-        <a routerLink="/auth/login" class="text-primary-600 hover:text-primary-700 font-medium">
-          Sign in here
+        {{ 'auth.step_by_step.already_have_account' | translate }}
+        <a [routerLink]="loginRoute()" class="text-primary-600 hover:text-primary-700 font-medium">
+          {{ 'auth.step_by_step.sign_in_here' | translate }}
         </a>
       </p>
     </div>
@@ -1183,7 +1195,7 @@
 
 <!-- Photo Adjustment Modal -->
 <p-dialog
-  header="Adjust your photo before we save it!"
+  [header]="'auth.step_by_step.adjust_photo_before_save' | translate"
   [visible]="showPhotoAdjustment()"
   [modal]="true"
   [closable]="false"
@@ -1194,7 +1206,7 @@
 >
   <div class="text-center">
     <div class="mb-4">
-      <p class="text-sm text-gray-600">Drag the circles to adjust the position</p>
+      <p class="text-sm text-gray-600">{{ 'auth.step_by_step.drag_circles_to_adjust' | translate }}</p>
     </div>
 
     <div class="relative inline-block">
@@ -1212,7 +1224,7 @@
       <button
         pButton
         type="button"
-        label="Change Photo"
+        [label]="'auth.step_by_step.change_photo' | translate"
         icon="pi pi-refresh"
         [outlined]="true"
         severity="secondary"
@@ -1223,7 +1235,7 @@
       <button
         pButton
         type="button"
-        label="Save Photo"
+        [label]="'auth.step_by_step.save_photo' | translate"
         icon="pi pi-check"
         (click)="savePhoto()"
         class="px-4 py-2 bg-primary-600 hover:bg-primary-700"

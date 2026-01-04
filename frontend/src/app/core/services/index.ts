@@ -9,4 +9,7 @@ export * from './application.service';
 export * from './notification.service';
 export * from './theme.service';
 export * from './api.service';
+export * from './seo.service';
+export * from './structured-data.service';
+export * from './sitemap.service';
 

@@ -1,2 +1,30 @@
+# Robots.txt for Amaniya Job Portal
+# Allow all search engines to crawl the site
+
 User-agent: *
-Disallow:
+Allow: /
+Disallow: /admin/
+Disallow: /worker/dashboard
+Disallow: /worker/profile
+Disallow: /worker/applications
+Disallow: /worker/subscriptions
+Disallow: /company/dashboard
+Disallow: /company/profile
+Disallow: /company/applications
+Disallow: /company/subscription
+Disallow: /company/workers
+Disallow: /company/jobs
+Disallow: /auth/login
+Disallow: /auth/register
+Disallow: /auth/forgot-password
+Disallow: /company/auth/
+Disallow: /system/admin/
+Disallow: /notifications
+Disallow: /settings
+Disallow: /api/
+
+# Sitemap location
+Sitemap: https://yourdomin.com/sitemap.xml
+
+# Crawl-delay (optional - adjust as needed)
+Crawl-delay: 1
