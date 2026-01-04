@@ -1,8 +1,9 @@
-import { Component, OnInit, inject, signal, AfterViewInit, ElementRef, ViewChild, OnDestroy } from '@angular/core';
+import { Component, OnInit, inject, signal, AfterViewInit, ElementRef, ViewChild, OnDestroy, computed } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule, ReactiveFormsModule, FormBuilder, FormGroup } from '@angular/forms';
 import { RouterModule, ActivatedRoute, Router } from '@angular/router';
 import { forkJoin, Subject, debounceTime, takeUntil } from 'rxjs';
+import { TranslateModule, TranslateService } from '@ngx-translate/core';
 
 // PrimeNG Modules
 import { CardModule } from 'primeng/card';
@@ -32,6 +33,7 @@ import { FooterComponent } from '../../../shared/components/footer/footer.compon
 import { WorkerProfileService } from '../../../core/services/worker-profile.service';
 import { ThemeService } from '../../../core/services/theme.service';
 import { SubscriptionPermissionService } from '../../../core/services/subscription-permission.service';
+import { LanguageService } from '../../../core/services/language.service';
 
 // Models
 import { WorkerProfile, ApiResponse, getNationalityLabel } from '../../../core/models';
@@ -89,6 +91,7 @@ interface PaginationInfo {
     ToastModule,
     InputSwitchModule,
     TooltipModule,
+    TranslateModule,
     HeaderComponent,
     FooterComponent
   ],
@@ -104,6 +107,8 @@ export class CompanyWorkersComponent implements OnInit, AfterViewInit, OnDestroy
   private fb = inject(FormBuilder);
   private route = inject(ActivatedRoute);
   private router = inject(Router);
+  private translateService = inject(TranslateService);
+  public languageService = inject(LanguageService);
   
   @ViewChild('filterCard', { static: false }) filterCard!: ElementRef;
 
@@ -143,15 +148,15 @@ export class CompanyWorkersComponent implements OnInit, AfterViewInit, OnDestroy
     this.booleanSearch.set(value);
   }
 
-  // Filter options
-  educationLevels = [
-    { label: 'High School', value: 'High School' },
-    { label: 'Associate Degree', value: 'Associate Degree' },
-    { label: "Bachelor's Degree", value: "Bachelor's Degree" },
-    { label: "Master's Degree", value: "Master's Degree" },
-    { label: 'PhD', value: 'PhD' },
-    { label: 'Professional Certification', value: 'Professional Certification' }
-  ];
+  // Filter options - computed for dynamic translation
+  educationLevels = computed(() => [
+    { label: this.translateService.instant('worker_profile.education_high_school'), value: 'High School' },
+    { label: this.translateService.instant('worker_profile.education_associate'), value: 'Associate Degree' },
+    { label: this.translateService.instant('worker_profile.education_bachelor'), value: "Bachelor's Degree" },
+    { label: this.translateService.instant('worker_profile.education_master'), value: "Master's Degree" },
+    { label: this.translateService.instant('worker_profile.education_phd'), value: 'PhD' },
+    { label: this.translateService.instant('worker_profile.education_professional'), value: 'Professional Certification' }
+  ]);
 
   // Search options from API
   nationalities: string[] = [];
@@ -172,33 +177,33 @@ export class CompanyWorkersComponent implements OnInit, AfterViewInit, OnDestroy
     'Business Analyst', 'Marketing Manager', 'Sales Representative', 'Accountant'
   ];
 
-  // Worker type options
-  workerTypes = [
-    { label: 'All Types', value: '' },
-    { label: 'Employee', value: 'employee' },
-    { label: 'Contractor', value: 'contractor' },
-    { label: 'Freelancer', value: 'freelancer' },
-    { label: 'Consultant', value: 'consultant' },
-    { label: 'Intern', value: 'intern' },
-    { label: 'Student', value: 'student' }
-  ];
+  // Worker type options - computed for dynamic translation
+  workerTypes = computed(() => [
+    { label: this.translateService.instant('worker_profile.worker_type_all'), value: '' },
+    { label: this.translateService.instant('worker_profile.worker_type_employee'), value: 'employee' },
+    { label: this.translateService.instant('worker_profile.worker_type_contractor'), value: 'contractor' },
+    { label: this.translateService.instant('worker_profile.worker_type_freelancer'), value: 'freelancer' },
+    { label: this.translateService.instant('worker_profile.worker_type_consultant'), value: 'consultant' },
+    { label: this.translateService.instant('worker_profile.worker_type_intern'), value: 'intern' },
+    { label: this.translateService.instant('worker_profile.worker_type_student'), value: 'student' }
+  ]);
 
   // Active filters tracking
   activeFilters = signal<{key: string, label: string, value: any}[]>([]);
   
-  jobCategories = [
-    { label: 'All Categories', value: '' },
-    { label: 'Housemaid', value: 'Housemaid' },
-    { label: 'Driver', value: 'Driver' },
-    { label: 'Security Guard', value: 'Security Guard' },
-    { label: 'Nanny', value: 'Nanny' },
-    { label: 'Cleaner', value: 'Cleaner' },
-    { label: 'Cook', value: 'Cook' },
-    { label: 'Gardener', value: 'Gardener' },
-    { label: 'Electrician', value: 'Electrician' },
-    { label: 'Plumber', value: 'Plumber' },
-    { label: 'Other', value: 'Other' }
-  ];
+  jobCategories = computed(() => [
+    { label: this.translateService.instant('tawteen.filter_category_all'), value: '' },
+    { label: this.translateService.instant('tawteen.category_housemaid'), value: 'Housemaid' },
+    { label: this.translateService.instant('tawteen.category_driver'), value: 'Driver' },
+    { label: this.translateService.instant('tawteen.category_security'), value: 'Security Guard' },
+    { label: this.translateService.instant('tawteen.category_nanny'), value: 'Nanny' },
+    { label: this.translateService.instant('tawteen.category_cleaner'), value: 'Cleaner' },
+    { label: this.translateService.instant('tawteen.category_cook'), value: 'Cook' },
+    { label: this.translateService.instant('tawteen.category_gardener'), value: 'Gardener' },
+    { label: this.translateService.instant('tawteen.category_electrician'), value: 'Electrician' },
+    { label: this.translateService.instant('tawteen.category_plumber'), value: 'Plumber' },
+    { label: this.translateService.instant('tawteen.category_other'), value: 'Other' }
+  ]);
 
   constructor() {
     this.searchForm = this.fb.group({
@@ -549,7 +554,7 @@ export class CompanyWorkersComponent implements OnInit, AfterViewInit, OnDestroy
   }
 
   getCategoryLabel(value: string): string {
-    const category = this.jobCategories.find(cat => cat.value === value);
+    const category = this.jobCategories().find(cat => cat.value === value);
     return category ? category.label : value;
   }
 
@@ -782,8 +787,8 @@ export class CompanyWorkersComponent implements OnInit, AfterViewInit, OnDestroy
     if (!workerId) {
       this.messageService.add({ 
         severity: 'error', 
-        summary: 'Error', 
-        detail: 'Worker ID not found',
+        summary: this.translateService.instant('toasts.error'), 
+        detail: this.translateService.instant('toasts.worker_id_not_found'),
         life: 5000 
       });
       return;
@@ -795,8 +800,8 @@ export class CompanyWorkersComponent implements OnInit, AfterViewInit, OnDestroy
         if (!canContact) {
           this.messageService.add({ 
             severity: 'warn', 
-            summary: 'Subscription Required', 
-            detail: 'You are not subscribed to a higher plan. Please upgrade your subscription to access this feature.',
+            summary: this.translateService.instant('toasts.subscription_required'), 
+            detail: this.translateService.instant('toasts.subscription_required_detail'),
             life: 5000 
           });
           return;
@@ -808,8 +813,8 @@ export class CompanyWorkersComponent implements OnInit, AfterViewInit, OnDestroy
       error: () => {
         this.messageService.add({ 
           severity: 'error', 
-          summary: 'Error', 
-          detail: 'Failed to check permissions',
+          summary: this.translateService.instant('toasts.error'), 
+          detail: this.translateService.instant('toasts.failed_check_permissions'),
           life: 5000 
         });
       }
@@ -1194,8 +1199,8 @@ export class CompanyWorkersComponent implements OnInit, AfterViewInit, OnDestroy
     if (!workerId) {
       this.messageService.add({ 
         severity: 'error', 
-        summary: 'Error', 
-        detail: 'Worker ID not found',
+        summary: this.translateService.instant('toasts.error'), 
+        detail: this.translateService.instant('toasts.worker_id_not_found'),
         life: 5000 
       });
       return;
@@ -1209,8 +1214,8 @@ export class CompanyWorkersComponent implements OnInit, AfterViewInit, OnDestroy
         if (!canView) {
           this.messageService.add({ 
             severity: 'warn', 
-            summary: 'Subscription Required', 
-            detail: 'You are not subscribed to a higher plan. Please upgrade your subscription to access this feature.',
+            summary: this.translateService.instant('toasts.subscription_required'), 
+            detail: this.translateService.instant('toasts.subscription_required_detail'),
             life: 5000 
           });
           return;
@@ -1223,8 +1228,8 @@ export class CompanyWorkersComponent implements OnInit, AfterViewInit, OnDestroy
         console.error('Permission check error:', error);
         this.messageService.add({ 
           severity: 'error', 
-          summary: 'Error', 
-          detail: 'Failed to check permissions',
+          summary: this.translateService.instant('toasts.error'), 
+          detail: this.translateService.instant('toasts.failed_check_permissions'),
           life: 5000 
         });
       }
@@ -1236,12 +1241,13 @@ export class CompanyWorkersComponent implements OnInit, AfterViewInit, OnDestroy
     // The backend route expects a profile ID, not a user ID
     const profileId = worker.id;
     if (profileId) {
-      this.router.navigate(['/company/allcvs/view', profileId]);
+      const route = this.languageService.getRouteWithLanguage(`/company/allcvs/view/${profileId}`);
+      this.router.navigate([route]);
     } else {
       this.messageService.add({ 
         severity: 'error', 
-        summary: 'Error', 
-        detail: 'Worker profile ID not available',
+        summary: this.translateService.instant('common.error'), 
+        detail: this.translateService.instant('common.error'),
         life: 5000 
       });
     }
@@ -1399,7 +1405,7 @@ export class CompanyWorkersComponent implements OnInit, AfterViewInit, OnDestroy
     if (formValue.skills) {
       filters.push({
         key: 'skills',
-        label: 'Skills',
+        label: this.translateService.instant('company_workers.filter_label_skills'),
         value: formValue.skills
       });
     }
@@ -1407,7 +1413,7 @@ export class CompanyWorkersComponent implements OnInit, AfterViewInit, OnDestroy
     if (formValue.location) {
       filters.push({
         key: 'location',
-        label: 'Location',
+        label: this.translateService.instant('company_workers.filter_label_location'),
         value: formValue.location
       });
     }
@@ -1415,7 +1421,7 @@ export class CompanyWorkersComponent implements OnInit, AfterViewInit, OnDestroy
     if (formValue.nationality) {
       filters.push({
         key: 'nationality',
-        label: 'Nationality',
+        label: this.translateService.instant('company_workers.filter_label_nationality'),
         value: formValue.nationality
       });
     }
@@ -1423,7 +1429,7 @@ export class CompanyWorkersComponent implements OnInit, AfterViewInit, OnDestroy
     if (formValue.profession) {
       filters.push({
         key: 'profession',
-        label: 'Profession',
+        label: this.translateService.instant('company_workers.filter_label_profession'),
         value: formValue.profession
       });
     }
@@ -1431,7 +1437,7 @@ export class CompanyWorkersComponent implements OnInit, AfterViewInit, OnDestroy
     if (formValue.worker_type) {
       filters.push({
         key: 'worker_type',
-        label: 'Worker Type',
+        label: this.translateService.instant('company_workers.filter_label_worker_type'),
         value: formValue.worker_type
       });
     }
@@ -1441,15 +1447,15 @@ export class CompanyWorkersComponent implements OnInit, AfterViewInit, OnDestroy
       const maxExp = formValue.max_experience || '∞';
       filters.push({
         key: 'experience',
-        label: 'Experience',
-        value: `${minExp}-${maxExp} years`
+        label: this.translateService.instant('company_workers.filter_label_experience'),
+        value: `${minExp}-${maxExp} ${this.translateService.instant('company_workers.worker_years')}`
       });
     }
 
     if (formValue.education) {
       filters.push({
         key: 'education',
-        label: 'Education',
+        label: this.translateService.instant('company_workers.filter_label_education'),
         value: formValue.education
       });
     }

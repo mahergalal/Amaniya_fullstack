@@ -1,5 +1,7 @@
 <app-header></app-header>
 
+<p-toast></p-toast>
+
 <main class="modern-worker-profile-page">
   <div class="container mx-auto px-4 py-8 max-w-7xl">
     
@@ -23,7 +25,7 @@
           <div class="text-center mt-6">
             <button 
               pButton 
-              label="Go Back" 
+              [label]="'view_worker_profile.go_back' | translate" 
               icon="pi pi-arrow-left" 
               (click)="goBack()"
               class="modern-btn secondary">
@@ -37,7 +39,7 @@
       <div class="mb-6">
         <button 
           pButton 
-          label="Back to Workers" 
+          [label]="'view_worker_profile.back_to_workers' | translate" 
           icon="pi pi-arrow-left"
           severity="secondary"
           [outlined]="true"
@@ -65,10 +67,10 @@
               <div class="worker-details">
                 <div class="worker-badge">
                   <i class="pi pi-user"></i>
-                  <span>{{ getWorkerJobTitle() || 'Professional Profile' }}</span>
+                  <span>{{ getWorkerJobTitle() || ('view_worker_profile.professional_profile' | translate) }}</span>
                 </div>
                 <h1 class="worker-name">{{ getWorkerDisplayName() }}</h1>
-                <p class="worker-title">{{ getWorkerJobTitle() || 'Professional Worker' }}</p>
+                <p class="worker-title">{{ getWorkerJobTitle() || ('view_worker_profile.professional_worker' | translate) }}</p>
                 <div class="worker-meta">
                   <div class="meta-item">
                     <i class="pi pi-map-marker"></i>
@@ -97,14 +99,14 @@
             <div class="action-buttons">
               <button 
                 pButton 
-                label="Contact via WhatsApp" 
+                [label]="'view_worker_profile.contact_whatsapp' | translate" 
                 icon="pi pi-whatsapp"
                 class="modern-btn whatsapp"
                 (click)="contactViaWhatsApp()">
               </button>
               <button 
                 pButton 
-                label="Download CV" 
+                [label]="'view_worker_profile.download_cv' | translate" 
                 icon="pi pi-download"
                 severity="secondary"
                 [outlined]="true"
@@ -129,10 +131,10 @@
                 <i class="pi pi-user"></i>
               </div>
               <div class="card-title-wrapper">
-                <h3 class="card-title">Professional Summary</h3>
+                <h3 class="card-title">{{ 'view_worker_profile.professional_summary' | translate }}</h3>
                 <div class="last-modified">
                   <i class="pi pi-clock"></i>
-                  <span>Last modified: {{ getLastModifiedDate() }}</span>
+                  <span>{{ 'view_worker_profile.last_modified' | translate }} {{ getLastModifiedDate() }}</span>
                 </div>
               </div>
             </div>
@@ -147,7 +149,7 @@
               <div class="header-icon">
                 <i class="pi pi-cog"></i>
               </div>
-              <h3 class="card-title">Skills & Expertise</h3>
+              <h3 class="card-title">{{ 'view_worker_profile.skills_expertise' | translate }}</h3>
             </div>
             <div class="card-content">
               @if (getWorkerSkills().length > 0) {
@@ -159,7 +161,7 @@
               } @else {
                 <div class="no-content">
                   <i class="pi pi-exclamation-triangle"></i>
-                  <span>No skills specified</span>
+                  <span>{{ 'view_worker_profile.no_skills' | translate }}</span>
                 </div>
               }
             </div>
@@ -171,7 +173,7 @@
               <div class="header-icon">
                 <i class="pi pi-briefcase"></i>
               </div>
-              <h3 class="card-title">Work Experience</h3>
+              <h3 class="card-title">{{ 'view_worker_profile.work_experience' | translate }}</h3>
             </div>
             <div class="card-content">
               @if (getWorkExperienceRecords().length > 0) {
@@ -202,7 +204,7 @@
                             @if (record.is_current_job) {
                               <div class="current-badge">
                                 <i class="pi pi-check-circle"></i>
-                                <span>Current Position</span>
+                                <span>{{ 'view_worker_profile.current_position' | translate }}</span>
                               </div>
                             }
                           </div>
@@ -217,7 +219,7 @@
               } @else {
                 <div class="no-content">
                   <i class="pi pi-briefcase"></i>
-                  <span>No work experience added</span>
+                  <span>{{ 'view_worker_profile.no_experience' | translate }}</span>
                 </div>
               }
             </div>
@@ -229,7 +231,7 @@
               <div class="header-icon">
                 <i class="pi pi-graduation-cap"></i>
               </div>
-              <h3 class="card-title">Education</h3>
+              <h3 class="card-title">{{ 'view_worker_profile.education' | translate }}</h3>
             </div>
             <div class="card-content">
               @if (getEducationRecords().length > 0) {
@@ -254,7 +256,7 @@
               } @else {
                 <div class="no-content">
                   <i class="pi pi-graduation-cap"></i>
-                  <span>No education records added</span>
+                  <span>{{ 'view_worker_profile.no_education' | translate }}</span>
                 </div>
               }
             </div>
@@ -266,7 +268,7 @@
               <div class="header-icon">
                 <i class="pi pi-heart"></i>
               </div>
-              <h3 class="card-title">Job Preferences</h3>
+              <h3 class="card-title">{{ 'view_worker_profile.job_preferences' | translate }}</h3>
             </div>
             <div class="card-content">
               @if (getJobPreferences().length > 0) {
@@ -274,20 +276,20 @@
                   @for (preference of getJobPreferences(); track $index) {
                     <div class="preference-item">
                       <div class="preference-section">
-                        <h4 class="section-title">Professional Level</h4>
+                        <h4 class="section-title">{{ 'view_worker_profile.professional_level' | translate }}</h4>
                         <p class="section-value">{{ getHumanReadableProfessionalLevel(preference.professional_level) }}</p>
                       </div>
                       <div class="preference-section">
-                        <h4 class="section-title">Work Type</h4>
+                        <h4 class="section-title">{{ 'view_worker_profile.work_type' | translate }}</h4>
                         <p class="section-value">{{ getHumanReadableWorkType(preference.work_type) }}</p>
                       </div>
                       <div class="preference-section">
-                        <h4 class="section-title">Expected Salary</h4>
+                        <h4 class="section-title">{{ 'view_worker_profile.expected_salary' | translate }}</h4>
                         <p class="section-value">{{ getHumanReadableSalary(preference.expected_salary) }}</p>
                       </div>
                       @if (preference.job_titles && preference.job_titles.length > 0) {
                         <div class="preference-section">
-                          <h4 class="section-title">Desired Job Titles</h4>
+                          <h4 class="section-title">{{ 'view_worker_profile.desired_job_titles' | translate }}</h4>
                           <div class="tags-list">
                             @for (title of preference.job_titles; track title) {
                               <span class="tag">{{ getHumanReadableJobTitle(title) }}</span>
@@ -297,7 +299,7 @@
                       }
                       @if (preference.countries && preference.countries.length > 0) {
                         <div class="preference-section">
-                          <h4 class="section-title">Desired Countries</h4>
+                          <h4 class="section-title">{{ 'view_worker_profile.desired_countries' | translate }}</h4>
                           <div class="tags-list">
                             @for (country of preference.countries; track country) {
                               <span class="tag country">{{ getHumanReadableCountry(country) }}</span>
@@ -311,7 +313,7 @@
               } @else {
                 <div class="no-content">
                   <i class="pi pi-heart"></i>
-                  <span>No job preferences specified</span>
+                  <span>{{ 'view_worker_profile.no_preferences' | translate }}</span>
                 </div>
               }
             </div>
@@ -332,13 +334,13 @@
                     <i class="pi pi-file"></i>
                   }
                 </div>
-                <h3 class="card-title">Curriculum Vitae (CV)</h3>
+                <h3 class="card-title">{{ 'view_worker_profile.curriculum_vitae' | translate }}</h3>
               </div>
               <div class="card-content cv-content">
                 <div class="cv-actions">
                   <button 
                     pButton 
-                    label="Download CV" 
+                    [label]="'view_worker_profile.download_cv' | translate" 
                     icon="pi pi-download"
                     severity="secondary"
                     [outlined]="true"
@@ -394,28 +396,28 @@
               <div class="header-icon">
                 <i class="pi pi-phone"></i>
               </div>
-              <h3 class="card-title">Contact Information</h3>
+              <h3 class="card-title">{{ 'view_worker_profile.contact_information' | translate }}</h3>
             </div>
             <div class="card-content">
               <div class="contact-list">
                 <div class="contact-item">
                   <i class="pi pi-envelope"></i>
                   <div class="contact-details">
-                    <span class="contact-label">Email</span>
+                    <span class="contact-label">{{ 'view_worker_profile.email' | translate }}</span>
                     <span class="contact-value">{{ getWorkerEmail() }}</span>
                   </div>
                 </div>
                 <div class="contact-item">
                   <i class="pi pi-phone"></i>
                   <div class="contact-details">
-                    <span class="contact-label">Phone</span>
+                    <span class="contact-label">{{ 'view_worker_profile.phone' | translate }}</span>
                     <span class="contact-value">{{ getHumanReadablePhone() }}</span>
                   </div>
                 </div>
                 <div class="contact-item">
                   <i class="pi pi-globe"></i>
                   <div class="contact-details">
-                    <span class="contact-label">Languages</span>
+                    <span class="contact-label">{{ 'view_worker_profile.languages' | translate }}</span>
                     <span class="contact-value">{{ getHumanReadableLanguages() }}</span>
                   </div>
                 </div>
@@ -429,32 +431,32 @@
               <div class="header-icon">
                 <i class="pi pi-info-circle"></i>
               </div>
-              <h3 class="card-title">Personal Information</h3>
+              <h3 class="card-title">{{ 'view_worker_profile.personal_information' | translate }}</h3>
             </div>
             <div class="card-content">
               @if (getPersonalInformation()) {
                 <div class="info-grid">
                   <div class="info-item">
-                    <span class="info-label">Date of Birth</span>
+                    <span class="info-label">{{ 'view_worker_profile.date_of_birth' | translate }}</span>
                     <span class="info-value">{{ getHumanReadableDate(getPersonalInformation().date_of_birth) }}</span>
                   </div>
                   <div class="info-item">
-                    <span class="info-label">Gender</span>
+                    <span class="info-label">{{ 'view_worker_profile.gender' | translate }}</span>
                     <span class="info-value">{{ getHumanReadableGender(getPersonalInformation().gender) }}</span>
                   </div>
                   <div class="info-item">
-                    <span class="info-label">Nationality</span>
+                    <span class="info-label">{{ 'view_worker_profile.nationality' | translate }}</span>
                     <span class="info-value">{{ getHumanReadableNationality(getPersonalInformation().nationality) }}</span>
                   </div>
                   <div class="info-item">
-                    <span class="info-label">Current Location</span>
+                    <span class="info-label">{{ 'view_worker_profile.current_location' | translate }}</span>
                     <span class="info-value">{{ getHumanReadableCountry(getPersonalInformation().location) }}</span>
                   </div>
                 </div>
               } @else {
                 <div class="no-content">
                   <i class="pi pi-info-circle"></i>
-                  <span>No personal information available</span>
+                  <span>{{ 'view_worker_profile.no_personal_info' | translate }}</span>
                 </div>
               }
             </div>
@@ -466,7 +468,7 @@
               <div class="header-icon">
                 <i class="pi pi-chart-bar"></i>
               </div>
-              <h3 class="card-title">Profile Statistics</h3>
+              <h3 class="card-title">{{ 'view_worker_profile.profile_statistics' | translate }}</h3>
             </div>
             <div class="card-content">
               <div class="stats-grid">
@@ -476,7 +478,7 @@
                   </div>
                   <div class="stat-details">
                     <div class="stat-value">{{ getWorkerExperience() }}</div>
-                    <div class="stat-label">Years Experience</div>
+                    <div class="stat-label">{{ 'view_worker_profile.years_experience' | translate }}</div>
                   </div>
                 </div>
                 <div class="stat-item">
@@ -485,7 +487,7 @@
                   </div>
                   <div class="stat-details">
                     <div class="stat-value">{{ getWorkerSkills().length }}</div>
-                    <div class="stat-label">Skills Listed</div>
+                    <div class="stat-label">{{ 'view_worker_profile.skills_listed' | translate }}</div>
                   </div>
                 </div>
                 <div class="stat-item">
@@ -494,7 +496,7 @@
                   </div>
                   <div class="stat-details">
                     <div class="stat-value">{{ getWorkExperienceRecords().length }}</div>
-                    <div class="stat-label">Work Records</div>
+                    <div class="stat-label">{{ 'view_worker_profile.work_records' | translate }}</div>
                   </div>
                 </div>
                 <div class="stat-item">
@@ -503,7 +505,7 @@
                   </div>
                   <div class="stat-details">
                     <div class="stat-value">{{ getEducationRecords().length }}</div>
-                    <div class="stat-label">Education Records</div>
+                    <div class="stat-label">{{ 'view_worker_profile.education_records' | translate }}</div>
                   </div>
                 </div>
               </div>

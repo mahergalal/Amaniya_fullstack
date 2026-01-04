@@ -1,7 +1,8 @@
-import { Component, OnInit, inject, signal, AfterViewInit, ElementRef, ViewChild } from '@angular/core';
+import { Component, OnInit, inject, signal, AfterViewInit, ElementRef, ViewChild, computed } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule, ReactiveFormsModule, FormBuilder, FormGroup } from '@angular/forms';
 import { RouterModule, ActivatedRoute, Router } from '@angular/router';
+import { TranslateModule, TranslateService } from '@ngx-translate/core';
 
 // PrimeNG Modules
 import { CardModule } from 'primeng/card';
@@ -31,6 +32,7 @@ import { FooterComponent } from '../../../../shared/components/footer/footer.com
 import { WorkerProfileService } from '../../../../core/services/worker-profile.service';
 import { ThemeService } from '../../../../core/services/theme.service';
 import { SubscriptionPermissionService } from '../../../../core/services/subscription-permission.service';
+import { LanguageService } from '../../../../core/services/language.service';
 
 // Models
 import { WorkerProfile, ApiResponse, getNationalityLabel } from '../../../../core/models';
@@ -87,6 +89,7 @@ interface PaginationInfo {
     PaginatorModule,
     InputSwitchModule,
     TooltipModule,
+    TranslateModule,
     HeaderComponent,
     FooterComponent
   ],
@@ -102,6 +105,8 @@ export class FreelancerWorkersComponent implements OnInit, AfterViewInit {
   private fb = inject(FormBuilder);
   private route = inject(ActivatedRoute);
   private router = inject(Router);
+  private translateService = inject(TranslateService);
+  public languageService = inject(LanguageService);
   
   @ViewChild('filterCard', { static: false }) filterCard!: ElementRef;
 
@@ -739,7 +744,7 @@ export class FreelancerWorkersComponent implements OnInit, AfterViewInit {
     
     const workerId = worker.user_id || worker.id;
     if (!workerId) {
-      this.messageService.add({ severity: 'error', summary: 'Error', detail: 'Worker ID not found' });
+      this.messageService.add({ severity: 'error', summary: this.translateService.instant('toasts.error'), detail: this.translateService.instant('toasts.worker_id_not_found') });
       return;
     }
 
@@ -748,8 +753,8 @@ export class FreelancerWorkersComponent implements OnInit, AfterViewInit {
         if (!canContact) {
           this.messageService.add({ 
             severity: 'warn', 
-            summary: 'Subscription Required', 
-            detail: 'You are not subscribed to a higher plan. Please upgrade your subscription to access this feature.',
+            summary: this.translateService.instant('toasts.subscription_required'), 
+            detail: this.translateService.instant('toasts.subscription_required_detail'),
             life: 5000 
           });
           return;
@@ -758,7 +763,7 @@ export class FreelancerWorkersComponent implements OnInit, AfterViewInit {
         this.openWhatsAppContact(worker, event);
       },
       error: () => {
-        this.messageService.add({ severity: 'error', summary: 'Error', detail: 'Failed to check permissions' });
+        this.messageService.add({ severity: 'error', summary: this.translateService.instant('toasts.error'), detail: this.translateService.instant('toasts.failed_check_permissions') });
       }
     });
   }
@@ -1017,7 +1022,7 @@ export class FreelancerWorkersComponent implements OnInit, AfterViewInit {
   viewProfile(worker: WorkerProfile): void {
     const workerId = worker.user_id || worker.id;
     if (!workerId) {
-      this.messageService.add({ severity: 'error', summary: 'Error', detail: 'Worker ID not found' });
+      this.messageService.add({ severity: 'error', summary: this.translateService.instant('toasts.error'), detail: this.translateService.instant('toasts.worker_id_not_found') });
       return;
     }
 
@@ -1026,8 +1031,8 @@ export class FreelancerWorkersComponent implements OnInit, AfterViewInit {
         if (!canView) {
           this.messageService.add({ 
             severity: 'warn', 
-            summary: 'Subscription Required', 
-            detail: 'You are not subscribed to a higher plan. Please upgrade your subscription to access this feature.',
+            summary: this.translateService.instant('toasts.subscription_required'), 
+            detail: this.translateService.instant('toasts.subscription_required_detail'),
             life: 5000 
           });
           return;
@@ -1037,11 +1042,12 @@ export class FreelancerWorkersComponent implements OnInit, AfterViewInit {
         // The backend route expects a profile ID, not a user ID
         const profileId = worker.id;
         if (profileId) {
-          this.router.navigate(['/company/allcvs/view', profileId]);
+          const route = this.languageService.getRouteWithLanguage(`/company/allcvs/view/${profileId}`);
+          this.router.navigate([route]);
         }
       },
       error: () => {
-        this.messageService.add({ severity: 'error', summary: 'Error', detail: 'Failed to check permissions' });
+        this.messageService.add({ severity: 'error', summary: this.translateService.instant('toasts.error'), detail: this.translateService.instant('toasts.failed_check_permissions') });
       }
     });
   }

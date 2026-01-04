@@ -13,36 +13,35 @@
         <div class="hero-text">
           <div class="hero-badge">
             <i class="pi pi-star-fill"></i>
-            <span>Trusted by 10,000+ Companies</span>
+            <span>{{ 'employer_home.hero_badge' | translate }}</span>
           </div>
           <h1 class="hero-title">
-            Hire the Best <span class="gradient-text">Talent</span> for Your Business
+            {{ 'employer_home.hero_title_1' | translate }} <span class="gradient-text">{{ 'employer_home.hero_title_2' | translate }}</span> {{ 'employer_home.hero_title_3' | translate }}
           </h1>
           <p class="hero-subtitle">
-            Transform your recruitment with AI-powered matching, global talent access, and
-            streamlined hiring processes. Join industry leaders who trust our platform.
+            {{ 'employer_home.hero_subtitle' | translate }}
           </p>
           <div class="hero-stats">
             <div class="stat-item">
               <div class="stat-number">6M+</div>
-              <div class="stat-label">Active Candidates</div>
+              <div class="stat-label">{{ 'employer_home.stat_active_candidates' | translate }}</div>
             </div>
             <div class="stat-item">
               <div class="stat-number">50K+</div>
-              <div class="stat-label">Jobs Posted</div>
+              <div class="stat-label">{{ 'employer_home.stat_jobs_posted' | translate }}</div>
             </div>
             <div class="stat-item">
               <div class="stat-number">95%</div>
-              <div class="stat-label">Success Rate</div>
+              <div class="stat-label">{{ 'employer_home.stat_success_rate' | translate }}</div>
             </div>
           </div>
           <div class="hero-actions">
-            <a routerLink="/company/jobs" class="cta-primary">
+            <a [routerLink]="languageService.getRouteWithLanguage('/company/jobs')" class="cta-primary">
               <i class="pi pi-plus"></i>
-              <span>Post Free Jobs</span>
+              <span>{{ 'employer_home.cta_post_jobs' | translate }}</span>
             </a>
-            <a routerLink="/company/auth/register" class="cta-secondary">
-              <span>Register</span>
+            <a [routerLink]="languageService.getRouteWithLanguage('/company/auth/register')" class="cta-secondary">
+              <span>{{ 'employer_home.cta_register' | translate }}</span>
             </a>
           </div>
         </div>
@@ -57,10 +56,10 @@
                 <i class="pi pi-calendar-plus"></i>
               </div>
               <h3 class="form-title text-gray-900 dark:text-aman-text-primary-dark">
-                Request Free Demo
+                {{ 'employer_home.demo_form_title' | translate }}
               </h3>
               <p class="form-subtitle text-gray-600 dark:text-aman-text-secondary-dark">
-                See how we can transform your hiring
+                {{ 'employer_home.demo_form_subtitle' | translate }}
               </p>
             </div>
             <form [formGroup]="requestDemoForm" (ngSubmit)="submitRequest()" class="demo-form">
@@ -68,7 +67,7 @@
                 <input
                   pInputText
                   formControlName="name"
-                  placeholder="Your Full Name"
+                  [placeholder]="'employer_home.form_name_placeholder' | translate"
                   class="modern-input dark:border-aman-border-dark dark:bg-aman-surface-dark dark:text-white"
                 />
                 <i class="pi pi-user input-icon"></i>
@@ -77,7 +76,7 @@
                 <input
                   pInputText
                   formControlName="phone"
-                  placeholder="Contact Number"
+                  [placeholder]="'employer_home.form_phone_placeholder' | translate"
                   class="modern-input dark:border-aman-border-dark dark:bg-aman-surface-dark dark:text-white"
                 />
                 <i class="pi pi-phone input-icon"></i>
@@ -87,7 +86,7 @@
                   pInputText
                   formControlName="email"
                   type="email"
-                  placeholder="Email ID"
+                  [placeholder]="'employer_home.form_email_placeholder' | translate"
                   class="modern-input dark:border-aman-border-dark dark:bg-aman-surface-dark dark:text-white"
                 />
                 <i class="pi pi-envelope input-icon"></i>
@@ -96,7 +95,7 @@
                 <input
                   pInputText
                   formControlName="city"
-                  placeholder="City"
+                  [placeholder]="'employer_home.form_city_placeholder' | translate"
                   class="modern-input dark:border-aman-border-dark dark:bg-aman-surface-dark dark:text-white"
                 />
                 <i class="pi pi-map-marker input-icon"></i>
@@ -108,10 +107,10 @@
                   [options]="countryOptions"
                   optionLabel="label"
                   optionValue="value"
-                  placeholder="Select Country"
+                  [placeholder]="'employer_home.form_country_placeholder' | translate"
                   [filter]="true"
                   [showClear]="true"
-                  filterPlaceholder="Search countries..."
+                  [filterPlaceholder]="'employer_home.form_country_search' | translate"
                   class="modern-select-dropdown"
                   styleClass="dark:text-white"
                 >
@@ -121,7 +120,7 @@
                 <input
                   pInputText
                   formControlName="company"
-                  placeholder="Organization Name"
+                  [placeholder]="'employer_home.form_company_placeholder' | translate"
                   class="modern-input dark:border-aman-border-dark dark:bg-aman-surface-dark dark:text-white"
                 />
                 <i class="pi pi-building input-icon"></i>
@@ -132,7 +131,7 @@
                   class="modern-select text-gray-900 dark:text-white dark:bg-aman-surface-dark dark:border-aman-border-dark"
                 >
                   <option
-                    *ngFor="let opt of industryOptions"
+                    *ngFor="let opt of industryOptions()"
                     [value]="opt.value"
                     class="dark:bg-aman-surface-dark dark:text-white"
                   >
@@ -144,7 +143,7 @@
               <button pButton type="submit" class="demo-submit-btn" [disabled]="isLoading()">
                 <i class="pi pi-rocket" *ngIf="!isLoading()"></i>
                 <i class="pi pi-spin pi-spinner" *ngIf="isLoading()"></i>
-                <span>{{ isLoading() ? 'Submitting...' : 'Request Free Demo' }}</span>
+                <span>{{ isLoading() ? ('employer_home.form_submitting' | translate) : ('employer_home.form_submit' | translate) }}</span>
               </button>
             </form>
           </div>
@@ -158,10 +157,10 @@
     <div class="container mx-auto px-4">
       <div class="section-header">
         <h2 class="section-title text-gray-900 dark:text-aman-text-primary-dark">
-          Why Choose Our Platform?
+          {{ 'employer_home.features_title' | translate }}
         </h2>
         <p class="section-subtitle text-gray-600 dark:text-aman-text-secondary-dark">
-          Powerful tools designed for modern recruitment
+          {{ 'employer_home.features_subtitle' | translate }}
         </p>
       </div>
 
@@ -172,15 +171,15 @@
           <div class="feature-icon">
             <i class="pi pi-briefcase"></i>
           </div>
-          <h3 class="feature-title text-gray-900 dark:text-aman-text-primary-dark">Job Posting</h3>
+          <h3 class="feature-title text-gray-900 dark:text-aman-text-primary-dark">{{ 'employer_home.feature_job_posting_title' | translate }}</h3>
           <p class="feature-description text-gray-600 dark:text-aman-text-secondary-dark">
-            Reach 6 million+ professionals with our advanced job posting platform
+            {{ 'employer_home.feature_job_posting_desc' | translate }}
           </p>
           <ul class="feature-list">
-            <li><i class="pi pi-check"></i> Post in 3 minutes</li>
-            <li><i class="pi pi-check"></i> Smart candidate filtering</li>
-            <li><i class="pi pi-check"></i> 27+ selection criteria</li>
-            <li><i class="pi pi-check"></i> Excel export tools</li>
+            <li><i class="pi pi-check"></i> {{ 'employer_home.feature_job_posting_1' | translate }}</li>
+            <li><i class="pi pi-check"></i> {{ 'employer_home.feature_job_posting_2' | translate }}</li>
+            <li><i class="pi pi-check"></i> {{ 'employer_home.feature_job_posting_3' | translate }}</li>
+            <li><i class="pi pi-check"></i> {{ 'employer_home.feature_job_posting_4' | translate }}</li>
           </ul>
         </div>
 
@@ -191,16 +190,16 @@
             <i class="pi pi-search"></i>
           </div>
           <h3 class="feature-title text-gray-900 dark:text-aman-text-primary-dark">
-            CV Search (Resdex)
+            {{ 'employer_home.feature_cv_search_title' | translate }}
           </h3>
           <p class="feature-description text-gray-600 dark:text-aman-text-secondary-dark">
-            Access the largest database of qualified candidates in the region
+            {{ 'employer_home.feature_cv_search_desc' | translate }}
           </p>
           <ul class="feature-list">
-            <li><i class="pi pi-check"></i> 6M+ candidate profiles</li>
-            <li><i class="pi pi-check"></i> Advanced search filters</li>
-            <li><i class="pi pi-check"></i> Real-time updates</li>
-            <li><i class="pi pi-check"></i> Direct contact access</li>
+            <li><i class="pi pi-check"></i> {{ 'employer_home.feature_cv_search_1' | translate }}</li>
+            <li><i class="pi pi-check"></i> {{ 'employer_home.feature_cv_search_2' | translate }}</li>
+            <li><i class="pi pi-check"></i> {{ 'employer_home.feature_cv_search_3' | translate }}</li>
+            <li><i class="pi pi-check"></i> {{ 'employer_home.feature_cv_search_4' | translate }}</li>
           </ul>
         </div>
 
@@ -211,16 +210,16 @@
             <i class="pi pi-star"></i>
           </div>
           <h3 class="feature-title text-gray-900 dark:text-aman-text-primary-dark">
-            Employer Branding
+            {{ 'employer_home.feature_branding_title' | translate }}
           </h3>
           <p class="feature-description text-gray-600 dark:text-aman-text-secondary-dark">
-            Build your company's reputation and attract top talent
+            {{ 'employer_home.feature_branding_desc' | translate }}
           </p>
           <ul class="feature-list">
-            <li><i class="pi pi-check"></i> Company profile pages</li>
-            <li><i class="pi pi-check"></i> Employee testimonials</li>
-            <li><i class="pi pi-check"></i> Brand visibility tools</li>
-            <li><i class="pi pi-check"></i> Social media integration</li>
+            <li><i class="pi pi-check"></i> {{ 'employer_home.feature_branding_1' | translate }}</li>
+            <li><i class="pi pi-check"></i> {{ 'employer_home.feature_branding_2' | translate }}</li>
+            <li><i class="pi pi-check"></i> {{ 'employer_home.feature_branding_3' | translate }}</li>
+            <li><i class="pi pi-check"></i> {{ 'employer_home.feature_branding_4' | translate }}</li>
           </ul>
         </div>
       </div>
@@ -232,10 +231,10 @@
     <div class="container mx-auto px-4">
       <div class="section-header">
         <h2 class="section-title text-gray-900 dark:text-aman-text-primary-dark">
-          Choose Your Plan
+          {{ 'employer_home.pricing_title' | translate }}
         </h2>
         <p class="section-subtitle text-gray-600 dark:text-aman-text-secondary-dark">
-          Flexible pricing for businesses of all sizes
+          {{ 'employer_home.pricing_subtitle' | translate }}
         </p>
       </div>
 
@@ -261,14 +260,14 @@
           [class.featured]="plan.priority_order === 1"
         >
           @if (plan.priority_order === 1) {
-          <div class="pricing-badge">Most Popular</div>
+          <div class="pricing-badge">{{ 'employer_home.pricing_most_popular' | translate }}</div>
           }
 
           <div class="pricing-header">
             <h3 class="pricing-title">{{ plan.name }}</h3>
             <div class="pricing-duration">
               <i class="pi pi-calendar"></i>
-              <span>Monthly Plan</span>
+              <span>{{ 'employer_home.pricing_monthly_plan' | translate }}</span>
             </div>
             <div class="pricing-price">
               <span class="currency">AED</span>
@@ -283,17 +282,17 @@
               <i class="pi pi-check"></i>
               <span>{{ feature }}</span>
             </div>
-            } } @else {
+            } }             @else {
             <div class="feature-item text-gray-400">
               <i class="pi pi-info-circle"></i>
-              <span>Contact us for details</span>
+              <span>{{ 'common.contact_us' | translate }}</span>
             </div>
             }
           </div>
 
-          <a routerLink="/company/products" class="pricing-btn">
+          <a [routerLink]="languageService.getRouteWithLanguage('/company/products')" class="pricing-btn">
             <i class="pi pi-arrow-right"></i>
-            <span>View Details</span>
+            <span>{{ 'employer_home.pricing_view_details' | translate }}</span>
           </a>
         </div>
         }
@@ -302,9 +301,9 @@
       <!-- No Plans Available -->
       <div class="text-center py-12">
         <i class="pi pi-inbox text-6xl text-gray-300 mb-4"></i>
-        <h3 class="text-2xl font-bold text-gray-700 mb-2">No Plans Available</h3>
+        <h3 class="text-2xl font-bold text-gray-700 mb-2">{{ 'employer_home.pricing_no_plans_title' | translate }}</h3>
         <p class="text-gray-500">
-          Please check back later for subscription plans or contact us for custom solutions.
+          {{ 'employer_home.pricing_no_plans_desc' | translate }}
         </p>
       </div>
       }
@@ -315,16 +314,16 @@
   <section class="cta-section">
     <div class="container mx-auto px-4">
       <div class="cta-content">
-        <h2 class="cta-title">Ready to Transform Your Hiring?</h2>
-        <p class="cta-subtitle">Join thousands of companies already using our platform</p>
+        <h2 class="cta-title">{{ 'employer_home.cta_title' | translate }}</h2>
+        <p class="cta-subtitle">{{ 'employer_home.cta_subtitle' | translate }}</p>
         <div class="cta-actions">
           <a (click)="scrollToDemoForm()" class="cta-primary large" style="cursor: pointer">
             <i class="pi pi-rocket"></i>
-            <span>Start Free Trial</span>
+            <span>{{ 'employer_home.cta_start_trial' | translate }}</span>
           </a>
-          <a routerLink="/company/auth/login" class="cta-secondary large">
+          <a [routerLink]="languageService.getRouteWithLanguage('/company/auth/login')" class="cta-secondary large">
             <i class="pi pi-sign-in"></i>
-            <span>Login to Dashboard</span>
+            <span>{{ 'employer_home.cta_login' | translate }}</span>
           </a>
         </div>
       </div>

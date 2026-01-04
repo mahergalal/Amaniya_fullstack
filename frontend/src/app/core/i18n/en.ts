@@ -502,7 +502,8 @@ export const EN_TRANSLATIONS = {
     no: 'No',
     employers_view: "Employer's View",
     preview_professional_profile: 'Preview your professional profile',
-    employers_view_description: 'This is how employers see your profile when searching for candidates. Make sure your information is complete and professional.',
+    employers_view_description:
+      'This is how employers see your profile when searching for candidates. Make sure your information is complete and professional.',
     profile_views: 'Profile Views',
     applications: 'Applications',
     profile_score: 'Profile Score',
@@ -513,7 +514,7 @@ export const EN_TRANSLATIONS = {
     available_for_remote_work: 'Available for remote work',
     complete_profile_headline: 'Complete your profile to create a compelling headline',
     no_experience: 'No Experience',
-    
+
     // Job Preferences
     job_preferences: 'Job Preferences',
     work_type: 'Work Type',
@@ -525,7 +526,7 @@ export const EN_TRANSLATIONS = {
     enter_expected_salary_range: 'Enter your expected salary range',
     start_typing_search_job_titles: 'Start typing to search for job titles',
     start_typing_search_countries: 'Start typing to search for countries',
-    
+
     // Work Type Options
     work_type_full_time: 'Full Time',
     work_type_part_time: 'Part Time',
@@ -535,14 +536,16 @@ export const EN_TRANSLATIONS = {
     work_type_remote: 'Remote',
     // Toast Messages
     toast_request_submitted: 'Request Submitted',
-    toast_subscription_request_success: 'Your subscription request for {{planName}} plan has been submitted successfully. Please wait for admin approval.',
+    toast_subscription_request_success:
+      'Your subscription request for {{planName}} plan has been submitted successfully. Please wait for admin approval.',
     toast_request_already_exists: 'Request Already Exists',
     toast_request_failed: 'Request Failed',
     toast_failed_submit_request: 'Failed to submit subscription request. Please try again.',
     toast_failed_load_plans: 'Failed to load subscription plans',
     toast_failed_load_subscription: 'Failed to load current subscription',
     toast_already_subscribed: 'Already Subscribed',
-    toast_already_subscribed_detail: 'You already have an active subscription. You can only have one active subscription at a time.',
+    toast_already_subscribed_detail:
+      'You already have an active subscription. You can only have one active subscription at a time.',
     toast_stripe_payment: 'Stripe Payment',
     toast_stripe_payment_detail: 'Please complete your card details below',
     toast_stripe_payment_demo: 'Stripe Payment (Demo Mode)',
@@ -551,7 +554,8 @@ export const EN_TRANSLATIONS = {
     toast_paypal_payment_detail: 'Please enter your PayPal email address below',
     toast_paypal_payment_demo: 'PayPal Payment (Demo Mode)',
     toast_paypal_payment_demo_detail: 'Please enter your PayPal email address below (Demo Mode)',
-    toast_pending_request_exists: 'You already have a pending subscription request. Please wait for admin approval.',
+    toast_pending_request_exists:
+      'You already have a pending subscription request. Please wait for admin approval.',
     subscription_already_subscribed: 'Already Subscribed',
     subscription_request_pending: 'Request Pending',
     subscription_has_pending_request: 'You have a pending request for another plan',
@@ -580,12 +584,12 @@ export const EN_TRANSLATIONS = {
     popular_categories: 'Popular Categories',
     search_jobs: 'Search Jobs',
     clear_all: 'Clear All',
-    
+
     // Results Section
     browse_jobs: 'Browse Jobs',
     showing_jobs: 'Showing {{count}} of {{total}} jobs',
     active_filters: 'Active Filters:',
-    
+
     // Job Card
     company: 'Company',
     applicant: 'Applicant',
@@ -593,7 +597,7 @@ export const EN_TRANSLATIONS = {
     apply_now: 'Apply Now',
     applied: 'Applied',
     view_details: 'View Details',
-    
+
     // Empty State
     no_jobs_found: 'No jobs found',
     no_jobs_matching_filters: "We couldn't find any jobs matching your current filters.",
@@ -601,17 +605,19 @@ export const EN_TRANSLATIONS = {
     clear_all_filters: 'Clear All Filters',
     try_removing_filters: 'Try removing some filters to see more results',
     browse_all_jobs: 'Browse All Jobs',
-    
+
     // Apply Dialog
     apply_for_job: 'Apply for this Job',
     cover_letter: 'Cover Letter',
     optional: 'Optional',
-    cover_letter_placeholder: "Share your story and explain why you're the perfect fit for this role. Highlight your relevant experience, skills, and what excites you about this opportunity...",
+    cover_letter_placeholder:
+      "Share your story and explain why you're the perfect fit for this role. Highlight your relevant experience, skills, and what excites you about this opportunity...",
     cover_letter_min_length: 'Cover letter must be at least 50 characters if provided',
-    profile_complete_info: 'Make sure your profile is complete before applying to increase your chances.',
+    profile_complete_info:
+      'Make sure your profile is complete before applying to increase your chances.',
     cancel: 'Cancel',
     submit_application: 'Submit Application',
-    
+
     // Job Types
     all_types: 'All Types',
     full_time: 'Full Time',
@@ -626,14 +632,14 @@ export const EN_TRANSLATIONS = {
     new: 'New',
     applied: 'Applied',
     apply_now: 'Apply Now',
-    
+
     // Sections
     job_description: 'Job Description',
     requirements: 'Requirements',
     job_overview: 'Job Overview',
     about_company: 'About Company',
     view_company: 'View Company',
-    
+
     // Job Overview Fields
     job_type: 'Job Type',
     location: 'Location',
@@ -644,28 +650,31 @@ export const EN_TRANSLATIONS = {
     posted: 'Posted',
     applicants: 'applicants',
     not_specified: 'Not specified',
-    
+
     // Application Status
     application_submitted: 'Application Submitted',
     ready_to_apply: 'Ready to Apply?',
     already_applied: 'You have already applied to this job',
     submit_application_message: 'Submit your application and take the next step in your career',
-    
+
     // Error State
     job_not_found: 'Job Not Found',
-    job_not_found_message: "The job you're looking for doesn't exist or has been removed. Don't worry, there are plenty of other opportunities waiting for you!",
+    job_not_found_message:
+      "The job you're looking for doesn't exist or has been removed. Don't worry, there are plenty of other opportunities waiting for you!",
     browse_all_jobs: 'Browse All Jobs',
-    
+
     // Apply Dialog
     apply_for_job: 'Apply for this Job',
     cover_letter: 'Cover Letter',
     optional: 'Optional',
-    cover_letter_placeholder: "Share your story and explain why you're the perfect fit for this role. Highlight your relevant experience, skills, and what excites you about this opportunity...",
+    cover_letter_placeholder:
+      "Share your story and explain why you're the perfect fit for this role. Highlight your relevant experience, skills, and what excites you about this opportunity...",
     cover_letter_min_length: 'Cover letter must be at least 50 characters if provided',
-    profile_complete_info: 'Make sure your profile is complete before applying to increase your chances.',
+    profile_complete_info:
+      'Make sure your profile is complete before applying to increase your chances.',
     cancel: 'Cancel',
     submit_application: 'Submit Application',
-    
+
     // Error Messages
     error: 'Error',
     failed_load_job: 'Failed to load job details',
@@ -678,16 +687,16 @@ export const EN_TRANSLATIONS = {
     search_companies_placeholder: 'Search companies...',
     search_companies_btn: 'Search Companies',
     clear_all: 'Clear All',
-    
+
     // Results Section
     browse_companies: 'Browse Companies',
     showing_companies: 'Showing {{count}} of {{total}} companies',
-    
+
     // Company Card
     view_company: 'View Company',
     job: 'Job',
     jobs: 'Jobs',
-    
+
     // Empty State
     no_companies_found: 'No companies found',
     no_companies_matching_search: "We couldn't find any companies matching your search.",
@@ -701,38 +710,39 @@ export const EN_TRANSLATIONS = {
     back_to_companies: 'Back to Companies',
     active_job: 'Active Job',
     active_jobs: 'Active Jobs',
-    
+
     // Sections
     about_company: 'About {{companyName}}',
     open_positions: 'Open Positions',
     company_information: 'Company Information',
     quick_actions: 'Quick Actions',
-    
+
     // Company Info Fields
     location: 'Location',
     industry: 'Industry',
     company_size: 'Company Size',
     active_jobs_label: 'Active Jobs',
     jobs: 'jobs',
-    
+
     // About Section
     no_description_available: 'No description available',
-    
+
     // Jobs Section
     no_open_positions: 'No Open Positions',
     no_active_jobs_message: "{{companyName}} doesn't have any active job postings at the moment.",
     browse_other_companies: 'Browse Other Companies',
-    
+
     // Quick Actions
     view_all_jobs: 'View All Jobs',
     browse_companies: 'Browse Companies',
-    
+
     // Error State
     company_not_found: 'Company Not Found',
-    company_not_found_message: "The company you're looking for doesn't exist or has been removed. Don't worry, there are plenty of other companies to explore!",
+    company_not_found_message:
+      "The company you're looking for doesn't exist or has been removed. Don't worry, there are plenty of other companies to explore!",
     back_to_companies_btn: 'Back to Companies',
     browse_all_jobs: 'Browse All Jobs',
-    
+
     // Error Messages
     error: 'Error',
     failed_load_company: 'Failed to load company details',
@@ -741,19 +751,19 @@ export const EN_TRANSLATIONS = {
     // Page Header
     my_applications: 'My Applications',
     track_manage_applications: 'Track and manage your job applications',
-    
+
     // Filters
     all_applications: 'All Applications',
     applied: 'Applied',
     under_review: 'Under Review',
     cancelled: 'Cancelled',
     show: 'Show:',
-    
+
     // Status Labels
     status_applied: 'Applied',
     status_under_review: 'Under Review',
     status_cancelled: 'Cancelled',
-    
+
     // Application Card
     your_cover_letter: 'Your Cover Letter:',
     show_less: 'Show less',
@@ -763,30 +773,31 @@ export const EN_TRANSLATIONS = {
     view_job: 'View Job',
     withdraw: 'Withdraw',
     withdrawing: 'Withdrawing...',
-    
+
     // Withdraw Modal
     withdraw_application: 'Withdraw Application',
-    withdraw_confirmation: 'Are you sure you want to withdraw your application for <strong>{{jobTitle}}</strong>? This action cannot be undone.',
+    withdraw_confirmation:
+      'Are you sure you want to withdraw your application for <strong>{{jobTitle}}</strong>? This action cannot be undone.',
     yes_withdraw: 'Yes, Withdraw',
     cancel: 'Cancel',
-    
+
     // Empty State
     no_applications_found: 'No applications found',
     no_applications_with_status: 'No applications with this status.',
     no_applications_yet: "You haven't applied to any jobs yet.",
     browse_jobs: 'Browse Jobs',
-    
+
     // Pagination
     showing_applications: 'Showing {{start}} to {{end}} of {{total}} applications',
     previous: 'Previous',
     next: 'Next',
-    
+
     // Salary
     from_salary: 'From ${{amount}}',
     up_to_salary: 'Up to ${{amount}}',
     salary_range: '${{min}} - ${{max}}',
     salary_not_specified: 'Salary not specified',
-    
+
     // Date Formatting
     just_now: 'just now',
     minutes_ago: '{{count}} minutes ago',
@@ -861,7 +872,8 @@ export const EN_TRANSLATIONS = {
     delete_acknowledge_text: 'I understand this action cannot be undone.',
     delete_my_account: 'Delete my account',
     theme_preferences: 'Theme preferences',
-    theme_description: 'Switch between light, dark, or automatic mode. Reset to Amaniya defaults anytime.',
+    theme_description:
+      'Switch between light, dark, or automatic mode. Reset to Amaniya defaults anytime.',
     theme_light: 'Light',
     theme_light_description: 'Amaniya cream surfaces for daytime focus',
     theme_dark: 'Dark',
@@ -1022,17 +1034,21 @@ export const EN_TRANSLATIONS = {
     section_28_title: '28) Contact information',
     section_29_title: '29) Conditions Applicable to Jobseeker Solutions',
     section_30_title: '30) Conditions Applicable to Recruitment Solutions',
-    notice_agent: 'NOTICE: THE SERVICES PROVIDED BY THE PLATFORM DO NOT EXTEND TO ACTING AS AN AGENT (EXPRESS OR IMPLIED) OR AS LABOUR CONSULTANTS ON BEHALF OF ANY SUBSCRIBER OR USER. WE HAVE NO AGENTS AND DO NOT OPERATE THROUGH ANY AGENTS.',
-    contact_general: 'General queries related to the functioning of the website: support@beamanya.com',
+    notice_agent:
+      'NOTICE: THE SERVICES PROVIDED BY THE PLATFORM DO NOT EXTEND TO ACTING AS AN AGENT (EXPRESS OR IMPLIED) OR AS LABOUR CONSULTANTS ON BEHALF OF ANY SUBSCRIBER OR USER. WE HAVE NO AGENTS AND DO NOT OPERATE THROUGH ANY AGENTS.',
+    contact_general:
+      'General queries related to the functioning of the website: support@beamanya.com',
     contact_fraud: 'Fraudulent listings on the Site may be reported at: compliance@beamanya.com',
-    contact_complaints: 'Complaints related to content on the Platform/Site may be made to the Grievance Officer appointed by the Company using the interface available on the Platform.',
+    contact_complaints:
+      'Complaints related to content on the Platform/Site may be made to the Grievance Officer appointed by the Company using the interface available on the Platform.',
     section_1_text_1:
       'Be Amanyia.com (the "Site") and the Licensed Mobile Application for Accessing the Site (including all associated media and online or electronic documentation) ("the Application"), are owned and operated by Amaniya ("Company"). The Site and Application are hereinafter collectively referred to as "Platform". For the purposes of the Terms of Use, "You" shall mean the person who is accessing the Platform.',
     section_1_text_2:
       'The Company makes available its services and products to you, through the Platform on the condition that you abide by these Terms of Use (hereinafter referred to as "Terms of Use"), as updated from time to time. If you do not accept the Terms of Use or you do not meet or comply with their provisions, you should not use or access the Platform and/or avail of the Company\'s services or products via the Platform.',
     section_2_text_1:
       'The Platform is made available for use only by: (a) individuals who are searching for job opportunities and vacancies and/or are interested in availing of other career enhancement services which are provided or might be provided by the Company ("Job Seekers"); and (b) by individuals and/or organizations desirous of making available information pertaining to job vacancies including but not limited to agencies acting for multiple employers / organizations in order to fill the job vacancies available with those employers/organizations ("Recruiters").',
-    section_2_text_2: 'Job Seekers and Recruiters are hereinafter collectively referred to as "Users".',
+    section_2_text_2:
+      'Job Seekers and Recruiters are hereinafter collectively referred to as "Users".',
     section_2_text_3:
       'The Platform is intended to serve only as a preliminary medium of contact and exchange of information between the Users, who have a bona fide intention to contact and/or be contacted for the purposes related to genuine existing job vacancies and for other career enhancement services ("Purpose").',
     section_3_text_1:
@@ -1043,14 +1059,19 @@ export const EN_TRANSLATIONS = {
       'By using and accessing the platform, you represent and warrant that: a) you are competent to enter into a valid binding contract as per applicable law; and b) you are eligible to conduct the Purpose lawfully.',
     section_5_text_1:
       'The Platform and the services and products offered via the Platform (which includes both paid and free services/products) are meant for only for legitimate and lawful uses which fall within the scope of the Purpose. The Company has the sole and absolute right to determine whether a specific type of action or use falls within the scope of the Purpose or not.',
-    section_5_text_2: 'The following actions will inter alia constitute a misuse of the Platform and are strictly prohibited:',
+    section_5_text_2:
+      'The following actions will inter alia constitute a misuse of the Platform and are strictly prohibited:',
     section_5_misuse_1:
       'Copying, extracting, downloading, sharing, modifying, selling, storing, distributing, making derivative works from or otherwise exploiting any content, data, information, including profiles, curriculum vitae, photographs and/or graphics, available on the Platform and/or any services or products of the Company, in any manner or for any purpose which is not consistent with the Purpose and/or in accordance with the Terms of Use.',
-    section_5_misuse_2: 'Users are expressly prohibited from using or exploiting the Platform and/or any content or data provided therein for:',
-    section_5_misuse_2a: 'any commercial purposes such as creating alternate databases, extending access to the Platform to third parties without prior written consent of the Company; and/or',
-    section_5_misuse_2b: 'undertaking any business activity which is in competition with the business of the Company; and/or',
+    section_5_misuse_2:
+      'Users are expressly prohibited from using or exploiting the Platform and/or any content or data provided therein for:',
+    section_5_misuse_2a:
+      'any commercial purposes such as creating alternate databases, extending access to the Platform to third parties without prior written consent of the Company; and/or',
+    section_5_misuse_2b:
+      'undertaking any business activity which is in competition with the business of the Company; and/or',
     section_5_misuse_2c: 'for seeking fees in any name whatsoever; and/or',
-    section_5_misuse_2d: 'approaching candidates/jobseekers for any purposes other than for specific existing vacancies; and/or',
+    section_5_misuse_2d:
+      'approaching candidates/jobseekers for any purposes other than for specific existing vacancies; and/or',
     section_5_misuse_2e: 'Sharing access with persons who are not contracted with the Company.',
     section_5_misuse_2f: 'Reselling the products/services offered by the Company.',
     section_5_misuse_3:
@@ -1058,10 +1079,11 @@ export const EN_TRANSLATIONS = {
     section_5_misuse_4:
       'Gaining or attempting to gain unauthorized access (inter alia by hacking, password "mining" or any other means) to: (a) any portion or feature of the Platform or any of the services or products offered on or through the Platform which are not intended for you; (b) any server, website, program or computer systems of the Company or any other third parties and/or Users;',
     section_5_misuse_5:
-      'Modifying the services provided through the Platform or their appearance using any technology or overlay any additional offering on top of such services or simulate the Platform\'s services or its functions in any manner whatsoever without explicit consent obtained in writing from the Company.',
-    section_5_misuse_6: 'Accessing the Platform through interfaces other than those expressly provided by Company;',
+      "Modifying the services provided through the Platform or their appearance using any technology or overlay any additional offering on top of such services or simulate the Platform's services or its functions in any manner whatsoever without explicit consent obtained in writing from the Company.",
+    section_5_misuse_6:
+      'Accessing the Platform through interfaces other than those expressly provided by Company;',
     section_5_misuse_7:
-      'Attempting to breach or breaching any security or authentication measures set up by the Company in relation to the Platform and/or attempting to probe, scan or test the vulnerability of the Company\'s system or network;',
+      "Attempting to breach or breaching any security or authentication measures set up by the Company in relation to the Platform and/or attempting to probe, scan or test the vulnerability of the Company's system or network;",
     section_5_misuse_8:
       'Scraping, downloading (including bulk-downloading), replicating or otherwise extracting any information or data from the Platform (by any process, whether automatic or manual) to offer any products or services which are similar to or may in any manner compete with the products or services of the Company;',
     section_5_misuse_9:
@@ -1079,7 +1101,8 @@ export const EN_TRANSLATIONS = {
     section_5_misuse_15:
       'Forging headers or in any manner manipulating identifiers in order to disguise the origin of any user information;',
     section_5_misuse_16: 'Stalking, threatening, or in any manner harassing any other User;',
-    section_5_misuse_17: 'Imposing an unreasonable or disproportionately large load on the Platform infrastructure;',
+    section_5_misuse_17:
+      'Imposing an unreasonable or disproportionately large load on the Platform infrastructure;',
     section_5_misuse_18:
       'Engaging in "framing," "mirroring," or otherwise simulating the appearance or function of the Platform (or any part thereof) and providing deeplinks into this Platform (or any part thereof) without prior permission of Company;',
     section_5_misuse_19:
@@ -1088,7 +1111,8 @@ export const EN_TRANSLATIONS = {
       'Using the Platform or the contact details of Users for transmitting marketing and promotional mailers/Offensive messages/ messages or communications using any media that are unrelated to recruitment or sending unsolicited commercial communications with misleading subject lines in order to intentionally obfuscate the original message.',
     section_5_misuse_21:
       'User shall not access the Platform for purposes of extracting content to be used for training a machine learning or AI model, without the express prior written permission.',
-    section_5_misuse_22: 'Hosting, modifying, uploading, posting, transmitting, publishing, or distributing any material or information that:',
+    section_5_misuse_22:
+      'Hosting, modifying, uploading, posting, transmitting, publishing, or distributing any material or information that:',
     section_5_misuse_22a:
       'Violates any applicable local, provincial, state, national or international law, statute, ordinance, rule or regulation for the time being in force;',
     section_5_misuse_22b: 'Belongs to another person and to which you have no right;',
@@ -1097,7 +1121,7 @@ export const EN_TRANSLATIONS = {
     section_5_misuse_22d:
       'Contains computer viruses, or other computer code, files or programs designed to disrupt, destroy or interfere with or limit the functioning of the Platform, or any other computer system or resource;',
     section_5_misuse_22e:
-      'Is grossly harmful, harassing, invasive of another\'s privacy, hateful, disparaging, relating to or encouraging money laundering or gambling in any manner, any content which is or may potentially be perceived as being harmful, threatening, abusive, harassing, defamatory, libelous, blasphemous, vulgar, pornographic, paedophilic, obscene, or racially, ethnically, or otherwise unlawful in any manner whatsoever;',
+      "Is grossly harmful, harassing, invasive of another's privacy, hateful, disparaging, relating to or encouraging money laundering or gambling in any manner, any content which is or may potentially be perceived as being harmful, threatening, abusive, harassing, defamatory, libelous, blasphemous, vulgar, pornographic, paedophilic, obscene, or racially, ethnically, or otherwise unlawful in any manner whatsoever;",
     section_5_misuse_22f:
       'Which constitutes or encourages conduct that would constitute a criminal offence, give rise to other liability, or otherwise violate applicable law;',
     section_5_misuse_22g:
@@ -1106,13 +1130,13 @@ export const EN_TRANSLATIONS = {
     section_5_misuse_22i:
       'That threatens the unity, integrity, defense, security or sovereignty, friendly relations with foreign states, or public order or causes incitement to the commission of any cognisable offence or prevents investigation of any offence or is insulting to any other nation.',
     section_5_misuse_text:
-      'In case of any misuse of the Platform or suspicious activity noticed through your account on the Platform the Company reserves its rights to take any actions as it may deem fit, including (i) seeking adequate supporting documents to substantiate the claims made by you through your account (ii) suspending or terminating your access to the Platform and/or the Company\'s products and/or service, forthwith and without any notice; (iii) removing or disabling any content which is non-compliant with the Terms of Use; and/or (iv) reporting the incident/misuse to relevant authorities and/or initiating any legal proceedings. In case your misuse of the Platform results in or is likely to result in any loss or depletion of revenue, reputation or customer base of the Company, the Company additionally reserves its right to seek adequate relief against the said misuse, including relief by way of damages, injunction, etc.',
+      "In case of any misuse of the Platform or suspicious activity noticed through your account on the Platform the Company reserves its rights to take any actions as it may deem fit, including (i) seeking adequate supporting documents to substantiate the claims made by you through your account (ii) suspending or terminating your access to the Platform and/or the Company's products and/or service, forthwith and without any notice; (iii) removing or disabling any content which is non-compliant with the Terms of Use; and/or (iv) reporting the incident/misuse to relevant authorities and/or initiating any legal proceedings. In case your misuse of the Platform results in or is likely to result in any loss or depletion of revenue, reputation or customer base of the Company, the Company additionally reserves its right to seek adequate relief against the said misuse, including relief by way of damages, injunction, etc.",
     section_6_text:
       'You agree to strictly abide by any limitations imposed on usage of the Platform by the Company, including limitations in terms of geography or location (e.g. of access) or quantity (e.g. number of resume accessed or downloaded in a day). Any violation entitles the Company to stop your access or service and initiate action as it may deem fit.',
     section_7_text_1:
       'While using, registering on and/or creating a profile on the Platform you undertake to provide only true and correct information and further undertake to, at all times, keep the information up to date. Users are prohibited from impersonating or masquerading as any other person, whether living or dead.',
     section_7_text_2:
-      'The Company reserves the right to remove/suspend any content or profile which is violative of these Terms of Use including any profile providing false, incorrect, incomplete or outdated information. The Company also reserves the right to terminate any User\'s access to the Platform, if he or she fails to furnish accurate or updated contact details. The Company reserves the right, but is not obligated to, seek a substantiation of the claims made by a User while registering on the Platform.',
+      "The Company reserves the right to remove/suspend any content or profile which is violative of these Terms of Use including any profile providing false, incorrect, incomplete or outdated information. The Company also reserves the right to terminate any User's access to the Platform, if he or she fails to furnish accurate or updated contact details. The Company reserves the right, but is not obligated to, seek a substantiation of the claims made by a User while registering on the Platform.",
     section_8_text_1:
       'You are requested not to share passwords to your account(s) on the Platform with any other individual /entity and be responsible in what you post.',
     section_8_text_2:
@@ -1121,7 +1145,8 @@ export const EN_TRANSLATIONS = {
       'You agree to immediately notify the Company of any unauthorized use of your account/device and/or log-in credentials.',
     section_9_text:
       'The Platform may make available links to other websites. When you click on such links, you may leave our Platform. These links are provided solely as convenience to you and the presence of these links shall not under any circumstances be considered as an endorsement of the contents of the same by the Company. The Company is not responsible for the content on such linked third party websites and does not make any representations relating to the content on such websites. If you chose to access these websites you do so at your own risk.',
-    section_10_text_1: 'THE COMPANY IS AN INTERMEDIARY AS DEFINED UNDER APPLICABLE INFORMATION TECHNOLOGY LAWS.',
+    section_10_text_1:
+      'THE COMPANY IS AN INTERMEDIARY AS DEFINED UNDER APPLICABLE INFORMATION TECHNOLOGY LAWS.',
     section_10_text_2:
       'The Company shall not be responsible for any content posted by any Users / third parties on the Platform. The Platform primarily serves as a portal for online distribution and publication of information submitted by Users. Although, the Company is not obligated to screen any communications or information posted by Users. Views expressed by the Users are their own and the Company does not endorse the same.',
     section_10_text_3:
@@ -1129,7 +1154,7 @@ export const EN_TRANSLATIONS = {
     section_10_text_4:
       'Any mention of non-Company products or services is provided on the Platform is for informational purposes only. Nothing on the Platform shall be considered an endorsement, representation or warranty to any User or third party, whether in regards to its web site, products, services, hiring, experience, employment or recruiting practices, or otherwise.',
     section_10_highlight:
-      'ALL INFORMATION AVAILABLE ON THE PLATFORM (INCLUDING INFORMATION RELATING TO THE COMPANY, ITS PRODUCTS AND/OR SERVICES) IS PROVIDED ON AN \'AS IS\' BASIS WITHOUT ANY WARRANTIES OF ANY KIND, EXPRESS OR IMPLIED. THE COMPANY, TO THE FULLEST EXTENT PERMITTED BY LAW, DISCLAIMS ALL WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE WARRANTIES OF MERCHANTABILITY, TITLE, NON-INFRINGEMENT OF THIRD PARTIES\' RIGHTS, AND FITNESS FOR A PARTICULAR PURPOSE. THE COMPANY MAKES NO WARRANTIES ABOUT THE ACCURACY, RELIABILITY, COMPLETENESS, OR TIMELINESS OF THE SITES.',
+      "ALL INFORMATION AVAILABLE ON THE PLATFORM (INCLUDING INFORMATION RELATING TO THE COMPANY, ITS PRODUCTS AND/OR SERVICES) IS PROVIDED ON AN 'AS IS' BASIS WITHOUT ANY WARRANTIES OF ANY KIND, EXPRESS OR IMPLIED. THE COMPANY, TO THE FULLEST EXTENT PERMITTED BY LAW, DISCLAIMS ALL WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE WARRANTIES OF MERCHANTABILITY, TITLE, NON-INFRINGEMENT OF THIRD PARTIES' RIGHTS, AND FITNESS FOR A PARTICULAR PURPOSE. THE COMPANY MAKES NO WARRANTIES ABOUT THE ACCURACY, RELIABILITY, COMPLETENESS, OR TIMELINESS OF THE SITES.",
     section_10_text_5: 'WITHOUT LIMITATION ON THE FOREGOING:',
     section_10_disclaimer_1:
       'THE COMPANY DOES NOT WARRANT THAT THE PLATFORM WILL OPERATE ERROR-FREE OR THAT THE SITE, APPLICATION AND THEIR SERVER(S) ARE FREE OF COMPUTER VIRUSES OR OTHER HARMFUL MECHANISMS. IF YOUR USE OF PLATFORM RESULTS DIRECTLY OR INDIRECTLY IN THE NEED FOR SERVICING OR REPLACING EQUIPMENT OR DATA, THE COMPANY IS NOT RESPONSIBLE FOR THOSE COSTS.',
@@ -1144,17 +1169,20 @@ export const EN_TRANSLATIONS = {
     section_11_text_2:
       'All or any decisions made would be entirely your prerogative and company does not claim to offer any advice, either legal or financial, neither does it provide any guarantees or warrantees.',
     section_12_highlight:
-      'YOU EXPRESSLY UNDERSTAND AND AGREE THAT, TO THE MAXIMUM EXTENT PERMISSIBLE UNDER APPLICABLE LAW, COMPANY SHALL NOT BE LIABLE FOR ANY INDIRECT, INCIDENTAL, SPECIAL, CONSEQUENTIAL OR EXEMPLARY DAMAGES, INCLUDING BUT NOT LIMITED TO, DAMAGES FOR LOSS OF PROFITS, REVENUE, GOODWILL, USE, DATA OR OTHER INTANGIBLE LOSSES (EVEN IF YOU HAVE BEEN ADVISED OF THE POSSIBILITY OF SUCH DAMAGES). THE COMPANY PROVIDES NO GUARANTEES OF SERVER UPTIME OR APPLICATIONS WORKING PROPERLY. IN NO EVENT WILL COMPANY\'S AGGREGATE LIABILITY TO YOU FOR ANY CLAIMS, INCLUDING UNDER TORT, CONTRACT OR OTHERWISE, EXCEED THE AMOUNT OF FEES PAID BY YOU TO THE COMPANY. THESE LIMITATIONS AND EXCLUSIONS WILL APPLY NOTWITHSTANDING ANY FAILURE OF ESSENTIAL PURPOSE OF ANY LIMITED REMEDY.',
-    section_13_highlight: 'PLEASE USE THE PRIVACY SETTINGS AVAILABLE ON THE PLATFORM TO PROTECT YOUR INFORMATION.',
+      "YOU EXPRESSLY UNDERSTAND AND AGREE THAT, TO THE MAXIMUM EXTENT PERMISSIBLE UNDER APPLICABLE LAW, COMPANY SHALL NOT BE LIABLE FOR ANY INDIRECT, INCIDENTAL, SPECIAL, CONSEQUENTIAL OR EXEMPLARY DAMAGES, INCLUDING BUT NOT LIMITED TO, DAMAGES FOR LOSS OF PROFITS, REVENUE, GOODWILL, USE, DATA OR OTHER INTANGIBLE LOSSES (EVEN IF YOU HAVE BEEN ADVISED OF THE POSSIBILITY OF SUCH DAMAGES). THE COMPANY PROVIDES NO GUARANTEES OF SERVER UPTIME OR APPLICATIONS WORKING PROPERLY. IN NO EVENT WILL COMPANY'S AGGREGATE LIABILITY TO YOU FOR ANY CLAIMS, INCLUDING UNDER TORT, CONTRACT OR OTHERWISE, EXCEED THE AMOUNT OF FEES PAID BY YOU TO THE COMPANY. THESE LIMITATIONS AND EXCLUSIONS WILL APPLY NOTWITHSTANDING ANY FAILURE OF ESSENTIAL PURPOSE OF ANY LIMITED REMEDY.",
+    section_13_highlight:
+      'PLEASE USE THE PRIVACY SETTINGS AVAILABLE ON THE PLATFORM TO PROTECT YOUR INFORMATION.',
     section_13_text_1:
       'The Privacy Policy of the Platform explains how we may use your personal data, we will at all times respect and ensure adherence to the privacy policy on a best efforts basis, additionally various settings are provided to help you to be able to control the manner in which others may be able to view your information as chosen by you to be displayed on your profile and the manner in which you may have chosen to be contacted. Any feedback provided by a User shall be deemed as non-confidential to the User.',
-    section_13_text_2: 'When You share or upload or store information others may be able to view, copy or download such information.',
+    section_13_text_2:
+      'When You share or upload or store information others may be able to view, copy or download such information.',
     section_13_text_3:
       'You give us permission to use the information about actions that you have taken on Be Amanyia.com in connection with ads, offers and other sponsored content that we display across our services, without any compensation to you. We use data and information about you to make relevant suggestions and recommendation to you and others.',
     section_14_highlight: 'YOU ARE REQUESTED TO HONOUR YOUR PAYMENT OBLIGATIONS TO THE COMPANY.',
     section_14_text_1:
       'Payments for the services offered by the Platform shall be on a 100% advance basis. The payment for service once subscribed to by you is not refundable and any amount paid shall stand appropriated. Refund, if any, will be at the sole discretion of the Company.',
-    section_14_text_2: 'User hereby irrevocably accepts to receive the tax invoice as soft copy through emails.',
+    section_14_text_2:
+      'User hereby irrevocably accepts to receive the tax invoice as soft copy through emails.',
     section_14_text_3:
       'Notwithstanding anything contained in any other agreement or arrangement, by whatever name called, the performance obligation of the Company (service provider) is to provide access of its on-line portal to the customer for the duration of the subscription period & reference to any usage, by whatever name called or any other performance obligation, if any, is to provide the upper limit for consumption, which by itself, does not create any additional performance obligation upon the Company',
     section_14_text_4:
@@ -1170,7 +1198,7 @@ export const EN_TRANSLATIONS = {
     section_14_text_9:
       'A User through his user identification and shall be solely responsible for carrying out any online or off-line transaction involving credit cards / debit cards or such other forms of instruments or documents for making such transactions and Company assumes no responsibility or liability for their improper use of information relating to such usage of credit cards / debit cards used by the subscriber online / off-line',
     section_14_text_10:
-      'The Company shall not be liable for any loss or damage sustained by reason of any disclosure (inadvertent or otherwise) of any information concerning the user\'s account and / or information relating to or regarding online transactions using credit cards / debit cards and / or their verification process and particulars nor for any error, omission or inaccuracy with respect to any information so disclosed and used whether or not in pursuance of a legal process or otherwise.',
+      "The Company shall not be liable for any loss or damage sustained by reason of any disclosure (inadvertent or otherwise) of any information concerning the user's account and / or information relating to or regarding online transactions using credit cards / debit cards and / or their verification process and particulars nor for any error, omission or inaccuracy with respect to any information so disclosed and used whether or not in pursuance of a legal process or otherwise.",
     section_15_highlight:
       'COMPANY RESERVES ITS RIGHT TO AMEND / ALTER OR CHANGE ALL OR ANY DISCLAIMERS OR TERM(S) OR CONDITION(S) OF AGREEMENTS AT ANY TIME WITHOUT ANY PRIOR NOTICE. SUCH AMENDED TERMS SHALL BE POSTED ON THE PLATFORM.',
     section_15_text_1:
@@ -1179,7 +1207,7 @@ export const EN_TRANSLATIONS = {
       'You are advised to review the modified Terms of Use periodically to be aware of such modifications or additions and your continued access or use of the Site, shall be deemed conclusive proof of your acceptance of these Terms of Use, as amended/modified from time to time',
     section_16_highlight: 'YOU ARE REQUESTED TO RESPECT OUR PROPRIETARY RIGHTS AND BRANDS',
     section_16_text_1:
-      'All rights, title and interest in and to the Platform including the intellectual property rights therein, which shall include but not be limited to proprietary database, trademarks, service marks, logo, copyright, know-how in and to the Platform, and any copies You are permitted to make herein, are owned by the Company and is protected by applicable laws. You are granted a limited, revocable, personal license to use and access the Platform for the Purpose, provided that you are at all times in compliance with these Terms of Use. Users shall under no circumstance sublicense, assign, or transfer the license, and any attempt at such sublicense, assignment or transfer is void. No rights are granted to you other than a limited permission to use the Platform upon the terms expressly set forth in these Terms of Use. Any misuse of the Platform or the Company\'s intellectual property for a competing business or in any other manner whatsoever shall be actionable by the Company. The structure, sequence, organization and source code of the Platform are valuable trade secrets and copyright of the Company.',
+      "All rights, title and interest in and to the Platform including the intellectual property rights therein, which shall include but not be limited to proprietary database, trademarks, service marks, logo, copyright, know-how in and to the Platform, and any copies You are permitted to make herein, are owned by the Company and is protected by applicable laws. You are granted a limited, revocable, personal license to use and access the Platform for the Purpose, provided that you are at all times in compliance with these Terms of Use. Users shall under no circumstance sublicense, assign, or transfer the license, and any attempt at such sublicense, assignment or transfer is void. No rights are granted to you other than a limited permission to use the Platform upon the terms expressly set forth in these Terms of Use. Any misuse of the Platform or the Company's intellectual property for a competing business or in any other manner whatsoever shall be actionable by the Company. The structure, sequence, organization and source code of the Platform are valuable trade secrets and copyright of the Company.",
     section_16_text_2:
       'By opting to access the Site and use the services, you hereby acknowledge and agree that any information or material provided to the Company will be deemed NOT to be confidential and proprietary to you. By providing the Company any information or other material, You grant Company a non-exclusive, unrestricted, irrevocable, perpetual, royalty-free, worldwide, assignable, transferrable, sublicenseable, right and license, in all formats or media, whether now known or hereafter devised or discovered, to use, reproduce, display, transmit, translate, rent, sell, modify, disclose, publish, create derivative works from and distribute that material or information, and You also agree that the Company is free to use any ideas, concepts, know-how or techniques that You send us for any purpose. You further agree that such license would not lapse in any circumstances, notwithstanding the provisions of any law in force. You further agree to indemnify, defend and hold the Company harmless from any liability arising due to the use or distribution of any such material or information.',
     section_16_text_3:
@@ -1231,7 +1259,8 @@ export const EN_TRANSLATIONS = {
       'Receive promotional mailers/special offers/recommendations by the Platform on its behalf or on behalf of third parties. You may remove yourself from the promotional mailer database by resetting this option on the Privacy Setting section of your resume.',
     section_29_list_5:
       'The resume/insertion or information/data fed by you can be updated by You alone, without any additional cost, except for a few fields which are automatically updated by the Platform based on the information that is provided by you, in order to enhance your user experience.',
-    section_29_list_6: 'Certain portions/functions of the Platform may not require a mandatory registration, if You are unregistered and You are using such portion of the Platform, You undertake that:',
+    section_29_list_6:
+      'Certain portions/functions of the Platform may not require a mandatory registration, if You are unregistered and You are using such portion of the Platform, You undertake that:',
     section_29_list_6a: 'The data/information fed by You is true and correct in all respects',
     section_29_list_6b:
       'You will not disseminate false/objectionable/offensive material using these services or any material which is violative of the Terms of Use of the Platform;',
@@ -1244,15 +1273,15 @@ export const EN_TRANSLATIONS = {
     section_29_list_9:
       'When You indicate your interest in a job listing on the Platform, you are sending your CV and application information including relevant documents to the Platform, and you are requesting and authorizing the Platform to make available such application/information to the applicable advertiser(s) for such job listing(s).',
     section_29_list_10:
-      'By using the Platform, You agree that the Company is not responsible for the content of the Recruiter/employer\'s application form, messages, screener questions, testing assessments; required documents, or their format or method of delivery.',
+      "By using the Platform, You agree that the Company is not responsible for the content of the Recruiter/employer's application form, messages, screener questions, testing assessments; required documents, or their format or method of delivery.",
     section_29_list_11:
-      'You consent to your application, documents and any responses sent to you by the Recruiter/employer or vice versa through the Platform being processed and analysed by the Company according to these Terms of Use and the Platform\'s Privacy Policy. The Platform shall store and process such information regardless of whether a job vacancy has been filled. The Platform may use your application materials (including public CVs and responses to employer\'s questions) to determine whether you may be interested in a job listing, and the Platform may reach out to you about such job listing.',
+      "You consent to your application, documents and any responses sent to you by the Recruiter/employer or vice versa through the Platform being processed and analysed by the Company according to these Terms of Use and the Platform's Privacy Policy. The Platform shall store and process such information regardless of whether a job vacancy has been filled. The Platform may use your application materials (including public CVs and responses to employer's questions) to determine whether you may be interested in a job listing, and the Platform may reach out to you about such job listing.",
     section_29_list_12:
       'Information you post in public areas of the Platform or applications or make visible in the resume and profile database, may be accessed, used, and stored by others around the world, including those in countries that might not have a legislation that guarantees adequate protection of personal information as defined by your country of residence. While the Platform takes measures to safeguard your information from unauthorized access or inappropriate use, the Platform does not control these third parties and we are not responsible for their use of information you give to us. Accordingly, you should not post sensitive information or any other information you would not want made public, to any portion of the Platform or to a public website.',
     section_29_list_13:
       'The Company merely offers a platform, therefore the Company neither guarantees nor offers any warranty about the credentials, bonafides, status or otherwise of the prospective Recruiter/employer/organization which downloads the resume/insertion or information/data and uses it to contact you.',
     section_29_list_14:
-      'The Company will not be held liable for loss of any data technical or otherwise, or of the resume/insertion or information/data or particulars supplied by You due to acts of god as well as reasons beyond its control like corruption of data or delay or failure to perform as a result of any cause(s) or conditions that are beyond the Company\'s reasonable control including but not limited to strikes, riots, civil unrest, Govt. policies, tampering of data by unauthorized persons like hackers, distributed denial of service attacks, virus attacks, war and natural calamities.',
+      "The Company will not be held liable for loss of any data technical or otherwise, or of the resume/insertion or information/data or particulars supplied by You due to acts of god as well as reasons beyond its control like corruption of data or delay or failure to perform as a result of any cause(s) or conditions that are beyond the Company's reasonable control including but not limited to strikes, riots, civil unrest, Govt. policies, tampering of data by unauthorized persons like hackers, distributed denial of service attacks, virus attacks, war and natural calamities.",
     section_29_list_15:
       'You are advised not make any payments to any Recruiters and are further advised to check the authenticity of all or any response received pursuant to the resume/insertion or information/data being fed into the network system of the Platform by you, prior to going out of station or in station for any job or interview. The Company assumes no responsibility in respect thereof and expressly disclaims any liability for any act, deed or thing which you may do, pursuant to the receipt of the response, if any, to the resume/insertion or information/data being fed into the network system of the Platform.',
     section_29_list_16:
@@ -1273,7 +1302,7 @@ export const EN_TRANSLATIONS = {
     section_30_text_4:
       'A User shall be subject to Quotas as applicable and as advised. The number of transactions i.e. CV access/views/downloads/job postings per day shall also be restricted as per the current prevalent limit per log in, each log in is required to be specific to identifiable one individual user alone. E-Mails provided as part of contact details are expected to be genuine and access to such email accounts is available to authorised personnel only.',
     section_30_text_5:
-      'Unless You are utilizing the Platform in the capacity of a consultant fulfilling the hiring requirements of an end employer, the transfer/movement of Resumes/CVs out of Recruiter\'s establishment is not permissible.',
+      "Unless You are utilizing the Platform in the capacity of a consultant fulfilling the hiring requirements of an end employer, the transfer/movement of Resumes/CVs out of Recruiter's establishment is not permissible.",
     section_30_text_6:
       'You shall ensure compliance with all applicable laws for the protection of the personal details of the users whose profiles are accessed by You through the Platform, including but not limited to compliance with any laws/regulations relating to unsolicited communications etc, the Telecom Commercial Communications Customer Preference Regulations or equivalent regulations, as also rules, regulations, guidelines, bye laws and notifications made thereunder, while availing services of the Company on the Platform.',
     section_30_text_7:
@@ -1319,7 +1348,7 @@ export const EN_TRANSLATIONS = {
     section_30_text_27:
       'The Company shall in no way be held liable for any information obtained/received by You and it shall be Your sole responsibility to check, authenticate and verify the information/response received at Your own cost and expense.',
     section_30_text_28:
-      'Any actions taken by an employer/recruiter on the basis of the background check report or otherwise, are the employer\'s/recruiter\'s responsibility alone and the Company will not be liable in any manner for the consequences of such action taken by the user.',
+      "Any actions taken by an employer/recruiter on the basis of the background check report or otherwise, are the employer's/recruiter's responsibility alone and the Company will not be liable in any manner for the consequences of such action taken by the user.",
     section_30_text_29:
       'No fee shall be charged by the Recruiter from any person who responds to jobs advertised on the Platform. You further undertake to use the database to contact candidates for jobs only.',
     section_30_text_30:
@@ -1352,7 +1381,7 @@ export const EN_TRANSLATIONS = {
     section_7_title: '7) Cookies and Tracking Technologies',
     section_8_title: '8) Data Retention',
     section_9_title: '9) Your Rights',
-    section_10_title: '10) Children\'s Privacy',
+    section_10_title: "10) Children's Privacy",
     section_11_title: '11) International Data Transfers',
     section_12_title: '12) Third-Party Links',
     section_13_title: '13) Changes to This Privacy Policy',
@@ -1366,23 +1395,28 @@ export const EN_TRANSLATIONS = {
     contact_privacy: 'privacy@beamanya.com',
     contact_support_email: 'support@beamanya.com',
     contact_compliance_email: 'compliance@beamanya.com',
-    contact_dpo: 'You may also contact our Data Protection Officer (if applicable) or submit a request through your account dashboard.',
+    contact_dpo:
+      'You may also contact our Data Protection Officer (if applicable) or submit a request through your account dashboard.',
     section_1_text_1:
       'Be Amanyia.com ("we," "our," or "us") is committed to protecting your privacy. This Privacy Policy explains how we collect, use, disclose, and safeguard your information when you use our platform, including the website and mobile application (collectively, the "Platform").',
     section_1_text_2:
       'By accessing or using the Platform, you agree to the collection and use of information in accordance with this Privacy Policy. If you do not agree with our policies and practices, please do not use the Platform.',
     section_2_1_intro: 'We may collect the following types of personal information:',
     account_info: 'Account Information:',
-    account_info_details: 'Name, email address, phone number, password, date of birth, gender, nationality',
+    account_info_details:
+      'Name, email address, phone number, password, date of birth, gender, nationality',
     profile_info: 'Profile Information:',
-    profile_info_details: 'Professional bio, skills, interests, work experience, education history, profile photo',
+    profile_info_details:
+      'Professional bio, skills, interests, work experience, education history, profile photo',
     job_app_data: 'Job Application Data:',
     job_app_data_details: 'Resumes, cover letters, application responses, employment history',
     job_preferences: 'Job Preferences:',
     job_preferences_details: 'Desired job titles, preferred work locations, salary expectations',
     communication_data: 'Communication Data:',
-    communication_data_details: 'Messages sent through the Platform, feedback, and support requests',
-    section_2_2_intro: 'We automatically collect certain technical information when you use the Platform:',
+    communication_data_details:
+      'Messages sent through the Platform, feedback, and support requests',
+    section_2_2_intro:
+      'We automatically collect certain technical information when you use the Platform:',
     device_info: 'Device information (device type, operating system, browser type)',
     ip_location: 'IP address and location data',
     log_data: 'Log data (pages visited, time spent, actions taken)',
@@ -1394,17 +1428,21 @@ export const EN_TRANSLATIONS = {
     third_party_services: 'Participate in integrated third-party services',
     section_3_intro: 'We use the information we collect for the following purposes:',
     account_management: 'Account Management:',
-    account_management_desc: 'To create and manage your account, authenticate your identity, and provide access to Platform services',
+    account_management_desc:
+      'To create and manage your account, authenticate your identity, and provide access to Platform services',
     job_matching: 'Job Matching:',
-    job_matching_desc: 'To match you with relevant job opportunities based on your profile and preferences',
+    job_matching_desc:
+      'To match you with relevant job opportunities based on your profile and preferences',
     job_applications: 'Job Applications:',
     job_applications_desc: 'To process and deliver your job applications to employers',
     resume_database: 'Resume Database Access:',
-    resume_database_desc: 'To make your profile searchable by employers and recruiters (if you opt-in)',
+    resume_database_desc:
+      'To make your profile searchable by employers and recruiters (if you opt-in)',
     communication: 'Communication:',
     communication_desc: 'To send job alerts, notifications, updates, and respond to your inquiries',
     platform_improvement: 'Platform Improvement:',
-    platform_improvement_desc: 'To analyze usage patterns, improve our services, and develop new features',
+    platform_improvement_desc:
+      'To analyze usage patterns, improve our services, and develop new features',
     personalization: 'Personalization:',
     personalization_desc: 'To customize your experience and provide personalized recommendations',
     marketing: 'Marketing:',
@@ -1417,10 +1455,11 @@ export const EN_TRANSLATIONS = {
     section_4_1_intro:
       'When you apply for a job or make your profile searchable, we share relevant information with employers and recruiters, including:',
     resume_materials: 'Your resume and application materials',
-    visible_profile: 'Profile information you\'ve made visible',
+    visible_profile: "Profile information you've made visible",
     skills_experience: 'Skills, experience, and education details',
     employer_responses: 'Responses to employer questions and assessments',
-    section_4_2_intro: 'We may share information with third-party service providers who perform services on our behalf, such as:',
+    section_4_2_intro:
+      'We may share information with third-party service providers who perform services on our behalf, such as:',
     hosting_cloud: 'Hosting and cloud computing services',
     payment_processing: 'Payment processing',
     email_communication: 'Email and communication services',
@@ -1433,21 +1472,25 @@ export const EN_TRANSLATIONS = {
     compliance_laws: 'Compliance with applicable laws and regulations',
     section_4_4_text:
       'In the event of a merger, acquisition, or sale of assets, your information may be transferred to the acquiring entity as part of the transaction.',
-    section_4_5_text: 'We may share your information with third parties when you explicitly consent to such sharing.',
+    section_4_5_text:
+      'We may share your information with third parties when you explicitly consent to such sharing.',
     section_5_intro: 'You have control over your privacy through various settings:',
     profile_visibility: 'Profile Visibility:',
-    profile_visibility_desc: 'Control who can view your profile (all users, registered users only, or specific groups)',
+    profile_visibility_desc:
+      'Control who can view your profile (all users, registered users only, or specific groups)',
     resume_db: 'Resume Database:',
     resume_db_desc: 'Choose whether your resume appears in recruiter searches',
     job_alerts: 'Job Alerts:',
     job_alerts_desc: 'Manage your job alert preferences and frequency',
     email_comm: 'Email Communications:',
-    email_comm_desc: 'Opt-out of promotional emails while receiving essential service communications',
+    email_comm_desc:
+      'Opt-out of promotional emails while receiving essential service communications',
     data_access: 'Data Access:',
     data_access_desc: 'Request access to your personal data',
     data_deletion: 'Data Deletion:',
     data_deletion_desc: 'Request deletion of your account and associated data',
-    section_5_footer: 'You can access and update your privacy settings at any time through your account dashboard.',
+    section_5_footer:
+      'You can access and update your privacy settings at any time through your account dashboard.',
     section_6_highlight:
       'We implement appropriate technical and organizational security measures to protect your personal information.',
     security_measures: 'Our security measures include:',
@@ -1480,7 +1523,8 @@ export const EN_TRANSLATIONS = {
     account_status: 'Your account status (active, inactive, or deleted)',
     section_8_footer:
       'When you delete your account, we will delete or anonymize your personal information, except where we are required to retain it for legal purposes.',
-    section_9_intro: 'Depending on your location, you may have the following rights regarding your personal information:',
+    section_9_intro:
+      'Depending on your location, you may have the following rights regarding your personal information:',
     right_access: 'Access:',
     right_access_desc: 'Request access to your personal information',
     right_correction: 'Correction:',
@@ -1495,12 +1539,14 @@ export const EN_TRANSLATIONS = {
     right_restriction_desc: 'Request restriction of processing',
     right_withdraw: 'Withdraw Consent:',
     right_withdraw_desc: 'Withdraw consent for data processing where applicable',
-    section_9_footer: 'To exercise these rights, please contact us using the contact information provided in Section 13.',
+    section_9_footer:
+      'To exercise these rights, please contact us using the contact information provided in Section 13.',
     section_10_text:
       'The Platform is not intended for individuals under the age of 18. We do not knowingly collect personal information from children. If we become aware that we have collected personal information from a child without parental consent, we will take steps to delete such information promptly.',
     section_11_intro:
       'Your information may be transferred to and processed in countries other than your country of residence. These countries may have data protection laws that differ from those in your country.',
-    section_11_safeguards: 'When we transfer your information internationally, we take appropriate safeguards to ensure your data is protected, including:',
+    section_11_safeguards:
+      'When we transfer your information internationally, we take appropriate safeguards to ensure your data is protected, including:',
     standard_clauses: 'Using standard contractual clauses approved by data protection authorities',
     adequate_laws: 'Ensuring the recipient country has adequate data protection laws',
     additional_security: 'Implementing additional security measures as appropriate',
@@ -1516,14 +1562,517 @@ export const EN_TRANSLATIONS = {
       'If you have any questions, concerns, or requests regarding this Privacy Policy or our privacy practices, please contact us:',
     section_15_text:
       'If you are located in certain jurisdictions (such as the European Union), you have the right to lodge a complaint with your local data protection authority if you believe we have not addressed your concerns satisfactorily.',
-    section_16_list_1: 'When you make your profile searchable, employers and recruiters can view your information in the resume database',
+    section_16_list_1:
+      'When you make your profile searchable, employers and recruiters can view your information in the resume database',
     section_16_list_2: 'You can control the visibility of your profile through privacy settings',
     section_16_list_3: 'Job applications you submit are shared with the respective employers',
-    section_16_list_4: 'We may use your application data to suggest other relevant job opportunities',
-    section_17_list_1: 'Information you post (job listings, company profiles) may be publicly visible',
-    section_17_list_2: 'You will receive application materials from job seekers who apply to your postings',
-    section_17_list_3: 'You are responsible for protecting candidate data received through the Platform',
-    section_17_list_4: 'You must comply with applicable data protection laws when processing candidate information',
-    section_17_list_5: 'You should not use candidate information for purposes other than recruitment',
+    section_16_list_4:
+      'We may use your application data to suggest other relevant job opportunities',
+    section_17_list_1:
+      'Information you post (job listings, company profiles) may be publicly visible',
+    section_17_list_2:
+      'You will receive application materials from job seekers who apply to your postings',
+    section_17_list_3:
+      'You are responsible for protecting candidate data received through the Platform',
+    section_17_list_4:
+      'You must comply with applicable data protection laws when processing candidate information',
+    section_17_list_5:
+      'You should not use candidate information for purposes other than recruitment',
+  },
+  employer_home: {
+    hero_badge: 'Trusted by 10,000+ Companies',
+    hero_title_1: 'Hire the Best',
+    hero_title_2: 'Talent',
+    hero_title_3: 'for Your Business',
+    hero_subtitle:
+      'Transform your recruitment with AI-powered matching, global talent access, and streamlined hiring processes. Join industry leaders who trust our platform.',
+    stat_active_candidates: 'Active Candidates',
+    stat_jobs_posted: 'Jobs Posted',
+    stat_success_rate: 'Success Rate',
+    cta_post_jobs: 'Post Free Jobs',
+    cta_register: 'Register',
+    demo_form_title: 'Request Free Demo',
+    demo_form_subtitle: 'See how we can transform your hiring',
+    form_name_placeholder: 'Your Full Name',
+    form_phone_placeholder: 'Contact Number',
+    form_email_placeholder: 'Email ID',
+    form_city_placeholder: 'City',
+    form_country_placeholder: 'Select Country',
+    form_country_search: 'Search countries...',
+    form_company_placeholder: 'Organization Name',
+    form_industry_label: 'Industry',
+    form_submit: 'Request Free Demo',
+    form_submitting: 'Submitting...',
+    form_validation_error: 'Validation Error',
+    form_validation_detail: 'Please fill in all required fields correctly',
+    form_success: 'Success',
+    form_success_detail: 'Demo request submitted successfully! We will contact you soon.',
+    form_error: 'Error',
+    form_error_detail: 'Failed to submit demo request. Please try again.',
+    features_title: 'Why Choose Our Platform?',
+    features_subtitle: 'Powerful tools designed for modern recruitment',
+    feature_job_posting_title: 'Job Posting',
+    feature_job_posting_desc:
+      'Reach 6 million+ professionals with our advanced job posting platform',
+    feature_job_posting_1: 'Post in 3 minutes',
+    feature_job_posting_2: 'Smart candidate filtering',
+    feature_job_posting_3: '27+ selection criteria',
+    feature_job_posting_4: 'Excel export tools',
+    feature_cv_search_title: 'CV Search (Resdex)',
+    feature_cv_search_desc: 'Access the largest database of qualified candidates in the region',
+    feature_cv_search_1: '6M+ candidate profiles',
+    feature_cv_search_2: 'Advanced search filters',
+    feature_cv_search_3: 'Real-time updates',
+    feature_cv_search_4: 'Direct contact access',
+    feature_branding_title: 'Employer Branding',
+    feature_branding_desc: "Build your company's reputation and attract top talent",
+    feature_branding_1: 'Company profile pages',
+    feature_branding_2: 'Employee testimonials',
+    feature_branding_3: 'Brand visibility tools',
+    feature_branding_4: 'Social media integration',
+    pricing_title: 'Choose Your Plan',
+    pricing_subtitle: 'Flexible pricing for businesses of all sizes',
+    pricing_most_popular: 'Most Popular',
+    pricing_monthly_plan: 'Monthly Plan',
+    pricing_view_details: 'View Details',
+    pricing_no_plans_title: 'No Plans Available',
+    pricing_no_plans_desc:
+      'Please check back later for subscription plans or contact us for custom solutions.',
+    cta_title: 'Ready to Transform Your Hiring?',
+    cta_subtitle: 'Join thousands of companies already using our platform',
+    cta_start_trial: 'Start Free Trial',
+    cta_login: 'Login to Dashboard',
+    industry_it: 'IT & Software',
+    industry_construction: 'Construction',
+    industry_healthcare: 'Healthcare',
+    industry_retail: 'Retail',
+  },
+  company_products: {
+    hero_badge: 'Choose Your Perfect Plan',
+    hero_title_1: 'Our',
+    hero_title_2: 'Products & Plans',
+    hero_subtitle:
+      'Flexible pricing options designed to meet your recruitment needs. Select the perfect plan that matches your hiring requirements and budget.',
+    pricing_title: 'Available Subscription Plans',
+    pricing_subtitle: 'Choose from our flexible pricing plans',
+    pricing_most_popular: 'Most Popular',
+    pricing_monthly_plan: 'Monthly Plan',
+    pricing_job_posts: 'Job Posts',
+    pricing_no_features: 'No features added',
+    pricing_selected: 'Selected',
+    pricing_days_remaining: 'days remaining',
+    pricing_pending_review: 'Pending Review',
+    pricing_pending_info: 'Your request is under review',
+    pricing_select_plan: 'Select Plan',
+    pricing_processing: 'Processing...',
+    pricing_no_plans_title: 'No Plans Available',
+    pricing_no_plans_desc:
+      'Subscription plans will appear here once they are created by the administrator.',
+    growth_title: 'Market Projection and Growth Plan',
+    growth_subtitle: 'Strategic initiatives for market entry and scaling',
+    growth_target_cv_title: 'Target CV Collection',
+    growth_target_cv_desc: '1,700–2,500 completed CVs in first 90 days',
+    growth_launch_offer_title: 'Launch Offer',
+    growth_launch_offer_desc: '50% discount for first 2 months',
+    growth_free_cv_title: 'Free CV Upload',
+    growth_free_cv_desc: 'Free CV upload for the first 1,000 users',
+    growth_partnerships_title: 'Partnerships',
+    growth_partnerships_desc: 'Universities and training centers',
+    growth_referral_title: 'Referral System',
+    growth_referral_desc: 'Invite a friend = free upgrade',
+    recommendations_title: 'Final Recommendations',
+    recommendations_subtitle: 'Strategic insights for sustainable growth',
+    recommendations_intro:
+      "The proposed pricing ensures a strong balance between market attraction and operational sustainability. Once the platform reaches 10,000 CVs and 50 paying clients, it is recommended to increase prices gradually by 20%. This executive summary confirms the strategic readiness for Amaniya Workers' market entry and early-stage scaling.",
+    recommendation_balance_title: 'Strong Balance',
+    recommendation_balance_desc:
+      'Perfect balance between market attraction and operational sustainability',
+    recommendation_growth_title: 'Growth Strategy',
+    recommendation_growth_desc:
+      'Price increase by 20% once platform reaches 10,000 CVs and 50 paying clients',
+    recommendation_market_title: 'Market Ready',
+    recommendation_market_desc:
+      "Strategic readiness for Amaniya Workers' market entry and early-stage scaling",
+    cta_title: 'Ready to Get Started?',
+    cta_subtitle: 'Choose a plan that fits your needs and start hiring the best talent today',
+    cta_view_pricing: 'View Pricing Plans',
+    cta_back_home: 'Back to Home',
+    request_dialog_title: 'Request Subscription Plan',
+    request_dialog_intro:
+      'Please provide your contact information to request this subscription plan. Our team will review your request and contact you shortly.',
+    request_dialog_contact_name: 'Contact Name',
+    request_dialog_contact_email: 'Contact Email',
+    request_dialog_contact_phone: 'Contact Phone',
+    request_dialog_country: 'Country',
+    request_dialog_city: 'City',
+    request_dialog_selected_plan: 'Selected Plan',
+    request_dialog_contact_name_placeholder: 'Enter your full name',
+    request_dialog_contact_email_placeholder: 'Enter your email address',
+    request_dialog_contact_phone_placeholder: 'Enter your phone number',
+    request_dialog_country_placeholder: 'Select your country',
+    request_dialog_city_placeholder: 'Enter your city',
+    request_dialog_contact_name_required: 'Contact name is required',
+    request_dialog_contact_email_required: 'Valid email is required',
+    request_dialog_contact_phone_required: 'Contact phone is required',
+    request_dialog_country_required: 'Country is required',
+    request_dialog_city_required: 'City is required',
+    request_dialog_cancel: 'Cancel',
+    request_dialog_submit: 'Submit Request',
+    payment_method_dialog_title: 'Choose Payment Method',
+    payment_method_card_name: 'Credit/Debit Card',
+    payment_method_card_desc: 'Pay with Visa, MasterCard, or other cards',
+    payment_form_dialog_title: 'Complete Payment',
+    payment_form_stripe_intro:
+      'Complete your payment using your credit or debit card. All transactions are secure and encrypted. Use Stripe test card: 4242 4242 4242 4242, any future expiry date, and any 3-digit CVV.',
+    payment_form_paypal_intro:
+      'Complete your payment using PayPal. You will be redirected to PayPal to complete the transaction.',
+    payment_form_initializing: 'Initializing payment...',
+    payment_form_card_number: 'Card Number',
+    payment_form_expiry_date: 'Expiry Date',
+    payment_form_cvv: 'CVV',
+    payment_form_cardholder_name: 'Cardholder Name',
+    payment_form_paypal_email: 'PayPal Email',
+    payment_form_card_number_placeholder: '4242424242424242',
+    payment_form_expiry_placeholder: 'MM/YY',
+    payment_form_cvv_placeholder: '•••',
+    payment_form_cardholder_placeholder: 'John Doe',
+    payment_form_paypal_placeholder: 'your.email@example.com',
+    payment_form_complete: 'Complete Payment',
+    payment_form_processing: 'Processing...',
+    toast_already_subscribed: 'Already Subscribed',
+    toast_already_subscribed_detail:
+      'You are currently subscribed to the {{plan}} plan. Your subscription is active.',
+    toast_request_submitted: 'Request Already Submitted',
+    toast_request_submitted_detail:
+      "Your subscription request for the {{plan}} plan has been submitted and is currently under review. Please wait for our team to respond. We'll contact you shortly!",
+    toast_request_success: 'Success',
+    toast_request_success_detail:
+      'Subscription request submitted successfully! Our team will review it shortly.',
+    toast_payment_success: 'Payment Successful',
+    toast_payment_success_detail:
+      'Successfully subscribed to {{plan}} plan! Your subscription is now active.',
+    toast_error: 'Error',
+    toast_company_not_found: 'Company not found. Please try again.',
+    toast_login_required: 'Please log in to continue',
+    toast_payment_failed: 'Payment Failed',
+    toast_payment_error: 'Payment could not be processed. Please try again.',
+    toast_validation_error: 'Validation Error',
+    toast_payment_not_initialized:
+      'Payment not initialized. Please try selecting the payment method again.',
+    toast_invalid_card_number: 'Please enter a valid card number',
+    toast_invalid_expiry: 'Please enter a valid expiry date (MM/YY)',
+    toast_invalid_cvv: 'Please enter a valid CVV',
+    toast_cardholder_required: 'Please enter the cardholder name',
+  },
+  company_dashboard: {
+    welcome_back: 'Welcome back!',
+    greeting_morning: 'Good Morning',
+    greeting_afternoon: 'Good Afternoon',
+    greeting_evening: 'Good Evening',
+    welcome_subtitle:
+      "Here's your hiring dashboard overview. Manage your recruitment process efficiently with our powerful tools.",
+    stat_total_jobs: 'Total Jobs',
+    stat_applications: 'Applications',
+    stat_pending_review: 'Pending Review',
+    stat_success_rate: 'Success Rate',
+    stat_change_this_month: 'this month',
+    stat_change_this_week: 'this week',
+    stat_requires_attention: 'Requires attention',
+    quick_actions_title: 'Quick Actions',
+    quick_actions_subtitle: 'Everything you need to manage your hiring process',
+    action_post_job: 'Post New Job',
+    action_post_job_desc: 'Create and publish a new job posting',
+    action_find_workers: 'Find Workers',
+    action_find_workers_desc: 'Browse through qualified worker profiles',
+    action_manage_applications: 'Manage Applications',
+    action_manage_applications_desc: 'Review and manage job applications',
+    action_company_profile: 'Company Profile',
+    action_company_profile_desc: 'Update your company information',
+    action_subscription_plans: 'Subscription Plans',
+    action_subscription_plans_desc: 'View and manage subscription plans',
+    recent_jobs_title: 'Recent Job Postings',
+    recent_jobs_view_all: 'View All',
+    recent_jobs_no_jobs: 'No jobs posted yet',
+    recent_jobs_post_first: 'Post Your First Job',
+    recent_applications_title: 'Recent Applications',
+    recent_applications_view_all: 'View All',
+    recent_applications_no_applications: 'No applications yet',
+    recent_applications_applied: 'Applied',
+    analytics_trends_title: 'Application Trends',
+    hiring_funnel_title: 'Hiring Funnel',
+    hiring_funnel_job_views: 'Job Views',
+    hiring_funnel_applications: 'Applications',
+    hiring_funnel_interviews: 'Interviews',
+    hiring_funnel_hires: 'Hires',
+    features_title: 'Platform Features',
+    features_subtitle: 'Powerful tools to enhance your recruitment process',
+    feature_ai_title: 'AI-Powered Matching',
+    feature_ai_desc:
+      'Our advanced AI algorithm matches the best candidates to your job requirements automatically.',
+    feature_ai_1: 'Smart candidate scoring',
+    feature_ai_2: 'Skill-based matching',
+    feature_ai_3: 'Cultural fit analysis',
+    feature_ai_4: 'Automated shortlisting',
+    feature_ai_action: 'Learn More',
+    feature_talent_title: 'Global Talent Pool',
+    feature_talent_desc: 'Access millions of qualified professionals from around the world.',
+    feature_talent_1: '6M+ active candidates',
+    feature_talent_2: '160+ nationalities',
+    feature_talent_3: 'Remote work options',
+    feature_talent_4: 'International expertise',
+    feature_talent_action: 'Explore Talent',
+    feature_analytics_title: 'Advanced Analytics',
+    feature_analytics_desc:
+      'Get insights into your hiring performance with detailed analytics and reports.',
+    feature_analytics_1: 'Hiring metrics',
+    feature_analytics_2: 'Time-to-hire tracking',
+    feature_analytics_3: 'Source effectiveness',
+    feature_analytics_4: 'ROI analysis',
+    feature_analytics_action: 'View Reports',
+    learning_title: 'Learning & Training',
+    learning_subtitle: 'Resources to help you maximize your hiring success',
+    learning_best_practices_title: 'Hiring Best Practices',
+    learning_best_practices_desc: 'Learn how to optimize your recruitment process',
+    learning_interview_title: 'Interview Techniques',
+    learning_interview_desc: 'Master the art of conducting effective interviews',
+    learning_salary_title: 'Salary Benchmarking',
+    learning_salary_desc: 'Understand market rates for different positions',
+    performance_needs_improvement: 'Needs improvement',
+  },
+  tawteen: {
+    hero_title_1: 'Tawteen',
+    hero_title_2: 'UAE Nationals',
+    hero_title_3: 'Workforce',
+    hero_subtitle:
+      "Discover skilled United Arab Emirates nationals ready to contribute to your organization's success",
+    badge_text: 'UAE National Talent',
+    section_title_1: 'Meet Our',
+    section_title_2: 'UAE Nationals',
+    section_subtitle:
+      "Discover skilled United Arab Emirates citizens with diverse expertise, ready to contribute their talents and drive your organization's success",
+    stat_uae_nationals: 'UAE Nationals Available',
+    stat_specializations: 'Specializations',
+    stat_avg_experience: 'Avg. Experience (Years)',
+    stat_locations: 'Locations in UAE',
+    filter_title: 'Search UAE Nationals',
+    filter_keywords: 'Keywords',
+    filter_boolean_on: 'Boolean is on',
+    filter_boolean_off: 'Boolean is off',
+    filter_boolean_placeholder: 'Build search criteria by using AND/&, OR/||, NOT/!, ( )',
+    filter_search_placeholder: 'Search by name, skills, profession...',
+    filter_skills: 'Skills',
+    filter_skills_placeholder: 'Enter specific skills',
+    filter_location: 'Location',
+    filter_location_placeholder: 'Select Location',
+    filter_location_search: 'Search locations...',
+    filter_profession: 'Profession',
+    filter_profession_placeholder: 'Select Profession',
+    filter_profession_search: 'Search professions...',
+    filter_experience: 'Experience (Years)',
+    filter_experience_min: 'Min',
+    filter_experience_max: 'Max',
+    filter_category: 'Category',
+    filter_category_all: 'All Categories',
+    quick_filters_title: 'Quick Filters',
+    quick_filters_locations: 'Popular Locations',
+    quick_filters_professions: 'Popular Professions',
+    filter_apply: 'Apply Filters',
+    filter_clear: 'Clear All',
+    active_filters: 'Active Filters',
+    active_filters_clear: 'Clear All',
+    loading_text: 'Loading United Arab Emirates national profiles...',
+    error_retry: 'Retry',
+    no_results_title: 'No UAE Nationals Found',
+    no_results_desc:
+      'No United Arab Emirates national profiles match your search criteria. Try adjusting your filters to find more results.',
+    no_results_clear: 'Clear All Filters',
+    worker_location: 'Location',
+    worker_nationality: 'Nationality',
+    worker_profession: 'Profession',
+    worker_experience: 'Experience',
+    worker_year: 'year',
+    worker_years: 'years',
+    worker_languages: 'Languages',
+    worker_languages_not_specified: 'Not specified',
+    worker_education: 'Education',
+    worker_skills: 'Key Skills',
+    worker_more_skills: 'more',
+    worker_whatsapp: 'WhatsApp',
+    worker_view_profile: 'View Profile',
+    worker_contact_whatsapp: 'Contact via WhatsApp',
+    category_housemaid: 'Housemaid',
+    category_driver: 'Driver',
+    category_security: 'Security Guard',
+    category_nanny: 'Nanny',
+    category_cleaner: 'Cleaner',
+    category_cook: 'Cook',
+    category_gardener: 'Gardener',
+    category_electrician: 'Electrician',
+    category_plumber: 'Plumber',
+    category_other: 'Other',
+    experience_entry: 'Entry Level',
+    experience_junior: 'Junior',
+    experience_mid: 'Mid-Level',
+    experience_senior: 'Senior',
+    experience_expert: 'Expert',
+    filter_label_skills: 'Skills',
+    filter_label_location: 'Location',
+    filter_label_profession: 'Profession',
+    filter_label_experience: 'Experience',
+    filter_label_education: 'Education',
+    filter_label_category: 'Category',
+  },
+  company_workers: {
+    hero_title_1: 'Discover',
+    hero_title_2: 'Exceptional',
+    hero_title_3: 'Talent',
+    hero_subtitle:
+      'Connect with skilled professionals who bring expertise and dedication to every project',
+    search_placeholder: 'Search workers by name, country, skills, profession...',
+    search_skills_placeholder: 'Search by specific skills',
+    search_location_placeholder: 'Search by country or location',
+    filter_nationality: 'Select Nationality',
+    filter_nationality_search: 'Search nationalities...',
+    filter_profession: 'Select Profession',
+    filter_profession_search: 'Search professions...',
+    filter_worker_type: 'Worker Type',
+    filter_experience: 'Experience (Years)',
+    filter_experience_min: 'Min',
+    filter_experience_max: 'Max',
+    filter_education: 'Education Level',
+    filter_category: 'Category',
+    filter_category_all: 'All Categories',
+    filter_apply: 'Apply Filters',
+    filter_clear: 'Clear All',
+    active_filters: 'Active Filters',
+    active_filters_clear: 'Clear All',
+    loading_text: 'Loading worker profiles...',
+    error_retry: 'Retry',
+    no_results_title: 'No Workers Found',
+    no_results_desc:
+      'No worker profiles match your search criteria. Try adjusting your filters to find more results.',
+    no_results_clear: 'Clear All Filters',
+    worker_location: 'Location',
+    worker_nationality: 'Nationality',
+    worker_profession: 'Profession',
+    worker_experience: 'Experience',
+    worker_year: 'year',
+    worker_years: 'years',
+    worker_languages: 'Languages',
+    worker_languages_not_specified: 'Not specified',
+    worker_education: 'Education',
+    worker_skills: 'Key Skills',
+    worker_more_skills: 'more',
+    worker_whatsapp: 'WhatsApp',
+    worker_view_profile: 'View Profile',
+    worker_contact_whatsapp: 'Contact via WhatsApp',
+    showing_results: 'Showing {{start}} to {{end}} of {{total}} workers',
+    filter_label_skills: 'Skills',
+    filter_label_location: 'Location',
+    filter_label_nationality: 'Nationality',
+    filter_label_profession: 'Profession',
+    filter_label_experience: 'Experience',
+    filter_label_education: 'Education',
+    filter_label_category: 'Category',
+    filter_label_worker_type: 'Worker Type',
+  },
+  freelancers: {
+    badge_text: 'Freelancer Professionals',
+    section_title_1: 'Meet Our',
+    section_title_2: 'Freelancer Talent',
+    section_subtitle:
+      'Discover independent professionals with specialized skills, ready to contribute their expertise to your projects and deliver exceptional results',
+    stat_freelancers: 'Freelancers Available',
+    stat_specializations: 'Specializations',
+    stat_avg_experience: 'Avg. Experience (Years)',
+    stat_countries: 'Countries Represented',
+  },
+  professionals: {
+    badge_text: 'Skilled Professionals',
+    section_title_1: 'Meet Our',
+    section_title_2: 'Skilled Professionals',
+    section_subtitle:
+      "Discover highly qualified professionals with specialized expertise, ready to contribute their skills and experience to your organization's success",
+    stat_professionals: 'Skilled Professionals',
+    stat_specializations: 'Specializations',
+    stat_avg_experience: 'Avg. Experience (Years)',
+    stat_countries: 'Countries Represented',
+  },
+  unskilled_workers: {
+    badge_text: 'Unskilled Workers',
+    section_title_1: 'Meet Our',
+    section_title_2: 'Unskilled Workers',
+    section_subtitle:
+      'Discover reliable and hardworking unskilled workers ready to contribute to your organization',
+    stat_workers: 'Workers Available',
+    stat_specializations: 'Specializations',
+    stat_avg_experience: 'Avg. Experience (Years)',
+    stat_countries: 'Countries Represented',
+  },
+  view_worker_profile: {
+    back_to_workers: 'Back to Workers',
+    go_back: 'Go Back',
+    professional_profile: 'Professional Profile',
+    professional_worker: 'Professional Worker',
+    contact_whatsapp: 'Contact via WhatsApp',
+    download_cv: 'Download CV',
+    professional_summary: 'Professional Summary',
+    last_modified: 'Last modified:',
+    skills_expertise: 'Skills & Expertise',
+    no_skills: 'No skills specified',
+    work_experience: 'Work Experience',
+    no_experience: 'No work experience added',
+    current_position: 'Current Position',
+    education: 'Education',
+    no_education: 'No education records added',
+    job_preferences: 'Job Preferences',
+    no_preferences: 'No job preferences specified',
+    professional_level: 'Professional Level',
+    work_type: 'Work Type',
+    expected_salary: 'Expected Salary',
+    desired_job_titles: 'Desired Job Titles',
+    desired_countries: 'Desired Countries',
+    curriculum_vitae: 'Curriculum Vitae (CV)',
+    contact_information: 'Contact Information',
+    email: 'Email',
+    phone: 'Phone',
+    languages: 'Languages',
+    personal_information: 'Personal Information',
+    date_of_birth: 'Date of Birth',
+    gender: 'Gender',
+    nationality: 'Nationality',
+    current_location: 'Current Location',
+    no_personal_info: 'No personal information available',
+    profile_statistics: 'Profile Statistics',
+    years_experience: 'Years Experience',
+    skills_listed: 'Skills Listed',
+    work_records: 'Work Records',
+    education_records: 'Education Records',
+    worker_id_not_provided: 'Worker ID not provided',
+    worker_profile_not_found: 'Worker profile not found',
+    error_loading_profile: 'Error loading worker profile: {{error}}',
+    plan_limit_reached: 'You have reached your plan limit for viewing profiles. Please upgrade your subscription.',
+    phone_not_available: 'Phone number not available for this worker',
+    cv_not_available: 'CV information is not available from the server. Please contact support.',
+    failed_download_cv: 'Failed to download CV. Please try again.',
+    location_not_specified: 'Location not specified',
+    not_specified: 'Not specified',
+    not_provided: 'Not provided',
+    no_summary: 'No professional summary available',
+    no_summary_text: 'This professional has not provided a summary yet.',
+    entry_level: 'Entry Level',
+    year_experience: '1 year experience',
+    years_experience_text: '{{years}} years experience',
+    present: 'Present',
+  },
+  toasts: {
+    worker_id_not_found: 'Worker ID not found',
+    subscription_required: 'Subscription Required',
+    subscription_required_detail: 'You are not subscribed to a higher plan. Please upgrade your subscription to access this feature.',
+    failed_check_permissions: 'Failed to check permissions',
+    error: 'Error',
+    warning: 'Warning',
+    success: 'Success',
+    info: 'Info',
   },
 };

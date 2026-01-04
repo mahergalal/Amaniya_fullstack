@@ -1,4 +1,4 @@
-import { Component, OnInit, inject, signal } from '@angular/core';
+import { Component, OnInit, inject, signal, computed } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterModule } from '@angular/router';
 import { ReactiveFormsModule, FormBuilder, FormGroup, Validators } from '@angular/forms';
@@ -8,6 +8,7 @@ import { ButtonModule } from 'primeng/button';
 import { ToastModule } from 'primeng/toast';
 import { SkeletonModule } from 'primeng/skeleton';
 import { MessageService } from 'primeng/api';
+import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { firstValueFrom } from 'rxjs';
 import { CompanyHeaderComponent } from '../../../shared/components/company-header/company-header.component';
 import { FooterComponent } from '../../../shared/components/footer/footer.component';
@@ -15,6 +16,7 @@ import { ApiService } from '../../../core/services/api.service';
 import { CompanySubscriptionService } from '../../../core/services/company-subscription.service';
 import { CompanySubscriptionPlan } from '../../../core/models/company-subscription.model';
 import { COUNTRY_OPTIONS } from '../../../core/models/company-enums';
+import { LanguageService } from '../../../core/services/language.service';
 
 @Component({
   selector: 'app-employer-home',
@@ -28,6 +30,7 @@ import { COUNTRY_OPTIONS } from '../../../core/models/company-enums';
     ButtonModule,
     ToastModule,
     SkeletonModule,
+    TranslateModule,
     CompanyHeaderComponent,
     FooterComponent,
   ],
@@ -40,6 +43,8 @@ export class EmployerHomeComponent implements OnInit {
   private apiService = inject(ApiService);
   private subscriptionService = inject(CompanySubscriptionService);
   private messageService = inject(MessageService);
+  private translateService = inject(TranslateService);
+  public languageService = inject(LanguageService);
 
   requestDemoForm: FormGroup;
   isLoading = signal(false);
@@ -47,12 +52,12 @@ export class EmployerHomeComponent implements OnInit {
   plans = signal<CompanySubscriptionPlan[]>([]);
   isLoadingPlans = signal(false);
 
-  industryOptions = [
-    { label: 'IT & Software', value: 'it' },
-    { label: 'Construction', value: 'construction' },
-    { label: 'Healthcare', value: 'healthcare' },
-    { label: 'Retail', value: 'retail' },
-  ];
+  industryOptions = computed(() => [
+    { label: this.translateService.instant('employer_home.industry_it'), value: 'it' },
+    { label: this.translateService.instant('employer_home.industry_construction'), value: 'construction' },
+    { label: this.translateService.instant('employer_home.industry_healthcare'), value: 'healthcare' },
+    { label: this.translateService.instant('employer_home.industry_retail'), value: 'retail' },
+  ]);
 
   constructor() {
     this.requestDemoForm = this.fb.group({
@@ -96,8 +101,8 @@ export class EmployerHomeComponent implements OnInit {
     if (this.requestDemoForm.invalid) {
       this.messageService.add({
         severity: 'warn',
-        summary: 'Validation Error',
-        detail: 'Please fill in all required fields correctly',
+        summary: this.translateService.instant('employer_home.form_validation_error'),
+        detail: this.translateService.instant('employer_home.form_validation_detail'),
       });
       return;
     }
@@ -121,8 +126,8 @@ export class EmployerHomeComponent implements OnInit {
       if (response.success) {
         this.messageService.add({
           severity: 'success',
-          summary: 'Success',
-          detail: 'Demo request submitted successfully! We will contact you soon.',
+          summary: this.translateService.instant('employer_home.form_success'),
+          detail: this.translateService.instant('employer_home.form_success_detail'),
         });
 
         // Reset form
@@ -134,8 +139,8 @@ export class EmployerHomeComponent implements OnInit {
     } catch (error: any) {
       this.messageService.add({
         severity: 'error',
-        summary: 'Error',
-        detail: error?.error?.message || 'Failed to submit demo request. Please try again.',
+        summary: this.translateService.instant('employer_home.form_error'),
+        detail: error?.error?.message || this.translateService.instant('employer_home.form_error_detail'),
       });
     } finally {
       this.isLoading.set(false);

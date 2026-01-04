@@ -17,12 +17,11 @@
         <div class="hero-text">
           <div class="hero-badge">
             <i class="pi pi-star-fill"></i>
-            <span>Choose Your Perfect Plan</span>
+            <span>{{ 'company_products.hero_badge' | translate }}</span>
           </div>
-          <h1 class="hero-title">Our <span class="gradient-text">Products & Plans</span></h1>
+          <h1 class="hero-title">{{ 'company_products.hero_title_1' | translate }} <span class="gradient-text">{{ 'company_products.hero_title_2' | translate }}</span></h1>
           <p class="hero-subtitle">
-            Flexible pricing options designed to meet your recruitment needs. Select the perfect
-            plan that matches your hiring requirements and budget.
+            {{ 'company_products.hero_subtitle' | translate }}
           </p>
         </div>
       </div>
@@ -34,10 +33,10 @@
     <div class="container mx-auto px-4">
       <div class="section-header">
         <h2 class="section-title text-gray-900 dark:text-aman-text-primary-dark">
-          Available Subscription Plans
+          {{ 'company_products.pricing_title' | translate }}
         </h2>
         <p class="section-subtitle text-gray-600 dark:text-aman-text-secondary-dark">
-          Choose from our flexible pricing plans
+          {{ 'company_products.pricing_subtitle' | translate }}
         </p>
       </div>
 
@@ -59,14 +58,14 @@
           [class.featured]="plan.priority_order === 1"
         >
           @if (plan.priority_order === 1) {
-          <div class="pricing-badge">Most Popular</div>
+          <div class="pricing-badge">{{ 'company_products.pricing_most_popular' | translate }}</div>
           }
 
           <div class="pricing-header">
             <h3 class="pricing-title">{{ plan.name }}</h3>
             <div class="pricing-duration">
               <i class="pi pi-calendar"></i>
-              <span>Monthly Plan</span>
+              <span>{{ 'company_products.pricing_monthly_plan' | translate }}</span>
             </div>
             <div class="pricing-price">
               <span class="currency">AED</span>
@@ -79,7 +78,7 @@
             <div class="detail-row">
               <div class="detail-label">
                 <i class="pi pi-briefcase"></i>
-                <span>Job Posts</span>
+                <span>{{ 'company_products.pricing_job_posts' | translate }}</span>
               </div>
               <div class="detail-value">
                 {{ plan.job_posts_limit === 0 ? '∞' : plan.job_posts_limit }}
@@ -98,7 +97,7 @@
             } } @else {
             <div class="feature-item text-gray-400">
               <i class="pi pi-info-circle"></i>
-              <span>No features added</span>
+              <span>{{ 'company_products.pricing_no_features' | translate }}</span>
             </div>
             }
           </div>
@@ -106,20 +105,20 @@
           @if (isPlanActive(plan)) {
           <button class="pricing-btn pricing-btn-active" disabled>
             <i class="pi pi-check-circle"></i>
-            <span>Selected</span>
+            <span>{{ 'company_products.pricing_selected' | translate }}</span>
           </button>
           <div class="remaining-days">
             <i class="pi pi-clock"></i>
-            <span>{{ getRemainingDays(plan) }} days remaining</span>
+            <span>{{ getRemainingDays(plan) }} {{ 'company_products.pricing_days_remaining' | translate }}</span>
           </div>
           } @else if (hasPendingRequest(plan)) {
           <button class="pricing-btn pricing-btn-pending" disabled>
             <i class="pi pi-clock"></i>
-            <span>Pending Review</span>
+            <span>{{ 'company_products.pricing_pending_review' | translate }}</span>
           </button>
           <div class="pending-info">
             <i class="pi pi-info-circle"></i>
-            <span>Your request is under review</span>
+            <span>{{ 'company_products.pricing_pending_info' | translate }}</span>
           </div>
           } @else {
           <button 
@@ -129,10 +128,10 @@
           >
             @if (isCreatingSubscription()) {
               <i class="pi pi-spin pi-spinner"></i>
-              <span>Processing...</span>
+              <span>{{ 'company_products.pricing_processing' | translate }}</span>
             } @else {
               <i class="pi pi-shopping-cart"></i>
-              <span>Select Plan</span>
+              <span>{{ 'company_products.pricing_select_plan' | translate }}</span>
             }
           </button>
           }
@@ -143,9 +142,9 @@
       <!-- No Plans Available -->
       <div class="text-center py-12">
         <i class="pi pi-inbox text-6xl text-gray-300 mb-4"></i>
-        <h3 class="text-2xl font-bold text-gray-700 mb-2">No Plans Available</h3>
+        <h3 class="text-2xl font-bold text-gray-700 mb-2">{{ 'company_products.pricing_no_plans_title' | translate }}</h3>
         <p class="text-gray-500">
-          Subscription plans will appear here once they are created by the administrator.
+          {{ 'company_products.pricing_no_plans_desc' | translate }}
         </p>
       </div>
       }
@@ -157,17 +156,17 @@
     <div class="container mx-auto px-4">
       <div class="section-header">
         <h2 class="section-title text-gray-900 dark:text-aman-text-primary-dark">
-          Market Projection and Growth Plan
+          {{ 'company_products.growth_title' | translate }}
         </h2>
         <p class="section-subtitle text-gray-600 dark:text-aman-text-secondary-dark">
-          Strategic initiatives for market entry and scaling
+          {{ 'company_products.growth_subtitle' | translate }}
         </p>
       </div>
 
       <div class="growth-grid">
         <div
           class="growth-card bg-white dark:bg-aman-surface-dark border-gray-200 dark:border-aman-border-dark"
-          *ngFor="let item of growthPlanItems"
+          *ngFor="let item of growthPlanItems()"
         >
           <div class="growth-icon">
             <i [class]="item.icon"></i>
@@ -184,23 +183,20 @@
     <div class="container mx-auto px-4">
       <div class="section-header">
         <h2 class="section-title text-gray-900 dark:text-aman-text-primary-dark">
-          Final Recommendations
+          {{ 'company_products.recommendations_title' | translate }}
         </h2>
         <p class="section-subtitle text-gray-600 dark:text-aman-text-secondary-dark">
-          Strategic insights for sustainable growth
+          {{ 'company_products.recommendations_subtitle' | translate }}
         </p>
       </div>
 
       <div class="recommendations-content">
         <p class="recommendations-intro">
-          The proposed pricing ensures a strong balance between market attraction and operational
-          sustainability. Once the platform reaches 10,000 CVs and 50 paying clients, it is
-          recommended to increase prices gradually by 20%. This executive summary confirms the
-          strategic readiness for Amaniya Workers' market entry and early-stage scaling.
+          {{ 'company_products.recommendations_intro' | translate }}
         </p>
 
         <div class="recommendations-grid">
-          <div class="recommendation-card" *ngFor="let rec of recommendations">
+          <div class="recommendation-card" *ngFor="let rec of recommendations()">
             <div class="recommendation-icon">
               <i [class]="rec.icon"></i>
             </div>
@@ -216,18 +212,18 @@
   <section class="cta-section">
     <div class="container mx-auto px-4">
       <div class="cta-content">
-        <h2 class="cta-title">Ready to Get Started?</h2>
+        <h2 class="cta-title">{{ 'company_products.cta_title' | translate }}</h2>
         <p class="cta-subtitle">
-          Choose a plan that fits your needs and start hiring the best talent today
+          {{ 'company_products.cta_subtitle' | translate }}
         </p>
         <div class="cta-actions">
           <a (click)="scrollToPricing()" class="cta-primary large" style="cursor: pointer">
             <i class="pi pi-shopping-cart"></i>
-            <span>View Pricing Plans</span>
+            <span>{{ 'company_products.cta_view_pricing' | translate }}</span>
           </a>
-          <a routerLink="/employer-home" class="cta-secondary large">
+          <a [routerLink]="languageService.getRouteWithLanguage('/employer-home')" class="cta-secondary large">
             <i class="pi pi-home"></i>
-            <span>Back to Home</span>
+            <span>{{ 'company_products.cta_back_home' | translate }}</span>
           </a>
         </div>
       </div>
@@ -252,7 +248,7 @@
         <i class="pi pi-send"></i>
       </div>
       <div class="dialog-header-text">
-        <h3 class="dialog-title">Request Subscription Plan</h3>
+        <h3 class="dialog-title">{{ 'company_products.request_dialog_title' | translate }}</h3>
         <p class="dialog-subtitle">{{ selectedPlanForRequest()?.name || 'Plan' }}</p>
       </div>
     </div>
@@ -263,28 +259,27 @@
       <div class="dialog-intro">
         <i class="pi pi-info-circle"></i>
         <p>
-          Please provide your contact information to request this subscription plan. Our team will
-          review your request and contact you shortly.
+          {{ 'company_products.request_dialog_intro' | translate }}
         </p>
       </div>
 
       <div class="dialog-form-group">
         <label for="contact_name" class="dialog-label">
           <i class="pi pi-user"></i>
-          <span>Contact Name</span>
+          <span>{{ 'company_products.request_dialog_contact_name' | translate }}</span>
           <span class="required">*</span>
         </label>
         <input
           pInputText
           id="contact_name"
           formControlName="contact_name"
-          placeholder="Enter your full name"
+          [placeholder]="'company_products.request_dialog_contact_name_placeholder' | translate"
           class="dialog-input"
         />
         @if (requestForm.get('contact_name')?.invalid && requestForm.get('contact_name')?.touched) {
         <small class="dialog-error">
           <i class="pi pi-exclamation-circle"></i>
-          Contact name is required
+          {{ 'company_products.request_dialog_contact_name_required' | translate }}
         </small>
         }
       </div>
@@ -292,7 +287,7 @@
       <div class="dialog-form-group">
         <label for="contact_email" class="dialog-label">
           <i class="pi pi-envelope"></i>
-          <span>Contact Email</span>
+          <span>{{ 'company_products.request_dialog_contact_email' | translate }}</span>
           <span class="required">*</span>
         </label>
         <input
@@ -300,14 +295,14 @@
           id="contact_email"
           type="email"
           formControlName="contact_email"
-          placeholder="Enter your email address"
+          [placeholder]="'company_products.request_dialog_contact_email_placeholder' | translate"
           class="dialog-input"
         />
         @if (requestForm.get('contact_email')?.invalid && requestForm.get('contact_email')?.touched)
         {
         <small class="dialog-error">
           <i class="pi pi-exclamation-circle"></i>
-          Valid email is required
+          {{ 'company_products.request_dialog_contact_email_required' | translate }}
         </small>
         }
       </div>
@@ -315,7 +310,7 @@
       <div class="dialog-form-group">
         <label for="contact_phone" class="dialog-label">
           <i class="pi pi-phone"></i>
-          <span>Contact Phone</span>
+          <span>{{ 'company_products.request_dialog_contact_phone' | translate }}</span>
           <span class="required">*</span>
         </label>
         <input
@@ -323,14 +318,14 @@
           id="contact_phone"
           type="tel"
           formControlName="contact_phone"
-          placeholder="Enter your phone number"
+          [placeholder]="'company_products.request_dialog_contact_phone_placeholder' | translate"
           class="dialog-input"
         />
         @if (requestForm.get('contact_phone')?.invalid && requestForm.get('contact_phone')?.touched)
         {
         <small class="dialog-error">
           <i class="pi pi-exclamation-circle"></i>
-          Contact phone is required
+          {{ 'company_products.request_dialog_contact_phone_required' | translate }}
         </small>
         }
       </div>
@@ -338,7 +333,7 @@
       <div class="dialog-form-group">
         <label for="country" class="dialog-label">
           <i class="pi pi-globe"></i>
-          <span>Country</span>
+          <span>{{ 'company_products.request_dialog_country' | translate }}</span>
           <span class="required">*</span>
         </label>
         <p-dropdown
@@ -347,7 +342,7 @@
           [options]="countries()"
           optionLabel="label"
           optionValue="value"
-          placeholder="Select your country"
+          [placeholder]="'company_products.request_dialog_country_placeholder' | translate"
           [filter]="true"
           filterBy="label"
           styleClass="dialog-dropdown"
@@ -357,7 +352,7 @@
         @if (requestForm.get('country')?.invalid && requestForm.get('country')?.touched) {
         <small class="dialog-error">
           <i class="pi pi-exclamation-circle"></i>
-          Country is required
+          {{ 'company_products.request_dialog_country_required' | translate }}
         </small>
         }
       </div>
@@ -365,20 +360,20 @@
       <div class="dialog-form-group">
         <label for="city" class="dialog-label">
           <i class="pi pi-map-marker"></i>
-          <span>City</span>
+          <span>{{ 'company_products.request_dialog_city' | translate }}</span>
           <span class="required">*</span>
         </label>
         <input
           pInputText
           id="city"
           formControlName="city"
-          placeholder="Enter your city"
+          [placeholder]="'company_products.request_dialog_city_placeholder' | translate"
           class="dialog-input"
         />
         @if (requestForm.get('city')?.invalid && requestForm.get('city')?.touched) {
         <small class="dialog-error">
           <i class="pi pi-exclamation-circle"></i>
-          City is required
+          {{ 'company_products.request_dialog_city_required' | translate }}
         </small>
         }
       </div>
@@ -387,7 +382,7 @@
       <div class="selected-plan-info">
         <div class="selected-plan-header">
           <i class="pi pi-bookmark"></i>
-          <h4>Selected Plan</h4>
+          <h4>{{ 'company_products.request_dialog_selected_plan' | translate }}</h4>
         </div>
         <div class="selected-plan-details">
           <div class="plan-name">{{ selectedPlanForRequest()!.name }}</div>
@@ -408,7 +403,7 @@
       <button
         pButton
         type="button"
-        label="Cancel"
+        [label]="'company_products.request_dialog_cancel' | translate"
         icon="pi pi-times"
         class="p-button-text p-button-secondary dialog-btn-cancel"
         (click)="closeRequestDialog()"
@@ -417,7 +412,7 @@
       <button
         pButton
         type="submit"
-        label="Submit Request"
+        [label]="'company_products.request_dialog_submit' | translate"
         icon="pi pi-send"
         class="dialog-btn-submit"
         [disabled]="requestForm.invalid || isSubmittingRequest()"
@@ -445,7 +440,7 @@
         <i class="pi pi-credit-card"></i>
       </div>
       <div class="dialog-header-text">
-        <h3 class="dialog-title">Choose Payment Method</h3>
+        <h3 class="dialog-title">{{ 'company_products.payment_method_dialog_title' | translate }}</h3>
         <p class="dialog-subtitle">{{ selectedPlanForPayment()?.name || 'Plan' }}</p>
       </div>
     </div>
@@ -454,7 +449,7 @@
   <div class="payment-methods">
     <div class="request-dialog-content">
       <div class="space-y-3">
-        @for (method of paymentMethods; track method.id) {
+        @for (method of paymentMethods(); track method.id) {
           <div
             class="payment-method-card-modern group flex items-center gap-4 p-5 bg-white dark:bg-aman-surface-dark border-2 border-aman-border dark:border-aman-border-dark rounded-xl cursor-pointer hover:shadow-lg hover:border-aman-primary dark:hover:border-aman-accent transition-all duration-300"
             (click)="selectPaymentMethod(method)"
@@ -493,7 +488,7 @@
         <i class="pi pi-credit-card"></i>
       </div>
       <div class="dialog-header-text">
-        <h3 class="dialog-title">Complete Payment</h3>
+        <h3 class="dialog-title">{{ 'company_products.payment_form_dialog_title' | translate }}</h3>
         <p class="dialog-subtitle">{{ selectedPlanForPayment()?.name || 'Plan' }} - {{ selectedPlanForPayment()?.formatted_price || '' }}</p>
       </div>
     </div>
@@ -505,9 +500,9 @@
         <i class="pi pi-info-circle"></i>
         <p>
           @if (selectedPaymentMethod()?.id === 'stripe') {
-            Complete your payment using your credit or debit card. All transactions are secure and encrypted. Use Stripe test card: 4242 4242 4242 4242, any future expiry date, and any 3-digit CVV.
+            {{ 'company_products.payment_form_stripe_intro' | translate }}
           } @else {
-            Complete your payment using PayPal. You will be redirected to PayPal to complete the transaction.
+            {{ 'company_products.payment_form_paypal_intro' | translate }}
           }
         </p>
       </div>
@@ -517,21 +512,21 @@
         @if (isCreatingSubscription() && !stripeClientSecret()) {
           <div class="text-center py-8">
             <i class="pi pi-spin pi-spinner text-4xl text-aman-primary mb-4"></i>
-            <p class="text-slate-600 dark:text-slate-400">Initializing payment...</p>
+            <p class="text-slate-600 dark:text-slate-400">{{ 'company_products.payment_form_initializing' | translate }}</p>
           </div>
         } @else {
           <!-- Credit Card Form -->
           <div class="dialog-form-group">
             <label for="cardNumber" class="dialog-label">
               <i class="pi pi-credit-card"></i>
-              <span>Card Number</span>
+              <span>{{ 'company_products.payment_form_card_number' | translate }}</span>
               <span class="required">*</span>
             </label>
             <input
               pInputText
               id="cardNumber"
               formControlName="cardNumber"
-              placeholder="4242424242424242"
+              [placeholder]="'company_products.payment_form_card_number_placeholder' | translate"
               maxlength="16"
               type="text"
               inputmode="numeric"
@@ -544,14 +539,14 @@
             <div class="dialog-form-group">
               <label for="expiryDate" class="dialog-label">
                 <i class="pi pi-calendar"></i>
-                <span>Expiry Date</span>
+                <span>{{ 'company_products.payment_form_expiry_date' | translate }}</span>
                 <span class="required">*</span>
               </label>
               <input
                 pInputText
                 id="expiryDate"
                 formControlName="expiryDate"
-                placeholder="MM/YY"
+                [placeholder]="'company_products.payment_form_expiry_placeholder' | translate"
                 maxlength="5"
                 type="text"
                 inputmode="numeric"
@@ -562,7 +557,7 @@
             <div class="dialog-form-group">
               <label for="cvv" class="dialog-label">
                 <i class="pi pi-lock"></i>
-                <span>CVV</span>
+                <span>{{ 'company_products.payment_form_cvv' | translate }}</span>
                 <span class="required">*</span>
               </label>
               <input
@@ -570,7 +565,7 @@
                 id="cvv"
                 formControlName="cvv"
                 type="password"
-                placeholder="•••"
+                [placeholder]="'company_products.payment_form_cvv_placeholder' | translate"
                 maxlength="4"
                 inputmode="numeric"
                 pattern="[0-9]*"
@@ -582,14 +577,14 @@
           <div class="dialog-form-group">
             <label for="cardholderName" class="dialog-label">
               <i class="pi pi-user"></i>
-              <span>Cardholder Name</span>
+              <span>{{ 'company_products.payment_form_cardholder_name' | translate }}</span>
               <span class="required">*</span>
             </label>
             <input
               pInputText
               id="cardholderName"
               formControlName="cardholderName"
-              placeholder="John Doe"
+              [placeholder]="'company_products.payment_form_cardholder_placeholder' | translate"
               class="dialog-input"
             />
           </div>
@@ -599,7 +594,7 @@
         <div class="dialog-form-group">
           <label for="email" class="dialog-label">
             <i class="pi pi-envelope"></i>
-            <span>PayPal Email</span>
+            <span>{{ 'company_products.payment_form_paypal_email' | translate }}</span>
             <span class="required">*</span>
           </label>
           <input
@@ -607,7 +602,7 @@
             id="email"
             type="email"
             formControlName="email"
-            placeholder="your.email@example.com"
+            [placeholder]="'company_products.payment_form_paypal_placeholder' | translate"
             class="dialog-input"
           />
         </div>
@@ -620,7 +615,7 @@
       <button
         pButton
         type="button"
-        label="Cancel"
+        [label]="'company_products.request_dialog_cancel' | translate"
         class="dialog-btn-cancel"
         (click)="closePaymentDialogs()"
         [disabled]="isCreatingSubscription()"
@@ -632,9 +627,9 @@
         (click)="processPayment()">
         @if (isCreatingSubscription()) {
           <i class="pi pi-spin pi-spinner mr-2"></i>
-          Processing...
+          {{ 'company_products.payment_form_processing' | translate }}
         } @else {
-          Complete Payment
+          {{ 'company_products.payment_form_complete' | translate }}
         }
       </button>
     </div>

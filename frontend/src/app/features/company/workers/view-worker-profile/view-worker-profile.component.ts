@@ -1,7 +1,8 @@
-import { Component, OnInit, inject, signal } from '@angular/core';
+import { Component, OnInit, inject, signal, computed } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ActivatedRoute, Router } from '@angular/router';
 import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
+import { TranslateModule, TranslateService } from '@ngx-translate/core';
 
 // PrimeNG Modules
 import { CardModule } from 'primeng/card';
@@ -14,6 +15,7 @@ import { DividerModule } from 'primeng/divider';
 import { PanelModule } from 'primeng/panel';
 import { BadgeModule } from 'primeng/badge';
 import { ChipModule } from 'primeng/chip';
+import { ToastModule } from 'primeng/toast';
 
 // Components
 import { HeaderComponent } from '../../../../shared/components/header/header.component';
@@ -22,6 +24,8 @@ import { FooterComponent } from '../../../../shared/components/footer/footer.com
 // Services
 import { WorkerProfileService } from '../../../../core/services/worker-profile.service';
 import { ThemeService } from '../../../../core/services/theme.service';
+import { LanguageService } from '../../../../core/services/language.service';
+import { MessageService } from 'primeng/api';
 
 // Models
 import { WorkerProfile } from '../../../../core/models';
@@ -41,6 +45,8 @@ import { WorkerProfile } from '../../../../core/models';
     PanelModule,
     BadgeModule,
     ChipModule,
+    ToastModule,
+    TranslateModule,
     HeaderComponent,
     FooterComponent
   ],
@@ -53,6 +59,9 @@ export class ViewWorkerProfileComponent implements OnInit {
   private route = inject(ActivatedRoute);
   private router = inject(Router);
   private sanitizer = inject(DomSanitizer);
+  private translateService = inject(TranslateService);
+  public languageService = inject(LanguageService);
+  private messageService = inject(MessageService);
 
   // Signals
   worker = signal<WorkerProfile | null>(null);
@@ -64,7 +73,7 @@ export class ViewWorkerProfileComponent implements OnInit {
     if (workerId) {
       this.loadWorkerProfile(workerId);
     } else {
-      this.error.set('Worker ID not provided');
+      this.error.set(this.translateService.instant('view_worker_profile.worker_id_not_provided'));
     }
   }
 
@@ -93,7 +102,7 @@ export class ViewWorkerProfileComponent implements OnInit {
           // Verify the signal was set correctly
           console.log('Worker signal after setting:', this.worker());
         } else {
-          this.error.set(response.message || 'Worker profile not found');
+          this.error.set(response.message || this.translateService.instant('view_worker_profile.worker_profile_not_found'));
         }
         this.isLoading.set(false);
       },
@@ -101,10 +110,12 @@ export class ViewWorkerProfileComponent implements OnInit {
         console.error('Error loading worker profile:', error);
         // Handle subscription limit (403) distinctly
         if (error?.status === 403) {
-          this.error.set('You have reached your plan limit for viewing profiles. Please upgrade your subscription.');
-          this.router.navigate(['/company/subscription']);
+          this.error.set(this.translateService.instant('view_worker_profile.plan_limit_reached'));
+          const route = this.languageService.getRouteWithLanguage('/company/subscription');
+          this.router.navigate([route]);
         } else {
-          this.error.set(`Error loading worker profile: ${error.message || 'Unknown error'}`);
+          const errorMsg = error.message || this.translateService.instant('common.error');
+          this.error.set(this.translateService.instant('view_worker_profile.error_loading_profile', { error: errorMsg }));
         }
         this.isLoading.set(false);
       }
@@ -112,7 +123,8 @@ export class ViewWorkerProfileComponent implements OnInit {
   }
 
   goBack(): void {
-    this.router.navigate(['/company/allcvs']);
+    const route = this.languageService.getRouteWithLanguage('/company/allcvs');
+    this.router.navigate([route]);
   }
 
   contactViaWhatsApp(): void {
@@ -129,7 +141,12 @@ export class ViewWorkerProfileComponent implements OnInit {
     } else if (phoneNumber) {
       fullNumber = phoneNumber;
     } else {
-      alert('Phone number not available for this worker');
+      this.messageService.add({
+        severity: 'warn',
+        summary: this.translateService.instant('toasts.warning'),
+        detail: this.translateService.instant('view_worker_profile.phone_not_available'),
+        life: 5000
+      });
       return;
     }
     
@@ -176,7 +193,12 @@ export class ViewWorkerProfileComponent implements OnInit {
         // Fallback: try to construct a generic CV URL based on user ID
         // This should not happen if the API is working correctly
         console.warn('No CV URL or path available from API - this indicates an API issue');
-        alert('CV information is not available from the server. Please contact support.');
+        this.messageService.add({
+          severity: 'warn',
+          summary: this.translateService.instant('toasts.warning'),
+          detail: this.translateService.instant('view_worker_profile.cv_not_available'),
+          life: 5000
+        });
         return;
       }
       
@@ -256,7 +278,12 @@ export class ViewWorkerProfileComponent implements OnInit {
       
     } catch (error) {
       console.error('Error downloading CV:', error);
-      alert('Failed to download CV. Please try again.');
+      this.messageService.add({
+        severity: 'error',
+        summary: this.translateService.instant('toasts.error'),
+        detail: this.translateService.instant('view_worker_profile.failed_download_cv'),
+        life: 5000
+      });
     }
   }
 
@@ -273,7 +300,7 @@ export class ViewWorkerProfileComponent implements OnInit {
 
   getWorkerLocation(): string {
     const worker = this.worker();
-    return worker?.country_of_residence || 'Location not specified';
+    return worker?.country_of_residence || this.translateService.instant('view_worker_profile.location_not_specified');
   }
 
   getWorkerExperience(): number {
@@ -391,12 +418,12 @@ export class ViewWorkerProfileComponent implements OnInit {
 
   getNationality(): string {
     const worker = this.worker();
-    return worker?.nationality || 'Not specified';
+    return worker?.nationality || this.translateService.instant('view_worker_profile.not_specified');
   }
 
   getBio(): string {
     const worker = this.worker();
-    return worker?.bio || 'No professional summary available';
+    return worker?.bio || this.translateService.instant('view_worker_profile.no_summary');
   }
 
   getWorkExperienceRecords(): any[] {
@@ -492,18 +519,18 @@ export class ViewWorkerProfileComponent implements OnInit {
 
   getHumanReadableLocation(): string {
     const worker = this.worker();
-    if (!worker?.country_of_residence) return 'Location not specified';
+    if (!worker?.country_of_residence) return this.translateService.instant('view_worker_profile.location_not_specified');
     
     return this.getHumanReadableCountry(worker.country_of_residence);
   }
 
   getHumanReadableNationality(nationality?: string): string {
-    if (!nationality) return 'Not specified';
+    if (!nationality) return this.translateService.instant('view_worker_profile.not_specified');
     return this.getHumanReadableCountry(nationality);
   }
 
   getHumanReadableCountry(country?: string): string {
-    if (!country) return 'Not specified';
+    if (!country) return this.translateService.instant('view_worker_profile.not_specified');
     
     // Map enum values to country names
     const countryMap: { [key: string]: string } = {
@@ -566,15 +593,15 @@ export class ViewWorkerProfileComponent implements OnInit {
 
   getHumanReadableExperience(): string {
     const experience = this.getWorkerExperience();
-    if (experience === 0) return 'Entry Level';
-    if (experience === 1) return '1 year experience';
-    return `${experience} years experience`;
+    if (experience === 0) return this.translateService.instant('view_worker_profile.entry_level');
+    if (experience === 1) return this.translateService.instant('view_worker_profile.year_experience');
+    return this.translateService.instant('view_worker_profile.years_experience_text', { years: experience });
   }
 
   getHumanReadableBio(): string {
     const bio = this.getBio();
-    if (bio === 'No professional summary available') {
-      return 'This professional has not provided a summary yet.';
+    if (bio === this.translateService.instant('view_worker_profile.no_summary')) {
+      return this.translateService.instant('view_worker_profile.no_summary_text');
     }
     return bio;
   }
@@ -619,12 +646,12 @@ export class ViewWorkerProfileComponent implements OnInit {
   }
 
   getHumanReadableIndustry(industry?: string): string {
-    if (!industry) return 'Not specified';
+    if (!industry) return this.translateService.instant('view_worker_profile.not_specified');
     return this.getHumanReadableJobTitle(industry);
   }
 
   getHumanReadableCity(city?: string): string {
-    if (!city) return 'Not specified';
+    if (!city) return this.translateService.instant('view_worker_profile.not_specified');
     return this.getHumanReadableJobTitle(city);
   }
 
@@ -633,13 +660,13 @@ export class ViewWorkerProfileComponent implements OnInit {
     const endDate = record.is_current_job ? new Date() : new Date(record.end_date);
     
     const startFormatted = startDate.toLocaleDateString('en-US', { month: 'short', year: 'numeric' });
-    const endFormatted = record.is_current_job ? 'Present' : endDate.toLocaleDateString('en-US', { month: 'short', year: 'numeric' });
+    const endFormatted = record.is_current_job ? this.translateService.instant('view_worker_profile.present') : endDate.toLocaleDateString('en-US', { month: 'short', year: 'numeric' });
     
     return `${startFormatted} - ${endFormatted}`;
   }
 
   getHumanReadableEducationLevel(level?: string): string {
-    if (!level) return 'Not specified';
+    if (!level) return this.translateService.instant('view_worker_profile.not_specified');
     
     const levelMap: { [key: string]: string } = {
       'bachelor': "Bachelor's Degree",
@@ -654,7 +681,7 @@ export class ViewWorkerProfileComponent implements OnInit {
   }
 
   getHumanReadableDate(date?: string): string {
-    if (!date) return 'Not specified';
+    if (!date) return this.translateService.instant('view_worker_profile.not_specified');
     
     try {
       const dateObj = new Date(date);
@@ -669,7 +696,7 @@ export class ViewWorkerProfileComponent implements OnInit {
   }
 
   getHumanReadableProfessionalLevel(level?: string): string {
-    if (!level) return 'Not specified';
+    if (!level) return this.translateService.instant('view_worker_profile.not_specified');
     
     const levelMap: { [key: string]: string } = {
       'entry': 'Entry Level',
@@ -684,7 +711,7 @@ export class ViewWorkerProfileComponent implements OnInit {
   }
 
   getHumanReadableWorkType(workType?: string): string {
-    if (!workType) return 'Not specified';
+    if (!workType) return this.translateService.instant('view_worker_profile.not_specified');
     
     const typeMap: { [key: string]: string } = {
       'full_time': 'Full Time',
@@ -699,7 +726,7 @@ export class ViewWorkerProfileComponent implements OnInit {
   }
 
   getHumanReadableSalary(salary?: string): string {
-    if (!salary) return 'Not specified';
+    if (!salary) return this.translateService.instant('view_worker_profile.not_specified');
     
     // If it's just a number, add currency
     if (/^\d+$/.test(salary)) {
@@ -711,7 +738,7 @@ export class ViewWorkerProfileComponent implements OnInit {
 
   getHumanReadablePhone(): string {
     const worker = this.worker();
-    if (!worker?.phone_number) return 'Not provided';
+    if (!worker?.phone_number) return this.translateService.instant('view_worker_profile.not_provided');
     
     const countryCode = worker.phone_country_code || '';
     const phoneNumber = worker.phone_number || '';
@@ -726,7 +753,7 @@ export class ViewWorkerProfileComponent implements OnInit {
 
   getHumanReadableLanguages(): string {
     const worker = this.worker();
-    if (!worker) return 'Not specified';
+    if (!worker) return this.translateService.instant('view_worker_profile.not_specified');
     
     // Handle languages array from API
     if (worker.languages && Array.isArray(worker.languages)) {
@@ -736,7 +763,7 @@ export class ViewWorkerProfileComponent implements OnInit {
     
     // Fallback to existing method
     const languages = this.getWorkerLanguages();
-    if (!languages) return 'Not specified';
+    if (!languages) return this.translateService.instant('view_worker_profile.not_specified');
     
     // Convert to title case
     return languages
@@ -768,7 +795,7 @@ export class ViewWorkerProfileComponent implements OnInit {
   }
 
   getHumanReadableGender(gender?: string): string {
-    if (!gender) return 'Not specified';
+    if (!gender) return this.translateService.instant('view_worker_profile.not_specified');
     return gender.charAt(0).toUpperCase() + gender.slice(1);
   }
 
@@ -793,12 +820,12 @@ export class ViewWorkerProfileComponent implements OnInit {
     }
     
     console.log('Returning "Not provided"');
-    return 'Not provided';
+    return this.translateService.instant('view_worker_profile.not_provided');
   }
 
   getLastModifiedDate(): string {
     const worker = this.worker();
-    if (!worker?.updated_at) return 'Not available';
+    if (!worker?.updated_at) return this.translateService.instant('view_worker_profile.not_provided');
     
     try {
       const dateObj = new Date(worker.updated_at);

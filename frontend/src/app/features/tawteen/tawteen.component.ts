@@ -1,8 +1,9 @@
-import { Component, OnInit, inject, signal, AfterViewInit, ElementRef, ViewChild, OnDestroy } from '@angular/core';
+import { Component, OnInit, inject, signal, AfterViewInit, ElementRef, ViewChild, OnDestroy, computed } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule, ReactiveFormsModule, FormBuilder, FormGroup } from '@angular/forms';
 import { RouterModule, ActivatedRoute, Router } from '@angular/router';
 import { forkJoin, Subject, debounceTime, distinctUntilChanged, takeUntil } from 'rxjs';
+import { TranslateModule, TranslateService } from '@ngx-translate/core';
 
 // PrimeNG Modules
 import { CardModule } from 'primeng/card';
@@ -32,6 +33,7 @@ import { FooterComponent } from '../../shared/components/footer/footer.component
 import { WorkerProfileService } from '../../core/services/worker-profile.service';
 import { SubscriptionPermissionService } from '../../core/services/subscription-permission.service';
 import { ThemeService } from '../../core/services/theme.service';
+import { LanguageService } from '../../core/services/language.service';
 
 // Models
 import { WorkerProfile, ApiResponse, getNationalityLabel, Nationality } from '../../core/models';
@@ -87,6 +89,7 @@ interface PaginationInfo {
     ToastModule,
     InputSwitchModule,
     TooltipModule,
+    TranslateModule,
     HeaderComponent,
     FooterComponent
   ],
@@ -102,6 +105,8 @@ export class TawteenComponent implements OnInit, AfterViewInit, OnDestroy {
   private fb = inject(FormBuilder);
   private route = inject(ActivatedRoute);
   private router = inject(Router);
+  private translateService = inject(TranslateService);
+  public languageService = inject(LanguageService);
   
   @ViewChild('filterCard', { static: false }) filterCard!: ElementRef;
 
@@ -140,15 +145,15 @@ export class TawteenComponent implements OnInit, AfterViewInit, OnDestroy {
     this.booleanSearch.set(value);
   }
 
-  // Filter options
-  educationLevels = [
-    { label: 'High School', value: 'High School' },
-    { label: 'Associate Degree', value: 'Associate Degree' },
-    { label: "Bachelor's Degree", value: "Bachelor's Degree" },
-    { label: "Master's Degree", value: "Master's Degree" },
-    { label: 'PhD', value: 'PhD' },
-    { label: 'Professional Certification', value: 'Professional Certification' }
-  ];
+  // Filter options - computed for dynamic translation
+  educationLevels = computed(() => [
+    { label: this.translateService.instant('worker_profile.education_high_school'), value: 'High School' },
+    { label: this.translateService.instant('worker_profile.education_associate'), value: 'Associate Degree' },
+    { label: this.translateService.instant('worker_profile.education_bachelor'), value: "Bachelor's Degree" },
+    { label: this.translateService.instant('worker_profile.education_master'), value: "Master's Degree" },
+    { label: this.translateService.instant('worker_profile.education_phd'), value: 'PhD' },
+    { label: this.translateService.instant('worker_profile.education_professional'), value: 'Professional Certification' }
+  ]);
 
   // Search options from API
   nationalities: string[] = [];
@@ -172,19 +177,19 @@ export class TawteenComponent implements OnInit, AfterViewInit, OnDestroy {
   // Active filters tracking
   activeFilters = signal<{key: string, label: string, value: any}[]>([]);
   
-  jobCategories = [
-    { label: 'All Categories', value: '' },
-    { label: 'Housemaid', value: 'Housemaid' },
-    { label: 'Driver', value: 'Driver' },
-    { label: 'Security Guard', value: 'Security Guard' },
-    { label: 'Nanny', value: 'Nanny' },
-    { label: 'Cleaner', value: 'Cleaner' },
-    { label: 'Cook', value: 'Cook' },
-    { label: 'Gardener', value: 'Gardener' },
-    { label: 'Electrician', value: 'Electrician' },
-    { label: 'Plumber', value: 'Plumber' },
-    { label: 'Other', value: 'Other' }
-  ];
+  jobCategories = computed(() => [
+    { label: this.translateService.instant('tawteen.filter_category_all'), value: '' },
+    { label: this.translateService.instant('tawteen.category_housemaid'), value: 'Housemaid' },
+    { label: this.translateService.instant('tawteen.category_driver'), value: 'Driver' },
+    { label: this.translateService.instant('tawteen.category_security'), value: 'Security Guard' },
+    { label: this.translateService.instant('tawteen.category_nanny'), value: 'Nanny' },
+    { label: this.translateService.instant('tawteen.category_cleaner'), value: 'Cleaner' },
+    { label: this.translateService.instant('tawteen.category_cook'), value: 'Cook' },
+    { label: this.translateService.instant('tawteen.category_gardener'), value: 'Gardener' },
+    { label: this.translateService.instant('tawteen.category_electrician'), value: 'Electrician' },
+    { label: this.translateService.instant('tawteen.category_plumber'), value: 'Plumber' },
+    { label: this.translateService.instant('tawteen.category_other'), value: 'Other' }
+  ]);
 
   constructor() {
     this.searchForm = this.fb.group({
@@ -278,7 +283,7 @@ export class TawteenComponent implements OnInit, AfterViewInit, OnDestroy {
       },
       error: (error) => {
         console.error('Error loading data:', error);
-        this.error.set('Failed to load data. Please try again.');
+        this.error.set(this.translateService.instant('common.error'));
         this.isLoading.set(false);
       }
     });
@@ -346,9 +351,9 @@ export class TawteenComponent implements OnInit, AfterViewInit, OnDestroy {
         this.totalWorkers.set(response.data.length);
         this.totalRecords.set(response.data.length);
       }
-    } else {
-      this.error.set(response.message || 'Failed to load worker profiles');
-    }
+      } else {
+        this.error.set(response.message || this.translateService.instant('common.error'));
+      }
   }
 
   ngAfterViewInit(): void {
@@ -454,13 +459,13 @@ export class TawteenComponent implements OnInit, AfterViewInit, OnDestroy {
         console.error('Tawteen API Error:', error);
         
         if (error.status === 401) {
-          this.error.set('Authentication required. Please log in again.');
+          this.error.set(this.translateService.instant('common.error'));
         } else if (error.status === 403) {
-          this.error.set('Access denied. You need company permissions to view worker profiles.');
+          this.error.set(this.translateService.instant('common.error'));
         } else if (error.status === 404) {
-          this.error.set('Worker profiles endpoint not found. Please contact support.');
+          this.error.set(this.translateService.instant('common.error'));
         } else {
-          this.error.set(`Error loading Tawteen worker profiles: ${error.message || 'Unknown error'}`);
+          this.error.set(this.translateService.instant('common.error'));
         }
         this.isLoading.set(false);
       }
@@ -526,7 +531,7 @@ export class TawteenComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   getCategoryLabel(value: string): string {
-    const category = this.jobCategories.find(cat => cat.value === value);
+    const category = this.jobCategories().find(cat => cat.value === value);
     return category ? category.label : value;
   }
 
@@ -714,11 +719,11 @@ export class TawteenComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   getExperienceLevel(experience: number): string {
-    if (experience === 0) return 'Entry Level';
-    if (experience < 2) return 'Junior';
-    if (experience < 5) return 'Mid-Level';
-    if (experience < 10) return 'Senior';
-    return 'Expert';
+    if (experience === 0) return this.translateService.instant('tawteen.experience_entry');
+    if (experience < 2) return this.translateService.instant('tawteen.experience_junior');
+    if (experience < 5) return this.translateService.instant('tawteen.experience_mid');
+    if (experience < 10) return this.translateService.instant('tawteen.experience_senior');
+    return this.translateService.instant('tawteen.experience_expert');
   }
 
   getExperienceLevelColor(experience: number): 'success' | 'info' | 'warning' | 'danger' | 'secondary' {
@@ -757,7 +762,7 @@ export class TawteenComponent implements OnInit, AfterViewInit, OnDestroy {
     
     const workerId = worker.user_id || worker.id;
     if (!workerId) {
-      this.messageService.add({ severity: 'error', summary: 'Error', detail: 'Worker ID not found' });
+      this.messageService.add({ severity: 'error', summary: this.translateService.instant('toasts.error'), detail: this.translateService.instant('toasts.worker_id_not_found') });
       return;
     }
 
@@ -767,8 +772,8 @@ export class TawteenComponent implements OnInit, AfterViewInit, OnDestroy {
         if (!canContact) {
           this.messageService.add({ 
             severity: 'warn', 
-            summary: 'Subscription Required', 
-            detail: 'You are not subscribed to a higher plan. Please upgrade your subscription to access this feature.',
+            summary: this.translateService.instant('toasts.subscription_required'), 
+            detail: this.translateService.instant('toasts.subscription_required_detail'),
             life: 5000 
           });
           return;
@@ -778,7 +783,7 @@ export class TawteenComponent implements OnInit, AfterViewInit, OnDestroy {
         this.openWhatsAppContact(worker, event);
       },
       error: () => {
-        this.messageService.add({ severity: 'error', summary: 'Error', detail: 'Failed to check permissions' });
+        this.messageService.add({ severity: 'error', summary: this.translateService.instant('toasts.error'), detail: this.translateService.instant('toasts.failed_check_permissions') });
       }
     });
   }
@@ -803,7 +808,7 @@ export class TawteenComponent implements OnInit, AfterViewInit, OnDestroy {
     const cleanNumber = fullNumber.replace(/[^\d+]/g, '');
     
     if (!cleanNumber || cleanNumber.length < 10) {
-      this.showContactError('Sorry, this worker\'s phone number is not available for WhatsApp contact.');
+      this.showContactError(this.translateService.instant('common.error'));
       return;
     }
     
@@ -1102,7 +1107,7 @@ export class TawteenComponent implements OnInit, AfterViewInit, OnDestroy {
   viewProfile(worker: WorkerProfile): void {
     const workerId = worker.user_id || worker.id;
     if (!workerId) {
-      this.messageService.add({ severity: 'error', summary: 'Error', detail: 'Worker ID not found' });
+      this.messageService.add({ severity: 'error', summary: this.translateService.instant('toasts.error'), detail: this.translateService.instant('toasts.worker_id_not_found') });
       return;
     }
 
@@ -1111,8 +1116,8 @@ export class TawteenComponent implements OnInit, AfterViewInit, OnDestroy {
         if (!canView) {
           this.messageService.add({ 
             severity: 'warn', 
-            summary: 'Subscription Required', 
-            detail: 'You are not subscribed to a higher plan. Please upgrade your subscription to access this feature.',
+            summary: this.translateService.instant('toasts.subscription_required'), 
+            detail: this.translateService.instant('toasts.subscription_required_detail'),
             life: 5000 
           });
           return;
@@ -1121,7 +1126,7 @@ export class TawteenComponent implements OnInit, AfterViewInit, OnDestroy {
         this.navigateToProfile(worker);
       },
       error: () => {
-        this.messageService.add({ severity: 'error', summary: 'Error', detail: 'Failed to check permissions' });
+        this.messageService.add({ severity: 'error', summary: this.translateService.instant('toasts.error'), detail: this.translateService.instant('toasts.failed_check_permissions') });
       }
     });
   }
@@ -1131,9 +1136,10 @@ export class TawteenComponent implements OnInit, AfterViewInit, OnDestroy {
     // The backend route expects a profile ID, not a user ID
     const profileId = worker.id;
     if (profileId) {
-      this.router.navigate(['/company/allcvs/view', profileId]);
+      const route = this.languageService.getRouteWithLanguage(`/company/allcvs/view/${profileId}`);
+      this.router.navigate([route]);
     } else {
-      this.messageService.add({ severity: 'error', summary: 'Error', detail: 'Worker profile ID not available' });
+      this.messageService.add({ severity: 'error', summary: this.translateService.instant('common.error'), detail: this.translateService.instant('common.error') });
     }
   }
 
@@ -1255,7 +1261,7 @@ export class TawteenComponent implements OnInit, AfterViewInit, OnDestroy {
     if (formValue.skills) {
       filters.push({
         key: 'skills',
-        label: 'Skills',
+        label: this.translateService.instant('tawteen.filter_label_skills'),
         value: formValue.skills
       });
     }
@@ -1263,7 +1269,7 @@ export class TawteenComponent implements OnInit, AfterViewInit, OnDestroy {
     if (formValue.location) {
       filters.push({
         key: 'location',
-        label: 'Location',
+        label: this.translateService.instant('tawteen.filter_label_location'),
         value: formValue.location
       });
     }
@@ -1273,7 +1279,7 @@ export class TawteenComponent implements OnInit, AfterViewInit, OnDestroy {
     if (formValue.profession) {
       filters.push({
         key: 'profession',
-        label: 'Profession',
+        label: this.translateService.instant('tawteen.filter_label_profession'),
         value: formValue.profession
       });
     }
@@ -1283,15 +1289,15 @@ export class TawteenComponent implements OnInit, AfterViewInit, OnDestroy {
       const maxExp = formValue.max_experience || '∞';
       filters.push({
         key: 'experience',
-        label: 'Experience',
-        value: `${minExp}-${maxExp} years`
+        label: this.translateService.instant('tawteen.filter_label_experience'),
+        value: `${minExp}-${maxExp} ${this.translateService.instant('tawteen.worker_years')}`
       });
     }
 
     if (formValue.education) {
       filters.push({
         key: 'education',
-        label: 'Education',
+        label: this.translateService.instant('tawteen.filter_label_education'),
         value: formValue.education
       });
     }

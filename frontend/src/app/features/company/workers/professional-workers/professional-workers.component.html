@@ -7,31 +7,31 @@
       <!-- Modern Section Header -->
       <div class="section-header text-center mb-16">
         <div class="section-badge">
-          <span class="badge-text">Skilled Professionals</span>
+          <span class="badge-text">{{ 'professionals.badge_text' | translate }}</span>
         </div>
         <h2 class="section-title">
-          Meet Our <span class="gradient-text">Skilled Professionals</span>
+          {{ 'professionals.section_title_1' | translate }} <span class="gradient-text">{{ 'professionals.section_title_2' | translate }}</span>
         </h2>
-        <p class="section-subtitle">Discover highly qualified professionals with specialized expertise, ready to contribute their skills and experience to your organization's success</p>
+        <p class="section-subtitle">{{ 'professionals.section_subtitle' | translate }}</p>
         
         <!-- Professional Statistics -->
         <div class="professional-stats" *ngIf="!isLoading() && !error()">
           <div class="stats-grid">
             <div class="stat-item">
               <div class="stat-number">{{ totalWorkers() }}</div>
-              <div class="stat-label">Skilled Professionals</div>
+              <div class="stat-label">{{ 'professionals.stat_professionals' | translate }}</div>
             </div>
             <div class="stat-item">
               <div class="stat-number">{{ getUniqueProfessions() }}</div>
-              <div class="stat-label">Specializations</div>
+              <div class="stat-label">{{ 'professionals.stat_specializations' | translate }}</div>
             </div>
             <div class="stat-item">
               <div class="stat-number">{{ getAverageExperience() }}+</div>
-              <div class="stat-label">Avg. Experience (Years)</div>
+              <div class="stat-label">{{ 'professionals.stat_avg_experience' | translate }}</div>
             </div>
             <div class="stat-item">
               <div class="stat-number">{{ getCountriesCount() }}</div>
-              <div class="stat-label">Countries Represented</div>
+              <div class="stat-label">{{ 'professionals.stat_countries' | translate }}</div>
             </div>
           </div>
         </div>
@@ -45,7 +45,7 @@
             <div class="filter-card-header">
               <div class="filter-header-content">
                 <i class="pi pi-filter filter-icon"></i>
-                <h3 class="filter-title">Search Skilled Professionals</h3>
+                <h3 class="filter-title">{{ 'tawteen.filter_title' | translate }}</h3>
               </div>
               <button 
                 type="button"

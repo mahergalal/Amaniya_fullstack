@@ -8,13 +8,13 @@
         <div class="greeting-section mb-8">
           <div class="greeting-badge inline-flex items-center gap-2 bg-aman-accent text-white px-6 py-3 rounded-full font-semibold mb-6">
             <i class="pi pi-star-fill"></i>
-            <span>Welcome back!</span>
+            <span>{{ 'company_dashboard.welcome_back' | translate }}</span>
           </div>
           <h1 class="welcome-title text-4xl md:text-5xl font-bold mb-4">
             {{ getGreeting() }}, <span class="text-aman-accent">{{ getCompanyName() }}</span>!
           </h1>
           <p class="welcome-subtitle text-xl max-w-2xl mx-auto">
-            Here's your hiring dashboard overview. Manage your recruitment process efficiently with our powerful tools.
+            {{ 'company_dashboard.welcome_subtitle' | translate }}
           </p>
         </div>
         
@@ -26,10 +26,10 @@
             </div>
             <div class="stat-content">
               <div class="stat-number text-3xl font-bold text-gray-900 mb-1">{{ totalJobs() }}</div>
-              <div class="stat-label text-gray-600 mb-2">Total Jobs</div>
+              <div class="stat-label text-gray-600 mb-2">{{ 'company_dashboard.stat_total_jobs' | translate }}</div>
               <div class="stat-change" [class.positive]="jobsChangePercent() >= 0" [class.negative]="jobsChangePercent() < 0" class="flex items-center text-sm" [class.text-green-600]="jobsChangePercent() >= 0" [class.text-red-600]="jobsChangePercent() < 0">
                 <i [class.pi-arrow-up]="jobsChangePercent() >= 0" [class.pi-arrow-down]="jobsChangePercent() < 0" class="mr-1"></i>
-                <span>{{ jobsChangePercent() >= 0 ? '+' : '' }}{{ jobsChangePercent() }}% this month</span>
+                <span>{{ jobsChangePercent() >= 0 ? '+' : '' }}{{ jobsChangePercent() }}% {{ 'company_dashboard.stat_change_this_month' | translate }}</span>
               </div>
             </div>
           </div>
@@ -40,10 +40,10 @@
             </div>
             <div class="stat-content">
               <div class="stat-number text-3xl font-bold text-gray-900 mb-1">{{ totalApplications() }}</div>
-              <div class="stat-label text-gray-600 mb-2">Applications</div>
+              <div class="stat-label text-gray-600 mb-2">{{ 'company_dashboard.stat_applications' | translate }}</div>
               <div class="stat-change" [class.positive]="applicationsChangePercent() >= 0" [class.negative]="applicationsChangePercent() < 0" class="flex items-center text-sm" [class.text-green-600]="applicationsChangePercent() >= 0" [class.text-red-600]="applicationsChangePercent() < 0">
                 <i [class.pi-arrow-up]="applicationsChangePercent() >= 0" [class.pi-arrow-down]="applicationsChangePercent() < 0" class="mr-1"></i>
-                <span>{{ applicationsChangePercent() >= 0 ? '+' : '' }}{{ applicationsChangePercent() }}% this week</span>
+                <span>{{ applicationsChangePercent() >= 0 ? '+' : '' }}{{ applicationsChangePercent() }}% {{ 'company_dashboard.stat_change_this_week' | translate }}</span>
               </div>
             </div>
           </div>
@@ -54,10 +54,10 @@
             </div>
             <div class="stat-content">
               <div class="stat-number text-3xl font-bold text-gray-900 mb-1">{{ pendingApplications() }}</div>
-              <div class="stat-label text-gray-600 mb-2">Pending Review</div>
+              <div class="stat-label text-gray-600 mb-2">{{ 'company_dashboard.stat_pending_review' | translate }}</div>
               <div class="stat-change warning flex items-center text-sm text-yellow-600">
                 <i class="pi pi-exclamation-triangle mr-1"></i>
-                <span>Requires attention</span>
+                <span>{{ 'company_dashboard.stat_requires_attention' | translate }}</span>
               </div>
             </div>
           </div>
@@ -68,7 +68,7 @@
             </div>
             <div class="stat-content">
               <div class="stat-number text-3xl font-bold text-gray-900 mb-1">{{ successRate() }}%</div>
-              <div class="stat-label text-gray-600 mb-2">Success Rate</div>
+              <div class="stat-label text-gray-600 mb-2">{{ 'company_dashboard.stat_success_rate' | translate }}</div>
               <div class="stat-change positive flex items-center text-sm text-green-600">
                 <i class="pi pi-check-circle mr-1"></i>
                 <span>{{ successRatePerformance() }}</span>
@@ -84,13 +84,13 @@
   <section class="quick-actions-section py-16">
     <div class="container mx-auto px-4">
       <div class="section-header text-center mb-12">
-        <h2 class="section-title text-4xl font-bold text-gray-900 mb-4">Quick Actions</h2>
-        <p class="section-subtitle text-xl text-gray-600 max-w-2xl mx-auto">Everything you need to manage your hiring process</p>
+        <h2 class="section-title text-4xl font-bold text-gray-900 mb-4">{{ 'company_dashboard.quick_actions_title' | translate }}</h2>
+        <p class="section-subtitle text-xl text-gray-600 max-w-2xl mx-auto">{{ 'company_dashboard.quick_actions_subtitle' | translate }}</p>
       </div>
       
       <div class="quick-actions-grid grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 max-w-6xl mx-auto">
         <div 
-          *ngFor="let action of quickActions" 
+          *ngFor="let action of quickActions()" 
           class="action-card bg-white rounded-xl shadow-lg p-6 border border-gray-200 hover:shadow-xl hover:border-gray-300 transition-all duration-300 cursor-pointer group"
           (click)="navigateTo(action.route)">
           <div class="action-content flex items-start gap-4">
@@ -124,10 +124,10 @@
             <div class="card-header flex items-center justify-between p-6 border-b border-gray-100">
               <h3 class="card-title flex items-center gap-3 text-xl font-semibold text-gray-900">
                 <i class="pi pi-briefcase text-gray-600"></i>
-                Recent Job Postings
+                {{ 'company_dashboard.recent_jobs_title' | translate }}
               </h3>
-              <a routerLink="/company/jobs" class="view-all-link flex items-center gap-2 text-red-600 hover:text-red-700 font-medium transition-colors duration-300">
-                View All <i class="pi pi-arrow-right"></i>
+              <a [routerLink]="languageService.getRouteWithLanguage('/company/jobs')" class="view-all-link flex items-center gap-2 text-red-600 hover:text-red-700 font-medium transition-colors duration-300">
+                {{ 'company_dashboard.recent_jobs_view_all' | translate }} <i class="pi pi-arrow-right"></i>
               </a>
             </div>
             <div class="card-content p-6">
@@ -161,9 +161,9 @@
                 </div>
                 <div *ngIf="recentJobs().length === 0" class="text-center py-12 text-gray-500">
                   <i class="pi pi-briefcase text-5xl text-gray-300 mb-4 block"></i>
-                  <p class="text-lg font-medium mb-4">No jobs posted yet</p>
-                  <button pButton type="button" class="text-white px-6 py-3 rounded-lg font-semibold transition-all duration-300" routerLink="/company/jobs">
-                    Post Your First Job
+                  <p class="text-lg font-medium mb-4">{{ 'company_dashboard.recent_jobs_no_jobs' | translate }}</p>
+                  <button pButton type="button" class="text-white px-6 py-3 rounded-lg font-semibold transition-all duration-300" [routerLink]="languageService.getRouteWithLanguage('/company/jobs')">
+                    {{ 'company_dashboard.recent_jobs_post_first' | translate }}
                   </button>
                 </div>
               </div>
@@ -175,10 +175,10 @@
             <div class="card-header flex items-center justify-between p-6 border-b border-gray-100">
               <h3 class="card-title flex items-center gap-3 text-xl font-semibold text-gray-900">
                 <i class="pi pi-users text-gray-600"></i>
-                Recent Applications
+                {{ 'company_dashboard.recent_applications_title' | translate }}
               </h3>
-              <a routerLink="/company/applications" class="view-all-link flex items-center gap-2 text-red-600 hover:text-red-700 font-medium transition-colors duration-300">
-                View All <i class="pi pi-arrow-right"></i>
+              <a [routerLink]="languageService.getRouteWithLanguage('/company/applications')" class="view-all-link flex items-center gap-2 text-red-600 hover:text-red-700 font-medium transition-colors duration-300">
+                {{ 'company_dashboard.recent_applications_view_all' | translate }} <i class="pi pi-arrow-right"></i>
               </a>
             </div>
             <div class="card-content p-6">
@@ -199,7 +199,7 @@
                     <p class="applicant-position">{{ application.job?.title }}</p>
                     <p class="application-date">
                       <i class="pi pi-calendar"></i>
-                      Applied {{ application.created_at | date:'MMM d' }}
+                      {{ 'company_dashboard.recent_applications_applied' | translate }} {{ application.created_at | date:'MMM d' }}
                     </p>
                   </div>
                   <div class="application-status">
@@ -211,7 +211,7 @@
                 </div>
                 <div *ngIf="recentApplications().length === 0" class="text-center py-12 text-gray-500">
                   <i class="pi pi-users text-5xl text-gray-300 mb-4 block"></i>
-                  <p class="text-lg font-medium">No applications yet</p>
+                  <p class="text-lg font-medium">{{ 'company_dashboard.recent_applications_no_applications' | translate }}</p>
                 </div>
               </div>
             </div>
@@ -225,7 +225,7 @@
             <div class="card-header flex items-center justify-between p-6 border-b border-gray-100">
               <h3 class="card-title flex items-center gap-3 text-xl font-semibold text-gray-900">
                 <i class="pi pi-chart-line text-gray-600"></i>
-                Application Trends
+                {{ 'company_dashboard.analytics_trends_title' | translate }}
               </h3>
             </div>
             <div class="card-content p-6">
@@ -245,35 +245,35 @@
             <div class="flex items-center justify-between p-6 border-b border-gray-100">
               <h3 class="flex items-center gap-3 text-xl font-semibold text-gray-900">
                 <i class="pi pi-chart-pie text-gray-600"></i>
-                Hiring Funnel
+                {{ 'company_dashboard.hiring_funnel_title' | translate }}
               </h3>
             </div>
             <div class="p-6">
               <div class="space-y-6">
                 <div class="flex flex-col gap-2">
                   <div class="flex justify-between items-center">
-                    <span class="text-sm font-semibold text-gray-600">Job Views</span>
+                    <span class="text-sm font-semibold text-gray-600">{{ 'company_dashboard.hiring_funnel_job_views' | translate }}</span>
                     <span class="text-lg font-bold text-gray-900">{{ formatNumber(jobViews()) }}</span>
                   </div>
                   <p-progressBar [value]="100" [showValue]="false" class="w-full"></p-progressBar>
                 </div>
                 <div class="flex flex-col gap-2">
                   <div class="flex justify-between items-center">
-                    <span class="text-sm font-semibold text-gray-600">Applications</span>
+                    <span class="text-sm font-semibold text-gray-600">{{ 'company_dashboard.hiring_funnel_applications' | translate }}</span>
                     <span class="text-lg font-bold text-gray-900">{{ totalApplications() }}</span>
                   </div>
                   <p-progressBar [value]="applicationsProgress()" [showValue]="false" class="w-full"></p-progressBar>
                 </div>
                 <div class="flex flex-col gap-2">
                   <div class="flex justify-between items-center">
-                    <span class="text-sm font-semibold text-gray-600">Interviews</span>
+                    <span class="text-sm font-semibold text-gray-600">{{ 'company_dashboard.hiring_funnel_interviews' | translate }}</span>
                     <span class="text-lg font-bold text-gray-900">{{ interviews() }}</span>
                   </div>
                   <p-progressBar [value]="interviewsProgress()" [showValue]="false" class="w-full"></p-progressBar>
                 </div>
                 <div class="flex flex-col gap-2">
                   <div class="flex justify-between items-center">
-                    <span class="text-sm font-semibold text-gray-600">Hires</span>
+                    <span class="text-sm font-semibold text-gray-600">{{ 'company_dashboard.hiring_funnel_hires' | translate }}</span>
                     <span class="text-lg font-bold text-gray-900">{{ hires() }}</span>
                   </div>
                   <p-progressBar [value]="hiresProgress()" [showValue]="false" class="w-full"></p-progressBar>
@@ -290,12 +290,12 @@
   <section class="py-16">
     <div class="container mx-auto px-4">
       <div class="text-center mb-12">
-        <h2 class="text-4xl font-bold text-gray-900 mb-4">Platform Features</h2>
-        <p class="text-xl text-gray-600 max-w-2xl mx-auto">Powerful tools to enhance your recruitment process</p>
+        <h2 class="text-4xl font-bold text-gray-900 mb-4">{{ 'company_dashboard.features_title' | translate }}</h2>
+        <p class="text-xl text-gray-600 max-w-2xl mx-auto">{{ 'company_dashboard.features_subtitle' | translate }}</p>
       </div>
       
       <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 max-w-6xl mx-auto">
-        <div *ngFor="let feature of featureCards" class="feature-card">
+        <div *ngFor="let feature of featureCards()" class="feature-card">
           <div class="w-16 h-16 rounded-xl flex items-center justify-center mb-4">
             <i [class]="feature.icon + ' text-white text-2xl'"></i>
           </div>
@@ -308,7 +308,7 @@
                 <span>{{ item }}</span>
               </li>
             </ul>
-            <button pButton type="button" class="w-full text-white px-4 py-2 rounded-lg font-semibold transition-all duration-300 flex items-center justify-center gap-2" [routerLink]="feature.actionRoute">
+            <button pButton type="button" class="w-full text-white px-4 py-2 rounded-lg font-semibold transition-all duration-300 flex items-center justify-center gap-2" [routerLink]="languageService.getRouteWithLanguage(feature.actionRoute)">
               {{ feature.actionText }}
               <i class="pi pi-arrow-right"></i>
             </button>
@@ -322,12 +322,12 @@
   <section class="py-16">
     <div class="container mx-auto px-4">
       <div class="text-center mb-12">
-        <h2 class="text-4xl font-bold text-gray-900 mb-4">Learning & Training</h2>
-        <p class="text-xl text-gray-600 max-w-2xl mx-auto">Resources to help you maximize your hiring success</p>
+        <h2 class="text-4xl font-bold text-gray-900 mb-4">{{ 'company_dashboard.learning_title' | translate }}</h2>
+        <p class="text-xl text-gray-600 max-w-2xl mx-auto">{{ 'company_dashboard.learning_subtitle' | translate }}</p>
       </div>
       
       <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 max-w-6xl mx-auto">
-        <div *ngFor="let resource of learningResources" class="bg-white rounded-xl shadow-lg p-6 border border-gray-200 hover:shadow-xl hover:border-red-400 transition-all duration-300 cursor-pointer flex items-center gap-4 hover:translate-y-[-4px]">
+        <div *ngFor="let resource of learningResources()" class="bg-white rounded-xl shadow-lg p-6 border border-gray-200 hover:shadow-xl hover:border-red-400 transition-all duration-300 cursor-pointer flex items-center gap-4 hover:translate-y-[-4px]">
           <div class="w-12 h-12 rounded-xl flex items-center justify-center flex-shrink-0" style="background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);">
             <i [class]="resource.icon + ' text-white text-xl'"></i>
           </div>

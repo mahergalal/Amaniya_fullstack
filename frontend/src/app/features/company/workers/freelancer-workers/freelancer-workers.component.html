@@ -7,31 +7,31 @@
       <!-- Modern Section Header -->
       <div class="section-header text-center mb-16">
         <div class="section-badge">
-          <span class="badge-text">Freelancer Professionals</span>
+          <span class="badge-text">{{ 'freelancers.badge_text' | translate }}</span>
         </div>
         <h2 class="section-title">
-          Meet Our <span class="gradient-text">Freelancer Talent</span>
+          {{ 'freelancers.section_title_1' | translate }} <span class="gradient-text">{{ 'freelancers.section_title_2' | translate }}</span>
         </h2>
-        <p class="section-subtitle">Discover independent professionals with specialized skills, ready to contribute their expertise to your projects and deliver exceptional results</p>
+        <p class="section-subtitle">{{ 'freelancers.section_subtitle' | translate }}</p>
         
         <!-- Freelancer Statistics -->
         <div class="freelancer-stats" *ngIf="!isLoading() && !error()">
           <div class="stats-grid">
             <div class="stat-item">
               <div class="stat-number">{{ totalWorkers() }}</div>
-              <div class="stat-label">Freelancers Available</div>
+              <div class="stat-label">{{ 'freelancers.stat_freelancers' | translate }}</div>
             </div>
             <div class="stat-item">
               <div class="stat-number">{{ getUniqueProfessions() }}</div>
-              <div class="stat-label">Specializations</div>
+              <div class="stat-label">{{ 'freelancers.stat_specializations' | translate }}</div>
             </div>
             <div class="stat-item">
               <div class="stat-number">{{ getAverageExperience() }}+</div>
-              <div class="stat-label">Avg. Experience (Years)</div>
+              <div class="stat-label">{{ 'freelancers.stat_avg_experience' | translate }}</div>
             </div>
             <div class="stat-item">
               <div class="stat-number">{{ getCountriesCount() }}</div>
-              <div class="stat-label">Countries Represented</div>
+              <div class="stat-label">{{ 'freelancers.stat_countries' | translate }}</div>
             </div>
           </div>
         </div>
@@ -45,7 +45,7 @@
             <div class="filter-card-header">
               <div class="filter-header-content">
                 <i class="pi pi-filter filter-icon"></i>
-                <h3 class="filter-title">Search Freelancers</h3>
+                <h3 class="filter-title">{{ 'tawteen.filter_title' | translate }}</h3>
               </div>
               <button 
                 type="button"

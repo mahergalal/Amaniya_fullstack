@@ -1,4 +1,4 @@
-import { Component, OnInit, inject, signal } from '@angular/core';
+import { Component, OnInit, inject, signal, computed } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterModule, Router } from '@angular/router';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
@@ -11,6 +11,7 @@ import { InputTextModule } from 'primeng/inputtext';
 import { DropdownModule } from 'primeng/dropdown';
 import { ToastModule } from 'primeng/toast';
 import { MessageService } from 'primeng/api';
+import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { HeaderComponent } from '../../../shared/components/header/header.component';
 import { CompanyHeaderComponent } from '../../../shared/components/company-header/company-header.component';
 import { FooterComponent } from '../../../shared/components/footer/footer.component';
@@ -20,6 +21,7 @@ import { SubscriptionRequestService } from '../../../core/services/subscription-
 import { AuthService } from '../../../core/services/auth.service';
 import { CompanyService } from '../../../core/services/company.service';
 import { EnumService, EnumOption } from '../../../core/services/enum.service';
+import { LanguageService } from '../../../core/services/language.service';
 import { CompanySubscriptionPlan, CreateCompanySubscriptionRequest } from '../../../core/models/company-subscription.model';
 
 interface PaymentMethod {
@@ -44,6 +46,7 @@ interface PaymentMethod {
     InputTextModule,
     DropdownModule,
     ToastModule,
+    TranslateModule,
     HeaderComponent,
     CompanyHeaderComponent,
     FooterComponent,
@@ -62,6 +65,8 @@ export class CompanyProductsComponent implements OnInit {
   private messageService = inject(MessageService);
   private router = inject(Router);
   private fb = inject(FormBuilder);
+  private translateService = inject(TranslateService);
+  public languageService = inject(LanguageService);
 
   // Signals
   plans = signal<CompanySubscriptionPlan[]>([]);
@@ -91,21 +96,21 @@ export class CompanyProductsComponent implements OnInit {
   // Payment Form
   paymentForm: FormGroup;
   
-  // Payment methods
-  paymentMethods: PaymentMethod[] = [
+  // Payment methods - computed for dynamic translation
+  paymentMethods = computed<PaymentMethod[]>(() => [
     // {
     //   id: 'paypal',
-    //   name: 'PayPal',
+    //   name: this.translateService.instant('company_products.payment_method_paypal_name'),
     //   icon: 'pi pi-paypal',
-    //   description: 'Pay securely with PayPal'
+    //   description: this.translateService.instant('company_products.payment_method_paypal_desc')
     // },
     {
       id: 'stripe',
-      name: 'Credit/Debit Card',
+      name: this.translateService.instant('company_products.payment_method_card_name'),
       icon: 'pi pi-credit-card',
-      description: 'Pay with Visa, MasterCard, or other cards'
+      description: this.translateService.instant('company_products.payment_method_card_desc')
     }
-  ];
+  ]);
 
   constructor() {
     // Initialize request form
@@ -127,51 +132,51 @@ export class CompanyProductsComponent implements OnInit {
     });
   }
 
-  growthPlanItems = [
+  growthPlanItems = computed(() => [
     {
       icon: 'pi pi-target',
-      title: 'Target CV Collection',
-      description: '1,700–2,500 completed CVs in first 90 days',
+      title: this.translateService.instant('company_products.growth_target_cv_title'),
+      description: this.translateService.instant('company_products.growth_target_cv_desc'),
     },
     {
       icon: 'pi pi-percentage',
-      title: 'Launch Offer',
-      description: '50% discount for first 2 months',
+      title: this.translateService.instant('company_products.growth_launch_offer_title'),
+      description: this.translateService.instant('company_products.growth_launch_offer_desc'),
     },
     {
       icon: 'pi pi-upload',
-      title: 'Free CV Upload',
-      description: 'Free CV upload for the first 1,000 users',
+      title: this.translateService.instant('company_products.growth_free_cv_title'),
+      description: this.translateService.instant('company_products.growth_free_cv_desc'),
     },
     {
       icon: 'pi pi-users',
-      title: 'Partnerships',
-      description: 'Universities and training centers',
+      title: this.translateService.instant('company_products.growth_partnerships_title'),
+      description: this.translateService.instant('company_products.growth_partnerships_desc'),
     },
     {
       icon: 'pi pi-gift',
-      title: 'Referral System',
-      description: 'Invite a friend = free upgrade',
+      title: this.translateService.instant('company_products.growth_referral_title'),
+      description: this.translateService.instant('company_products.growth_referral_desc'),
     },
-  ];
+  ]);
 
-  recommendations = [
+  recommendations = computed(() => [
     {
       icon: 'pi pi-chart-line',
-      title: 'Strong Balance',
-      description: 'Perfect balance between market attraction and operational sustainability',
+      title: this.translateService.instant('company_products.recommendation_balance_title'),
+      description: this.translateService.instant('company_products.recommendation_balance_desc'),
     },
     {
       icon: 'pi pi-arrow-up',
-      title: 'Growth Strategy',
-      description: 'Price increase by 20% once platform reaches 10,000 CVs and 50 paying clients',
+      title: this.translateService.instant('company_products.recommendation_growth_title'),
+      description: this.translateService.instant('company_products.recommendation_growth_desc'),
     },
     {
       icon: 'pi pi-check-circle',
-      title: 'Market Ready',
-      description: "Strategic readiness for Amaniya Workers' market entry and early-stage scaling",
+      title: this.translateService.instant('company_products.recommendation_market_title'),
+      description: this.translateService.instant('company_products.recommendation_market_desc'),
     },
-  ];
+  ]);
 
   ngOnInit(): void {
     this.loadPlans();
@@ -380,11 +385,11 @@ export class CompanyProductsComponent implements OnInit {
 
   getPlanButtonLabel(plan: CompanySubscriptionPlan): string {
     if (this.isPlanActive(plan)) {
-      return 'Selected';
+      return this.translateService.instant('company_products.pricing_selected');
     } else if (this.hasPendingRequest(plan)) {
-      return 'Pending Review';
+      return this.translateService.instant('company_products.pricing_pending_review');
     }
-    return 'Select Plan';
+    return this.translateService.instant('company_products.pricing_select_plan');
   }
 
   getPlanButtonIcon(plan: CompanySubscriptionPlan): string {
@@ -413,8 +418,8 @@ export class CompanyProductsComponent implements OnInit {
     if (this.isPlanActive(plan)) {
       this.messageService.add({
         severity: 'info',
-        summary: 'Already Subscribed',
-        detail: `You are currently subscribed to the ${plan.name} plan. Your subscription is active.`,
+        summary: this.translateService.instant('company_products.toast_already_subscribed'),
+        detail: this.translateService.instant('company_products.toast_already_subscribed_detail', { plan: plan.name }),
         life: 5000,
       });
       return;
@@ -424,8 +429,8 @@ export class CompanyProductsComponent implements OnInit {
     if (this.hasPendingRequest(plan)) {
       this.messageService.add({
         severity: 'info',
-        summary: 'Request Already Submitted',
-        detail: `Your subscription request for the ${plan.name} plan has been submitted and is currently under review. Please wait for our team to respond. We'll contact you shortly!`,
+        summary: this.translateService.instant('company_products.toast_request_submitted'),
+        detail: this.translateService.instant('company_products.toast_request_submitted_detail', { plan: plan.name }),
         life: 7000,
         icon: 'pi pi-clock',
       });
@@ -451,12 +456,12 @@ export class CompanyProductsComponent implements OnInit {
     const plan = this.selectedPlanForPayment();
     if (!plan) {
       console.error('No plan selected for payment');
-      this.messageService.add({
-        severity: 'error',
-        summary: 'Error',
-        detail: 'No plan selected. Please try again.',
-        life: 5000,
-      });
+        this.messageService.add({
+          severity: 'error',
+          summary: this.translateService.instant('company_products.toast_error'),
+          detail: this.translateService.instant('company_products.toast_error'),
+          life: 5000,
+        });
       return;
     }
 
@@ -482,14 +487,14 @@ export class CompanyProductsComponent implements OnInit {
           this.paymentIntentId.set(response.data.payment_intent_id);
           console.log('Stripe payment intent created successfully');
         } else {
-          throw new Error(response?.message || 'Failed to create payment intent');
+          throw new Error(response?.message || this.translateService.instant('company_products.toast_payment_error'));
         }
       } catch (error: any) {
         console.error('Failed to create Stripe payment intent:', error);
         this.messageService.add({
           severity: 'error',
-          summary: 'Payment Error',
-          detail: error?.error?.message || error?.message || 'Failed to initialize payment. Please try again.',
+          summary: this.translateService.instant('company_products.toast_payment_failed'),
+          detail: error?.error?.message || error?.message || this.translateService.instant('company_products.toast_payment_error'),
           life: 5000,
         });
         // Close the payment form dialog if payment intent creation failed
@@ -544,29 +549,29 @@ export class CompanyProductsComponent implements OnInit {
       // Validate credit card fields
       if (!formValue.cardNumber || formValue.cardNumber.replace(/\s/g, '').length < 13) {
         isValid = false;
-        errorMessage = 'Please enter a valid card number';
+        errorMessage = this.translateService.instant('company_products.toast_invalid_card_number');
       } else if (!formValue.expiryDate || !/^(0[1-9]|1[0-2])\/\d{2}$/.test(formValue.expiryDate)) {
         isValid = false;
-        errorMessage = 'Please enter a valid expiry date (MM/YY)';
+        errorMessage = this.translateService.instant('company_products.toast_invalid_expiry');
       } else if (!formValue.cvv || formValue.cvv.length < 3) {
         isValid = false;
-        errorMessage = 'Please enter a valid CVV';
+        errorMessage = this.translateService.instant('company_products.toast_invalid_cvv');
       } else if (!formValue.cardholderName) {
         isValid = false;
-        errorMessage = 'Please enter the cardholder name';
+        errorMessage = this.translateService.instant('company_products.toast_cardholder_required');
       }
       
       // Check if Stripe client secret is available
       if (!this.stripeClientSecret() || !this.paymentIntentId()) {
         isValid = false;
-        errorMessage = 'Payment not initialized. Please try selecting the payment method again.';
+        errorMessage = this.translateService.instant('company_products.toast_payment_not_initialized');
       }
     }
 
     if (!isValid) {
       this.messageService.add({
         severity: 'warn',
-        summary: 'Validation Error',
+        summary: this.translateService.instant('company_products.toast_validation_error'),
         detail: errorMessage,
         life: 5000,
       });
@@ -580,8 +585,8 @@ export class CompanyProductsComponent implements OnInit {
       if (!user) {
         this.messageService.add({
           severity: 'error',
-          summary: 'Error',
-          detail: 'Please log in to continue',
+          summary: this.translateService.instant('company_products.toast_error'),
+          detail: this.translateService.instant('company_products.toast_login_required'),
           life: 5000,
         });
         return;
@@ -594,8 +599,8 @@ export class CompanyProductsComponent implements OnInit {
       if (!companyId) {
         this.messageService.add({
           severity: 'error',
-          summary: 'Error',
-          detail: 'Company not found. Please try again.',
+          summary: this.translateService.instant('company_products.toast_error'),
+          detail: this.translateService.instant('company_products.toast_company_not_found'),
           life: 5000,
         });
         return;
@@ -637,7 +642,7 @@ export class CompanyProductsComponent implements OnInit {
           // Show user-friendly error message
           this.messageService.add({
             severity: 'error',
-            summary: 'Payment Failed',
+            summary: this.translateService.instant('company_products.toast_payment_failed'),
             detail: errorMessage,
             life: 7000,
           });
@@ -648,8 +653,8 @@ export class CompanyProductsComponent implements OnInit {
 
       this.messageService.add({
         severity: 'success',
-        summary: 'Payment Successful',
-        detail: `Successfully subscribed to ${plan.name} plan! Your subscription is now active.`,
+        summary: this.translateService.instant('company_products.toast_payment_success'),
+        detail: this.translateService.instant('company_products.toast_payment_success_detail', { plan: plan.name }),
         life: 5000,
       });
 
@@ -661,10 +666,10 @@ export class CompanyProductsComponent implements OnInit {
     } catch (error: any) {
       console.error('Failed to process payment:', error);
       const errorMessage =
-        error?.error?.message || 'Payment could not be processed. Please try again.';
+        error?.error?.message || this.translateService.instant('company_products.toast_payment_error');
       this.messageService.add({
         severity: 'error',
-        summary: 'Payment Failed',
+        summary: this.translateService.instant('company_products.toast_payment_failed'),
         detail: errorMessage,
         life: 5000,
       });
@@ -744,8 +749,8 @@ export class CompanyProductsComponent implements OnInit {
     if (!companyId) {
       this.messageService.add({
         severity: 'error',
-        summary: 'Error',
-        detail: 'Company not found. Please try again.',
+        summary: this.translateService.instant('company_products.toast_error'),
+        detail: this.translateService.instant('company_products.toast_company_not_found'),
         life: 5000,
       });
       return;
@@ -764,8 +769,8 @@ export class CompanyProductsComponent implements OnInit {
 
       this.messageService.add({
         severity: 'success',
-        summary: 'Success',
-        detail: 'Subscription request submitted successfully! Our team will review it shortly.',
+        summary: this.translateService.instant('company_products.toast_request_success'),
+        detail: this.translateService.instant('company_products.toast_request_success_detail'),
         life: 5000,
       });
 
@@ -778,10 +783,10 @@ export class CompanyProductsComponent implements OnInit {
     } catch (error: any) {
       console.error('Failed to submit request:', error);
       const errorMessage =
-        error?.error?.message || 'Failed to submit subscription request. Please try again.';
+        error?.error?.message || this.translateService.instant('company_products.toast_error');
       this.messageService.add({
         severity: 'error',
-        summary: 'Error',
+        summary: this.translateService.instant('company_products.toast_error'),
         detail: errorMessage,
         life: 5000,
       });

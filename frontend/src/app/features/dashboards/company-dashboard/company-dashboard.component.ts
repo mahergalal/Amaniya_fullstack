@@ -1,4 +1,4 @@
-import { Component, OnInit, inject, signal } from '@angular/core';
+import { Component, OnInit, inject, signal, computed } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterModule, Router } from '@angular/router';
 import { FormsModule } from '@angular/forms';
@@ -14,12 +14,14 @@ import { AvatarModule } from 'primeng/avatar';
 import { BadgeModule } from 'primeng/badge';
 import { DividerModule } from 'primeng/divider';
 import { TabViewModule } from 'primeng/tabview';
+import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { HeaderComponent } from '../../../shared/components/header/header.component';
 import { FooterComponent } from '../../../shared/components/footer/footer.component';
 import { AuthService } from '../../../core/services/auth.service';
 import { JobService } from '../../../core/services/job.service';
 import { ApplicationService } from '../../../core/services/application.service';
 import { CompanyService } from '../../../core/services/company.service';
+import { LanguageService } from '../../../core/services/language.service';
 import { Job, Application } from '../../../core/models';
 
 @Component({
@@ -41,6 +43,7 @@ import { Job, Application } from '../../../core/models';
     BadgeModule,
     DividerModule,
     TabViewModule,
+    TranslateModule,
     HeaderComponent,
     FooterComponent,
   ],
@@ -53,6 +56,8 @@ export class CompanyDashboardComponent implements OnInit {
   private applicationService = inject(ApplicationService);
   private companyService = inject(CompanyService);
   private router = inject(Router);
+  private translateService = inject(TranslateService);
+  public languageService = inject(LanguageService);
 
   // Dashboard Data
   totalJobs = signal<number>(0);
@@ -82,121 +87,117 @@ export class CompanyDashboardComponent implements OnInit {
   jobPerformanceData: any;
   chartOptions: any;
 
-  // Quick Actions
-  quickActions = [
+  // Quick Actions - computed for dynamic translation
+  quickActions = computed(() => [
     {
-      title: 'Post New Job',
-      description: 'Create and publish a new job posting',
+      title: this.translateService.instant('company_dashboard.action_post_job'),
+      description: this.translateService.instant('company_dashboard.action_post_job_desc'),
       icon: 'pi pi-plus',
       color: 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)',
       route: '/company/jobs',
       badge: null,
     },
     {
-      title: 'Find Workers',
-      description: 'Browse through qualified worker profiles',
+      title: this.translateService.instant('company_dashboard.action_find_workers'),
+      description: this.translateService.instant('company_dashboard.action_find_workers_desc'),
       icon: 'pi pi-users',
       color: 'linear-gradient(135deg, #f093fb 0%, #f5576c 100%)',
       route: '/company/allcvs',
       badge: null,
     },
     {
-      title: 'Manage Applications',
-      description: 'Review and manage job applications',
+      title: this.translateService.instant('company_dashboard.action_manage_applications'),
+      description: this.translateService.instant('company_dashboard.action_manage_applications_desc'),
       icon: 'pi pi-users',
       color: 'linear-gradient(135deg, #4facfe 0%, #00f2fe 100%)',
       route: '/company/applications',
       badge: 'pending',
     },
     {
-      title: 'Company Profile',
-      description: 'Update your company information',
+      title: this.translateService.instant('company_dashboard.action_company_profile'),
+      description: this.translateService.instant('company_dashboard.action_company_profile_desc'),
       icon: 'pi pi-building',
       color: 'linear-gradient(135deg, #43e97b 0%, #38f9d7 100%)',
       route: '/company/profile',
       badge: null,
     },
-    /*{
-      title: 'Analytics Dashboard',
-      description: 'View detailed hiring analytics',
-      icon: 'pi pi-chart-line',
-      color: 'linear-gradient(135deg, #fa709a 0%, #fee140 100%)',
-      route: '/company/analytics',
-      badge: null,
-    },*/
     {
-      title: 'Subscription Plans',
-      description: 'View and manage subscription plans',
+      title: this.translateService.instant('company_dashboard.action_subscription_plans'),
+      description: this.translateService.instant('company_dashboard.action_subscription_plans_desc'),
       icon: 'pi pi-shopping-cart',
       color: 'linear-gradient(135deg, #fa709a 0%, #fee140 100%)',
       route: '/company/products',
       badge: null,
     },
-  ];
+  ]);
 
-  // Feature Cards
-  featureCards = [
+  // Feature Cards - computed for dynamic translation
+  featureCards = computed(() => [
     {
-      title: 'AI-Powered Matching',
-      description:
-        'Our advanced AI algorithm matches the best candidates to your job requirements automatically.',
+      title: this.translateService.instant('company_dashboard.feature_ai_title'),
+      description: this.translateService.instant('company_dashboard.feature_ai_desc'),
       icon: 'pi pi-cog',
       features: [
-        'Smart candidate scoring',
-        'Skill-based matching',
-        'Cultural fit analysis',
-        'Automated shortlisting',
+        this.translateService.instant('company_dashboard.feature_ai_1'),
+        this.translateService.instant('company_dashboard.feature_ai_2'),
+        this.translateService.instant('company_dashboard.feature_ai_3'),
+        this.translateService.instant('company_dashboard.feature_ai_4'),
       ],
-      actionText: 'Learn More',
+      actionText: this.translateService.instant('company_dashboard.feature_ai_action'),
       actionRoute: '/company/features/ai-matching',
     },
     {
-      title: 'Global Talent Pool',
-      description: 'Access millions of qualified professionals from around the world.',
+      title: this.translateService.instant('company_dashboard.feature_talent_title'),
+      description: this.translateService.instant('company_dashboard.feature_talent_desc'),
       icon: 'pi pi-globe',
       features: [
-        '6M+ active candidates',
-        '160+ nationalities',
-        'Remote work options',
-        'International expertise',
+        this.translateService.instant('company_dashboard.feature_talent_1'),
+        this.translateService.instant('company_dashboard.feature_talent_2'),
+        this.translateService.instant('company_dashboard.feature_talent_3'),
+        this.translateService.instant('company_dashboard.feature_talent_4'),
       ],
-      actionText: 'Explore Talent',
+      actionText: this.translateService.instant('company_dashboard.feature_talent_action'),
       actionRoute: '/company/talent-pool',
     },
     {
-      title: 'Advanced Analytics',
-      description: 'Get insights into your hiring performance with detailed analytics and reports.',
+      title: this.translateService.instant('company_dashboard.feature_analytics_title'),
+      description: this.translateService.instant('company_dashboard.feature_analytics_desc'),
       icon: 'pi pi-chart-bar',
-      features: ['Hiring metrics', 'Time-to-hire tracking', 'Source effectiveness', 'ROI analysis'],
-      actionText: 'View Reports',
+      features: [
+        this.translateService.instant('company_dashboard.feature_analytics_1'),
+        this.translateService.instant('company_dashboard.feature_analytics_2'),
+        this.translateService.instant('company_dashboard.feature_analytics_3'),
+        this.translateService.instant('company_dashboard.feature_analytics_4'),
+      ],
+      actionText: this.translateService.instant('company_dashboard.feature_analytics_action'),
       actionRoute: '/company/analytics',
     },
-  ];
+  ]);
 
-  // Learning Resources
-  learningResources = [
+  // Learning Resources - computed for dynamic translation
+  learningResources = computed(() => [
     {
-      title: 'Hiring Best Practices',
-      description: 'Learn how to optimize your recruitment process',
+      title: this.translateService.instant('company_dashboard.learning_best_practices_title'),
+      description: this.translateService.instant('company_dashboard.learning_best_practices_desc'),
       icon: 'pi pi-play-circle',
       duration: '15 min',
       type: 'video',
     },
     {
-      title: 'Interview Techniques',
-      description: 'Master the art of conducting effective interviews',
+      title: this.translateService.instant('company_dashboard.learning_interview_title'),
+      description: this.translateService.instant('company_dashboard.learning_interview_desc'),
       icon: 'pi pi-file',
       duration: '10 min',
       type: 'guide',
     },
     {
-      title: 'Salary Benchmarking',
-      description: 'Understand market rates for different positions',
+      title: this.translateService.instant('company_dashboard.learning_salary_title'),
+      description: this.translateService.instant('company_dashboard.learning_salary_desc'),
       icon: 'pi pi-chart-pie',
       duration: '5 min',
       type: 'tool',
     },
-  ];
+  ]);
 
   ngOnInit(): void {
     this.loadDashboardData();
@@ -219,7 +220,13 @@ export class CompanyDashboardComponent implements OnInit {
           this.jobsChangePercent.set(stats.jobs_change_percent || 0);
           this.applicationsChangePercent.set(stats.applications_change_percent || 0);
           this.successRate.set(stats.success_rate || 0);
-          this.successRatePerformance.set(stats.success_rate_performance || 'Needs improvement');
+          // Set success rate performance from API or use default translated value
+          const performance = stats.success_rate_performance || 'Needs improvement';
+          this.successRatePerformance.set(
+            performance === 'Needs improvement' 
+              ? this.translateService.instant('company_dashboard.performance_needs_improvement')
+              : performance
+          );
 
           // Hiring Funnel
           if (stats.hiring_funnel) {
@@ -411,9 +418,9 @@ export class CompanyDashboardComponent implements OnInit {
 
   getGreeting(): string {
     const hour = new Date().getHours();
-    if (hour < 12) return 'Good Morning';
-    if (hour < 18) return 'Good Afternoon';
-    return 'Good Evening';
+    if (hour < 12) return this.translateService.instant('company_dashboard.greeting_morning');
+    if (hour < 18) return this.translateService.instant('company_dashboard.greeting_afternoon');
+    return this.translateService.instant('company_dashboard.greeting_evening');
   }
 
   getCurrentUser(): any {
@@ -427,8 +434,9 @@ export class CompanyDashboardComponent implements OnInit {
 
   navigateTo(route: string): void {
     console.log('CompanyDashboardComponent: Navigating to route:', route);
+    const routeWithLanguage = this.languageService.getRouteWithLanguage(route);
     this.router
-      .navigate([route])
+      .navigate([routeWithLanguage])
       .then((success) => {
         console.log('CompanyDashboardComponent: Navigation result:', success);
       })
@@ -460,6 +468,7 @@ export class CompanyDashboardComponent implements OnInit {
   }
 
   onJobClick(job: Job): void {
-    this.router.navigate(['/company/jobs/view', job.id]);
+    const route = this.languageService.getRouteWithLanguage(`/company/jobs/view/${job.id}`);
+    this.router.navigate([route]);
   }
 }

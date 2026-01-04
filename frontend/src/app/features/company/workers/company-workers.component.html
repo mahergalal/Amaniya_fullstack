@@ -107,7 +107,7 @@
                   <i class="pi pi-users"></i>
                 </div>
                 <p-dropdown 
-                  [options]="workerTypes" 
+                  [options]="workerTypes()" 
                   optionLabel="label" 
                   optionValue="value"
                   placeholder="All Worker Types"
@@ -149,7 +149,7 @@
                   <i class="pi pi-tags"></i>
                 </div>
                 <p-dropdown 
-                  [options]="jobCategories" 
+                  [options]="jobCategories()" 
                   optionLabel="label" 
                   optionValue="value"
                   placeholder="All Categories"
@@ -232,10 +232,10 @@
       <!-- Modern Section Header -->
       <div class="section-header text-center mb-16">
         <div class="section-badge">
-          <span class="badge-text">All CVs</span>
+          <span class="badge-text">{{ 'company_workers.hero_title_3' | translate }}</span>
         </div>
-        <h2 class="section-title">All <span class="gradient-text">CVs</span></h2>
-        <p class="section-subtitle">Browse through all candidate profiles and CVs</p>
+        <h2 class="section-title">{{ 'company_workers.hero_title_1' | translate }} <span class="gradient-text">{{ 'company_workers.hero_title_2' | translate }}</span></h2>
+        <p class="section-subtitle">{{ 'company_workers.hero_subtitle' | translate }}</p>
       </div>
 
       <!-- Professional Filter Card Layout -->
@@ -246,7 +246,7 @@
             <div class="filter-card-header">
               <div class="filter-header-content">
                 <i class="pi pi-filter filter-icon"></i>
-                <h3 class="filter-title">Search Workers</h3>
+                <h3 class="filter-title">{{ 'company_workers.filter_title' | translate }}</h3>
               </div>
               <button
                 type="button"
@@ -265,7 +265,7 @@
                   <div class="filter-label-header">
                     <label class="filter-label">
                       <i class="pi pi-search"></i>
-                      Keywords
+                      {{ 'tawteen.filter_keywords' | translate }}
                     </label>
                     <div class="boolean-toggle-wrapper">
                       <p-inputSwitch
@@ -273,11 +273,11 @@
                         (ngModelChange)="onSearch()"
                         [ngModelOptions]="{ standalone: true }"
                         class="boolean-switch"
-                        pTooltip="Enable boolean search with AND/&, OR/||, NOT/! operators and parentheses"
+                        [pTooltip]="'tawteen.filter_boolean_placeholder' | translate"
                         tooltipPosition="top"
                       ></p-inputSwitch>
                       <span class="boolean-label" [class.active]="booleanSearch()">
-                        Boolean {{ booleanSearch() ? 'is on' : 'is off' }}
+                        {{ booleanSearch() ? ('tawteen.filter_boolean_on' | translate) : ('tawteen.filter_boolean_off' | translate) }}
                       </span>
                     </div>
                   </div>
@@ -287,8 +287,8 @@
                       pInputText
                       [placeholder]="
                         booleanSearch()
-                          ? 'Build search criteria by using AND/&, OR/||, NOT/!, ( )'
-                          : 'Search by name, skills, profession...'
+                          ? ('tawteen.filter_boolean_placeholder' | translate)
+                          : ('company_workers.search_placeholder' | translate)
                       "
                       [value]="generalSearch()"
                       (input)="generalSearch.set($event.target.value)"
@@ -299,7 +299,7 @@
                   @if (booleanSearch()) {
                   <div class="boolean-hint">
                     <i class="pi pi-info-circle"></i>
-                    <span>Build search criteria by using AND/&, OR/||, NOT/!, ( )</span>
+                    <span>{{ 'tawteen.filter_boolean_placeholder' | translate }}</span>
                   </div>
                   }
                 </div>
@@ -308,13 +308,13 @@
                 <div class="filter-group">
                   <label class="filter-label">
                     <i class="pi pi-cog"></i>
-                    Skills
+                    {{ 'tawteen.filter_skills' | translate }}
                   </label>
                   <div class="input-wrapper">
                     <input
                       type="text"
                       pInputText
-                      placeholder="Enter specific skills"
+                      [placeholder]="'company_workers.search_skills_placeholder' | translate"
                       formControlName="skills"
                       (keyup.enter)="onSearch()"
                       class="filter-input"
@@ -326,15 +326,15 @@
                 <div class="filter-group">
                   <label class="filter-label">
                     <i class="pi pi-map-marker"></i>
-                    Location
+                    {{ 'tawteen.filter_location' | translate }}
                   </label>
                   <div class="dropdown-wrapper">
                     <p-dropdown
                       [options]="locations"
-                      placeholder="Select Location"
+                      [placeholder]="'tawteen.filter_location_placeholder' | translate"
                       [showClear]="true"
                       [filter]="true"
-                      filterPlaceholder="Search locations..."
+                      [filterPlaceholder]="'tawteen.filter_location_search' | translate"
                       formControlName="location"
                       class="filter-dropdown modern-dropdown"
                       [style]="{
@@ -364,15 +364,15 @@
                 <div class="filter-group">
                   <label class="filter-label">
                     <i class="pi pi-flag"></i>
-                    Nationality
+                    {{ 'tawteen.worker_nationality' | translate }}
                   </label>
                   <div class="dropdown-wrapper">
                     <p-dropdown
                       [options]="nationalities"
-                      placeholder="Select Nationality"
+                      [placeholder]="'company_workers.filter_nationality' | translate"
                       [showClear]="true"
                       [filter]="true"
-                      filterPlaceholder="Search nationalities..."
+                      [filterPlaceholder]="'company_workers.filter_nationality_search' | translate"
                       formControlName="nationality"
                       class="filter-dropdown modern-dropdown"
                       [style]="{
@@ -402,15 +402,15 @@
                 <div class="filter-group">
                   <label class="filter-label">
                     <i class="pi pi-briefcase"></i>
-                    Profession
+                    {{ 'tawteen.filter_profession' | translate }}
                   </label>
                   <div class="dropdown-wrapper">
                     <p-dropdown
                       [options]="professions"
-                      placeholder="Select Profession"
+                      [placeholder]="'company_workers.filter_profession' | translate"
                       [showClear]="true"
                       [filter]="true"
-                      filterPlaceholder="Search professions..."
+                      [filterPlaceholder]="'company_workers.filter_profession_search' | translate"
                       formControlName="profession"
                       class="filter-dropdown modern-dropdown"
                       [style]="{
@@ -440,14 +440,14 @@
                 <div class="filter-group">
                   <label class="filter-label">
                     <i class="pi pi-clock"></i>
-                    Experience (Years)
+                    {{ 'tawteen.filter_experience' | translate }}
                   </label>
                   <div class="experience-range-wrapper">
                     <div class="experience-inputs">
                       <input
                         type="number"
                         pInputText
-                        placeholder="Min"
+                        [placeholder]="'tawteen.filter_experience_min' | translate"
                         formControlName="min_experience"
                         (keyup.enter)="onSearch()"
                         class="filter-input experience-input"
@@ -457,7 +457,7 @@
                       <input
                         type="number"
                         pInputText
-                        placeholder="Max"
+                        [placeholder]="'tawteen.filter_experience_max' | translate"
                         formControlName="max_experience"
                         (keyup.enter)="onSearch()"
                         class="filter-input experience-input"
@@ -471,14 +471,14 @@
                 <div class="filter-group">
                   <label class="filter-label">
                     <i class="pi pi-tags"></i>
-                    Category
+                    {{ 'tawteen.filter_category' | translate }}
                   </label>
                   <div class="dropdown-wrapper">
                     <p-dropdown
-                      [options]="jobCategories"
+                      [options]="jobCategories()"
                       optionLabel="label"
                       optionValue="value"
-                      placeholder="All Categories"
+                      [placeholder]="'tawteen.filter_category_all' | translate"
                       [showClear]="true"
                       formControlName="category"
                       class="filter-dropdown modern-dropdown"
@@ -509,14 +509,14 @@
                 <div class="quick-filters-section">
                   <h4 class="quick-filters-title">
                     <i class="pi pi-bolt"></i>
-                    Quick Filters
+                    {{ 'tawteen.quick_filters_title' | translate }}
                   </h4>
 
                   <!-- Popular Locations -->
                   <div class="quick-filter-group">
                     <h5 class="quick-filter-subtitle">
                       <i class="pi pi-map-marker"></i>
-                      Popular Locations
+                      {{ 'tawteen.quick_filters_locations' | translate }}
                     </h5>
                     <div class="filter-tags">
                       @for (location of popularLocations; track location) {
@@ -536,7 +536,7 @@
                   <div class="quick-filter-group">
                     <h5 class="quick-filter-subtitle">
                       <i class="pi pi-briefcase"></i>
-                      Popular Professions
+                      {{ 'tawteen.quick_filters_professions' | translate }}
                     </h5>
                     <div class="filter-tags">
                       @for (profession of popularProfessions; track profession) {
@@ -557,7 +557,7 @@
                 <div class="filter-actions">
                   <button pButton (click)="onSearch()" class="search-btn" type="button">
                     <i class="pi pi-search"></i>
-                    <span>Apply Filters</span>
+                    <span>{{ 'tawteen.filter_apply' | translate }}</span>
                   </button>
 
                   <button
@@ -569,7 +569,7 @@
                     [outlined]="true"
                   >
                     <i class="pi pi-times"></i>
-                    <span>Clear All</span>
+                    <span>{{ 'tawteen.filter_clear' | translate }}</span>
                   </button>
                 </div>
               </form>
@@ -584,7 +584,7 @@
           <div class="active-filters-container mb-8">
             <div class="bg-white rounded-xl shadow-sm p-6">
               <div class="flex flex-wrap items-center gap-3">
-                <span class="text-sm font-medium text-gray-700">Active Filters:</span>
+                <span class="text-sm font-medium text-gray-700">{{ 'tawteen.active_filters' | translate }}:</span>
                 @for (filter of activeFilters(); track filter.key) {
                 <span class="active-filter-tag">
                   <i class="pi pi-tag mr-1"></i>
@@ -600,7 +600,7 @@
                 }
                 <button
                   pButton
-                  label="Clear All"
+                  [label]="'tawteen.active_filters_clear' | translate"
                   icon="pi pi-times"
                   [outlined]="true"
                   severity="secondary"
@@ -625,7 +625,7 @@
                 strokeWidth="4"
                 animationDuration=".5s"
               ></p-progressSpinner>
-              <p class="loading-text text-xl text-gray-600 mt-6">Loading worker profiles...</p>
+              <p class="loading-text text-xl text-gray-600 mt-6">{{ 'company_workers.loading_text' | translate }}</p>
             </div>
 
             <!-- Error State -->
@@ -667,14 +667,13 @@
                 >
                   <i class="pi pi-users text-4xl text-gray-400"></i>
                 </div>
-                <h3 class="text-2xl font-bold text-gray-900 mb-4">No Workers Found</h3>
+                <h3 class="text-2xl font-bold text-gray-900 mb-4">{{ 'company_workers.no_results_title' | translate }}</h3>
                 <p class="text-gray-600 mb-8">
-                  No worker profiles match your search criteria. Try adjusting your filters to find
-                  more results.
+                  {{ 'company_workers.no_results_desc' | translate }}
                 </p>
                 <button
                   pButton
-                  label="Clear All Filters"
+                  [label]="'company_workers.no_results_clear' | translate"
                   icon="pi pi-times"
                   severity="secondary"
                   [outlined]="true"
@@ -751,7 +750,7 @@
                           <i class="pi pi-map-marker"></i>
                         </div>
                         <div class="detail-content">
-                          <span class="detail-label">Location</span>
+                          <span class="detail-label">{{ 'tawteen.worker_location' | translate }}</span>
                           <span class="detail-value">{{ getWorkerLocation(worker) }}</span>
                         </div>
                       </div>
@@ -762,7 +761,7 @@
                           <i class="pi pi-flag"></i>
                         </div>
                         <div class="detail-content">
-                          <span class="detail-label">Nationality</span>
+                          <span class="detail-label">{{ 'tawteen.worker_nationality' | translate }}</span>
                           <span class="detail-value">{{
                             getNationalityLabel(worker.nationality)
                           }}</span>
@@ -775,7 +774,7 @@
                           <i class="pi pi-briefcase"></i>
                         </div>
                         <div class="detail-content">
-                          <span class="detail-label">Profession</span>
+                          <span class="detail-label">{{ 'tawteen.worker_profession' | translate }}</span>
                           <span class="detail-value">{{ getWorkerJobTitle(worker) }}</span>
                         </div>
                       </div>
@@ -786,10 +785,10 @@
                           <i class="pi pi-clock"></i>
                         </div>
                         <div class="detail-content">
-                          <span class="detail-label">Experience</span>
+                          <span class="detail-label">{{ 'tawteen.worker_experience' | translate }}</span>
                           <span class="detail-value"
                             >{{ getWorkerExperience(worker) }}
-                            {{ getWorkerExperience(worker) === 1 ? 'year' : 'years' }}</span
+                            {{ getWorkerExperience(worker) === 1 ? ('tawteen.worker_year' | translate) : ('tawteen.worker_years' | translate) }}</span
                           >
                         </div>
                       </div>
@@ -800,9 +799,9 @@
                           <i class="pi pi-globe"></i>
                         </div>
                         <div class="detail-content">
-                          <span class="detail-label">Languages</span>
+                          <span class="detail-label">{{ 'tawteen.worker_languages' | translate }}</span>
                           <span class="detail-value">{{
-                            getWorkerLanguages(worker) || 'Not specified'
+                            getWorkerLanguages(worker) || ('tawteen.worker_languages_not_specified' | translate)
                           }}</span>
                         </div>
                       </div>
@@ -814,11 +813,11 @@
                     <button
                       class="action-btn primary-btn whatsapp-btn"
                       (click)="contactViaWhatsApp(worker, $event)"
-                      [title]="'Contact via WhatsApp'"
+                      [title]="'tawteen.worker_contact_whatsapp' | translate"
                       type="button"
                     >
                       <i class="pi pi-whatsapp"></i>
-                      <span class="btn-label">WhatsApp</span>
+                      <span class="btn-label">{{ 'tawteen.worker_whatsapp' | translate }}</span>
                     </button>
                     <button
                       class="action-btn secondary-btn"
@@ -826,7 +825,7 @@
                       type="button"
                     >
                       <i class="pi pi-eye"></i>
-                      <span>View Profile</span>
+                      <span>{{ 'tawteen.worker_view_profile' | translate }}</span>
                     </button>
                   </div>
                 </div>
