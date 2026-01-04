@@ -11,21 +11,21 @@
       <div class="max-w-4xl mx-auto text-center">
         <div class="greeting-badge mb-6">
           <i class="pi pi-briefcase"></i>
-          <span>Job Management</span>
+          <span>{{ 'company_jobs.badge' | translate }}</span>
         </div>
         
         <h1 class="welcome-title mb-6">
-          {{ companyName() }} Job Postings
+          {{ 'company_jobs.title' | translate: {companyName: companyName()} }}
         </h1>
         
         <p class="welcome-subtitle mb-8">
-          Manage your job postings, track applications, and find the perfect candidates for your team.
+          {{ 'company_jobs.subtitle' | translate }}
         </p>
         
         <div class="hero-actions">
           <button 
             pButton 
-            label="Post New Job" 
+            [label]="'company_jobs.post_new_job' | translate" 
             icon="pi pi-plus"
             (click)="onCreateJob()"
             [disabled]="!canPostJobs()"
@@ -47,9 +47,9 @@
           <div class="filter-header">
             <h3 class="filter-title">
               <i class="pi pi-filter"></i>
-              Filter Jobs
+              {{ 'company_jobs.filter_title' | translate }}
             </h3>
-            <p class="filter-subtitle">Find your job postings</p>
+            <p class="filter-subtitle">{{ 'company_jobs.filter_subtitle' | translate }}</p>
           </div>
           
           <form [formGroup]="filterForm" class="filter-form">
@@ -57,14 +57,14 @@
             <div class="filter-group">
               <label for="search" class="filter-label">
                 <i class="pi pi-search"></i>
-                Search Jobs
+                {{ 'company_jobs.search_jobs' | translate }}
               </label>
               <div class="input-wrapper">
                 <input 
                   pInputText 
                   id="search"
                   formControlName="search"
-                  placeholder="Job title, description..."
+                  [placeholder]="'company_jobs.search_placeholder' | translate"
                   class="modern-input" />
                 <div class="input-focus-border"></div>
               </div>
@@ -74,15 +74,15 @@
             <div class="filter-group">
               <label for="type" class="filter-label">
                 <i class="pi pi-briefcase"></i>
-                Job Type
+                {{ 'company_jobs.job_type' | translate }}
               </label>
               <p-dropdown 
                 id="type"
                 formControlName="type"
-                [options]="jobTypes"
+                [options]="jobTypes()"
                 optionLabel="label"
                 optionValue="value"
-                placeholder="All job types"
+                [placeholder]="'company_jobs.all_job_types' | translate"
                 styleClass="modern-dropdown">
               </p-dropdown>
             </div>
@@ -91,15 +91,15 @@
             <div class="filter-group">
               <label for="status" class="filter-label">
                 <i class="pi pi-flag"></i>
-                Status
+                {{ 'company_jobs.status' | translate }}
               </label>
               <p-dropdown 
                 id="status"
                 formControlName="status"
-                [options]="jobStatuses"
+                [options]="jobStatuses()"
                 optionLabel="label"
                 optionValue="value"
-                placeholder="All statuses"
+                [placeholder]="'company_jobs.all_statuses' | translate"
                 styleClass="modern-dropdown">
               </p-dropdown>
             </div>
@@ -108,7 +108,7 @@
             <div class="filter-actions">
               <button 
                 pButton 
-                label="Search Jobs" 
+                [label]="'company_jobs.search_jobs_btn' | translate" 
                 icon="pi pi-search"
                 (click)="onSearch()"
                 class="search-btn"
@@ -116,7 +116,7 @@
               </button>
               <button 
                 pButton 
-                label="Clear All" 
+                [label]="'company_jobs.clear_all' | translate" 
                 icon="pi pi-refresh"
                 [outlined]="true"
                 severity="secondary"
@@ -134,16 +134,16 @@
         <div class="results-header-card">
           <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
             <div>
-              <h2 class="results-title">Job Postings</h2>
+              <h2 class="results-title">{{ 'company_jobs.job_postings' | translate }}</h2>
               @if (!isLoading()) {
                 <p class="results-subtitle">
-                  Showing {{ jobs().length }} of {{ totalRecords() }} jobs
+                  {{ 'company_jobs.showing' | translate: {count: jobs().length, total: totalRecords()} }}
                 </p>
               }
             </div>
             <button 
               pButton 
-              label="Post New Job" 
+              [label]="'company_jobs.post_new_job' | translate" 
               icon="pi pi-plus" 
               (click)="onCreateJob()"
               [disabled]="!canPostJobs()"
@@ -154,22 +154,22 @@
           <!-- Active Filters -->
           @if (hasActiveFilters()) {
             <div class="active-filters mt-4">
-              <p class="active-filters-label">Active Filters:</p>
+              <p class="active-filters-label">{{ 'company_jobs.active_filters' | translate }}</p>
               @if (filterForm.get('search')?.value) {
                 <span class="filter-tag">
-                  Search: {{ filterForm.get('search')?.value }}
+                  {{ 'company_jobs.search' | translate }}: {{ filterForm.get('search')?.value }}
                   <i class="pi pi-times remove-filter" (click)="filterForm.patchValue({search: ''}); onSearch()"></i>
                 </span>
               }
               @if (filterForm.get('type')?.value) {
                 <span class="filter-tag">
-                  Type: {{ getJobTypeLabel(filterForm.get('type')?.value) }}
+                  {{ 'company_jobs.type' | translate }}: {{ getJobTypeLabel(filterForm.get('type')?.value) }}
                   <i class="pi pi-times remove-filter" (click)="filterForm.patchValue({type: null}); onSearch()"></i>
                 </span>
               }
               @if (filterForm.get('status')?.value) {
                 <span class="filter-tag">
-                  Status: {{ getJobStatusLabel(filterForm.get('status')?.value) }}
+                  {{ 'company_jobs.status_label' | translate }}: {{ getJobStatusLabel(filterForm.get('status')?.value) }}
                   <i class="pi pi-times remove-filter" (click)="filterForm.patchValue({status: null}); onSearch()"></i>
                 </span>
               }
@@ -182,15 +182,14 @@
           <div class="empty-state mt-6">
             <div class="empty-state-content">
               <i class="pi pi-building empty-state-icon"></i>
-              <h3 class="empty-state-title">Create your company profile</h3>
+              <h3 class="empty-state-title">{{ 'company_jobs.create_company_profile' | translate }}</h3>
               <p class="empty-state-description">
-                You're signed in as a company administrator, but your account isn't linked to a company yet.
-                Create or associate a company profile to start posting jobs and managing applications.
+                {{ 'company_jobs.create_company_profile_desc' | translate }}
               </p>
               <div class="empty-state-actions">
                 <a 
                   pButton 
-                  label="Go to Company Profile" 
+                  [label]="'company_jobs.go_to_company_profile' | translate" 
                   icon="pi pi-arrow-right" 
                   class="search-btn"
                   routerLink="/company/profile">
@@ -240,7 +239,7 @@
                     </div>
                     <div class="meta-item">
                       <i class="pi pi-calendar"></i>
-                      <span>Posted {{ formatDate(job.created_at) }}</span>
+                      <span>{{ 'company_jobs.posted' | translate: {date: formatDate(job.created_at)} }}</span>
                     </div>
                   </div>
                   
@@ -249,11 +248,11 @@
                   <div class="job-stats">
                     <div class="stat-item">
                       <span class="stat-number">{{ job.applications_count || 0 }}</span>
-                      <span class="stat-label">Applications</span>
+                      <span class="stat-label">{{ 'company_jobs.applications' | translate }}</span>
                     </div>
                     <div class="stat-item">
                       <span class="stat-number">{{ job.views_count || 0 }}</span>
-                      <span class="stat-label">Views</span>
+                      <span class="stat-label">{{ 'company_jobs.views' | translate }}</span>
                     </div>
                   </div>
                 </div>
@@ -265,14 +264,14 @@
                       (click)="onViewJob(job)"
                       type="button">
                       <i class="pi pi-eye"></i>
-                      <span>View</span>
+                      <span>{{ 'common.view' | translate }}</span>
                     </button>
                     <button 
                       class="action-btn primary-btn"
                       (click)="onEditJob(job)"
                       type="button">
                       <i class="pi pi-pencil"></i>
-                      <span>Edit</span>
+                      <span>{{ 'common.edit' | translate }}</span>
                     </button>
                     <!-- Delete button hidden as requested -->
                     <!-- <button 
@@ -307,31 +306,31 @@
           <div class="empty-state">
             <div class="empty-state-content">
               <i class="pi pi-briefcase empty-state-icon"></i>
-              <h3 class="empty-state-title">No jobs found</h3>
+              <h3 class="empty-state-title">{{ 'company_jobs.no_jobs_found' | translate }}</h3>
               <p class="empty-state-description">
                 @if (hasActiveFilters()) {
-                  We couldn't find any jobs matching your current filters.
+                  {{ 'company_jobs.no_jobs_filtered' | translate }}
                 } @else {
-                  You haven't posted any jobs yet. Create your first job posting to get started!
+                  {{ 'company_jobs.no_jobs_yet' | translate }}
                 }
               </p>
               @if (hasActiveFilters()) {
                 <div class="empty-state-actions">
                   <button 
                     pButton 
-                    label="Clear All Filters" 
+                    [label]="'company_jobs.clear_all_filters' | translate" 
                     icon="pi pi-times"
                     (click)="onClearFilters()"
                     class="clear-filters-btn">
                   </button>
                   <p class="empty-state-hint">
-                    Try removing some filters to see more results
+                    {{ 'company_jobs.try_removing_filters' | translate }}
                   </p>
                 </div>
               } @else {
                 <button 
                   pButton 
-                  label="Post Your First Job" 
+                  [label]="'company_jobs.post_first_job' | translate" 
                   icon="pi pi-plus"
                   (click)="onCreateJob()"
                   [disabled]="!canPostJobs()"

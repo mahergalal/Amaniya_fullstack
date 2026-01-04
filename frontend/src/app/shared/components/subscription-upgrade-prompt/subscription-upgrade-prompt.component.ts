@@ -4,6 +4,7 @@ import { CardModule } from 'primeng/card';
 import { ButtonModule } from 'primeng/button';
 import { TagModule } from 'primeng/tag';
 import { Router } from '@angular/router';
+import { LanguageService } from '../../../core/services/language.service';
 
 @Component({
   selector: 'app-subscription-upgrade-prompt',
@@ -24,9 +25,11 @@ export class SubscriptionUpgradePromptComponent {
   @Output() close = new EventEmitter<void>();
 
   private router = inject(Router);
+  private languageService = inject(LanguageService);
 
   onUpgradeClick(): void {
-    this.router.navigate(['/company/subscription']);
+    const route = this.languageService.getRouteWithLanguage('/company/products');
+    this.router.navigateByUrl(route);
   }
 
   onCloseClick(): void {

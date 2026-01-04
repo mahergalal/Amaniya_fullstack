@@ -309,10 +309,8 @@ export const routes: Routes = [
       },
       {
         path: 'subscription',
-        loadComponent: () =>
-          import('./features/company/subscription/subscription.component').then(
-            (m) => m.SubscriptionComponent
-          ),
+        redirectTo: 'company/products',
+        pathMatch: 'full',
       },
       {
         path: 'applications',

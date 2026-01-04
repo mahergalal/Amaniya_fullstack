@@ -147,6 +147,14 @@ export class UnskilledWorkersComponent implements OnInit, AfterViewInit {
     this.booleanSearch.set(value);
   }
 
+  // Placeholder for search input
+  get searchPlaceholder(): string {
+    if (this.booleanSearch()) {
+      return this.translateService.instant('tawteen.filter_boolean_placeholder');
+    }
+    return this.translateService.instant('unskilled_workers.filter_search_placeholder');
+  }
+
   // Filter options
   educationLevels = [
     { label: 'High School', value: 'High School' },

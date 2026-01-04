@@ -15,6 +15,7 @@ import { TooltipModule } from 'primeng/tooltip';
 import { ConfirmDialogModule } from 'primeng/confirmdialog';
 import { ToastModule } from 'primeng/toast';
 import { ConfirmationService, MessageService } from 'primeng/api';
+import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { HeaderComponent } from '../../../shared/components/header/header.component';
 import { FooterComponent } from '../../../shared/components/footer/footer.component';
 import { JobDetailsDialogComponent } from '../../../shared/components/job-details-dialog/job-details-dialog.component';
@@ -22,6 +23,7 @@ import { CreateJobDialogComponent } from '../../../shared/components/create-job-
 import { JobService } from '../../../core/services/job.service';
 import { SubscriptionPermissionService } from '../../../core/services/subscription-permission.service';
 import { AuthService } from '../../../core/services/auth.service';
+import { LanguageService } from '../../../core/services/language.service';
 import { Job, JobType, JobStatus } from '../../../core/models';
 
 @Component({
@@ -43,6 +45,7 @@ import { Job, JobType, JobStatus } from '../../../core/models';
     TooltipModule,
     ConfirmDialogModule,
     ToastModule,
+    TranslateModule,
     HeaderComponent,
     FooterComponent,
     JobDetailsDialogComponent,
@@ -60,6 +63,8 @@ export class CompanyJobsComponent implements OnInit, OnDestroy {
   private router = inject(Router);
   private confirmationService = inject(ConfirmationService);
   private messageService = inject(MessageService);
+  protected translateService = inject(TranslateService);
+  private languageService = inject(LanguageService);
 
   // For cleanup
   private destroy$ = new Subject<void>();
@@ -85,21 +90,21 @@ export class CompanyJobsComponent implements OnInit, OnDestroy {
   showCreateJobDialog = signal<boolean>(false);
   canPostJobs = signal<boolean>(true);
 
-  jobTypes = [
+  jobTypes = signal([
     { label: 'All Types', value: null },
     { label: 'Full Time', value: JobType.FULL_TIME },
     { label: 'Part Time', value: JobType.PART_TIME },
     { label: 'Contract', value: JobType.CONTRACT },
     { label: 'Freelance', value: JobType.FREELANCE },
     { label: 'Internship', value: JobType.INTERNSHIP }
-  ];
+  ]);
 
-  jobStatuses = [
+  jobStatuses = signal([
     { label: 'All Statuses', value: null },
     { label: 'Active', value: JobStatus.ACTIVE },
     { label: 'Inactive', value: JobStatus.INACTIVE },
     { label: 'Closed', value: JobStatus.CLOSED }
-  ];
+  ]);
 
   constructor() {
     this.filterForm = this.fb.group({
@@ -112,6 +117,28 @@ export class CompanyJobsComponent implements OnInit, OnDestroy {
   ngOnInit(): void {
     this.setupSearchSubscription();
     this.refreshUserAndInitialize();
+    this.updateDropdownLabels();
+    this.translateService.onLangChange.subscribe(() => {
+      this.updateDropdownLabels();
+    });
+  }
+
+  private updateDropdownLabels(): void {
+    this.jobTypes.set([
+      { label: this.translateService.instant('company_jobs.job_types.all'), value: null },
+      { label: this.translateService.instant('company_jobs.job_types.full_time'), value: JobType.FULL_TIME },
+      { label: this.translateService.instant('company_jobs.job_types.part_time'), value: JobType.PART_TIME },
+      { label: this.translateService.instant('company_jobs.job_types.contract'), value: JobType.CONTRACT },
+      { label: this.translateService.instant('company_jobs.job_types.freelance'), value: JobType.FREELANCE },
+      { label: this.translateService.instant('company_jobs.job_types.internship'), value: JobType.INTERNSHIP }
+    ]);
+
+    this.jobStatuses.set([
+      { label: this.translateService.instant('company_jobs.job_statuses.all'), value: null },
+      { label: this.translateService.instant('company_jobs.job_statuses.active'), value: JobStatus.ACTIVE },
+      { label: this.translateService.instant('company_jobs.job_statuses.inactive'), value: JobStatus.INACTIVE },
+      { label: this.translateService.instant('company_jobs.job_statuses.closed'), value: JobStatus.CLOSED }
+    ]);
   }
 
   private setupSearchSubscription(): void {
@@ -200,8 +227,8 @@ export class CompanyJobsComponent implements OnInit, OnDestroy {
         this.isLoading.set(false);
         this.messageService.add({
           severity: 'error',
-          summary: 'Error',
-          detail: 'Failed to load data. Please try again.'
+          summary: this.translateService.instant('common.error'),
+          detail: this.translateService.instant('company_jobs.errors.data_error')
         });
       }
     });
@@ -273,8 +300,8 @@ export class CompanyJobsComponent implements OnInit, OnDestroy {
         this.isLoading.set(false);
         this.messageService.add({
           severity: 'error',
-          summary: 'Error',
-          detail: 'Failed to load jobs. Please try again.'
+          summary: this.translateService.instant('common.error'),
+          detail: this.translateService.instant('company_jobs.errors.load_error')
         });
       }
     });
@@ -312,7 +339,8 @@ export class CompanyJobsComponent implements OnInit, OnDestroy {
   }
 
   onViewJob(job: Job): void {
-    this.router.navigate(['/company/jobs/view', job.id]);
+    const route = this.languageService.getRouteWithLanguage(`/company/jobs/view/${job.id}`);
+    this.router.navigateByUrl(route);
   }
 
   onEditJob(job: Job): void {
@@ -378,12 +406,12 @@ export class CompanyJobsComponent implements OnInit, OnDestroy {
   }
 
   getJobTypeLabel(value: any): string {
-    const jobType = this.jobTypes.find(t => t.value === value);
+    const jobType = this.jobTypes().find(t => t.value === value);
     return jobType?.label || '';
   }
 
   getJobStatusLabel(value: any): string {
-    const status = this.jobStatuses.find(s => s.value === value);
+    const status = this.jobStatuses().find(s => s.value === value);
     return status?.label || '';
   }
 
@@ -401,10 +429,10 @@ export class CompanyJobsComponent implements OnInit, OnDestroy {
   }
 
   formatSalary(min?: number, max?: number): string {
-    if (!min && !max) return 'Salary not specified';
-    if (!min) return `Up to $${max?.toLocaleString()}`;
-    if (!max) return `From $${min?.toLocaleString()}`;
-    return `$${min?.toLocaleString()} - $${max?.toLocaleString()}`;
+    if (!min && !max) return this.translateService.instant('company_jobs.salary_not_specified');
+    if (!min) return this.translateService.instant('company_jobs.up_to', { amount: max?.toLocaleString() });
+    if (!max) return this.translateService.instant('company_jobs.from', { amount: min?.toLocaleString() });
+    return this.translateService.instant('company_jobs.range', { min: min?.toLocaleString(), max: max?.toLocaleString() });
   }
 
   formatDate(date: string): string {
@@ -437,8 +465,8 @@ export class CompanyJobsComponent implements OnInit, OnDestroy {
     if (this.requiresCompanyProfile()) {
       this.messageService.add({
         severity: 'warn',
-        summary: 'Create company profile',
-        detail: 'You need to create your company profile before posting jobs.'
+        summary: this.translateService.instant('company_jobs.create_company_profile'),
+        detail: this.translateService.instant('company_jobs.errors.create_profile')
       });
       return;
     }
@@ -446,8 +474,8 @@ export class CompanyJobsComponent implements OnInit, OnDestroy {
     if (!this.canPostJobs()) {
       this.messageService.add({
         severity: 'warn',
-        summary: 'Limit reached',
-        detail: 'Limit reached posting jobs'
+        summary: this.translateService.instant('common.warning'),
+        detail: this.translateService.instant('company_jobs.errors.limit_reached')
       });
       return;
     }

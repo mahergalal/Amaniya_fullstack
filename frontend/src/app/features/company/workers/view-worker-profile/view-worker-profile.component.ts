@@ -111,8 +111,8 @@ export class ViewWorkerProfileComponent implements OnInit {
         // Handle subscription limit (403) distinctly
         if (error?.status === 403) {
           this.error.set(this.translateService.instant('view_worker_profile.plan_limit_reached'));
-          const route = this.languageService.getRouteWithLanguage('/company/subscription');
-          this.router.navigate([route]);
+          const route = this.languageService.getRouteWithLanguage('/company/products');
+          this.router.navigateByUrl(route);
         } else {
           const errorMsg = error.message || this.translateService.instant('common.error');
           this.error.set(this.translateService.instant('view_worker_profile.error_loading_profile', { error: errorMsg }));

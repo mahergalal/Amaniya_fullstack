@@ -5,6 +5,7 @@ import { map, catchError, switchMap } from 'rxjs/operators';
 import { CompanySubscriptionService } from '../../core/services/company-subscription.service';
 import { AuthService } from '../../core/services/auth.service';
 import { CompanyService } from '../../core/services/company.service';
+import { LanguageService } from '../../core/services/language.service';
 
 @Injectable({
   providedIn: 'root'
@@ -14,6 +15,7 @@ export class CompanySubscriptionGuard implements CanActivate {
   private authService = inject(AuthService);
   private companyService = inject(CompanyService);
   private router = inject(Router);
+  private languageService = inject(LanguageService);
   private cachedCompanyId: number | null = null;
 
   canActivate(
@@ -95,7 +97,8 @@ export class CompanySubscriptionGuard implements CanActivate {
           return true;
         }
         console.warn('Access denied by plan limits: view_profile not allowed for company:', companyId);
-        this.router.navigate(['/company/subscription']);
+        const route = this.languageService.getRouteWithLanguage('/company/products');
+        this.router.navigateByUrl(route);
         return false;
       }),
       catchError(error => {

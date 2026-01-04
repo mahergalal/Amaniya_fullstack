@@ -10,6 +10,7 @@ import { InputNumberModule } from 'primeng/inputnumber';
 import { TagModule } from 'primeng/tag';
 import { CardModule } from 'primeng/card';
 import { MessageService } from 'primeng/api';
+import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { JobService } from '../../../core/services/job.service';
 import { EnumService, EnumOption } from '../../../core/services/enum.service';
 import { Job, JobType, JobStatus, JobCategory, JobCategoryOptions } from '../../../core/models';
@@ -27,7 +28,8 @@ import { Job, JobType, JobStatus, JobCategory, JobCategoryOptions } from '../../
     DropdownModule,
     InputNumberModule,
     TagModule,
-    CardModule
+    CardModule,
+    TranslateModule
   ],
   templateUrl: './create-job-dialog.component.html',
   styleUrl: './create-job-dialog.component.scss'
@@ -37,6 +39,7 @@ export class CreateJobDialogComponent implements OnInit {
   private jobService = inject(JobService);
   private enumService = inject(EnumService);
   private messageService = inject(MessageService);
+  protected translateService = inject(TranslateService);
 
   @Input() visible: boolean = false;
   @Output() visibleChange = new EventEmitter<boolean>();
@@ -50,19 +53,19 @@ export class CreateJobDialogComponent implements OnInit {
   jobForm!: FormGroup;
 
   // Dropdown options
-  jobTypes = [
+  jobTypes = signal([
     { label: 'Full Time', value: JobType.FULL_TIME },
     { label: 'Part Time', value: JobType.PART_TIME },
     { label: 'Contract', value: JobType.CONTRACT },
     { label: 'Freelance', value: JobType.FREELANCE },
     { label: 'Internship', value: JobType.INTERNSHIP }
-  ];
+  ]);
 
-  jobStatuses = [
+  jobStatuses = signal([
     { label: 'Active', value: JobStatus.ACTIVE },
     { label: 'Inactive', value: JobStatus.INACTIVE },
     { label: 'Closed', value: JobStatus.CLOSED }
-  ];
+  ]);
 
   jobCategories = [
     { label: 'Select Category', value: null },
@@ -75,7 +78,26 @@ export class CreateJobDialogComponent implements OnInit {
   }
 
   ngOnInit(): void {
-    // Component initialization
+    this.updateDropdownLabels();
+    this.translateService.onLangChange.subscribe(() => {
+      this.updateDropdownLabels();
+    });
+  }
+
+  private updateDropdownLabels(): void {
+    this.jobTypes.set([
+      { label: this.translateService.instant('company_jobs.job_types.full_time'), value: JobType.FULL_TIME },
+      { label: this.translateService.instant('company_jobs.job_types.part_time'), value: JobType.PART_TIME },
+      { label: this.translateService.instant('company_jobs.job_types.contract'), value: JobType.CONTRACT },
+      { label: this.translateService.instant('company_jobs.job_types.freelance'), value: JobType.FREELANCE },
+      { label: this.translateService.instant('company_jobs.job_types.internship'), value: JobType.INTERNSHIP }
+    ]);
+
+    this.jobStatuses.set([
+      { label: this.translateService.instant('company_jobs.job_statuses.active'), value: JobStatus.ACTIVE },
+      { label: this.translateService.instant('company_jobs.job_statuses.inactive'), value: JobStatus.INACTIVE },
+      { label: this.translateService.instant('company_jobs.job_statuses.closed'), value: JobStatus.CLOSED }
+    ]);
   }
 
   private initializeForm(): void {
@@ -154,8 +176,8 @@ export class CreateJobDialogComponent implements OnInit {
           this.jobCreated.emit(response.data);
           this.messageService.add({
             severity: 'success',
-            summary: 'Success',
-            detail: 'Job created successfully!'
+            summary: this.translateService.instant('common.success'),
+            detail: this.translateService.instant('company_jobs.create_dialog.created_success')
           });
           this.onClose();
         }
@@ -166,8 +188,8 @@ export class CreateJobDialogComponent implements OnInit {
         this.isSaving.set(false);
         this.messageService.add({
           severity: 'error',
-          summary: 'Error',
-          detail: 'Failed to create job. Please try again.'
+          summary: this.translateService.instant('common.error'),
+          detail: this.translateService.instant('company_jobs.create_dialog.create_error')
         });
       }
     });
@@ -195,12 +217,12 @@ export class CreateJobDialogComponent implements OnInit {
 
   // Helper methods
   getJobTypeLabel(value: string): string {
-    const type = this.jobTypes.find(t => t.value === value);
+    const type = this.jobTypes().find((t: { label: string; value: JobType }) => t.value === value);
     return type ? type.label : value;
   }
 
   getJobStatusLabel(value: string): string {
-    const status = this.jobStatuses.find(s => s.value === value);
+    const status = this.jobStatuses().find((s: { label: string; value: JobStatus }) => s.value === value);
     return status ? status.label : value;
   }
 
@@ -234,15 +256,23 @@ export class CreateJobDialogComponent implements OnInit {
   getFieldError(fieldName: string): string {
     const field = this.jobForm.get(fieldName);
     if (field && field.errors) {
-      if (field.errors['required']) return `${fieldName} is required`;
-      if (field.errors['minlength']) return `${fieldName} is too short`;
-      if (field.errors['maxlength']) return `${fieldName} is too long`;
-      if (field.errors['min']) return `${fieldName} must be greater than 0`;
+      if (field.errors['required']) {
+        return this.translateService.instant('company_jobs.create_dialog.field_required', { field: fieldName });
+      }
+      if (field.errors['minlength']) {
+        return this.translateService.instant('company_jobs.create_dialog.field_too_short', { field: fieldName });
+      }
+      if (field.errors['maxlength']) {
+        return this.translateService.instant('company_jobs.create_dialog.field_too_long', { field: fieldName });
+      }
+      if (field.errors['min']) {
+        return `${fieldName} must be greater than 0`;
+      }
     }
     
     // Check for form-level errors
     if (this.jobForm.errors && this.jobForm.errors['salaryRange']) {
-      return 'Maximum salary must be greater than or equal to minimum salary';
+      return this.translateService.instant('company_jobs.create_dialog.salary_range_error');
     }
     
     return '';

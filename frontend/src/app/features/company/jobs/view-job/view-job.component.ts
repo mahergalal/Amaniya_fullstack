@@ -15,6 +15,7 @@ import { SkeletonModule } from 'primeng/skeleton';
 import { ToastModule } from 'primeng/toast';
 import { AvatarModule } from 'primeng/avatar';
 import { MessageService } from 'primeng/api';
+import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { HeaderComponent } from '../../../../shared/components/header/header.component';
 import { FooterComponent } from '../../../../shared/components/footer/footer.component';
 import { JobService } from '../../../../core/services/job.service';
@@ -22,6 +23,7 @@ import { ApplicationService } from '../../../../core/services/application.servic
 import { AuthService } from '../../../../core/services/auth.service';
 import { SubscriptionPermissionService } from '../../../../core/services/subscription-permission.service';
 import { EnumService, EnumOption } from '../../../../core/services/enum.service';
+import { LanguageService } from '../../../../core/services/language.service';
 import { Job, JobType, JobStatus } from '../../../../core/models';
 import { Application } from '../../../../core/models/application.model';
 
@@ -45,6 +47,7 @@ import { Application } from '../../../../core/models/application.model';
     SkeletonModule,
     ToastModule,
     AvatarModule,
+    TranslateModule,
     HeaderComponent,
     FooterComponent
   ],
@@ -62,6 +65,8 @@ export class ViewJobComponent implements OnInit {
   private subscriptionPermissionService = inject(SubscriptionPermissionService);
   private enumService = inject(EnumService);
   private messageService = inject(MessageService);
+  protected translateService = inject(TranslateService);
+  private languageService = inject(LanguageService);
 
   // Signals
   job = signal<Job | null>(null);
@@ -78,19 +83,19 @@ export class ViewJobComponent implements OnInit {
   jobForm!: FormGroup;
 
   // Dropdown options
-  jobTypes = [
+  jobTypes = signal([
     { label: 'Full Time', value: JobType.FULL_TIME },
     { label: 'Part Time', value: JobType.PART_TIME },
     { label: 'Contract', value: JobType.CONTRACT },
     { label: 'Freelance', value: JobType.FREELANCE },
     { label: 'Internship', value: JobType.INTERNSHIP }
-  ];
+  ]);
 
-  jobStatuses = [
+  jobStatuses = signal([
     { label: 'Active', value: JobStatus.ACTIVE },
     { label: 'Inactive', value: JobStatus.INACTIVE },
     { label: 'Closed', value: JobStatus.CLOSED }
-  ];
+  ]);
 
   statusOptions = [
     { label: 'Applied', value: 'applied' },
@@ -104,6 +109,26 @@ export class ViewJobComponent implements OnInit {
     this.loadJob();
     // Check subscription permission before loading applications
     this.checkApplicationPermission();
+    this.updateDropdownLabels();
+    this.translateService.onLangChange.subscribe(() => {
+      this.updateDropdownLabels();
+    });
+  }
+
+  private updateDropdownLabels(): void {
+    this.jobTypes.set([
+      { label: this.translateService.instant('company_jobs.job_types.full_time'), value: JobType.FULL_TIME },
+      { label: this.translateService.instant('company_jobs.job_types.part_time'), value: JobType.PART_TIME },
+      { label: this.translateService.instant('company_jobs.job_types.contract'), value: JobType.CONTRACT },
+      { label: this.translateService.instant('company_jobs.job_types.freelance'), value: JobType.FREELANCE },
+      { label: this.translateService.instant('company_jobs.job_types.internship'), value: JobType.INTERNSHIP }
+    ]);
+
+    this.jobStatuses.set([
+      { label: this.translateService.instant('company_jobs.job_statuses.active'), value: JobStatus.ACTIVE },
+      { label: this.translateService.instant('company_jobs.job_statuses.inactive'), value: JobStatus.INACTIVE },
+      { label: this.translateService.instant('company_jobs.job_statuses.closed'), value: JobStatus.CLOSED }
+    ]);
   }
 
   private checkApplicationPermission(): void {
@@ -177,8 +202,8 @@ export class ViewJobComponent implements OnInit {
         this.isLoading.set(false);
         this.messageService.add({
           severity: 'error',
-          summary: 'Error',
-          detail: 'Failed to load job details. Please try again.'
+          summary: this.translateService.instant('common.error'),
+          detail: this.translateService.instant('company_jobs.view_job.loading_error')
         });
         this.router.navigate(['/company/jobs']);
       }
@@ -244,8 +269,8 @@ export class ViewJobComponent implements OnInit {
           this.isEditing.set(false);
           this.messageService.add({
             severity: 'success',
-            summary: 'Success',
-            detail: 'Job updated successfully!'
+            summary: this.translateService.instant('common.success'),
+            detail: this.translateService.instant('company_jobs.view_job.updated_success')
           });
         }
         this.isSaving.set(false);
@@ -255,8 +280,8 @@ export class ViewJobComponent implements OnInit {
         this.isSaving.set(false);
         this.messageService.add({
           severity: 'error',
-          summary: 'Error',
-          detail: 'Failed to update job. Please try again.'
+          summary: this.translateService.instant('common.error'),
+          detail: this.translateService.instant('company_jobs.view_job.update_error')
         });
       }
     });
@@ -279,15 +304,21 @@ export class ViewJobComponent implements OnInit {
     const workerProfileId = application?.worker_profile?.id || application?.worker_id;
     
     if (workerProfileId) {
-      this.router.navigate(['/company/allcvs/view', workerProfileId]);
+      const route = this.languageService.getRouteWithLanguage(`/company/allcvs/view/${workerProfileId}`);
+      this.router.navigateByUrl(route);
     } else {
       this.messageService.add({
         severity: 'warn',
-        summary: 'Navigation Error',
-        detail: 'Unable to find worker profile information.',
+        summary: this.translateService.instant('common.error'),
+        detail: this.translateService.instant('view_worker_profile.worker_id_not_provided'),
         life: 3000
       });
     }
+  }
+
+  onViewProducts(): void {
+    const route = this.languageService.getRouteWithLanguage('/company/products');
+    this.router.navigateByUrl(route);
   }
 
   private loadApplications(): void {
@@ -374,12 +405,12 @@ export class ViewJobComponent implements OnInit {
 
   // Helper methods
   getJobTypeLabel(value: string): string {
-    const type = this.jobTypes.find(t => t.value === value);
+    const type = this.jobTypes().find(t => t.value === value);
     return type ? type.label : value;
   }
 
   getJobStatusLabel(value: string): string {
-    const status = this.jobStatuses.find(s => s.value === value);
+    const status = this.jobStatuses().find(s => s.value === value);
     return status ? status.label : value;
   }
 
@@ -877,10 +908,10 @@ export class ViewJobComponent implements OnInit {
   }
 
   formatSalary(min?: number, max?: number): string {
-    if (!min && !max) return 'Not specified';
-    if (!min) return `Up to $${max?.toLocaleString()}`;
-    if (!max) return `From $${min?.toLocaleString()}`;
-    return `$${min?.toLocaleString()} - $${max?.toLocaleString()}`;
+    if (!min && !max) return this.translateService.instant('company_jobs.view_job.not_specified');
+    if (!min) return this.translateService.instant('company_jobs.up_to', { amount: max?.toLocaleString() });
+    if (!max) return this.translateService.instant('company_jobs.from', { amount: min?.toLocaleString() });
+    return this.translateService.instant('company_jobs.range', { min: min?.toLocaleString(), max: max?.toLocaleString() });
   }
 
   formatDate(dateString: string): string {

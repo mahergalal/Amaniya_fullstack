@@ -246,7 +246,7 @@
             <div class="filter-card-header">
               <div class="filter-header-content">
                 <i class="pi pi-filter filter-icon"></i>
-                <h3 class="filter-title">{{ 'company_workers.filter_title' | translate }}</h3>
+                <h3 class="filter-title">Filters</h3>
               </div>
               <button
                 type="button"
@@ -285,11 +285,7 @@
                     <input
                       type="text"
                       pInputText
-                      [placeholder]="
-                        booleanSearch()
-                          ? ('tawteen.filter_boolean_placeholder' | translate)
-                          : ('company_workers.search_placeholder' | translate)
-                      "
+                      [placeholder]="booleanSearch() ? ('tawteen.filter_boolean_placeholder' | translate) : ('company_workers.search_placeholder' | translate)"
                       [value]="generalSearch()"
                       (input)="generalSearch.set($event.target.value)"
                       (keyup.enter)="onSearch()"

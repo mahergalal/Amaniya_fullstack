@@ -12,7 +12,7 @@
   
   <ng-template pTemplate="header">
     <div class="dialog-header">
-      <h2>Create New Job</h2>
+      <h2>{{ 'company_jobs.create_dialog.title' | translate }}</h2>
       <button 
         pButton 
         icon="pi pi-times" 
@@ -29,7 +29,7 @@
       <div class="card-header">
         <h2 class="card-title">
           <i class="pi pi-file-text"></i>
-          Job Details
+          {{ 'company_jobs.create_dialog.job_details' | translate }}
         </h2>
       </div>
       
@@ -39,11 +39,11 @@
           <!-- Title and Status Row -->
           <div class="location-details">
               <div class="detail-item">
-                <label class="detail-label">Job Title</label>
+                <label class="detail-label">{{ 'company_jobs.create_dialog.job_title' | translate }}</label>
                 <input 
                   pInputText 
                   formControlName="title"
-                  placeholder="Enter job title"
+                  [placeholder]="'company_jobs.create_dialog.job_title_placeholder' | translate"
                   class="detail-input"
                   [class.error]="isFieldInvalid('title')">
                 @if (isFieldInvalid('title')) {
@@ -52,11 +52,11 @@
               </div>
 
             <div class="detail-item">
-              <label class="detail-label">Status</label>
+              <label class="detail-label">{{ 'company_jobs.create_dialog.status' | translate }}</label>
               <p-dropdown 
                 formControlName="status"
-                [options]="jobStatuses"
-                placeholder="Select status"
+                [options]="jobStatuses()"
+                [placeholder]="'company_jobs.create_dialog.select_status' | translate"
                 styleClass="detail-dropdown">
               </p-dropdown>
             </div>
@@ -65,21 +65,21 @@
           <!-- Type and Category Row -->
           <div class="location-details">
             <div class="detail-item">
-              <label class="detail-label">Job Type</label>
+              <label class="detail-label">{{ 'company_jobs.create_dialog.job_type' | translate }}</label>
               <p-dropdown 
                 formControlName="type"
-                [options]="jobTypes"
-                placeholder="Select job type"
+                [options]="jobTypes()"
+                [placeholder]="'company_jobs.create_dialog.select_job_type' | translate"
                 styleClass="detail-dropdown">
               </p-dropdown>
             </div>
 
             <div class="detail-item">
-              <label class="detail-label">Job Category</label>
+              <label class="detail-label">{{ 'company_jobs.create_dialog.job_category' | translate }}</label>
               <p-dropdown 
                 formControlName="category"
                 [options]="jobCategories"
-                placeholder="Select category"
+                [placeholder]="'company_jobs.create_dialog.select_category' | translate"
                 styleClass="detail-dropdown">
               </p-dropdown>
             </div>
@@ -88,11 +88,11 @@
           <!-- Location Row -->
           <div class="location-details">
             <div class="detail-item">
-              <label class="detail-label">Location</label>
+              <label class="detail-label">{{ 'company_jobs.create_dialog.location' | translate }}</label>
               <input 
                 pInputText 
                 formControlName="location"
-                placeholder="Enter job location"
+                [placeholder]="'company_jobs.create_dialog.location_placeholder' | translate"
                 class="detail-input">
             </div>
           </div>
@@ -100,21 +100,21 @@
           <!-- Country and City Row -->
           <div class="location-details">
             <div class="detail-item">
-              <label class="detail-label">Country</label>
+              <label class="detail-label">{{ 'company_jobs.create_dialog.country' | translate }}</label>
               <p-dropdown 
                 formControlName="country"
                 [options]="countries()"
-                placeholder="Select country"
+                [placeholder]="'company_jobs.create_dialog.select_country' | translate"
                 styleClass="detail-dropdown">
               </p-dropdown>
             </div>
 
             <div class="detail-item">
-              <label class="detail-label">City</label>
+              <label class="detail-label">{{ 'company_jobs.create_dialog.city' | translate }}</label>
               <input 
                 pInputText 
                 formControlName="city"
-                placeholder="Enter city"
+                [placeholder]="'company_jobs.create_dialog.city_placeholder' | translate"
                 class="detail-input">
             </div>
           </div>
@@ -122,25 +122,25 @@
           <!-- Salary Range Row -->
           <div class="location-details">
             <div class="detail-item">
-              <label class="detail-label">Minimum Salary (Optional)</label>
+              <label class="detail-label">{{ 'company_jobs.create_dialog.min_salary' | translate }}</label>
               <p-inputNumber 
                 formControlName="salary_min"
                 mode="currency"
                 currency="USD"
                 locale="en-US"
-                placeholder="Enter minimum salary (optional)"
+                [placeholder]="'company_jobs.create_dialog.min_salary_placeholder' | translate"
                 styleClass="detail-input">
               </p-inputNumber>
             </div>
 
             <div class="detail-item">
-              <label class="detail-label">Maximum Salary (Optional)</label>
+              <label class="detail-label">{{ 'company_jobs.create_dialog.max_salary' | translate }}</label>
               <p-inputNumber 
                 formControlName="salary_max"
                 mode="currency"
                 currency="USD"
                 locale="en-US"
-                placeholder="Enter maximum salary (optional)"
+                [placeholder]="'company_jobs.create_dialog.max_salary_placeholder' | translate"
                 styleClass="detail-input">
               </p-inputNumber>
             </div>
@@ -149,11 +149,11 @@
           <!-- Description -->
           <div class="about-content">
             <div class="detail-item">
-              <label class="detail-label">Job Description</label>
+              <label class="detail-label">{{ 'company_jobs.create_dialog.description' | translate }}</label>
               <textarea 
                 pInputTextarea 
                 formControlName="description"
-                placeholder="Enter detailed job description"
+                [placeholder]="'company_jobs.create_dialog.description_placeholder' | translate"
                 rows="6"
                 class="about-textarea">
               </textarea>
@@ -163,11 +163,11 @@
           <!-- Requirements -->
           <div class="about-content">
             <div class="detail-item">
-              <label class="detail-label">Requirements (Optional)</label>
+              <label class="detail-label">{{ 'company_jobs.create_dialog.requirements' | translate }}</label>
               <textarea 
                 pInputTextarea 
                 formControlName="requirements"
-                placeholder="Enter job requirements (optional)"
+                [placeholder]="'company_jobs.create_dialog.requirements_placeholder' | translate"
                 rows="4"
                 class="about-textarea">
               </textarea>
@@ -178,7 +178,7 @@
           <div class="edit-actions">
             <button 
               pButton 
-              label="Create Job" 
+              [label]="'company_jobs.create_dialog.create_job' | translate" 
               icon="pi pi-check"
               (click)="onSave()"
               [loading]="isSaving()"
@@ -186,7 +186,7 @@
             </button>
             <button 
               pButton 
-              label="Cancel" 
+              [label]="'company_jobs.create_dialog.cancel' | translate" 
               icon="pi pi-times"
               (click)="onCancel()"
               class="cancel-btn">
