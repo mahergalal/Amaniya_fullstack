@@ -6,13 +6,14 @@ import { MessageService } from 'primeng/api';
 import { InputTextModule } from 'primeng/inputtext';
 import { DropdownModule } from 'primeng/dropdown';
 import { ButtonModule } from 'primeng/button';
+import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { COUNTRY_OPTIONS } from '../../../../core/models';
 import { CompanyService } from '../../../../core/services/company.service';
 
 @Component({
   selector: 'app-edit-location-dialog',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, InputTextModule, DropdownModule, ButtonModule],
+  imports: [CommonModule, ReactiveFormsModule, InputTextModule, DropdownModule, ButtonModule, TranslateModule],
   template: `
     <div class="modern-dialog">
       <!-- Header -->
@@ -22,8 +23,8 @@ import { CompanyService } from '../../../../core/services/company.service';
             <i class="pi pi-map-marker"></i>
           </div>
           <div class="header-text">
-            <h2 class="dialog-title">Edit Location Details</h2>
-            <p class="dialog-subtitle">Update your company's location and address information</p>
+            <h2 class="dialog-title">{{ 'company_profile.dialogs.edit_location.title' | translate }}</h2>
+            <p class="dialog-subtitle">{{ 'company_profile.dialogs.edit_location.subtitle' | translate }}</p>
           </div>
         </div>
       </div>
@@ -36,14 +37,14 @@ import { CompanyService } from '../../../../core/services/company.service';
               <div class="form-field enhanced">
                 <label for="city" class="field-label">
                   <i class="pi pi-building field-icon"></i>
-                  City
+                  {{ 'company_profile.dialogs.edit_location.city' | translate }}
                 </label>
                 <div class="input-wrapper">
                   <input 
                     pInputText 
                     id="city" 
                     formControlName="city" 
-                    placeholder="Enter city name" 
+                    [placeholder]="'company_profile.dialogs.edit_location.city_placeholder' | translate" 
                     class="modern-input">
                   <div class="input-focus-border"></div>
                 </div>
@@ -52,7 +53,7 @@ import { CompanyService } from '../../../../core/services/company.service';
               <div class="form-field enhanced">
                 <label for="country" class="field-label">
                   <i class="pi pi-globe field-icon"></i>
-                  Country
+                  {{ 'company_profile.dialogs.edit_location.country' | translate }}
                 </label>
                 <div class="dropdown-wrapper">
                   <p-dropdown 
@@ -61,7 +62,7 @@ import { CompanyService } from '../../../../core/services/company.service';
                     [options]="countries" 
                     [filter]="true" 
                     filterBy="label" 
-                    placeholder="Select country" 
+                    [placeholder]="'company_profile.dialogs.edit_location.country_placeholder' | translate" 
                     styleClass="modern-dropdown"
                     appendTo="body">
                   </p-dropdown>
@@ -74,14 +75,14 @@ import { CompanyService } from '../../../../core/services/company.service';
             <div class="form-field enhanced">
               <label for="address" class="field-label">
                 <i class="pi pi-home field-icon"></i>
-                Address Details
+                {{ 'company_profile.dialogs.edit_location.address_details' | translate }}
               </label>
               <div class="input-wrapper">
                 <input 
                   pInputText 
                   id="address" 
                   formControlName="address" 
-                  placeholder="Street address, building, floor, suite number..." 
+                  [placeholder]="'company_profile.dialogs.edit_location.address_placeholder' | translate" 
                   class="modern-input">
                 <div class="input-focus-border"></div>
               </div>
@@ -92,14 +93,14 @@ import { CompanyService } from '../../../../core/services/company.service';
             <div class="form-field enhanced">
               <label for="postal_code" class="field-label">
                 <i class="pi pi-tag field-icon"></i>
-                Postal / Zip Code
+                {{ 'company_profile.dialogs.edit_location.postal_code' | translate }}
               </label>
               <div class="input-wrapper">
                 <input 
                   pInputText 
                   id="postal_code" 
                   formControlName="postal_code" 
-                  placeholder="Enter postal or zip code" 
+                  [placeholder]="'company_profile.dialogs.edit_location.postal_code_placeholder' | translate" 
                   class="modern-input">
                 <div class="input-focus-border"></div>
               </div>
@@ -114,7 +115,7 @@ import { CompanyService } from '../../../../core/services/company.service';
           <button 
             pButton 
             type="button" 
-            label="Cancel" 
+            [label]="'common.cancel' | translate" 
             icon="pi pi-times"
             class="cancel-btn" 
             (click)="onCancel()">
@@ -122,7 +123,7 @@ import { CompanyService } from '../../../../core/services/company.service';
           <button 
             pButton 
             type="submit" 
-            label="Save Changes" 
+            [label]="'common.save_changes' | translate" 
             icon="pi pi-check"
             [disabled]="isSaving" 
             [loading]="isSaving" 
@@ -699,6 +700,7 @@ export class EditLocationDialogComponent implements OnInit {
   private fb = inject(FormBuilder);
   private companyService = inject(CompanyService);
   private messageService = inject(MessageService);
+  protected translateService = inject(TranslateService);
   public ref = inject(DynamicDialogRef);
   public config = inject(DynamicDialogConfig);
 
@@ -725,16 +727,28 @@ export class EditLocationDialogComponent implements OnInit {
     this.companyService.updateMyCompany(formData).subscribe({
       next: (response) => {
         if (response?.data || response?.success) {
-          this.messageService.add({ severity: 'success', summary: 'Success', detail: 'Location updated successfully' });
+          this.messageService.add({ 
+            severity: 'success', 
+            summary: this.translateService.instant('common.success'), 
+            detail: this.translateService.instant('company_profile.dialogs.edit_location.success_message') 
+          });
           this.ref.close({ success: true, data: response.data });
         } else {
           console.error('EditLocationDialog: No data in response:', response);
-          this.messageService.add({ severity: 'error', summary: 'Error', detail: 'No data received from server' });
+          this.messageService.add({ 
+            severity: 'error', 
+            summary: this.translateService.instant('common.error'), 
+            detail: this.translateService.instant('company_profile.dialogs.edit_location.no_data_error') 
+          });
           this.isSaving = false;
         }
       },
       error: (error) => {
-        this.messageService.add({ severity: 'error', summary: 'Error', detail: error?.error?.message || 'Failed to update' });
+        this.messageService.add({ 
+          severity: 'error', 
+          summary: this.translateService.instant('common.error'), 
+          detail: error?.error?.message || this.translateService.instant('company_profile.dialogs.edit_location.update_error') 
+        });
         this.isSaving = false;
       },
       complete: () => { this.isSaving = false; }

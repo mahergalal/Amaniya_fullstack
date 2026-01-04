@@ -300,7 +300,7 @@ export class HeaderComponent implements OnInit, OnDestroy {
       {
         label: this.translate('common.settings'),
         icon: 'pi pi-cog',
-        routerLink: '/settings',
+        command: () => this.navigateToSettings(),
       },
       {
         separator: true,
@@ -422,6 +422,11 @@ export class HeaderComponent implements OnInit, OnDestroy {
         console.log('HeaderComponent: Navigating to default profile');
         this.router.navigate([`/${currentLang}/profile`]);
     }
+  }
+
+  navigateToSettings(): void {
+    const currentLang = this.languageService.currentLanguage();
+    this.router.navigate([`/${currentLang}/settings`]);
   }
 
   logout(): void {

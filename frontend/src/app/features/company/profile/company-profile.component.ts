@@ -28,6 +28,7 @@ import { CompanyService } from '../../../core/services/company.service';
 import { AuthService } from '../../../core/services/auth.service';
 import { MessageService } from 'primeng/api';
 import { ToastModule } from 'primeng/toast';
+import { TranslateModule, TranslateService } from '@ngx-translate/core';
 
 // Models
 import { Company, CompanySize, COMPANY_TYPE_OPTIONS, COUNTRY_OPTIONS, CompanyType } from '../../../core/models';
@@ -49,6 +50,7 @@ import { Company, CompanySize, COMPANY_TYPE_OPTIONS, COUNTRY_OPTIONS, CompanyTyp
     ToastModule,
     ProgressSpinnerModule,
     DynamicDialogModule,
+    TranslateModule,
     HeaderComponent,
     FooterComponent
   ],
@@ -63,6 +65,7 @@ export class CompanyProfileComponent implements OnInit, OnDestroy {
   private messageService = inject(MessageService);
   private dialogService = inject(DialogService);
   private cdr = inject(ChangeDetectorRef);
+  protected translateService = inject(TranslateService);
 
   // Form and State
   companyForm!: FormGroup;
@@ -79,35 +82,40 @@ export class CompanyProfileComponent implements OnInit, OnDestroy {
   companyTypes = COMPANY_TYPE_OPTIONS;
   countries = COUNTRY_OPTIONS;
 
-  industries = [
-    { label: 'Information Technology', value: 'information_technology' },
-    { label: 'Healthcare', value: 'healthcare' },
-    { label: 'Finance', value: 'finance' },
-    { label: 'Education', value: 'education' },
-    { label: 'Manufacturing', value: 'manufacturing' },
-    { label: 'Construction', value: 'construction' },
-    { label: 'Retail', value: 'retail' },
-    { label: 'Hospitality', value: 'hospitality' },
-    { label: 'Transportation', value: 'transportation' },
-    { label: 'Real Estate', value: 'real_estate' },
-    { label: 'Energy', value: 'energy' },
-    { label: 'Telecommunications', value: 'telecommunications' },
-    { label: 'Media & Entertainment', value: 'media_entertainment' },
-    { label: 'Consulting', value: 'consulting' },
-    { label: 'Other', value: 'other' }
-  ];
-
-
-  companySizes = [
-    { label: '1-10 employees', value: CompanySize.STARTUP },
-    { label: '11-50 employees', value: CompanySize.SMALL },
-    { label: '51-200 employees', value: CompanySize.MEDIUM },
-    { label: '201-1000 employees', value: CompanySize.LARGE },
-    { label: '1000+ employees', value: CompanySize.ENTERPRISE }
-  ];
+  industries = signal<Array<{ label: string; value: string }>>([]);
+  companySizes = signal<Array<{ label: string; value: CompanySize }>>([]);
 
   ngOnInit(): void {
     console.log('CompanyProfileComponent: ngOnInit called');
+    
+    // Initialize industries with translations
+    this.industries.set([
+      { label: this.translateService.instant('company_profile.industries.information_technology'), value: 'information_technology' },
+      { label: this.translateService.instant('company_profile.industries.healthcare'), value: 'healthcare' },
+      { label: this.translateService.instant('company_profile.industries.finance'), value: 'finance' },
+      { label: this.translateService.instant('company_profile.industries.education'), value: 'education' },
+      { label: this.translateService.instant('company_profile.industries.manufacturing'), value: 'manufacturing' },
+      { label: this.translateService.instant('company_profile.industries.construction'), value: 'construction' },
+      { label: this.translateService.instant('company_profile.industries.retail'), value: 'retail' },
+      { label: this.translateService.instant('company_profile.industries.hospitality'), value: 'hospitality' },
+      { label: this.translateService.instant('company_profile.industries.transportation'), value: 'transportation' },
+      { label: this.translateService.instant('company_profile.industries.real_estate'), value: 'real_estate' },
+      { label: this.translateService.instant('company_profile.industries.energy'), value: 'energy' },
+      { label: this.translateService.instant('company_profile.industries.telecommunications'), value: 'telecommunications' },
+      { label: this.translateService.instant('company_profile.industries.media_entertainment'), value: 'media_entertainment' },
+      { label: this.translateService.instant('company_profile.industries.consulting'), value: 'consulting' },
+      { label: this.translateService.instant('company_profile.industries.other'), value: 'other' }
+    ]);
+
+    // Initialize company sizes with translations
+    this.companySizes.set([
+      { label: this.translateService.instant('company_profile.sizes.startup'), value: CompanySize.STARTUP },
+      { label: this.translateService.instant('company_profile.sizes.small'), value: CompanySize.SMALL },
+      { label: this.translateService.instant('company_profile.sizes.medium'), value: CompanySize.MEDIUM },
+      { label: this.translateService.instant('company_profile.sizes.large'), value: CompanySize.LARGE },
+      { label: this.translateService.instant('company_profile.sizes.enterprise'), value: CompanySize.ENTERPRISE }
+    ]);
+    
     this.initializeForm();
     this.loadCompanyProfile();
   }
@@ -214,8 +222,8 @@ export class CompanyProfileComponent implements OnInit, OnDestroy {
       console.error('Error loading company profile:', error);
       this.messageService.add({
         severity: 'error',
-        summary: 'Error',
-        detail: 'Failed to load company profile. Please try again.'
+        summary: this.translateService.instant('common.error'),
+        detail: this.translateService.instant('company_profile.errors.load_error')
       });
       
       // Set default values on error
@@ -238,7 +246,7 @@ export class CompanyProfileComponent implements OnInit, OnDestroy {
 
   openEditDialog(): void {
     const ref = this.dialogService.open(CompanyEditDialogComponent, {
-      header: 'Edit Company Profile',
+      header: this.translateService.instant('company_profile.dialogs.edit_profile'),
       width: '900px',
       height: 'auto',
       modal: true,
@@ -372,8 +380,8 @@ export class CompanyProfileComponent implements OnInit, OnDestroy {
     if (this.companyForm.invalid) {
       this.messageService.add({
         severity: 'warn',
-        summary: 'Validation Error',
-        detail: 'Please fill in all required fields correctly'
+        summary: this.translateService.instant('company_profile.validation_error'),
+        detail: this.translateService.instant('company_profile.fill_required_fields')
       });
       return;
     }
@@ -398,8 +406,8 @@ export class CompanyProfileComponent implements OnInit, OnDestroy {
       if (response?.data || response?.success) {
         this.messageService.add({
           severity: 'success',
-          summary: 'Success',
-          detail: 'Company profile updated successfully'
+          summary: this.translateService.instant('common.success'),
+          detail: this.translateService.instant('company_profile.messages.update_success')
         });
         this.isEditing.set(false);
         
@@ -415,8 +423,8 @@ export class CompanyProfileComponent implements OnInit, OnDestroy {
       console.error('Error updating company profile:', error);
       this.messageService.add({
         severity: 'error',
-        summary: 'Error',
-        detail: 'Failed to update company profile. Please try again.'
+        summary: this.translateService.instant('common.error'),
+        detail: this.translateService.instant('company_profile.messages.update_error')
       });
     } finally {
       this.isSaving.set(false);
@@ -452,8 +460,8 @@ export class CompanyProfileComponent implements OnInit, OnDestroy {
     if (!this.selectedLogoFile) {
       this.messageService.add({
         severity: 'warn',
-        summary: 'Warning',
-        detail: 'Please select a logo file'
+        summary: this.translateService.instant('common.warning'),
+        detail: this.translateService.instant('company_profile.select_logo_file')
       });
       return;
     }
@@ -476,8 +484,8 @@ export class CompanyProfileComponent implements OnInit, OnDestroy {
           
           this.messageService.add({
             severity: 'success',
-            summary: 'Success',
-            detail: 'Logo uploaded successfully'
+            summary: this.translateService.instant('common.success'),
+            detail: this.translateService.instant('company_profile.messages.logo_upload_success')
           });
           
           this.isEditingLogo.set(false);
@@ -491,7 +499,7 @@ export class CompanyProfileComponent implements OnInit, OnDestroy {
         this.messageService.add({
           severity: 'error',
           summary: 'Error',
-          detail: error?.error?.message || 'Failed to upload logo. Please try again.'
+          detail: error?.error?.message || this.translateService.instant('company_profile.messages.logo_upload_error')
         });
       },
       complete: () => {
@@ -506,22 +514,22 @@ export class CompanyProfileComponent implements OnInit, OnDestroy {
 
   getCompanyType(): string {
     const type = this.companyForm.get('type')?.value;
-    return this.companyTypes.find(t => t.value === type)?.label || 'Not Mentioned';
+    return this.companyTypes.find(t => t.value === type)?.label || this.translateService.instant('company_profile.not_mentioned');
   }
 
   getCompanySize(): string {
     const size = this.companyForm.get('size')?.value;
-    return this.companySizes.find(s => s.value === size)?.label || 'Not specified';
+    return this.companySizes().find(s => s.value === size)?.label || this.translateService.instant('company_profile.not_specified');
   }
 
   getIndustry(): string {
     const industry = this.companyForm.get('industry')?.value;
-    return this.industries.find(i => i.value === industry)?.label || 'Not Mentioned';
+    return this.industries().find(i => i.value === industry)?.label || this.translateService.instant('company_profile.not_mentioned');
   }
 
   getCountry(): string {
     const country = this.companyForm.get('country')?.value;
-    return this.countries.find(c => c.value === country)?.label || 'Not specified';
+    return this.countries.find(c => c.value === country)?.label || this.translateService.instant('company_profile.not_specified');
   }
 }
 

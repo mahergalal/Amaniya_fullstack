@@ -17,7 +17,7 @@
           <!-- Mobile Edit Identity Button -->
           <button type="button" class="edit-identity-btn mobile-edit-btn" (click)="openIdentityDialog()">
             <i class="pi pi-pencil"></i>
-            Edit Identity
+            {{ 'company_profile.edit_identity' | translate }}
           </button>
           
           <!-- Company Logo and Basic Info -->
@@ -30,7 +30,7 @@
                      class="company-logo">
                 <div *ngIf="!companyForm.get('logo_url')?.value" class="logo-placeholder">
                   <i class="pi pi-building"></i>
-                  <span>Upload Logo</span>
+                  <span>{{ 'company_profile.upload_logo' | translate }}</span>
                 </div>
                 <button type="button" class="edit-logo-btn" (click)="startLogoEdit()" *ngIf="!isEditingLogo()">
                   <i class="pi pi-camera"></i>
@@ -44,16 +44,16 @@
                   accept="image/*"
                   [maxFileSize]="5000000"
                   (onSelect)="onLogoSelect($event)"
-                  chooseLabel="Choose Logo"
+                  [chooseLabel]="'company_profile.choose_logo' | translate"
                   chooseIcon="pi pi-upload"
                   class="logo-upload">
                 </p-fileUpload>
                 <div class="upload-actions">
                   <button type="button" class="save-logo-btn" (click)="saveLogo()" [disabled]="!selectedLogoFile">
-                    <i class="pi pi-check"></i> Save
+                    <i class="pi pi-check"></i> {{ 'common.save' | translate }}
                   </button>
                   <button type="button" class="cancel-logo-btn" (click)="cancelLogoEdit()">
-                    <i class="pi pi-times"></i> Cancel
+                    <i class="pi pi-times"></i> {{ 'common.cancel' | translate }}
                   </button>
                 </div>
               </div>
@@ -62,32 +62,32 @@
             <div class="company-info">
               <div class="company-header-row">
                 <h1 class="company-name">
-                  <span>{{ companyForm.get('name')?.value || 'Your Company Name' }}</span>
+                  <span>{{ companyForm.get('name')?.value || ('company_profile.your_company_name' | translate) }}</span>
                 </h1>
                 <button type="button" class="edit-identity-btn desktop-edit-btn" (click)="openIdentityDialog()">
                   <i class="pi pi-pencil"></i>
-                  Edit Identity
+                  {{ 'company_profile.edit_identity' | translate }}
                 </button>
               </div>
               
               <div class="company-meta">
                 <div class="meta-item">
-                  <span class="meta-label">Type:</span>
+                  <span class="meta-label">{{ 'company_profile.type' | translate }}:</span>
                   <span class="meta-value">{{ getCompanyType() }}</span>
                 </div>
                 
                 <div class="meta-item">
-                  <span class="meta-label">Industry:</span>
+                  <span class="meta-label">{{ 'company_profile.industry' | translate }}:</span>
                   <span class="meta-value">{{ getIndustry() }}</span>
                 </div>
                 
                 <div class="meta-item">
-                  <span class="meta-label">Size:</span>
+                  <span class="meta-label">{{ 'company_profile.size' | translate }}:</span>
                   <span class="meta-value">{{ getCompanySize() }}</span>
                 </div>
                 
                 <div class="meta-item">
-                  <span class="meta-label">Website:</span>
+                  <span class="meta-label">{{ 'company_profile.website' | translate }}:</span>
                   <a *ngIf="companyForm.get('website_url')?.value" 
                      [href]="companyForm.get('website_url')?.value" 
                      target="_blank" 
@@ -95,7 +95,7 @@
                     {{ companyForm.get('website_url')?.value }}
                     <i class="pi pi-external-link"></i>
                   </a>
-                  <span *ngIf="!companyForm.get('website_url')?.value" class="meta-value">Not Mentioned</span>
+                  <span *ngIf="!companyForm.get('website_url')?.value" class="meta-value">{{ 'company_profile.not_mentioned' | translate }}</span>
                 </div>
               </div>
             </div>
@@ -116,16 +116,16 @@
             <div class="card-header">
               <h3 class="card-title">
                 <i class="pi pi-info-circle"></i>
-                About Company
+                {{ 'company_profile.about_company' | translate }}
               </h3>
               <button type="button" class="edit-btn" (click)="openAboutDialog()">
                 <i class="pi pi-pencil"></i>
-                Edit
+                {{ 'common.edit' | translate }}
               </button>
             </div>
             <div class="card-content">
               <div class="about-content">
-                <p class="about-text">{{ companyForm.get('description')?.value || 'No description provided yet.' }}</p>
+                <p class="about-text">{{ companyForm.get('description')?.value || ('company_profile.no_description' | translate) }}</p>
               </div>
             </div>
           </div>
@@ -135,33 +135,33 @@
             <div class="card-header">
               <h3 class="card-title">
                 <i class="pi pi-map-marker"></i>
-                Location Details
+                {{ 'company_profile.location_details' | translate }}
               </h3>
               <button type="button" class="edit-btn" (click)="openLocationDialog()">
                 <i class="pi pi-pencil"></i>
-                Edit
+                {{ 'common.edit' | translate }}
               </button>
             </div>
             <div class="card-content">
               <div class="location-details">
                 <div class="detail-item">
-                  <span class="detail-label">City:</span>
-                  <span class="detail-value">{{ companyForm.get('city')?.value || 'Not specified' }}</span>
+                  <span class="detail-label">{{ 'company_profile.city' | translate }}:</span>
+                  <span class="detail-value">{{ companyForm.get('city')?.value || ('company_profile.not_specified' | translate) }}</span>
                 </div>
                 
                 <div class="detail-item">
-                  <span class="detail-label">Country:</span>
+                  <span class="detail-label">{{ 'company_profile.country' | translate }}:</span>
                   <span class="detail-value">{{ getCountry() }}</span>
                 </div>
                 
                 <div class="detail-item">
-                  <span class="detail-label">Address Details:</span>
-                  <span class="detail-value">{{ companyForm.get('address')?.value || 'Not specified' }}</span>
+                  <span class="detail-label">{{ 'company_profile.address_details' | translate }}:</span>
+                  <span class="detail-value">{{ companyForm.get('address')?.value || ('company_profile.not_specified' | translate) }}</span>
                 </div>
                 
                 <div class="detail-item">
-                  <span class="detail-label">Postal / Zip Code:</span>
-                  <span class="detail-value">{{ companyForm.get('postal_code')?.value || 'Not specified' }}</span>
+                  <span class="detail-label">{{ 'company_profile.postal_code' | translate }}:</span>
+                  <span class="detail-value">{{ companyForm.get('postal_code')?.value || ('company_profile.not_specified' | translate) }}</span>
                 </div>
               </div>
             </div>
@@ -175,25 +175,25 @@
             <div class="card-header">
               <h3 class="card-title">
                 <i class="pi pi-user"></i>
-                User Account Information
+                {{ 'company_profile.user_account_info' | translate }}
               </h3>
             </div>
             <div class="card-content">
               <div class="account-details">
                 <div class="detail-item">
-                  <span class="detail-label">Company Name:</span>
-                  <span class="detail-value">{{ companyForm.get('name')?.value || 'Not available' }}</span>
+                  <span class="detail-label">{{ 'company_profile.company_name' | translate }}:</span>
+                  <span class="detail-value">{{ companyForm.get('name')?.value || ('company_profile.not_available' | translate) }}</span>
                 </div>
                 
                 <div class="detail-item">
-                  <span class="detail-label">Master Email ID:</span>
+                  <span class="detail-label">{{ 'company_profile.master_email' | translate }}:</span>
                   <input *ngIf="isEditing()" 
                          pInputText 
                          formControlName="contact_email"
                          type="email"
-                         placeholder="Enter contact email"
+                         [placeholder]="'company_profile.enter_contact_email' | translate"
                          class="detail-input">
-                  <span *ngIf="!isEditing()" class="detail-value">{{ companyForm.get('contact_email')?.value || getCurrentUser()?.email || 'Not available' }}</span>
+                  <span *ngIf="!isEditing()" class="detail-value">{{ companyForm.get('contact_email')?.value || getCurrentUser()?.email || ('company_profile.not_available' | translate) }}</span>
                 </div>
               </div>
             </div>
@@ -204,38 +204,38 @@
             <div class="card-header">
               <h3 class="card-title">
                 <i class="pi pi-phone"></i>
-                Contact Information
+                {{ 'company_profile.contact_information' | translate }}
               </h3>
               <button type="button" class="edit-btn" (click)="openContactDialog()">
                 <i class="pi pi-pencil"></i>
-                Edit
+                {{ 'common.edit' | translate }}
               </button>
             </div>
             <div class="card-content">
               <div class="contact-details">
                 <div class="detail-item">
-                  <span class="detail-label">Contact Person:</span>
+                  <span class="detail-label">{{ 'company_profile.contact_person' | translate }}:</span>
                   <div class="contact-person">
                     <div class="person-name">
-                      <span class="sub-label">Name:</span>
-                      <span class="detail-value">{{ companyForm.get('contact_person_name')?.value || 'Not specified' }}</span>
+                      <span class="sub-label">{{ 'company_profile.name' | translate }}:</span>
+                      <span class="detail-value">{{ companyForm.get('contact_person_name')?.value || ('company_profile.not_specified' | translate) }}</span>
                     </div>
                     
                     <div class="person-designation">
-                      <span class="sub-label">Designation:</span>
-                      <span class="detail-value">{{ companyForm.get('contact_person_designation')?.value || 'Not Mentioned' }}</span>
+                      <span class="sub-label">{{ 'company_profile.designation' | translate }}:</span>
+                      <span class="detail-value">{{ companyForm.get('contact_person_designation')?.value || ('company_profile.not_mentioned' | translate) }}</span>
                     </div>
                   </div>
                 </div>
                 
                 <div class="detail-item">
-                  <span class="detail-label">Contact Number:</span>
-                  <span class="detail-value">{{ companyForm.get('contact_phone')?.value || 'Not specified' }}</span>
+                  <span class="detail-label">{{ 'company_profile.contact_number' | translate }}:</span>
+                  <span class="detail-value">{{ companyForm.get('contact_phone')?.value || ('company_profile.not_specified' | translate) }}</span>
                 </div>
                 
                 <div class="detail-item">
-                  <span class="detail-label">Contact Email:</span>
-                  <span class="detail-value">{{ companyForm.get('contact_email')?.value || 'Not specified' }}</span>
+                  <span class="detail-label">{{ 'company_profile.contact_email' | translate }}:</span>
+                  <span class="detail-value">{{ companyForm.get('contact_email')?.value || ('company_profile.not_specified' | translate) }}</span>
                 </div>
               </div>
             </div>
@@ -254,26 +254,26 @@
           <div class="card-header">
             <h3 class="card-title">
               <i class="pi pi-chart-bar"></i>
-              Company Statistics
+              {{ 'company_profile.company_statistics' | translate }}
             </h3>
           </div>
           <div class="card-content">
             <div class="stats-grid">
               <div class="stat-item">
                 <div class="stat-number">{{ companyStats.total_jobs || 0 }}</div>
-                <div class="stat-label">Total Jobs</div>
+                <div class="stat-label">{{ 'company_profile.stats.total_jobs' | translate }}</div>
               </div>
               <div class="stat-item">
                 <div class="stat-number">{{ companyStats.active_jobs || 0 }}</div>
-                <div class="stat-label">Active Jobs</div>
+                <div class="stat-label">{{ 'company_profile.stats.active_jobs' | translate }}</div>
               </div>
               <div class="stat-item">
                 <div class="stat-number">{{ companyStats.total_applications || 0 }}</div>
-                <div class="stat-label">Applications</div>
+                <div class="stat-label">{{ 'company_profile.stats.applications' | translate }}</div>
               </div>
               <div class="stat-item">
                 <div class="stat-number">{{ companyStats.views || 0 }}</div>
-                <div class="stat-label">Profile Views</div>
+                <div class="stat-label">{{ 'company_profile.stats.profile_views' | translate }}</div>
               </div>
             </div>
           </div>
@@ -289,6 +289,6 @@
 <div class="loading-overlay" *ngIf="isLoading()">
   <div class="loading-spinner">
     <i class="pi pi-spin pi-spinner"></i>
-    <span>Loading...</span>
+    <span>{{ 'common.loading' | translate }}</span>
   </div>
 </div>

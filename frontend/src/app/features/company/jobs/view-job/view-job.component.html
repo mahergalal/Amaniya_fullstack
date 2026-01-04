@@ -89,21 +89,21 @@
           
           <!-- Job Details Card -->
           <div class="profile-card">
-              <div class="card-header">
-                <h2 class="card-title">
-                  <i class="pi pi-file-text"></i>
+            <div class="card-header">
+              <h2 class="card-title">
+                <i class="pi pi-file-text"></i>
                   {{ 'company_jobs.view_job.job_details' | translate }}
-                </h2>
-                @if (!isEditing()) {
-                  <button 
-                    pButton 
+              </h2>
+              @if (!isEditing()) {
+                <button 
+                  pButton 
                     [label]="'company_jobs.view_job.edit_job' | translate" 
-                    icon="pi pi-pencil"
-                    (click)="onEdit()"
-                    class="edit-btn">
-                  </button>
-                }
-              </div>
+                  icon="pi pi-pencil"
+                  (click)="onEdit()"
+                  class="edit-btn">
+                </button>
+              }
+            </div>
             
             <div class="card-content">
               <form [formGroup]="jobForm" class="space-y-6">

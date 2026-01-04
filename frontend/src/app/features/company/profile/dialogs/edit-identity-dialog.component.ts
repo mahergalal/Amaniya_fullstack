@@ -1,4 +1,4 @@
-import { Component, OnInit, inject } from '@angular/core';
+import { Component, OnInit, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ReactiveFormsModule, FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { DynamicDialogRef, DynamicDialogConfig } from 'primeng/dynamicdialog';
@@ -6,13 +6,14 @@ import { MessageService } from 'primeng/api';
 import { InputTextModule } from 'primeng/inputtext';
 import { DropdownModule } from 'primeng/dropdown';
 import { ButtonModule } from 'primeng/button';
+import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { COMPANY_TYPE_OPTIONS, CompanySize } from '../../../../core/models';
 import { CompanyService } from '../../../../core/services/company.service';
 
 @Component({
   selector: 'app-edit-identity-dialog',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, InputTextModule, DropdownModule, ButtonModule],
+  imports: [CommonModule, ReactiveFormsModule, InputTextModule, DropdownModule, ButtonModule, TranslateModule],
   template: `
     <div class="modern-dialog">
       <!-- Header -->
@@ -22,8 +23,8 @@ import { CompanyService } from '../../../../core/services/company.service';
             <i class="pi pi-building"></i>
           </div>
           <div class="header-text">
-            <h2 class="dialog-title">Edit Company Identity</h2>
-            <p class="dialog-subtitle">Update your company's core information</p>
+            <h2 class="dialog-title">{{ 'company_profile.dialogs.edit_identity.title' | translate }}</h2>
+            <p class="dialog-subtitle">{{ 'company_profile.dialogs.edit_identity.subtitle' | translate }}</p>
           </div>
         </div>
       </div>
@@ -36,7 +37,7 @@ import { CompanyService } from '../../../../core/services/company.service';
             <div class="form-field enhanced">
               <label for="name" class="field-label">
                 <i class="pi pi-building field-icon"></i>
-                Company Name
+                {{ 'company_profile.dialogs.edit_identity.company_name' | translate }}
                 <span class="required-indicator">*</span>
               </label>
               <div class="input-wrapper">
@@ -44,14 +45,14 @@ import { CompanyService } from '../../../../core/services/company.service';
                   pInputText 
                   id="name" 
                   formControlName="name" 
-                  placeholder="Enter your company name" 
+                  [placeholder]="'company_profile.dialogs.edit_identity.company_name_placeholder' | translate" 
                   class="modern-input"
                   [class.error]="form.get('name')?.invalid && form.get('name')?.touched">
                 <div class="input-focus-border"></div>
               </div>
               <div class="error-message" *ngIf="form.get('name')?.invalid && form.get('name')?.touched">
                 <i class="pi pi-exclamation-triangle"></i>
-                Company name is required (minimum 2 characters)
+                {{ 'company_profile.dialogs.edit_identity.company_name_error' | translate }}
               </div>
             </div>
           </div>
@@ -62,14 +63,14 @@ import { CompanyService } from '../../../../core/services/company.service';
               <div class="form-field enhanced">
                 <label for="type" class="field-label">
                   <i class="pi pi-tag field-icon"></i>
-                  Company Type
+                  {{ 'company_profile.dialogs.edit_identity.company_type' | translate }}
                 </label>
                 <div class="dropdown-wrapper">
                   <p-dropdown 
                     id="type" 
                     formControlName="type" 
                     [options]="companyTypes" 
-                    placeholder="Select company type" 
+                    [placeholder]="'company_profile.dialogs.edit_identity.company_type_placeholder' | translate" 
                     styleClass="modern-dropdown"
                     [showClear]="true"
                     appendTo="body">
@@ -80,14 +81,14 @@ import { CompanyService } from '../../../../core/services/company.service';
               <div class="form-field enhanced">
                 <label for="size" class="field-label">
                   <i class="pi pi-users field-icon"></i>
-                  Company Size
+                  {{ 'company_profile.dialogs.edit_identity.company_size' | translate }}
                 </label>
                 <div class="dropdown-wrapper">
                   <p-dropdown 
                     id="size" 
                     formControlName="size" 
-                    [options]="companySizes" 
-                    placeholder="Select company size" 
+                    [options]="companySizes()" 
+                    [placeholder]="'company_profile.dialogs.edit_identity.company_size_placeholder' | translate" 
                     styleClass="modern-dropdown"
                     [showClear]="true"
                     appendTo="body">
@@ -103,15 +104,15 @@ import { CompanyService } from '../../../../core/services/company.service';
               <div class="form-field enhanced">
                 <label for="industry" class="field-label">
                   <i class="pi pi-briefcase field-icon"></i>
-                  Industry
+                  {{ 'company_profile.dialogs.edit_identity.industry' | translate }}
                 </label>
                 <div class="dropdown-wrapper">
                   <p-dropdown 
                     id="industry" 
                     formControlName="industry" 
-                    [options]="industries" 
+                    [options]="industries()" 
                     [filter]="true" 
-                    placeholder="Select industry" 
+                    [placeholder]="'company_profile.dialogs.edit_identity.industry_placeholder' | translate" 
                     styleClass="modern-dropdown"
                     [showClear]="true"
                     appendTo="body">
@@ -122,14 +123,14 @@ import { CompanyService } from '../../../../core/services/company.service';
               <div class="form-field enhanced">
                 <label for="website_url" class="field-label">
                   <i class="pi pi-globe field-icon"></i>
-                  Website
+                  {{ 'company_profile.dialogs.edit_identity.website' | translate }}
                 </label>
                 <div class="input-wrapper">
                   <input 
                     pInputText 
                     id="website_url" 
                     formControlName="website_url" 
-                    placeholder="https://www.example.com" 
+                    [placeholder]="'company_profile.dialogs.edit_identity.website_placeholder' | translate" 
                     class="modern-input">
                   <div class="input-focus-border"></div>
                 </div>
@@ -145,7 +146,7 @@ import { CompanyService } from '../../../../core/services/company.service';
           <button 
             pButton 
             type="button" 
-            label="Cancel" 
+            [label]="'common.cancel' | translate" 
             icon="pi pi-times"
             class="cancel-btn" 
             (click)="onCancel()">
@@ -153,7 +154,7 @@ import { CompanyService } from '../../../../core/services/company.service';
           <button 
             pButton 
             type="submit" 
-            label="Save Changes" 
+            [label]="'common.save_changes' | translate" 
             icon="pi pi-check"
             [disabled]="form.invalid || isSaving" 
             [loading]="isSaving" 
@@ -917,6 +918,7 @@ export class EditIdentityDialogComponent implements OnInit {
   private fb = inject(FormBuilder);
   private companyService = inject(CompanyService);
   private messageService = inject(MessageService);
+  protected translateService = inject(TranslateService);
   public ref = inject(DynamicDialogRef);
   public config = inject(DynamicDialogConfig);
 
@@ -924,26 +926,32 @@ export class EditIdentityDialogComponent implements OnInit {
   isSaving = false;
 
   companyTypes = COMPANY_TYPE_OPTIONS;
-  companySizes = [
-    { label: '1-10 employees', value: CompanySize.STARTUP },
-    { label: '11-50 employees', value: CompanySize.SMALL },
-    { label: '51-200 employees', value: CompanySize.MEDIUM },
-    { label: '201-1000 employees', value: CompanySize.LARGE },
-    { label: '1000+ employees', value: CompanySize.ENTERPRISE }
-  ];
-  industries = [
-    { label: 'Information Technology', value: 'information_technology' },
-    { label: 'Healthcare', value: 'healthcare' },
-    { label: 'Finance', value: 'finance' },
-    { label: 'Education', value: 'education' },
-    { label: 'Manufacturing', value: 'manufacturing' },
-    { label: 'Construction', value: 'construction' },
-    { label: 'Retail', value: 'retail' },
-    { label: 'Hospitality', value: 'hospitality' },
-    { label: 'Other', value: 'other' }
-  ];
+  companySizes = signal<Array<{ label: string; value: CompanySize }>>([]);
+  industries = signal<Array<{ label: string; value: string }>>([]);
 
   ngOnInit(): void {
+    // Initialize company sizes with translations
+    this.companySizes.set([
+      { label: this.translateService.instant('company_profile.sizes.startup'), value: CompanySize.STARTUP },
+      { label: this.translateService.instant('company_profile.sizes.small'), value: CompanySize.SMALL },
+      { label: this.translateService.instant('company_profile.sizes.medium'), value: CompanySize.MEDIUM },
+      { label: this.translateService.instant('company_profile.sizes.large'), value: CompanySize.LARGE },
+      { label: this.translateService.instant('company_profile.sizes.enterprise'), value: CompanySize.ENTERPRISE }
+    ]);
+
+    // Initialize industries with translations
+    this.industries.set([
+      { label: this.translateService.instant('company_profile.industries.information_technology'), value: 'information_technology' },
+      { label: this.translateService.instant('company_profile.industries.healthcare'), value: 'healthcare' },
+      { label: this.translateService.instant('company_profile.industries.finance'), value: 'finance' },
+      { label: this.translateService.instant('company_profile.industries.education'), value: 'education' },
+      { label: this.translateService.instant('company_profile.industries.manufacturing'), value: 'manufacturing' },
+      { label: this.translateService.instant('company_profile.industries.construction'), value: 'construction' },
+      { label: this.translateService.instant('company_profile.industries.retail'), value: 'retail' },
+      { label: this.translateService.instant('company_profile.industries.hospitality'), value: 'hospitality' },
+      { label: this.translateService.instant('company_profile.industries.other'), value: 'other' }
+    ]);
+
     const company = this.config.data?.company;
     this.form = this.fb.group({
       name: [company?.name || '', [Validators.required, Validators.minLength(2)]],
@@ -974,17 +982,29 @@ export class EditIdentityDialogComponent implements OnInit {
       next: (response) => {
         console.log('EditIdentityDialog: Update response:', response);
         if (response?.data || response?.success) {
-          this.messageService.add({ severity: 'success', summary: 'Success', detail: 'Company identity updated successfully' });
+          this.messageService.add({ 
+            severity: 'success', 
+            summary: this.translateService.instant('common.success'), 
+            detail: this.translateService.instant('company_profile.dialogs.edit_identity.success_message') 
+          });
           this.ref.close({ success: true, data: response.data });
         } else {
           console.error('EditIdentityDialog: No data in response:', response);
-          this.messageService.add({ severity: 'error', summary: 'Error', detail: 'No data received from server' });
+          this.messageService.add({ 
+            severity: 'error', 
+            summary: this.translateService.instant('common.error'), 
+            detail: this.translateService.instant('company_profile.dialogs.edit_identity.no_data_error') 
+          });
           this.isSaving = false;
         }
       },
       error: (error) => {
         console.error('EditIdentityDialog: Update error:', error);
-        this.messageService.add({ severity: 'error', summary: 'Error', detail: error?.error?.message || 'Failed to update' });
+        this.messageService.add({ 
+          severity: 'error', 
+          summary: this.translateService.instant('common.error'), 
+          detail: error?.error?.message || this.translateService.instant('company_profile.dialogs.edit_identity.update_error') 
+        });
         this.isSaving = false;
       },
       complete: () => { this.isSaving = false; }

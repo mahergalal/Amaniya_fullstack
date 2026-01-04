@@ -5,12 +5,13 @@ import { DynamicDialogRef, DynamicDialogConfig } from 'primeng/dynamicdialog';
 import { MessageService } from 'primeng/api';
 import { InputTextModule } from 'primeng/inputtext';
 import { ButtonModule } from 'primeng/button';
+import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { CompanyService } from '../../../../core/services/company.service';
 
 @Component({
   selector: 'app-edit-contact-dialog',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, InputTextModule, ButtonModule],
+  imports: [CommonModule, ReactiveFormsModule, InputTextModule, ButtonModule, TranslateModule],
   template: `
     <div class="modern-dialog">
       <!-- Header -->
@@ -20,8 +21,8 @@ import { CompanyService } from '../../../../core/services/company.service';
             <i class="pi pi-phone"></i>
           </div>
           <div class="header-text">
-            <h2 class="dialog-title">Edit Contact Information</h2>
-            <p class="dialog-subtitle">Update your company's contact details and personnel information</p>
+            <h2 class="dialog-title">{{ 'company_profile.dialogs.edit_contact.title' | translate }}</h2>
+            <p class="dialog-subtitle">{{ 'company_profile.dialogs.edit_contact.subtitle' | translate }}</p>
           </div>
         </div>
       </div>
@@ -33,14 +34,14 @@ import { CompanyService } from '../../../../core/services/company.service';
             <div class="form-field enhanced">
               <label for="contact_person_name" class="field-label">
                 <i class="pi pi-user field-icon"></i>
-                Contact Person
+                {{ 'company_profile.dialogs.edit_contact.contact_person' | translate }}
               </label>
               <div class="input-wrapper">
                 <input 
                   pInputText 
                   id="contact_person_name" 
                   formControlName="contact_person_name" 
-                  placeholder="Enter full name" 
+                  [placeholder]="'company_profile.dialogs.edit_contact.contact_person_placeholder' | translate" 
                   class="modern-input">
                 <div class="input-focus-border"></div>
               </div>
@@ -51,14 +52,14 @@ import { CompanyService } from '../../../../core/services/company.service';
             <div class="form-field enhanced">
               <label for="contact_person_designation" class="field-label">
                 <i class="pi pi-briefcase field-icon"></i>
-                Designation
+                {{ 'company_profile.dialogs.edit_contact.designation' | translate }}
               </label>
               <div class="input-wrapper">
                 <input 
                   pInputText 
                   id="contact_person_designation" 
                   formControlName="contact_person_designation" 
-                  placeholder="e.g., HR Manager, Recruitment Specialist" 
+                  [placeholder]="'company_profile.dialogs.edit_contact.designation_placeholder' | translate" 
                   class="modern-input">
                 <div class="input-focus-border"></div>
               </div>
@@ -70,14 +71,14 @@ import { CompanyService } from '../../../../core/services/company.service';
               <div class="form-field enhanced">
                 <label for="contact_phone" class="field-label">
                   <i class="pi pi-phone field-icon"></i>
-                  Contact Number
+                  {{ 'company_profile.dialogs.edit_contact.contact_number' | translate }}
                 </label>
                 <div class="input-wrapper">
                   <input 
                     pInputText 
                     id="contact_phone" 
                     formControlName="contact_phone" 
-                    placeholder="+1234567890" 
+                    [placeholder]="'company_profile.dialogs.edit_contact.contact_number_placeholder' | translate" 
                     class="modern-input">
                   <div class="input-focus-border"></div>
                 </div>
@@ -86,7 +87,7 @@ import { CompanyService } from '../../../../core/services/company.service';
               <div class="form-field enhanced">
                 <label for="contact_email" class="field-label">
                   <i class="pi pi-envelope field-icon"></i>
-                  Contact Email
+                  {{ 'company_profile.dialogs.edit_contact.contact_email' | translate }}
                 </label>
                 <div class="input-wrapper">
                   <input 
@@ -94,14 +95,14 @@ import { CompanyService } from '../../../../core/services/company.service';
                     id="contact_email" 
                     type="email" 
                     formControlName="contact_email" 
-                    placeholder="contact@company.com" 
+                    [placeholder]="'company_profile.dialogs.edit_contact.contact_email_placeholder' | translate" 
                     class="modern-input"
                     [class.error]="form.get('contact_email')?.invalid && form.get('contact_email')?.touched">
                   <div class="input-focus-border"></div>
                 </div>
                 <div class="error-message" *ngIf="form.get('contact_email')?.invalid && form.get('contact_email')?.touched">
                   <i class="pi pi-exclamation-triangle"></i>
-                  Please enter a valid email address
+                  {{ 'company_profile.dialogs.edit_contact.email_error' | translate }}
                 </div>
               </div>
             </div>
@@ -115,7 +116,7 @@ import { CompanyService } from '../../../../core/services/company.service';
           <button 
             pButton 
             type="button" 
-            label="Cancel" 
+            [label]="'common.cancel' | translate" 
             icon="pi pi-times"
             class="cancel-btn" 
             (click)="onCancel()">
@@ -123,7 +124,7 @@ import { CompanyService } from '../../../../core/services/company.service';
           <button 
             pButton 
             type="submit" 
-            label="Save Changes" 
+            [label]="'common.save_changes' | translate" 
             icon="pi pi-check"
             [disabled]="form.invalid || isSaving" 
             [loading]="isSaving" 
@@ -520,6 +521,7 @@ export class EditContactDialogComponent implements OnInit {
   private fb = inject(FormBuilder);
   private companyService = inject(CompanyService);
   private messageService = inject(MessageService);
+  protected translateService = inject(TranslateService);
   public ref = inject(DynamicDialogRef);
   public config = inject(DynamicDialogConfig);
 
@@ -543,16 +545,28 @@ export class EditContactDialogComponent implements OnInit {
     this.companyService.updateMyCompany(this.form.value).subscribe({
       next: (response) => {
         if (response?.data || response?.success) {
-          this.messageService.add({ severity: 'success', summary: 'Success', detail: 'Contact information updated successfully' });
+          this.messageService.add({ 
+            severity: 'success', 
+            summary: this.translateService.instant('common.success'), 
+            detail: this.translateService.instant('company_profile.dialogs.edit_contact.success_message') 
+          });
           this.ref.close({ success: true, data: response.data });
         } else {
           console.error('EditContactDialog: No data in response:', response);
-          this.messageService.add({ severity: 'error', summary: 'Error', detail: 'No data received from server' });
+          this.messageService.add({ 
+            severity: 'error', 
+            summary: this.translateService.instant('common.error'), 
+            detail: this.translateService.instant('company_profile.dialogs.edit_contact.no_data_error') 
+          });
           this.isSaving = false;
         }
       },
       error: (error) => {
-        this.messageService.add({ severity: 'error', summary: 'Error', detail: error?.error?.message || 'Failed to update' });
+        this.messageService.add({ 
+          severity: 'error', 
+          summary: this.translateService.instant('common.error'), 
+          detail: error?.error?.message || this.translateService.instant('company_profile.dialogs.edit_contact.update_error') 
+        });
         this.isSaving = false;
       },
       complete: () => { this.isSaving = false; }

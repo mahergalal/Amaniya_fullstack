@@ -5,12 +5,13 @@ import { DynamicDialogRef, DynamicDialogConfig } from 'primeng/dynamicdialog';
 import { MessageService } from 'primeng/api';
 import { InputTextareaModule } from 'primeng/inputtextarea';
 import { ButtonModule } from 'primeng/button';
+import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { CompanyService } from '../../../../core/services/company.service';
 
 @Component({
   selector: 'app-edit-about-dialog',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, InputTextareaModule, ButtonModule],
+  imports: [CommonModule, ReactiveFormsModule, InputTextareaModule, ButtonModule, TranslateModule],
   template: `
     <div class="modern-dialog">
       <!-- Header -->
@@ -20,8 +21,8 @@ import { CompanyService } from '../../../../core/services/company.service';
             <i class="pi pi-file-edit"></i>
           </div>
           <div class="header-text">
-            <h2 class="dialog-title">Edit About Company</h2>
-            <p class="dialog-subtitle">Update your company's description and information</p>
+            <h2 class="dialog-title">{{ 'company_profile.dialogs.edit_about.title' | translate }}</h2>
+            <p class="dialog-subtitle">{{ 'company_profile.dialogs.edit_about.subtitle' | translate }}</p>
           </div>
         </div>
       </div>
@@ -33,7 +34,7 @@ import { CompanyService } from '../../../../core/services/company.service';
             <div class="form-field enhanced">
               <label for="description" class="field-label">
                 <i class="pi pi-file-edit field-icon"></i>
-                Company Description
+                {{ 'company_profile.dialogs.edit_about.company_description' | translate }}
               </label>
               <div class="textarea-wrapper">
                 <textarea 
@@ -41,17 +42,17 @@ import { CompanyService } from '../../../../core/services/company.service';
                   id="description" 
                   formControlName="description" 
                   rows="8" 
-                  placeholder="Tell us about your company, its mission, values, and what makes it unique..." 
+                  [placeholder]="'company_profile.dialogs.edit_about.description_placeholder' | translate" 
                   class="modern-textarea">
                 </textarea>
                 <div class="textarea-focus-border"></div>
               </div>
               <div class="char-count">
-                {{ form.get('description')?.value?.length || 0 }} characters
+                {{ form.get('description')?.value?.length || 0 }} {{ 'company_profile.dialogs.edit_about.characters' | translate }}
               </div>
               <div class="error-message" *ngIf="form.get('description')?.invalid && form.get('description')?.touched">
                 <i class="pi pi-exclamation-triangle"></i>
-                Description should be at least 20 characters
+                {{ 'company_profile.dialogs.edit_about.description_error' | translate }}
               </div>
             </div>
           </div>
@@ -64,7 +65,7 @@ import { CompanyService } from '../../../../core/services/company.service';
           <button 
             pButton 
             type="button" 
-            label="Cancel" 
+            [label]="'common.cancel' | translate" 
             icon="pi pi-times"
             class="cancel-btn" 
             (click)="onCancel()">
@@ -72,7 +73,7 @@ import { CompanyService } from '../../../../core/services/company.service';
           <button 
             pButton 
             type="submit" 
-            label="Save Changes" 
+            [label]="'common.save_changes' | translate" 
             icon="pi pi-check"
             [disabled]="form.invalid || isSaving" 
             [loading]="isSaving" 
@@ -463,6 +464,7 @@ export class EditAboutDialogComponent implements OnInit {
   private fb = inject(FormBuilder);
   private companyService = inject(CompanyService);
   private messageService = inject(MessageService);
+  protected translateService = inject(TranslateService);
   public ref = inject(DynamicDialogRef);
   public config = inject(DynamicDialogConfig);
 
@@ -483,16 +485,28 @@ export class EditAboutDialogComponent implements OnInit {
     this.companyService.updateMyCompany(this.form.value).subscribe({
       next: (response) => {
         if (response?.data || response?.success) {
-          this.messageService.add({ severity: 'success', summary: 'Success', detail: 'Company description updated successfully' });
+          this.messageService.add({ 
+            severity: 'success', 
+            summary: this.translateService.instant('common.success'), 
+            detail: this.translateService.instant('company_profile.dialogs.edit_about.success_message') 
+          });
           this.ref.close({ success: true, data: response.data });
         } else {
           console.error('EditAboutDialog: No data in response:', response);
-          this.messageService.add({ severity: 'error', summary: 'Error', detail: 'No data received from server' });
+          this.messageService.add({ 
+            severity: 'error', 
+            summary: this.translateService.instant('common.error'), 
+            detail: this.translateService.instant('company_profile.dialogs.edit_about.no_data_error') 
+          });
           this.isSaving = false;
         }
       },
       error: (error) => {
-        this.messageService.add({ severity: 'error', summary: 'Error', detail: error?.error?.message || 'Failed to update' });
+        this.messageService.add({ 
+          severity: 'error', 
+          summary: this.translateService.instant('common.error'), 
+          detail: error?.error?.message || this.translateService.instant('company_profile.dialogs.edit_about.update_error') 
+        });
         this.isSaving = false;
       },
       complete: () => { this.isSaving = false; }
