@@ -1,4 +1,5 @@
-import { Injectable, signal, computed, effect } from '@angular/core';
+import { Injectable, signal, computed, effect, PLATFORM_ID, inject } from '@angular/core';
+import { isPlatformBrowser } from '@angular/common';
 
 export type ThemeMode = 'light' | 'dark' | 'system';
 
@@ -22,6 +23,8 @@ export interface ThemeConfig {
   providedIn: 'root'
 })
 export class ThemeService {
+  private platformId = inject(PLATFORM_ID);
+  
   // Signals for reactive state management
   private readonly _themeMode = signal<ThemeMode>('system');
   private readonly _primaryColor = signal<string>('#C4A76A'); // Amaniya Workers golden beige accent
@@ -77,16 +80,18 @@ export class ThemeService {
   }
 
   private initializeTheme(): void {
-    // Load saved theme from localStorage
-    const savedTheme = localStorage.getItem('theme-config');
-    if (savedTheme) {
-      try {
-        const config: ThemeConfig = JSON.parse(savedTheme);
-        this._themeMode.set(config.mode);
-        this._primaryColor.set(config.primaryColor);
-        this._surfaceColor.set(config.surfaceColor);
-      } catch (error) {
-        console.warn('Failed to parse saved theme config:', error);
+    // Load saved theme from localStorage (SSR compatible)
+    if (isPlatformBrowser(this.platformId)) {
+      const savedTheme = localStorage.getItem('theme-config');
+      if (savedTheme) {
+        try {
+          const config: ThemeConfig = JSON.parse(savedTheme);
+          this._themeMode.set(config.mode);
+          this._primaryColor.set(config.primaryColor);
+          this._surfaceColor.set(config.surfaceColor);
+        } catch (error) {
+          console.warn('Failed to parse saved theme config:', error);
+        }
       }
     }
 
@@ -95,14 +100,16 @@ export class ThemeService {
   }
 
   private setupThemeEffects(): void {
-    // Effect to save theme changes to localStorage
+    // Effect to save theme changes to localStorage (SSR compatible)
     effect(() => {
-      const config: ThemeConfig = {
-        mode: this._themeMode(),
-        primaryColor: this._primaryColor(),
-        surfaceColor: this._surfaceColor()
-      };
-      localStorage.setItem('theme-config', JSON.stringify(config));
+      if (isPlatformBrowser(this.platformId)) {
+        const config: ThemeConfig = {
+          mode: this._themeMode(),
+          primaryColor: this._primaryColor(),
+          surfaceColor: this._surfaceColor()
+        };
+        localStorage.setItem('theme-config', JSON.stringify(config));
+      }
     });
 
     // Effect to apply theme changes
@@ -112,8 +119,8 @@ export class ThemeService {
   }
 
   private setupSystemThemeListener(): void {
-    // Listen for system theme changes
-    if (typeof window !== 'undefined' && window.matchMedia) {
+    // Listen for system theme changes (SSR compatible)
+    if (isPlatformBrowser(this.platformId) && typeof window !== 'undefined' && window.matchMedia) {
       const mediaQuery = window.matchMedia('(prefers-color-scheme: dark)');
       
       const handleSystemThemeChange = (e: MediaQueryListEvent) => {
@@ -121,7 +128,7 @@ export class ThemeService {
           this._isDarkMode.set(e.matches);
         }
       };
-
+      
       mediaQuery.addEventListener('change', handleSystemThemeChange);
       
       // Set initial system theme
@@ -132,6 +139,11 @@ export class ThemeService {
   }
 
   private applyTheme(): void {
+    // SSR compatible - only apply theme in browser
+    if (!isPlatformBrowser(this.platformId)) {
+      return;
+    }
+
     const root = document.documentElement;
     const mode = this._themeMode();
     let isDark = false;

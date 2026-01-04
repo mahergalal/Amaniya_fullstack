@@ -39,13 +39,17 @@ export class NotificationService {
   isLoading = signal<boolean>(false);
 
   constructor() {
-    // Make Pusher available globally for Laravel Echo
-    window.Pusher = Pusher;
-    
-    // Dynamically import Echo to avoid type issues
-    import('laravel-echo').then((EchoModule) => {
-      window.Echo = EchoModule.default;
-    });
+    // Make Pusher available globally for Laravel Echo (SSR compatible)
+    if (typeof window !== 'undefined') {
+      window.Pusher = Pusher;
+      
+      // Dynamically import Echo to avoid type issues
+      import('laravel-echo').then((EchoModule) => {
+        if (typeof window !== 'undefined') {
+          window.Echo = EchoModule.default;
+        }
+      });
+    }
   }
 
   /**

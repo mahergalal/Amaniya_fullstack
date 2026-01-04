@@ -4,12 +4,18 @@
   "extends": "./tsconfig.json",
   "compilerOptions": {
     "outDir": "./out-tsc/app",
-    "types": []
+    "types": [],
+    "skipLibCheck": true
   },
   "include": [
     "src/**/*.ts"
   ],
   "exclude": [
-    "src/**/*.spec.ts"
+    "src/**/*.spec.ts",
+    "src/main.server.ts",
+    "src/app/app.config.server.ts",
+    "server.ts",
+    "**/main.server.ts",
+    "**/app.config.server.ts"
   ]
 }

@@ -1,7 +1,7 @@
-import { Component, inject } from '@angular/core';
+import { Component, inject, computed, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormBuilder, FormGroup, Validators, ReactiveFormsModule } from '@angular/forms';
-import { Router, RouterModule } from '@angular/router';
+import { Router, RouterModule, ActivatedRoute } from '@angular/router';
 import { CardModule } from 'primeng/card';
 import { InputTextModule } from 'primeng/inputtext';
 import { ButtonModule } from 'primeng/button';
@@ -9,8 +9,11 @@ import { PasswordModule } from 'primeng/password';
 import { MessageModule } from 'primeng/message';
 import { DividerModule } from 'primeng/divider';
 import { CheckboxModule } from 'primeng/checkbox';
+import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { AuthService } from '../../../core/services/auth.service';
 import { UserRole } from '../../../core/models';
+import { LanguageService, Language } from '../../../core/services/language.service';
+import { TranslationService } from '../../../core/services/translation.service';
 
 @Component({
   selector: 'app-company-register',
@@ -25,19 +28,33 @@ import { UserRole } from '../../../core/models';
     PasswordModule,
     MessageModule,
     DividerModule,
-    CheckboxModule
+    CheckboxModule,
+    TranslateModule
   ],
   templateUrl: './company-register.component.html',
   styleUrl: './company-register.component.scss'
 })
-export class CompanyRegisterComponent {
+export class CompanyRegisterComponent implements OnInit {
   private fb = inject(FormBuilder);
   private authService = inject(AuthService);
   private router = inject(Router);
+  private route = inject(ActivatedRoute);
+  private translateService = inject(TranslateService);
+  private languageService = inject(LanguageService);
+  private translationService = inject(TranslationService);
 
   registerForm: FormGroup;
   isLoading = this.authService.isLoading;
   errorMessage: string = '';
+  
+  // Language-aware routes
+  loginRoute = computed(() => {
+    return this.languageService.getRouteWithLanguage('/company/auth/login');
+  });
+  
+  jobSeekerRegisterRoute = computed(() => {
+    return this.languageService.getRouteWithLanguage('/auth/register/step-by-step');
+  });
 
   constructor() {
     this.registerForm = this.fb.group({
@@ -51,6 +68,25 @@ export class CompanyRegisterComponent {
     }, {
       validators: this.passwordMatchValidator
     });
+  }
+
+  ngOnInit(): void {
+    this.syncLanguage();
+    
+    // Subscribe to route changes to update language if needed
+    this.route.paramMap.subscribe(params => {
+      const langParam = params.get('lang');
+      if (langParam && (langParam === 'en' || langParam === 'ar')) {
+        this.syncLanguage(langParam as Language);
+      }
+    });
+  }
+
+  private syncLanguage(lang?: Language): void {
+    const langToUse = lang || this.languageService.currentLanguage();
+    this.languageService.setLanguage(langToUse, false);
+    this.translationService.setLanguage(langToUse);
+    this.translateService.use(langToUse);
   }
 
   passwordMatchValidator(group: FormGroup): any {
@@ -79,7 +115,14 @@ export class CompanyRegisterComponent {
         // Navigation is handled by authService
       },
       error: (error) => {
-        this.errorMessage = error.message || 'Registration failed. Please try again.';
+        const httpError = error.error;
+        const responseBody = httpError?.error;
+        
+        if (responseBody && responseBody.message) {
+          this.errorMessage = responseBody.message;
+        } else {
+          this.errorMessage = error.message || this.translateService.instant('company_auth.register.registration_failed') || 'Registration failed. Please try again.';
+        }
       }
     });
   }
@@ -92,17 +135,41 @@ export class CompanyRegisterComponent {
   getFieldError(fieldName: string): string {
     const field = this.registerForm.get(fieldName);
     if (field?.hasError('required')) {
-      return `${this.capitalize(fieldName)} is required`;
+      if (fieldName === 'name') {
+        return this.translateService.instant('company_auth.register.name_required') || 'Full Name is required';
+      }
+      if (fieldName === 'email') {
+        return this.translateService.instant('company_auth.register.email_required') || 'Company email is required';
+      }
+      if (fieldName === 'company_name') {
+        return this.translateService.instant('company_auth.register.company_name_required') || 'Company Name is required';
+      }
+      if (fieldName === 'company_size') {
+        return this.translateService.instant('company_auth.register.company_size_required') || 'Company Size is required';
+      }
+      if (fieldName === 'password') {
+        return this.translateService.instant('company_auth.register.password_required') || 'Password is required';
+      }
+      if (fieldName === 'password_confirmation') {
+        return this.translateService.instant('company_auth.register.password_required') || 'Password confirmation is required';
+      }
+      return this.translateService.instant('company_auth.register.required') || 'This field is required';
     }
     if (field?.hasError('email')) {
-      return 'Please enter a valid email address';
+      return this.translateService.instant('company_auth.register.email_invalid') || 'Please enter a valid email address';
     }
     if (field?.hasError('minlength')) {
-      const minLength = field.errors?.['minlength'].requiredLength;
-      return `${this.capitalize(fieldName)} must be at least ${minLength} characters`;
+      const requiredLength = field.errors?.['minlength'].requiredLength;
+      if (fieldName === 'name') {
+        return this.translateService.instant('company_auth.register.name_min_length') || `Name must be at least ${requiredLength} characters`;
+      }
+      if (fieldName === 'password') {
+        return this.translateService.instant('company_auth.register.password_min_length') || `Password must be at least ${requiredLength} characters`;
+      }
+      return this.translateService.instant('company_auth.register.password_min_length') || `Must be at least ${requiredLength} characters`;
     }
     if (fieldName === 'password_confirmation' && this.registerForm.hasError('passwordMismatch')) {
-      return 'Passwords do not match';
+      return this.translateService.instant('company_auth.register.password_mismatch') || 'Passwords do not match';
     }
     return '';
   }

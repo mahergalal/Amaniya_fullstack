@@ -3,10 +3,13 @@ import {
   provideBrowserGlobalErrorListeners,
   provideZoneChangeDetection,
   APP_INITIALIZER,
+  PLATFORM_ID,
+  inject,
 } from '@angular/core';
 import { provideRouter } from '@angular/router';
 import { provideHttpClient, withInterceptors } from '@angular/common/http';
 import { provideAnimations } from '@angular/platform-browser/animations';
+import { isPlatformBrowser } from '@angular/common';
 import { MessageService } from 'primeng/api';
 import { TranslateService } from '@ngx-translate/core';
 import { provideTranslateService } from '@ngx-translate/core';
@@ -21,6 +24,8 @@ import { EN_TRANSLATIONS, AR_TRANSLATIONS } from './core/i18n';
 // Initialize translations with TypeScript files (no HTTP loading!)
 export function initializeApp(translateService: TranslateService): () => void {
   return () => {
+    const platformId = inject(PLATFORM_ID);
+    
     console.log('[AppConfig] 🚀 Initializing translations from TypeScript files');
 
     // Add supported languages
@@ -34,10 +39,14 @@ export function initializeApp(translateService: TranslateService): () => void {
     // Set default language
     translateService.setDefaultLang(environment.defaultLanguage);
 
-    // Get initial language from localStorage
-    const storedLang = localStorage.getItem('amaniya_language');
-    const initialLang =
-      storedLang === 'en' || storedLang === 'ar' ? storedLang : environment.defaultLanguage;
+    // Get initial language - SSR compatible
+    let initialLang = environment.defaultLanguage;
+    if (isPlatformBrowser(platformId)) {
+      const storedLang = localStorage.getItem('amaniya_language');
+      if (storedLang === 'en' || storedLang === 'ar') {
+        initialLang = storedLang;
+      }
+    }
 
     // Use the initial language (instant, no HTTP request!)
     translateService.use(initialLang);

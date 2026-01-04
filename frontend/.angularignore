@@ -1,0 +1,5 @@
+# Ignore SSR files during regular builds
+src/main.server.ts
+src/app/app.config.server.ts
+server.ts
+

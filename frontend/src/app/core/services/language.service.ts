@@ -1,5 +1,5 @@
-import { Injectable, inject, signal, effect } from '@angular/core';
-import { DOCUMENT } from '@angular/common';
+import { Injectable, inject, signal, effect, PLATFORM_ID } from '@angular/core';
+import { DOCUMENT, isPlatformBrowser } from '@angular/common';
 import { Router, NavigationEnd } from '@angular/router';
 import { filter } from 'rxjs/operators';
 
@@ -14,6 +14,7 @@ const DEFAULT_LANGUAGE: Language = 'en';
 export class LanguageService {
   private document = inject(DOCUMENT);
   private router = inject(Router);
+  private platformId = inject(PLATFORM_ID);
 
   // Current language signal
   currentLanguage = signal<Language>(DEFAULT_LANGUAGE);
@@ -56,15 +57,20 @@ export class LanguageService {
       // Router not available yet, continue with fallback
     }
 
-    // If no language from route, use localStorage or browser preference
+    // If no language from route, use localStorage or browser preference (SSR compatible)
     if (!langToUse) {
-      const storedLanguage = localStorage.getItem(STORAGE_KEY) as Language | null;
-      if (storedLanguage && (storedLanguage === 'en' || storedLanguage === 'ar')) {
-        langToUse = storedLanguage;
+      if (isPlatformBrowser(this.platformId)) {
+        const storedLanguage = localStorage.getItem(STORAGE_KEY) as Language | null;
+        if (storedLanguage && (storedLanguage === 'en' || storedLanguage === 'ar')) {
+          langToUse = storedLanguage;
+        } else {
+          // Try to detect browser language
+          const browserLang = this.document.defaultView?.navigator.language || '';
+          langToUse = browserLang.startsWith('ar') ? 'ar' : 'en';
+        }
       } else {
-        // Try to detect browser language
-        const browserLang = this.document.defaultView?.navigator.language || '';
-        langToUse = browserLang.startsWith('ar') ? 'ar' : 'en';
+        // SSR: Use default language
+        langToUse = DEFAULT_LANGUAGE;
       }
     }
 
@@ -83,8 +89,8 @@ export class LanguageService {
     this.currentLanguage.set(lang);
     this.applyLanguageSettings(lang);
 
-    // Persist to localStorage
-    if (persist) {
+    // Persist to localStorage (SSR compatible)
+    if (persist && isPlatformBrowser(this.platformId)) {
       localStorage.setItem(STORAGE_KEY, lang);
     }
   }

@@ -6,8 +6,8 @@
           <i class="pi pi-building login-icon"></i>
         </div>
       </div>
-      <h2 class="text-3xl font-bold text-gray-900 dark:text-aman-text-primary-dark mb-2">Company Login</h2>
-      <p class="text-gray-600 dark:text-aman-text-secondary-dark">Sign in to your employer account</p>
+      <h2 class="text-3xl font-bold text-gray-900 dark:text-aman-text-primary-dark mb-2">{{ 'company_auth.login.company_login' | translate }}</h2>
+      <p class="text-gray-600 dark:text-aman-text-secondary-dark">{{ 'company_auth.login.sign_in_employer' | translate }}</p>
     </div>
 
     <div class="bg-white dark:bg-aman-surface-dark shadow-xl border border-gray-200 dark:border-aman-border-dark rounded-2xl overflow-hidden p-8">
@@ -19,14 +19,14 @@
         <!-- Email -->
         <div class="field">
           <label for="email" class="block text-sm font-medium text-gray-700 dark:text-aman-text-primary-dark mb-2">
-            Company Email <span class="text-red-500">*</span>
+            {{ 'company_auth.login.company_email' | translate }} <span class="text-red-500">*</span>
           </label>
           <input 
             pInputText 
             id="email" 
             type="email" 
             formControlName="email"
-            placeholder="Enter your company email"
+            [placeholder]="'company_auth.login.company_email_placeholder' | translate"
             [class.ng-invalid]="isFieldInvalid('email')"
             class="w-full" />
           @if (isFieldInvalid('email')) {
@@ -37,14 +37,14 @@
         <!-- Password -->
         <div class="field">
           <label for="password" class="block text-sm font-medium text-gray-700 dark:text-aman-text-primary-dark mb-2">
-            Password <span class="text-red-500">*</span>
+            {{ 'company_auth.login.password' | translate }} <span class="text-red-500">*</span>
           </label>
           <p-password 
             id="password" 
             formControlName="password"
             [feedback]="false"
             [toggleMask]="true"
-            placeholder="Enter your password"
+            [placeholder]="'company_auth.login.password_placeholder' | translate"
             [inputStyleClass]="'w-full'"
             styleClass="w-full">
           </p-password>
@@ -62,11 +62,11 @@
               inputId="rememberMe">
             </p-checkbox>
             <label for="rememberMe" class="ml-2 text-sm text-gray-700 dark:text-aman-text-primary-dark cursor-pointer">
-              Remember me
+              {{ 'company_auth.login.remember_me' | translate }}
             </label>
           </div>
-          <a routerLink="/company/auth/forgot-password" class="text-sm text-aman-accent hover:text-aman-accent-hover dark:text-aman-accent dark:hover:text-aman-accent-hover font-medium transition-colors">
-            Forgot password?
+          <a [routerLink]="forgotPasswordRoute()" class="text-sm text-aman-accent hover:text-aman-accent-hover dark:text-aman-accent dark:hover:text-aman-accent-hover font-medium transition-colors">
+            {{ 'company_auth.login.forgot_password' | translate }}
           </a>
         </div>
 
@@ -74,7 +74,7 @@
         <button 
           pButton 
           type="submit" 
-          label="Sign In to Company Portal" 
+          [label]="'company_auth.login.sign_in_company_portal' | translate" 
           icon="pi pi-sign-in"
           [loading]="isLoading()"
           [disabled]="isLoading()"
@@ -84,13 +84,13 @@
 
       <!-- Divider -->
       <p-divider align="center">
-        <span class="text-sm text-gray-500 dark:text-aman-text-secondary-dark">OR</span>
+        <span class="text-sm text-gray-500 dark:text-aman-text-secondary-dark">{{ 'company_auth.login.or' | translate }}</span>
       </p-divider>
 
       <!-- Google Sign In -->
       <button 
         pButton 
-        label="Continue with Google" 
+        [label]="'company_auth.login.continue_with_google' | translate" 
         icon="pi pi-google"
         [outlined]="true"
         severity="secondary"
@@ -100,15 +100,15 @@
       <!-- Register Link -->
       <div class="text-center mt-6">
         <p class="text-sm text-gray-600 dark:text-aman-text-secondary-dark">
-          Don't have a company account? 
-          <a routerLink="/company/auth/register" class="text-aman-accent hover:text-aman-accent-hover dark:text-aman-accent dark:hover:text-aman-accent-hover font-medium transition-colors">
-            Register your company
+          {{ 'company_auth.login.no_company_account' | translate }} 
+          <a [routerLink]="registerRoute()" class="text-aman-accent hover:text-aman-accent-hover dark:text-aman-accent dark:hover:text-aman-accent-hover font-medium transition-colors">
+            {{ 'company_auth.login.register_your_company' | translate }}
           </a>
         </p>
         <p class="text-xs text-gray-500 dark:text-aman-text-secondary-dark mt-2">
-          Are you a job seeker? 
-          <a routerLink="/auth/login" class="text-aman-accent hover:text-aman-accent-hover dark:text-aman-accent dark:hover:text-aman-accent-hover font-medium transition-colors">
-            Job Seeker Login
+          {{ 'company_auth.login.are_you_job_seeker' | translate }} 
+          <a [routerLink]="jobSeekerLoginRoute()" class="text-aman-accent hover:text-aman-accent-hover dark:text-aman-accent dark:hover:text-aman-accent-hover font-medium transition-colors">
+            {{ 'company_auth.login.job_seeker_login' | translate }}
           </a>
         </p>
       </div>

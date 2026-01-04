@@ -674,17 +674,22 @@
                     <label [for]="'major_' + i" class="field-label">
                       {{ 'auth.step_by_step.major' | translate }} <span class="required">*</span>
                     </label>
-                    <p-dropdown
+                    <input
+                      pInputText
                       [id]="'major_' + i"
                       formControlName="major"
-                      [options]="specializations"
+                      type="text"
+                      [attr.list]="'major-list-' + i"
                       [placeholder]="'auth.step_by_step.major_placeholder' | translate"
-                      [filter]="true"
-                      [showClear]="true"
                       [class.ng-invalid]="isFieldInvalid(record, 'major')"
-                      styleClass="form-input"
-                    >
-                    </p-dropdown>
+                      class="form-input major-input"
+                      autocomplete="off"
+                    />
+                    <datalist [attr.id]="'major-list-' + i">
+                      @for (specialization of specializations; track specialization) {
+                      <option [value]="specialization">{{ specialization }}</option>
+                      }
+                    </datalist>
                     @if (isFieldInvalid(record, 'major')) {
                     <small class="field-error">{{ getFieldError(record, 'major') }}</small>
                     }
@@ -697,8 +702,10 @@
                     <p-dropdown
                       [id]="'education_country_' + i"
                       formControlName="education_country"
-                      [options]="countries"
+                      [options]="countryOptions"
                       [placeholder]="'auth.step_by_step.country_placeholder' | translate"
+                      optionLabel="label"
+                      optionValue="label"
                       [filter]="true"
                       [showClear]="true"
                       [class.ng-invalid]="isFieldInvalid(record, 'education_country')"

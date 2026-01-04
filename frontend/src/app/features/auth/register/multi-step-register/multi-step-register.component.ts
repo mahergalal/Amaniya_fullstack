@@ -29,6 +29,7 @@ import { VoiceService } from '../../../../core/services/voice.service';
 import { CVParseService, ParsedCVData } from '../../../../core/services/cv-parse.service';
 import { VoiceInputComponent } from '../voice-input/voice-input.component';
 import { UserRole, NATIONALITY_OPTIONS, getNationalityLabel } from '../../../../core/models';
+import { COUNTRY_OPTIONS } from '../../../../core/models/company-enums';
 import { ActivatedRoute } from '@angular/router';
 import { environment } from '../../../../../environments/environment';
 import { MessageService } from 'primeng/api';
@@ -223,17 +224,26 @@ export class MultiStepRegisterComponent implements OnInit, OnDestroy {
     { label: 'No', value: false }
   ];
 
-  educationLevels = [
-    { label: 'High School', value: 'high_school' },
-    { label: 'Diploma', value: 'diploma' },
-    { label: 'Associate Degree', value: 'associate' },
-    { label: 'Bachelor\'s Degree', value: 'bachelor' },
-    { label: 'Master\'s Degree', value: 'master' },
-    { label: 'PhD', value: 'phd' },
-    { label: 'Professional Certification', value: 'certification' },
-    { label: 'Bootcamp', value: 'bootcamp' },
-    { label: 'Self-Taught', value: 'self_taught' }
+  // Education levels - base structure
+  private educationLevelsBase = [
+    { label: 'High School', value: 'high_school', translationKey: 'auth.step_by_step.education_level_high_school' },
+    { label: 'Diploma', value: 'diploma', translationKey: 'auth.step_by_step.education_level_diploma' },
+    { label: 'Associate Degree', value: 'associate', translationKey: 'auth.step_by_step.education_level_associate' },
+    { label: 'Bachelor\'s Degree', value: 'bachelor', translationKey: 'auth.step_by_step.education_level_bachelor' },
+    { label: 'Master\'s Degree', value: 'master', translationKey: 'auth.step_by_step.education_level_master' },
+    { label: 'PhD', value: 'phd', translationKey: 'auth.step_by_step.education_level_phd' },
+    { label: 'Professional Certification', value: 'certification', translationKey: 'auth.step_by_step.education_level_certification' },
+    { label: 'Bootcamp', value: 'bootcamp', translationKey: 'auth.step_by_step.education_level_bootcamp' },
+    { label: 'Self-Taught', value: 'self_taught', translationKey: 'auth.step_by_step.education_level_self_taught' }
   ];
+
+  // Education levels with translated labels - computed property
+  get educationLevels() {
+    return this.educationLevelsBase.map(level => ({
+      ...level,
+      label: this.translateService.instant(level.translationKey) || level.label
+    }));
+  }
   
   courses = [
     'Bachelor of Arts',
@@ -301,32 +311,9 @@ export class MultiStepRegisterComponent implements OnInit, OnDestroy {
     'International Relations'
   ];
   
-  countries = [
-    'Saudi Arabia',
-    'United Arab Emirates',
-    'Qatar',
-    'Kuwait',
-    'Bahrain',
-    'Oman',
-    'Yemen',
-    'Egypt',
-    'Jordan',
-    'Lebanon',
-    'Syria',
-    'Iraq',
-    'India',
-    'Pakistan',
-    'Bangladesh',
-    'Philippines',
-    'Sri Lanka',
-    'Nepal',
-    'United States',
-    'United Kingdom',
-    'Canada',
-    'Australia',
-    'Germany',
-    'France'
-  ];
+  // Use comprehensive country options from models
+  countries = COUNTRY_OPTIONS.map(country => country.label);
+  countryOptions = COUNTRY_OPTIONS; // For dropdown with value/label structure
   
   nationalities = NATIONALITY_OPTIONS;
 
@@ -1526,16 +1513,39 @@ export class MultiStepRegisterComponent implements OnInit, OnDestroy {
         break;
       case 2:
         form = this.step2Form;
-        break;
+        // For step 2, check if education_records FormArray has valid entries
+        const educationArray = form.get('education_records') as FormArray;
+        // If no education records, allow proceeding (step is optional)
+        if (educationArray.length === 0) {
+          return true;
+        }
+        // If there are education records, at least one must be valid
+        const hasValidRecord = educationArray.controls.some(control => {
+          const recordForm = control as FormGroup;
+          return recordForm.valid;
+        });
+        if (!hasValidRecord) {
+          // Mark all fields as touched to show validation errors
+          educationArray.controls.forEach(control => {
+            const recordForm = control as FormGroup;
+            Object.keys(recordForm.controls).forEach(key => {
+              recordForm.get(key)?.markAsTouched();
+            });
+          });
+          return false;
+        }
+        return true;
       case 3:
         form = this.step3Form;
-        break;
+        // Step 3 is optional - allow proceeding even if form is invalid
+        return true;
       case 4:
         form = this.step4Form;
         break;
       case 5:
         form = this.step5Form;
-        break;
+        // Step 5 is optional - allow proceeding even if form is invalid
+        return true;
       default:
         return true;
     }
@@ -1704,18 +1714,26 @@ export class MultiStepRegisterComponent implements OnInit, OnDestroy {
         graduation_date: record.graduation_date ? record.graduation_date.toISOString().split('T')[0] : null
       })) || [],
       
-      // Work experience
-      work_experience: this.registrationData.work_experiences?.map((record: any) => ({
-        job_title: record.job_title,
-        company_name: record.company_name,
-        company_industry: record.company_industry || null,
-        job_location: record.job_location,
-        city: record.city || null,
-        start_date: record.start_date ? record.start_date.toISOString().split('T')[0] : null,
-        end_date: record.end_date ? record.end_date.toISOString().split('T')[0] : null,
-        is_current_job: record.is_current_job || false,
-        description: record.description || null
-      })) || [],
+      // Work experience - filter out incomplete entries (only include entries with all required fields)
+      work_experience: this.registrationData.work_experiences
+        ?.filter((record: any) => {
+          // Check if all required fields are present and non-empty
+          return record.job_title && 
+                 record.company_name && 
+                 record.job_location && 
+                 record.start_date;
+        })
+        .map((record: any) => ({
+          job_title: record.job_title,
+          company_name: record.company_name,
+          company_industry: record.company_industry || null,
+          job_location: record.job_location,
+          city: record.city || null,
+          start_date: record.start_date ? (typeof record.start_date === 'string' ? record.start_date : record.start_date.toISOString().split('T')[0]) : null,
+          end_date: record.end_date ? (typeof record.end_date === 'string' ? record.end_date : record.end_date.toISOString().split('T')[0]) : null,
+          is_current_job: record.is_current_job || false,
+          description: record.description || null
+        })) || [],
       
       // Personal information
       nationality: this.registrationData.nationality!,
@@ -2144,13 +2162,13 @@ export class MultiStepRegisterComponent implements OnInit, OnDestroy {
 
   private createWorkExperienceForm(record: any = {}): FormGroup {
     return this.fb.group({
-      job_title: [record.job_title || '', Validators.required],
-      company_name: [record.company_name || '', Validators.required],
-      company_industry: [record.company_industry || '', Validators.required],
-      job_location: [record.job_location || '', Validators.required],
-      city: [record.city || '', Validators.required],
-      start_date: [record.start_date ? new Date(record.start_date) : null, Validators.required],
-      end_date: [record.end_date ? new Date(record.end_date) : null],
+      job_title: [record.job_title || ''], // Optional
+      company_name: [record.company_name || ''], // Optional
+      company_industry: [record.company_industry || ''], // Optional
+      job_location: [record.job_location || ''], // Optional
+      city: [record.city || ''], // Optional
+      start_date: [record.start_date ? new Date(record.start_date) : null], // Optional
+      end_date: [record.end_date ? new Date(record.end_date) : null], // Optional
       is_current_job: [record.is_current_job || false],
       description: [record.description || '']
     });

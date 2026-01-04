@@ -6,8 +6,8 @@
           <i class="pi pi-building login-icon"></i>
         </div>
       </div>
-      <h2 class="text-3xl font-bold text-gray-900 dark:text-aman-text-primary-dark mb-2">Register Your Company</h2>
-      <p class="text-gray-600 dark:text-aman-text-secondary-dark">Create your employer account and start hiring</p>
+      <h2 class="text-3xl font-bold text-gray-900 dark:text-aman-text-primary-dark mb-2">{{ 'company_auth.register.register_your_company' | translate }}</h2>
+      <p class="text-gray-600 dark:text-aman-text-secondary-dark">{{ 'company_auth.register.create_employer_account' | translate }}</p>
     </div>
 
     <div class="bg-white dark:bg-aman-surface-dark shadow-xl border border-gray-200 dark:border-aman-border-dark rounded-2xl overflow-hidden p-8">
@@ -19,14 +19,14 @@
         <!-- Full Name -->
         <div class="field">
           <label for="name" class="block text-sm font-medium text-gray-700 dark:text-aman-text-primary-dark mb-2">
-            Full Name <span class="text-red-500">*</span>
+            {{ 'company_auth.register.full_name' | translate }} <span class="text-red-500">*</span>
           </label>
           <input 
             pInputText 
             id="name" 
             type="text" 
             formControlName="name"
-            placeholder="Enter your full name"
+            [placeholder]="'company_auth.register.full_name_placeholder' | translate"
             [class.ng-invalid]="isFieldInvalid('name')"
             class="w-full" />
           @if (isFieldInvalid('name')) {
@@ -37,14 +37,14 @@
         <!-- Email -->
         <div class="field">
           <label for="email" class="block text-sm font-medium text-gray-700 dark:text-aman-text-primary-dark mb-2">
-            Company Email <span class="text-red-500">*</span>
+            {{ 'company_auth.register.company_email' | translate }} <span class="text-red-500">*</span>
           </label>
           <input 
             pInputText 
             id="email" 
             type="email" 
             formControlName="email"
-            placeholder="Enter your company email"
+            [placeholder]="'company_auth.register.company_email_placeholder' | translate"
             [class.ng-invalid]="isFieldInvalid('email')"
             class="w-full" />
           @if (isFieldInvalid('email')) {
@@ -55,14 +55,14 @@
         <!-- Company Name -->
         <div class="field">
           <label for="company_name" class="block text-sm font-medium text-gray-700 dark:text-aman-text-primary-dark mb-2">
-            Company Name <span class="text-red-500">*</span>
+            {{ 'company_auth.register.company_name' | translate }} <span class="text-red-500">*</span>
           </label>
           <input 
             pInputText 
             id="company_name" 
             type="text" 
             formControlName="company_name"
-            placeholder="Enter your company name"
+            [placeholder]="'company_auth.register.company_name_placeholder' | translate"
             [class.ng-invalid]="isFieldInvalid('company_name')"
             class="w-full" />
           @if (isFieldInvalid('company_name')) {
@@ -73,20 +73,20 @@
         <!-- Company Size -->
         <div class="field">
           <label for="company_size" class="block text-sm font-medium text-gray-700 dark:text-aman-text-primary-dark mb-2">
-            Company Size <span class="text-red-500">*</span>
+            {{ 'company_auth.register.company_size' | translate }} <span class="text-red-500">*</span>
           </label>
           <select 
             id="company_size" 
             formControlName="company_size"
             [class.ng-invalid]="isFieldInvalid('company_size')"
             class="w-full p-3 border-2 border-gray-300 rounded-lg focus:border-blue-600 focus:ring-0 transition-colors">
-            <option value="">Select company size</option>
-            <option value="1-10">1-10 employees</option>
-            <option value="11-50">11-50 employees</option>
-            <option value="51-200">51-200 employees</option>
-            <option value="201-500">201-500 employees</option>
-            <option value="501-1000">501-1000 employees</option>
-            <option value="1000+">1000+ employees</option>
+            <option value="">{{ 'company_auth.register.select_company_size' | translate }}</option>
+            <option value="1-10">{{ 'company_auth.register.size_1_10' | translate }}</option>
+            <option value="11-50">{{ 'company_auth.register.size_11_50' | translate }}</option>
+            <option value="51-200">{{ 'company_auth.register.size_51_200' | translate }}</option>
+            <option value="201-500">{{ 'company_auth.register.size_201_500' | translate }}</option>
+            <option value="501-1000">{{ 'company_auth.register.size_501_1000' | translate }}</option>
+            <option value="1000+">{{ 'company_auth.register.size_1000_plus' | translate }}</option>
           </select>
           @if (isFieldInvalid('company_size')) {
             <small class="text-red-500 mt-1 block">{{ getFieldError('company_size') }}</small>
@@ -96,26 +96,26 @@
         <!-- Password -->
         <div class="field">
           <label for="password" class="block text-sm font-medium text-gray-700 dark:text-aman-text-primary-dark mb-2">
-            Password <span class="text-red-500">*</span>
+            {{ 'company_auth.register.password' | translate }} <span class="text-red-500">*</span>
           </label>
           <p-password 
             id="password" 
             formControlName="password"
             [toggleMask]="true"
-            placeholder="Create a strong password"
+            [placeholder]="'company_auth.register.password_placeholder' | translate"
             [inputStyleClass]="'w-full'"
             styleClass="w-full">
             <ng-template pTemplate="header">
-              <h6>Pick a password</h6>
+              <h6>{{ 'company_auth.register.pick_password' | translate }}</h6>
             </ng-template>
             <ng-template pTemplate="footer">
               <p-divider></p-divider>
-              <p class="mt-2 text-sm">Suggestions</p>
+              <p class="mt-2 text-sm">{{ 'company_auth.register.suggestions' | translate }}</p>
               <ul class="pl-2 ml-2 mt-0 text-xs" style="line-height: 1.5">
-                <li>At least 8 characters</li>
-                <li>At least one lowercase letter</li>
-                <li>At least one uppercase letter</li>
-                <li>At least one number</li>
+                <li>{{ 'company_auth.register.at_least_8_chars' | translate }}</li>
+                <li>{{ 'company_auth.register.at_least_one_lowercase' | translate }}</li>
+                <li>{{ 'company_auth.register.at_least_one_uppercase' | translate }}</li>
+                <li>{{ 'company_auth.register.at_least_one_number' | translate }}</li>
               </ul>
             </ng-template>
           </p-password>
@@ -127,14 +127,14 @@
         <!-- Confirm Password -->
         <div class="field">
           <label for="password_confirmation" class="block text-sm font-medium text-gray-700 dark:text-aman-text-primary-dark mb-2">
-            Confirm Password <span class="text-red-500">*</span>
+            {{ 'company_auth.register.confirm_password' | translate }} <span class="text-red-500">*</span>
           </label>
           <p-password 
             id="password_confirmation" 
             formControlName="password_confirmation"
             [feedback]="false"
             [toggleMask]="true"
-            placeholder="Re-enter your password"
+            [placeholder]="'company_auth.register.confirm_password_placeholder' | translate"
             [inputStyleClass]="'w-full'"
             styleClass="w-full">
           </p-password>
@@ -151,21 +151,21 @@
             inputId="agreeToTerms">
           </p-checkbox>
           <label for="agreeToTerms" class="ml-2 text-sm text-gray-700 dark:text-aman-text-primary-dark cursor-pointer">
-            I agree to the 
-            <a routerLink="/terms" class="text-aman-accent hover:text-aman-accent-hover dark:text-aman-accent dark:hover:text-aman-accent-hover font-medium transition-colors">Terms of Service</a> 
-            and 
-            <a routerLink="/privacy" class="text-aman-accent hover:text-aman-accent-hover dark:text-aman-accent dark:hover:text-aman-accent-hover font-medium transition-colors">Privacy Policy</a>
+            {{ 'company_auth.register.agree_to_terms' | translate }} 
+            <a routerLink="/terms" class="text-aman-accent hover:text-aman-accent-hover dark:text-aman-accent dark:hover:text-aman-accent-hover font-medium transition-colors">{{ 'company_auth.register.terms_of_service' | translate }}</a> 
+            {{ 'company_auth.register.and' | translate }} 
+            <a routerLink="/privacy" class="text-aman-accent hover:text-aman-accent-hover dark:text-aman-accent dark:hover:text-aman-accent-hover font-medium transition-colors">{{ 'company_auth.register.privacy_policy' | translate }}</a>
           </label>
         </div>
         @if (isFieldInvalid('agreeToTerms')) {
-          <small class="text-red-500 block">You must agree to the terms and conditions</small>
+          <small class="text-red-500 block">{{ 'company_auth.register.must_agree_terms' | translate }}</small>
         }
 
         <!-- Submit Button -->
         <button 
           pButton 
           type="submit" 
-          label="Create Company Account" 
+          [label]="'company_auth.register.create_company_account' | translate" 
           icon="pi pi-building"
           [loading]="isLoading()"
           [disabled]="isLoading()"
@@ -175,14 +175,14 @@
 
       <!-- Divider -->
       <p-divider align="center">
-        <span class="text-sm text-gray-500 dark:text-aman-text-secondary-dark">OR</span>
+        <span class="text-sm text-gray-500 dark:text-aman-text-secondary-dark">{{ 'company_auth.register.or' | translate }}</span>
       </p-divider>
 
       <!-- Google Sign Up -->
       <button 
         pButton 
         type="button"
-        label="Sign up with Google" 
+        [label]="'company_auth.register.sign_up_with_google' | translate" 
         icon="pi pi-google"
         [outlined]="true"
         severity="secondary"
@@ -194,15 +194,15 @@
       <!-- Login Link -->
       <div class="text-center mt-6">
         <p class="text-sm text-gray-600 dark:text-aman-text-secondary-dark">
-          Already have a company account? 
-          <a routerLink="/company/auth/login" class="text-aman-accent hover:text-aman-accent-hover dark:text-aman-accent dark:hover:text-aman-accent-hover font-medium transition-colors">
-            Sign in here
+          {{ 'company_auth.register.already_have_company_account' | translate }} 
+          <a [routerLink]="loginRoute()" class="text-aman-accent hover:text-aman-accent-hover dark:text-aman-accent dark:hover:text-aman-accent-hover font-medium transition-colors">
+            {{ 'company_auth.register.sign_in_here' | translate }}
           </a>
         </p>
         <p class="text-xs text-gray-500 dark:text-aman-text-secondary-dark mt-2">
-          Are you a job seeker? 
-          <a routerLink="/auth/register/step-by-step" class="text-aman-accent hover:text-aman-accent-hover dark:text-aman-accent dark:hover:text-aman-accent-hover font-medium transition-colors">
-            Job Seeker Registration
+          {{ 'company_auth.register.are_you_job_seeker' | translate }} 
+          <a [routerLink]="jobSeekerRegisterRoute()" class="text-aman-accent hover:text-aman-accent-hover dark:text-aman-accent dark:hover:text-aman-accent-hover font-medium transition-colors">
+            {{ 'company_auth.register.job_seeker_registration' | translate }}
           </a>
         </p>
       </div>

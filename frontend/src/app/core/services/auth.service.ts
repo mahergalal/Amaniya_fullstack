@@ -1,5 +1,6 @@
-import { Injectable, inject, signal, Injector } from '@angular/core';
+import { Injectable, inject, signal, Injector, PLATFORM_ID } from '@angular/core';
 import { Router } from '@angular/router';
+import { isPlatformBrowser } from '@angular/common';
 import { Observable, tap, finalize } from 'rxjs';
 import { ApiService } from './api.service';
 import { User, AuthResponse, LoginRequest, RegisterRequest, UserRole } from '../models';
@@ -19,6 +20,7 @@ export class AuthService {
   private apiService = inject(ApiService);
   private router = inject(Router);
   private injector = inject(Injector);
+  private platformId = inject(PLATFORM_ID);
 
   // Signals for reactive state management
   currentUser = signal<User | null>(null);
@@ -33,9 +35,12 @@ export class AuthService {
   }
 
   /**
-   * Load user from localStorage on app initialization
+   * Load user from localStorage on app initialization (SSR compatible)
    */
   private loadUserFromStorage(): void {
+    if (!isPlatformBrowser(this.platformId)) {
+      return;
+    }
     const token = this.getToken();
     const userStr = localStorage.getItem(this.USER_KEY);
     
@@ -170,7 +175,9 @@ export class AuthService {
           // Extract the user object from the response
           const user = response.data.user || response.data;
           this.currentUser.set(user);
-          localStorage.setItem(this.USER_KEY, JSON.stringify(user));
+          if (isPlatformBrowser(this.platformId)) {
+            localStorage.setItem(this.USER_KEY, JSON.stringify(user));
+          }
         }
       })
     );
@@ -183,11 +190,14 @@ export class AuthService {
     log('AuthService: setAuth called with user:', user, 'token:', token);
     this.currentUser.set(user);
     this.isAuthenticated.set(true);
-    localStorage.setItem(this.TOKEN_KEY, token);
-    localStorage.setItem(this.USER_KEY, JSON.stringify(user));
     
-    // Store login timestamp to help connectivity service reset failure counter
-    localStorage.setItem('last_login_time', Date.now().toString());
+    // Store auth data (SSR compatible)
+    if (isPlatformBrowser(this.platformId)) {
+      localStorage.setItem(this.TOKEN_KEY, token);
+      localStorage.setItem(this.USER_KEY, JSON.stringify(user));
+      // Store login timestamp to help connectivity service reset failure counter
+      localStorage.setItem('last_login_time', Date.now().toString());
+    }
     
     log('AuthService: Auth data set. Current user:', this.currentUser(), 'isAuthenticated:', this.isAuthenticated());
     
@@ -234,40 +244,45 @@ export class AuthService {
       console.error('AuthService: Failed to stop inactivity monitoring:', error);
     }
     
-    // Clear all authentication-related localStorage items
-    localStorage.removeItem(this.TOKEN_KEY);
-    localStorage.removeItem(this.USER_KEY);
-    localStorage.removeItem('last_login_time');
-    localStorage.removeItem('last_activity_time');
-    
-    // Clear any other session-related data
-    // Note: We keep theme preference and other non-sensitive settings
-    const itemsToRemove = [];
-    for (let i = 0; i < localStorage.length; i++) {
-      const key = localStorage.key(i);
-      if (key && (
-        key.startsWith('auth_') || 
-        key.startsWith('user_') || 
-        key.startsWith('token_') ||
-        key.startsWith('session_') ||
-        key === 'current_user' ||
-        key === 'last_activity_time' ||
-        key === 'last_login_time'
-      )) {
-        itemsToRemove.push(key);
+    // Clear all authentication-related localStorage items (SSR compatible)
+    if (isPlatformBrowser(this.platformId)) {
+      localStorage.removeItem(this.TOKEN_KEY);
+      localStorage.removeItem(this.USER_KEY);
+      localStorage.removeItem('last_login_time');
+      localStorage.removeItem('last_activity_time');
+      
+      // Clear any other session-related data
+      // Note: We keep theme preference and other non-sensitive settings
+      const itemsToRemove = [];
+      for (let i = 0; i < localStorage.length; i++) {
+        const key = localStorage.key(i);
+        if (key && (
+          key.startsWith('auth_') || 
+          key.startsWith('user_') || 
+          key.startsWith('token_') ||
+          key.startsWith('session_') ||
+          key === 'current_user' ||
+          key === 'last_activity_time' ||
+          key === 'last_login_time'
+        )) {
+          itemsToRemove.push(key);
+        }
       }
+      
+      // Remove collected items
+      itemsToRemove.forEach(key => localStorage.removeItem(key));
     }
-    
-    // Remove collected items
-    itemsToRemove.forEach(key => localStorage.removeItem(key));
     
     log('AuthService: Session cleared, localStorage cleaned');
   }
 
   /**
-   * Get stored token with expiration validation
+   * Get stored token with expiration validation (SSR compatible)
    */
   getToken(): string | null {
+    if (!isPlatformBrowser(this.platformId)) {
+      return null;
+    }
     const token = localStorage.getItem(this.TOKEN_KEY);
     
     if (!token) {
