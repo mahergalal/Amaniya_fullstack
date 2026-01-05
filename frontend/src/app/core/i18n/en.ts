@@ -803,6 +803,9 @@ export const EN_TRANSLATIONS = {
     edit: 'Edit',
     delete: 'Delete',
     download_cv: 'Download CV',
+    quick_actions: 'Quick Actions',
+    matching_jobs: 'Matching Jobs',
+    profile_settings: 'Profile Settings',
 
     // Dialog Titles
     edit_personal_info: 'Edit Personal Information',

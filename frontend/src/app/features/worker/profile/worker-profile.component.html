@@ -259,95 +259,6 @@
       </div>
     </div>
 
-    <!-- Employer Preview Section -->
-    <div class="employer-preview-section">
-      <div class="preview-card">
-        <div class="card-header">
-          <div class="header-left">
-            <div class="icon-wrapper">
-              <i class="pi pi-eye"></i>
-            </div>
-            <div class="header-text">
-              <h3 class="card-title">{{ 'worker_profile.employers_view' | translate }}</h3>
-              <p class="card-subtitle">
-                {{ 'worker_profile.preview_professional_profile' | translate }}
-              </p>
-            </div>
-          </div>
-          <div class="header-right">
-            <span class="badge">Preview</span>
-          </div>
-        </div>
-
-        <div class="card-content">
-          <div class="profile-preview">
-            <div class="preview-avatar">
-              @if (profile()?.profile_photo_url) {
-              <img
-                [src]="profile()?.profile_photo_url"
-                [alt]="getFullName()"
-                class="avatar-image"
-                (error)="onImageError($event)"
-              />
-              } @else {
-              <div class="avatar-placeholder">
-                <i class="pi pi-user"></i>
-              </div>
-              }
-            </div>
-
-            <div class="preview-info">
-              <h4 class="preview-name">{{ getFullName() }}</h4>
-              <p class="preview-profession">{{ getProfessionDisplay() }}</p>
-              <div class="preview-details">
-                <div class="detail-item">
-                  <i class="pi pi-flag"></i>
-                  <span
-                    ><strong>{{ 'worker_profile.nationality' | translate }}:</strong>
-                    {{ getNationalityDisplay() }}</span
-                  >
-                </div>
-                <div class="detail-item">
-                  <i class="pi pi-map-marker"></i>
-                  <span
-                    ><strong>{{ 'worker_profile.current_country' | translate }}:</strong>
-                    {{ getCurrentCountryDisplay() }}</span
-                  >
-                </div>
-                <div class="detail-item">
-                  <i class="pi pi-globe"></i>
-                  <span
-                    ><strong>{{ 'worker_profile.languages' | translate }}:</strong>
-                    {{ getLanguagesDisplay() }}</span
-                  >
-                </div>
-              </div>
-              <div class="preview-experience">
-                <i class="pi pi-briefcase"></i>
-                <span>{{ getExperienceDisplay() }} Experience</span>
-              </div>
-            </div>
-          </div>
-
-          <div class="preview-description">
-            <p>
-              {{ 'worker_profile.employers_view_description' | translate }}
-            </p>
-          </div>
-        </div>
-
-        <div class="card-footer">
-          <button
-            pButton
-            label="View Full Preview"
-            icon="pi pi-external-link"
-            class="preview-btn"
-            (click)="toggleEmployerView()"
-          ></button>
-        </div>
-      </div>
-    </div>
-
     <!-- Profile Sections Navigation -->
     <div class="profile-tabs mb-6">
       <nav class="flex flex-wrap" aria-label="Tabs">
@@ -950,7 +861,8 @@
         <div class="profile-section">
           <div class="section-header">
             <h3 class="text-lg font-semibold text-gray-900 flex items-center">
-              <i class="pi pi-bolt mr-2 text-yellow-500"></i>Quick Actions
+              <i class="pi pi-bolt mr-2 text-yellow-500"></i
+              >{{ 'worker_profile.quick_actions' | translate }}
             </h3>
           </div>
           <div class="section-content space-y-3">
@@ -965,15 +877,7 @@
             ></button>
             <button
               pButton
-              label="View Public Profile"
-              icon="pi pi-eye"
-              class="quick-action-button outlined w-full"
-              (click)="viewPublicProfile()"
-              pTooltip="Preview how employers see your profile"
-            ></button>
-            <button
-              pButton
-              label="Matching Jobs"
+              [label]="'worker_profile.matching_jobs' | translate"
               icon="pi pi-search"
               class="quick-action-button outlined w-full"
               (click)="matchingJobs()"
@@ -981,7 +885,7 @@
             ></button>
             <button
               pButton
-              label="Profile Settings"
+              [label]="'worker_profile.profile_settings' | translate"
               icon="pi pi-cog"
               class="quick-action-button outlined w-full"
               (click)="profileSettings()"

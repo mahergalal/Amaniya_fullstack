@@ -88,8 +88,8 @@ export class ContactComponent {
       {
         icon: 'pi pi-envelope',
         title: this.translateService.instant('contact.email_label'),
-        content: 'info@amaniyaworkers.com',
-        link: 'mailto:info@amaniyaworkers.com',
+        content: 'info@amaniyajobs.com',
+        link: 'mailto:info@amaniyajobs.com',
       },
       {
         icon: 'pi pi-clock',

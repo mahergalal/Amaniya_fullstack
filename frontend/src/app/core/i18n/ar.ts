@@ -797,6 +797,9 @@ export const AR_TRANSLATIONS = {
     save_changes: 'حفظ التغييرات',
     cancel: 'إلغاء',
     edit: 'تعديل',
+    quick_actions: 'إجراءات سريعة',
+    matching_jobs: 'الوظائف المطابقة',
+    profile_settings: 'إعدادات الملف الشخصي',
     delete: 'حذف',
     download_cv: 'تحميل السيرة الذاتية',
 
@@ -1411,8 +1414,8 @@ export const AR_TRANSLATIONS = {
     section_30_title: '30) الشروط المنطبقة على حلول التوظيف',
     notice_agent:
       'إشعار: الخدمات المقدمة من المنصة لا تمتد إلى العمل كوكيل (صريح أو ضمني) أو كمستشارين للعمال نيابة عن أي مشترك أو مستخدم. ليس لدينا وكلاء ولا نعمل من خلال أي وكلاء.',
-    contact_general: 'الاستفسارات العامة المتعلقة بعمل الموقع:  info@amaniyaworkers.com',
-    contact_fraud: 'يمكن الإبلاغ عن القوائم الاحتيالية على الموقع على:  info@amaniyaworkers.com',
+    contact_general: 'الاستفسارات العامة المتعلقة بعمل الموقع:  info@amaniyajobs.com',
+    contact_fraud: 'يمكن الإبلاغ عن القوائم الاحتيالية على الموقع على:  info@amaniyajobs.com',
     contact_complaints:
       'يمكن تقديم الشكاوى المتعلقة بالمحتوى على المنصة/الموقع إلى ضابط الشكاوى المعين من قبل الشركة باستخدام الواجهة المتاحة على المنصة.',
     section_1_text_1:
@@ -1758,9 +1761,9 @@ export const AR_TRANSLATIONS = {
     contact_email: 'البريد الإلكتروني:',
     contact_support: 'بريد الدعم:',
     contact_compliance: 'بريد الامتثال:',
-    contact_privacy: ' info@amaniyaworkers.com',
-    contact_support_email: ' info@amaniyaworkers.com',
-    contact_compliance_email: ' info@amaniyaworkers.com',
+    contact_privacy: ' info@amaniyajobs.com',
+    contact_support_email: ' info@amaniyajobs.com',
+    contact_compliance_email: ' info@amaniyajobs.com',
     contact_dpo:
       'يمكنك أيضًا الاتصال بمسؤول حماية البيانات لدينا (إن وجد) أو تقديم طلب من خلال لوحة تحكم حسابك.',
     section_1_text_1:

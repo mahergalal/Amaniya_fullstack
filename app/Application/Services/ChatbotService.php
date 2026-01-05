@@ -7,6 +7,7 @@ use App\Infrastructure\Services\OpenAIService;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
 
+
 class ChatbotService
 {
     private const REQUIRED_FIELDS = [
@@ -1445,4 +1446,3 @@ Let's start! What is your full name? (First name and last name)";
         ];
     }
 }
-
