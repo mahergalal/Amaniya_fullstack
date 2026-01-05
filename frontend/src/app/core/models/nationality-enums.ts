@@ -50,6 +50,7 @@ export enum Nationality {
   LAOTIAN = 'laotian',
   MYANMAR = 'myanmar',
   BRUNEIAN = 'bruneian',
+  TIMORESE = 'timorese',
 
   // East Asia
   CHINESE = 'chinese',
@@ -109,6 +110,14 @@ export enum Nationality {
   BELARUSIAN = 'belarusian',
   MOLDOVAN = 'moldovan',
   UKRAINIAN = 'ukrainian',
+  ARMENIAN = 'armenian',
+  AZERBAIJANI = 'azerbaijani',
+  GEORGIAN = 'georgian',
+  KAZAKH = 'kazakh',
+  KYRGYZ = 'kyrgyz',
+  TAJIK = 'tajik',
+  TURKMEN = 'turkmen',
+  UZBEK = 'uzbek',
 
   // Europe - Southern
   GREEK = 'greek',
@@ -135,6 +144,13 @@ export enum Nationality {
   PUERTO_RICAN = 'puerto_rican',
   TRINIDADIAN = 'trinidadian',
   BARBADIAN = 'barbadian',
+  ANTIGUAN = 'antiguan',
+  BAHAMIAN = 'bahamian',
+  DOMINICAN_DOMINICA = 'dominican_dominica',
+  GRENADIAN = 'grenadian',
+  KITTIAN = 'kittian',
+  SAINT_LUCIAN = 'saint_lucian',
+  VINCENTIAN = 'vincentian',
 
   // South America
   BRAZILIAN = 'brazilian',
@@ -171,6 +187,9 @@ export enum Nationality {
   GABONESE = 'gabonese',
   CONGOLESE = 'congolese',
   CENTRAL_AFRICAN = 'central_african',
+  BENINESE = 'beninese',
+  MAURITANIAN = 'mauritanian',
+  TOGOLESE = 'togolese',
 
   // Africa - East
   ETHIOPIAN = 'ethiopian',
@@ -265,6 +284,7 @@ export const NATIONALITY_OPTIONS = [
   { value: Nationality.LAOTIAN, label: 'Laotian' },
   { value: Nationality.MYANMAR, label: 'Myanmar' },
   { value: Nationality.BRUNEIAN, label: 'Bruneian' },
+  { value: Nationality.TIMORESE, label: 'Timorese' },
 
   // East Asia
   { value: Nationality.CHINESE, label: 'Chinese' },
@@ -324,6 +344,14 @@ export const NATIONALITY_OPTIONS = [
   { value: Nationality.BELARUSIAN, label: 'Belarusian' },
   { value: Nationality.MOLDOVAN, label: 'Moldovan' },
   { value: Nationality.UKRAINIAN, label: 'Ukrainian' },
+  { value: Nationality.ARMENIAN, label: 'Armenian' },
+  { value: Nationality.AZERBAIJANI, label: 'Azerbaijani' },
+  { value: Nationality.GEORGIAN, label: 'Georgian' },
+  { value: Nationality.KAZAKH, label: 'Kazakh' },
+  { value: Nationality.KYRGYZ, label: 'Kyrgyz' },
+  { value: Nationality.TAJIK, label: 'Tajik' },
+  { value: Nationality.TURKMEN, label: 'Turkmen' },
+  { value: Nationality.UZBEK, label: 'Uzbek' },
 
   // Europe - Southern
   { value: Nationality.GREEK, label: 'Greek' },
@@ -350,6 +378,13 @@ export const NATIONALITY_OPTIONS = [
   { value: Nationality.PUERTO_RICAN, label: 'Puerto Rican' },
   { value: Nationality.TRINIDADIAN, label: 'Trinidadian' },
   { value: Nationality.BARBADIAN, label: 'Barbadian' },
+  { value: Nationality.ANTIGUAN, label: 'Antiguan' },
+  { value: Nationality.BAHAMIAN, label: 'Bahamian' },
+  { value: Nationality.DOMINICAN_DOMINICA, label: 'Dominican' },
+  { value: Nationality.GRENADIAN, label: 'Grenadian' },
+  { value: Nationality.KITTIAN, label: 'Kittian' },
+  { value: Nationality.SAINT_LUCIAN, label: 'Saint Lucian' },
+  { value: Nationality.VINCENTIAN, label: 'Vincentian' },
 
   // South America
   { value: Nationality.BRAZILIAN, label: 'Brazilian' },
@@ -386,6 +421,9 @@ export const NATIONALITY_OPTIONS = [
   { value: Nationality.GABONESE, label: 'Gabonese' },
   { value: Nationality.CONGOLESE, label: 'Congolese' },
   { value: Nationality.CENTRAL_AFRICAN, label: 'Central African' },
+  { value: Nationality.BENINESE, label: 'Beninese' },
+  { value: Nationality.MAURITANIAN, label: 'Mauritanian' },
+  { value: Nationality.TOGOLESE, label: 'Togolese' },
 
   // Africa - East
   { value: Nationality.ETHIOPIAN, label: 'Ethiopian' },
@@ -433,7 +471,6 @@ export const NATIONALITY_OPTIONS = [
  * Get nationality label by value
  */
 export function getNationalityLabel(value: string): string {
-  const nationality = NATIONALITY_OPTIONS.find(n => n.value === value);
+  const nationality = NATIONALITY_OPTIONS.find((n) => n.value === value);
   return nationality ? nationality.label : value;
 }
-

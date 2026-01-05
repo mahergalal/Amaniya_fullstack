@@ -52,7 +52,7 @@ class SecurityHeaders
             "default-src 'self'",
             "script-src 'self' 'unsafe-inline' 'unsafe-eval'", // Adjust for Angular needs
             "style-src 'self' 'unsafe-inline'",
-            "img-src 'self' data: https:",
+            "img-src 'self' data: blob: https: " . config('app.url', 'http://localhost:8000'),
             "font-src 'self' data:",
             "connect-src 'self' " . config('app.frontend_url', '*'),
             "frame-ancestors 'none'",

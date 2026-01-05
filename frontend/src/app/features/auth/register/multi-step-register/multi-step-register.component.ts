@@ -1,6 +1,14 @@
 import { Component, inject, signal, computed, OnDestroy, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { FormBuilder, FormGroup, Validators, ReactiveFormsModule, FormArray, AbstractControl, ValidationErrors } from '@angular/forms';
+import {
+  FormBuilder,
+  FormGroup,
+  Validators,
+  ReactiveFormsModule,
+  FormArray,
+  AbstractControl,
+  ValidationErrors,
+} from '@angular/forms';
 import { Router, RouterModule } from '@angular/router';
 import { CardModule } from 'primeng/card';
 import { InputTextModule } from 'primeng/inputtext';
@@ -33,6 +41,7 @@ import { COUNTRY_OPTIONS } from '../../../../core/models/company-enums';
 import { ActivatedRoute } from '@angular/router';
 import { environment } from '../../../../../environments/environment';
 import { MessageService } from 'primeng/api';
+import { EnumService } from '../../../../core/services/enum.service';
 
 export interface EducationRecord {
   education_level: string;
@@ -70,24 +79,24 @@ export interface RegistrationData {
   experience?: number;
   has_driver_license: boolean;
   agreeToTerms: boolean;
-  
+
   // Step 2: Education
   education_records: EducationRecord[];
-  
+
   // Step 3: Work Experience
   work_experiences: WorkExperience[];
-  
+
   // Step 4: Personal Details
   currentCountry: string;
   keyskills: string[];
   interests?: string[];
   languages?: string[];
   bio?: string;
-  
+
   // Step 5: Job Preferences
   desired_job_titles?: string[];
   desired_countries?: string[];
-  
+
   // Step 6: Profile Photo
   profilePhoto?: File;
 }
@@ -118,11 +127,11 @@ export interface RegistrationData {
     InputNumberModule,
     AutoCompleteModule,
     VoiceInputComponent,
-    TranslateModule
+    TranslateModule,
   ],
   providers: [MessageService],
   templateUrl: './multi-step-register.component.html',
-  styleUrl: './multi-step-register.component.scss'
+  styleUrl: './multi-step-register.component.scss',
 })
 export class MultiStepRegisterComponent implements OnInit, OnDestroy {
   private fb = inject(FormBuilder);
@@ -136,7 +145,8 @@ export class MultiStepRegisterComponent implements OnInit, OnDestroy {
   private translateService = inject(TranslateService);
   private languageService = inject(LanguageService);
   private translationService = inject(TranslationService);
-  
+  private enumService = inject(EnumService);
+
   // Store Google OAuth data if coming from Google
   googleOAuthData: any = null;
 
@@ -153,26 +163,26 @@ export class MultiStepRegisterComponent implements OnInit, OnDestroy {
   showPhotoAdjustment = signal(false);
   imagePreviewUrl: string | null = null;
   maxDate = new Date(); // Current date for birth date validation
-  
+
   // Language-aware login route
   loginRoute = computed(() => {
     return this.languageService.getRouteWithLanguage('/auth/login');
   });
-  
+
   // Password visibility toggles
   showPassword = signal(false);
   showConfirmPassword = signal(false);
-  
+
   // Form groups for each step
   step1Form!: FormGroup;
   step2Form!: FormGroup;
   step3Form!: FormGroup;
   step4Form!: FormGroup;
   step5Form!: FormGroup;
-  
+
   // Data storage
   registrationData: Partial<RegistrationData> = {};
-  
+
   // Options for dropdowns
   emailDomains = [
     'gmail.com',
@@ -180,9 +190,9 @@ export class MultiStepRegisterComponent implements OnInit, OnDestroy {
     'hotmail.com',
     'outlook.com',
     'rediffmail.com',
-    'ymail.com'
+    'ymail.com',
   ];
-  
+
   // Filtered professions for autocomplete
   filteredProfessions: any[] = [];
 
@@ -194,57 +204,89 @@ export class MultiStepRegisterComponent implements OnInit, OnDestroy {
     '+973', // Bahrain
     '+968', // Oman
     '+967', // Yemen
-    '+20',  // Egypt
+    '+20', // Egypt
     '+962', // Jordan
     '+961', // Lebanon
     '+963', // Syria
     '+964', // Iraq
-    '+91',  // India
-    '+92',  // Pakistan
+    '+91', // India
+    '+92', // Pakistan
     '+880', // Bangladesh
-    '+63',  // Philippines
-    '+94',  // Sri Lanka
+    '+63', // Philippines
+    '+94', // Sri Lanka
     '+977', // Nepal
-    '+1',   // USA
-    '+44',  // UK
-    '+1',   // Canada
-    '+61',  // Australia
-    '+49',  // Germany
-    '+33'   // France
+    '+1', // USA
+    '+44', // UK
+    '+1', // Canada
+    '+61', // Australia
+    '+49', // Germany
+    '+33', // France
   ];
-  
+
   genders = [
     { label: 'Male', value: 'male' },
     { label: 'Female', value: 'female' },
-    { label: 'Other', value: 'other' }
+    { label: 'Other', value: 'other' },
   ];
 
   driverLicenseOptions = [
     { label: 'Yes', value: true },
-    { label: 'No', value: false }
+    { label: 'No', value: false },
   ];
 
   // Education levels - base structure
   private educationLevelsBase = [
-    { label: 'High School', value: 'high_school', translationKey: 'auth.step_by_step.education_level_high_school' },
-    { label: 'Diploma', value: 'diploma', translationKey: 'auth.step_by_step.education_level_diploma' },
-    { label: 'Associate Degree', value: 'associate', translationKey: 'auth.step_by_step.education_level_associate' },
-    { label: 'Bachelor\'s Degree', value: 'bachelor', translationKey: 'auth.step_by_step.education_level_bachelor' },
-    { label: 'Master\'s Degree', value: 'master', translationKey: 'auth.step_by_step.education_level_master' },
+    {
+      label: 'High School',
+      value: 'high_school',
+      translationKey: 'auth.step_by_step.education_level_high_school',
+    },
+    {
+      label: 'Diploma',
+      value: 'diploma',
+      translationKey: 'auth.step_by_step.education_level_diploma',
+    },
+    {
+      label: 'Associate Degree',
+      value: 'associate',
+      translationKey: 'auth.step_by_step.education_level_associate',
+    },
+    {
+      label: "Bachelor's Degree",
+      value: 'bachelor',
+      translationKey: 'auth.step_by_step.education_level_bachelor',
+    },
+    {
+      label: "Master's Degree",
+      value: 'master',
+      translationKey: 'auth.step_by_step.education_level_master',
+    },
     { label: 'PhD', value: 'phd', translationKey: 'auth.step_by_step.education_level_phd' },
-    { label: 'Professional Certification', value: 'certification', translationKey: 'auth.step_by_step.education_level_certification' },
-    { label: 'Bootcamp', value: 'bootcamp', translationKey: 'auth.step_by_step.education_level_bootcamp' },
-    { label: 'Self-Taught', value: 'self_taught', translationKey: 'auth.step_by_step.education_level_self_taught' }
+    {
+      label: 'Professional Certification',
+      value: 'certification',
+      translationKey: 'auth.step_by_step.education_level_certification',
+    },
+    {
+      label: 'Bootcamp',
+      value: 'bootcamp',
+      translationKey: 'auth.step_by_step.education_level_bootcamp',
+    },
+    {
+      label: 'Self-Taught',
+      value: 'self_taught',
+      translationKey: 'auth.step_by_step.education_level_self_taught',
+    },
   ];
 
   // Education levels with translated labels - computed property
   get educationLevels() {
-    return this.educationLevelsBase.map(level => ({
+    return this.educationLevelsBase.map((level) => ({
       ...level,
-      label: this.translateService.instant(level.translationKey) || level.label
+      label: this.translateService.instant(level.translationKey) || level.label,
     }));
   }
-  
+
   courses = [
     'Bachelor of Arts',
     'Bachelor of Business Administration',
@@ -262,7 +304,7 @@ export class MultiStepRegisterComponent implements OnInit, OnDestroy {
     'Master of Engineering',
     'Doctor of Philosophy',
     'Diploma',
-    'Certificate'
+    'Certificate',
   ];
 
   specializations = [
@@ -308,13 +350,13 @@ export class MultiStepRegisterComponent implements OnInit, OnDestroy {
     'English Literature',
     'History',
     'Political Science',
-    'International Relations'
+    'International Relations',
   ];
-  
-  // Use comprehensive country options from models
-  countries = COUNTRY_OPTIONS.map(country => country.label);
-  countryOptions = COUNTRY_OPTIONS; // For dropdown with value/label structure
-  
+
+  // Country options - loaded from API to get all countries from backend enum
+  countries = signal<string[]>([]);
+  countryOptions = signal<Array<{ value: string; label: string }>>([]);
+
   nationalities = NATIONALITY_OPTIONS;
 
   // Skills options based on backend enum
@@ -334,7 +376,7 @@ export class MultiStepRegisterComponent implements OnInit, OnDestroy {
     { label: 'Kotlin', value: 'kotlin' },
     { label: 'Scala', value: 'scala' },
     { label: 'Perl', value: 'perl' },
-    
+
     // Web Technologies
     { label: 'HTML', value: 'html' },
     { label: 'CSS', value: 'css' },
@@ -350,7 +392,7 @@ export class MultiStepRegisterComponent implements OnInit, OnDestroy {
     { label: 'Ruby on Rails', value: 'rails' },
     { label: 'ASP.NET', value: 'asp_net' },
     { label: 'Spring Framework', value: 'spring' },
-    
+
     // Databases
     { label: 'MySQL', value: 'mysql' },
     { label: 'PostgreSQL', value: 'postgresql' },
@@ -361,7 +403,7 @@ export class MultiStepRegisterComponent implements OnInit, OnDestroy {
     { label: 'SQL Server', value: 'sql_server' },
     { label: 'SQLite', value: 'sqlite' },
     { label: 'Cassandra', value: 'cassandra' },
-    
+
     // Cloud & DevOps
     { label: 'Amazon Web Services (AWS)', value: 'aws' },
     { label: 'Microsoft Azure', value: 'azure' },
@@ -375,14 +417,14 @@ export class MultiStepRegisterComponent implements OnInit, OnDestroy {
     { label: 'Ansible', value: 'ansible' },
     { label: 'Chef', value: 'chef' },
     { label: 'Puppet', value: 'puppet' },
-    
+
     // Mobile Development
     { label: 'React Native', value: 'react_native' },
     { label: 'Flutter', value: 'flutter' },
     { label: 'Xamarin', value: 'xamarin' },
     { label: 'Ionic', value: 'ionic' },
     { label: 'Cordova', value: 'cordova' },
-    
+
     // Data Science & AI
     { label: 'Machine Learning', value: 'machine_learning' },
     { label: 'Deep Learning', value: 'deep_learning' },
@@ -393,7 +435,7 @@ export class MultiStepRegisterComponent implements OnInit, OnDestroy {
     { label: 'SciPy', value: 'scipy' },
     { label: 'R', value: 'r' },
     { label: 'MATLAB', value: 'matlab' },
-    
+
     // Design & UI/UX
     { label: 'Adobe Photoshop', value: 'photoshop' },
     { label: 'Adobe Illustrator', value: 'illustrator' },
@@ -404,7 +446,7 @@ export class MultiStepRegisterComponent implements OnInit, OnDestroy {
     { label: 'UX Design', value: 'ux_design' },
     { label: 'Web Design', value: 'web_design' },
     { label: 'Graphic Design', value: 'graphic_design' },
-    
+
     // Project Management & Tools
     { label: 'Agile Methodology', value: 'agile' },
     { label: 'Scrum', value: 'scrum' },
@@ -415,7 +457,7 @@ export class MultiStepRegisterComponent implements OnInit, OnDestroy {
     { label: 'Asana', value: 'asana' },
     { label: 'Slack', value: 'slack' },
     { label: 'Microsoft Teams', value: 'microsoft_teams' },
-    
+
     // Business & Soft Skills
     { label: 'Project Management', value: 'project_management' },
     { label: 'Leadership', value: 'leadership' },
@@ -425,7 +467,7 @@ export class MultiStepRegisterComponent implements OnInit, OnDestroy {
     { label: 'Time Management', value: 'time_management' },
     { label: 'Critical Thinking', value: 'critical_thinking' },
     { label: 'Adaptability', value: 'adaptability' },
-    
+
     // Marketing & Sales
     { label: 'Digital Marketing', value: 'digital_marketing' },
     { label: 'SEO (Search Engine Optimization)', value: 'seo' },
@@ -435,7 +477,7 @@ export class MultiStepRegisterComponent implements OnInit, OnDestroy {
     { label: 'Email Marketing', value: 'email_marketing' },
     { label: 'Analytics', value: 'analytics' },
     { label: 'Sales', value: 'sales' },
-    
+
     // Finance & Accounting
     { label: 'Financial Analysis', value: 'financial_analysis' },
     { label: 'Accounting', value: 'accounting' },
@@ -443,7 +485,7 @@ export class MultiStepRegisterComponent implements OnInit, OnDestroy {
     { label: 'Tax Preparation', value: 'tax_preparation' },
     { label: 'Auditing', value: 'auditing' },
     { label: 'Financial Modeling', value: 'financial_modeling' },
-    
+
     // Other Technical Skills
     { label: 'Linux', value: 'linux' },
     { label: 'Bash Scripting', value: 'bash' },
@@ -453,7 +495,7 @@ export class MultiStepRegisterComponent implements OnInit, OnDestroy {
     { label: 'REST API', value: 'rest_api' },
     { label: 'GraphQL', value: 'graphql' },
     { label: 'SOAP', value: 'soap' },
-    { label: 'Web Services', value: 'web_services' }
+    { label: 'Web Services', value: 'web_services' },
   ];
 
   // Interests options based on backend enum
@@ -472,7 +514,7 @@ export class MultiStepRegisterComponent implements OnInit, OnDestroy {
     { label: 'Internet of Things (IoT)', value: 'iot' },
     { label: 'Augmented & Virtual Reality (AR/VR)', value: 'ar_vr' },
     { label: 'Quantum Computing', value: 'quantum_computing' },
-    
+
     // Business & Entrepreneurship
     { label: 'Startups', value: 'startups' },
     { label: 'Entrepreneurship', value: 'entrepreneurship' },
@@ -484,7 +526,7 @@ export class MultiStepRegisterComponent implements OnInit, OnDestroy {
     { label: 'Venture Capital', value: 'venture_capital' },
     { label: 'E-commerce', value: 'e_commerce' },
     { label: 'Software as a Service (SaaS)', value: 'saas' },
-    
+
     // Design & Creative
     { label: 'UI/UX Design', value: 'ui_ux_design' },
     { label: 'Graphic Design', value: 'graphic_design' },
@@ -496,7 +538,7 @@ export class MultiStepRegisterComponent implements OnInit, OnDestroy {
     { label: 'Game Design', value: 'game_design' },
     { label: 'Interior Design', value: 'interior_design' },
     { label: 'Fashion Design', value: 'fashion_design' },
-    
+
     // Marketing & Communication
     { label: 'Digital Marketing', value: 'digital_marketing' },
     { label: 'Content Creation', value: 'content_creation' },
@@ -508,7 +550,7 @@ export class MultiStepRegisterComponent implements OnInit, OnDestroy {
     { label: 'Journalism', value: 'journalism' },
     { label: 'Copywriting', value: 'copywriting' },
     { label: 'SEO Marketing', value: 'seo_marketing' },
-    
+
     // Finance & Economics
     { label: 'Financial Technology (FinTech)', value: 'financial_technology' },
     { label: 'Investment Banking', value: 'investment_banking' },
@@ -520,7 +562,7 @@ export class MultiStepRegisterComponent implements OnInit, OnDestroy {
     { label: 'Insurance', value: 'insurance' },
     { label: 'Real Estate', value: 'real_estate' },
     { label: 'Wealth Management', value: 'wealth_management' },
-    
+
     // Healthcare & Life Sciences
     { label: 'Healthcare Technology', value: 'healthcare_tech' },
     { label: 'Biotechnology', value: 'biotechnology' },
@@ -531,7 +573,7 @@ export class MultiStepRegisterComponent implements OnInit, OnDestroy {
     { label: 'Fitness', value: 'fitness' },
     { label: 'Nutrition', value: 'nutrition' },
     { label: 'Wellness', value: 'wellness' },
-    
+
     // Education & Learning
     { label: 'Education Technology (EdTech)', value: 'education_technology' },
     { label: 'Online Learning', value: 'online_learning' },
@@ -541,7 +583,7 @@ export class MultiStepRegisterComponent implements OnInit, OnDestroy {
     { label: 'Teaching', value: 'teaching' },
     { label: 'Research', value: 'research' },
     { label: 'Academia', value: 'academia' },
-    
+
     // Sustainability & Environment
     { label: 'Sustainability', value: 'sustainability' },
     { label: 'Clean Energy', value: 'clean_energy' },
@@ -550,7 +592,7 @@ export class MultiStepRegisterComponent implements OnInit, OnDestroy {
     { label: 'Green Technology', value: 'green_technology' },
     { label: 'Recycling', value: 'recycling' },
     { label: 'Conservation', value: 'conservation' },
-    
+
     // Entertainment & Media
     { label: 'Gaming', value: 'gaming' },
     { label: 'Streaming', value: 'streaming' },
@@ -559,47 +601,47 @@ export class MultiStepRegisterComponent implements OnInit, OnDestroy {
     { label: 'Film Production', value: 'film_production' },
     { label: 'Entertainment Technology', value: 'entertainment_tech' },
     { label: 'Sports Technology', value: 'sports_tech' },
-    
+
     // Travel & Hospitality
     { label: 'Travel Technology', value: 'travel_tech' },
     { label: 'Hospitality', value: 'hospitality' },
     { label: 'Tourism', value: 'tourism' },
     { label: 'Hotel Management', value: 'hotel_management' },
     { label: 'Event Management', value: 'event_management' },
-    
+
     // Transportation & Logistics
     { label: 'Automotive Technology', value: 'automotive_tech' },
     { label: 'Autonomous Vehicles', value: 'autonomous_vehicles' },
     { label: 'Logistics', value: 'logistics' },
     { label: 'Supply Chain', value: 'supply_chain' },
     { label: 'Shipping', value: 'shipping' },
-    
+
     // Agriculture & Food Tech
     { label: 'Agriculture Technology', value: 'agriculture_tech' },
     { label: 'Food Technology', value: 'food_technology' },
     { label: 'Sustainable Farming', value: 'sustainable_farming' },
     { label: 'Food Safety', value: 'food_safety' },
-    
+
     // Manufacturing & Industrial
     { label: 'Industrial Automation', value: 'industrial_automation' },
     { label: 'Robotics', value: 'robotics' },
     { label: 'Manufacturing', value: 'manufacturing' },
     { label: 'Quality Control', value: 'quality_control' },
     { label: 'Procurement', value: 'procurement' },
-    
+
     // Government & Public Sector
     { label: 'Government Technology', value: 'government_tech' },
     { label: 'Public Policy', value: 'public_policy' },
     { label: 'Civic Technology', value: 'civic_tech' },
     { label: 'Urban Planning', value: 'urban_planning' },
     { label: 'Law Enforcement Technology', value: 'law_enforcement_tech' },
-    
+
     // Non-Profit & Social Impact
     { label: 'Social Impact', value: 'social_impact' },
     { label: 'Non-Profit', value: 'non_profit' },
     { label: 'Charity Work', value: 'charity_work' },
     { label: 'Community Development', value: 'community_development' },
-    { label: 'Humanitarian Work', value: 'humanitarian_work' }
+    { label: 'Humanitarian Work', value: 'humanitarian_work' },
   ];
 
   // Professions options based on backend enum
@@ -676,7 +718,10 @@ export class MultiStepRegisterComponent implements OnInit, OnDestroy {
     { label: 'Talent Acquisition Specialist', value: 'talent_acquisition_specialist' },
     { label: 'Compensation Analyst', value: 'compensation_analyst' },
     { label: 'Training Specialist', value: 'training_specialist' },
-    { label: 'Organizational Development Specialist', value: 'organizational_development_specialist' },
+    {
+      label: 'Organizational Development Specialist',
+      value: 'organizational_development_specialist',
+    },
 
     // Healthcare & Medical
     { label: 'Doctor', value: 'doctor' },
@@ -846,7 +891,7 @@ export class MultiStepRegisterComponent implements OnInit, OnDestroy {
     { label: 'Financial Planner', value: 'financial_planner' },
     { label: 'Social Worker', value: 'social_worker' },
     { label: 'Counselor', value: 'counselor' },
-    { label: 'Therapist', value: 'therapist' }
+    { label: 'Therapist', value: 'therapist' },
   ];
 
   // Job titles options based on backend enum
@@ -1066,7 +1111,10 @@ export class MultiStepRegisterComponent implements OnInit, OnDestroy {
     // Customer Service & Support
     { label: 'Customer Service Manager', value: 'customer_service_manager' },
     { label: 'Customer Service Representative', value: 'customer_service_representative' },
-    { label: 'Senior Customer Service Representative', value: 'senior_customer_service_representative' },
+    {
+      label: 'Senior Customer Service Representative',
+      value: 'senior_customer_service_representative',
+    },
     { label: 'Customer Success Manager', value: 'customer_success_manager' },
     { label: 'Technical Support Specialist', value: 'technical_support_specialist' },
     { label: 'Senior Technical Support Specialist', value: 'senior_technical_support_specialist' },
@@ -1146,7 +1194,7 @@ export class MultiStepRegisterComponent implements OnInit, OnDestroy {
     { label: 'Financial Planner', value: 'financial_planner' },
     { label: 'Social Worker', value: 'social_worker' },
     { label: 'Counselor', value: 'counselor' },
-    { label: 'Therapist', value: 'therapist' }
+    { label: 'Therapist', value: 'therapist' },
   ];
 
   // Countries options based on backend enum
@@ -1307,7 +1355,7 @@ export class MultiStepRegisterComponent implements OnInit, OnDestroy {
     { label: 'Niger', value: 'niger' },
     { label: 'Chad', value: 'chad' },
     { label: 'Cameroon', value: 'cameroon' },
-    { label: 'Côte d\'Ivoire', value: 'cote_divoire' },
+    { label: "Côte d'Ivoire", value: 'cote_divoire' },
     { label: 'Liberia', value: 'liberia' },
     { label: 'Sierra Leone', value: 'sierra_leone' },
     { label: 'Guinea', value: 'guinea' },
@@ -1359,7 +1407,7 @@ export class MultiStepRegisterComponent implements OnInit, OnDestroy {
     { label: 'Nauru', value: 'nauru' },
     { label: 'Palau', value: 'palau' },
     { label: 'Marshall Islands', value: 'marshall_islands' },
-    { label: 'Micronesia', value: 'micronesia' }
+    { label: 'Micronesia', value: 'micronesia' },
   ];
 
   constructor() {
@@ -1369,17 +1417,20 @@ export class MultiStepRegisterComponent implements OnInit, OnDestroy {
   ngOnInit(): void {
     // Sync language from route
     this.syncLanguage();
-    
+
+    // Load countries from API
+    this.loadCountries();
+
     // Check if coming from Google OAuth
-    this.route.queryParams.subscribe(params => {
+    this.route.queryParams.subscribe((params) => {
       if (params['google'] === '1' && params['email']) {
         // Pre-fill form with Google data
         this.googleOAuthData = {
           email: decodeURIComponent(params['email'] || ''),
           first_name: decodeURIComponent(params['first_name'] || ''),
-          last_name: decodeURIComponent(params['last_name'] || '')
+          last_name: decodeURIComponent(params['last_name'] || ''),
         };
-        
+
         // Pre-fill Step 1 form
         this.step1Form.patchValue({
           email: this.googleOAuthData.email,
@@ -1387,9 +1438,9 @@ export class MultiStepRegisterComponent implements OnInit, OnDestroy {
           last_name: this.googleOAuthData.last_name,
           // Make password optional for Google OAuth users
           password: '',
-          password_confirmation: ''
+          password_confirmation: '',
         });
-        
+
         // Remove password validators for Google OAuth users
         this.step1Form.get('password')?.clearValidators();
         this.step1Form.get('password_confirmation')?.clearValidators();
@@ -1397,25 +1448,27 @@ export class MultiStepRegisterComponent implements OnInit, OnDestroy {
         this.step1Form.get('password_confirmation')?.setValidators([]);
         this.step1Form.get('password')?.updateValueAndValidity();
         this.step1Form.get('password_confirmation')?.updateValueAndValidity();
-        
+
         // Update password match validator to skip when Google OAuth
         // Create a new validator function that handles Google OAuth
-        const customPasswordMatchValidator = (control: AbstractControl): ValidationErrors | null => {
+        const customPasswordMatchValidator = (
+          control: AbstractControl
+        ): ValidationErrors | null => {
           if (this.googleOAuthData) {
             return null; // Skip validation for Google OAuth
           }
           const group = control as FormGroup;
           return this.passwordMatchValidator(group);
         };
-        
+
         this.step1Form.setValidators([customPasswordMatchValidator]);
         this.step1Form.updateValueAndValidity();
-        
+
         // Clear query params
         this.router.navigate([], {
           relativeTo: this.route,
           queryParams: {},
-          replaceUrl: true
+          replaceUrl: true,
         });
       }
     });
@@ -1423,37 +1476,49 @@ export class MultiStepRegisterComponent implements OnInit, OnDestroy {
 
   private initializeForms(): void {
     // Step 1: Basic Information
-    this.step1Form = this.fb.group({
-      first_name: ['', [Validators.required, Validators.minLength(2), Validators.pattern(/^[a-zA-Z\s]+$/)]],
-      last_name: ['', [Validators.required, Validators.minLength(2), Validators.pattern(/^[a-zA-Z\s]+$/)]],
-      email: ['', [Validators.required, Validators.email]],
-      phoneCountryCode: ['+966', [Validators.required]],
-      phoneNumber: ['', [Validators.required, Validators.pattern(/^[0-9]+$/)]],
-      birth_date: [''],
-      gender: [''],
-      nationality: ['', [Validators.required]],
-      profession: ['', [Validators.required]],
-      experience: [null, [Validators.min(0), Validators.max(50)]],
-      has_driver_license: [null, [Validators.required]],
-      password: ['', [
-        Validators.required, 
-        Validators.minLength(8),
-        Validators.pattern(/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]/)
-      ]],
-      password_confirmation: ['', [Validators.required]],
-      agreeToTerms: [false, [Validators.requiredTrue]]
-    }, {
-      validators: (group: FormGroup) => this.passwordMatchValidator(group)
-    });
+    this.step1Form = this.fb.group(
+      {
+        first_name: [
+          '',
+          [Validators.required, Validators.minLength(2), Validators.pattern(/^[a-zA-Z\s]+$/)],
+        ],
+        last_name: [
+          '',
+          [Validators.required, Validators.minLength(2), Validators.pattern(/^[a-zA-Z\s]+$/)],
+        ],
+        email: ['', [Validators.required, Validators.email]],
+        phoneCountryCode: ['+966', [Validators.required]],
+        phoneNumber: ['', [Validators.required, Validators.pattern(/^[0-9]+$/)]],
+        birth_date: [''],
+        gender: [''],
+        nationality: ['', [Validators.required]],
+        profession: ['', [Validators.required]],
+        experience: [null, [Validators.min(0), Validators.max(50)]],
+        has_driver_license: [null, [Validators.required]],
+        password: [
+          '',
+          [
+            Validators.required,
+            Validators.minLength(8),
+            Validators.pattern(/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]/),
+          ],
+        ],
+        password_confirmation: ['', [Validators.required]],
+        agreeToTerms: [false, [Validators.requiredTrue]],
+      },
+      {
+        validators: (group: FormGroup) => this.passwordMatchValidator(group),
+      }
+    );
 
     // Step 2: Education
     this.step2Form = this.fb.group({
-      education_records: this.fb.array([this.createEducationRecordForm()])
+      education_records: this.fb.array([this.createEducationRecordForm()]),
     });
 
     // Step 3: Work Experience
     this.step3Form = this.fb.group({
-      work_experiences: this.fb.array([this.createWorkExperienceForm()])
+      work_experiences: this.fb.array([this.createWorkExperienceForm()]),
     });
 
     // Step 4: Personal Details
@@ -1461,13 +1526,13 @@ export class MultiStepRegisterComponent implements OnInit, OnDestroy {
       currentCountry: ['', [Validators.required]],
       keyskills: [[], this.keyskillsValidator.bind(this)],
       interests: [[]],
-      bio: ['', [Validators.maxLength(500)]]
+      bio: ['', [Validators.maxLength(500)]],
     });
 
     // Step 5: Job Preferences
     this.step5Form = this.fb.group({
       desired_job_titles: [[]],
-      desired_countries: [[]]
+      desired_countries: [[]],
     });
   }
 
@@ -1484,7 +1549,6 @@ export class MultiStepRegisterComponent implements OnInit, OnDestroy {
     }
     return null;
   }
-
 
   nextStep(): void {
     if (this.validateCurrentStep()) {
@@ -1506,7 +1570,7 @@ export class MultiStepRegisterComponent implements OnInit, OnDestroy {
 
   private validateCurrentStep(): boolean {
     let form: FormGroup;
-    
+
     switch (this.currentStep()) {
       case 1:
         form = this.step1Form;
@@ -1520,15 +1584,15 @@ export class MultiStepRegisterComponent implements OnInit, OnDestroy {
           return true;
         }
         // If there are education records, at least one must be valid
-        const hasValidRecord = educationArray.controls.some(control => {
+        const hasValidRecord = educationArray.controls.some((control) => {
           const recordForm = control as FormGroup;
           return recordForm.valid;
         });
         if (!hasValidRecord) {
           // Mark all fields as touched to show validation errors
-          educationArray.controls.forEach(control => {
+          educationArray.controls.forEach((control) => {
             const recordForm = control as FormGroup;
-            Object.keys(recordForm.controls).forEach(key => {
+            Object.keys(recordForm.controls).forEach((key) => {
               recordForm.get(key)?.markAsTouched();
             });
           });
@@ -1551,20 +1615,20 @@ export class MultiStepRegisterComponent implements OnInit, OnDestroy {
     }
 
     if (form.invalid) {
-      Object.keys(form.controls).forEach(key => {
+      Object.keys(form.controls).forEach((key) => {
         const control = form.get(key);
         control?.markAsTouched();
         // Field validation errors are handled by the template
       });
       return false;
     }
-    
+
     return true;
   }
 
   private markAllFieldsAsTouched(): void {
     let form: FormGroup;
-    
+
     switch (this.currentStep()) {
       case 1:
         form = this.step1Form;
@@ -1585,7 +1649,7 @@ export class MultiStepRegisterComponent implements OnInit, OnDestroy {
         return;
     }
 
-    Object.keys(form.controls).forEach(key => {
+    Object.keys(form.controls).forEach((key) => {
       const control = form.get(key);
       control?.markAsTouched();
     });
@@ -1596,12 +1660,12 @@ export class MultiStepRegisterComponent implements OnInit, OnDestroy {
    */
   private convertProfessionLabelToValue(professionLabel: string): string {
     if (!professionLabel) return '';
-    
+
     // Find the profession by label
     const profession = this.professions.find(
-      p => p.label.toLowerCase() === professionLabel.toLowerCase()
+      (p) => p.label.toLowerCase() === professionLabel.toLowerCase()
     );
-    
+
     // If found, return the enum value; otherwise return the label (custom profession)
     return profession ? profession.value : professionLabel;
   }
@@ -1653,7 +1717,7 @@ export class MultiStepRegisterComponent implements OnInit, OnDestroy {
 
   completeRegistration(): void {
     this.errorMessage = '';
-    
+
     // Validate all steps before final submission
     if (!this.step1Form.valid) {
       this.errorMessage = 'Please fix all errors in Step 1 before completing registration.';
@@ -1661,80 +1725,93 @@ export class MultiStepRegisterComponent implements OnInit, OnDestroy {
       this.currentStep.set(1);
       return;
     }
-    
+
     if (!this.step2Form.valid) {
       this.errorMessage = 'Please fix all errors in Step 2 before completing registration.';
       this.markAllFieldsAsTouched();
       this.currentStep.set(2);
       return;
     }
-    
+
     if (!this.step4Form.valid) {
       this.errorMessage = 'Please fix all errors in Step 4 before completing registration.';
       this.markAllFieldsAsTouched();
       this.currentStep.set(4);
       return;
     }
-    
+
     // Format birth_date if provided
     let birthDateFormatted = null;
     if (this.registrationData.birth_date) {
       const date = new Date(this.registrationData.birth_date);
       birthDateFormatted = date.toISOString().split('T')[0]; // YYYY-MM-DD format
     }
-    
+
     // Extract primary education record for required fields
-    const primaryEducation = this.registrationData.education_records && this.registrationData.education_records.length > 0
-      ? this.registrationData.education_records[0]
-      : null;
-    
+    const primaryEducation =
+      this.registrationData.education_records && this.registrationData.education_records.length > 0
+        ? this.registrationData.education_records[0]
+        : null;
+
     // Prepare registration data as JSON
     const registrationPayload: any = {
       // Basic info
       first_name: this.registrationData.first_name!,
       last_name: this.registrationData.last_name!,
       email: this.registrationData.email!,
-      phoneNumber: (this.registrationData.phoneCountryCode || '') + (this.registrationData.phoneNumber || ''),
+      phoneNumber:
+        (this.registrationData.phoneCountryCode || '') + (this.registrationData.phoneNumber || ''),
       birth_date: birthDateFormatted,
       gender: this.registrationData.gender || null,
       role: UserRole.WORKER,
-      
+
       // Required education fields (from primary education record)
       highestEducation: primaryEducation?.education_level || 'high_school',
       course: primaryEducation?.major || 'Not Specified',
       specialization: primaryEducation?.major || 'Not Specified',
       instituteLocation: primaryEducation?.education_country || 'Not Specified',
-      
+
       // Education information (full records)
-      education_records: this.registrationData.education_records?.map((record: any) => ({
-        education_level: record.education_level,
-        university: record.university,
-        major: record.major,
-        education_country: record.education_country,
-        graduation_date: record.graduation_date ? record.graduation_date.toISOString().split('T')[0] : null
-      })) || [],
-      
-      // Work experience - filter out incomplete entries (only include entries with all required fields)
-      work_experience: this.registrationData.work_experiences
-        ?.filter((record: any) => {
-          // Check if all required fields are present and non-empty
-          return record.job_title && 
-                 record.company_name && 
-                 record.job_location && 
-                 record.start_date;
-        })
-        .map((record: any) => ({
-          job_title: record.job_title,
-          company_name: record.company_name,
-          company_industry: record.company_industry || null,
-          job_location: record.job_location,
-          city: record.city || null,
-          start_date: record.start_date ? (typeof record.start_date === 'string' ? record.start_date : record.start_date.toISOString().split('T')[0]) : null,
-          end_date: record.end_date ? (typeof record.end_date === 'string' ? record.end_date : record.end_date.toISOString().split('T')[0]) : null,
-          is_current_job: record.is_current_job || false,
-          description: record.description || null
+      education_records:
+        this.registrationData.education_records?.map((record: any) => ({
+          education_level: record.education_level,
+          university: record.university,
+          major: record.major,
+          education_country: record.education_country,
+          graduation_date: record.graduation_date
+            ? record.graduation_date.toISOString().split('T')[0]
+            : null,
         })) || [],
-      
+
+      // Work experience - filter out incomplete entries (only include entries with all required fields)
+      work_experience:
+        this.registrationData.work_experiences
+          ?.filter((record: any) => {
+            // Check if all required fields are present and non-empty
+            return (
+              record.job_title && record.company_name && record.job_location && record.start_date
+            );
+          })
+          .map((record: any) => ({
+            job_title: record.job_title,
+            company_name: record.company_name,
+            company_industry: record.company_industry || null,
+            job_location: record.job_location,
+            city: record.city || null,
+            start_date: record.start_date
+              ? typeof record.start_date === 'string'
+                ? record.start_date
+                : record.start_date.toISOString().split('T')[0]
+              : null,
+            end_date: record.end_date
+              ? typeof record.end_date === 'string'
+                ? record.end_date
+                : record.end_date.toISOString().split('T')[0]
+              : null,
+            is_current_job: record.is_current_job || false,
+            description: record.description || null,
+          })) || [],
+
       // Personal information
       nationality: this.registrationData.nationality!,
       currentCountry: this.registrationData.currentCountry!,
@@ -1745,7 +1822,7 @@ export class MultiStepRegisterComponent implements OnInit, OnDestroy {
       interests: this.registrationData.interests || [],
       languages: this.registrationData.languages || [],
       bio: this.registrationData.bio || null,
-      
+
       // Job preferences
       desired_job_titles: this.registrationData.desired_job_titles || [],
       desired_countries: this.registrationData.desired_countries || [],
@@ -1762,45 +1839,46 @@ export class MultiStepRegisterComponent implements OnInit, OnDestroy {
 
     this.authService.multiStepRegister(registrationPayload).subscribe({
       next: (response) => {
-        
         // If profile photo was uploaded, upload it after registration
         if (this.registrationData.profilePhoto) {
           this.uploadProfilePhotoAfterRegistration();
         } else {
           // No photo to upload, navigate directly
-        this.router.navigate(['/worker/dashboard']);
+          this.router.navigate(['/worker/dashboard']);
         }
       },
       error: (error) => {
-       // console.error('Registration error:', error);
-        
+        // console.error('Registration error:', error);
+
         // Handle validation errors
         if (error.status === 422 && error.error?.errors) {
           const validationErrors = error.error.errors;
           const errorMessages: string[] = [];
-          
+
           // Format validation errors
-          Object.keys(validationErrors).forEach(field => {
+          Object.keys(validationErrors).forEach((field) => {
             const messages = validationErrors[field];
             if (Array.isArray(messages)) {
               errorMessages.push(...messages);
             }
           });
-          
-          this.errorMessage = errorMessages.join(' ') || 'Validation failed. Please check your input.';
+
+          this.errorMessage =
+            errorMessages.join(' ') || 'Validation failed. Please check your input.';
         } else {
-          this.errorMessage = error.error?.message || error.message || 'Registration failed. Please try again.';
+          this.errorMessage =
+            error.error?.message || error.message || 'Registration failed. Please try again.';
         }
-        
+
         // Scroll to top to show error
         window.scrollTo({ top: 0, behavior: 'smooth' });
-      }
+      },
     });
   }
 
   private generateNameFromEmail(email: string): string {
     const localPart = email.split('@')[0];
-    return localPart.replace(/[._-]/g, ' ').replace(/\b\w/g, l => l.toUpperCase());
+    return localPart.replace(/[._-]/g, ' ').replace(/\b\w/g, (l) => l.toUpperCase());
   }
 
   getProgressPercentage(): number {
@@ -1898,30 +1976,30 @@ export class MultiStepRegisterComponent implements OnInit, OnDestroy {
     const numbers = '0123456789';
     const specialChars = '@$!%*?&';
     const allChars = lowercase + uppercase + numbers + specialChars;
-    
+
     // Variable password length between 12-16 characters for more variety
     const passwordLength = 12 + Math.floor(Math.random() * 5); // 12, 13, 14, 15, or 16
-    
+
     // Ensure at least one of each required character type
     const requiredChars: string[] = [];
     requiredChars.push(lowercase[Math.floor(Math.random() * lowercase.length)]);
     requiredChars.push(uppercase[Math.floor(Math.random() * uppercase.length)]);
     requiredChars.push(numbers[Math.floor(Math.random() * numbers.length)]);
     requiredChars.push(specialChars[Math.floor(Math.random() * specialChars.length)]);
-    
+
     // Fill the rest with random characters from all character sets
     const remainingLength = passwordLength - requiredChars.length;
     const randomChars: string[] = [];
     for (let i = 0; i < remainingLength; i++) {
       randomChars.push(allChars[Math.floor(Math.random() * allChars.length)]);
     }
-    
+
     // Combine required and random characters
     const allPasswordChars = [...requiredChars, ...randomChars];
-    
+
     // Use Fisher-Yates shuffle for truly random character positions
     const shuffled = this.shuffleArray(allPasswordChars);
-    
+
     return shuffled.join('');
   }
 
@@ -1951,41 +2029,42 @@ export class MultiStepRegisterComponent implements OnInit, OnDestroy {
    */
   registerNowCompleteLater(): void {
     this.errorMessage = '';
-    
+
     // Validate Step 1 required fields
     if (!this.step1Form.valid) {
       this.errorMessage = 'Please fill all required fields before registering.';
       this.markAllFieldsAsTouched();
       return;
     }
-    
+
     // Save Step 1 data
     this.saveCurrentStepData();
-    
+
     // Format birth_date if provided
     let birthDateFormatted = null;
     if (this.registrationData.birth_date) {
       const date = new Date(this.registrationData.birth_date);
       birthDateFormatted = date.toISOString().split('T')[0]; // YYYY-MM-DD format
     }
-    
+
     // Prepare minimal registration payload with only Step 1 required fields
     const registrationPayload: any = {
       // Basic info (required)
       first_name: this.registrationData.first_name!,
       last_name: this.registrationData.last_name!,
       email: this.registrationData.email!,
-      phoneNumber: (this.registrationData.phoneCountryCode || '') + (this.registrationData.phoneNumber || ''),
+      phoneNumber:
+        (this.registrationData.phoneCountryCode || '') + (this.registrationData.phoneNumber || ''),
       birth_date: birthDateFormatted,
       gender: this.registrationData.gender || null,
       role: UserRole.WORKER,
-      
+
       // Required fields from Step 1
       nationality: this.registrationData.nationality!,
       profession: this.convertProfessionLabelToValue(this.registrationData.profession!),
       experience: this.registrationData.experience || 0,
       has_driver_license: this.registrationData.has_driver_license,
-      
+
       // Default values for required fields that will be completed later
       highestEducation: 'high_school', // Default value
       course: 'Not Specified',
@@ -1993,7 +2072,7 @@ export class MultiStepRegisterComponent implements OnInit, OnDestroy {
       instituteLocation: 'Not Specified',
       currentCountry: this.registrationData.nationality || 'Not Specified', // Use nationality as default
       keyskills: ['communication'], // Default skill - user can update later
-      
+
       // Empty arrays for optional fields
       education_records: [],
       work_experience: [],
@@ -2002,11 +2081,11 @@ export class MultiStepRegisterComponent implements OnInit, OnDestroy {
       bio: null,
       desired_job_titles: [],
       desired_countries: [],
-      
+
       // Flag to indicate incomplete profile
-      complete_profile_later: true
+      complete_profile_later: true,
     };
-    
+
     // Add password fields only if not from Google OAuth
     if (!this.googleOAuthData) {
       registrationPayload.password = this.registrationData.password!;
@@ -2015,39 +2094,40 @@ export class MultiStepRegisterComponent implements OnInit, OnDestroy {
       // For Google OAuth, indicate this is a Google registration
       registrationPayload.google_oauth = true;
     }
-    
+
     this.authService.multiStepRegister(registrationPayload).subscribe({
       next: (response) => {
-        
         // Navigate to dashboard - user can complete profile later
         this.router.navigate(['/worker/dashboard'], {
-          queryParams: { profile_incomplete: true }
+          queryParams: { profile_incomplete: true },
         });
       },
       error: (error) => {
-       // console.error('Registration error:', error);
-        
+        // console.error('Registration error:', error);
+
         // Handle validation errors
         if (error.status === 422 && error.error?.errors) {
           const validationErrors = error.error.errors;
           const errorMessages: string[] = [];
-          
+
           // Format validation errors
-          Object.keys(validationErrors).forEach(field => {
+          Object.keys(validationErrors).forEach((field) => {
             const messages = validationErrors[field];
             if (Array.isArray(messages)) {
               errorMessages.push(...messages);
             }
           });
-          
-          this.errorMessage = errorMessages.join(' ') || 'Validation failed. Please check your input.';
+
+          this.errorMessage =
+            errorMessages.join(' ') || 'Validation failed. Please check your input.';
         } else {
-          this.errorMessage = error.error?.message || error.message || 'Registration failed. Please try again.';
+          this.errorMessage =
+            error.error?.message || error.message || 'Registration failed. Please try again.';
         }
-        
+
         // Scroll to top to show error
         window.scrollTo({ top: 0, behavior: 'smooth' });
-      }
+      },
     });
   }
 
@@ -2058,43 +2138,45 @@ export class MultiStepRegisterComponent implements OnInit, OnDestroy {
   suggestPassword(): void {
     // Generate a new unique password each time
     let suggestedPassword = this.generateSecurePassword();
-    
+
     // Ensure the password is different from the current one (if any)
     const currentPassword = this.step1Form.get('password')?.value || '';
     let attempts = 0;
     const maxAttempts = 10;
-    
+
     // If there's a current password, try to generate a different one
     while (suggestedPassword === currentPassword && attempts < maxAttempts) {
       suggestedPassword = this.generateSecurePassword();
       attempts++;
     }
-    
+
     // Set both password fields
     this.step1Form.patchValue({
       password: suggestedPassword,
-      password_confirmation: suggestedPassword
+      password_confirmation: suggestedPassword,
     });
-    
+
     // Mark fields as touched to trigger validation
     this.step1Form.get('password')?.markAsTouched();
     this.step1Form.get('password_confirmation')?.markAsTouched();
-    
+
     // Update form validity
     this.step1Form.updateValueAndValidity();
   }
 
   private capitalize(str: string): string {
-    return str.replace('_', ' ').split(' ').map(word => 
-      word.charAt(0).toUpperCase() + word.slice(1)
-    ).join(' ');
+    return str
+      .replace('_', ' ')
+      .split(' ')
+      .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
+      .join(' ');
   }
 
   updateEmailDomain(domain: string): void {
     const currentEmail = this.step1Form.get('email')?.value || '';
     const localPart = currentEmail.split('@')[0] || '';
     this.step1Form.patchValue({
-      email: localPart + '@' + domain
+      email: localPart + '@' + domain,
     });
   }
 
@@ -2108,7 +2190,7 @@ export class MultiStepRegisterComponent implements OnInit, OnDestroy {
       URL.revokeObjectURL(this.imagePreviewUrl);
       this.imagePreviewUrl = null;
     }
-    
+
     // Create new blob URL if file exists
     if (file) {
       this.imagePreviewUrl = URL.createObjectURL(file);
@@ -2133,7 +2215,10 @@ export class MultiStepRegisterComponent implements OnInit, OnDestroy {
       university: [record.university || '', Validators.required],
       major: [record.major || '', Validators.required],
       education_country: [record.education_country || '', Validators.required],
-      graduation_date: [record.graduation_date ? new Date(record.graduation_date) : null, Validators.required]
+      graduation_date: [
+        record.graduation_date ? new Date(record.graduation_date) : null,
+        Validators.required,
+      ],
     });
   }
 
@@ -2164,7 +2249,7 @@ export class MultiStepRegisterComponent implements OnInit, OnDestroy {
       start_date: [record.start_date ? new Date(record.start_date) : null], // Optional
       end_date: [record.end_date ? new Date(record.end_date) : null], // Optional
       is_current_job: [record.is_current_job || false],
-      description: [record.description || '']
+      description: [record.description || ''],
     });
   }
 
@@ -2189,11 +2274,11 @@ export class MultiStepRegisterComponent implements OnInit, OnDestroy {
       event.preventDefault();
       event.stopPropagation();
     }
-    
+
     try {
       // Verify environment API URL is set (security check)
       if (!environment.apiUrl) {
-       // console.error('Environment API URL is not set!');
+        // console.error('Environment API URL is not set!');
         this.errorMessage = 'Configuration error. Please contact support.';
         return;
       }
@@ -2201,12 +2286,12 @@ export class MultiStepRegisterComponent implements OnInit, OnDestroy {
       // Validate that the API URL is from a trusted source (not user input)
       // This prevents open redirect vulnerabilities
       const apiUrl = environment.apiUrl.trim();
-      
+
       // Basic URL validation - ensure it's a valid URL format
       try {
         new URL(apiUrl);
       } catch {
-       // console.error('Invalid API URL format!');
+        // console.error('Invalid API URL format!');
         this.errorMessage = 'Configuration error. Please contact support.';
         return;
       }
@@ -2214,7 +2299,7 @@ export class MultiStepRegisterComponent implements OnInit, OnDestroy {
       // Construct OAuth URL - all parts are controlled by the application
       // role=worker and from_multi_step=1 are safe, predefined values
       const googleOAuthUrl = `${apiUrl}/auth/google?role=worker&from_multi_step=1`;
-      
+
       // Use window.location.assign() instead of .href for better security
       // This is the recommended way for programmatic navigation
       window.location.assign(googleOAuthUrl);
@@ -2239,7 +2324,7 @@ export class MultiStepRegisterComponent implements OnInit, OnDestroy {
    */
   onVoiceFirstName(data: any): void {
     const rawText = data?.raw_text || '';
-    
+
     let firstName: string | null = null;
 
     // First try to use extracted data
@@ -2257,19 +2342,18 @@ export class MultiStepRegisterComponent implements OnInit, OnDestroy {
     // Update ONLY the first_name field
     if (firstName && this.isValidName(firstName)) {
       this.step1Form.patchValue({ first_name: firstName });
-      
+
       // Show success message
       try {
         this.messageService.add({
           severity: 'success',
           summary: 'First Name Updated',
           detail: `First name set to: ${firstName}`,
-          life: 3000
+          life: 3000,
         });
-      } catch (e) {
-      }
+      } catch (e) {}
     } else {
-     // console.warn('Could not extract first name from data:', data);
+      // console.warn('Could not extract first name from data:', data);
       // Show the raw text to user so they can manually enter it
       if (rawText) {
         try {
@@ -2277,10 +2361,9 @@ export class MultiStepRegisterComponent implements OnInit, OnDestroy {
             severity: 'info',
             summary: 'Transcription',
             detail: `Heard: "${rawText}". Please enter your first name manually.`,
-            life: 5000
+            life: 5000,
           });
-        } catch (e) {
-        }
+        } catch (e) {}
       }
     }
   }
@@ -2303,34 +2386,34 @@ export class MultiStepRegisterComponent implements OnInit, OnDestroy {
     // Update ONLY the last_name field
     if (lastName && this.isValidName(lastName)) {
       this.step1Form.patchValue({ last_name: lastName });
-      
+
       // Show success message
       try {
         this.messageService.add({
           severity: 'success',
           summary: 'Last Name Updated',
           detail: `Last name set to: ${lastName}`,
-          life: 3000
+          life: 3000,
         });
-      } catch (e) {
-      }
+      } catch (e) {}
     } else if (rawText) {
       try {
         this.messageService.add({
           severity: 'info',
           summary: 'Transcription',
           detail: `Heard: "${rawText}". Please enter your last name manually.`,
-          life: 5000
+          life: 5000,
         });
-      } catch (e) {
-      }
+      } catch (e) {}
     }
   }
 
   /**
    * Extract full name (first + last) from text
    */
-  private extractFullNameFromText(text: string): { firstName: string | null; lastName: string | null } | null {
+  private extractFullNameFromText(
+    text: string
+  ): { firstName: string | null; lastName: string | null } | null {
     if (!text) return null;
 
     // Pattern: "my name is [first] [last]" or "اسمي [first] [last]"
@@ -2344,17 +2427,20 @@ export class MultiStepRegisterComponent implements OnInit, OnDestroy {
       if (match && match[1] && match[2]) {
         return {
           firstName: this.capitalizeFirst(match[1].trim()),
-          lastName: this.capitalizeFirst(match[2].trim())
+          lastName: this.capitalizeFirst(match[2].trim()),
         };
       }
     }
 
     // If text has 2-3 words, assume first is first name, last is last name
-    const words = text.trim().split(/\s+/).filter(w => w.length > 0);
+    const words = text
+      .trim()
+      .split(/\s+/)
+      .filter((w) => w.length > 0);
     if (words.length >= 2) {
       return {
         firstName: this.capitalizeFirst(words[0]),
-        lastName: this.capitalizeFirst(words[words.length - 1])
+        lastName: this.capitalizeFirst(words[words.length - 1]),
       };
     }
 
@@ -2372,9 +2458,7 @@ export class MultiStepRegisterComponent implements OnInit, OnDestroy {
     if (!trimmedText) return null;
 
     // Pattern: "my name is [first]" or "اسمي [first]" - extract just the first name
-    const patterns = [
-      /(?:my\s+name\s+is|اسمي|اسمي هو|my name)\s+([a-z\u0600-\u06FF]+)/i,
-    ];
+    const patterns = [/(?:my\s+name\s+is|اسمي|اسمي هو|my name)\s+([a-z\u0600-\u06FF]+)/i];
 
     for (const pattern of patterns) {
       const match = trimmedText.match(pattern);
@@ -2384,7 +2468,7 @@ export class MultiStepRegisterComponent implements OnInit, OnDestroy {
     }
 
     // If text contains multiple words, take the first word only
-    const words = trimmedText.split(/\s+/).filter(w => w.length > 0);
+    const words = trimmedText.split(/\s+/).filter((w) => w.length > 0);
     if (words.length >= 1) {
       // Always take the first word as the first name
       return this.capitalizeFirst(words[0]);
@@ -2400,7 +2484,7 @@ export class MultiStepRegisterComponent implements OnInit, OnDestroy {
     if (!text) return null;
 
     const lowerText = text.toLowerCase().trim();
-    
+
     // Pattern: "my name is [first] [last]" or "اسمي [first] [last]"
     const patterns = [
       /(?:my\s+name\s+is|اسمي|اسمي هو|my name)\s+[a-z\u0600-\u06FF]+\s+([a-z\u0600-\u06FF]+)/i,
@@ -2427,14 +2511,14 @@ export class MultiStepRegisterComponent implements OnInit, OnDestroy {
    */
   private extractProfessionFromText(text: string): string | null {
     if (!text) return null;
-    
+
     const trimmedText = text.trim().toLowerCase();
-    
+
     // Remove common phrases
     const cleanedText = trimmedText
       .replace(/^(my|the|a|an|i am|i'm|i work as|my profession is|مهنتي|أنا)\s+/i, '')
       .trim();
-    
+
     // Return the cleaned text (could be multiple words like "software engineer")
     return cleanedText || null;
   }
@@ -2444,14 +2528,14 @@ export class MultiStepRegisterComponent implements OnInit, OnDestroy {
    */
   private extractNationalityFromText(text: string): string | null {
     if (!text) return null;
-    
+
     const trimmedText = text.trim().toLowerCase();
-    
+
     // Remove common phrases
     const cleanedText = trimmedText
       .replace(/^(my|i am|i'm|from|nationality is|جنسيتي|أنا من)\s+/i, '')
       .trim();
-    
+
     // Return the cleaned text
     return cleanedText || null;
   }
@@ -2473,7 +2557,7 @@ export class MultiStepRegisterComponent implements OnInit, OnDestroy {
     }
 
     const lowerText = text.toLowerCase().trim();
-    
+
     // Reject common phrases that are clearly not names
     const invalidPhrases = [
       'اشتركوا في القناة', // Subscribe to the channel
@@ -2495,14 +2579,14 @@ export class MultiStepRegisterComponent implements OnInit, OnDestroy {
 
     for (const phrase of invalidPhrases) {
       if (lowerText.includes(phrase.toLowerCase())) {
-       // console.warn('Rejected transcription - contains invalid phrase:', phrase);
+        // console.warn('Rejected transcription - contains invalid phrase:', phrase);
         return false;
       }
     }
 
     // Check if text is too long (names are usually short)
     if (text.length > 50) {
-     // console.warn('Rejected transcription - too long for a name:', text.length);
+      // console.warn('Rejected transcription - too long for a name:', text.length);
       return false;
     }
 
@@ -2519,16 +2603,19 @@ export class MultiStepRegisterComponent implements OnInit, OnDestroy {
     }
 
     // If it's just 1-3 words and doesn't match invalid phrases, accept it
-    const words = text.trim().split(/\s+/).filter(w => w.length > 0);
+    const words = text
+      .trim()
+      .split(/\s+/)
+      .filter((w) => w.length > 0);
     if (words.length >= 1 && words.length <= 3) {
       // Check if words are reasonable length for names (2-20 characters)
-      const allWordsValid = words.every(w => w.length >= 2 && w.length <= 20);
+      const allWordsValid = words.every((w) => w.length >= 2 && w.length <= 20);
       if (allWordsValid) {
         return true;
       }
     }
 
-   // console.warn('Rejected transcription - does not match name patterns:', text);
+    // console.warn('Rejected transcription - does not match name patterns:', text);
     return false;
   }
 
@@ -2557,7 +2644,6 @@ export class MultiStepRegisterComponent implements OnInit, OnDestroy {
     // For now, just log it. You could show a dialog or toast here
     //console.warn(`Transcription preview for ${field}:`, text);
     //console.warn('This transcription does not appear to be a valid name. Please try recording again or type manually.');
-    
     // You could show a toast notification here if MessageService is available
     // this.messageService?.add({
     //   severity: 'warn',
@@ -2585,70 +2671,72 @@ export class MultiStepRegisterComponent implements OnInit, OnDestroy {
     // Try to match with profession options from dropdown
     if (professionValue) {
       const professionSpoken = professionValue.toLowerCase().trim();
-      
+
       // Find best match from dropdown options
       // Try exact match first, then partial match, then fuzzy match
-      let profession = this.professions.find(p => {
+      let profession = this.professions.find((p) => {
         const labelLower = p.label.toLowerCase();
         const valueLower = p.value.toLowerCase();
-        return labelLower === professionSpoken || 
-               valueLower === professionSpoken ||
-               labelLower.replace(/\s+/g, '_') === professionSpoken ||
-               valueLower.replace(/_/g, ' ') === professionSpoken;
+        return (
+          labelLower === professionSpoken ||
+          valueLower === professionSpoken ||
+          labelLower.replace(/\s+/g, '_') === professionSpoken ||
+          valueLower.replace(/_/g, ' ') === professionSpoken
+        );
       });
 
       // If no exact match, try partial match
       if (!profession) {
-        profession = this.professions.find(p => {
+        profession = this.professions.find((p) => {
           const labelLower = p.label.toLowerCase();
           const valueLower = p.value.toLowerCase();
-          return labelLower.includes(professionSpoken) ||
-                 professionSpoken.includes(labelLower) ||
-                 valueLower.includes(professionSpoken) ||
-                 professionSpoken.includes(valueLower) ||
-                 labelLower.replace(/\s+/g, ' ').includes(professionSpoken) ||
-                 valueLower.replace(/_/g, ' ').includes(professionSpoken);
+          return (
+            labelLower.includes(professionSpoken) ||
+            professionSpoken.includes(labelLower) ||
+            valueLower.includes(professionSpoken) ||
+            professionSpoken.includes(valueLower) ||
+            labelLower.replace(/\s+/g, ' ').includes(professionSpoken) ||
+            valueLower.replace(/_/g, ' ').includes(professionSpoken)
+          );
         });
       }
 
       // If still no match, try word-by-word matching
       if (!profession && professionSpoken.split(/\s+/).length > 1) {
         const spokenWords = professionSpoken.split(/\s+/);
-        profession = this.professions.find(p => {
+        profession = this.professions.find((p) => {
           const labelWords = p.label.toLowerCase().split(/\s+/);
           // Check if all spoken words appear in label
-          return spokenWords.every(word => 
-            labelWords.some(labelWord => labelWord.includes(word) || word.includes(labelWord))
+          return spokenWords.every((word) =>
+            labelWords.some((labelWord) => labelWord.includes(word) || word.includes(labelWord))
           );
         });
       }
 
       if (profession) {
         this.step1Form.patchValue({ profession: profession.value });
-        
+
         // Show success message
         try {
           this.messageService.add({
             severity: 'success',
             summary: 'Profession Updated',
             detail: `Profession set to: ${profession.label}`,
-            life: 3000
+            life: 3000,
           });
-        } catch (e) {
-        }
+        } catch (e) {}
       } else {
         // If no match found, allow custom profession
         this.step1Form.patchValue({ profession: professionValue });
-        
+
         try {
           this.messageService.add({
             severity: 'success',
             summary: 'Custom Profession Set',
             detail: `Profession set to: "${professionValue}". It will be automatically classified as skilled or unskilled.`,
-            life: 4000
+            life: 4000,
           });
-        } catch (e) {
-        }
+        } catch (e) {}
       }
     } else if (rawText) {
       // Try to extract and use the raw text as custom profession
@@ -2660,20 +2748,18 @@ export class MultiStepRegisterComponent implements OnInit, OnDestroy {
             severity: 'info',
             summary: 'Profession Set',
             detail: `Profession set to: "${extracted}". It will be automatically classified.`,
-            life: 4000
+            life: 4000,
           });
-        } catch (e) {
-        }
+        } catch (e) {}
       } else {
         try {
           this.messageService.add({
             severity: 'info',
             summary: 'No Profession Detected',
             detail: `Heard: "${rawText}". Please try speaking your profession clearly or type it manually.`,
-            life: 5000
+            life: 5000,
           });
-        } catch (e) {
-        }
+        } catch (e) {}
       }
     }
   }
@@ -2683,18 +2769,20 @@ export class MultiStepRegisterComponent implements OnInit, OnDestroy {
    */
   filterProfessions(event: any): void {
     const query = event.query?.toLowerCase() || '';
-    
+
     if (!query) {
       this.filteredProfessions = this.professions.slice(0, 20);
       return;
     }
-    
+
     // Filter professions that match the query
-    this.filteredProfessions = this.professions.filter(p => {
-      const label = p.label.toLowerCase();
-      const value = p.value.toLowerCase();
-      return label.includes(query) || value.includes(query);
-    }).slice(0, 20);
+    this.filteredProfessions = this.professions
+      .filter((p) => {
+        const label = p.label.toLowerCase();
+        const value = p.value.toLowerCase();
+        return label.includes(query) || value.includes(query);
+      })
+      .slice(0, 20);
   }
 
   /**
@@ -2702,13 +2790,13 @@ export class MultiStepRegisterComponent implements OnInit, OnDestroy {
    */
   getProfessionDisplayValue(value: string): string {
     if (!value) return '';
-    
+
     // Check if it's an enum value
-    const profession = this.professions.find(p => p.value === value);
+    const profession = this.professions.find((p) => p.value === value);
     if (profession) {
       return profession.label;
     }
-    
+
     // Otherwise return the custom value
     return value;
   }
@@ -2737,7 +2825,6 @@ export class MultiStepRegisterComponent implements OnInit, OnDestroy {
     this.filteredProfessions = [];
   }
 
-
   onVoiceNationality(data: any): void {
     const rawText = data?.raw_text || '';
     let nationalityValue: string | null = null;
@@ -2756,31 +2843,35 @@ export class MultiStepRegisterComponent implements OnInit, OnDestroy {
     // Try to match with nationality options from dropdown
     if (nationalityValue) {
       const nationalitySpoken = nationalityValue.toLowerCase().trim();
-      
+
       // Find best match from dropdown options
       // Try exact match first, then partial match
-      let nationality = this.nationalities.find(n => {
+      let nationality = this.nationalities.find((n) => {
         const labelLower = n.label.toLowerCase();
         const valueLower = n.value.toLowerCase();
-        return labelLower === nationalitySpoken || 
-               valueLower === nationalitySpoken ||
-               labelLower === nationalitySpoken + 'i' || // Handle "Saudi" vs "Saudi"
-               labelLower === nationalitySpoken + 'an' || // Handle "Jordan" vs "Jordanian"
-               labelLower === nationalitySpoken + 'ese'; // Handle "China" vs "Chinese"
+        return (
+          labelLower === nationalitySpoken ||
+          valueLower === nationalitySpoken ||
+          labelLower === nationalitySpoken + 'i' || // Handle "Saudi" vs "Saudi"
+          labelLower === nationalitySpoken + 'an' || // Handle "Jordan" vs "Jordanian"
+          labelLower === nationalitySpoken + 'ese'
+        ); // Handle "China" vs "Chinese"
       });
 
       // If no exact match, try partial match
       if (!nationality) {
-        nationality = this.nationalities.find(n => {
+        nationality = this.nationalities.find((n) => {
           const labelLower = n.label.toLowerCase();
           const valueLower = n.value.toLowerCase();
-          return labelLower.includes(nationalitySpoken) ||
-                 nationalitySpoken.includes(labelLower) ||
-                 valueLower.includes(nationalitySpoken) ||
-                 nationalitySpoken.includes(valueLower) ||
-                 // Handle common variations
-                 labelLower.replace(/ian$|ese$|i$|an$/, '') === nationalitySpoken ||
-                 nationalitySpoken.replace(/ian$|ese$|i$|an$/, '') === labelLower;
+          return (
+            labelLower.includes(nationalitySpoken) ||
+            nationalitySpoken.includes(labelLower) ||
+            valueLower.includes(nationalitySpoken) ||
+            nationalitySpoken.includes(valueLower) ||
+            // Handle common variations
+            labelLower.replace(/ian$|ese$|i$|an$/, '') === nationalitySpoken ||
+            nationalitySpoken.replace(/ian$|ese$|i$|an$/, '') === labelLower
+          );
         });
       }
 
@@ -2789,66 +2880,66 @@ export class MultiStepRegisterComponent implements OnInit, OnDestroy {
         const countryToNationality: { [key: string]: string } = {
           'saudi arabia': 'saudi',
           'united arab emirates': 'emirati',
-          'uae': 'emirati',
-          'qatar': 'qatari',
-          'kuwait': 'kuwaiti',
-          'bahrain': 'bahraini',
-          'oman': 'omani',
-          'yemen': 'yemeni',
-          'lebanon': 'lebanese',
-          'jordan': 'jordanian',
-          'syria': 'syrian',
-          'iraq': 'iraqi',
-          'iran': 'iranian',
-          'turkey': 'turkish',
-          'israel': 'israeli',
-          'palestine': 'palestinian',
-          'egypt': 'egyptian',
-          'libya': 'libyan',
-          'tunisia': 'tunisian',
-          'algeria': 'algerian',
-          'morocco': 'moroccan',
-          'sudan': 'sudanese',
-          'india': 'indian',
-          'pakistan': 'pakistani',
-          'bangladesh': 'bangladeshi',
-          'philippines': 'filipino',
+          uae: 'emirati',
+          qatar: 'qatari',
+          kuwait: 'kuwaiti',
+          bahrain: 'bahraini',
+          oman: 'omani',
+          yemen: 'yemeni',
+          lebanon: 'lebanese',
+          jordan: 'jordanian',
+          syria: 'syrian',
+          iraq: 'iraqi',
+          iran: 'iranian',
+          turkey: 'turkish',
+          israel: 'israeli',
+          palestine: 'palestinian',
+          egypt: 'egyptian',
+          libya: 'libyan',
+          tunisia: 'tunisian',
+          algeria: 'algerian',
+          morocco: 'moroccan',
+          sudan: 'sudanese',
+          india: 'indian',
+          pakistan: 'pakistani',
+          bangladesh: 'bangladeshi',
+          philippines: 'filipino',
           'sri lanka': 'sri lankan',
-          'nepal': 'nepalese',
+          nepal: 'nepalese',
           'united states': 'american',
-          'usa': 'american',
+          usa: 'american',
           'united kingdom': 'british',
-          'uk': 'british',
-          'canada': 'canadian',
-          'australia': 'australian',
-          'germany': 'german',
-          'france': 'french',
+          uk: 'british',
+          canada: 'canadian',
+          australia: 'australian',
+          germany: 'german',
+          france: 'french',
         };
-        
+
         const normalizedSpoken = nationalitySpoken.toLowerCase();
         const mappedNationality = countryToNationality[normalizedSpoken];
-        
+
         if (mappedNationality) {
-          nationality = this.nationalities.find(n => 
-            n.value.toLowerCase() === mappedNationality || 
-            n.label.toLowerCase() === mappedNationality
+          nationality = this.nationalities.find(
+            (n) =>
+              n.value.toLowerCase() === mappedNationality ||
+              n.label.toLowerCase() === mappedNationality
           );
         }
       }
 
       if (nationality) {
         this.step1Form.patchValue({ nationality: nationality.value });
-        
+
         // Show success message
         try {
           this.messageService.add({
             severity: 'success',
             summary: 'Nationality Updated',
             detail: `Nationality set to: ${nationality.label}`,
-            life: 3000
+            life: 3000,
           });
-        } catch (e) {
-        }
+        } catch (e) {}
       } else {
         // Show helpful message
         try {
@@ -2856,10 +2947,9 @@ export class MultiStepRegisterComponent implements OnInit, OnDestroy {
             severity: 'warn',
             summary: 'Nationality Not Found',
             detail: `Heard: "${rawText}". Please select your nationality from the dropdown.`,
-            life: 6000
+            life: 6000,
           });
-        } catch (e) {
-        }
+        } catch (e) {}
       }
     } else if (rawText) {
       try {
@@ -2867,10 +2957,9 @@ export class MultiStepRegisterComponent implements OnInit, OnDestroy {
           severity: 'info',
           summary: 'No Nationality Detected',
           detail: `Heard: "${rawText}". Please try speaking your nationality clearly or select from the dropdown.`,
-          life: 5000
+          life: 5000,
         });
-      } catch (e) {
-      }
+      } catch (e) {}
     }
   }
 
@@ -2880,7 +2969,7 @@ export class MultiStepRegisterComponent implements OnInit, OnDestroy {
   onCVSelected(event: any): void {
     // PrimeNG FileUpload passes files in event.files array
     const file = event.files?.[0] || event.currentFiles?.[0];
-    
+
     if (!file) {
       this.cvParseError.set('No file selected. Please try again.');
       return;
@@ -2893,8 +2982,8 @@ export class MultiStepRegisterComponent implements OnInit, OnDestroy {
     const validTypes = ['application/pdf'];
     const validExtensions = ['.pdf'];
     const fileName = file.name.toLowerCase();
-    const hasValidExtension = validExtensions.some(ext => fileName.endsWith(ext));
-    
+    const hasValidExtension = validExtensions.some((ext) => fileName.endsWith(ext));
+
     if (!validTypes.includes(file.type) && !hasValidExtension) {
       const errorMsg = 'Please upload a PDF file (.pdf)';
       this.cvParseError.set(errorMsg);
@@ -2902,7 +2991,7 @@ export class MultiStepRegisterComponent implements OnInit, OnDestroy {
         severity: 'error',
         summary: 'Invalid File Type',
         detail: errorMsg,
-        life: 5000
+        life: 5000,
       });
       return;
     }
@@ -2910,13 +2999,17 @@ export class MultiStepRegisterComponent implements OnInit, OnDestroy {
     // Validate file size (10MB max)
     const maxSize = 10485760; // 10MB in bytes
     if (file.size > maxSize) {
-      const errorMsg = `File size must be less than 10MB. Your file is ${(file.size / 1024 / 1024).toFixed(2)}MB`;
+      const errorMsg = `File size must be less than 10MB. Your file is ${(
+        file.size /
+        1024 /
+        1024
+      ).toFixed(2)}MB`;
       this.cvParseError.set(errorMsg);
       this.messageService.add({
         severity: 'error',
         summary: 'File Too Large',
         detail: errorMsg,
-        life: 5000
+        life: 5000,
       });
       return;
     }
@@ -2929,40 +3022,41 @@ export class MultiStepRegisterComponent implements OnInit, OnDestroy {
       severity: 'info',
       summary: 'Parsing CV',
       detail: 'Please wait while we extract information from your CV...',
-      life: 3000
+      life: 3000,
     });
 
     this.cvParseService.parseCV(file).subscribe({
       next: (parsedData: ParsedCVData) => {
         this.fillFormFromCVData(parsedData);
         this.isParsingCV.set(false);
-        
+
         // Count how many fields were filled
         const fieldsFilled = this.countFilledFields(parsedData);
-        
+
         this.messageService.add({
           severity: 'success',
           summary: 'CV Parsed Successfully',
           detail: `Extracted ${fieldsFilled} field(s) from your CV. Please review and complete any missing information.`,
-          life: 5000
+          life: 5000,
         });
       },
       error: (error) => {
-       // console.error('CV parsing error:', error);
-        const errorMessage = error.error?.message || 
-                           error.message || 
-                           'Failed to parse CV. Please ensure the file is readable and try again.';
-        
+        // console.error('CV parsing error:', error);
+        const errorMessage =
+          error.error?.message ||
+          error.message ||
+          'Failed to parse CV. Please ensure the file is readable and try again.';
+
         this.cvParseError.set(errorMessage);
         this.isParsingCV.set(false);
-        
+
         this.messageService.add({
           severity: 'error',
           summary: 'CV Parsing Failed',
           detail: errorMessage,
-          life: 7000
+          life: 7000,
         });
-      }
+      },
     });
   }
 
@@ -2970,9 +3064,9 @@ export class MultiStepRegisterComponent implements OnInit, OnDestroy {
    * Handle CV upload errors from PrimeNG FileUpload component
    */
   onCVUploadError(event: any): void {
-   // console.error('CV upload error event:', event);
+    // console.error('CV upload error event:', event);
     let errorMessage = 'Failed to upload CV file.';
-    
+
     if (event.error) {
       if (event.error.message) {
         errorMessage = event.error.message;
@@ -2980,15 +3074,15 @@ export class MultiStepRegisterComponent implements OnInit, OnDestroy {
         errorMessage = event.error;
       }
     }
-    
+
     this.cvParseError.set(errorMessage);
     this.isParsingCV.set(false);
-    
+
     this.messageService.add({
       severity: 'error',
       summary: 'Upload Error',
       detail: errorMessage,
-      life: 5000
+      life: 5000,
     });
   }
 
@@ -3040,9 +3134,10 @@ export class MultiStepRegisterComponent implements OnInit, OnDestroy {
       this.step1Form.patchValue({ gender: data.gender });
     }
     if (data.nationality) {
-      const nationality = this.nationalities.find(n => 
-        n.label.toLowerCase().includes(data.nationality!.toLowerCase()) ||
-        n.value.toLowerCase().includes(data.nationality!.toLowerCase())
+      const nationality = this.nationalities.find(
+        (n) =>
+          n.label.toLowerCase().includes(data.nationality!.toLowerCase()) ||
+          n.value.toLowerCase().includes(data.nationality!.toLowerCase())
       );
       if (nationality) {
         this.step1Form.patchValue({ nationality: nationality.value });
@@ -3059,15 +3154,23 @@ export class MultiStepRegisterComponent implements OnInit, OnDestroy {
     if (data.education_records && data.education_records.length > 0) {
       const educationArray = this.step2Form.get('education_records') as FormArray;
       educationArray.clear();
-      
-      data.education_records.forEach(record => {
-        educationArray.push(this.fb.group({
-          education_level: [record.education_level || data.highest_education || '', Validators.required],
-          university: [record.university || '', Validators.required],
-          major: [record.major || data.specialization || '', Validators.required],
-          education_country: [record.education_country || data.institute_location || '', Validators.required],
-          graduation_date: [record.graduation_date ? new Date(record.graduation_date) : null]
-        }));
+
+      data.education_records.forEach((record) => {
+        educationArray.push(
+          this.fb.group({
+            education_level: [
+              record.education_level || data.highest_education || '',
+              Validators.required,
+            ],
+            university: [record.university || '', Validators.required],
+            major: [record.major || data.specialization || '', Validators.required],
+            education_country: [
+              record.education_country || data.institute_location || '',
+              Validators.required,
+            ],
+            graduation_date: [record.graduation_date ? new Date(record.graduation_date) : null],
+          })
+        );
       });
     } else if (data.highest_education || data.course || data.specialization) {
       // Fill single education record
@@ -3077,7 +3180,7 @@ export class MultiStepRegisterComponent implements OnInit, OnDestroy {
           education_level: data.highest_education || '',
           university: data.institute_location || '',
           major: data.specialization || data.course || '',
-          education_country: data.current_country || ''
+          education_country: data.current_country || '',
         });
       }
     }
@@ -3086,19 +3189,21 @@ export class MultiStepRegisterComponent implements OnInit, OnDestroy {
     if (data.work_experiences && data.work_experiences.length > 0) {
       const workArray = this.step3Form.get('work_experiences') as FormArray;
       workArray.clear();
-      
-      data.work_experiences.forEach(exp => {
-        workArray.push(this.fb.group({
-          job_title: [exp.job_title || '', Validators.required],
-          company_name: [exp.company_name || '', Validators.required],
-          company_industry: [exp.company_industry || ''],
-          job_location: [exp.job_location || exp.city || ''],
-          city: [exp.city || ''],
-          start_date: [exp.start_date ? new Date(exp.start_date) : null, Validators.required],
-          end_date: [exp.end_date ? new Date(exp.end_date) : null],
-          is_current_job: [exp.is_current_job || false],
-          description: [exp.description || '']
-        }));
+
+      data.work_experiences.forEach((exp) => {
+        workArray.push(
+          this.fb.group({
+            job_title: [exp.job_title || '', Validators.required],
+            company_name: [exp.company_name || '', Validators.required],
+            company_industry: [exp.company_industry || ''],
+            job_location: [exp.job_location || exp.city || ''],
+            city: [exp.city || ''],
+            start_date: [exp.start_date ? new Date(exp.start_date) : null, Validators.required],
+            end_date: [exp.end_date ? new Date(exp.end_date) : null],
+            is_current_job: [exp.is_current_job || false],
+            description: [exp.description || ''],
+          })
+        );
       });
     }
 
@@ -3118,17 +3223,42 @@ export class MultiStepRegisterComponent implements OnInit, OnDestroy {
   }
 
   /**
+   * Load countries from API
+   */
+  private loadCountries(): void {
+    this.enumService.getCountries().subscribe({
+      next: (response) => {
+        if (response.success && response.data) {
+          // Update countryOptions signal with all countries from backend
+          this.countryOptions.set(response.data);
+          // Update countries array for backward compatibility
+          this.countries.set(response.data.map((country) => country.label));
+        } else {
+          // Fallback to static list if API fails
+          this.countryOptions.set(COUNTRY_OPTIONS);
+          this.countries.set(COUNTRY_OPTIONS.map((country) => country.label));
+        }
+      },
+      error: (error) => {
+        // Fallback to static list if API fails
+        this.countryOptions.set(COUNTRY_OPTIONS);
+        this.countries.set(COUNTRY_OPTIONS.map((country) => country.label));
+      },
+    });
+  }
+
+  /**
    * Upload profile photo after successful registration
    */
   private uploadProfilePhotoAfterRegistration(): void {
     if (!this.registrationData.profilePhoto) {
-     // console.warn('No profile photo to upload');
+      // console.warn('No profile photo to upload');
       this.router.navigate(['/worker/dashboard']);
       return;
     }
 
     this.isUploadingPhoto.set(true);
-    
+
     this.workerProfileService.uploadProfilePhoto(this.registrationData.profilePhoto).subscribe({
       next: (response) => {
         this.isUploadingPhoto.set(false);
@@ -3141,25 +3271,26 @@ export class MultiStepRegisterComponent implements OnInit, OnDestroy {
         // Still navigate to dashboard even if photo upload fails
         // User can upload photo later from profile page
         this.router.navigate(['/worker/dashboard']);
-      }
+      },
     });
   }
 
   private syncLanguage(): void {
     // Get language from route first, then fallback to language service
     const routeLang = this.route.snapshot.params['lang'];
-    const currentLang = (routeLang && (routeLang === 'en' || routeLang === 'ar')) 
-      ? routeLang 
-      : this.languageService.currentLanguage();
-    
+    const currentLang =
+      routeLang && (routeLang === 'en' || routeLang === 'ar')
+        ? routeLang
+        : this.languageService.currentLanguage();
+
     if (currentLang) {
       // Update language service
       this.languageService.setLanguage(currentLang as 'en' | 'ar', false);
-      
+
       // Update translation service
       this.translationService.setLanguage(currentLang);
       this.translateService.use(currentLang);
-      
+
       // Force refresh to ensure all translations are loaded
       this.translationService.refreshTranslations();
     }

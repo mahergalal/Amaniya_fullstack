@@ -51,6 +51,7 @@ enum Nationality: string
     case LAOTIAN = 'laotian';
     case MYANMAR = 'myanmar';
     case BRUNEIAN = 'bruneian';
+    case TIMORESE = 'timorese';
 
     // East Asia
     case CHINESE = 'chinese';
@@ -110,6 +111,14 @@ enum Nationality: string
     case BELARUSIAN = 'belarusian';
     case MOLDOVAN = 'moldovan';
     case UKRAINIAN = 'ukrainian';
+    case ARMENIAN = 'armenian';
+    case AZERBAIJANI = 'azerbaijani';
+    case GEORGIAN = 'georgian';
+    case KAZAKH = 'kazakh';
+    case KYRGYZ = 'kyrgyz';
+    case TAJIK = 'tajik';
+    case TURKMEN = 'turkmen';
+    case UZBEK = 'uzbek';
 
     // Europe - Southern
     case GREEK = 'greek';
@@ -136,6 +145,13 @@ enum Nationality: string
     case PUERTO_RICAN = 'puerto_rican';
     case TRINIDADIAN = 'trinidadian';
     case BARBADIAN = 'barbadian';
+    case ANTIGUAN = 'antiguan';
+    case BAHAMIAN = 'bahamian';
+    case DOMINICAN_DOMINICA = 'dominican_dominica';
+    case GRENADIAN = 'grenadian';
+    case KITTIAN = 'kittian';
+    case SAINT_LUCIAN = 'saint_lucian';
+    case VINCENTIAN = 'vincentian';
 
     // South America
     case BRAZILIAN = 'brazilian';
@@ -172,6 +188,9 @@ enum Nationality: string
     case GABONESE = 'gabonese';
     case CONGOLESE = 'congolese';
     case CENTRAL_AFRICAN = 'central_african';
+    case BENINESE = 'beninese';
+    case MAURITANIAN = 'mauritanian';
+    case TOGOLESE = 'togolese';
 
     // Africa - East
     case ETHIOPIAN = 'ethiopian';
@@ -274,6 +293,7 @@ enum Nationality: string
             self::LAOTIAN => 'Laotian',
             self::MYANMAR => 'Myanmar',
             self::BRUNEIAN => 'Bruneian',
+            self::TIMORESE => 'Timorese',
 
             // East Asia
             self::CHINESE => 'Chinese',
@@ -333,6 +353,14 @@ enum Nationality: string
             self::BELARUSIAN => 'Belarusian',
             self::MOLDOVAN => 'Moldovan',
             self::UKRAINIAN => 'Ukrainian',
+            self::ARMENIAN => 'Armenian',
+            self::AZERBAIJANI => 'Azerbaijani',
+            self::GEORGIAN => 'Georgian',
+            self::KAZAKH => 'Kazakh',
+            self::KYRGYZ => 'Kyrgyz',
+            self::TAJIK => 'Tajik',
+            self::TURKMEN => 'Turkmen',
+            self::UZBEK => 'Uzbek',
 
             // Europe - Southern
             self::GREEK => 'Greek',
@@ -359,6 +387,13 @@ enum Nationality: string
             self::PUERTO_RICAN => 'Puerto Rican',
             self::TRINIDADIAN => 'Trinidadian',
             self::BARBADIAN => 'Barbadian',
+            self::ANTIGUAN => 'Antiguan',
+            self::BAHAMIAN => 'Bahamian',
+            self::DOMINICAN_DOMINICA => 'Dominican',
+            self::GRENADIAN => 'Grenadian',
+            self::KITTIAN => 'Kittian',
+            self::SAINT_LUCIAN => 'Saint Lucian',
+            self::VINCENTIAN => 'Vincentian',
 
             // South America
             self::BRAZILIAN => 'Brazilian',
@@ -395,6 +430,9 @@ enum Nationality: string
             self::GABONESE => 'Gabonese',
             self::CONGOLESE => 'Congolese',
             self::CENTRAL_AFRICAN => 'Central African',
+            self::BENINESE => 'Beninese',
+            self::MAURITANIAN => 'Mauritanian',
+            self::TOGOLESE => 'Togolese',
 
             // Africa - East
             self::ETHIOPIAN => 'Ethiopian',

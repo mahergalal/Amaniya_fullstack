@@ -113,7 +113,8 @@ export const EN_TRANSLATIONS = {
     trusted_badge: 'Trusted by 10,000+ Companies',
     title: 'Employers',
     title_highlight: 'Speak',
-    subtitle: 'Discover what leading companies across the region have to say about their experience with Amaniya. See how we\'ve helped transform their recruitment processes and enabled them to find exceptional talent.',
+    subtitle:
+      "Discover what leading companies across the region have to say about their experience with Amaniya. See how we've helped transform their recruitment processes and enabled them to find exceptional talent.",
     stats: {
       companies: 'Companies Trust Us',
       satisfaction: 'Satisfaction Rate',
@@ -352,7 +353,7 @@ export const EN_TRANSLATIONS = {
       step_4_title: 'Personal Information',
       step_4_description: 'Complete your profile with personal details',
       step_5_title: 'Job Preferences',
-      step_5_description: 'Tell us what you\'re looking for',
+      step_5_description: "Tell us what you're looking for",
       step_6_title: 'Profile Photo',
       step_6_description: 'Add a professional photo to your profile',
       first_name: 'First Name',
@@ -390,10 +391,11 @@ export const EN_TRANSLATIONS = {
       confirm_password: 'Confirm Password',
       confirm_password_placeholder: 'Re-enter your password',
       upload_cv: 'Upload CV',
-      upload_cv_description: 'Upload your CV (PDF) to auto-fill all fields automatically using AI',
+      upload_cv_description: 'Upload your CV (PDF) to auto-fill all fields automatically',
       choose_cv_file: 'Choose CV File (PDF)',
       signed_in_with_google: 'Signed in with Google',
-      account_linked_google: 'Your account will be linked to your Google account. No password needed.',
+      account_linked_google:
+        'Your account will be linked to your Google account. No password needed.',
       agree_to: 'I agree to',
       terms_and_conditions: 'Terms And Conditions',
       privacy_policy: 'Privacy Policy',
@@ -402,7 +404,8 @@ export const EN_TRANSLATIONS = {
       register_now_complete_later: 'Register Now and Complete Profile Later',
       complete_profile_later: 'Complete your profile later from your dashboard',
       continue_with_google: 'Continue with Google',
-      sign_up_google_skip_password: 'Sign up with Google to skip password setup. You can complete your profile after registration.',
+      sign_up_google_skip_password:
+        'Sign up with Google to skip password setup. You can complete your profile after registration.',
       already_have_account: 'Already have an account?',
       sign_in_here: 'Sign in here',
       education_records: 'Education Records',
@@ -413,8 +416,8 @@ export const EN_TRANSLATIONS = {
       education_level_high_school: 'High School',
       education_level_diploma: 'Diploma',
       education_level_associate: 'Associate Degree',
-      education_level_bachelor: 'Bachelor\'s Degree',
-      education_level_master: 'Master\'s Degree',
+      education_level_bachelor: "Bachelor's Degree",
+      education_level_master: "Master's Degree",
       education_level_phd: 'PhD',
       education_level_certification: 'Professional Certification',
       education_level_bootcamp: 'Bootcamp',
@@ -430,7 +433,8 @@ export const EN_TRANSLATIONS = {
       work_experience_records: 'Work Experience Records',
       add_experience: 'Add Experience',
       work_experience: 'Work Experience',
-      optional_but_helps: 'This information is optional but helps employers understand your background better.',
+      optional_but_helps:
+        'This information is optional but helps employers understand your background better.',
       job_title: 'Job Title',
       job_title_placeholder: 'e.g. Software Engineer',
       company_name: 'Company Name',
@@ -2431,7 +2435,8 @@ export const EN_TRANSLATIONS = {
     worker_id_not_provided: 'Worker ID not provided',
     worker_profile_not_found: 'Worker profile not found',
     error_loading_profile: 'Error loading worker profile: {{error}}',
-    plan_limit_reached: 'You have reached your plan limit for viewing profiles. Please upgrade your subscription.',
+    plan_limit_reached:
+      'You have reached your plan limit for viewing profiles. Please upgrade your subscription.',
     phone_not_available: 'Phone number not available for this worker',
     cv_not_available: 'CV information is not available from the server. Please contact support.',
     failed_download_cv: 'Failed to download CV. Please try again.',
@@ -2448,7 +2453,8 @@ export const EN_TRANSLATIONS = {
   company_jobs: {
     badge: 'Job Management',
     title: '{{companyName}} Job Postings',
-    subtitle: 'Manage your job postings, track applications, and find the perfect candidates for your team.',
+    subtitle:
+      'Manage your job postings, track applications, and find the perfect candidates for your team.',
     post_new_job: 'Post New Job',
     filter_title: 'Filter Jobs',
     filter_subtitle: 'Find your job postings',
@@ -2467,7 +2473,8 @@ export const EN_TRANSLATIONS = {
     type: 'Type',
     status_label: 'Status',
     create_company_profile: 'Create your company profile',
-    create_company_profile_desc: "You're signed in as a company administrator, but your account isn't linked to a company yet. Create or associate a company profile to start posting jobs and managing applications.",
+    create_company_profile_desc:
+      "You're signed in as a company administrator, but your account isn't linked to a company yet. Create or associate a company profile to start posting jobs and managing applications.",
     go_to_company_profile: 'Go to Company Profile',
     no_jobs_found: 'No jobs found',
     no_jobs_filtered: "We couldn't find any jobs matching your current filters.",
@@ -2589,7 +2596,8 @@ export const EN_TRANSLATIONS = {
       review_manage: 'Review and manage applications for this position',
       applications_count: 'Applications ({{count}})',
       no_applications: 'No applications yet',
-      no_applications_desc: "This job hasn't received any applications yet. Share the job to attract candidates.",
+      no_applications_desc:
+        "This job hasn't received any applications yet. Share the job to attract candidates.",
       applied: 'Applied {{date}}',
       select_status: 'Select Status',
       ai_match_score: 'AI Match Score',
@@ -2606,7 +2614,8 @@ export const EN_TRANSLATIONS = {
       whatsapp: 'WhatsApp',
       view_full_profile: 'View Full Profile',
       subscription_required: 'Subscription Required',
-      subscription_required_desc: 'You need an active subscription to view job applications. Please subscribe to access this feature.',
+      subscription_required_desc:
+        'You need an active subscription to view job applications. Please subscribe to access this feature.',
       view_subscription_plans: 'View Subscription Plans',
       updated_success: 'Job updated successfully!',
       update_error: 'Failed to update job. Please try again.',
@@ -2622,7 +2631,8 @@ export const EN_TRANSLATIONS = {
   company_applications: {
     badge: 'Application Management',
     title: 'Applications',
-    subtitle: 'Review and manage applications from candidates. Find the perfect talent for your team.',
+    subtitle:
+      'Review and manage applications from candidates. Find the perfect talent for your team.',
     your_company: 'Your Company',
     filter_title: 'Filter Applications',
     search_applications: 'Search Applications',
@@ -2637,7 +2647,8 @@ export const EN_TRANSLATIONS = {
     search: 'Search',
     no_applications_found: 'No applications found',
     no_applications_filtered: "We couldn't find any applications matching your current filters.",
-    no_applications_yet: 'No applications have been submitted to your company yet. Applications will appear here when candidates apply to your job postings.',
+    no_applications_yet:
+      'No applications have been submitted to your company yet. Applications will appear here when candidates apply to your job postings.',
     try_removing_filters: 'Try removing some filters to see more results',
     view_job_postings: 'View Job Postings',
     create_job_postings: 'Create job postings to start receiving applications',
@@ -2756,7 +2767,7 @@ export const EN_TRANSLATIONS = {
       edit_profile: 'Edit Company Profile',
       edit_identity: {
         title: 'Edit Company Identity',
-        subtitle: 'Update your company\'s core information',
+        subtitle: "Update your company's core information",
         company_name: 'Company Name',
         company_name_placeholder: 'Enter your company name',
         company_name_error: 'Company name is required (minimum 2 characters)',
@@ -2774,9 +2785,10 @@ export const EN_TRANSLATIONS = {
       },
       edit_about: {
         title: 'Edit About Company',
-        subtitle: 'Update your company\'s description and information',
+        subtitle: "Update your company's description and information",
         company_description: 'Company Description',
-        description_placeholder: 'Tell us about your company, its mission, values, and what makes it unique...',
+        description_placeholder:
+          'Tell us about your company, its mission, values, and what makes it unique...',
         characters: 'characters',
         description_error: 'Description should be at least 20 characters',
         success_message: 'Company description updated successfully',
@@ -2785,7 +2797,7 @@ export const EN_TRANSLATIONS = {
       },
       edit_location: {
         title: 'Edit Location Details',
-        subtitle: 'Update your company\'s location and address information',
+        subtitle: "Update your company's location and address information",
         city: 'City',
         city_placeholder: 'Enter city name',
         country: 'Country',
@@ -2800,7 +2812,7 @@ export const EN_TRANSLATIONS = {
       },
       edit_contact: {
         title: 'Edit Contact Information',
-        subtitle: 'Update your company\'s contact details and personnel information',
+        subtitle: "Update your company's contact details and personnel information",
         contact_person: 'Contact Person',
         contact_person_placeholder: 'Enter full name',
         designation: 'Designation',
@@ -2858,13 +2870,17 @@ export const EN_TRANSLATIONS = {
   seo: {
     home: {
       title: 'Amaniya Job Portal - Find Your Dream Job',
-      description: 'Find thousands of jobs in UAE and GCC. Jobs in Dubai, Abu Dhabi, Riyadh, Doha and more. Connect employers and job seekers across the Middle East.',
-      keywords: 'jobs, employment, Dubai, Abu Dhabi, UAE, Saudi Arabia, Qatar, GCC, career, job portal',
+      description:
+        'Find thousands of jobs in UAE and GCC. Jobs in Dubai, Abu Dhabi, Riyadh, Doha and more. Connect employers and job seekers across the Middle East.',
+      keywords:
+        'jobs, employment, Dubai, Abu Dhabi, UAE, Saudi Arabia, Qatar, GCC, career, job portal',
     },
     jobs: {
       title: 'Browse Jobs',
-      description: 'Browse thousands of available jobs in UAE and GCC. Jobs in Dubai, Abu Dhabi, Riyadh, Doha and more. Search by category, location, type and salary.',
-      description_with_count: 'Browse {{count}} available jobs in UAE and GCC. Jobs in Dubai, Abu Dhabi, Riyadh, Doha and more.',
+      description:
+        'Browse thousands of available jobs in UAE and GCC. Jobs in Dubai, Abu Dhabi, Riyadh, Doha and more. Search by category, location, type and salary.',
+      description_with_count:
+        'Browse {{count}} available jobs in UAE and GCC. Jobs in Dubai, Abu Dhabi, Riyadh, Doha and more.',
       keywords: 'jobs, job search, Dubai, Abu Dhabi, UAE, Saudi Arabia, Qatar, GCC, employment',
       job_detail: {
         title: '{{jobTitle}} - {{companyName}}',
@@ -2876,13 +2892,16 @@ export const EN_TRANSLATIONS = {
     },
     companies: {
       title: 'Company Directory',
-      description: 'Browse thousands of companies in UAE and GCC. Find the best companies and career opportunities.',
-      description_with_count: 'Browse {{count}} companies in UAE and GCC. Find the best companies and career opportunities.',
+      description:
+        'Browse thousands of companies in UAE and GCC. Find the best companies and career opportunities.',
+      description_with_count:
+        'Browse {{count}} companies in UAE and GCC. Find the best companies and career opportunities.',
       keywords: 'companies, company directory, employers, hiring, UAE, GCC',
       company_detail: {
         title: '{{companyName}} - Company Profile',
         description: '{{companyDescription}}',
-        default_description: '{{companyName}} - View company profile, jobs, and career opportunities',
+        default_description:
+          '{{companyName}} - View company profile, jobs, and career opportunities',
         keywords: '{{companyName}}, company, employer, jobs, career opportunities, {{location}}',
       },
     },
@@ -2905,7 +2924,8 @@ export const EN_TRANSLATIONS = {
   toasts: {
     worker_id_not_found: 'Worker ID not found',
     subscription_required: 'Subscription Required',
-    subscription_required_detail: 'You are not subscribed to a higher plan. Please upgrade your subscription to access this feature.',
+    subscription_required_detail:
+      'You are not subscribed to a higher plan. Please upgrade your subscription to access this feature.',
     failed_check_permissions: 'Failed to check permissions',
     error: 'Error',
     warning: 'Warning',

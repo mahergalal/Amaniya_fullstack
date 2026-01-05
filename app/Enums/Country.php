@@ -51,6 +51,7 @@ enum Country: string
     case LAOS = 'laos';
     case MYANMAR = 'myanmar';
     case BRUNEI = 'brunei';
+    case TIMOR_LESTE = 'timor_leste';
 
     // East Asia
     case CHINA = 'china';
@@ -110,6 +111,14 @@ enum Country: string
     case BELARUS = 'belarus';
     case MOLDOVA = 'moldova';
     case UKRAINE = 'ukraine';
+    case ARMENIA = 'armenia';
+    case AZERBAIJAN = 'azerbaijan';
+    case GEORGIA = 'georgia';
+    case KAZAKHSTAN = 'kazakhstan';
+    case KYRGYZSTAN = 'kyrgyzstan';
+    case TAJIKISTAN = 'tajikistan';
+    case TURKMENISTAN = 'turkmenistan';
+    case UZBEKISTAN = 'uzbekistan';
 
     // Europe - Southern
     case GREECE = 'greece';
@@ -136,6 +145,13 @@ enum Country: string
     case PUERTO_RICO = 'puerto_rico';
     case TRINIDAD_AND_TOBAGO = 'trinidad_and_tobago';
     case BARBADOS = 'barbados';
+    case ANTIGUA_AND_BARBUDA = 'antigua_and_barbuda';
+    case BAHAMAS = 'bahamas';
+    case DOMINICA = 'dominica';
+    case GRENADA = 'grenada';
+    case SAINT_KITTS_AND_NEVIS = 'saint_kitts_and_nevis';
+    case SAINT_LUCIA = 'saint_lucia';
+    case SAINT_VINCENT_AND_THE_GRENADINES = 'saint_vincent_and_the_grenadines';
 
     // South America
     case BRAZIL = 'brazil';
@@ -172,6 +188,9 @@ enum Country: string
     case GABON = 'gabon';
     case CONGO = 'congo';
     case CENTRAL_AFRICAN_REPUBLIC = 'central_african_republic';
+    case BENIN = 'benin';
+    case MAURITANIA = 'mauritania';
+    case TOGO = 'togo';
 
     // Africa - East
     case ETHIOPIA = 'ethiopia';
@@ -274,6 +293,7 @@ enum Country: string
             self::LAOS => 'Laos',
             self::MYANMAR => 'Myanmar',
             self::BRUNEI => 'Brunei',
+            self::TIMOR_LESTE => 'Timor-Leste',
 
             // East Asia
             self::CHINA => 'China',
@@ -333,6 +353,14 @@ enum Country: string
             self::BELARUS => 'Belarus',
             self::MOLDOVA => 'Moldova',
             self::UKRAINE => 'Ukraine',
+            self::ARMENIA => 'Armenia',
+            self::AZERBAIJAN => 'Azerbaijan',
+            self::GEORGIA => 'Georgia',
+            self::KAZAKHSTAN => 'Kazakhstan',
+            self::KYRGYZSTAN => 'Kyrgyzstan',
+            self::TAJIKISTAN => 'Tajikistan',
+            self::TURKMENISTAN => 'Turkmenistan',
+            self::UZBEKISTAN => 'Uzbekistan',
 
             // Europe - Southern
             self::GREECE => 'Greece',
@@ -359,6 +387,13 @@ enum Country: string
             self::PUERTO_RICO => 'Puerto Rico',
             self::TRINIDAD_AND_TOBAGO => 'Trinidad and Tobago',
             self::BARBADOS => 'Barbados',
+            self::ANTIGUA_AND_BARBUDA => 'Antigua and Barbuda',
+            self::BAHAMAS => 'Bahamas',
+            self::DOMINICA => 'Dominica',
+            self::GRENADA => 'Grenada',
+            self::SAINT_KITTS_AND_NEVIS => 'Saint Kitts and Nevis',
+            self::SAINT_LUCIA => 'Saint Lucia',
+            self::SAINT_VINCENT_AND_THE_GRENADINES => 'Saint Vincent and the Grenadines',
 
             // South America
             self::BRAZIL => 'Brazil',
@@ -395,6 +430,9 @@ enum Country: string
             self::GABON => 'Gabon',
             self::CONGO => 'Congo',
             self::CENTRAL_AFRICAN_REPUBLIC => 'Central African Republic',
+            self::BENIN => 'Benin',
+            self::MAURITANIA => 'Mauritania',
+            self::TOGO => 'Togo',
 
             // Africa - East
             self::ETHIOPIA => 'Ethiopia',

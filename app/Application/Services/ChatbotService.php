@@ -33,9 +33,6 @@ class ChatbotService
         // 'basic_skills', // Merged with keyskills
         'working_hours_ability',
         'overtime_acceptance',
-        'accommodation_provided',
-        'food_provided',
-        'expected_salary',
         'languages',
         // New UAE / joining & confirmation fields
         'can_join_within_30_days',
@@ -257,9 +254,7 @@ Job Information:
 Work Details:
 16. Working Hours Ability (working_hours_ability - boolean: yes/no - can work long hours)
 17. Overtime Acceptance (overtime_acceptance - boolean: yes/no)
-18. Accommodation Provided (accommodation_provided: company if yes, not_required if no - ask yes/no)
-19. Food Provided (food_provided: company if yes, not_required if no - ask yes/no)
-20. Driving License (has_driver_license - boolean: yes/no)
+18. Driving License (has_driver_license - boolean: yes/no)
 
 UAE & Availability:
 21. Visa Type (visa_type - employment, visit, or other). Only ask this after knowing the worker is in United Arab Emirates. Question example:
@@ -267,12 +262,11 @@ UAE & Availability:
 22. Joining Time (can_join_within_30_days - boolean: yes/no). Ask:
    \"Can you join a new job within 30 days or less? (Please answer yes or no)\"
 
-Salary & Languages:
-23. Expected Salary in AED (expected_salary - number)
-24. Languages (languages - array, e.g., Arabic, English (Basic), Other)
+Languages:
+23. Languages (languages - array, e.g., Arabic, English (Basic), Other)
 
 Final Confirmation:
-25. Information Confirmation (info_confirmed - boolean: yes/no). Ask:
+24. Information Confirmation (info_confirmed - boolean: yes/no). Ask:
    \"Please confirm that all the information you provided is correct. (Please answer yes or no)\"
 
 IMPORTANT RULES:
@@ -769,69 +763,6 @@ IMPORTANT:
             }
         }
 
-        // Extract accommodation provided
-        if (empty($collectedData['accommodation_provided'])) {
-            if (stripos($lastAssistantMessage, 'accommodation') !== false || 
-                stripos($lastAssistantMessage, 'housing') !== false) {
-                $lowerMsg = $lowerMessage;
-
-                // Yes => needs accommodation from company
-                if (stripos($lowerMsg, 'yes') !== false ||
-                    stripos($lowerMsg, 'y') !== false ||
-                    stripos($lowerMsg, 'need') !== false ||
-                    stripos($lowerMsg, 'required') !== false ||
-                    stripos($lowerMsg, 'company') !== false) {
-                    $collectedData['accommodation_provided'] = 'company';
-                }
-                // No => does not need accommodation
-                elseif (stripos($lowerMsg, 'no') !== false || 
-                        stripos($lowerMsg, 'n') !== false ||
-                        stripos($lowerMsg, 'not required') !== false || 
-                        stripos($lowerMsg, 'not needed') !== false ||
-                        stripos($lowerMsg, 'not_required') !== false ||
-                        stripos($lowerMsg, "don't") !== false ||
-                        stripos($lowerMsg, 'do not') !== false) {
-                    $collectedData['accommodation_provided'] = 'not_required';
-                }
-            }
-        }
-
-        // Extract food provided
-        if (empty($collectedData['food_provided'])) {
-            if (stripos($lastAssistantMessage, 'food') !== false) {
-                $lowerMsg = $lowerMessage;
-
-                // Yes => needs food from company
-                if (stripos($lowerMsg, 'yes') !== false ||
-                    stripos($lowerMsg, 'y') !== false ||
-                    stripos($lowerMsg, 'need') !== false ||
-                    stripos($lowerMsg, 'required') !== false ||
-                    stripos($lowerMsg, 'company') !== false) {
-                    $collectedData['food_provided'] = 'company';
-                }
-                // No => does not need food
-                elseif (stripos($lowerMsg, 'no') !== false || 
-                        stripos($lowerMsg, 'n') !== false ||
-                        stripos($lowerMsg, 'not required') !== false || 
-                        stripos($lowerMsg, 'not needed') !== false ||
-                        stripos($lowerMsg, 'not_required') !== false ||
-                        stripos($lowerMsg, "don't") !== false ||
-                        stripos($lowerMsg, 'do not') !== false) {
-                    $collectedData['food_provided'] = 'not_required';
-                }
-            }
-        }
-
-        // Extract expected salary
-        if (empty($collectedData['expected_salary'])) {
-            if (stripos($lastAssistantMessage, 'salary') !== false || 
-                stripos($lastAssistantMessage, 'expected') !== false) {
-                if (preg_match('/(\d+)/', $message, $matches)) {
-                    $collectedData['expected_salary'] = (int) $matches[1];
-                }
-            }
-        }
-
         // Extract languages
         if (empty($collectedData['languages']) || !is_array($collectedData['languages'])) {
             if (stripos($lastAssistantMessage, 'language') !== false) {
@@ -1161,10 +1092,7 @@ Let's start! What is your full name? (First name and last name)";
             'keyskills' => 'Thank you! Now, let\'s move on to your skills. Please list at least 3 to 5 skills you have, separated by commas. For example: driving, loading/unloading, customer service, cleaning, or any other relevant skills.',
             'working_hours_ability' => 'Can you work long hours? (Please answer yes or no)',
             'overtime_acceptance' => 'Do you accept overtime work? (Please answer yes or no)',
-            'accommodation_provided' => 'Now, can you tell me about accommodation? Will you need accommodation provided by the company, or is it not required? Please answer with "yes" or "no".',
-            'food_provided' => 'Now, could you please let me know if food will be provided by the company or if it\'s not required? Please answer with "yes" or "no".',
             'has_driver_license' => 'Do you have a valid driving license? (Please answer yes or no)',
-            'expected_salary' => 'What is your expected salary in AED? (Please provide a number)',
             'languages' => 'What languages do you speak? (e.g., Arabic, English (Basic), Other)',
             'visa_type' => 'Are you currently on Employment visa or Visit visa in the UAE? If you are not in UAE, you can answer N/A.',
             'can_join_within_30_days' => 'Can you join a new job within 30 days or less? (Please answer yes or no)',

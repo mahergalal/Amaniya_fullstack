@@ -702,7 +702,7 @@
                     <p-dropdown
                       [id]="'education_country_' + i"
                       formControlName="education_country"
-                      [options]="countryOptions"
+                      [options]="countryOptions()"
                       [placeholder]="'auth.step_by_step.country_placeholder' | translate"
                       optionLabel="label"
                       optionValue="label"
@@ -979,8 +979,10 @@
               <p-dropdown
                 id="currentCountry"
                 formControlName="currentCountry"
-                [options]="countries"
+                [options]="countryOptions()"
                 [placeholder]="'auth.step_by_step.current_country_placeholder' | translate"
+                optionLabel="label"
+                optionValue="label"
                 [filter]="true"
                 [showClear]="true"
                 [class.ng-invalid]="isFieldInvalid(step4Form, 'currentCountry')"

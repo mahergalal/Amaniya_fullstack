@@ -581,18 +581,10 @@ class CVGenerationService
             <div class="section-content">';
 
         $availableToJoin = $this->formatBoolean($data['can_join_within_30_days'] ?? null);
-        $expectedSalary = !empty($data['expected_salary']) ? number_format($data['expected_salary']) . ' AED' : '';
-        $acceptAccommodation = $this->formatAccommodation($data['accommodation_provided'] ?? '');
 
         $html .= '<div class="availability-row">';
         $html .= '<span class="info-label">Available to Join:</span>';
         $html .= '<span class="info-value">' . htmlspecialchars($availableToJoin) . '</span>';
-        $html .= '<span class="separator">|</span>';
-        $html .= '<span class="info-label">Expected Salary:</span>';
-        $html .= '<span class="info-value">' . htmlspecialchars($expectedSalary) . '</span>';
-        $html .= '<span class="separator">|</span>';
-        $html .= '<span class="info-label">Accept Accommodation:</span>';
-        $html .= '<span class="info-value">' . htmlspecialchars($acceptAccommodation) . '</span>';
         $html .= '</div>';
 
         $html .= '</div></div>';
@@ -622,19 +614,6 @@ class CVGenerationService
             'widowed' => 'Widowed',
         ];
         return $statuses[$status] ?? ucfirst($status);
-    }
-
-    /**
-     * Format accommodation
-     */
-    private function formatAccommodation(string $value): string
-    {
-        if ($value === 'company') {
-            return 'From Company';
-        } elseif ($value === 'not_required') {
-            return 'Not Required';
-        }
-        return ucfirst($value);
     }
 
     /**

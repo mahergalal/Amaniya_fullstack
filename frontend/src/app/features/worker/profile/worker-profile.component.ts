@@ -797,8 +797,8 @@ export class WorkerProfileComponent implements OnInit, AfterViewInit {
     { label: 'Other', value: 'other' },
   ];
 
-  // Countries options based on backend enum
-  countriesForPreferences = [
+  // Countries options based on backend enum (static fallback)
+  private staticCountriesList: Array<{ label: string; value: string }> = [
     // Middle East & Gulf Countries
     { label: 'Saudi Arabia', value: 'saudi_arabia' },
     { label: 'United Arab Emirates', value: 'uae' },
@@ -1014,8 +1014,18 @@ export class WorkerProfileComponent implements OnInit, AfterViewInit {
   professions: any[] = [];
   professionsLoading = signal<boolean>(false);
 
-  // Country options
+  // Country options - loaded from API
   countries: any[] = [];
+
+  // Countries for preferences - computed from loaded countries with fallback
+  get countriesForPreferences(): Array<{ label: string; value: string }> {
+    // Use loaded countries from API if available, otherwise fallback to static list
+    if (this.countries && this.countries.length > 0) {
+      return this.countries;
+    }
+    // Fallback to static list (will be replaced once countries are loaded)
+    return this.staticCountriesList;
+  }
 
   // Language options
   languages = [
@@ -1191,7 +1201,7 @@ export class WorkerProfileComponent implements OnInit, AfterViewInit {
       },
       error: (error) => {
         this.professionsLoading.set(false);
-       // console.error('Error loading professions:', error);
+        // console.error('Error loading professions:', error);
         // Fallback to empty array
         this.professions = [];
       },
@@ -1202,12 +1212,13 @@ export class WorkerProfileComponent implements OnInit, AfterViewInit {
     this.enumService.getCountries().subscribe({
       next: (response) => {
         if (response.success && response.data) {
+          // Update countries array with all countries from API
           this.countries = response.data;
         }
       },
       error: (error) => {
         //console.error('Error loading countries:', error);
-        // Fallback to empty array
+        // Fallback to empty array - countriesForPreferences getter will use static list
         this.countries = [];
       },
     });
@@ -1277,7 +1288,7 @@ export class WorkerProfileComponent implements OnInit, AfterViewInit {
         }
       },
       error: (error: any) => {
-       // console.error('WorkerProfileComponent: Error loading profile:', error);
+        // console.error('WorkerProfileComponent: Error loading profile:', error);
 
         // Handle 404 (profile not found) as a normal case for new users
         // The error interceptor wraps errors as { message: string, error: HttpErrorResponse }
@@ -1815,7 +1826,7 @@ export class WorkerProfileComponent implements OnInit, AfterViewInit {
             this.editingSection.set(null);
           }, 100);
         } else {
-         // console.warn('API call succeeded but response indicates failure:', response);
+          // console.warn('API call succeeded but response indicates failure:', response);
           this.messageService.add({
             severity: 'warn',
             summary: 'Warning',
@@ -1824,7 +1835,7 @@ export class WorkerProfileComponent implements OnInit, AfterViewInit {
         }
       },
       error: (error: any) => {
-       // console.error('Error updating profile:', error);
+        // console.error('Error updating profile:', error);
 
         // Extract the most specific error message available
         let errorMessage = 'Failed to update profile';
@@ -1880,7 +1891,7 @@ export class WorkerProfileComponent implements OnInit, AfterViewInit {
           // Update only the skills in the profile signal (refresh just the card)
           this.updateSkillsInProfile(response);
         } else {
-         // console.warn('API call succeeded but response indicates failure:', response);
+          // console.warn('API call succeeded but response indicates failure:', response);
 
           // Check if response has any data at all (some APIs return data even without success flag)
           if (response?.data || (response as any)?.skills || (response as any)?.keyskills) {
@@ -1905,10 +1916,10 @@ export class WorkerProfileComponent implements OnInit, AfterViewInit {
         }
       },
       error: (error) => {
-       // console.error('Error adding skill:', error);
-       //console.error('Error status:', error?.status);
-       //console.error('Error message:', error?.message);
-       //console.error('Error response:', error?.error);
+        // console.error('Error adding skill:', error);
+        //console.error('Error status:', error?.status);
+        //console.error('Error message:', error?.message);
+        //console.error('Error response:', error?.error);
 
         this.messageService.add({
           severity: 'error',
@@ -1969,10 +1980,10 @@ export class WorkerProfileComponent implements OnInit, AfterViewInit {
         }
       },
       error: (error) => {
-       //console.error('Error removing skill:', error);
-       //console.error('Error status:', error?.status);
-       //console.error('Error message:', error?.message);
-       //console.error('Error response:', error?.error);
+        //console.error('Error removing skill:', error);
+        //console.error('Error status:', error?.status);
+        //console.error('Error message:', error?.message);
+        //console.error('Error response:', error?.error);
 
         this.messageService.add({
           severity: 'error',
@@ -2005,7 +2016,7 @@ export class WorkerProfileComponent implements OnInit, AfterViewInit {
         }
       },
       error: (error) => {
-       // console.error('Error uploading CV:', error);
+        // console.error('Error uploading CV:', error);
         this.messageService.add({
           severity: 'error',
           summary: 'Error',
@@ -2237,7 +2248,7 @@ export class WorkerProfileComponent implements OnInit, AfterViewInit {
           }
         },
         error: (error) => {
-         // console.error('Error uploading profile photo:', error);
+          // console.error('Error uploading profile photo:', error);
           // console.error('Error details:', {
           //   status: error?.status,
           //   statusText: error?.statusText,
@@ -2406,7 +2417,7 @@ export class WorkerProfileComponent implements OnInit, AfterViewInit {
           }
         },
         error: (error) => {
-        //  console.error('Error uploading profile photo:', error);
+          //  console.error('Error uploading profile photo:', error);
           // console.error('Error details:', {
           //   status: error?.status,
           //   statusText: error?.statusText,
@@ -2438,10 +2449,10 @@ export class WorkerProfileComponent implements OnInit, AfterViewInit {
   // Handle image loading errors
   onImageError(event: any): void {
     const profile = this.profile();
-   // console.warn('Failed to load profile image. URL:', event.target?.src);
-   // console.warn('Current profile data:', profile);
-   // console.warn('Profile photo path:', profile?.profile_photo_path);
-   // console.warn('Profile photo URL:', profile?.profile_photo_url);
+    // console.warn('Failed to load profile image. URL:', event.target?.src);
+    // console.warn('Current profile data:', profile);
+    // console.warn('Profile photo path:', profile?.profile_photo_path);
+    // console.warn('Profile photo URL:', profile?.profile_photo_url);
 
     // Try to generate a new URL from the path
     if (profile?.profile_photo_path && !profile?.profile_photo_url) {
