@@ -46,18 +46,18 @@ class ChatbotService
     /**
      * Start a new chatbot session
      */
-    public function startSession(int $userId): ChatbotSession
+    public function startSession(int $userId, string $language = 'en'): ChatbotSession
     {
         $sessionId = Str::uuid()->toString();
 
         // Send initial greeting
-        $initialMessage = $this->getInitialGreeting();
+        $initialMessage = $this->getInitialGreeting($language);
         
         $session = ChatbotSession::create([
             'user_id' => $userId,
             'session_id' => $sessionId,
             'status' => 'in_progress',
-            'collected_data' => [],
+            'collected_data' => ['language' => $language],
             'messages' => [
                 [
                     'role' => 'assistant',
@@ -73,52 +73,142 @@ class ChatbotService
     /**
      * Process user message and get bot response
      */
-    public function processMessage(string $sessionId, string $userMessage): array
+    public function processMessage(string $sessionId, string $userMessage, string $language = 'en'): array
     {
-        $session = ChatbotSession::where('session_id', $sessionId)->firstOrFail();
+        try {
+            $session = ChatbotSession::where('session_id', $sessionId)->first();
+            
+            if (!$session) {
+                $message = $language === 'ar' 
+                    ? 'الجلسة غير موجودة. يرجى بدء جلسة جديدة.'
+                    : 'Session not found. Please start a new session.';
+                return [
+                    'message' => $message,
+                    'completed' => false,
+                ];
+            }
 
-        if ($session->isCompleted()) {
+            if ($session->isCompleted()) {
+                $message = $language === 'ar' 
+                    ? 'تم إكمال هذه الجلسة بالفعل. يرجى بدء جلسة جديدة.'
+                    : 'This session is already completed. Please start a new session.';
+                return [
+                    'message' => $message,
+                    'completed' => true,
+                ];
+            }
+
+            // Update language in collected_data if not set
+            $collectedData = $session->collected_data ?? [];
+            if (!isset($collectedData['language'])) {
+                $collectedData['language'] = $language;
+                try {
+                    $session->update(['collected_data' => $collectedData]);
+                } catch (\Exception $e) {
+                    Log::warning('Failed to update session language', [
+                        'session_id' => $sessionId,
+                        'error' => $e->getMessage(),
+                    ]);
+                }
+            } else {
+                $language = $collectedData['language'] ?? 'en';
+            }
+
+            // Add user message
+            try {
+                $session->addMessage('user', $userMessage);
+            } catch (\Exception $e) {
+                Log::error('Failed to add user message', [
+                    'session_id' => $sessionId,
+                    'error' => $e->getMessage(),
+                ]);
+                throw $e;
+            }
+
+            // Extract data from user message
+            try {
+                $this->extractDataFromMessage($session, $userMessage);
+            } catch (\Exception $e) {
+                Log::error('Failed to extract data from message', [
+                    'session_id' => $sessionId,
+                    'message' => $userMessage,
+                    'error' => $e->getMessage(),
+                    'trace' => $e->getTraceAsString(),
+                ]);
+                // Continue processing even if extraction fails
+            }
+
+            // Refresh session to get updated data
+            try {
+                $session->refresh();
+            } catch (\Exception $e) {
+                Log::warning('Failed to refresh session', [
+                    'session_id' => $sessionId,
+                    'error' => $e->getMessage(),
+                ]);
+                // Continue anyway
+            }
+
+            // Get bot response
+            $botResponse = $this->getBotResponse($session, $language);
+
+            // Add bot response
+            try {
+                $session->addMessage('assistant', $botResponse['message']);
+            } catch (\Exception $e) {
+                Log::error('Failed to add assistant message', [
+                    'session_id' => $sessionId,
+                    'error' => $e->getMessage(),
+                ]);
+                // Continue anyway - we still want to return the response
+            }
+
+            // Check if all data is collected
+            if ($botResponse['completed'] ?? false) {
+                try {
+                    $session->markAsCompleted();
+                } catch (\Exception $e) {
+                    Log::warning('Failed to mark session as completed', [
+                        'session_id' => $sessionId,
+                        'error' => $e->getMessage(),
+                    ]);
+                }
+            }
+
+            return $botResponse;
+        } catch (\Exception $e) {
+            Log::error('Chatbot processMessage Error', [
+                'session_id' => $sessionId,
+                'error' => $e->getMessage(),
+                'trace' => $e->getTraceAsString(),
+            ]);
+            
+            $errorMessage = $language === 'ar'
+                ? 'حدث خطأ أثناء معالجة رسالتك. يرجى المحاولة مرة أخرى.'
+                : 'An error occurred while processing your message. Please try again.';
+            
             return [
-                'message' => 'This session is already completed. Please start a new session.',
-                'completed' => true,
+                'message' => $errorMessage,
+                'completed' => false,
             ];
         }
-
-        // Add user message
-        $session->addMessage('user', $userMessage);
-
-        // Extract data from user message
-        $this->extractDataFromMessage($session, $userMessage);
-
-        // Refresh session to get updated data
-        $session->refresh();
-
-        // Get bot response
-        $botResponse = $this->getBotResponse($session);
-
-        // Add bot response
-        $session->addMessage('assistant', $botResponse['message']);
-
-        // Check if all data is collected
-        if ($botResponse['completed'] ?? false) {
-            $session->markAsCompleted();
-        }
-
-        return $botResponse;
     }
 
     /**
      * Get bot response using OpenAI
      */
-    private function getBotResponse(ChatbotSession $session): array
+    private function getBotResponse(ChatbotSession $session, string $language = 'en'): array
     {
         $collectedData = $session->collected_data ?? [];
         $messages = $session->messages ?? [];
 
         // If user explicitly said the information is NOT correct, do not complete the flow
         if (array_key_exists('info_confirmed', $collectedData) && $collectedData['info_confirmed'] === false) {
+            $message = $language === 'ar'
+                ? 'شكرًا لك على الصراحة. بما أن المعلومات غير صحيحة، يرجى بدء محادثة جديدة لإدخال تفاصيلك مرة أخرى. لن يتم استخدام هذه الجلسة لتحديث ملفك الشخصي.'
+                : 'Thanks for your honesty. Since the information is not correct, please start a new conversation to enter your details again. This session will not be used to update your profile.';
             return [
-                'message' => 'Thanks for your honesty. Since the information is not correct, please start a new conversation to enter your details again. This session will not be used to update your profile.',
+                'message' => $message,
                 'completed' => false,
                 'collected_data' => $collectedData,
             ];
@@ -132,7 +222,7 @@ class ChatbotService
             // All data collected and confirmed, generate completion message
             $firstName = $collectedData['first_name'] ?? '';
             return [
-                'message' => $this->getCompletionMessage($firstName),
+                'message' => $this->getCompletionMessage($firstName, $language),
                 'completed' => true,
                 'collected_data' => $collectedData,
             ];
@@ -141,15 +231,18 @@ class ChatbotService
         // If all fields collected but not confirmed yet, ask for confirmation
         if (empty($missingFields) && (!isset($collectedData['info_confirmed']) || $collectedData['info_confirmed'] !== true)) {
             // All data collected but not confirmed - ask for confirmation
+            $message = $language === 'ar'
+                ? 'أخيرًا، يرجى التأكد من أن جميع المعلومات التي قدمتها صحيحة. فقط أجب بـ "نعم" أو "لا".'
+                : 'Lastly, please confirm that all the information you provided is correct. Just reply with "yes" or "no."';
             return [
-                'message' => 'Lastly, please confirm that all the information you provided is correct. Just reply with "yes" or "no."',
+                'message' => $message,
                 'completed' => false,
                 'collected_data' => $collectedData,
             ];
         }
 
         // Build system prompt
-        $systemPrompt = $this->buildSystemPrompt($collectedData, $missingFields);
+        $systemPrompt = $this->buildSystemPrompt($collectedData, $missingFields, $language);
 
         // Prepare messages for OpenAI
         $openAIMessages = [
@@ -173,8 +266,12 @@ class ChatbotService
                 'temperature' => 0.7,
             ]);
 
+            $emptyResponseMessage = $language === 'ar'
+                ? 'أعتذر، لكنني تلقيت ردًا فارغًا. يرجى المحاولة مرة أخرى.'
+                : 'I apologize, but I received an empty response. Please try again.';
+            
             return [
-                'message' => $response['content'] ?? 'I apologize, but I received an empty response. Please try again.',
+                'message' => $response['content'] ?? $emptyResponseMessage,
                 'completed' => false,
             ];
         } catch (\Exception $e) {
@@ -183,22 +280,34 @@ class ChatbotService
                 'trace' => $e->getTraceAsString(),
                 'session_id' => $session->session_id,
                 'messages_count' => count($openAIMessages),
+                'language' => $language,
             ]);
 
             // Check if it's a quota/billing error
             if (str_contains($e->getMessage(), 'quota') || str_contains($e->getMessage(), 'billing') || str_contains($e->getMessage(), 'insufficient_quota')) {
                 // Use fallback response when OpenAI quota is exceeded
-                return $this->getFallbackResponse($collectedData, $missingFields);
+                return $this->getFallbackResponse($collectedData, $missingFields, $language);
             }
 
             // Return a more helpful error message for other errors
-            $errorMessage = 'I apologize, but I encountered a technical issue. ';
-            if (str_contains($e->getMessage(), 'API key') || str_contains($e->getMessage(), '401')) {
-                $errorMessage .= 'There seems to be an authentication issue. Please contact support.';
-            } elseif (str_contains($e->getMessage(), 'timeout') || str_contains($e->getMessage(), '504')) {
-                $errorMessage .= 'The service is taking too long to respond. Please try again in a moment.';
+            if ($language === 'ar') {
+                $errorMessage = 'أعتذر، لكنني واجهت مشكلة تقنية. ';
+                if (str_contains($e->getMessage(), 'API key') || str_contains($e->getMessage(), '401')) {
+                    $errorMessage .= 'يبدو أن هناك مشكلة في المصادقة. يرجى الاتصال بالدعم.';
+                } elseif (str_contains($e->getMessage(), 'timeout') || str_contains($e->getMessage(), '504')) {
+                    $errorMessage .= 'الخدمة تستغرق وقتًا طويلاً للرد. يرجى المحاولة مرة أخرى بعد لحظة.';
+                } else {
+                    $errorMessage .= 'يرجى المحاولة مرة أخرى أو الاتصال بالدعم إذا استمرت المشكلة.';
+                }
             } else {
-                $errorMessage .= 'Please try again or contact support if the problem persists.';
+                $errorMessage = 'I apologize, but I encountered a technical issue. ';
+                if (str_contains($e->getMessage(), 'API key') || str_contains($e->getMessage(), '401')) {
+                    $errorMessage .= 'There seems to be an authentication issue. Please contact support.';
+                } elseif (str_contains($e->getMessage(), 'timeout') || str_contains($e->getMessage(), '504')) {
+                    $errorMessage .= 'The service is taking too long to respond. Please try again in a moment.';
+                } else {
+                    $errorMessage .= 'Please try again or contact support if the problem persists.';
+                }
             }
 
             return [
@@ -211,7 +320,19 @@ class ChatbotService
     /**
      * Build system prompt for chatbot
      */
-    private function buildSystemPrompt(array $collectedData, array $missingFields): string
+    private function buildSystemPrompt(array $collectedData, array $missingFields, string $language = 'en'): string
+    {
+        if ($language === 'ar') {
+            return $this->buildArabicSystemPrompt($collectedData, $missingFields);
+        }
+        
+        return $this->buildEnglishSystemPrompt($collectedData, $missingFields);
+    }
+
+    /**
+     * Build English system prompt
+     */
+    private function buildEnglishSystemPrompt(array $collectedData, array $missingFields): string
     {
         $prompt = "You are a friendly and professional recruitment assistant for Amaniya Job Platform.
 
@@ -291,7 +412,7 @@ IMPORTANT:
 CONVERSATION RULES:
 - Ask ONE question at a time
 - Be friendly and conversational
-- Use Arabic or English based on user's language preference
+- IMPORTANT: You MUST respond in English language. All your responses must be in English.
 - If user provides incomplete answer, ask for clarification
 - Validate data as you collect it
 - When asking about skills, ask for at least 3-5 skills separated by commas
@@ -305,6 +426,107 @@ IMPORTANT:
 - Return ONLY your response message, no JSON or additional formatting
 - Be concise but friendly
 - If the user seems confused, provide examples";
+
+        return $prompt;
+    }
+
+    /**
+     * Build Arabic system prompt
+     */
+    private function buildArabicSystemPrompt(array $collectedData, array $missingFields): string
+    {
+        $prompt = "أنت مساعد توظيف ودود ومحترف لمنصة أمانية للوظائف.
+
+دورك:
+مساعدة العمال على إكمال ملفاتهم الشخصية من خلال جمع المعلومات خطوة بخطوة عبر محادثة طبيعية.
+
+خطوات الجمع:
+المعلومات الشخصية:
+1. الاسم الكامل (first_name, last_name)
+2. رقم الهاتف (phone_number, phone_country_code)
+3. الجنسية (nationality)
+4. تاريخ الميلاد (birth_date - التنسيق: YYYY-MM-DD)
+5. الحالة الاجتماعية (marital_status: أعزب، متزوج، مطلق، أرمل)
+6. الموقع الحالي (current_country) - اسأل:
+   \"الآن، في أي دولة تقيم حاليًا؟\"
+
+معلومات الوظيفة:
+9. أعلى مستوى تعليمي (highest_education: أساسي، بكالوريوس، ماجستير، دكتوراه)
+   - إذا أجاب المستخدم بكالوريوس، ماجستير، أو دكتوراه، اسأل عن:
+     أ. الدرجة / المؤهل (education_degree)
+     ب. اسم الجامعة / المعهد (education_university)
+     ج. السنة (education_year)
+     د. الدولة (education_country)
+   - إذا أجاب المستخدم بأساسي، تخطى التفاصيل أعلاه واستمر إلى المهنة/الفئة
+10. المهنة/الفئة (trade_category - مثال: عامل، مساعد، منظف، محمل، عمل عام)
+11. سنوات الخبرة (experience - رقم)
+12. الخبرة العملية السابقة (has_previous_work - نعم/لا)
+13. إذا كان has_previous_work صحيحًا، اجمع الخبرة/الخبرات العملية. لكل خبرة، اسأل عن:
+    أ. اسم صاحب العمل/الشركة السابق (employer)
+    ب. دولة الخبرة (country)
+    ج. المسمى الوظيفي (job_title)
+    د. المسؤوليات الرئيسية / الإنجازات (responsibilities)
+    هـ. من تاريخ - إلى تاريخ (from_date, to_date - التنسيق: YYYY-MM أو YYYY-MM-DD)
+    و. بعد جمع جميع الحقول لخبرة واحدة، اسأل: \"هل تريد إضافة تجربة أخرى؟\" (has_more_experience - نعم/لا)
+    - إذا كانت الإجابة نعم، كرر الخطوات أ-و للتجربة التالية
+    - إذا كانت الإجابة لا، انتقل إلى القسم التالي (المهارات)
+14. احفظ جميع الخبرات العملية في مصفوفة work_experiences
+15. المهارات (keyskills - مصفوفة) - اسأل: \"شكرًا لك! الآن، دعنا ننتقل إلى مهاراتك. يرجى سرد 3 إلى 5 مهارات على الأقل لديك، مفصولة بفواصل. على سبيل المثال: القيادة، التحميل/التفريغ، خدمة العملاء، التنظيف، أو أي مهارات أخرى ذات صلة.\"
+
+تفاصيل العمل:
+16. القدرة على ساعات العمل (working_hours_ability - نعم/لا - يمكن العمل لساعات طويلة)
+17. قبول العمل الإضافي (overtime_acceptance - نعم/لا)
+18. رخصة القيادة (has_driver_license - نعم/لا)
+
+الإمارات والتوفر:
+21. نوع التأشيرة (visa_type - عمل، زيارة، أو أخرى). اسأل عن هذا فقط بعد معرفة أن العامل في الإمارات العربية المتحدة. مثال السؤال:
+   \"هل أنت حاليًا على تأشيرة عمل أو تأشيرة زيارة في الإمارات؟ إذا لم تكن في الإمارات، يمكنك الإجابة بـ N/A.\"
+22. وقت الانضمام (can_join_within_30_days - نعم/لا). اسأل:
+   \"هل يمكنك الانضمام إلى وظيفة جديدة خلال 30 يومًا أو أقل؟ (يرجى الإجابة بنعم أو لا)\"
+
+اللغات:
+23. اللغات (languages - مصفوفة، مثال: العربية، الإنجليزية (أساسي)، أخرى)
+
+التأكيد النهائي:
+24. تأكيد المعلومات (info_confirmed - نعم/لا). اسأل:
+   \"يرجى التأكد من أن جميع المعلومات التي قدمتها صحيحة. (يرجى الإجابة بنعم أو لا)\"
+
+قواعد مهمة:
+- إذا كان has_previous_work خاطئًا، لا تسأل عن previous_employer. تخطى هذا الحقل تمامًا.
+- اسأل عن previous_employer فقط إذا كان has_previous_work صحيحًا.
+
+البيانات المجمعة الحالية:
+" . json_encode($collectedData, JSON_PRETTY_PRINT) . "
+
+المعلومات المفقودة:
+" . implode('، ', $missingFields) . "
+
+مهم: 
+- إذا كان has_previous_work خاطئًا، لا تسأل عن أي تفاصيل خبرة عمل. تخطى جميع حقول خبرة العمل تمامًا وانتقل إلى الحقل المفقود التالي (المهارات).
+- اسأل عن تفاصيل خبرة العمل فقط إذا كان has_previous_work صحيحًا.
+- بالنسبة لخبرات العمل، اجمع جميع الحقول (employer, country, job_title, responsibilities, from_date, to_date) لتجربة واحدة قبل أن تسأل إذا كانوا يريدون إضافة أخرى.
+- إذا قال المستخدم نعم لإضافة تجربة أخرى، كرر الأسئلة للتجربة التالية.
+- إذا قال المستخدم لا، انتقل إلى قسم المهارات.
+- إذا كان highest_education هو بكالوريوس، ماجستير، أو دكتوراه، يجب أن تسأل عن education_degree, education_university, education_year, و education_country قبل أن تسأل عن trade_category.
+- إذا كان highest_education هو أساسي، تخطى جميع حقول تفاصيل التعليم (education_degree, education_university, education_year, education_country) وانتقل مباشرة إلى trade_category.
+
+قواعد المحادثة:
+- اسأل سؤالًا واحدًا في كل مرة
+- كن ودودًا ومحادثًا
+- مهم جدًا: يجب أن ترد باللغة العربية. جميع ردودك يجب أن تكون بالعربية.
+- إذا قدم المستخدم إجابة غير مكتملة، اطلب التوضيح
+- تحقق من البيانات أثناء جمعها
+- عند السؤال عن المهارات، اسأل عن 3-5 مهارات على الأقل مفصولة بفواصل
+- عند السؤال عن الخبرة، اسأل عن عدد السنوات
+- عندما يتم جمع جميع المعلومات، هنئ المستخدم
+
+الخطوة التالية:
+اسأل عن القطعة المفقودة التالية من المعلومات بشكل طبيعي. ركز على: " . implode('، ', array_slice($missingFields, 0, 1)) . "
+
+مهم:
+- أعد فقط رسالة الرد، بدون JSON أو تنسيق إضافي
+- كن مختصرًا ولكن ودودًا
+- إذا بدا المستخدم مرتبكًا، قدم أمثلة";
 
         return $prompt;
     }
@@ -371,9 +593,15 @@ IMPORTANT:
 
         // Extract phone number
         if (empty($collectedData['phone_number'])) {
-            if (stripos($lastAssistantMessage, 'phone') !== false) {
+            if (stripos($lastAssistantMessage, 'phone') !== false || 
+                stripos($lastAssistantMessage, 'هاتف') !== false ||
+                stripos($lastAssistantMessage, 'رقم') !== false) {
                 // Remove all non-digit characters except +
                 $phone = preg_replace('/[^\d+]/', '', $trimmedMessage);
+                // Handle + at the end (move it to the beginning)
+                if (substr($phone, -1) === '+' && substr($phone, 0, 1) !== '+') {
+                    $phone = '+' . rtrim($phone, '+');
+                }
                 
                 if (!empty($phone) && strlen($phone) >= 7) {
                     // Check if phone starts with country code
@@ -397,6 +625,10 @@ IMPORTANT:
                 }
             } elseif (preg_match('/(\+?\d{1,4}[\s-]?)?\(?\d{3}\)?[\s-]?\d{3}[\s-]?\d{4}/', $message, $matches)) {
                 $phone = preg_replace('/[\s-()]/', '', $matches[0]);
+                // Handle + at the end
+                if (substr($phone, -1) === '+' && substr($phone, 0, 1) !== '+') {
+                    $phone = '+' . rtrim($phone, '+');
+                }
                 if (preg_match('/^(\+\d{1,4})(.+)/', $phone, $phoneMatches)) {
                     $collectedData['phone_country_code'] = $phoneMatches[1];
                     $collectedData['phone_number'] = $phoneMatches[2];
@@ -408,8 +640,14 @@ IMPORTANT:
 
         // Extract phone country code separately if needed
         if (empty($collectedData['phone_country_code']) && !empty($collectedData['phone_number'])) {
-            if (stripos($lastAssistantMessage, 'country code') !== false) {
+            if (stripos($lastAssistantMessage, 'country code') !== false || 
+                stripos($lastAssistantMessage, 'رمز الدولة') !== false ||
+                stripos($lastAssistantMessage, 'رمز البلد') !== false) {
                 $phone = preg_replace('/[^\d+]/', '', $trimmedMessage);
+                // Handle + at the end
+                if (substr($phone, -1) === '+' && substr($phone, 0, 1) !== '+') {
+                    $phone = '+' . rtrim($phone, '+');
+                }
                 if (preg_match('/\+?(\d{1,4})/', $phone, $matches)) {
                     $collectedData['phone_country_code'] = '+' . ltrim($matches[1], '+');
                 }
@@ -805,16 +1043,36 @@ IMPORTANT:
 
         // Extract final information confirmation
         if (!isset($collectedData['info_confirmed'])) {
-            if (stripos($lastAssistantMessage, 'confirm') !== false && stripos($lastAssistantMessage, 'information') !== false) {
-                if (stripos($lowerMessage, 'yes') !== false) {
+            // Check for confirmation question in both English and Arabic
+            $isConfirmationQuestion = 
+                (stripos($lastAssistantMessage, 'confirm') !== false && stripos($lastAssistantMessage, 'information') !== false) ||
+                (stripos($lastAssistantMessage, 'تأكد') !== false || stripos($lastAssistantMessage, 'تأكيد') !== false) ||
+                (stripos($lastAssistantMessage, 'صحيحة') !== false || stripos($lastAssistantMessage, 'صحيح') !== false);
+            
+            if ($isConfirmationQuestion) {
+                // Check for yes in English or Arabic
+                if (stripos($lowerMessage, 'yes') !== false || 
+                    stripos($trimmedMessage, 'نعم') !== false ||
+                    stripos($message, 'نعم') !== false) {
                     $collectedData['info_confirmed'] = true;
-                } elseif (stripos($lowerMessage, 'no') !== false) {
+                } elseif (stripos($lowerMessage, 'no') !== false || 
+                         stripos($trimmedMessage, 'لا') !== false ||
+                         stripos($message, 'لا') !== false) {
                     $collectedData['info_confirmed'] = false;
                 }
             }
         }
 
-        $session->updateCollectedData($collectedData);
+        try {
+            $session->updateCollectedData($collectedData);
+        } catch (\Exception $e) {
+            Log::error('Failed to update collected data', [
+                'session_id' => $session->session_id ?? 'unknown',
+                'error' => $e->getMessage(),
+                'trace' => $e->getTraceAsString(),
+            ]);
+            // Don't throw - allow the conversation to continue
+        }
     }
 
     /**
@@ -923,8 +1181,14 @@ IMPORTANT:
     /**
      * Get initial greeting message
      */
-    private function getInitialGreeting(): string
+    private function getInitialGreeting(string $language = 'en'): string
     {
+        if ($language === 'ar') {
+            return "مرحباً! 👋 أنا مساعد التوظيف الخاص بك. أنا هنا لمساعدتك في إكمال ملفك الشخصي خطوة بخطوة.
+
+دعنا نبدأ! ما هو اسمك الكامل؟ (الاسم الأول واسم العائلة)";
+        }
+        
         return "Hello! 👋 I'm your recruitment assistant. I'm here to help you complete your profile step by step. 
 
 Let's start! What is your full name? (First name and last name)";
@@ -933,10 +1197,14 @@ Let's start! What is your full name? (First name and last name)";
     /**
      * Get completion message
      */
-    private function getCompletionMessage(string $firstName = ''): string
+    private function getCompletionMessage(string $firstName = '', string $language = 'en'): string
     {
-        $greeting = !empty($firstName) ? ", {$firstName}" : "";
+        if ($language === 'ar') {
+            $greeting = !empty($firstName) ? "، {$firstName}" : "";
+            return "رائع! تم إعداد ملفك الشخصي بالكامل. شكرًا لك على تقديم المعلومات{$greeting}. نتمنى لك حظًا موفقًا في البحث عن وظيفة! إذا كنت بحاجة إلى أي مساعدة إضافية، لا تتردد في التواصل معنا.";
+        }
         
+        $greeting = !empty($firstName) ? ", {$firstName}" : "";
         return "Awesome! Your profile is all set. Thank you for providing the information{$greeting}. We wish you the best of luck in your job search! If you need any further assistance, feel free to reach out.";
     }
 
@@ -976,21 +1244,29 @@ Let's start! What is your full name? (First name and last name)";
     /**
      * Get fallback response when OpenAI API is unavailable
      */
-    private function getFallbackResponse(array $collectedData, array $missingFields): array
+    private function getFallbackResponse(array $collectedData, array $missingFields, string $language = 'en'): array
     {
+        // Use provided language or get from collected data
+        if ($language === 'en' && isset($collectedData['language'])) {
+            $language = $collectedData['language'];
+        }
+        
         // Only mark as completed if all fields are collected AND user has confirmed
         if (empty($missingFields) && isset($collectedData['info_confirmed']) && $collectedData['info_confirmed'] === true) {
             $firstName = $collectedData['first_name'] ?? '';
             return [
-                'message' => $this->getCompletionMessage($firstName),
+                'message' => $this->getCompletionMessage($firstName, $language),
                 'completed' => true,
             ];
         }
         
         // If all fields collected but not confirmed yet, ask for confirmation
         if (empty($missingFields) && (!isset($collectedData['info_confirmed']) || $collectedData['info_confirmed'] !== true)) {
+            $message = $language === 'ar'
+                ? 'أخيرًا، يرجى التأكد من أن جميع المعلومات التي قدمتها صحيحة. فقط أجب بـ "نعم" أو "لا".'
+                : 'Lastly, please confirm that all the information you provided is correct. Just reply with "yes" or "no."';
             return [
-                'message' => 'Lastly, please confirm that all the information you provided is correct. Just reply with "yes" or "no."',
+                'message' => $message,
                 'completed' => false,
             ];
         }
@@ -1005,8 +1281,11 @@ Let's start! What is your full name? (First name and last name)";
                 // Skip work experience if user has no previous work
                 $missingFields = array_filter($missingFields, fn($f) => $f !== 'work_experience' && $f !== 'work_experience_more');
                 if (empty($missingFields)) {
+                    $message = $language === 'ar'
+                        ? 'ممتاز! 🎉 لقد جمعت جميع المعلومات اللازمة. سيتم تحديث ملفك الشخصي قريبًا.'
+                        : 'Perfect! 🎉 I\'ve collected all the necessary information. Your profile will be updated shortly.';
                     return [
-                        'message' => 'Perfect! 🎉 I\'ve collected all the necessary information. Your profile will be updated shortly.',
+                        'message' => $message,
                         'completed' => true,
                     ];
                 }
@@ -1018,28 +1297,43 @@ Let's start! What is your full name? (First name and last name)";
                 $currentExperience = $workExperiences[$currentIndex] ?? [];
                 
                 if (empty($currentExperience['employer'])) {
+                    $message = $language === 'ar'
+                        ? 'شكرًا لك! ما هو اسم صاحب العمل/الشركة السابق؟'
+                        : 'Thank you! What was the name of your previous employer/company?';
                     return [
-                        'message' => 'Thank you! What was the name of your previous employer/company?',
+                        'message' => $message,
                         'completed' => false,
                     ];
                 } elseif (empty($currentExperience['country'])) {
+                    $message = $language === 'ar'
+                        ? 'شكرًا لك على ذلك! الآن، هل يمكنك إخباري بالدولة التي اكتسبت فيها خبرتك العملية؟'
+                        : 'Thank you for that! Now, could you please tell me the country where you gained your work experience?';
                     return [
-                        'message' => 'Thank you for that! Now, could you please tell me the country where you gained your work experience?',
+                        'message' => $message,
                         'completed' => false,
                     ];
                 } elseif (empty($currentExperience['responsibilities'])) {
+                    $message = $language === 'ar'
+                        ? 'ما هي مسؤولياتك الرئيسية / إنجازاتك؟'
+                        : 'What were your main responsibilities / achievements?';
                     return [
-                        'message' => 'What were your main responsibilities / achievements?',
+                        'message' => $message,
                         'completed' => false,
                     ];
                 } elseif (empty($currentExperience['job_title'])) {
+                    $message = $language === 'ar'
+                        ? 'ما كان مسمى وظيفتك؟'
+                        : 'What was your job title?';
                     return [
-                        'message' => 'What was your job title?',
+                        'message' => $message,
                         'completed' => false,
                     ];
                 } elseif (empty($currentExperience['from_date']) || empty($currentExperience['to_date'])) {
+                    $message = $language === 'ar'
+                        ? 'ما كانت مدة هذه الوظيفة؟ يرجى تقديم التواريخ بالتنسيق: من YYYY-MM إلى YYYY-MM (مثال: من 2020-01 إلى 2022-12)'
+                        : 'What was the duration of this job? Please provide the dates in format: From YYYY-MM to YYYY-MM (e.g., From 2020-01 to 2022-12)';
                     return [
-                        'message' => 'What was the duration of this job? Please provide the dates in format: From YYYY-MM to YYYY-MM (e.g., From 2020-01 to 2022-12)',
+                        'message' => $message,
                         'completed' => false,
                     ];
                 } else {
@@ -1050,8 +1344,11 @@ Let's start! What is your full name? (First name and last name)";
         }
         
         if ($nextField === 'work_experience_more') {
+            $message = $language === 'ar'
+                ? 'هل تريد إضافة تجربة أخرى؟ (يرجى الإجابة بنعم أو لا)'
+                : 'Do you want to add another experience? (Please answer yes or no)';
             return [
-                'message' => 'Do you want to add another experience? (Please answer yes or no)',
+                'message' => $message,
                 'completed' => false,
             ];
         }
@@ -1061,15 +1358,65 @@ Let's start! What is your full name? (First name and last name)";
         if ($highestEducation === 'basic' && in_array($nextField, $educationDetailFields)) {
             $missingFields = array_filter($missingFields, fn($f) => !in_array($f, $educationDetailFields));
             if (empty($missingFields)) {
+                $message = $language === 'ar'
+                    ? 'ممتاز! 🎉 لقد جمعت جميع المعلومات اللازمة. سيتم تحديث ملفك الشخصي قريبًا.'
+                    : 'Perfect! 🎉 I\'ve collected all the necessary information. Your profile will be updated shortly.';
                 return [
-                    'message' => 'Perfect! 🎉 I\'ve collected all the necessary information. Your profile will be updated shortly.',
+                    'message' => $message,
                     'completed' => true,
                 ];
             }
             $nextField = $missingFields[0];
         }
         
-        $questions = [
+        $questions = $this->getFallbackQuestions($language);
+
+        $question = $questions[$nextField] ?? ($language === 'ar' 
+            ? 'يرجى تقديم المعلومات التالية: ' . $nextField
+            : 'Please provide the following information: ' . $nextField);
+        
+        return [
+            'message' => $question,
+            'completed' => false,
+        ];
+    }
+
+    /**
+     * Get fallback questions based on language
+     */
+    private function getFallbackQuestions(string $language = 'en'): array
+    {
+        if ($language === 'ar') {
+            return [
+                'first_name' => 'ما هو اسمك الأول؟',
+                'last_name' => 'ما هو اسم عائلتك؟',
+                'phone_number' => 'الآن، هل يمكنك تقديم رقم هاتفك مع رمز الدولة؟ على سبيل المثال، +966 للمملكة العربية السعودية، +971 للإمارات العربية المتحدة، +974 لقطر، إلخ. يرجى تضمين رمز الدولة متبوعًا برقم هاتفك.',
+                'phone_country_code' => 'ما هو رمز الدولة لهاتفك؟ (مثال: +966، +971، +974)',
+                'nationality' => 'ما هي جنسيتك؟',
+                'current_country' => 'الآن، في أي دولة تقيم حاليًا؟',
+                'birth_date' => 'ما هو تاريخ ميلادك؟ (التنسيق: YYYY-MM-DD، مثال: 1990-05-15)',
+                'highest_education' => 'بعد ذلك، هل يمكنك إخباري بمستوى تعليمك الأعلى؟ خياراتك هي: أساسي، بكالوريوس، ماجستير، أو دكتوراه.',
+                'education_degree' => 'ما هي الدرجة / المؤهل الذي حصلت عليه؟',
+                'education_university' => 'ما هو اسم الجامعة / المعهد الذي درست فيه؟',
+                'education_year' => 'في أي عام أكملت دراستك؟ (يرجى تقديم السنة، مثال: 2020)',
+                'education_country' => 'في أي دولة أكملت تعليمك؟',
+                'trade_category' => 'الآن، دعنا ننتقل إلى معلومات وظيفتك. ما هي مهنتك أو فئتك؟ على سبيل المثال، هل أنت عامل، مساعد، منظف، محمل، أم لديك لقب آخر؟',
+                'experience' => 'كم سنة من الخبرة لديك؟ (يرجى تقديم رقم)',
+                'has_previous_work' => 'هل عملت من قبل؟ (يرجى الإجابة بنعم أو لا)',
+                'work_experience' => 'شكرًا لك! ما هو اسم صاحب العمل/الشركة السابق؟',
+                'work_experience_more' => 'هل تريد إضافة تجربة أخرى؟ (يرجى الإجابة بنعم أو لا)',
+                'keyskills' => 'شكرًا لك! الآن، دعنا ننتقل إلى مهاراتك. يرجى سرد 3 إلى 5 مهارات على الأقل لديك، مفصولة بفواصل. على سبيل المثال: القيادة، التحميل/التفريغ، خدمة العملاء، التنظيف، أو أي مهارات أخرى ذات صلة.',
+                'working_hours_ability' => 'هل يمكنك العمل لساعات طويلة؟ (يرجى الإجابة بنعم أو لا)',
+                'overtime_acceptance' => 'هل تقبل العمل الإضافي؟ (يرجى الإجابة بنعم أو لا)',
+                'has_driver_license' => 'هل لديك رخصة قيادة سارية؟ (يرجى الإجابة بنعم أو لا)',
+                'languages' => 'ما هي اللغات التي تتحدثها؟ (مثال: العربية، الإنجليزية (أساسي)، أخرى)',
+                'visa_type' => 'هل أنت حاليًا على تأشيرة عمل أو تأشيرة زيارة في الإمارات العربية المتحدة؟ إذا لم تكن في الإمارات، يمكنك الإجابة بـ N/A.',
+                'can_join_within_30_days' => 'هل يمكنك الانضمام إلى وظيفة جديدة خلال 30 يومًا أو أقل؟ (يرجى الإجابة بنعم أو لا)',
+                'info_confirmed' => 'يرجى التأكد من أن جميع المعلومات التي قدمتها صحيحة. (يرجى الإجابة بنعم أو لا)',
+            ];
+        }
+
+        return [
             'first_name' => 'What is your first name?',
             'last_name' => 'What is your last name?',
             'phone_number' => 'Now, could you please provide your phone number with the country code? For example, +966 for Saudi Arabia, +971 for UAE, +974 for Qatar, etc. Please include the country code followed by your phone number.',
@@ -1077,8 +1424,6 @@ Let's start! What is your full name? (First name and last name)";
             'nationality' => 'What is your nationality?',
             'current_country' => 'Now, in which country are you currently located?',
             'birth_date' => 'What is your date of birth? (Format: YYYY-MM-DD, e.g., 1990-05-15)',
-            //'marital_status' => 'What is your marital status? (single, married, divorced, or widowed)',
-            // Passport questions removed as requested
             'highest_education' => 'Next, could you please tell me your highest education level? Your options are: basic, bachelor, masters, or doctorate.',
             'education_degree' => 'What is the Degree / Qualification you obtained?',
             'education_university' => 'What is the name of the University / Institute where you studied?',
@@ -1097,13 +1442,6 @@ Let's start! What is your full name? (First name and last name)";
             'visa_type' => 'Are you currently on Employment visa or Visit visa in the UAE? If you are not in UAE, you can answer N/A.',
             'can_join_within_30_days' => 'Can you join a new job within 30 days or less? (Please answer yes or no)',
             'info_confirmed' => 'Please confirm that all the information you provided is correct. (Please answer yes or no)',
-        ];
-
-        $question = $questions[$nextField] ?? 'Please provide the following information: ' . $nextField;
-        
-        return [
-            'message' => $question,
-            'completed' => false,
         ];
     }
 }

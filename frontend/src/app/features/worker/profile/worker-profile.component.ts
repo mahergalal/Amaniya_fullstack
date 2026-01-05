@@ -61,6 +61,7 @@ import {
 } from '../../../core/models';
 import { MessageService } from 'primeng/api';
 import { calculateProfileCompletionPercentage } from '../../../core/utils/profile-completion.util';
+import { LanguageService } from '../../../core/services/language.service';
 
 @Component({
   selector: 'app-worker-profile',
@@ -109,6 +110,7 @@ export class WorkerProfileComponent implements OnInit, AfterViewInit {
   private cdr = inject(ChangeDetectorRef);
   private router = inject(Router);
   private translateService = inject(TranslateService);
+  private languageService = inject(LanguageService);
 
   // Signals for reactive state
   profile = this.workerProfileService.profile; // Use service's profile signal
@@ -3656,14 +3658,8 @@ export class WorkerProfileComponent implements OnInit, AfterViewInit {
   }
 
   profileSettings(): void {
-    // Navigate to settings or open settings dialog
-    // For now, just show a message
-    this.messageService.add({
-      severity: 'info',
-      summary: 'Settings',
-      detail: 'Profile settings feature coming soon',
-    });
-    // TODO: Navigate to settings page when available
-    // this.router.navigate(['/worker/settings']);
+    // Navigate to settings page with current language
+    const settingsRoute = this.languageService.getRouteWithLanguage('/settings');
+    this.router.navigate([settingsRoute]);
   }
 }

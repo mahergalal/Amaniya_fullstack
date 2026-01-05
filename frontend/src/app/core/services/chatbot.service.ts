@@ -3,6 +3,7 @@ import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { map } from 'rxjs/operators';
 import { environment } from '../../../environments/environment';
+import { LanguageService } from './language.service';
 
 export interface ChatbotMessage {
   role: 'user' | 'assistant';
@@ -31,15 +32,17 @@ export interface ChatbotResponse {
 })
 export class ChatbotService {
   private http = inject(HttpClient);
+  private languageService = inject(LanguageService);
   private apiUrl = `${environment.apiUrl}/chatbot`;
 
   /**
    * Start a new chatbot session
    */
   startSession(): Observable<ChatbotSession> {
+    const language = this.languageService.currentLanguage();
     return this.http.post<{ success: boolean; data: ChatbotSession; message: string }>(
       `${this.apiUrl}/start`,
-      {}
+      { language }
     ).pipe(
       map((response) => response.data)
     );
@@ -49,9 +52,10 @@ export class ChatbotService {
    * Send message to chatbot
    */
   sendMessage(sessionId: string, message: string): Observable<ChatbotResponse> {
+    const language = this.languageService.currentLanguage();
     return this.http.post<{ success: boolean; data: ChatbotResponse; message: string }>(
       `${this.apiUrl}/message`,
-      { session_id: sessionId, message }
+      { session_id: sessionId, message, language }
     ).pipe(
       map((response) => response.data)
     );
@@ -95,9 +99,10 @@ export class ChatbotService {
    * Generate PDF CV from chatbot collected data
    */
   generatePdfCv(sessionId: string): Observable<{ cv_path: string; cv_url: string; download_url: string }> {
+    const language = this.languageService.currentLanguage();
     return this.http.post<{ success: boolean; data: { cv_path: string; cv_url: string; download_url: string }; message: string }>(
       `${this.apiUrl}/generate-cv`,
-      { session_id: sessionId }
+      { session_id: sessionId, language }
     ).pipe(
       map((response) => response.data)
     );

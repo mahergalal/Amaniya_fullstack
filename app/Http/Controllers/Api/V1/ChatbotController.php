@@ -37,6 +37,7 @@ class ChatbotController extends BaseController
     {
         try {
             $user = $request->user();
+            $language = $request->input('language', 'en'); // Default to English
             
             // Check if user has an active session
             $activeSession = $this->chatbotService->getActiveSession($user->id);
@@ -49,8 +50,8 @@ class ChatbotController extends BaseController
                 ], 'Active session found');
             }
 
-            // Create new session
-            $session = $this->chatbotService->startSession($user->id);
+            // Create new session with language
+            $session = $this->chatbotService->startSession($user->id, $language);
 
             return $this->success([
                 'session_id' => $session->session_id,
@@ -97,6 +98,7 @@ class ChatbotController extends BaseController
         try {
             $sessionId = $request->input('session_id');
             $userMessage = $request->input('message');
+            $language = $request->input('language', 'en'); // Default to English
 
             // Verify session belongs to user
             $session = $this->chatbotService->getSession($sessionId);
@@ -104,7 +106,7 @@ class ChatbotController extends BaseController
                 return $this->error('Session not found or access denied', [], 404);
             }
 
-            $response = $this->chatbotService->processMessage($sessionId, $userMessage);
+            $response = $this->chatbotService->processMessage($sessionId, $userMessage, $language);
 
             // Get updated session
             $updatedSession = $this->chatbotService->getSession($sessionId);
@@ -230,6 +232,7 @@ class ChatbotController extends BaseController
 
         try {
             $sessionId = $request->input('session_id');
+            $language = $request->input('language', 'en'); // Default to English
             $user = $request->user();
 
             // Verify session belongs to user
@@ -245,8 +248,8 @@ class ChatbotController extends BaseController
                 return $this->error('No data collected yet. Please complete the chatbot conversation first.', [], 400);
             }
 
-            // Generate PDF
-            $pdfPath = $this->cvGenerationService->generatePDF($collectedData, $user->id);
+            // Generate PDF with language
+            $pdfPath = $this->cvGenerationService->generatePDF($collectedData, $user->id, $language);
 
             // Save CV to worker profile (same as manual upload)
             $profile = $user->workerProfile;

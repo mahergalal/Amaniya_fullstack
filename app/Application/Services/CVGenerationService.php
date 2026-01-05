@@ -12,19 +12,20 @@ class CVGenerationService
     /**
      * Generate PDF CV from collected chatbot data
      */
-    public function generatePDF(array $collectedData, int $userId): string
+    public function generatePDF(array $collectedData, int $userId, string $language = 'en'): string
     {
         try {
             // Configure Dompdf options
             $options = new Options();
             $options->set('isHtml5ParserEnabled', true);
             $options->set('isRemoteEnabled', true);
-            $options->set('defaultFont', 'DejaVu Sans');
+            // Use Arabic font for Arabic language
+            $options->set('defaultFont', $language === 'ar' ? 'DejaVu Sans' : 'DejaVu Sans');
 
             $dompdf = new Dompdf($options);
 
             // Generate HTML content from collected data
-            $html = $this->generateHTML($collectedData);
+            $html = $this->generateHTML($collectedData, $language);
 
             // Load HTML into Dompdf
             $dompdf->loadHtml($html);
@@ -52,10 +53,13 @@ class CVGenerationService
     /**
      * Generate HTML content for CV
      */
-    private function generateHTML(array $data): string
+    private function generateHTML(array $data, string $language = 'en'): string
     {
+        $dir = $language === 'ar' ? 'rtl' : 'ltr';
+        $lang = $language === 'ar' ? 'ar' : 'en';
+        
         $html = '<!DOCTYPE html>
-<html dir="ltr" lang="en">
+<html dir="' . $dir . '" lang="' . $lang . '">
 <head>
     <meta charset="UTF-8">
     <style>
@@ -197,31 +201,31 @@ class CVGenerationService
 ';
 
         // Personal Information Section
-        $html .= $this->generatePersonalInfoSection($data);
+        $html .= $this->generatePersonalInfoSection($data, $language);
 
         // Professional Summary Section
-        $html .= $this->generateProfessionalSummarySection($data);
+        $html .= $this->generateProfessionalSummarySection($data, $language);
 
         // Core Skills Section
-        $html .= $this->generateCoreSkillsSection($data);
+        $html .= $this->generateCoreSkillsSection($data, $language);
 
         // Professional Experience Section
-        $html .= $this->generateProfessionalExperienceSection($data);
+        $html .= $this->generateProfessionalExperienceSection($data, $language);
 
         // Education Section
-        $html .= $this->generateEducationSection($data);
+        $html .= $this->generateEducationSection($data, $language);
 
         // Certifications & Licenses Section
-        $html .= $this->generateCertificationsSection($data);
+        $html .= $this->generateCertificationsSection($data, $language);
 
         // Technical Skills Section
-        $html .= $this->generateTechnicalSkillsSection($data);
+        $html .= $this->generateTechnicalSkillsSection($data, $language);
 
         // Languages Section
-        $html .= $this->generateLanguagesSection($data);
+        $html .= $this->generateLanguagesSection($data, $language);
 
         // Availability Section
-        $html .= $this->generateAvailabilitySection($data);
+        $html .= $this->generateAvailabilitySection($data, $language);
 
         $html .= '
     </div>
@@ -234,10 +238,18 @@ class CVGenerationService
     /**
      * Generate Personal Information Section
      */
-    private function generatePersonalInfoSection(array $data): string
+    private function generatePersonalInfoSection(array $data, string $language = 'en'): string
     {
+        $sectionTitle = $language === 'ar' ? 'المعلومات الشخصية' : 'Personal Information';
+        $fullNameLabel = $language === 'ar' ? 'الاسم الكامل:' : 'Full Name:';
+        $jobTitleLabel = $language === 'ar' ? 'المسمى الوظيفي:' : 'Job Title:';
+        $mobileLabel = $language === 'ar' ? 'الجوال:' : 'Mobile:';
+        $emailLabel = $language === 'ar' ? 'البريد الإلكتروني:' : 'Email:';
+        $locationLabel = $language === 'ar' ? 'الموقع:' : 'Location:';
+        $visaStatusLabel = $language === 'ar' ? 'حالة التأشيرة:' : 'Visa Status:';
+        
         $html = '<div class="section">
-            <div class="section-title">Personal Information</div>
+            <div class="section-title">' . $sectionTitle . '</div>
             <div class="section-content">';
 
         $fullName = trim(($data['first_name'] ?? '') . ' ' . ($data['last_name'] ?? ''));
@@ -251,13 +263,13 @@ class CVGenerationService
         $html .= '<div class="personal-info-row">
             <div class="personal-info-left">
                 <div class="info-line">
-                    <span class="info-label">Full Name:</span>
+                    <span class="info-label">' . $fullNameLabel . '</span>
                     <span class="info-value">' . htmlspecialchars($fullName) . '</span>
                 </div>
             </div>
             <div class="personal-info-right">
                 <div class="info-line">
-                    <span class="info-label">Job Title:</span>
+                    <span class="info-label">' . $jobTitleLabel . '</span>
                     <span class="info-value">' . htmlspecialchars($jobTitle) . '</span>
                 </div>
             </div>
@@ -267,13 +279,13 @@ class CVGenerationService
         $html .= '<div class="personal-info-row">
             <div class="personal-info-left">
                 <div class="info-line">
-                    <span class="info-label">Mobile:</span>
+                    <span class="info-label">' . $mobileLabel . '</span>
                     <span class="info-value">' . htmlspecialchars($mobile) . '</span>
                 </div>
             </div>
             <div class="personal-info-right">
                 <div class="info-line">
-                    <span class="info-label">Email:</span>
+                    <span class="info-label">' . $emailLabel . '</span>
                     <span class="info-value">' . htmlspecialchars($email) . '</span>
                 </div>
             </div>
@@ -283,14 +295,14 @@ class CVGenerationService
         $html .= '<div class="personal-info-row">
             <div class="personal-info-left">
                 <div class="info-line">
-                    <span class="info-label">Location:</span>
+                    <span class="info-label">' . $locationLabel . '</span>
                     <span class="info-value">' . htmlspecialchars($location) . '</span>
                 </div>
             </div>
             <div class="personal-info-right">
                 <div class="info-line">
-                    <span class="info-label">Visa Status:</span>
-                    <span class="info-value">' . htmlspecialchars($this->formatVisaStatus($visaStatus)) . '</span>
+                    <span class="info-label">' . $visaStatusLabel . '</span>
+                    <span class="info-value">' . htmlspecialchars($this->formatVisaStatus($visaStatus, $language)) . '</span>
                 </div>
             </div>
         </div>';
@@ -302,26 +314,42 @@ class CVGenerationService
     /**
      * Generate Professional Summary Section
      */
-    private function generateProfessionalSummarySection(array $data): string
+    private function generateProfessionalSummarySection(array $data, string $language = 'en'): string
     {
+        $sectionTitle = $language === 'ar' ? 'الملخص المهني' : 'Professional Summary';
+        
         $html = '<div class="section">
-            <div class="section-title">Professional Summary</div>
+            <div class="section-title">' . $sectionTitle . '</div>
             <div class="section-content">
                 <div class="summary-text">';
 
         // Create a professional summary from available data
         $summaryParts = [];
         
-        if (!empty($data['trade_category'])) {
-            $summaryParts[] = 'Experienced ' . htmlspecialchars($data['trade_category']);
-        }
-        
-        if (!empty($data['experience'])) {
-            $summaryParts[] = 'with ' . $data['experience'] . ' years of experience';
-        }
-        
-        if (!empty($data['current_country'])) {
-            $summaryParts[] = 'currently based in ' . htmlspecialchars($data['current_country']);
+        if ($language === 'ar') {
+            if (!empty($data['trade_category'])) {
+                $summaryParts[] = 'خبير في ' . htmlspecialchars($data['trade_category']);
+            }
+            
+            if (!empty($data['experience'])) {
+                $summaryParts[] = 'مع ' . $data['experience'] . ' سنوات من الخبرة';
+            }
+            
+            if (!empty($data['current_country'])) {
+                $summaryParts[] = 'مقيم حاليًا في ' . htmlspecialchars($data['current_country']);
+            }
+        } else {
+            if (!empty($data['trade_category'])) {
+                $summaryParts[] = 'Experienced ' . htmlspecialchars($data['trade_category']);
+            }
+            
+            if (!empty($data['experience'])) {
+                $summaryParts[] = 'with ' . $data['experience'] . ' years of experience';
+            }
+            
+            if (!empty($data['current_country'])) {
+                $summaryParts[] = 'currently based in ' . htmlspecialchars($data['current_country']);
+            }
         }
 
         $summary = !empty($summaryParts) ? implode(' ', $summaryParts) . '.' : '';
@@ -334,10 +362,12 @@ class CVGenerationService
     /**
      * Generate Core Skills Section
      */
-    private function generateCoreSkillsSection(array $data): string
+    private function generateCoreSkillsSection(array $data, string $language = 'en'): string
     {
+        $sectionTitle = $language === 'ar' ? 'المهارات الأساسية' : 'Core Skills';
+        
         $html = '<div class="section">
-            <div class="section-title">Core Skills</div>
+            <div class="section-title">' . $sectionTitle . '</div>
             <div class="section-content">
                 <div class="skills-list">';
 
@@ -356,10 +386,13 @@ class CVGenerationService
     /**
      * Generate Professional Experience Section
      */
-    private function generateProfessionalExperienceSection(array $data): string
+    private function generateProfessionalExperienceSection(array $data, string $language = 'en'): string
     {
+        $sectionTitle = $language === 'ar' ? 'الخبرة المهنية' : 'Professional Experience';
+        $previousExpTitle = $language === 'ar' ? 'الخبرة السابقة (إن وجدت)' : 'Previous Experience (if any)';
+        
         $html = '<div class="section">
-            <div class="section-title">Professional Experience</div>
+            <div class="section-title">' . $sectionTitle . '</div>
             <div class="section-content">';
 
         $workExperiences = $data['work_experiences'] ?? [];
@@ -369,7 +402,7 @@ class CVGenerationService
             foreach ($workExperiences as $index => $exp) {
                 if ($index === 0) {
                     // First experience goes in "Professional Experience"
-                    $html .= $this->formatExperienceItem($exp, false);
+                    $html .= $this->formatExperienceItem($exp, false, $language);
                 } else {
                     // Additional experiences go in "Previous Experience" section
                 }
@@ -381,11 +414,11 @@ class CVGenerationService
         // Previous Experience Section (if any additional experiences)
         if (!empty($workExperiences) && count($workExperiences) > 1) {
             $html .= '<div class="section">
-                <div class="section-title"><em>Previous Experience (if any)</em></div>
+                <div class="section-title"><em>' . $previousExpTitle . '</em></div>
                 <div class="section-content">';
             
             for ($i = 1; $i < count($workExperiences); $i++) {
-                $html .= $this->formatExperienceItem($workExperiences[$i], true);
+                $html .= $this->formatExperienceItem($workExperiences[$i], true, $language);
             }
             
             $html .= '</div></div>';
@@ -397,7 +430,7 @@ class CVGenerationService
     /**
      * Format a single experience item
      */
-    private function formatExperienceItem(array $exp, bool $isPrevious = false): string
+    private function formatExperienceItem(array $exp, bool $isPrevious = false, string $language = 'en'): string
     {
         $html = '<div class="experience-item">';
         
@@ -409,14 +442,27 @@ class CVGenerationService
 
         // Experience header: Company Name | Job Title | From – To
         $html .= '<div class="experience-header">';
-        $html .= '<span class="experience-company">Company Name: ' . htmlspecialchars($companyName) . '</span>';
         
-        if (!empty($jobTitle)) {
-            $html .= '<span class="experience-job-title">| Job Title: ' . htmlspecialchars($jobTitle) . '</span>';
-        }
-        
-        if (!empty($fromDate) && !empty($toDate)) {
-            $html .= '<span class="experience-period">| From – To: ' . htmlspecialchars($fromDate) . ' to ' . htmlspecialchars($toDate) . '</span>';
+        if ($language === 'ar') {
+            $html .= '<span class="experience-company">اسم الشركة: ' . htmlspecialchars($companyName) . '</span>';
+            
+            if (!empty($jobTitle)) {
+                $html .= '<span class="experience-job-title">| المسمى الوظيفي: ' . htmlspecialchars($jobTitle) . '</span>';
+            }
+            
+            if (!empty($fromDate) && !empty($toDate)) {
+                $html .= '<span class="experience-period">| من – إلى: ' . htmlspecialchars($fromDate) . ' إلى ' . htmlspecialchars($toDate) . '</span>';
+            }
+        } else {
+            $html .= '<span class="experience-company">Company Name: ' . htmlspecialchars($companyName) . '</span>';
+            
+            if (!empty($jobTitle)) {
+                $html .= '<span class="experience-job-title">| Job Title: ' . htmlspecialchars($jobTitle) . '</span>';
+            }
+            
+            if (!empty($fromDate) && !empty($toDate)) {
+                $html .= '<span class="experience-period">| From – To: ' . htmlspecialchars($fromDate) . ' to ' . htmlspecialchars($toDate) . '</span>';
+            }
         }
         
         $html .= '</div>';
@@ -424,10 +470,18 @@ class CVGenerationService
         // Responsibilities
         if (!empty($responsibilities)) {
             $html .= '<div class="responsibilities">';
-            if ($isPrevious) {
-                $html .= '<div><strong>Responsibilities / Achievements:</strong></div>';
+            if ($language === 'ar') {
+                if ($isPrevious) {
+                    $html .= '<div><strong>المسؤوليات / الإنجازات:</strong></div>';
+                } else {
+                    $html .= '<div><strong>المسؤوليات الرئيسية / الإنجازات:</strong></div>';
+                }
             } else {
-                $html .= '<div><strong>Main Responsibilities / Achievements:</strong></div>';
+                if ($isPrevious) {
+                    $html .= '<div><strong>Responsibilities / Achievements:</strong></div>';
+                } else {
+                    $html .= '<div><strong>Main Responsibilities / Achievements:</strong></div>';
+                }
             }
             
             // Split responsibilities by newlines or bullet points
@@ -450,10 +504,12 @@ class CVGenerationService
     /**
      * Generate Education Section
      */
-    private function generateEducationSection(array $data): string
+    private function generateEducationSection(array $data, string $language = 'en'): string
     {
+        $sectionTitle = $language === 'ar' ? 'التعليم' : 'Education';
+        
         $html = '<div class="section">
-            <div class="section-title">Education</div>
+            <div class="section-title">' . $sectionTitle . '</div>
             <div class="section-content">
                 <div class="education-row">';
 
@@ -462,16 +518,30 @@ class CVGenerationService
         $year = $data['education_year'] ?? '';
 
         if (!empty($degree) || !empty($university) || !empty($year)) {
-            $html .= '<span class="education-degree">Degree / Qualification: ' . htmlspecialchars($degree) . '</span>';
-            
-            if (!empty($university)) {
-                $html .= '<span class="separator">|</span>';
-                $html .= '<span>University / Institute: ' . htmlspecialchars($university) . '</span>';
-            }
-            
-            if (!empty($year)) {
-                $html .= '<span class="separator">|</span>';
-                $html .= '<span>Year: ' . htmlspecialchars($year) . '</span>';
+            if ($language === 'ar') {
+                $html .= '<span class="education-degree">الدرجة / المؤهل: ' . htmlspecialchars($degree) . '</span>';
+                
+                if (!empty($university)) {
+                    $html .= '<span class="separator">|</span>';
+                    $html .= '<span>الجامعة / المعهد: ' . htmlspecialchars($university) . '</span>';
+                }
+                
+                if (!empty($year)) {
+                    $html .= '<span class="separator">|</span>';
+                    $html .= '<span>السنة: ' . htmlspecialchars($year) . '</span>';
+                }
+            } else {
+                $html .= '<span class="education-degree">Degree / Qualification: ' . htmlspecialchars($degree) . '</span>';
+                
+                if (!empty($university)) {
+                    $html .= '<span class="separator">|</span>';
+                    $html .= '<span>University / Institute: ' . htmlspecialchars($university) . '</span>';
+                }
+                
+                if (!empty($year)) {
+                    $html .= '<span class="separator">|</span>';
+                    $html .= '<span>Year: ' . htmlspecialchars($year) . '</span>';
+                }
             }
         } else {
             // Show blank lines if no education data
@@ -485,10 +555,12 @@ class CVGenerationService
     /**
      * Generate Certifications & Licenses Section
      */
-    private function generateCertificationsSection(array $data): string
+    private function generateCertificationsSection(array $data, string $language = 'en'): string
     {
+        $sectionTitle = $language === 'ar' ? 'الشهادات والتراخيص' : 'Certifications & Licenses';
+        
         $html = '<div class="section">
-            <div class="section-title">Certifications & Licenses</div>
+            <div class="section-title">' . $sectionTitle . '</div>
             <div class="section-content">';
 
         // Show blank lines for certifications (not collected in chatbot)
@@ -503,10 +575,12 @@ class CVGenerationService
     /**
      * Generate Technical Skills Section
      */
-    private function generateTechnicalSkillsSection(array $data): string
+    private function generateTechnicalSkillsSection(array $data, string $language = 'en'): string
     {
+        $sectionTitle = $language === 'ar' ? 'المهارات التقنية' : 'Technical Skills';
+        
         $html = '<div class="section">
-            <div class="section-title">Technical Skills</div>
+            <div class="section-title">' . $sectionTitle . '</div>
             <div class="section-content">
                 <div class="skills-list">';
 
@@ -526,10 +600,15 @@ class CVGenerationService
     /**
      * Generate Languages Section
      */
-    private function generateLanguagesSection(array $data): string
+    private function generateLanguagesSection(array $data, string $language = 'en'): string
     {
+        $sectionTitle = $language === 'ar' ? 'اللغات' : 'Languages';
+        $arabicLabel = $language === 'ar' ? 'العربية:' : 'Arabic:';
+        $englishLabel = $language === 'ar' ? 'الإنجليزية:' : 'English:';
+        $otherLabel = $language === 'ar' ? 'أخرى:' : 'Other:';
+        
         $html = '<div class="section">
-            <div class="section-title">Languages</div>
+            <div class="section-title">' . $sectionTitle . '</div>
             <div class="section-content">';
 
         $languages = $data['languages'] ?? [];
@@ -553,17 +632,17 @@ class CVGenerationService
         }
 
         $html .= '<div class="languages-row">';
-        $html .= '<span class="info-label">Arabic:</span>';
+        $html .= '<span class="info-label">' . $arabicLabel . '</span>';
         $html .= '<span class="info-value">' . htmlspecialchars($arabic) . '</span>';
         $html .= '</div>';
 
         $html .= '<div class="languages-row">';
-        $html .= '<span class="info-label">English:</span>';
+        $html .= '<span class="info-label">' . $englishLabel . '</span>';
         $html .= '<span class="info-value">' . htmlspecialchars($english) . '</span>';
         $html .= '</div>';
 
         $html .= '<div class="languages-row">';
-        $html .= '<span class="info-label">Other:</span>';
+        $html .= '<span class="info-label">' . $otherLabel . '</span>';
         $html .= '<span class="info-value">' . htmlspecialchars(implode(', ', $other)) . '</span>';
         $html .= '</div>';
 
@@ -574,16 +653,19 @@ class CVGenerationService
     /**
      * Generate Availability Section
      */
-    private function generateAvailabilitySection(array $data): string
+    private function generateAvailabilitySection(array $data, string $language = 'en'): string
     {
+        $sectionTitle = $language === 'ar' ? 'التوفر' : 'Availability';
+        $availableLabel = $language === 'ar' ? 'متاح للانضمام:' : 'Available to Join:';
+        
         $html = '<div class="section">
-            <div class="section-title">Availability</div>
+            <div class="section-title">' . $sectionTitle . '</div>
             <div class="section-content">';
 
-        $availableToJoin = $this->formatBoolean($data['can_join_within_30_days'] ?? null);
+        $availableToJoin = $this->formatBoolean($data['can_join_within_30_days'] ?? null, $language);
 
         $html .= '<div class="availability-row">';
-        $html .= '<span class="info-label">Available to Join:</span>';
+        $html .= '<span class="info-label">' . $availableLabel . '</span>';
         $html .= '<span class="info-value">' . htmlspecialchars($availableToJoin) . '</span>';
         $html .= '</div>';
 
@@ -594,10 +676,13 @@ class CVGenerationService
     /**
      * Format boolean value
      */
-    private function formatBoolean(?bool $value): string
+    private function formatBoolean(?bool $value, string $language = 'en'): string
     {
         if ($value === null) {
             return '';
+        }
+        if ($language === 'ar') {
+            return $value ? 'نعم' : 'لا';
         }
         return $value ? 'Yes' : 'No';
     }
@@ -632,10 +717,20 @@ class CVGenerationService
     /**
      * Format visa status
      */
-    private function formatVisaStatus(string $value): string
+    private function formatVisaStatus(string $value, string $language = 'en'): string
     {
         if (empty($value) || $value === 'n/a' || $value === 'N/A') {
             return 'N/A';
+        }
+        if ($language === 'ar') {
+            // Translate visa types to Arabic
+            $visaTypes = [
+                'employment' => 'تأشيرة عمل',
+                'visit' => 'تأشيرة زيارة',
+                'other' => 'أخرى',
+            ];
+            $valueLower = strtolower($value);
+            return $visaTypes[$valueLower] ?? ucfirst($value);
         }
         return ucfirst($value);
     }

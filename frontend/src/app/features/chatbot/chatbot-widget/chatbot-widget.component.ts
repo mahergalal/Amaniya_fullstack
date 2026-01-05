@@ -532,7 +532,7 @@ export class ChatbotWidgetComponent implements OnInit, OnDestroy {
         this.isWorker.set(false);
       }
     } catch (error) {
-    //  console.error('Error updating auth status:', error);
+      //  console.error('Error updating auth status:', error);
       this.isAuthenticated.set(false);
       this.isWorker.set(false);
     }
@@ -616,7 +616,10 @@ export class ChatbotWidgetComponent implements OnInit, OnDestroy {
         if (response.completed) {
           this.isCompleted.set(true);
           // Update worker profile with collected data
-          this.updateProfileFromChatbot(response.collected_data);
+          // Use collected_data from response, fallback to updated session if not available
+          const collectedData = response.collected_data || response.collected_data || {};
+          console.log('Chatbot completed, collected data:', collectedData);
+          this.updateProfileFromChatbot(collectedData);
         }
 
         this.scrollToBottom();
@@ -715,6 +718,10 @@ export class ChatbotWidgetComponent implements OnInit, OnDestroy {
           const profileData: any = {};
           let hasProfileData = false;
 
+          // Prepare education data (for education_records)
+          let hasEducationData = false;
+          const educationData: any = {};
+
           // Prepare job preferences data (for expected_salary)
           const jobPreferencesData: any = {};
           let hasJobPreferences = false;
@@ -732,12 +739,43 @@ export class ChatbotWidgetComponent implements OnInit, OnDestroy {
             }
           }
 
-          // Education level (must be one of: basic, masters, doctorate)
+          // Education level (must be one of: basic, bachelor, masters, doctorate)
           if (collectedData['highest_education']) {
             const education = String(collectedData['highest_education']).toLowerCase();
-            if (['basic', 'masters', 'doctorate'].includes(education)) {
+            if (['basic', 'bachelor', 'masters', 'doctorate'].includes(education)) {
               profileData.highest_education = education;
               hasProfileData = true;
+            }
+          }
+
+          // Education details (only if highest_education is bachelor, masters, or doctorate)
+          // These will be saved via the education endpoint separately
+          if (
+            ['bachelor', 'masters', 'doctorate'].includes(
+              String(collectedData['highest_education'] || '').toLowerCase()
+            )
+          ) {
+            if (
+              collectedData['education_degree'] ||
+              collectedData['education_university'] ||
+              collectedData['education_year'] ||
+              collectedData['education_country']
+            ) {
+              hasEducationData = true;
+              // Convert to education_records format
+              const educationLevel = String(collectedData['highest_education'] || '').toLowerCase();
+              // Map chatbot fields to education_records format
+              educationData.education_records = [
+                {
+                  education_level: educationLevel,
+                  university: collectedData['education_university'] || '',
+                  major: collectedData['education_degree'] || '',
+                  education_country: collectedData['education_country'] || '',
+                  graduation_date: collectedData['education_year']
+                    ? `${collectedData['education_year']}-06-01` // Default to June 1st if only year provided
+                    : new Date().toISOString().split('T')[0],
+                },
+              ];
             }
           }
 
@@ -769,167 +807,41 @@ export class ChatbotWidgetComponent implements OnInit, OnDestroy {
                   },
                 });
 
-                // After personal info is updated, update profile data if needed
-                if (hasProfileData) {
-                  this.workerProfileService.updateMyProfile(profileData).subscribe({
-                    next: (profileResponse) => {
-                      // After profile data is updated, update job preferences if needed
-                      if (hasJobPreferences) {
-                        this.workerProfileService
-                          .updateJobPreferences(jobPreferencesData)
-                          .subscribe({
-                            next: () => {
-                              // Reload profile after all updates
-                              this.workerProfileService.getMyProfile().subscribe({
-                                next: () => {},
-                                error: (reloadError) => {
-                                 // console.error('Error reloading profile:', reloadError);
-                                },
-                              });
-
-                              // Generate and save CV automatically after profile update
-                              if (this.sessionId) {
-                                this.generateAndSaveCv();
-                              } else {
-                                this.messageService.add({
-                                  severity: 'success',
-                                  summary: 'Success',
-                                  detail: 'Your profile has been updated successfully!',
-                                });
-
-                                // Close dialog after 2 seconds
-                                setTimeout(() => {
-                                  this.isOpen.set(false);
-                                  this.isCompleted.set(false);
-                                  this.messages.set([]);
-                                  this.sessionId = null;
-                                }, 2000);
-                              }
-                            },
-                            error: (error: any) => {
-                              //error('Job preferences update error:', error);
-                              // Still show success for profile update
-                              this.messageService.add({
-                                severity: 'success',
-                                summary: 'Success',
-                                detail: 'Your profile has been updated successfully!',
-                              });
-                            },
-                          });
-                      } else {
-                        // Reload profile again after profile data update
-                        this.workerProfileService.getMyProfile().subscribe({
-                          next: () => {},
-                          error: (reloadError) => {
-                            //console.error('Error reloading profile:', reloadError);
-                          },
-                        });
-
-                        // Generate and save CV automatically after profile update
-                        if (this.sessionId) {
-                          this.generateAndSaveCv();
-                        } else {
-                          this.messageService.add({
-                            severity: 'success',
-                            summary: 'Success',
-                            detail: 'Your profile has been updated successfully!',
-                          });
-
-                          // Close dialog after 2 seconds
-                          setTimeout(() => {
-                            this.isOpen.set(false);
-                            this.isCompleted.set(false);
-                            this.messages.set([]);
-                            this.sessionId = null;
-                          }, 2000);
-                        }
-                      }
-                    },
-                    error: (error: any) => {
-                     // console.error('Profile update error:', error);
-                      const errorMessage =
-                        error.error?.message ||
-                        (error.error?.errors
-                          ? Object.values(error.error.errors).flat().join(', ')
-                          : '') ||
-                        'Failed to update profile. Please try again.';
-                      this.messageService.add({
-                        severity: 'error',
-                        summary: 'Error',
-                        detail: errorMessage,
-                      });
-                    },
-                  });
-                } else if (hasJobPreferences) {
-                  // Only job preferences to update
-                  this.workerProfileService.updateJobPreferences(jobPreferencesData).subscribe({
+                // After personal info is updated, update education if needed
+                if (hasEducationData) {
+                  this.workerProfileService.updateEducation(educationData).subscribe({
                     next: () => {
-                      // Reload profile after job preferences update
-                      this.workerProfileService.getMyProfile().subscribe({
-                        next: () => {},
-                        error: (reloadError: any) => {
-                          //console.error('Error reloading profile:', reloadError);
-                        },
-                      });
-
-                      // Generate and save CV automatically after profile update
-                      if (this.sessionId) {
-                        this.generateAndSaveCv();
-                      } else {
-                        this.messageService.add({
-                          severity: 'success',
-                          summary: 'Success',
-                          detail: 'Your profile has been updated successfully!',
-                        });
-
-                        // Close dialog after 2 seconds
-                        setTimeout(() => {
-                          this.isOpen.set(false);
-                          this.isCompleted.set(false);
-                          this.messages.set([]);
-                          this.sessionId = null;
-                        }, 2000);
-                      }
+                      // Education updated successfully, continue with profile update
+                      this.continueWithProfileUpdate(
+                        hasProfileData,
+                        profileData,
+                        hasJobPreferences,
+                        jobPreferencesData
+                      );
                     },
                     error: (error: any) => {
-                     // console.error('Job preferences update error:', error);
-                      const errorMessage =
-                        error.error?.message ||
-                        (error.error?.errors
-                          ? Object.values(error.error.errors).flat().join(', ')
-                          : '') ||
-                        'Failed to update profile. Please try again.';
-                      this.messageService.add({
-                        severity: 'error',
-                        summary: 'Error',
-                        detail: errorMessage,
-                      });
+                      console.error('Education update error:', error);
+                      // Continue with profile update even if education update fails
+                      this.continueWithProfileUpdate(
+                        hasProfileData,
+                        profileData,
+                        hasJobPreferences,
+                        jobPreferencesData
+                      );
                     },
                   });
                 } else {
-                  // Only personal info was updated
-                  // Generate and save CV automatically after profile update
-                  if (this.sessionId) {
-                    this.generateAndSaveCv();
-                  } else {
-                    this.messageService.add({
-                      severity: 'success',
-                      summary: 'Success',
-                      detail: 'Your profile has been updated successfully!',
-                    });
-
-                    // Close dialog after 2 seconds
-                    setTimeout(() => {
-                      this.isOpen.set(false);
-                      this.isCompleted.set(false);
-                      this.messages.set([]);
-                      this.sessionId = null;
-                    }, 2000);
-                  }
+                  // No education data, continue with profile update
+                  this.continueWithProfileUpdate(
+                    hasProfileData,
+                    profileData,
+                    hasJobPreferences,
+                    jobPreferencesData
+                  );
                 }
               },
               error: (error: any) => {
-               // console.error('Personal info update error:', error);
+                // console.error('Personal info update error:', error);
                 const errorMessage =
                   error.error?.message ||
                   (error.error?.errors
@@ -951,31 +863,64 @@ export class ChatbotWidgetComponent implements OnInit, OnDestroy {
                 this.workerProfileService.getMyProfile().subscribe({
                   next: () => {},
                   error: (reloadError: any) => {
-                  //  console.error('Error reloading profile:', reloadError);
+                    //  console.error('Error reloading profile:', reloadError);
                   },
                 });
 
-                // Generate and save CV automatically after profile update
-                if (this.sessionId) {
-                  this.generateAndSaveCv();
-                } else {
-                  this.messageService.add({
-                    severity: 'success',
-                    summary: 'Success',
-                    detail: 'Your profile has been updated successfully!',
-                  });
+                // Update education if needed
+                if (hasEducationData) {
+                  this.workerProfileService.updateEducation(educationData).subscribe({
+                    next: () => {
+                      // Generate and save CV automatically after profile update
+                      if (this.sessionId) {
+                        this.generateAndSaveCv();
+                      } else {
+                        this.messageService.add({
+                          severity: 'success',
+                          summary: 'Success',
+                          detail: 'Your profile has been updated successfully!',
+                        });
 
-                  // Close dialog after 2 seconds
-                  setTimeout(() => {
-                    this.isOpen.set(false);
-                    this.isCompleted.set(false);
-                    this.messages.set([]);
-                    this.sessionId = null;
-                  }, 2000);
+                        // Close dialog after 2 seconds
+                        setTimeout(() => {
+                          this.isOpen.set(false);
+                          this.isCompleted.set(false);
+                          this.messages.set([]);
+                          this.sessionId = null;
+                        }, 2000);
+                      }
+                    },
+                    error: (error: any) => {
+                      console.error('Education update error:', error);
+                      // Still show success and generate CV
+                      if (this.sessionId) {
+                        this.generateAndSaveCv();
+                      }
+                    },
+                  });
+                } else {
+                  // Generate and save CV automatically after profile update
+                  if (this.sessionId) {
+                    this.generateAndSaveCv();
+                  } else {
+                    this.messageService.add({
+                      severity: 'success',
+                      summary: 'Success',
+                      detail: 'Your profile has been updated successfully!',
+                    });
+
+                    // Close dialog after 2 seconds
+                    setTimeout(() => {
+                      this.isOpen.set(false);
+                      this.isCompleted.set(false);
+                      this.messages.set([]);
+                      this.sessionId = null;
+                    }, 2000);
+                  }
                 }
               },
               error: (error: any) => {
-               // console.error('Profile update error:', error);
+                // console.error('Profile update error:', error);
                 const errorMessage =
                   error.error?.message ||
                   (error.error?.errors
@@ -1016,6 +961,166 @@ export class ChatbotWidgetComponent implements OnInit, OnDestroy {
     }
   }
 
+  private continueWithProfileUpdate(
+    hasProfileData: boolean,
+    profileData: any,
+    hasJobPreferences: boolean,
+    jobPreferencesData: any
+  ): void {
+    // After personal info is updated, update profile data if needed
+    if (hasProfileData) {
+      this.workerProfileService.updateMyProfile(profileData).subscribe({
+        next: (profileResponse) => {
+          // After profile data is updated, update job preferences if needed
+          if (hasJobPreferences) {
+            this.workerProfileService.updateJobPreferences(jobPreferencesData).subscribe({
+              next: () => {
+                // Reload profile after all updates
+                this.workerProfileService.getMyProfile().subscribe({
+                  next: () => {},
+                  error: (reloadError) => {
+                    // console.error('Error reloading profile:', reloadError);
+                  },
+                });
+
+                // Generate and save CV automatically after profile update
+                if (this.sessionId) {
+                  this.generateAndSaveCv();
+                } else {
+                  this.messageService.add({
+                    severity: 'success',
+                    summary: 'Success',
+                    detail: 'Your profile has been updated successfully!',
+                  });
+
+                  // Close dialog after 2 seconds
+                  setTimeout(() => {
+                    this.isOpen.set(false);
+                    this.isCompleted.set(false);
+                    this.messages.set([]);
+                    this.sessionId = null;
+                  }, 2000);
+                }
+              },
+              error: (error: any) => {
+                // console.error('Job preferences update error:', error);
+                // Still show success for profile update
+                this.messageService.add({
+                  severity: 'success',
+                  summary: 'Success',
+                  detail: 'Your profile has been updated successfully!',
+                });
+              },
+            });
+          } else {
+            // Reload profile again after profile data update
+            this.workerProfileService.getMyProfile().subscribe({
+              next: () => {},
+              error: (reloadError) => {
+                // console.error('Error reloading profile:', reloadError);
+              },
+            });
+
+            // Generate and save CV automatically after profile update
+            if (this.sessionId) {
+              this.generateAndSaveCv();
+            } else {
+              this.messageService.add({
+                severity: 'success',
+                summary: 'Success',
+                detail: 'Your profile has been updated successfully!',
+              });
+
+              // Close dialog after 2 seconds
+              setTimeout(() => {
+                this.isOpen.set(false);
+                this.isCompleted.set(false);
+                this.messages.set([]);
+                this.sessionId = null;
+              }, 2000);
+            }
+          }
+        },
+        error: (error: any) => {
+          // console.error('Profile update error:', error);
+          const errorMessage =
+            error.error?.message ||
+            (error.error?.errors ? Object.values(error.error.errors).flat().join(', ') : '') ||
+            'Failed to update profile. Please try again.';
+          this.messageService.add({
+            severity: 'error',
+            summary: 'Error',
+            detail: errorMessage,
+          });
+        },
+      });
+    } else if (hasJobPreferences) {
+      // Only job preferences to update (no profile data)
+      this.workerProfileService.updateJobPreferences(jobPreferencesData).subscribe({
+        next: () => {
+          // Reload profile after job preferences update
+          this.workerProfileService.getMyProfile().subscribe({
+            next: () => {},
+            error: (reloadError: any) => {
+              // console.error('Error reloading profile:', reloadError);
+            },
+          });
+
+          // Generate and save CV automatically after profile update
+          if (this.sessionId) {
+            this.generateAndSaveCv();
+          } else {
+            this.messageService.add({
+              severity: 'success',
+              summary: 'Success',
+              detail: 'Your profile has been updated successfully!',
+            });
+
+            // Close dialog after 2 seconds
+            setTimeout(() => {
+              this.isOpen.set(false);
+              this.isCompleted.set(false);
+              this.messages.set([]);
+              this.sessionId = null;
+            }, 2000);
+          }
+        },
+        error: (error: any) => {
+          // console.error('Job preferences update error:', error);
+          const errorMessage =
+            error.error?.message ||
+            (error.error?.errors ? Object.values(error.error.errors).flat().join(', ') : '') ||
+            'Failed to update profile. Please try again.';
+          this.messageService.add({
+            severity: 'error',
+            summary: 'Error',
+            detail: errorMessage,
+          });
+        },
+      });
+    } else {
+      // Only personal info was updated (no profile data or job preferences)
+      // Generate and save CV automatically after profile update
+      if (this.sessionId) {
+        this.generateAndSaveCv();
+      } else {
+        this.messageService.add({
+          severity: 'success',
+          summary: 'Success',
+          detail: 'Your profile has been updated successfully!',
+        });
+
+        // Close dialog after 2 seconds
+        setTimeout(() => {
+          this.isOpen.set(false);
+          this.isCompleted.set(false);
+          this.messages.set([]);
+          this.sessionId = null;
+        }, 2000);
+      }
+    }
+  }
+
   private scrollToBottom(): void {
     setTimeout(() => {
       const container = document.querySelector('.messages-container');
@@ -1046,7 +1151,7 @@ export class ChatbotWidgetComponent implements OnInit, OnDestroy {
         this.workerProfileService.getMyProfile().subscribe({
           next: () => {},
           error: (reloadError: any) => {
-           // console.error('Error reloading profile after CV generation:', reloadError);
+            // console.error('Error reloading profile after CV generation:', reloadError);
           },
         });
 
@@ -1067,7 +1172,7 @@ export class ChatbotWidgetComponent implements OnInit, OnDestroy {
         this.isGeneratingCv.set(false);
       },
       error: (error: any) => {
-       // console.error('CV generation error:', error);
+        // console.error('CV generation error:', error);
         // Don't show error to user, just log it - profile was already updated successfully
         this.messageService.add({
           severity: 'success',
@@ -1110,7 +1215,7 @@ export class ChatbotWidgetComponent implements OnInit, OnDestroy {
         this.workerProfileService.getMyProfile().subscribe({
           next: () => {},
           error: (reloadError: any) => {
-          //  console.error('Error reloading profile after CV generation:', reloadError);
+            //  console.error('Error reloading profile after CV generation:', reloadError);
           },
         });
 
@@ -1157,7 +1262,7 @@ export class ChatbotWidgetComponent implements OnInit, OnDestroy {
 
           this.isGeneratingCv.set(false);
         } catch (downloadError: any) {
-         // console.error('PDF download error:', downloadError);
+          // console.error('PDF download error:', downloadError);
           this.messageService.add({
             severity: 'error',
             summary: 'Download Error',
@@ -1206,7 +1311,7 @@ export class ChatbotWidgetComponent implements OnInit, OnDestroy {
           this.focusInput();
         },
         error: (error: any) => {
-        //  console.error('Error deleting chatbot session:', error);
+          //  console.error('Error deleting chatbot session:', error);
           // Even if delete fails, try to start a new session so the user is not blocked
           this.sessionId = null;
           this.isLoading.set(false);
