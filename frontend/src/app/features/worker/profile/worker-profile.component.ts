@@ -156,12 +156,27 @@ export class WorkerProfileComponent implements OnInit, AfterViewInit {
   ]);
 
   workerTypes = computed(() => [
-    { label: this.translateService.instant('worker_profile.worker_type_employee'), value: 'employee' },
-    { label: this.translateService.instant('worker_profile.worker_type_contractor'), value: 'contractor' },
-    { label: this.translateService.instant('worker_profile.worker_type_freelancer'), value: 'freelancer' },
-    { label: this.translateService.instant('worker_profile.worker_type_consultant'), value: 'consultant' },
+    {
+      label: this.translateService.instant('worker_profile.worker_type_employee'),
+      value: 'employee',
+    },
+    {
+      label: this.translateService.instant('worker_profile.worker_type_contractor'),
+      value: 'contractor',
+    },
+    {
+      label: this.translateService.instant('worker_profile.worker_type_freelancer'),
+      value: 'freelancer',
+    },
+    {
+      label: this.translateService.instant('worker_profile.worker_type_consultant'),
+      value: 'consultant',
+    },
     { label: this.translateService.instant('worker_profile.worker_type_intern'), value: 'intern' },
-    { label: this.translateService.instant('worker_profile.worker_type_student'), value: 'student' },
+    {
+      label: this.translateService.instant('worker_profile.worker_type_student'),
+      value: 'student',
+    },
   ]);
 
   educationLevels = [
@@ -252,11 +267,26 @@ export class WorkerProfileComponent implements OnInit, AfterViewInit {
   ];
 
   workTypes = computed(() => [
-    { label: this.translateService.instant('worker_profile.work_type_full_time'), value: 'full_time' },
-    { label: this.translateService.instant('worker_profile.work_type_part_time'), value: 'part_time' },
-    { label: this.translateService.instant('worker_profile.work_type_contract'), value: 'contract' },
-    { label: this.translateService.instant('worker_profile.work_type_freelance'), value: 'freelance' },
-    { label: this.translateService.instant('worker_profile.work_type_internship'), value: 'internship' },
+    {
+      label: this.translateService.instant('worker_profile.work_type_full_time'),
+      value: 'full_time',
+    },
+    {
+      label: this.translateService.instant('worker_profile.work_type_part_time'),
+      value: 'part_time',
+    },
+    {
+      label: this.translateService.instant('worker_profile.work_type_contract'),
+      value: 'contract',
+    },
+    {
+      label: this.translateService.instant('worker_profile.work_type_freelance'),
+      value: 'freelance',
+    },
+    {
+      label: this.translateService.instant('worker_profile.work_type_internship'),
+      value: 'internship',
+    },
     { label: this.translateService.instant('worker_profile.work_type_remote'), value: 'remote' },
   ]);
 
@@ -264,7 +294,10 @@ export class WorkerProfileComponent implements OnInit, AfterViewInit {
     { label: this.translateService.instant('worker_profile.gender_male'), value: 'male' },
     { label: this.translateService.instant('worker_profile.gender_female'), value: 'female' },
     { label: this.translateService.instant('worker_profile.gender_other'), value: 'other' },
-    { label: this.translateService.instant('worker_profile.gender_prefer_not_to_say'), value: 'prefer_not_to_say' },
+    {
+      label: this.translateService.instant('worker_profile.gender_prefer_not_to_say'),
+      value: 'prefer_not_to_say',
+    },
   ]);
 
   driverLicenseOptions = [
@@ -1031,7 +1064,6 @@ export class WorkerProfileComponent implements OnInit, AfterViewInit {
   ];
 
   ngOnInit(): void {
-    console.log('WorkerProfileComponent: Initializing...');
     this.initializeForms();
     this.loadProfessions();
     this.loadCountries();
@@ -1040,7 +1072,6 @@ export class WorkerProfileComponent implements OnInit, AfterViewInit {
 
   // Method to force refresh profile data
   forceRefreshProfile(): void {
-    console.log('WorkerProfileComponent: Force refreshing profile...');
     // Clear any cached data
     this.workerProfileService.profile.set(null);
     // Reload profile
@@ -1127,14 +1158,12 @@ export class WorkerProfileComponent implements OnInit, AfterViewInit {
   }
 
   private loadProfessions(): void {
-    console.log('WorkerProfileComponent: Loading professions...');
     this.professionsLoading.set(true);
     this.enumService.getAllProfessions().subscribe({
       next: (response) => {
         this.professionsLoading.set(false);
         if (response.success && response.data) {
           this.professions = response.data;
-          console.log('Loaded professions:', this.professions.length);
 
           // If profile is already loaded, update profession fields in forms
           if (this.profile() && this.profile()?.profession) {
@@ -1162,7 +1191,7 @@ export class WorkerProfileComponent implements OnInit, AfterViewInit {
       },
       error: (error) => {
         this.professionsLoading.set(false);
-        console.error('Error loading professions:', error);
+       // console.error('Error loading professions:', error);
         // Fallback to empty array
         this.professions = [];
       },
@@ -1170,16 +1199,14 @@ export class WorkerProfileComponent implements OnInit, AfterViewInit {
   }
 
   private loadCountries(): void {
-    console.log('WorkerProfileComponent: Loading countries...');
     this.enumService.getCountries().subscribe({
       next: (response) => {
         if (response.success && response.data) {
           this.countries = response.data;
-          console.log('Loaded countries:', this.countries.length);
         }
       },
       error: (error) => {
-        console.error('Error loading countries:', error);
+        //console.error('Error loading countries:', error);
         // Fallback to empty array
         this.countries = [];
       },
@@ -1209,12 +1236,10 @@ export class WorkerProfileComponent implements OnInit, AfterViewInit {
         // Find the language option that matches the display name
         const languageOption = this.languages.find((option) => option.label === lang);
         const convertedValue = languageOption ? languageOption.value : lang.toLowerCase();
-        console.log(`Converting language: "${lang}" -> "${convertedValue}"`);
         return convertedValue;
       })
       .filter((lang) => lang); // Remove any empty values
 
-    console.log('Language conversion result:', convertedLanguages);
     return convertedLanguages;
   }
 
@@ -1228,26 +1253,19 @@ export class WorkerProfileComponent implements OnInit, AfterViewInit {
     const convertedValue = countryOption
       ? countryOption.value
       : nationality.toLowerCase().replace(/\s+/g, '_');
-    console.log(`Converting nationality: "${nationality}" -> "${convertedValue}"`);
     return convertedValue;
   }
 
   private loadProfile(): void {
-    console.log('WorkerProfileComponent: Loading profile...');
     // Add cache-busting parameter to force fresh data
     const cacheBuster = `?t=${Date.now()}`;
 
     this.workerProfileService.getMyProfile().subscribe({
       next: (response: any) => {
-        console.log('WorkerProfileComponent: Profile loaded:', response);
         if (response.data) {
           // Handle profile photo URL with cache busting
           if (response.data.profile_photo_path && !response.data.profile_photo_url) {
             response.data.profile_photo_url = `http://localhost:8000/storage/${response.data.profile_photo_path}${cacheBuster}`;
-            console.log(
-              'WorkerProfileComponent: Generated profile photo URL:',
-              response.data.profile_photo_url
-            );
           }
 
           this.populateForms(response.data);
@@ -1259,13 +1277,12 @@ export class WorkerProfileComponent implements OnInit, AfterViewInit {
         }
       },
       error: (error: any) => {
-        console.error('WorkerProfileComponent: Error loading profile:', error);
+       // console.error('WorkerProfileComponent: Error loading profile:', error);
 
         // Handle 404 (profile not found) as a normal case for new users
         // The error interceptor wraps errors as { message: string, error: HttpErrorResponse }
         const httpError = error?.error || error;
         if (httpError?.status === 404) {
-          console.log('WorkerProfileComponent: Profile not found - user needs to create profile');
           // Ensure loading state is cleared so the form displays
           this.workerProfileService.isLoading.set(false);
           // Don't show error message for 404 - this is expected for new users
@@ -1336,12 +1353,6 @@ export class WorkerProfileComponent implements OnInit, AfterViewInit {
     });
 
     // Populate personal information form with main profile data
-    console.log('Profile data for personal info:', {
-      country_of_residence: profile.country_of_residence,
-      nationality: profile.nationality,
-      languages: profile.languages,
-    });
-
     const personalInfo = [
       {
         first_name: profile.first_name,
@@ -1390,7 +1401,7 @@ export class WorkerProfileComponent implements OnInit, AfterViewInit {
     const valueOption = this.professions.find(
       (prof) => prof.value.toLowerCase() === professionLabel.toLowerCase()
     );
-    
+
     // If found by value, return the label for display
     if (valueOption) {
       return valueOption.label;
@@ -1744,9 +1755,6 @@ export class WorkerProfileComponent implements OnInit, AfterViewInit {
 
         // Format birth_date properly (timezone-safe)
         let birthDate = null;
-        console.log('Date of birth from form:', personalRecord?.date_of_birth);
-        console.log('Date of birth type:', typeof personalRecord?.date_of_birth);
-        console.log('Is Date instance:', personalRecord?.date_of_birth instanceof Date);
 
         if (personalRecord?.date_of_birth) {
           if (personalRecord.date_of_birth instanceof Date) {
@@ -1759,8 +1767,6 @@ export class WorkerProfileComponent implements OnInit, AfterViewInit {
             birthDate = personalRecord.date_of_birth;
           }
         }
-
-        console.log('Formatted birth_date being sent:', birthDate);
 
         // Filter out empty language values and ensure they're valid
         const languages = (personalRecord?.languages || []).filter(
@@ -1782,11 +1788,6 @@ export class WorkerProfileComponent implements OnInit, AfterViewInit {
           languages: languages,
         };
 
-        console.log('Personal information form data being sent:', formData);
-        console.log('Original languages:', personalRecord?.languages);
-        console.log('Filtered languages:', languages);
-        console.log('Profession being sent:', personalRecord?.profession);
-        console.log('Full personal record:', personalRecord);
         break;
       default:
         return;
@@ -1794,18 +1795,12 @@ export class WorkerProfileComponent implements OnInit, AfterViewInit {
 
     updateMethod.call(this.workerProfileService, formData).subscribe({
       next: (response: any) => {
-        console.log('Save section response (full):', response);
-        console.log('Response success:', response?.success);
-        console.log('Response data:', response?.data);
-        console.log('Section being updated:', section);
-
         // Check if response is successful (either has success=true OR has data object)
         const isSuccess =
           response?.success === true || (response?.data && typeof response.data === 'object');
 
         if (isSuccess) {
           // Update only the relevant section in the profile signal (refresh just the card)
-          console.log('Calling updateSectionInProfile for section:', section);
           this.updateSectionInProfile(section, response);
 
           // Show success toast
@@ -1820,7 +1815,7 @@ export class WorkerProfileComponent implements OnInit, AfterViewInit {
             this.editingSection.set(null);
           }, 100);
         } else {
-          console.warn('API call succeeded but response indicates failure:', response);
+         // console.warn('API call succeeded but response indicates failure:', response);
           this.messageService.add({
             severity: 'warn',
             summary: 'Warning',
@@ -1829,7 +1824,7 @@ export class WorkerProfileComponent implements OnInit, AfterViewInit {
         }
       },
       error: (error: any) => {
-        console.error('Error updating profile:', error);
+       // console.error('Error updating profile:', error);
 
         // Extract the most specific error message available
         let errorMessage = 'Failed to update profile';
@@ -1869,15 +1864,9 @@ export class WorkerProfileComponent implements OnInit, AfterViewInit {
     if (!skill.trim()) return;
 
     const skillToAdd = skill.trim();
-    console.log('Adding skill:', skillToAdd);
 
     this.workerProfileService.addSkill(skillToAdd).subscribe({
       next: (response) => {
-        console.log('Add skill response (full):', response);
-        console.log('Response success:', response?.success);
-        console.log('Response data:', response?.data);
-        console.log('Response message:', response?.message);
-
         // Check if response is successful (handle different response formats)
         const isSuccess = response?.success === true;
 
@@ -1891,11 +1880,10 @@ export class WorkerProfileComponent implements OnInit, AfterViewInit {
           // Update only the skills in the profile signal (refresh just the card)
           this.updateSkillsInProfile(response);
         } else {
-          console.warn('API call succeeded but response indicates failure:', response);
+         // console.warn('API call succeeded but response indicates failure:', response);
 
           // Check if response has any data at all (some APIs return data even without success flag)
           if (response?.data || (response as any)?.skills || (response as any)?.keyskills) {
-            console.log('Response has data, treating as success');
             this.messageService.add({
               severity: 'success',
               summary: 'Success',
@@ -1912,16 +1900,15 @@ export class WorkerProfileComponent implements OnInit, AfterViewInit {
             });
 
             // Fallback to full reload if no data in response
-            console.log('Reloading profile after skill addition (fallback)...');
             this.loadProfile();
           }
         }
       },
       error: (error) => {
-        console.error('Error adding skill:', error);
-        console.error('Error status:', error?.status);
-        console.error('Error message:', error?.message);
-        console.error('Error response:', error?.error);
+       // console.error('Error adding skill:', error);
+       //console.error('Error status:', error?.status);
+       //console.error('Error message:', error?.message);
+       //console.error('Error response:', error?.error);
 
         this.messageService.add({
           severity: 'error',
@@ -1941,15 +1928,9 @@ export class WorkerProfileComponent implements OnInit, AfterViewInit {
 
     // Convert the formatted skill name back to the original enum value
     const originalSkill = this.getOriginalSkillName(skill);
-    console.log('Removing skill:', originalSkill, '(formatted:', skill, ')');
 
     this.workerProfileService.removeSkill(originalSkill).subscribe({
       next: (response) => {
-        console.log('Remove skill response (full):', response);
-        console.log('Response success:', response?.success);
-        console.log('Response data:', response?.data);
-        console.log('Response message:', response?.message);
-
         // Check if response is successful (handle different response formats)
         const isSuccess = response?.success === true;
 
@@ -1963,11 +1944,10 @@ export class WorkerProfileComponent implements OnInit, AfterViewInit {
           // Update only the skills in the profile signal (refresh just the card)
           this.updateSkillsInProfile(response);
         } else {
-          console.warn('API call succeeded but response indicates failure:', response);
+          //console.warn('API call succeeded but response indicates failure:', response);
 
           // Check if response has any data at all (some APIs return data even without success flag)
           if (response?.data || (response as any)?.skills || (response as any)?.keyskills) {
-            console.log('Response has data, treating as success');
             this.messageService.add({
               severity: 'success',
               summary: 'Success',
@@ -1984,16 +1964,15 @@ export class WorkerProfileComponent implements OnInit, AfterViewInit {
             });
 
             // Fallback to full reload if no data in response
-            console.log('Reloading profile after skill removal (fallback)...');
             this.loadProfile();
           }
         }
       },
       error: (error) => {
-        console.error('Error removing skill:', error);
-        console.error('Error status:', error?.status);
-        console.error('Error message:', error?.message);
-        console.error('Error response:', error?.error);
+       //console.error('Error removing skill:', error);
+       //console.error('Error status:', error?.status);
+       //console.error('Error message:', error?.message);
+       //console.error('Error response:', error?.error);
 
         this.messageService.add({
           severity: 'error',
@@ -2026,7 +2005,7 @@ export class WorkerProfileComponent implements OnInit, AfterViewInit {
         }
       },
       error: (error) => {
-        console.error('Error uploading CV:', error);
+       // console.error('Error uploading CV:', error);
         this.messageService.add({
           severity: 'error',
           summary: 'Error',
@@ -2042,7 +2021,6 @@ export class WorkerProfileComponent implements OnInit, AfterViewInit {
   private parseAndFillCVData(cvFile: File): void {
     this.cvParseService.parseCV(cvFile).subscribe({
       next: (parsedData: ParsedCVData) => {
-        console.log('Parsed CV data:', parsedData);
         this.fillFormsFromParsedCV(parsedData);
 
         this.messageService.add({
@@ -2054,7 +2032,7 @@ export class WorkerProfileComponent implements OnInit, AfterViewInit {
         });
       },
       error: (error) => {
-        console.error('Error parsing CV:', error);
+        //console.error('Error parsing CV:', error);
         this.messageService.add({
           severity: 'warn',
           summary: 'CV Uploaded',
@@ -2186,8 +2164,6 @@ export class WorkerProfileComponent implements OnInit, AfterViewInit {
         }
       }
     }
-
-    console.log('Forms filled with parsed CV data');
   }
 
   // Legacy method for p-fileUpload component - now shows confirmation dialog
@@ -2235,8 +2211,6 @@ export class WorkerProfileComponent implements OnInit, AfterViewInit {
       this.workerProfileService.uploadProfilePhoto(file).subscribe({
         next: (response) => {
           if (response.success) {
-            console.log('Photo upload response:', response);
-
             // Update the profile immediately with the new photo data
             // Add cache-busting parameter to force browser to reload image
             const currentProfile = this.workerProfileService.profile();
@@ -2250,11 +2224,6 @@ export class WorkerProfileComponent implements OnInit, AfterViewInit {
                 profile_photo_url: cacheBustedUrl || response.data.profile_photo_url,
               };
               this.workerProfileService.profile.set(updatedProfile);
-
-              console.log('Updated profile with photo:', {
-                path: response.data.profile_photo_path,
-                url: cacheBustedUrl,
-              });
             }
 
             // Update completion percentage
@@ -2268,14 +2237,14 @@ export class WorkerProfileComponent implements OnInit, AfterViewInit {
           }
         },
         error: (error) => {
-          console.error('Error uploading profile photo:', error);
-          console.error('Error details:', {
-            status: error?.status,
-            statusText: error?.statusText,
-            message: error?.error?.message,
-            errors: error?.error?.errors,
-            fullError: error,
-          });
+         // console.error('Error uploading profile photo:', error);
+          // console.error('Error details:', {
+          //   status: error?.status,
+          //   statusText: error?.statusText,
+          //   message: error?.error?.message,
+          //   errors: error?.error?.errors,
+          //   fullError: error,
+          // });
           this.messageService.add({
             severity: 'error',
             summary: 'Error',
@@ -2406,8 +2375,6 @@ export class WorkerProfileComponent implements OnInit, AfterViewInit {
       this.workerProfileService.uploadProfilePhoto(file).subscribe({
         next: (response) => {
           if (response.success) {
-            console.log('Photo upload response:', response);
-
             // Update the profile immediately with the new photo data
             // Add cache-busting parameter to force browser to reload image
             const currentProfile = this.workerProfileService.profile();
@@ -2421,11 +2388,6 @@ export class WorkerProfileComponent implements OnInit, AfterViewInit {
                 profile_photo_url: cacheBustedUrl || response.data.profile_photo_url,
               };
               this.workerProfileService.profile.set(updatedProfile);
-
-              console.log('Updated profile with photo:', {
-                path: response.data.profile_photo_path,
-                url: cacheBustedUrl,
-              });
             }
 
             // Update completion percentage
@@ -2444,14 +2406,14 @@ export class WorkerProfileComponent implements OnInit, AfterViewInit {
           }
         },
         error: (error) => {
-          console.error('Error uploading profile photo:', error);
-          console.error('Error details:', {
-            status: error?.status,
-            statusText: error?.statusText,
-            message: error?.error?.message,
-            errors: error?.error?.errors,
-            fullError: error,
-          });
+        //  console.error('Error uploading profile photo:', error);
+          // console.error('Error details:', {
+          //   status: error?.status,
+          //   statusText: error?.statusText,
+          //   message: error?.error?.message,
+          //   errors: error?.error?.errors,
+          //   fullError: error,
+          // });
 
           // Provide helpful message for permission errors
           let errorMessage = error?.error?.message || 'Failed to upload profile photo';
@@ -2476,15 +2438,15 @@ export class WorkerProfileComponent implements OnInit, AfterViewInit {
   // Handle image loading errors
   onImageError(event: any): void {
     const profile = this.profile();
-    console.warn('Failed to load profile image. URL:', event.target?.src);
-    console.warn('Current profile data:', profile);
-    console.warn('Profile photo path:', profile?.profile_photo_path);
-    console.warn('Profile photo URL:', profile?.profile_photo_url);
+   // console.warn('Failed to load profile image. URL:', event.target?.src);
+   // console.warn('Current profile data:', profile);
+   // console.warn('Profile photo path:', profile?.profile_photo_path);
+   // console.warn('Profile photo URL:', profile?.profile_photo_url);
 
     // Try to generate a new URL from the path
     if (profile?.profile_photo_path && !profile?.profile_photo_url) {
       const newUrl = `http://localhost:8000/storage/${profile.profile_photo_path}?t=${Date.now()}`;
-      console.warn('Attempting to use generated URL:', newUrl);
+      //console.warn('Attempting to use generated URL:', newUrl);
 
       // Update the profile with the new URL
       const updatedProfile = {
@@ -2526,7 +2488,9 @@ export class WorkerProfileComponent implements OnInit, AfterViewInit {
     if (profile.country_of_residence) parts.push(profile.country_of_residence);
     if (profile.nationality) parts.push(getNationalityLabel(profile.nationality));
 
-    return parts.length > 0 ? parts.join(', ') : this.translateService.instant('worker_profile.not_specified');
+    return parts.length > 0
+      ? parts.join(', ')
+      : this.translateService.instant('worker_profile.not_specified');
   }
 
   getNationalityDisplay(): string {
@@ -2539,7 +2503,9 @@ export class WorkerProfileComponent implements OnInit, AfterViewInit {
 
   getCurrentCountryDisplay(): string {
     const profile = this.profile();
-    return profile?.country_of_residence || this.translateService.instant('worker_profile.not_specified');
+    return (
+      profile?.country_of_residence || this.translateService.instant('worker_profile.not_specified')
+    );
   }
 
   getLanguagesDisplay(): string {
@@ -2551,7 +2517,8 @@ export class WorkerProfileComponent implements OnInit, AfterViewInit {
     // Handle object format with proficiency levels - extract only language names
     if (typeof profile.languages === 'object' && !Array.isArray(profile.languages)) {
       const languageEntries = Object.entries(profile.languages);
-      if (languageEntries.length === 0) return this.translateService.instant('worker_profile.not_specified');
+      if (languageEntries.length === 0)
+        return this.translateService.instant('worker_profile.not_specified');
 
       return languageEntries
         .map(
@@ -2660,9 +2627,10 @@ export class WorkerProfileComponent implements OnInit, AfterViewInit {
     }
 
     const years = profile.experience;
-    const yearLabel = years === 1 
-      ? this.translateService.instant('worker_profile.year')
-      : this.translateService.instant('worker_profile.years');
+    const yearLabel =
+      years === 1
+        ? this.translateService.instant('worker_profile.year')
+        : this.translateService.instant('worker_profile.years');
     return `${years} ${yearLabel}`;
   }
 
@@ -2672,7 +2640,9 @@ export class WorkerProfileComponent implements OnInit, AfterViewInit {
 
     const experience = this.getExperienceDisplay();
     const profession = this.getProfessionDisplay();
-    const location = profile.country_of_residence || this.translateService.instant('worker_profile.available_for_remote_work');
+    const location =
+      profile.country_of_residence ||
+      this.translateService.instant('worker_profile.available_for_remote_work');
     const professionalWith = this.translateService.instant('worker_profile.professional_with');
     const inLocation = this.translateService.instant('worker_profile.in_location');
 
@@ -2958,10 +2928,6 @@ export class WorkerProfileComponent implements OnInit, AfterViewInit {
 
   // Update only the relevant section in the profile signal (refresh just the card)
   private updateSectionInProfile(section: string, response: any): void {
-    console.log('Updating section in profile signal:', section);
-    console.log('Current profile before update:', this.profile());
-    console.log('Response data for section update:', response.data);
-
     const currentProfile = this.profile();
     if (currentProfile) {
       let updatedProfile = { ...currentProfile };
@@ -2986,7 +2952,6 @@ export class WorkerProfileComponent implements OnInit, AfterViewInit {
           break;
 
         case 'work-experience':
-          console.log('Updating work experience with data:', response.data.work_experiences);
           updatedProfile = {
             ...currentProfile,
             work_experiences: response.data.work_experiences || currentProfile.work_experiences,
@@ -2995,7 +2960,6 @@ export class WorkerProfileComponent implements OnInit, AfterViewInit {
           break;
 
         case 'education':
-          console.log('Updating education with data:', response.data.education_records);
           updatedProfile = {
             ...currentProfile,
             education_records: response.data.education_records || currentProfile.education_records,
@@ -3023,15 +2987,6 @@ export class WorkerProfileComponent implements OnInit, AfterViewInit {
           break;
 
         case 'personal-information':
-          console.log('Personal information response data:', response.data);
-          console.log('Response country_of_residence:', response.data.country_of_residence);
-          console.log('Current profile before update:', {
-            first_name: currentProfile.first_name,
-            last_name: currentProfile.last_name,
-            country_of_residence: currentProfile.country_of_residence,
-            languages: currentProfile.languages,
-          });
-
           updatedProfile = {
             ...currentProfile,
             first_name: response.data.first_name || currentProfile.first_name,
@@ -3052,22 +3007,13 @@ export class WorkerProfileComponent implements OnInit, AfterViewInit {
                 : currentProfile.has_driver_license,
             languages: response.data.languages || currentProfile.languages,
           };
-
-          console.log('Updated profile after merge:', {
-            first_name: updatedProfile.first_name,
-            last_name: updatedProfile.last_name,
-            country_of_residence: updatedProfile.country_of_residence,
-            languages: updatedProfile.languages,
-          });
           break;
 
         default:
-          console.warn('Unknown section for update:', section);
+          // console.warn('Unknown section for update:', section);
           this.loadProfile(); // Fallback to full reload
           return;
       }
-
-      console.log('Updated profile:', updatedProfile);
 
       // Update the profile signal
       this.workerProfileService.profile.set(updatedProfile);
@@ -3075,22 +3021,17 @@ export class WorkerProfileComponent implements OnInit, AfterViewInit {
       // Update completion percentage
       this.safeUpdateProfileCompletionPercentage();
 
-      console.log('Section updated in profile signal:', section);
-      console.log('Profile after update:', this.profile());
-
       // Force change detection to ensure UI updates
       this.cdr.markForCheck();
       this.cdr.detectChanges();
     } else {
-      console.warn('No current profile found, falling back to full reload');
+      // console.warn('No current profile found, falling back to full reload');
       this.loadProfile();
     }
   }
 
   // Update only the skills in the profile signal (refresh just the card)
   private updateSkillsInProfile(response: any): void {
-    console.log('Updating skills in profile signal...');
-
     const currentProfile = this.profile();
     if (currentProfile) {
       // Extract skills from response (handle different response formats)
@@ -3100,8 +3041,6 @@ export class WorkerProfileComponent implements OnInit, AfterViewInit {
         (response as any)?.skills ||
         (response as any)?.keyskills ||
         [];
-
-      console.log('New skills from response:', newSkills);
 
       // Update only the skills fields in the profile
       const updatedProfile = {
@@ -3116,12 +3055,10 @@ export class WorkerProfileComponent implements OnInit, AfterViewInit {
       // Update completion percentage
       this.safeUpdateProfileCompletionPercentage();
 
-      console.log('Skills updated in profile signal:', newSkills);
-
       // Force change detection to ensure UI updates
       this.refreshSkillsDisplay();
     } else {
-      console.warn('No current profile found, falling back to full reload');
+      // console.warn('No current profile found, falling back to full reload');
       this.loadProfile();
     }
   }
@@ -3270,7 +3207,9 @@ export class WorkerProfileComponent implements OnInit, AfterViewInit {
     if (profile.course) parts.push(profile.course);
     if (profile.specialization) parts.push(profile.specialization);
 
-    return parts.length > 0 ? parts.join(' in ') : this.translateService.instant('worker_profile.not_specified');
+    return parts.length > 0
+      ? parts.join(' in ')
+      : this.translateService.instant('worker_profile.not_specified');
   }
 
   getProfessionDisplay(): string {
@@ -3630,7 +3569,6 @@ export class WorkerProfileComponent implements OnInit, AfterViewInit {
   // Dialog event handlers
   onDialogShow(): void {
     // Dialog is shown, ensure form state is properly initialized
-    console.log('Dialog shown for section:', this.editingSection());
   }
 
   closeDialog(): void {
@@ -3689,7 +3627,7 @@ export class WorkerProfileComponent implements OnInit, AfterViewInit {
         detail: 'Your CV download has started',
       });
     } catch (error) {
-      console.error('Error downloading CV:', error);
+      // console.error('Error downloading CV:', error);
       this.messageService.add({
         severity: 'error',
         summary: 'Error',

@@ -86,8 +86,6 @@ export class CompanyProfileComponent implements OnInit, OnDestroy {
   companySizes = signal<Array<{ label: string; value: CompanySize }>>([]);
 
   ngOnInit(): void {
-    console.log('CompanyProfileComponent: ngOnInit called');
-    
     // Initialize industries with translations
     this.industries.set([
       { label: this.translateService.instant('company_profile.industries.information_technology'), value: 'information_technology' },
@@ -125,7 +123,6 @@ export class CompanyProfileComponent implements OnInit, OnDestroy {
   }
 
   private initializeForm(): void {
-    console.log('CompanyProfileComponent: Initializing form');
     this.companyForm = this.fb.group({
       id: [null],
       name: ['', [Validators.required, Validators.minLength(2)]],
@@ -144,21 +141,17 @@ export class CompanyProfileComponent implements OnInit, OnDestroy {
       size: [CompanySize.SMALL],
       logo_url: ['']
     });
-    console.log('CompanyProfileComponent: Form initialized', this.companyForm);
   }
 
   private async loadCompanyProfile(): Promise<void> {
     try {
-      console.log('CompanyProfileComponent: Loading company profile');
       this.isLoading.set(true);
       
       // Load company profile data
       const companyResponse = await this.companyService.getMyCompany().toPromise();
-      console.log('CompanyProfileComponent: Company API response', companyResponse);
       
       if (companyResponse?.data) {
         const company = companyResponse.data;
-        console.log('CompanyProfileComponent: Company data loaded', company);
         
         // Update form with company data
         this.companyForm.patchValue({
@@ -193,7 +186,6 @@ export class CompanyProfileComponent implements OnInit, OnDestroy {
           };
         }
       } else {
-        console.log('CompanyProfileComponent: No company data found, using defaults');
         // Set default values if no company profile exists
         this.companyForm.patchValue({
           name: '',
@@ -210,16 +202,15 @@ export class CompanyProfileComponent implements OnInit, OnDestroy {
           const statsResponse = await this.companyService.getCompanyStatistics().toPromise();
           if (statsResponse?.success) {
             this.companyStats = statsResponse.data;
-            console.log('CompanyProfileComponent: Additional statistics loaded', this.companyStats);
           }
         } catch (statsError) {
-          console.warn('CompanyProfileComponent: Could not load additional statistics', statsError);
+         // console.warn('CompanyProfileComponent: Could not load additional statistics', statsError);
           // Statistics are optional, so we don't show error to user
         }
       }
 
     } catch (error) {
-      console.error('Error loading company profile:', error);
+     // console.error('Error loading company profile:', error);
       this.messageService.add({
         severity: 'error',
         summary: this.translateService.instant('common.error'),
@@ -275,9 +266,7 @@ export class CompanyProfileComponent implements OnInit, OnDestroy {
     });
 
     ref.onClose.subscribe((result: any) => {
-      console.log('CompanyProfileComponent: Identity dialog closed with result:', result);
       if (result?.success && result?.data) {
-        console.log('CompanyProfileComponent: Updating form directly with response data:', result.data);
         this.updateFormWithResponseData(result.data);
       }
     });
@@ -293,7 +282,6 @@ export class CompanyProfileComponent implements OnInit, OnDestroy {
 
     ref.onClose.subscribe((result: any) => {
       if (result?.success && result?.data) {
-        console.log('CompanyProfileComponent: Updating form directly with response data:', result.data);
         this.updateFormWithResponseData(result.data);
       }
     });
@@ -309,7 +297,6 @@ export class CompanyProfileComponent implements OnInit, OnDestroy {
 
     ref.onClose.subscribe((result: any) => {
       if (result?.success && result?.data) {
-        console.log('CompanyProfileComponent: Updating form directly with response data:', result.data);
         this.updateFormWithResponseData(result.data);
       }
     });
@@ -325,7 +312,6 @@ export class CompanyProfileComponent implements OnInit, OnDestroy {
 
     ref.onClose.subscribe((result: any) => {
       if (result?.success && result?.data) {
-        console.log('CompanyProfileComponent: Updating form directly with response data:', result.data);
         this.updateFormWithResponseData(result.data);
       }
     });
@@ -341,9 +327,6 @@ export class CompanyProfileComponent implements OnInit, OnDestroy {
    * This provides immediate UI updates without full page reload
    */
   private updateFormWithResponseData(responseData: any): void {
-    console.log('CompanyProfileComponent: Updating form with response data:', responseData);
-    console.log('CompanyProfileComponent: Current form values before update:', this.companyForm.value);
-    
     // API now returns enum values directly (e.g., 'corporate', 'startup', etc.)
     // No conversion needed!
     const updateData = {
@@ -365,12 +348,7 @@ export class CompanyProfileComponent implements OnInit, OnDestroy {
       logo_url: responseData.logo_url || this.companyForm.get('logo_url')?.value
     };
     
-    console.log('CompanyProfileComponent: Data to update form with:', updateData);
-    
     this.companyForm.patchValue(updateData);
-    
-    console.log('CompanyProfileComponent: Form values after update:', this.companyForm.value);
-    console.log('CompanyProfileComponent: Form updated successfully');
     
     // Force change detection to ensure UI updates
     this.cdr.detectChanges();
@@ -388,7 +366,6 @@ export class CompanyProfileComponent implements OnInit, OnDestroy {
 
     try {
       this.isSaving.set(true);
-      console.log('CompanyProfileComponent: Saving profile data');
       
       const formData = { ...this.companyForm.value };
       
@@ -398,10 +375,7 @@ export class CompanyProfileComponent implements OnInit, OnDestroy {
         delete formData.type;
       }
       
-      console.log('CompanyProfileComponent: Form data to save', formData);
-      
       const response = await this.companyService.updateMyCompany(formData).toPromise();
-      console.log('CompanyProfileComponent: Save response', response);
       
       if (response?.data || response?.success) {
         this.messageService.add({
@@ -420,7 +394,7 @@ export class CompanyProfileComponent implements OnInit, OnDestroy {
       }
 
     } catch (error) {
-      console.error('Error updating company profile:', error);
+     // console.error('Error updating company profile:', error);
       this.messageService.add({
         severity: 'error',
         summary: this.translateService.instant('common.error'),
@@ -471,8 +445,6 @@ export class CompanyProfileComponent implements OnInit, OnDestroy {
     this.companyService.uploadLogo(this.selectedLogoFile).subscribe({
       next: (response) => {
         if (response.success) {
-          console.log('Logo upload response:', response);
-          
           // Update the form with the new logo URL
           if (response.data?.logo_url) {
             // Add cache-busting parameter to force browser to reload image
@@ -490,12 +462,10 @@ export class CompanyProfileComponent implements OnInit, OnDestroy {
           
           this.isEditingLogo.set(false);
           this.selectedLogoFile = null;
-          
-          console.log('CompanyProfileComponent: Logo updated directly in form');
         }
       },
       error: (error) => {
-        console.error('Error uploading logo:', error);
+       // console.error('Error uploading logo:', error);
         this.messageService.add({
           severity: 'error',
           summary: 'Error',

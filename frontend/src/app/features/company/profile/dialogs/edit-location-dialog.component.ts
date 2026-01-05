@@ -734,7 +734,7 @@ export class EditLocationDialogComponent implements OnInit {
           });
           this.ref.close({ success: true, data: response.data });
         } else {
-          console.error('EditLocationDialog: No data in response:', response);
+          //console.error('EditLocationDialog: No data in response:', response);
           this.messageService.add({ 
             severity: 'error', 
             summary: this.translateService.instant('common.error'), 

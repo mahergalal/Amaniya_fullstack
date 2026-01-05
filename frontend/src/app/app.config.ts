@@ -20,13 +20,12 @@ import { timeoutInterceptor } from './core/interceptors/timeout.interceptor';
 import { TranslationService } from './core/services/translation.service';
 import { environment } from '../environments/environment';
 import { EN_TRANSLATIONS, AR_TRANSLATIONS } from './core/i18n';
+import { disableConsoleInProduction } from './core/utils/logger.util';
 
 // Initialize translations with TypeScript files (no HTTP loading!)
 export function initializeApp(translateService: TranslateService): () => void {
   return () => {
     const platformId = inject(PLATFORM_ID);
-    
-    console.log('[AppConfig] 🚀 Initializing translations from TypeScript files');
 
     // Add supported languages
     translateService.addLangs(['en', 'ar']);
@@ -34,7 +33,6 @@ export function initializeApp(translateService: TranslateService): () => void {
     // Set translations directly from TypeScript files
     translateService.setTranslation('en', EN_TRANSLATIONS);
     translateService.setTranslation('ar', AR_TRANSLATIONS);
-    console.log('[AppConfig] ✅ Translations set for EN and AR');
 
     // Set default language
     translateService.setDefaultLang(environment.defaultLanguage);
@@ -50,11 +48,11 @@ export function initializeApp(translateService: TranslateService): () => void {
 
     // Use the initial language (instant, no HTTP request!)
     translateService.use(initialLang);
-
-    console.log('[AppConfig] ✅ Language set to:', initialLang);
-    console.log('[AppConfig] ✅ Test translation:', translateService.instant('common.home'));
   };
 }
+
+// Disable console in production
+disableConsoleInProduction();
 
 export const appConfig: ApplicationConfig = {
   providers: [
@@ -68,7 +66,7 @@ export const appConfig: ApplicationConfig = {
     MessageService,
     // Provide TranslateService (no HTTP loader needed - using TypeScript files!)
     provideTranslateService({
-      defaultLanguage: environment.defaultLanguage,
+      fallbackLang: environment.defaultLanguage,
     }),
     // Initialize translations with TypeScript files before app starts
     {

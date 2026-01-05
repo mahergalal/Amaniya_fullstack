@@ -25,14 +25,6 @@ export class SubscriptionPermissionService {
     // For company admins, the company_id on the user might be wrong
     // Try to get it from the company relationship or make an API call
     let companyId = user?.company?.id || user?.company_id;
-    
-    console.log('SubscriptionPermissionService.getCompanyId:', { 
-      userId: user?.id, 
-      companyId, 
-      userCompany: user?.company,
-      userCompanyId: user?.company_id,
-      role: user?.role
-    });
 
     // If we have a cached company ID, use it
     if (this.cachedCompanyId) {
@@ -63,16 +55,14 @@ export class SubscriptionPermissionService {
         map(response => {
           if (response.success && response.data?.id) {
             this.cachedCompanyId = response.data.id;
-            console.log('Fetched company ID from API:', this.cachedCompanyId, 'User had company_id:', user?.company_id);
             return this.cachedCompanyId;
           }
           // Fallback to user's company_id
           const fallbackId = user?.company?.id || user?.company_id;
-          console.log('Using fallback company ID:', fallbackId);
           return fallbackId;
         }),
         catchError((error) => {
-          console.error('Error fetching company from API, using user company_id:', error);
+       //   console.error('Error fetching company from API, using user company_id:', error);
           // If API call fails, use the company_id from user object
           const fallbackId = user?.company?.id || user?.company_id;
           return of(fallbackId);
@@ -131,19 +121,16 @@ export class SubscriptionPermissionService {
    * Check if company can view a specific worker profile
    */
   canViewWorkerProfile(workerId: number): Observable<boolean> {
-    console.log('canViewWorkerProfile called with workerId:', workerId);
-    
     return this.getCompanyIdWithFallback().pipe(
       switchMap(companyId => {
-        console.log('canViewWorkerProfile - companyId:', companyId);
         if (!companyId) {
-          console.warn('No company ID found, returning false');
+        //  console.warn('No company ID found, returning false');
           return of(false);
         }
 
         return this.subscriptionService.canCompanyViewWorkerProfile(companyId, workerId).pipe(
           catchError((error) => {
-            console.error('canViewWorkerProfile error:', error);
+           // console.error('canViewWorkerProfile error:', error);
             return of(false);
           })
         );

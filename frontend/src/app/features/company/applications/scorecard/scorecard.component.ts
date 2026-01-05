@@ -391,7 +391,7 @@ export class ScorecardComponent implements OnInit {
       error: (error) => {
         // Score doesn't exist yet, that's okay
         if (error.status !== 404) {
-          console.error('Error loading score:', error);
+         // console.error('Error loading score:', error);
         }
         this.isLoading.set(false);
       }
@@ -413,7 +413,7 @@ export class ScorecardComponent implements OnInit {
         });
       },
       error: (error) => {
-        console.error('Error generating score:', error);
+       // console.error('Error generating score:', error);
         this.isGenerating.set(false);
         this.messageService.add({
           severity: 'error',

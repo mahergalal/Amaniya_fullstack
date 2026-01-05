@@ -157,7 +157,7 @@ export class LanguageService {
 
     // Navigate to new route with language prefix
     this.router.navigateByUrl(newRoute).catch((error) => {
-      console.error('Failed to update route with language:', error);
+     // console.error('Failed to update route with language:', error);
     });
   }
 

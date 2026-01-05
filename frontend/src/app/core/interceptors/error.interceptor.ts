@@ -110,7 +110,6 @@ export const errorInterceptor: HttpInterceptorFn = (req, next) => {
               
               if (shouldRetry) {
                 const retryDelay = 1000; // 1 second delay
-                console.log(`ErrorInterceptor: 401 within ${SHORT_GRACE_PERIOD}ms of login - retrying once after ${retryDelay}ms`);
                 
                 // Retry the request once
                 return timer(retryDelay).pipe(
@@ -131,7 +130,7 @@ export const errorInterceptor: HttpInterceptorFn = (req, next) => {
               // If we have multiple consecutive 401s, clear auth immediately without validation
               // This handles persistent session expiry issues
               if (consecutive401Count >= MAX_CONSECUTIVE_401) {
-                console.warn(`ErrorInterceptor: ${consecutive401Count} consecutive 401s detected - clearing auth immediately`);
+                // console.warn(`ErrorInterceptor: ${consecutive401Count} consecutive 401s detected - clearing auth immediately`);
                 const isAuthenticated = authService.isAuthenticated();
                 
                 if (isAuthenticated) {
@@ -165,26 +164,21 @@ export const errorInterceptor: HttpInterceptorFn = (req, next) => {
                 // First 401 or enough time has passed - validate session
                 isProcessing401 = true;
                 
-                console.log(`ErrorInterceptor: 401 Unauthorized detected (${consecutive401Count}/${MAX_CONSECUTIVE_401}) - validating session`);
-                
                 // Only clear auth if user appears to be authenticated in frontend
                 const isAuthenticated = authService.isAuthenticated();
                 
                 if (isAuthenticated) {
                   // User appears authenticated in frontend but backend says otherwise
                   // Validate session by checking /auth/me before clearing auth
-                  console.log('ErrorInterceptor: User authenticated in frontend - validating session with backend');
-                  
                   authService.getCurrentUser().subscribe({
                     next: (response: any) => {
                       // If /auth/me succeeds, session is valid - reset counter
-                      console.warn('ErrorInterceptor: Session validation succeeded - session is valid. Resetting 401 counter.');
+                      // console.warn('ErrorInterceptor: Session validation succeeded - session is valid. Resetting 401 counter.');
                       consecutive401Count = 0;
                       isProcessing401 = false;
                     },
                     error: (validationError: any) => {
                       // If /auth/me also fails, session is definitely expired
-                      console.log('ErrorInterceptor: Session validation failed - session expired. Clearing auth.');
                       authService.clearAuth();
                       
                       // Clear all auth-related localStorage items
@@ -212,14 +206,13 @@ export const errorInterceptor: HttpInterceptorFn = (req, next) => {
                   });
                 } else {
                   // User is not authenticated in frontend - 401 is expected
-                  console.warn('ErrorInterceptor: 401 received but user is not authenticated in frontend - skipping');
+                  // console.warn('ErrorInterceptor: 401 received but user is not authenticated in frontend - skipping');
                   consecutive401Count = 0;
                   isProcessing401 = false;
                 }
               } else {
                 // Already processing or too soon after last 401
                 // But if we're accumulating 401s, we'll clear on next one
-                console.log(`ErrorInterceptor: 401 detected (${consecutive401Count}/${MAX_CONSECUTIVE_401}) - ${isProcessing401 ? 'processing' : 'debouncing'}`);
               }
               
               errorMessage = 'Session expired. Please login again.';
@@ -246,7 +239,7 @@ export const errorInterceptor: HttpInterceptorFn = (req, next) => {
 
         // Don't log health check failures - they're expected when server is down
         if (!isHealthCheckRequest) {
-          console.error('HTTP Error:', errorMessage, error);
+          // console.error('HTTP Error:', errorMessage, error);
         }
         return throwError(() => ({ message: errorMessage, error }));
       })

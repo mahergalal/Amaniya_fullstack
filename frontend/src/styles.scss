@@ -32,17 +32,8 @@ body {
   padding: 0;
 }
 
-/* Font loading fallback */
-@font-face {
-  font-family: 'Inter';
-  font-display: swap;
-  src: local('Inter'), local('Inter-Regular');
-}
-
-/* Suppress font loading errors */
-* {
-  font-display: swap;
-}
+/* Font loading fallback - using Google Fonts, no local font files needed */
+/* Inter font is loaded from Google Fonts via index.html */
 
 /* Theme transition classes */
 .light-theme {

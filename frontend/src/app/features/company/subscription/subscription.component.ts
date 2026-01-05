@@ -56,7 +56,7 @@ export class SubscriptionComponent implements OnInit {
         this.selectedPlan.set(highestPriorityPlan);
       }
     } catch (error) {
-      console.error('Failed to load subscription data:', error);
+    //  console.error('Failed to load subscription data:', error);
     } finally {
       this.isLoading.set(false);
     }
@@ -72,7 +72,7 @@ export class SubscriptionComponent implements OnInit {
       const response = await this.subscriptionService.getCompanyUsageStats(user.company.id).toPromise();
       return response?.data || null;
     } catch (error) {
-      console.error('Failed to load usage stats:', error);
+     // console.error('Failed to load usage stats:', error);
       return null;
     }
   }

@@ -127,7 +127,6 @@ export class LoginComponent {
     this.authService.login({ identifier, password }).subscribe({
       next: (response) => {
         // Navigation is handled by authService
-        console.log('Login successful:', response);
       },
       error: (error) => {
         // The error comes from the interceptor as { message: string, error: HttpErrorResponse }

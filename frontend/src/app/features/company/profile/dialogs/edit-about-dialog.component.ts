@@ -492,7 +492,7 @@ export class EditAboutDialogComponent implements OnInit {
           });
           this.ref.close({ success: true, data: response.data });
         } else {
-          console.error('EditAboutDialog: No data in response:', response);
+         // console.error('EditAboutDialog: No data in response:', response);
           this.messageService.add({ 
             severity: 'error', 
             summary: this.translateService.instant('common.error'), 

@@ -83,7 +83,6 @@ export class CompanyDetailComponent implements OnInit {
     this.isLoadingCompany.set(true);
     this.companyService.getCompany(id).subscribe({
       next: (response: any) => {
-        console.log('Company Detail API Response:', response);
         if (response && response.data) {
           const companyData = response.data;
           this.company.set(companyData);
@@ -94,7 +93,7 @@ export class CompanyDetailComponent implements OnInit {
         this.isLoadingCompany.set(false);
       },
       error: (error) => {
-        console.error('Error loading company details:', error);
+       // console.error('Error loading company details:', error);
         this.isLoadingCompany.set(false);
         this.messageService.add({
           severity: 'error',
@@ -186,7 +185,6 @@ export class CompanyDetailComponent implements OnInit {
 
     this.companyService.getCompanyJobs(companyId, params).subscribe({
       next: (response: any) => {
-        console.log('Company Jobs API Response:', response);
         if (response && response.data) {
           // Handle nested data structure from API
           const jobsData = response.data.data || response.data;
@@ -206,7 +204,7 @@ export class CompanyDetailComponent implements OnInit {
         this.isLoadingJobs.set(false);
       },
       error: (error) => {
-        console.error('Error loading company jobs:', error);
+        //console.error('Error loading company jobs:', error);
         this.isLoadingJobs.set(false);
       }
     });

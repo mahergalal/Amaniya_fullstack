@@ -552,7 +552,7 @@ export class EditContactDialogComponent implements OnInit {
           });
           this.ref.close({ success: true, data: response.data });
         } else {
-          console.error('EditContactDialog: No data in response:', response);
+         // console.error('EditContactDialog: No data in response:', response);
           this.messageService.add({ 
             severity: 'error', 
             summary: this.translateService.instant('common.error'), 

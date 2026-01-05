@@ -511,7 +511,7 @@ export class ChatbotWidgetComponent implements OnInit, OnDestroy {
         this.updateAuthStatus();
       }, 1000);
     } catch (error) {
-      console.error('Error initializing chatbot widget:', error);
+      //console.error('Error initializing chatbot widget:', error);
       this.isAuthenticated.set(false);
       this.isWorker.set(false);
     }
@@ -528,22 +528,11 @@ export class ChatbotWidgetComponent implements OnInit, OnDestroy {
         const user = this.authService.currentUser();
         const isWorkerUser = user?.role === 'worker';
         this.isWorker.set(isWorkerUser);
-
-        // Debug logging
-        if (!environment.production) {
-          if (wasAuthenticated !== authenticated || this.isWorker() !== isWorkerUser) {
-            console.log('ChatbotWidget: Auth status updated', {
-              authenticated,
-              isWorker: isWorkerUser,
-              userRole: user?.role,
-            });
-          }
-        }
       } else {
         this.isWorker.set(false);
       }
     } catch (error) {
-      console.error('Error updating auth status:', error);
+    //  console.error('Error updating auth status:', error);
       this.isAuthenticated.set(false);
       this.isWorker.set(false);
     }
@@ -774,11 +763,9 @@ export class ChatbotWidgetComponent implements OnInit, OnDestroy {
               next: (response) => {
                 // Reload profile to update the signal and ensure UI reflects changes
                 this.workerProfileService.getMyProfile().subscribe({
-                  next: () => {
-                    console.log('Profile reloaded after personal info update');
-                  },
+                  next: () => {},
                   error: (reloadError) => {
-                    console.error('Error reloading profile:', reloadError);
+                    //console.error('Error reloading profile:', reloadError);
                   },
                 });
 
@@ -794,11 +781,9 @@ export class ChatbotWidgetComponent implements OnInit, OnDestroy {
                             next: () => {
                               // Reload profile after all updates
                               this.workerProfileService.getMyProfile().subscribe({
-                                next: () => {
-                                  console.log('Profile reloaded after all updates');
-                                },
+                                next: () => {},
                                 error: (reloadError) => {
-                                  console.error('Error reloading profile:', reloadError);
+                                 // console.error('Error reloading profile:', reloadError);
                                 },
                               });
 
@@ -822,7 +807,7 @@ export class ChatbotWidgetComponent implements OnInit, OnDestroy {
                               }
                             },
                             error: (error: any) => {
-                              console.error('Job preferences update error:', error);
+                              //error('Job preferences update error:', error);
                               // Still show success for profile update
                               this.messageService.add({
                                 severity: 'success',
@@ -834,11 +819,9 @@ export class ChatbotWidgetComponent implements OnInit, OnDestroy {
                       } else {
                         // Reload profile again after profile data update
                         this.workerProfileService.getMyProfile().subscribe({
-                          next: () => {
-                            console.log('Profile reloaded after profile data update');
-                          },
+                          next: () => {},
                           error: (reloadError) => {
-                            console.error('Error reloading profile:', reloadError);
+                            //console.error('Error reloading profile:', reloadError);
                           },
                         });
 
@@ -863,7 +846,7 @@ export class ChatbotWidgetComponent implements OnInit, OnDestroy {
                       }
                     },
                     error: (error: any) => {
-                      console.error('Profile update error:', error);
+                     // console.error('Profile update error:', error);
                       const errorMessage =
                         error.error?.message ||
                         (error.error?.errors
@@ -883,11 +866,9 @@ export class ChatbotWidgetComponent implements OnInit, OnDestroy {
                     next: () => {
                       // Reload profile after job preferences update
                       this.workerProfileService.getMyProfile().subscribe({
-                        next: () => {
-                          console.log('Profile reloaded after job preferences update');
-                        },
-                        error: (reloadError) => {
-                          console.error('Error reloading profile:', reloadError);
+                        next: () => {},
+                        error: (reloadError: any) => {
+                          //console.error('Error reloading profile:', reloadError);
                         },
                       });
 
@@ -911,7 +892,7 @@ export class ChatbotWidgetComponent implements OnInit, OnDestroy {
                       }
                     },
                     error: (error: any) => {
-                      console.error('Job preferences update error:', error);
+                     // console.error('Job preferences update error:', error);
                       const errorMessage =
                         error.error?.message ||
                         (error.error?.errors
@@ -948,7 +929,7 @@ export class ChatbotWidgetComponent implements OnInit, OnDestroy {
                 }
               },
               error: (error: any) => {
-                console.error('Personal info update error:', error);
+               // console.error('Personal info update error:', error);
                 const errorMessage =
                   error.error?.message ||
                   (error.error?.errors
@@ -965,14 +946,12 @@ export class ChatbotWidgetComponent implements OnInit, OnDestroy {
           } else if (hasProfileData) {
             // Only profile data (experience, education) - no personal info
             this.workerProfileService.updateMyProfile(profileData).subscribe({
-              next: (response) => {
+              next: (response: any) => {
                 // Reload profile to update the signal and ensure UI reflects changes
                 this.workerProfileService.getMyProfile().subscribe({
-                  next: () => {
-                    console.log('Profile reloaded after profile data update');
-                  },
-                  error: (reloadError) => {
-                    console.error('Error reloading profile:', reloadError);
+                  next: () => {},
+                  error: (reloadError: any) => {
+                  //  console.error('Error reloading profile:', reloadError);
                   },
                 });
 
@@ -996,7 +975,7 @@ export class ChatbotWidgetComponent implements OnInit, OnDestroy {
                 }
               },
               error: (error: any) => {
-                console.error('Profile update error:', error);
+               // console.error('Profile update error:', error);
                 const errorMessage =
                   error.error?.message ||
                   (error.error?.errors
@@ -1020,7 +999,7 @@ export class ChatbotWidgetComponent implements OnInit, OnDestroy {
           }
         },
         error: (error: any) => {
-          console.error('Error loading profile:', error);
+          //console.error('Error loading profile:', error);
           this.messageService.add({
             severity: 'error',
             summary: 'Error',
@@ -1061,15 +1040,13 @@ export class ChatbotWidgetComponent implements OnInit, OnDestroy {
 
     this.isGeneratingCv.set(true);
     this.chatbotService.generatePdfCv(this.sessionId).subscribe({
-      next: async (response) => {
+      next: async (response: any) => {
         // CV is automatically saved to profile in backend
         // Reload profile to get updated CV info
         this.workerProfileService.getMyProfile().subscribe({
-          next: () => {
-            console.log('Profile reloaded after CV generation');
-          },
-          error: (reloadError) => {
-            console.error('Error reloading profile after CV generation:', reloadError);
+          next: () => {},
+          error: (reloadError: any) => {
+           // console.error('Error reloading profile after CV generation:', reloadError);
           },
         });
 
@@ -1090,7 +1067,7 @@ export class ChatbotWidgetComponent implements OnInit, OnDestroy {
         this.isGeneratingCv.set(false);
       },
       error: (error: any) => {
-        console.error('CV generation error:', error);
+       // console.error('CV generation error:', error);
         // Don't show error to user, just log it - profile was already updated successfully
         this.messageService.add({
           severity: 'success',
@@ -1127,15 +1104,13 @@ export class ChatbotWidgetComponent implements OnInit, OnDestroy {
 
     this.isGeneratingCv.set(true);
     this.chatbotService.generatePdfCv(this.sessionId).subscribe({
-      next: async (response) => {
+      next: async (response: any) => {
         // CV is automatically saved to profile in backend
         // Reload profile to get updated CV info
         this.workerProfileService.getMyProfile().subscribe({
-          next: () => {
-            console.log('Profile reloaded after CV generation');
-          },
-          error: (reloadError) => {
-            console.error('Error reloading profile after CV generation:', reloadError);
+          next: () => {},
+          error: (reloadError: any) => {
+          //  console.error('Error reloading profile after CV generation:', reloadError);
           },
         });
 
@@ -1182,7 +1157,7 @@ export class ChatbotWidgetComponent implements OnInit, OnDestroy {
 
           this.isGeneratingCv.set(false);
         } catch (downloadError: any) {
-          console.error('PDF download error:', downloadError);
+         // console.error('PDF download error:', downloadError);
           this.messageService.add({
             severity: 'error',
             summary: 'Download Error',
@@ -1192,7 +1167,7 @@ export class ChatbotWidgetComponent implements OnInit, OnDestroy {
         }
       },
       error: (error: any) => {
-        console.error('CV generation error:', error);
+        //console.error('CV generation error:', error);
         const errorMessage = error.error?.message || 'Failed to generate CV. Please try again.';
         this.messageService.add({
           severity: 'error',
@@ -1231,7 +1206,7 @@ export class ChatbotWidgetComponent implements OnInit, OnDestroy {
           this.focusInput();
         },
         error: (error: any) => {
-          console.error('Error deleting chatbot session:', error);
+        //  console.error('Error deleting chatbot session:', error);
           // Even if delete fails, try to start a new session so the user is not blocked
           this.sessionId = null;
           this.isLoading.set(false);

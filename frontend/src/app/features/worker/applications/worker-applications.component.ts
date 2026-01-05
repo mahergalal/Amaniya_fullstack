@@ -89,7 +89,7 @@ export class WorkerApplicationsComponent implements OnInit {
         this.isLoading = false;
       },
       error: (error) => {
-        console.error('Error loading applications:', error);
+       // console.error('Error loading applications:', error);
         this.isLoading = false;
       }
     });
@@ -407,9 +407,6 @@ export class WorkerApplicationsComponent implements OnInit {
         
         this.totalApplications--;
         
-        // Show success message (you can add a toast/notification service)
-        console.log('Application withdrawn successfully');
-        
         this.withdrawingId = null;
         this.applicationToWithdraw = null;
         
@@ -420,7 +417,7 @@ export class WorkerApplicationsComponent implements OnInit {
         }
       },
       error: (error) => {
-        console.error('Error withdrawing application:', error);
+       // console.error('Error withdrawing application:', error);
         this.withdrawingId = null;
         // Show error message
       }

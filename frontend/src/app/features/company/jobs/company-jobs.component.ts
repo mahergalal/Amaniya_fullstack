@@ -223,7 +223,7 @@ export class CompanyJobsComponent implements OnInit, OnDestroy {
         this.isLoading.set(false);
       },
       error: (error) => {
-        console.error('Error loading data:', error);
+        //console.error('Error loading data:', error);
         this.isLoading.set(false);
         this.messageService.add({
           severity: 'error',
@@ -296,7 +296,7 @@ export class CompanyJobsComponent implements OnInit, OnDestroy {
         this.isLoading.set(false);
       },
       error: (error) => {
-        console.error('Error loading company jobs:', error);
+       // console.error('Error loading company jobs:', error);
         this.isLoading.set(false);
         this.messageService.add({
           severity: 'error',
@@ -390,7 +390,7 @@ export class CompanyJobsComponent implements OnInit, OnDestroy {
         this.loadJobs();
       },
       error: (error) => {
-        console.error('Error updating job status:', error);
+       // console.error('Error updating job status:', error);
         this.messageService.add({
           severity: 'error',
           summary: 'Error',
@@ -444,7 +444,6 @@ export class CompanyJobsComponent implements OnInit, OnDestroy {
   }
 
   onJobDialogClose(): void {
-    console.log('onJobDialogClose() called - closing job dialog');
     this.showJobDialog.set(false);
     this.selectedJob.set(null);
   }
@@ -483,7 +482,6 @@ export class CompanyJobsComponent implements OnInit, OnDestroy {
   }
 
   onCreateJobDialogClose(): void {
-    console.log('onCreateJobDialogClose() called - closing create job dialog');
     this.showCreateJobDialog.set(false);
   }
 

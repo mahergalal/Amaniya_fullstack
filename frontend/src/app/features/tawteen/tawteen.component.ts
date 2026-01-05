@@ -282,7 +282,7 @@ export class TawteenComponent implements OnInit, AfterViewInit, OnDestroy {
         this.isLoading.set(false);
       },
       error: (error) => {
-        console.error('Error loading data:', error);
+       // console.error('Error loading data:', error);
         this.error.set(this.translateService.instant('common.error'));
         this.isLoading.set(false);
       }
@@ -456,7 +456,7 @@ export class TawteenComponent implements OnInit, AfterViewInit, OnDestroy {
         this.isLoading.set(false);
       },
       error: (error) => {
-        console.error('Tawteen API Error:', error);
+       // console.error('Tawteen API Error:', error);
         
         if (error.status === 401) {
           this.error.set(this.translateService.instant('common.error'));
@@ -559,9 +559,6 @@ export class TawteenComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   getWorkerLanguages(worker: WorkerProfile): string {
-    // Debug logging to see what data we're receiving
-    console.log('getWorkerLanguages called for:', worker.first_name, 'languages:', worker.languages);
-    
     // Handle languages as object with proficiency levels - extract only language names
     if (worker.languages && typeof worker.languages === 'object') {
       const languageEntries = Object.entries(worker.languages);
@@ -977,8 +974,6 @@ export class TawteenComponent implements OnInit, AfterViewInit, OnDestroy {
     // Create WhatsApp URL
     const whatsappUrl = `https://wa.me/${phoneNumber.replace(/\D/g, '')}?text=${encodeURIComponent(message)}`;
     
-    console.log('WhatsApp URL:', whatsappUrl);
-    
     // Try to open WhatsApp
     try {
       // Open WhatsApp in a new tab
@@ -986,12 +981,12 @@ export class TawteenComponent implements OnInit, AfterViewInit, OnDestroy {
       
       // Check if popup was blocked
       if (!newWindow || newWindow.closed || typeof newWindow.closed == 'undefined') {
-        console.warn('Popup blocked, trying alternative method');
+        //console.warn('Popup blocked, trying alternative method');
         // Alternative: redirect in same window
         window.location.href = whatsappUrl;
       }
     } catch (error) {
-      console.error('Error opening WhatsApp:', error);
+      //console.error('Error opening WhatsApp:', error);
       // Fallback: redirect in same window
       window.location.href = whatsappUrl;
     }

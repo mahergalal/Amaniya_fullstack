@@ -13,37 +13,36 @@
         <div class="hero-text">
           <div class="hero-badge">
             <i class="pi pi-star-fill"></i>
-            <span>Trusted by 10,000+ Companies</span>
+            <span>{{ 'employers_speak.trusted_badge' | translate }}</span>
           </div>
           <h1 class="hero-title">
-            Employers <span class="gradient-text">Speak</span>
+            {{ 'employers_speak.title' | translate }} <span class="gradient-text">{{ 'employers_speak.title_highlight' | translate }}</span>
           </h1>
           <p class="hero-subtitle">
-            Discover what leading companies across the region have to say about their experience with Amaniya Workers. 
-            See how we've helped transform their recruitment processes and enabled them to find exceptional talent.
+            {{ 'employers_speak.subtitle' | translate }}
           </p>
           <div class="hero-stats">
             <div class="stat-item">
               <div class="stat-number">10,000+</div>
-              <div class="stat-label">Companies Trust Us</div>
+              <div class="stat-label">{{ 'employers_speak.stats.companies' | translate }}</div>
             </div>
             <div class="stat-item">
               <div class="stat-number">95%</div>
-              <div class="stat-label">Satisfaction Rate</div>
+              <div class="stat-label">{{ 'employers_speak.stats.satisfaction' | translate }}</div>
             </div>
             <div class="stat-item">
               <div class="stat-number">60%</div>
-              <div class="stat-label">Faster Hiring</div>
+              <div class="stat-label">{{ 'employers_speak.stats.faster' | translate }}</div>
             </div>
           </div>
           <div class="hero-actions">
-            <a routerLink="/company/auth/register" class="cta-primary">
+            <a [routerLink]="languageService.getRouteWithLanguage('/company/auth/register')" class="cta-primary">
               <i class="pi pi-rocket"></i>
-              <span>Get Started</span>
+              <span>{{ 'employers_speak.get_started' | translate }}</span>
             </a>
-            <a routerLink="/company/products" class="cta-secondary">
+            <a [routerLink]="languageService.getRouteWithLanguage('/company/products')" class="cta-secondary">
               <i class="pi pi-shopping-cart"></i>
-              <span>View Products</span>
+              <span>{{ 'employers_speak.view_products' | translate }}</span>
             </a>
           </div>
         </div>
@@ -55,12 +54,12 @@
   <section class="testimonials-section bg-white dark:bg-aman-surface-dark">
     <div class="container mx-auto px-4">
       <div class="section-header">
-        <h2 class="section-title text-gray-900 dark:text-aman-text-primary-dark">What Employers Say</h2>
-        <p class="section-subtitle text-gray-600 dark:text-aman-text-secondary-dark">Real testimonials from companies that trust Amaniya Workers</p>
+        <h2 class="section-title text-gray-900 dark:text-aman-text-primary-dark">{{ 'employers_speak.section_title' | translate }}</h2>
+        <p class="section-subtitle text-gray-600 dark:text-aman-text-secondary-dark">{{ 'employers_speak.section_subtitle' | translate }}</p>
       </div>
       
       <div class="testimonials-grid">
-        @for (testimonial of testimonials; track testimonial.id) {
+        @for (testimonial of testimonials(); track testimonial.id) {
           <div class="testimonial-card bg-white dark:bg-aman-surface-dark border-gray-200 dark:border-aman-border-dark">
             <div class="testimonial-header">
               <div class="company-info">
@@ -101,18 +100,20 @@
 
             <!-- Card Footer -->
             <div class="testimonial-footer">
-              <div class="author-info">
-                <p-avatar 
-                  [label]="testimonial.authorName.charAt(0)" 
-                  shape="circle" 
-                  styleClass="mr-3"
-                  [style]="{'background-color': '#ef4444', 'color': '#fff'}">
-                </p-avatar>
-                <div>
-                  <div class="author-name">{{ testimonial.authorName }}</div>
-                  <div class="author-position">{{ testimonial.authorPosition }}</div>
+              @if (testimonial.authorName) {
+                <div class="author-info">
+                  <p-avatar 
+                    [label]="testimonial.authorName.charAt(0)" 
+                    shape="circle" 
+                    styleClass="mr-3"
+                    [style]="{'background-color': '#ef4444', 'color': '#fff'}">
+                  </p-avatar>
+                  <div>
+                    <div class="author-name">{{ testimonial.authorName }}</div>
+                    <div class="author-position">{{ testimonial.authorPosition }}</div>
+                  </div>
                 </div>
-              </div>
+              }
               <div class="testimonial-date">
                 <i class="pi pi-calendar"></i>
                 <span>{{ formatDate(testimonial.date) }}</span>
@@ -128,16 +129,16 @@
   <section class="cta-section">
     <div class="container mx-auto px-4">
       <div class="cta-content">
-        <h2 class="cta-title">Ready to Transform Your Hiring?</h2>
-        <p class="cta-subtitle">Join thousands of companies already using our platform</p>
+        <h2 class="cta-title">{{ 'employers_speak.cta.title' | translate }}</h2>
+        <p class="cta-subtitle">{{ 'employers_speak.cta.subtitle' | translate }}</p>
         <div class="cta-actions">
-          <a routerLink="/company/auth/register" class="cta-primary large">
+          <a [routerLink]="languageService.getRouteWithLanguage('/company/auth/register')" class="cta-primary large">
             <i class="pi pi-rocket"></i>
-            <span>Start Free Trial</span>
+            <span>{{ 'employers_speak.cta.start_trial' | translate }}</span>
           </a>
-          <a routerLink="/company/auth/login" class="cta-secondary large">
+          <a [routerLink]="languageService.getRouteWithLanguage('/company/auth/login')" class="cta-secondary large">
             <i class="pi pi-sign-in"></i>
-            <span>Login to Dashboard</span>
+            <span>{{ 'employers_speak.cta.login' | translate }}</span>
           </a>
         </div>
       </div>

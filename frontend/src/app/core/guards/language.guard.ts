@@ -20,7 +20,6 @@ export const languageGuard: CanActivateFn = (route: ActivatedRouteSnapshot) => {
   if (langParam && (langParam === 'en' || langParam === 'ar')) {
     const currentLang = languageService.currentLanguage();
     if (currentLang !== langParam) {
-      console.log('[LanguageGuard] Switching language to:', langParam);
       // Update language service without triggering route update (to avoid loop)
       languageService.setLanguage(langParam as Language, true);
       // Also update translation service to load correct translations

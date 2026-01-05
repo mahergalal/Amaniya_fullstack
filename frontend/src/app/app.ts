@@ -27,22 +27,15 @@ export class App implements OnInit {
     
     // Initialize server connectivity monitoring
     // This will automatically start health checks and clear localStorage when server is offline
-    if (!environment.production) {
-      console.log('App: Initializing connectivity monitoring');
-    }
     
     // Initialize inactivity monitoring if user is authenticated
     if (this.authService.isAuthenticated()) {
       this.inactivityService.startMonitoring();
-      
-      if (!environment.production) {
-        console.log('App: Started inactivity monitoring (10 minute timeout)');
-      }
     }
     
     // Listen for inactivity warnings
     this.inactivityService.warning$.subscribe((remainingSeconds) => {
-      console.warn(`Session will expire in ${remainingSeconds} seconds due to inactivity`);
+      // console.warn(`Session will expire in ${remainingSeconds} seconds due to inactivity`);
       // You can show a toast notification here if desired
     });
   }

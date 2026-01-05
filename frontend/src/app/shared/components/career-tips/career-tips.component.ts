@@ -94,6 +94,5 @@ export class CareerTipsComponent {
 
   onTipClick(tip: CareerTip): void {
     // This could emit an event or navigate to tip details
-    console.log('Career tip clicked:', tip);
   }
 }

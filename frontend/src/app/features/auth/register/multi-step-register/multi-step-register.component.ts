@@ -1760,11 +1760,8 @@ export class MultiStepRegisterComponent implements OnInit, OnDestroy {
       registrationPayload.google_oauth = true;
     }
 
-    console.log('Submitting registration payload:', registrationPayload);
-    
     this.authService.multiStepRegister(registrationPayload).subscribe({
       next: (response) => {
-        console.log('Registration successful:', response);
         
         // If profile photo was uploaded, upload it after registration
         if (this.registrationData.profilePhoto) {
@@ -1775,7 +1772,7 @@ export class MultiStepRegisterComponent implements OnInit, OnDestroy {
         }
       },
       error: (error) => {
-        console.error('Registration error:', error);
+       // console.error('Registration error:', error);
         
         // Handle validation errors
         if (error.status === 422 && error.error?.errors) {
@@ -2019,11 +2016,8 @@ export class MultiStepRegisterComponent implements OnInit, OnDestroy {
       registrationPayload.google_oauth = true;
     }
     
-    console.log('Submitting minimal registration payload:', registrationPayload);
-    
     this.authService.multiStepRegister(registrationPayload).subscribe({
       next: (response) => {
-        console.log('Registration successful:', response);
         
         // Navigate to dashboard - user can complete profile later
         this.router.navigate(['/worker/dashboard'], {
@@ -2031,7 +2025,7 @@ export class MultiStepRegisterComponent implements OnInit, OnDestroy {
         });
       },
       error: (error) => {
-        console.error('Registration error:', error);
+       // console.error('Registration error:', error);
         
         // Handle validation errors
         if (error.status === 422 && error.error?.errors) {
@@ -2199,7 +2193,7 @@ export class MultiStepRegisterComponent implements OnInit, OnDestroy {
     try {
       // Verify environment API URL is set (security check)
       if (!environment.apiUrl) {
-        console.error('Environment API URL is not set!');
+       // console.error('Environment API URL is not set!');
         this.errorMessage = 'Configuration error. Please contact support.';
         return;
       }
@@ -2212,7 +2206,7 @@ export class MultiStepRegisterComponent implements OnInit, OnDestroy {
       try {
         new URL(apiUrl);
       } catch {
-        console.error('Invalid API URL format!');
+       // console.error('Invalid API URL format!');
         this.errorMessage = 'Configuration error. Please contact support.';
         return;
       }
@@ -2225,7 +2219,7 @@ export class MultiStepRegisterComponent implements OnInit, OnDestroy {
       // This is the recommended way for programmatic navigation
       window.location.assign(googleOAuthUrl);
     } catch (error) {
-      console.error('Error initiating Google OAuth:', error);
+      //console.error('Error initiating Google OAuth:', error);
       this.errorMessage = 'Failed to initiate Google sign up. Please try again.';
     }
   }
@@ -2244,17 +2238,13 @@ export class MultiStepRegisterComponent implements OnInit, OnDestroy {
    * Falls back to parsing raw_text if extraction fails.
    */
   onVoiceFirstName(data: any): void {
-    console.log('onVoiceFirstName - Received data:', data);
-    
     const rawText = data?.raw_text || '';
-    console.log('Raw text for parsing:', rawText);
     
     let firstName: string | null = null;
 
     // First try to use extracted data
     if (data?.first_name) {
       firstName = data.first_name;
-      console.log('Using extracted first_name:', firstName);
     }
 
     // Fallback: Try to extract first name from raw_text
@@ -2262,12 +2252,10 @@ export class MultiStepRegisterComponent implements OnInit, OnDestroy {
     if (!firstName && rawText) {
       // Extract first name only - take the first word or first part of the text
       firstName = this.extractFirstNameFromText(rawText);
-      console.log('Extracted first name from text:', firstName);
     }
 
     // Update ONLY the first_name field
     if (firstName && this.isValidName(firstName)) {
-      console.log('Setting first_name to:', firstName);
       this.step1Form.patchValue({ first_name: firstName });
       
       // Show success message
@@ -2279,10 +2267,9 @@ export class MultiStepRegisterComponent implements OnInit, OnDestroy {
           life: 3000
         });
       } catch (e) {
-        console.log('First name updated:', firstName);
       }
     } else {
-      console.warn('Could not extract first name from data:', data);
+     // console.warn('Could not extract first name from data:', data);
       // Show the raw text to user so they can manually enter it
       if (rawText) {
         try {
@@ -2293,34 +2280,28 @@ export class MultiStepRegisterComponent implements OnInit, OnDestroy {
             life: 5000
           });
         } catch (e) {
-          console.log('Transcription:', rawText);
         }
       }
     }
   }
 
   onVoiceLastName(data: any): void {
-    console.log('onVoiceLastName - Received data:', data);
-    
     const rawText = data?.raw_text || '';
     let lastName: string | null = null;
 
     // First try to use extracted data
     if (data?.last_name) {
       lastName = data.last_name;
-      console.log('Using extracted last_name:', lastName);
     }
 
     // Fallback: Try to extract last name from raw_text
     // For last name field, we ONLY want the last name
     if (!lastName && rawText) {
       lastName = this.extractLastNameFromText(rawText);
-      console.log('Extracted last name from text:', lastName);
     }
 
     // Update ONLY the last_name field
     if (lastName && this.isValidName(lastName)) {
-      console.log('Setting last_name to:', lastName);
       this.step1Form.patchValue({ last_name: lastName });
       
       // Show success message
@@ -2332,10 +2313,8 @@ export class MultiStepRegisterComponent implements OnInit, OnDestroy {
           life: 3000
         });
       } catch (e) {
-        console.log('Last name updated:', lastName);
       }
     } else if (rawText) {
-      console.warn('Could not extract last name from data:', data);
       try {
         this.messageService.add({
           severity: 'info',
@@ -2344,7 +2323,6 @@ export class MultiStepRegisterComponent implements OnInit, OnDestroy {
           life: 5000
         });
       } catch (e) {
-        console.log('Transcription:', rawText);
       }
     }
   }
@@ -2517,14 +2495,14 @@ export class MultiStepRegisterComponent implements OnInit, OnDestroy {
 
     for (const phrase of invalidPhrases) {
       if (lowerText.includes(phrase.toLowerCase())) {
-        console.warn('Rejected transcription - contains invalid phrase:', phrase);
+       // console.warn('Rejected transcription - contains invalid phrase:', phrase);
         return false;
       }
     }
 
     // Check if text is too long (names are usually short)
     if (text.length > 50) {
-      console.warn('Rejected transcription - too long for a name:', text.length);
+     // console.warn('Rejected transcription - too long for a name:', text.length);
       return false;
     }
 
@@ -2550,7 +2528,7 @@ export class MultiStepRegisterComponent implements OnInit, OnDestroy {
       }
     }
 
-    console.warn('Rejected transcription - does not match name patterns:', text);
+   // console.warn('Rejected transcription - does not match name patterns:', text);
     return false;
   }
 
@@ -2577,8 +2555,8 @@ export class MultiStepRegisterComponent implements OnInit, OnDestroy {
    */
   private showTranscriptionPreview(text: string, field: string): void {
     // For now, just log it. You could show a dialog or toast here
-    console.warn(`Transcription preview for ${field}:`, text);
-    console.warn('This transcription does not appear to be a valid name. Please try recording again or type manually.');
+    //console.warn(`Transcription preview for ${field}:`, text);
+    //console.warn('This transcription does not appear to be a valid name. Please try recording again or type manually.');
     
     // You could show a toast notification here if MessageService is available
     // this.messageService?.add({
@@ -2590,22 +2568,18 @@ export class MultiStepRegisterComponent implements OnInit, OnDestroy {
   }
 
   onVoiceProfession(data: any): void {
-    console.log('onVoiceProfession - Received data:', data);
-    
     const rawText = data?.raw_text || '';
     let professionValue: string | null = null;
 
     // First try to use extracted data
     if (data?.profession) {
       professionValue = String(data.profession);
-      console.log('Using extracted profession:', professionValue);
     }
 
     // Fallback: Try to extract profession from raw_text
     // For profession field, we ONLY want the profession
     if (!professionValue && rawText) {
       professionValue = this.extractProfessionFromText(rawText);
-      console.log('Extracted profession from text:', professionValue);
     }
 
     // Try to match with profession options from dropdown
@@ -2650,7 +2624,6 @@ export class MultiStepRegisterComponent implements OnInit, OnDestroy {
       }
 
       if (profession) {
-        console.log('Matched profession:', profession.label, '->', profession.value);
         this.step1Form.patchValue({ profession: profession.value });
         
         // Show success message
@@ -2662,11 +2635,9 @@ export class MultiStepRegisterComponent implements OnInit, OnDestroy {
             life: 3000
           });
         } catch (e) {
-          console.log('Profession updated:', profession.label);
         }
       } else {
         // If no match found, allow custom profession
-        console.log('No match found, using custom profession:', professionValue);
         this.step1Form.patchValue({ profession: professionValue });
         
         try {
@@ -2677,7 +2648,6 @@ export class MultiStepRegisterComponent implements OnInit, OnDestroy {
             life: 4000
           });
         } catch (e) {
-          console.log('Custom profession set:', professionValue);
         }
       }
     } else if (rawText) {
@@ -2693,7 +2663,6 @@ export class MultiStepRegisterComponent implements OnInit, OnDestroy {
             life: 4000
           });
         } catch (e) {
-          console.log('Profession set from raw text:', extracted);
         }
       } else {
         try {
@@ -2704,7 +2673,6 @@ export class MultiStepRegisterComponent implements OnInit, OnDestroy {
             life: 5000
           });
         } catch (e) {
-          console.log('No profession detected:', rawText);
         }
       }
     }
@@ -2771,22 +2739,18 @@ export class MultiStepRegisterComponent implements OnInit, OnDestroy {
 
 
   onVoiceNationality(data: any): void {
-    console.log('onVoiceNationality - Received data:', data);
-    
     const rawText = data?.raw_text || '';
     let nationalityValue: string | null = null;
 
     // First try to use extracted data
     if (data?.nationality) {
       nationalityValue = String(data.nationality);
-      console.log('Using extracted nationality:', nationalityValue);
     }
 
     // Fallback: Try to extract nationality from raw_text
     // For nationality field, we ONLY want the nationality
     if (!nationalityValue && rawText) {
       nationalityValue = this.extractNationalityFromText(rawText);
-      console.log('Extracted nationality from text:', nationalityValue);
     }
 
     // Try to match with nationality options from dropdown
@@ -2873,7 +2837,6 @@ export class MultiStepRegisterComponent implements OnInit, OnDestroy {
       }
 
       if (nationality) {
-        console.log('Matched nationality:', nationality.label, '->', nationality.value);
         this.step1Form.patchValue({ nationality: nationality.value });
         
         // Show success message
@@ -2885,12 +2848,8 @@ export class MultiStepRegisterComponent implements OnInit, OnDestroy {
             life: 3000
           });
         } catch (e) {
-          console.log('Nationality updated:', nationality.label);
         }
       } else {
-        console.warn('Could not match nationality:', nationalityValue);
-        console.log('Available nationalities:', this.nationalities.map(n => n.label).slice(0, 10));
-        
         // Show helpful message
         try {
           this.messageService.add({
@@ -2900,7 +2859,6 @@ export class MultiStepRegisterComponent implements OnInit, OnDestroy {
             life: 6000
           });
         } catch (e) {
-          console.log('Nationality not matched:', rawText);
         }
       }
     } else if (rawText) {
@@ -2912,7 +2870,6 @@ export class MultiStepRegisterComponent implements OnInit, OnDestroy {
           life: 5000
         });
       } catch (e) {
-        console.log('No nationality detected:', rawText);
       }
     }
   }
@@ -2921,23 +2878,13 @@ export class MultiStepRegisterComponent implements OnInit, OnDestroy {
    * Handle CV file selection and parsing
    */
   onCVSelected(event: any): void {
-    console.log('CV file selected event:', event);
-    
     // PrimeNG FileUpload passes files in event.files array
     const file = event.files?.[0] || event.currentFiles?.[0];
     
     if (!file) {
-      console.warn('No file found in event:', event);
       this.cvParseError.set('No file selected. Please try again.');
       return;
     }
-
-    console.log('Selected file:', {
-      name: file.name,
-      type: file.type,
-      size: file.size,
-      sizeInMB: (file.size / 1024 / 1024).toFixed(2)
-    });
 
     // Store selected file name for display
     this.selectedCVFileName.set(file.name);
@@ -2978,7 +2925,6 @@ export class MultiStepRegisterComponent implements OnInit, OnDestroy {
     this.isParsingCV.set(true);
     this.cvParseError.set('');
 
-    console.log('Starting CV parsing...');
     this.messageService.add({
       severity: 'info',
       summary: 'Parsing CV',
@@ -2988,7 +2934,6 @@ export class MultiStepRegisterComponent implements OnInit, OnDestroy {
 
     this.cvParseService.parseCV(file).subscribe({
       next: (parsedData: ParsedCVData) => {
-        console.log('CV parsed successfully:', parsedData);
         this.fillFormFromCVData(parsedData);
         this.isParsingCV.set(false);
         
@@ -3003,7 +2948,7 @@ export class MultiStepRegisterComponent implements OnInit, OnDestroy {
         });
       },
       error: (error) => {
-        console.error('CV parsing error:', error);
+       // console.error('CV parsing error:', error);
         const errorMessage = error.error?.message || 
                            error.message || 
                            'Failed to parse CV. Please ensure the file is readable and try again.';
@@ -3025,7 +2970,7 @@ export class MultiStepRegisterComponent implements OnInit, OnDestroy {
    * Handle CV upload errors from PrimeNG FileUpload component
    */
   onCVUploadError(event: any): void {
-    console.error('CV upload error event:', event);
+   // console.error('CV upload error event:', event);
     let errorMessage = 'Failed to upload CV file.';
     
     if (event.error) {
@@ -3177,23 +3122,21 @@ export class MultiStepRegisterComponent implements OnInit, OnDestroy {
    */
   private uploadProfilePhotoAfterRegistration(): void {
     if (!this.registrationData.profilePhoto) {
-      console.warn('No profile photo to upload');
+     // console.warn('No profile photo to upload');
       this.router.navigate(['/worker/dashboard']);
       return;
     }
 
-    console.log('Uploading profile photo after registration...');
     this.isUploadingPhoto.set(true);
     
     this.workerProfileService.uploadProfilePhoto(this.registrationData.profilePhoto).subscribe({
       next: (response) => {
-        console.log('Profile photo uploaded successfully:', response);
         this.isUploadingPhoto.set(false);
         // Navigate to dashboard after successful photo upload
         this.router.navigate(['/worker/dashboard']);
       },
       error: (error) => {
-        console.error('Failed to upload profile photo:', error);
+        //console.error('Failed to upload profile photo:', error);
         this.isUploadingPhoto.set(false);
         // Still navigate to dashboard even if photo upload fails
         // User can upload photo later from profile page

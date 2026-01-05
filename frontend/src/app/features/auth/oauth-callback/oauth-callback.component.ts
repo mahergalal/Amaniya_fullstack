@@ -71,7 +71,7 @@ export class OAuthCallbackComponent implements OnInit {
         }
       },
       error: (error) => {
-        console.error('OAuth callback error:', error);
+        //console.error('OAuth callback error:', error);
         this.handleError();
       }
     });
@@ -80,13 +80,12 @@ export class OAuthCallbackComponent implements OnInit {
   private navigateToDashboard(user: any): void {
     // Ensure we have a valid user object with a role
     if (!user || !user.role) {
-      console.error('OAuth callback: Invalid user object:', user);
+      //console.error('OAuth callback: Invalid user object:', user);
       this.handleError();
       return;
     }
 
     const role = user.role;
-    console.log('OAuth callback: Navigating to dashboard for role:', role);
     
     // Check if user needs to complete profile
     // For workers: check if they have a worker profile
@@ -103,7 +102,7 @@ export class OAuthCallbackComponent implements OnInit {
       this.router.navigate(['/superadmin/dashboard']);
     } else {
       // Unknown role - redirect to home or login
-      console.warn('OAuth callback: Unknown user role:', role);
+     // console.warn('OAuth callback: Unknown user role:', role);
       this.router.navigate(['/']);
     }
   }
@@ -139,7 +138,6 @@ export class OAuthCallbackComponent implements OnInit {
       },
       error: (error) => {
         // Profile doesn't exist (404) or other error, redirect to profile completion
-        console.log('OAuth callback: Worker profile check failed, redirecting to profile completion:', error);
         this.router.navigate(['/worker/profile'], { 
           queryParams: { complete: 'true' } 
         });

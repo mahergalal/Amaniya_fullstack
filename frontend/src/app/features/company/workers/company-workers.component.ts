@@ -293,16 +293,14 @@ export class CompanyWorkersComponent implements OnInit, AfterViewInit, OnDestroy
         }
         
         // Handle permissions
-        console.log('CompanyWorkers - Permission result from service:', results.permissions);
         this.canViewProfiles.set(!!results.permissions);
-        console.log('CompanyWorkers - canViewProfiles set to:', this.canViewProfiles());
         
         // Handle workers
         this.handleWorkersResponse(results.workers);
         this.isLoading.set(false);
       },
       error: (error) => {
-        console.error('Error loading data:', error);
+        //console.error('Error loading data:', error);
         this.error.set('Failed to load data. Please try again.');
         this.isLoading.set(false);
       }
@@ -478,7 +476,7 @@ export class CompanyWorkersComponent implements OnInit, AfterViewInit, OnDestroy
         this.isLoading.set(false);
       },
       error: (error) => {
-        console.error('API Error:', error);
+        //console.error('API Error:', error);
         
         if (error.status === 401) {
           this.error.set('Authentication required. Please log in again.');
@@ -582,9 +580,6 @@ export class CompanyWorkersComponent implements OnInit, AfterViewInit, OnDestroy
   }
 
   getWorkerLanguages(worker: WorkerProfile): string {
-    // Debug logging to see what data we're receiving
-    console.log('getWorkerLanguages called for:', worker.first_name, 'languages:', worker.languages);
-    
     // Handle languages as object with proficiency levels - extract only language names
     if (worker.languages && typeof worker.languages === 'object') {
       const languageEntries = Object.entries(worker.languages);
@@ -1015,8 +1010,6 @@ export class CompanyWorkersComponent implements OnInit, AfterViewInit, OnDestroy
     // Create WhatsApp URL
     const whatsappUrl = `https://wa.me/${phoneNumber.replace(/\D/g, '')}?text=${encodeURIComponent(message)}`;
     
-    console.log('WhatsApp URL:', whatsappUrl);
-    
     // Try to open WhatsApp
     try {
       // Open WhatsApp in a new tab
@@ -1024,12 +1017,12 @@ export class CompanyWorkersComponent implements OnInit, AfterViewInit, OnDestroy
       
       // Check if popup was blocked
       if (!newWindow || newWindow.closed || typeof newWindow.closed == 'undefined') {
-        console.warn('Popup blocked, trying alternative method');
+       // console.warn('Popup blocked, trying alternative method');
         // Alternative: redirect in same window
         window.location.href = whatsappUrl;
       }
     } catch (error) {
-      console.error('Error opening WhatsApp:', error);
+      //console.error('Error opening WhatsApp:', error);
       // Fallback: redirect in same window
       window.location.href = whatsappUrl;
     }
@@ -1189,7 +1182,6 @@ export class CompanyWorkersComponent implements OnInit, AfterViewInit, OnDestroy
     const message = 'Hello, this is a test message from the worker platform.';
     const whatsappUrl = `https://wa.me/${testNumber}?text=${encodeURIComponent(message)}`;
     
-    console.log('Test WhatsApp URL:', whatsappUrl);
     window.open(whatsappUrl, '_blank');
   }
 
@@ -1207,10 +1199,8 @@ export class CompanyWorkersComponent implements OnInit, AfterViewInit, OnDestroy
     }
 
     // Check permission to view this specific worker profile
-    console.log('Checking permission for worker:', { workerId, workerUserId: worker.user_id, workerProfileId: worker.id });
     this.subscriptionPermissionService.canViewWorkerProfile(workerId).subscribe({
       next: (canView) => {
-        console.log('Permission check result:', canView);
         if (!canView) {
           this.messageService.add({ 
             severity: 'warn', 
@@ -1225,7 +1215,7 @@ export class CompanyWorkersComponent implements OnInit, AfterViewInit, OnDestroy
         this.navigateToProfile(worker);
       },
       error: (error) => {
-        console.error('Permission check error:', error);
+        //console.error('Permission check error:', error);
         this.messageService.add({ 
           severity: 'error', 
           summary: this.translateService.instant('toasts.error'), 
@@ -1255,7 +1245,6 @@ export class CompanyWorkersComponent implements OnInit, AfterViewInit, OnDestroy
 
   // Test method to force toast notification (for debugging)
   testToastNotification(): void {
-    console.log('Testing toast notification...');
     this.messageService.add({ 
       severity: 'warn', 
       summary: 'Test Toast', 
@@ -1266,24 +1255,16 @@ export class CompanyWorkersComponent implements OnInit, AfterViewInit, OnDestroy
 
   // Test method for API connection
   testApiConnection(): void {
-    console.log('Testing API connection...');
-    console.log('API Base URL:', 'http://localhost:8000/api/v1');
-    console.log('Full endpoint:', 'http://localhost:8000/api/v1/worker-profiles');
-    
     // Test with a simple fetch
     fetch('http://localhost:8000/api/v1/worker-profiles')
       .then(response => {
-        console.log('Fetch response status:', response.status);
-        console.log('Fetch response headers:', response.headers);
         return response.json();
       })
       .then(data => {
-        console.log('Fetch response data:', data);
-        console.log('API connection successful!');
       })
       .catch(error => {
-        console.error('Fetch error:', error);
-        console.error('API connection failed!');
+       // console.error('Fetch error:', error);
+       // console.error('API connection failed!');
       });
   }
 

@@ -142,11 +142,8 @@ export class CompanyListComponent implements OnInit {
       }
     });
 
-    console.log('Loading companies with params:', params);
-
     this.companyService.getCompanies(params).subscribe({
       next: (response: any) => {
-        console.log('API Response:', response);
         if (response && response.data) {
           // Handle nested data structure from API
           const companiesData = response.data.data || response.data;
@@ -174,7 +171,7 @@ export class CompanyListComponent implements OnInit {
         this.isLoading.set(false);
       },
       error: (error) => {
-        console.error('Error loading companies:', error);
+       // console.error('Error loading companies:', error);
         this.isLoading.set(false);
       }
     });

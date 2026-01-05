@@ -58,16 +58,14 @@ export class CompanySubscriptionGuard implements CanActivate {
         map(response => {
           if (response.success && response.data?.id) {
             this.cachedCompanyId = response.data.id;
-            console.log('Guard: Fetched company ID from API:', this.cachedCompanyId, 'User had company_id:', user?.company_id);
             return this.cachedCompanyId;
           }
           // Fallback to user's company_id
           const fallbackId = user?.company?.id || user?.company_id;
-          console.log('Guard: Using fallback company ID:', fallbackId);
           return fallbackId;
         }),
         catchError((error) => {
-          console.error('Guard: Error fetching company from API, using user company_id:', error);
+          // console.error('Guard: Error fetching company from API, using user company_id:', error);
           // If API call fails, use the company_id from user object
           const fallbackId = user?.company?.id || user?.company_id;
           return of(fallbackId);
@@ -83,7 +81,7 @@ export class CompanySubscriptionGuard implements CanActivate {
   private checkSubscriptionAndProceed(companyId: number | undefined): Observable<boolean> {
     // Check if user has a company
     if (!companyId) {
-      console.warn('Access Denied: User must be associated with a company');
+      // console.warn('Access Denied: User must be associated with a company');
       this.router.navigate(['/company/dashboard']);
       return of(false);
     }
@@ -92,17 +90,16 @@ export class CompanySubscriptionGuard implements CanActivate {
     return this.subscriptionService.checkCompanyPermission(companyId, { action: 'view_profile' }).pipe(
       map((res: any) => {
         const allowed = !!res?.data?.can_perform;
-        console.log('Guard: Permission check result:', { companyId, allowed, response: res });
         if (allowed) {
           return true;
         }
-        console.warn('Access denied by plan limits: view_profile not allowed for company:', companyId);
+        // console.warn('Access denied by plan limits: view_profile not allowed for company:', companyId);
         const route = this.languageService.getRouteWithLanguage('/company/products');
         this.router.navigateByUrl(route);
         return false;
       }),
       catchError(error => {
-        console.error('Permission check failed, allowing access and deferring to backend:', error);
+        // console.error('Permission check failed, allowing access and deferring to backend:', error);
         // Fail-open: allow navigation; backend endpoints still enforce limits
         return of(true);
       })

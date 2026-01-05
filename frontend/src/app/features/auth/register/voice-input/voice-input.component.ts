@@ -297,7 +297,7 @@ export class VoiceInputComponent implements OnDestroy {
       // Create AudioContext if it doesn't exist
       const AudioContextClass = window.AudioContext || (window as any).webkitAudioContext;
       if (!AudioContextClass) {
-        console.warn('AudioContext not supported in this browser');
+       // console.warn('AudioContext not supported in this browser');
         return;
       }
 
@@ -306,9 +306,8 @@ export class VoiceInputComponent implements OnDestroy {
       // Resume audio context if it's suspended (required by some browsers)
       if (this.audioContext.state === 'suspended') {
         this.audioContext.resume().then(() => {
-          console.log('AudioContext resumed');
         }).catch(err => {
-          console.warn('Could not resume AudioContext:', err);
+         // console.warn('Could not resume AudioContext:', err);
         });
       }
 
@@ -323,8 +322,6 @@ export class VoiceInputComponent implements OnDestroy {
 
       const dataArray = new Uint8Array(this.analyser.frequencyBinCount);
       const timeDataArray = new Uint8Array(this.analyser.fftSize);
-
-      console.log('Audio level monitoring started. FFT size:', this.analyser.fftSize, 'Frequency bins:', this.analyser.frequencyBinCount);
 
       this.audioLevelCheckInterval = setInterval(() => {
         if (this.analyser && this.isRecording()) {
@@ -369,22 +366,10 @@ export class VoiceInputComponent implements OnDestroy {
           if (this.audioLevelSamples.length > 100) {
             this.audioLevelSamples.shift();
           }
-          
-          // Log every 20 samples (about once per second) for debugging
-          if (this.audioLevelSamples.length % 20 === 0) {
-            console.log('Audio level check:', {
-              current: audioLevel.toFixed(2),
-              max: this.maxAudioLevel.toFixed(2),
-              avg: this.getAverageAudioLevel().toFixed(2),
-              volume: volume,
-              freqAvg: freqAverage.toFixed(2),
-              maxFreq: maxFreq
-            });
-          }
         }
       }, 50); // Check every 50ms
     } catch (error) {
-      console.error('Could not set up audio level monitoring:', error);
+      //console.error('Could not set up audio level monitoring:', error);
       // Continue without monitoring if it fails, but log the error
     }
   }
@@ -455,13 +440,10 @@ export class VoiceInputComponent implements OnDestroy {
         this.stopAudioLevelMonitoring();
         
         const recordingDuration = Date.now() - this.recordingStartTime;
-        console.log('Recording stopped. Duration:', recordingDuration, 'ms');
-        console.log('Max audio level detected:', this.maxAudioLevel);
-        console.log('Average audio level:', this.getAverageAudioLevel());
         
         // Check if recording was too short (less than 1.5 seconds is likely accidental or too short)
         if (recordingDuration < 1500) {
-          console.warn('Recording too short, likely accidental click');
+         // console.warn('Recording too short, likely accidental click');
           this.errorMessage.set('Recording was too short. Please speak clearly for at least 2 seconds.');
           this.isProcessing.set(false);
           this.audioChunks = [];
@@ -477,7 +459,7 @@ export class VoiceInputComponent implements OnDestroy {
               life: 3000
             });
           } catch (e) {
-            console.warn('Recording too short');
+            //console.warn('Recording too short');
           }
           
           // Clear error after 5 seconds in compact mode
@@ -492,12 +474,6 @@ export class VoiceInputComponent implements OnDestroy {
         // Check audio file size first (more reliable than audio levels)
         const totalSize = this.audioChunks.reduce((sum, chunk) => sum + chunk.size, 0);
         const sizePerSecond = totalSize / (recordingDuration / 1000);
-        
-        console.log('File size validation:', {
-          totalSize: `${(totalSize / 1024).toFixed(2)} KB`,
-          duration: `${(recordingDuration / 1000).toFixed(1)}s`,
-          sizePerSecond: `${(sizePerSecond / 1024).toFixed(2)} KB/s`
-        });
         
         // Check if audio level was too low (likely silence or background noise)
         const avgLevel = this.getAverageAudioLevel();
@@ -514,23 +490,10 @@ export class VoiceInputComponent implements OnDestroy {
         // Audio level of 0.5-1 might still be valid speech (depends on mic sensitivity)
         const hasSignificantAudio = this.maxAudioLevel > 0.5 || (avgLevel > 0.5 && this.audioLevelSamples.length > 20);
         
-        console.log('Audio validation:', {
-          maxLevel: this.maxAudioLevel,
-          avgLevel: avgLevel.toFixed(2),
-          samples: this.audioLevelSamples.length,
-          hasSignificantAudio,
-          hasValidFileSize,
-          sizePerSecond: `${(sizePerSecond / 1024).toFixed(2)} KB/s`,
-          totalSize: `${(totalSize / 1024).toFixed(2)} KB`,
-          detectionWorked: audioLevelDetectionWorked,
-          note: 'File size is the primary validation - audio levels are for debugging only'
-        });
-        
         // PRIMARY VALIDATION: File size is the most reliable indicator
         // If file size is valid (>= 1KB/sec), ALWAYS allow processing regardless of audio levels
         // Audio level detection varies by microphone and browser, so we trust file size more
         if (!hasValidFileSize) {
-          console.warn('File size per second too low - likely empty or corrupted recording');
           this.errorMessage.set('Recording appears to be empty or corrupted. Please try again and ensure you are speaking clearly.');
           this.isProcessing.set(false);
           this.audioChunks = [];
@@ -546,7 +509,7 @@ export class VoiceInputComponent implements OnDestroy {
               life: 5000
             });
           } catch (e) {
-            console.error('Recording validation failed');
+            // Error handling
           }
           
           // Clear error after 8 seconds in compact mode
@@ -561,11 +524,6 @@ export class VoiceInputComponent implements OnDestroy {
         // If file size is valid, proceed with processing
         // Audio level is only used for logging/debugging, not for rejection
         if (hasValidFileSize) {
-          if (!hasSignificantAudio) {
-            console.log('⚠️ Audio levels are low but file size is valid - allowing processing (file size is more reliable)');
-          } else {
-            console.log('✅ Both file size and audio levels are good - proceeding');
-          }
           // Continue with processing - file size validation passed
         }
         
@@ -577,13 +535,6 @@ export class VoiceInputComponent implements OnDestroy {
       this.mediaRecorder.start();
       this.isRecording.set(true);
       this.errorMessage.set('');
-      
-      // Warn user about background audio
-      console.log('🎤 Recording started. Please ensure:');
-      console.log('1. ✅ No other tabs/applications are playing audio');
-      console.log('2. ✅ You are in a quiet environment');
-      console.log('3. ✅ Speak clearly into the microphone');
-      console.log('4. ✅ Record for at least 2 seconds');
       
       // Show user-friendly message
       try {
@@ -598,7 +549,6 @@ export class VoiceInputComponent implements OnDestroy {
       }
     } catch (error: any) {
       this.errorMessage.set('Failed to access microphone: ' + (error.message || 'Unknown error'));
-      console.error('Error starting recording:', error);
       
       // Provide helpful error messages
       if (error.name === 'NotAllowedError' || error.name === 'PermissionDeniedError') {
@@ -617,7 +567,6 @@ export class VoiceInputComponent implements OnDestroy {
       
       // Require minimum 1.5 seconds of recording
       if (recordingDuration < 1500) {
-        console.warn('Recording stopped too quickly:', recordingDuration, 'ms');
         this.errorMessage.set('Recording is too short. Please record for at least 2 seconds.');
         this.isProcessing.set(false);
         this.mediaRecorder.stop();
@@ -638,7 +587,7 @@ export class VoiceInputComponent implements OnDestroy {
             life: 3000
           });
         } catch (e) {
-          console.warn('Recording too short');
+          // Error handling
         }
         
         // Clear error after 5 seconds in compact mode
@@ -666,7 +615,7 @@ export class VoiceInputComponent implements OnDestroy {
     // Check audio file size - if too small, it's probably empty or just noise
     const totalSize = this.audioChunks.reduce((sum, chunk) => sum + chunk.size, 0);
     if (totalSize < 5000) { // Lowered threshold to 5KB - file size is more reliable
-      console.warn('Audio file too small:', totalSize, 'bytes');
+     // console.warn('Audio file too small:', totalSize, 'bytes');
       this.errorMessage.set('Recording is too short or contains no speech. Please speak clearly for at least 2 seconds and try again.');
       this.isProcessing.set(false);
       this.audioChunks = [];
@@ -676,17 +625,11 @@ export class VoiceInputComponent implements OnDestroy {
     // Audio level validation is unreliable and varies by microphone/browser
     // File size validation is more reliable, so we only log audio levels for debugging
     const avgLevel = this.getAverageAudioLevel();
-    console.log('Audio level info (for debugging):', {
-      avgLevel: avgLevel.toFixed(2),
-      maxLevel: this.maxAudioLevel,
-      fileSize: `${(totalSize / 1024).toFixed(2)} KB`,
-      note: 'File size validation passed - proceeding with transcription'
-    });
     
     // Only reject if file size AND audio levels are both suspiciously low
     // This prevents false rejections when audio level detection is unreliable
     if (totalSize < 10000 && avgLevel < 1 && this.maxAudioLevel < 5) {
-      console.warn('Both file size and audio levels are very low - likely empty recording');
+      //console.warn('Both file size and audio levels are very low - likely empty recording');
       this.errorMessage.set('Recording appears to be empty. Please try again and ensure you are speaking clearly.');
       this.isProcessing.set(false);
       this.audioChunks = [];
@@ -699,12 +642,6 @@ export class VoiceInputComponent implements OnDestroy {
     try {
       const audioBlob = new Blob(this.audioChunks, { type: 'audio/webm' });
       const audioFile = new File([audioBlob], 'recording.webm', { type: 'audio/webm' });
-      
-      console.log('Audio file details:', {
-        size: audioFile.size,
-        type: audioFile.type,
-        sizeInKB: (audioFile.size / 1024).toFixed(2)
-      });
 
       // Final validation before sending to API
       const fileSizeKB = (audioFile.size / 1024).toFixed(2);
@@ -712,28 +649,15 @@ export class VoiceInputComponent implements OnDestroy {
       
       // Auto-detect language - Whisper will detect Arabic or English automatically
       const language = 'auto';
-      
-      console.log('📤 Sending audio file to speech-to-text API:', {
-        fileName: audioFile.name,
-        fileSize: `${fileSizeKB} KB`,
-        fileType: audioFile.type,
-        language: language,
-        duration: `${(recordingDuration / 1000).toFixed(1)}s`,
-        maxAudioLevel: this.maxAudioLevel,
-        avgAudioLevel: this.getAverageAudioLevel().toFixed(2),
-        samples: this.audioLevelSamples.length,
-        note: 'Language will be auto-detected from speech'
-      });
 
       // Additional safety check: if file is suspiciously small for the duration, warn
       const expectedMinSize = (recordingDuration / 1000) * 5; // ~5KB per second minimum
       if (audioFile.size < expectedMinSize * 1024) {
-        console.warn('⚠️ Audio file size seems too small for recording duration');
+       // console.warn('⚠️ Audio file size seems too small for recording duration');
       }
 
       this.voiceService.speechToText(audioFile, language).subscribe({
         next: (response) => {
-          console.log('Speech-to-text success:', response);
           this.transcribedText.set(response.text || '');
           this.dataExtracted.emit(response.extracted_data);
           this.transcriptionComplete.emit(response);
@@ -750,8 +674,7 @@ export class VoiceInputComponent implements OnDestroy {
                 life: 5000
               });
             } catch (e) {
-              // MessageService might not be available, just log
-              console.log('Transcription successful:', response.text);
+              // MessageService might not be available
             }
             
             // Clear success indicator after 5 seconds in compact mode
@@ -771,12 +694,12 @@ export class VoiceInputComponent implements OnDestroy {
                 life: 5000
               });
             } catch (e) {
-              console.warn('No text transcribed');
+             // console.warn('No text transcribed');
             }
           }
         },
         error: (error) => {
-          console.error('Error processing audio:', error);
+         // console.error('Error processing audio:', error);
           
           // Extract error message from different possible error formats
           let errorMsg = 'Failed to process audio';
@@ -812,7 +735,7 @@ export class VoiceInputComponent implements OnDestroy {
               life: 6000
             });
           } catch (e) {
-            console.error('Error showing toast:', e);
+           // console.error('Error showing toast:', e);
             // Fallback: show alert if MessageService is not available
             alert(`Transcription failed: ${errorMsg}`);
           }
@@ -828,7 +751,7 @@ export class VoiceInputComponent implements OnDestroy {
     } catch (error: any) {
       this.errorMessage.set('Failed to process recording: ' + (error.message || 'Unknown error'));
       this.isProcessing.set(false);
-      console.error('Error processing recording:', error);
+     // console.error('Error processing recording:', error);
     }
   }
 }

@@ -12,4 +12,5 @@ export * from './api.service';
 export * from './seo.service';
 export * from './structured-data.service';
 export * from './sitemap.service';
+export * from './xss-protection.service';
 

@@ -140,7 +140,6 @@ export class ProfessionalSubscriptionCardsComponent implements OnInit, OnDestroy
       const response = await firstValueFrom(this.subscriptionService.getMyActiveSubscription());
       if (response.success && response.data) {
         this.currentSubscription.set(response.data);
-        console.log('Current subscription loaded:', response.data);
         
         // If subscription is now active, clear pending request (it was approved)
         if (this.isSubscribed()) {
@@ -148,7 +147,6 @@ export class ProfessionalSubscriptionCardsComponent implements OnInit, OnDestroy
           this.savePendingRequestToStorage(null);
         }
       } else {
-        console.log('No active subscription found');
         this.currentSubscription.set(null);
       }
     } catch (error: any) {
@@ -158,7 +156,7 @@ export class ProfessionalSubscriptionCardsComponent implements OnInit, OnDestroy
       const isUnauthorized = httpError?.status === 401;
       
       if (!isUnauthorized) {
-        console.error('Error loading current subscription:', error);
+       // console.error('Error loading current subscription:', error);
         // Only show error message for non-auth errors
         this.messageService.add({
           severity: 'error',
@@ -259,9 +257,7 @@ export class ProfessionalSubscriptionCardsComponent implements OnInit, OnDestroy
 
       // Log for debugging (only if not a pending request error)
       if (!isPendingRequestError) {
-        console.error('Subscription request error:', error);
-      } else {
-        console.log('Pending request detected (400 error):', errorMessage);
+        //console.error('Subscription request error:', error);
       }
 
       if (isPendingRequestError) {
@@ -307,34 +303,26 @@ export class ProfessionalSubscriptionCardsComponent implements OnInit, OnDestroy
   // TODO: Uncomment when subscription payments are ready to use
   selectPaymentMethod(method: any): void {
     // Stub - payment methods are commented out
-    console.log('Payment methods are disabled - using subscription requests instead');
   }
 
   processPayment(): void {
     // Stub - payment processing is commented out
-    console.log('Payment processing is disabled - using subscription requests instead');
   }
 
   // TODO: Uncomment when subscription payments are ready to use
   /*
   // Full implementation of selectPaymentMethod (currently using stub above)
   selectPaymentMethodFull(method: any): void {
-    console.log('Payment method selected:', method);
     this.selectedPaymentMethod.set(method);
     this.showPaymentMethodDialog.set(false);
     
     // Immediately show the payment form dialog (like the TEST button does)
-    console.log('TEST: Force showing payment form dialog...');
-    console.log('Before setting dialog visible - showPaymentFormDialog:', this.showPaymentFormDialog());
     this.showPaymentFormDialog.set(true);
-    console.log('After setting dialog visible - showPaymentFormDialog:', this.showPaymentFormDialog());
     
     // Then handle the API calls in the background
     if (method.id === 'stripe') {
-      console.log('Calling initiateStripePayment...');
       this.initiateStripePayment();
     } else if (method.id === 'paypal') {
-      console.log('Calling initiatePayPalPayment...');
       this.initiatePayPalPayment();
     }
   }
@@ -342,7 +330,6 @@ export class ProfessionalSubscriptionCardsComponent implements OnInit, OnDestroy
   async initiateStripePayment(): Promise<void> {
     if (!this.selectedPlan()) return;
 
-    console.log('Initiating Stripe payment for plan:', this.selectedPlan()?.name);
     this.isLoading.set(true);
     
     try {
@@ -350,11 +337,8 @@ export class ProfessionalSubscriptionCardsComponent implements OnInit, OnDestroy
         this.subscriptionService.createStripePayment(this.selectedPlan()!.id)
       );
 
-      console.log('Stripe API response:', response);
-
       if (response.success && response.data) {
         this.stripeClientSecret.set(response.data.client_secret);
-        console.log('Stripe client secret set:', this.stripeClientSecret());
         this.messageService.add({
           severity: 'info',
           summary: this.translateService.instant('worker_profile.toast_stripe_payment'),
@@ -380,7 +364,6 @@ export class ProfessionalSubscriptionCardsComponent implements OnInit, OnDestroy
       
       // For local development, show the form anyway with a mock client secret
       this.stripeClientSecret.set('pi_mock_' + Date.now() + '_secret_mock');
-      console.log('Stripe client secret set (demo):', this.stripeClientSecret());
       
       this.messageService.add({
         severity: 'info',
@@ -395,19 +378,14 @@ export class ProfessionalSubscriptionCardsComponent implements OnInit, OnDestroy
   async initiatePayPalPayment(): Promise<void> {
     if (!this.selectedPlan()) return;
 
-    console.log('Initiating PayPal payment for plan:', this.selectedPlan()?.name);
-
     try {
       // Try to create PayPal payment first
       const response = await firstValueFrom(
         this.subscriptionService.createPayPalPayment(this.selectedPlan()!.id)
       );
 
-      console.log('PayPal API response:', response);
-
       if (response.success && response.data) {
         this.paypalApprovalUrl.set(response.data.approval_url);
-        console.log('PayPal approval URL set:', this.paypalApprovalUrl());
         this.messageService.add({
           severity: 'info',
           summary: this.translateService.instant('worker_profile.toast_paypal_payment'),
@@ -432,7 +410,6 @@ export class ProfessionalSubscriptionCardsComponent implements OnInit, OnDestroy
       }
       
       // For local development, show the form anyway
-      console.log('PayPal payment form dialog should be visible now (demo mode)');
       this.messageService.add({
         severity: 'info',
         summary: this.translateService.instant('worker_profile.toast_paypal_payment_demo'),
@@ -445,21 +422,8 @@ export class ProfessionalSubscriptionCardsComponent implements OnInit, OnDestroy
   /*
   // Full implementation of processPayment (currently using stub above)
   async processPaymentFull(): Promise<void> {
-    console.log('🚨 FORM SUBMITTED! Processing payment...', {
-      paymentMethod: this.selectedPaymentMethod()?.id,
-      plan: this.selectedPlan()?.name,
-      formValue: this.paymentForm.value,
-      timestamp: new Date().toISOString()
-    });
-
-    // Add stack trace to see where this is being called from
-    console.trace('Stack trace for processPayment call:');
-
     // Guard against automatic submission
     if (!this.selectedPaymentMethod() || !this.selectedPlan()) {
-      console.log('🚨 GUARD: Preventing automatic submission - missing payment method or plan');
-      console.log('Selected payment method:', this.selectedPaymentMethod());
-      console.log('Selected plan:', this.selectedPlan());
       return;
     }
 
@@ -467,12 +431,8 @@ export class ProfessionalSubscriptionCardsComponent implements OnInit, OnDestroy
     const formValue = this.paymentForm.value;
     const isEmpty = !formValue.email && !formValue.cardNumber && !formValue.cardholderName;
     if (isEmpty) {
-      console.log('🚨 GUARD: Preventing automatic submission - form is empty');
-      console.log('Form value:', formValue);
       return;
     }
-
-    console.log('✅ FORM SUBMISSION APPROVED - Processing payment...');
 
     const paymentMethod = this.selectedPaymentMethod()?.id;
     
@@ -494,15 +454,11 @@ export class ProfessionalSubscriptionCardsComponent implements OnInit, OnDestroy
   // TODO: Uncomment when subscription payments are ready to use
   /*
   async processStripePayment(): Promise<void> {
-    console.log('Processing Stripe payment...');
-    
     // Validate card details
     const cardNumber = this.paymentForm.get('cardNumber')?.value;
     const expiryDate = this.paymentForm.get('expiryDate')?.value;
     const cvv = this.paymentForm.get('cvv')?.value;
     const cardholderName = this.paymentForm.get('cardholderName')?.value;
-    
-    console.log('Card details:', { cardNumber, expiryDate, cvv, cardholderName });
     
     if (!cardNumber || cardNumber.length < 13) {
       this.messageService.add({
@@ -539,8 +495,6 @@ export class ProfessionalSubscriptionCardsComponent implements OnInit, OnDestroy
       });
       return;
     }
-
-    console.log('Card validation passed, processing payment...');
 
     // This would integrate with Stripe.js in a real implementation
     // For now, we'll simulate the payment process
@@ -582,15 +536,6 @@ export class ProfessionalSubscriptionCardsComponent implements OnInit, OnDestroy
   }
 
   closeDialogs(): void {
-    console.log('🚨 CLOSE DIALOGS CALLED!', {
-      showPaymentMethodDialog: this.showPaymentMethodDialog(),
-      showPaymentFormDialog: this.showPaymentFormDialog(),
-      timestamp: new Date().toISOString()
-    });
-    
-    // Add stack trace to see where this is being called from
-    console.trace('Stack trace for closeDialogs call:');
-    
     this.showPaymentMethodDialog.set(false);
     this.showPaymentFormDialog.set(false);
     this.selectedPlan.set(null);
@@ -600,22 +545,12 @@ export class ProfessionalSubscriptionCardsComponent implements OnInit, OnDestroy
   }
 
   onPaymentFormDialogHide(): void {
-    console.log('🚨 PAYMENT FORM DIALOG HIDE EVENT!', {
-      showPaymentFormDialog: this.showPaymentFormDialog(),
-      timestamp: new Date().toISOString()
-    });
-    
     // Only close if user explicitly closes it (clicking X or clicking outside)
     // Don't close if it's being opened programmatically
     this.showPaymentFormDialog.set(false);
   }
 
   onPaymentMethodDialogHide(): void {
-    console.log('🚨 PAYMENT METHOD DIALOG HIDE EVENT!', {
-      showPaymentMethodDialog: this.showPaymentMethodDialog(),
-      timestamp: new Date().toISOString()
-    });
-    
     // Only close the payment method dialog, don't affect the payment form dialog
     this.showPaymentMethodDialog.set(false);
   }
@@ -634,10 +569,7 @@ export class ProfessionalSubscriptionCardsComponent implements OnInit, OnDestroy
 
   // TEST METHOD
   // testShowDialog(): void {
-  //   console.log('TEST: Manual dialog trigger');
-  //   console.log('Before - showPaymentFormDialog:', this.showPaymentFormDialog());
   //   this.showPaymentFormDialog.set(true);
-  //   console.log('After - showPaymentFormDialog:', this.showPaymentFormDialog());
   //   
   //   // Set some test data
   //   this.selectedPlan.set({ id: 1, name: 'Test Plan', price: 99 } as any);
@@ -700,7 +632,7 @@ export class ProfessionalSubscriptionCardsComponent implements OnInit, OnDestroy
         }
       }
     } catch (error) {
-      console.error('Error loading pending request from storage:', error);
+     // console.error('Error loading pending request from storage:', error);
       localStorage.removeItem('pending_subscription_request');
     }
   }
@@ -714,7 +646,7 @@ export class ProfessionalSubscriptionCardsComponent implements OnInit, OnDestroy
         localStorage.removeItem('pending_subscription_request');
       }
     } catch (error) {
-      console.error('Error saving pending request to storage:', error);
+     // console.error('Error saving pending request to storage:', error);
     }
   }
 
@@ -743,7 +675,6 @@ export class ProfessionalSubscriptionCardsComponent implements OnInit, OnDestroy
       }
     } catch (error: any) {
       // If endpoint doesn't exist (404/403) or other error, use stored value
-      console.log('Could not load pending requests (endpoint may not exist):', error);
       // Keep existing value from storage
     }
   }

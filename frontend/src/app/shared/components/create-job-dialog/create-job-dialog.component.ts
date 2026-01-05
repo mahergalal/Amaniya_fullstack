@@ -138,7 +138,7 @@ export class CreateJobDialogComponent implements OnInit {
         }
       },
       error: (error) => {
-        console.error('Error loading countries:', error);
+        //console.error('Error loading countries:', error);
       }
     });
   }
@@ -167,11 +167,8 @@ export class CreateJobDialogComponent implements OnInit {
       status: formValue.status
     };
 
-    console.log('Creating job with data:', jobData);
-
     this.jobService.createJob(jobData).subscribe({
       next: (response: any) => {
-        console.log('Job creation response:', response);
         if (response && response.data) {
           this.jobCreated.emit(response.data);
           this.messageService.add({
@@ -184,7 +181,7 @@ export class CreateJobDialogComponent implements OnInit {
         this.isSaving.set(false);
       },
       error: (error) => {
-        console.error('Error creating job:', error);
+        //console.error('Error creating job:', error);
         this.isSaving.set(false);
         this.messageService.add({
           severity: 'error',
@@ -204,7 +201,6 @@ export class CreateJobDialogComponent implements OnInit {
   }
 
   onClose(): void {
-    console.log('onClose() called - emitting visibleChange(false)');
     this.visibleChange.emit(false);
   }
 

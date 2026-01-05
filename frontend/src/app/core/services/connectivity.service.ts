@@ -59,14 +59,12 @@ export class ConnectivityService {
   private startNetworkMonitoring(): void {
     // Listen for online/offline events
     fromEvent(window, 'online').subscribe(() => {
-      console.log('ConnectivityService: Network connection restored');
       this.networkOnlineSubject.next(true);
       this.updateConnectivityStatus();
       this.handleNetworkRestored();
     });
 
     fromEvent(window, 'offline').subscribe(() => {
-      console.log('ConnectivityService: Network connection lost');
       this.networkOnlineSubject.next(false);
       this.updateConnectivityStatus();
       this.handleNetworkLost();
@@ -101,7 +99,6 @@ export class ConnectivityService {
         this.consecutiveFailures = 0;
         
         if (!this.serverOnlineSubject.value) {
-          console.log('ConnectivityService: Server is back online');
           this.serverOnlineSubject.next(true);
           this.updateConnectivityStatus();
         }
@@ -113,13 +110,13 @@ export class ConnectivityService {
         
         // Only log warnings if we're accumulating failures or if it's a significant change
         if (this.consecutiveFailures >= this.MAX_FAILURES || !this.serverOnlineSubject.value) {
-          console.warn(`ConnectivityService: Server check failed (${this.consecutiveFailures}/${this.MAX_FAILURES})`);
+        //  console.warn(`ConnectivityService: Server check failed (${this.consecutiveFailures}/${this.MAX_FAILURES})`);
         }
         
         // Only trigger logout after multiple consecutive failures
         if (this.consecutiveFailures >= this.MAX_FAILURES) {
           if (this.serverOnlineSubject.value) {
-            console.warn('ConnectivityService: Server is offline after multiple failures - logging out user');
+           // console.warn('ConnectivityService: Server is offline after multiple failures - logging out user');
             this.serverOnlineSubject.next(false);
             this.updateConnectivityStatus();
             this.handleServerOffline();
@@ -147,7 +144,6 @@ export class ConnectivityService {
    * Handle network connection lost
    */
   private handleNetworkLost(): void {
-    console.log('ConnectivityService: Network connection lost');
     this.showNetworkOfflineNotification();
   }
 
@@ -155,7 +151,6 @@ export class ConnectivityService {
    * Handle network connection restored
    */
   private handleNetworkRestored(): void {
-    console.log('ConnectivityService: Network connection restored');
     this.showNetworkOnlineNotification();
     
     // Check server health when network is restored
@@ -166,8 +161,6 @@ export class ConnectivityService {
    * Handle server offline scenario
    */
   private handleServerOffline(): void {
-    console.log('ConnectivityService: Handling server offline - clearing local storage');
-    
     // Clear all authentication data
     this.authService.clearAuth();
     
@@ -198,15 +191,12 @@ export class ConnectivityService {
         localStorage.removeItem(key);
       }
     });
-
-    console.log('ConnectivityService: Application data cleared from localStorage');
   }
 
   /**
    * Show network offline notification to user
    */
   private showNetworkOfflineNotification(): void {
-    console.log('ConnectivityService: Network connection lost. Please check your internet connection.');
     // This will be handled by the connectivity status component
   }
 
@@ -214,7 +204,6 @@ export class ConnectivityService {
    * Show network online notification to user
    */
   private showNetworkOnlineNotification(): void {
-    console.log('ConnectivityService: Network connection restored.');
     // This will be handled by the connectivity status component
   }
 
@@ -222,7 +211,6 @@ export class ConnectivityService {
    * Show server offline notification to user
    */
   private showServerOfflineNotification(): void {
-    console.log('ConnectivityService: Server is offline. User data has been cleared for security.');
     // This will be handled by the connectivity status component
   }
 
@@ -320,7 +308,6 @@ export class ConnectivityService {
       // If user logged in within the last 5 minutes, reset failure counter
       if (timeDiff < 5 * 60 * 1000) { // 5 minutes
         this.consecutiveFailures = 0;
-        console.log('ConnectivityService: Failure counter reset due to recent login');
       }
     }
   }
@@ -330,6 +317,5 @@ export class ConnectivityService {
    */
   public resetFailureCounter(): void {
     this.consecutiveFailures = 0;
-    console.log('ConnectivityService: Failure counter reset');
   }
 }

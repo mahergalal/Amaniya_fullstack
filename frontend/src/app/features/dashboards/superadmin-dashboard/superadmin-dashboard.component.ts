@@ -1071,7 +1071,7 @@ export class SuperadminDashboardComponent implements OnInit {
     } catch (error) {
       this.demoRequests.set([]);
       this.demoRequestTotalRecords.set(0);
-      console.error('Error loading demo requests:', error);
+    //  console.error('Error loading demo requests:', error);
     } finally {
       this.isLoadingDemoRequests.set(false);
     }

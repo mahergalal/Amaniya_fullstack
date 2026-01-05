@@ -109,6 +109,27 @@ export const EN_TRANSLATIONS = {
     message_sent: 'Your message has been sent successfully! We will get back to you soon.',
     message_failed: 'Failed to send message. Please try again.',
   },
+  employers_speak: {
+    trusted_badge: 'Trusted by 10,000+ Companies',
+    title: 'Employers',
+    title_highlight: 'Speak',
+    subtitle: 'Discover what leading companies across the region have to say about their experience with Amaniya. See how we\'ve helped transform their recruitment processes and enabled them to find exceptional talent.',
+    stats: {
+      companies: 'Companies Trust Us',
+      satisfaction: 'Satisfaction Rate',
+      faster: 'Faster Hiring',
+    },
+    get_started: 'Get Started',
+    view_products: 'View Products',
+    section_title: 'What Employers Say',
+    section_subtitle: 'Real testimonials from companies that trust Amaniya',
+    cta: {
+      title: 'Ready to Transform Your Hiring?',
+      subtitle: 'Join thousands of companies already using our platform',
+      start_trial: 'Start Free Trial',
+      login: 'Login to Dashboard',
+    },
+  },
   auth: {
     logged_out: 'Logged Out',
     logged_out_success: 'You have been successfully logged out',

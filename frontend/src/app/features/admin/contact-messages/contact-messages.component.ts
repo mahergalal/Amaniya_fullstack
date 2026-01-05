@@ -147,7 +147,7 @@ export class ContactMessagesComponent implements OnInit {
       const messagesData = response?.data?.data || response?.data || [];
       this.messages.set(messagesData);
     } catch (error) {
-      console.error('Failed to load contact messages:', error);
+     // console.error('Failed to load contact messages:', error);
       this.messageService.add({
         severity: 'error',
         summary: 'Error',
@@ -163,7 +163,7 @@ export class ContactMessagesComponent implements OnInit {
       const response = await this.apiService.get<any>('/contact-requests/stats').toPromise();
       this.stats.set(response?.data || this.stats());
     } catch (error) {
-      console.error('Failed to load stats:', error);
+      //console.error('Failed to load stats:', error);
     }
   }
 

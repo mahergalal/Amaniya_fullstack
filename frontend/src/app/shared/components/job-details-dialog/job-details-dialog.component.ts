@@ -135,7 +135,7 @@ export class JobDetailsDialogComponent implements OnChanges {
         }
       },
       error: (error) => {
-        console.error('Error loading countries:', error);
+       // console.error('Error loading countries:', error);
       }
     });
   }
@@ -171,24 +171,14 @@ export class JobDetailsDialogComponent implements OnChanges {
   }
 
   onSave(): void {
-    console.log('=== SAVE CHANGES BUTTON CLICKED ===');
-    console.log('Form validity:', this.jobForm.valid);
-    console.log('Form errors:', this.jobForm.errors);
-    console.log('Form value:', this.jobForm.value);
-    console.log('Original job:', this.job);
-    
     if (this.jobForm.invalid) {
-      console.log('Form is invalid, marking as touched');
       this.markFormGroupTouched();
       return;
     }
 
     if (!this.job) {
-      console.log('No job object found');
       return;
     }
-
-    console.log('Form is valid, proceeding with save');
     this.isSaving.set(true);
     const formValue = this.jobForm.value;
 
@@ -206,12 +196,9 @@ export class JobDetailsDialogComponent implements OnChanges {
       category: formValue.category,
       status: formValue.status
     };
-
-    console.log('Calling updateJob with:', { jobId: this.job.id, jobData });
     
     this.jobService.updateJob(this.job.id, jobData).subscribe({
       next: (response: any) => {
-        console.log('Update job response:', response);
         if (response && response.data) {
           this.jobUpdated.emit(response.data);
           this.messageService.add({
@@ -219,13 +206,12 @@ export class JobDetailsDialogComponent implements OnChanges {
             summary: this.translateService.instant('common.success'),
             detail: this.translateService.instant('company_jobs.update_dialog.updated_success')
           });
-          console.log('Job updated successfully, closing dialog');
           this.onClose();
         }
         this.isSaving.set(false);
       },
       error: (error) => {
-        console.error('Error updating job:', error);
+        //console.error('Error updating job:', error);
         this.isSaving.set(false);
         this.messageService.add({
           severity: 'error',
@@ -237,7 +223,6 @@ export class JobDetailsDialogComponent implements OnChanges {
   }
 
   onClose(): void {
-    console.log('onClose() called - emitting visibleChange(false)');
     this.visibleChange.emit(false);
   }
 

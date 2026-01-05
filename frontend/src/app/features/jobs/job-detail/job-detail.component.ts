@@ -94,7 +94,6 @@ export class JobDetailComponent implements OnInit {
     this.isLoading.set(true);
     this.jobService.getJob(id).subscribe({
       next: (response: any) => {
-        console.log('Job Detail API Response:', response); // Debug log
         if (response && response.data) {
           const jobData = response.data;
           this.job.set(jobData);
@@ -111,7 +110,7 @@ export class JobDetailComponent implements OnInit {
         this.isLoading.set(false);
       },
       error: (error) => {
-        console.error('Error loading job details:', error); // Debug log
+        //console.error('Error loading job details:', error); // Debug log
         this.isLoading.set(false);
         this.messageService.add({
           severity: 'error',
@@ -209,7 +208,6 @@ export class JobDetailComponent implements OnInit {
     // Fetch user's applications and check if they've applied to this job
     this.applicationService.getMyApplications().subscribe({
       next: (response: any) => {
-        console.log('My Applications Response:', response); // Debug log
         if (response && response.data) {
           // Check if any application matches the current job ID
           const applications = Array.isArray(response.data) ? response.data : [];
@@ -227,7 +225,7 @@ export class JobDetailComponent implements OnInit {
         }
       },
       error: (error) => {
-        console.error('Error checking applications:', error);
+        //console.error('Error checking applications:', error);
         // Don't show error to user, just assume not applied
         this.hasApplied.set(false);
       }
@@ -407,10 +405,9 @@ export class JobDetailComponent implements OnInit {
     // Call the API to increment view count (silently, don't show errors to user)
     this.jobService.incrementJobView(jobId).subscribe({
       next: () => {
-        console.log('View count incremented for job:', jobId);
       },
       error: (error) => {
-        console.error('Failed to increment view count:', error);
+      //  console.error('Failed to increment view count:', error);
         // Don't show error to user as this is not critical
       }
     });

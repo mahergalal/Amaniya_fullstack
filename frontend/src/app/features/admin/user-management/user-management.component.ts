@@ -747,22 +747,16 @@ export class UserManagementComponent implements OnInit {
 
     this.isLoading.set(true);
     try {
-      console.log('Updating user status:', { userId: user.id, currentStatus: user.status, newStatus: status });
-      
       const response = await firstValueFrom(this.apiService.patch(`/users/${user.id}/status`, { status }));
-      
-      console.log('API Response:', response);
       
       // Update the user in the local array without reloading the page
       const users = this.users();
       const userIndex = users.findIndex(u => u.id === user.id);
       if (userIndex !== -1) {
-        console.log('Updating local user at index:', userIndex, 'from', users[userIndex].status, 'to', status);
         users[userIndex] = { ...users[userIndex], status: status };
         // Deduplicate to ensure no duplicates
         const uniqueUsers = this.deduplicateUsers(users);
         this.users.set(uniqueUsers);
-        console.log('Updated users array:', this.users());
       }
       
       this.messageService.add({
@@ -773,7 +767,7 @@ export class UserManagementComponent implements OnInit {
       
       await this.loadUserStats(); // Only reload stats, not the entire user list
     } catch (error) {
-      console.error('Error updating user status:', error);
+     // console.error('Error updating user status:', error);
       this.messageService.add({
         severity: 'error',
         summary: 'Error',

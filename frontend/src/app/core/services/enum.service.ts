@@ -96,13 +96,13 @@ export class EnumService {
       this.professionsCache$ = forkJoin({
         skilled: this.getSkilledProfessionals().pipe(
           catchError(error => {
-            console.error('Error fetching skilled professionals:', error);
+            //console.error('Error fetching skilled professionals:', error);
             return of<ApiResponse<EnumOption[]>>({ success: false, message: 'Error', data: [] });
           })
         ),
         unskilled: this.getUnskilledWorkers().pipe(
           catchError(error => {
-            console.error('Error fetching unskilled workers:', error);
+           // console.error('Error fetching unskilled workers:', error);
             return of<ApiResponse<EnumOption[]>>({ success: false, message: 'Error', data: [] });
           })
         )

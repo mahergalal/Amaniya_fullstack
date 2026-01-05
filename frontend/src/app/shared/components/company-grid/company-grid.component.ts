@@ -70,6 +70,5 @@ export class CompanyGridComponent {
 
   onCompanyClick(company: Company): void {
     // This could emit an event or navigate to company details
-    console.log('Company clicked:', company);
   }
 }

@@ -1,63 +1,73 @@
 <!DOCTYPE html>
 <html>
-<head>
+  <head>
     <title>Clear Theme Cache</title>
-</head>
-<body>
+  </head>
+  <body>
     <h1>Theme Cache Clearer</h1>
     <p>Click the button below to clear the theme cache and force the new gold theme:</p>
-    
-    <button onclick="clearThemeCache()" style="background: #C7A76E; color: white; padding: 10px 20px; border: none; border-radius: 5px; cursor: pointer;">
-        Clear Theme Cache & Set Gold Theme
+
+    <button
+      onclick="clearThemeCache()"
+      style="
+        background: #c7a76e;
+        color: white;
+        padding: 10px 20px;
+        border: none;
+        border-radius: 5px;
+        cursor: pointer;
+      "
+    >
+      Clear Theme Cache & Set Gold Theme
     </button>
-    
-    <div id="result" style="margin-top: 20px; padding: 10px; background: #f0f0f0; border-radius: 5px;"></div>
+
+    <div
+      id="result"
+      style="margin-top: 20px; padding: 10px; background: #f0f0f0; border-radius: 5px"
+    ></div>
 
     <script>
-        function clearThemeCache() {
-            try {
-                // Clear theme config from localStorage
-                localStorage.removeItem('theme-config');
-                
-                // Set the new gold theme directly
-                const newThemeConfig = {
-                    mode: 'light',
-                    primaryColor: '#C7A76E',
-                    surfaceColor: '#6b7280'
-                };
-                
-                localStorage.setItem('theme-config', JSON.stringify(newThemeConfig));
-                
-                // Update CSS custom properties
-                document.documentElement.style.setProperty('--primary-color', '#C7A76E');
-                document.documentElement.style.setProperty('--surface-color', '#6b7280');
-                
-                document.getElementById('result').innerHTML = `
+      function clearThemeCache() {
+        try {
+          // Clear theme config from localStorage
+          localStorage.removeItem('theme-config');
+
+          // Set the new gold theme directly
+          const newThemeConfig = {
+            mode: 'light',
+            primaryColor: '#C7A76E',
+            surfaceColor: '#6b7280',
+          };
+
+          localStorage.setItem('theme-config', JSON.stringify(newThemeConfig));
+
+          // Update CSS custom properties
+          document.documentElement.style.setProperty('--primary-color', '#C7A76E');
+          document.documentElement.style.setProperty('--surface-color', '#6b7280');
+
+          document.getElementById('result').innerHTML = `
                     <strong>✅ Theme cache cleared successfully!</strong><br>
                     - Removed old theme config<br>
                     - Set new Amaniya Gold theme (#C7A76E)<br>
                     - Updated CSS variables<br><br>
                     <strong>Now refresh your main application page to see the changes.</strong>
                 `;
-                
-                console.log('Theme cache cleared and new gold theme applied');
-                
-            } catch (error) {
-                document.getElementById('result').innerHTML = `
+        } catch (error) {
+          document.getElementById('result').innerHTML = `
                     <strong>❌ Error clearing theme cache:</strong><br>
                     ${error.message}
                 `;
-                console.error('Error clearing theme cache:', error);
-            }
+          // console.error('Error clearing theme cache:', error);
         }
-        
-        // Auto-run on page load
-        window.onload = function() {
-            document.getElementById('result').innerHTML = `
+      }
+
+      // Auto-run on page load
+      window.onload = function () {
+        document.getElementById('result').innerHTML = `
                 <strong>Ready to clear theme cache!</strong><br>
                 Current theme config: ${localStorage.getItem('theme-config') || 'None'}
             `;
-        };
+      };
     </script>
-</body>
+  </body>
 </html>

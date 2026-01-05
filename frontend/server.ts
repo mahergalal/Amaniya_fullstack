@@ -29,6 +29,25 @@ export function app(): express.Express {
     })
   );
 
+  // Security headers middleware - must be set before routes
+  server.use((req, res, next) => {
+    // X-Frame-Options: Prevents clickjacking attacks
+    res.setHeader('X-Frame-Options', 'DENY');
+    
+    // Content Security Policy with frame-ancestors (must be in HTTP header, not meta tag)
+    res.setHeader(
+      'Content-Security-Policy',
+      "default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://fonts.googleapis.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://fonts.gstatic.com; img-src 'self' data: https:; font-src 'self' data: https://fonts.gstatic.com; connect-src 'self' http://localhost:8000 https://api.amaniya.com; frame-ancestors 'none'; base-uri 'self'; form-action 'self';"
+    );
+    
+    // Additional security headers
+    res.setHeader('X-Content-Type-Options', 'nosniff');
+    res.setHeader('X-XSS-Protection', '1; mode=block');
+    res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
+    
+    next();
+  });
+
   // All regular routes use the Angular engine
   server.get('*', (req, res, next) => {
     const { protocol, originalUrl, baseUrl, headers } = req;
@@ -54,7 +73,7 @@ function run(): void {
   // Start up the Node server
   const server = app();
   server.listen(port, () => {
-    console.log(`Node Express server listening on http://localhost:${port}`);
+    // Server started
   });
 }
 

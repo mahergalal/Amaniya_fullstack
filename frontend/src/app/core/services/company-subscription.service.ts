@@ -205,13 +205,11 @@ export class CompanySubscriptionService {
   canCompanyViewWorkerProfile(companyId: number, workerId: number): Observable<boolean> {
     return this.checkCompanyPermission(companyId, { action: 'view_worker_profile', worker_id: workerId }).pipe(
       map(response => {
-        console.log('canCompanyViewWorkerProfile response:', response);
         const canPerform = !!response?.data?.can_perform;
-        console.log('canCompanyViewWorkerProfile result:', canPerform);
         return canPerform;
       }),
       catchError((error) => {
-        console.error('canCompanyViewWorkerProfile error:', error);
+        //error('canCompanyViewWorkerProfile error:', error);
         return of(false);
       })
     );

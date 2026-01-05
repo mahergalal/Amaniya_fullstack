@@ -20,11 +20,11 @@ export interface ThemeConfig {
 }
 
 @Injectable({
-  providedIn: 'root'
+  providedIn: 'root',
 })
 export class ThemeService {
   private platformId = inject(PLATFORM_ID);
-  
+
   // Signals for reactive state management
   private readonly _themeMode = signal<ThemeMode>('system');
   private readonly _primaryColor = signal<string>('#C4A76A'); // Amaniya Workers golden beige accent
@@ -54,15 +54,15 @@ export class ThemeService {
       { name: 'Rose', value: '#f43f5e' },
       { name: 'Pink', value: '#ec4899' },
       { name: 'Red', value: '#ef4444' },
-      { name: 'Sky', value: '#0ea5e9' }
+      { name: 'Sky', value: '#0ea5e9' },
     ],
     surface: [
       { name: 'Slate', value: '#64748b' },
       { name: 'Gray', value: '#6b7280' },
       { name: 'Zinc', value: '#71717a' },
       { name: 'Neutral', value: '#737373' },
-      { name: 'Stone', value: '#78716c' }
-    ]
+      { name: 'Stone', value: '#78716c' },
+    ],
   };
 
   // Computed values
@@ -70,7 +70,7 @@ export class ThemeService {
     mode: this._themeMode(),
     primaryColor: this._primaryColor(),
     surfaceColor: this._surfaceColor(),
-    isDark: this._isDarkMode()
+    isDark: this._isDarkMode(),
   }));
 
   constructor() {
@@ -90,7 +90,7 @@ export class ThemeService {
           this._primaryColor.set(config.primaryColor);
           this._surfaceColor.set(config.surfaceColor);
         } catch (error) {
-          console.warn('Failed to parse saved theme config:', error);
+          //  console.warn('Failed to parse saved theme config:', error);
         }
       }
     }
@@ -106,7 +106,7 @@ export class ThemeService {
         const config: ThemeConfig = {
           mode: this._themeMode(),
           primaryColor: this._primaryColor(),
-          surfaceColor: this._surfaceColor()
+          surfaceColor: this._surfaceColor(),
         };
         localStorage.setItem('theme-config', JSON.stringify(config));
       }
@@ -122,15 +122,15 @@ export class ThemeService {
     // Listen for system theme changes (SSR compatible)
     if (isPlatformBrowser(this.platformId) && typeof window !== 'undefined' && window.matchMedia) {
       const mediaQuery = window.matchMedia('(prefers-color-scheme: dark)');
-      
+
       const handleSystemThemeChange = (e: MediaQueryListEvent) => {
         if (this._themeMode() === 'system') {
           this._isDarkMode.set(e.matches);
         }
       };
-      
+
       mediaQuery.addEventListener('change', handleSystemThemeChange);
-      
+
       // Set initial system theme
       if (this._themeMode() === 'system') {
         this._isDarkMode.set(mediaQuery.matches);
@@ -173,7 +173,7 @@ export class ThemeService {
     // Update body and html classes for global styling
     document.body.classList.toggle('dark-theme', isDark);
     document.body.classList.toggle('light-theme', !isDark);
-    
+
     // Also apply to html element for better CSS targeting
     root.classList.toggle('dark', isDark);
     root.classList.toggle('light', !isDark);
@@ -212,14 +212,12 @@ export class ThemeService {
   forceResetTheme(): void {
     // Clear localStorage
     localStorage.removeItem('theme-config');
-    
+
     // Reset to defaults
     this.resetToDefaults();
-    
+
     // Force immediate application
     this.applyTheme();
-    
-    console.log('Theme forcefully reset to Amaniya Gold (#C4A76A)');
   }
 
   // Utility methods
@@ -235,7 +233,7 @@ export class ThemeService {
       this.darkenColor(color, 0.1),
       this.darkenColor(color, 0.2),
       this.darkenColor(color, 0.3),
-      this.darkenColor(color, 0.4)
+      this.darkenColor(color, 0.4),
     ];
   }
 
@@ -249,7 +247,9 @@ export class ThemeService {
     const newG = Math.min(255, Math.floor(g + (255 - g) * factor));
     const newB = Math.min(255, Math.floor(b + (255 - b) * factor));
 
-    return `#${newR.toString(16).padStart(2, '0')}${newG.toString(16).padStart(2, '0')}${newB.toString(16).padStart(2, '0')}`;
+    return `#${newR.toString(16).padStart(2, '0')}${newG.toString(16).padStart(2, '0')}${newB
+      .toString(16)
+      .padStart(2, '0')}`;
   }
 
   private darkenColor(color: string, factor: number): string {
@@ -262,6 +262,8 @@ export class ThemeService {
     const newG = Math.max(0, Math.floor(g * (1 - factor)));
     const newB = Math.max(0, Math.floor(b * (1 - factor)));
 
-    return `#${newR.toString(16).padStart(2, '0')}${newG.toString(16).padStart(2, '0')}${newB.toString(16).padStart(2, '0')}`;
+    return `#${newR.toString(16).padStart(2, '0')}${newG.toString(16).padStart(2, '0')}${newB
+      .toString(16)
+      .padStart(2, '0')}`;
   }
 }

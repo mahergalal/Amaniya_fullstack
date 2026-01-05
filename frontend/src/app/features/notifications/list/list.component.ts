@@ -61,7 +61,7 @@ export class NotificationsListComponent implements OnInit {
         this.isLoading.set(false);
       },
       error: (error) => {
-        console.error('Failed to load notifications:', error);
+       // console.error('Failed to load notifications:', error);
         this.messageService.add({
           severity: 'error',
           summary: 'Error',
@@ -87,7 +87,7 @@ export class NotificationsListComponent implements OnInit {
         this.notificationService.unreadCount.set(unread);
       },
       error: (error) => {
-        console.error('Failed to mark as read:', error);
+       // console.error('Failed to mark as read:', error);
       }
     });
   }
@@ -110,7 +110,7 @@ export class NotificationsListComponent implements OnInit {
         });
       },
       error: (error) => {
-        console.error('Failed to mark all as read:', error);
+      //  console.error('Failed to mark all as read:', error);
         this.messageService.add({
           severity: 'error',
           summary: 'Error',
@@ -135,7 +135,7 @@ export class NotificationsListComponent implements OnInit {
         });
       },
       error: (error) => {
-        console.error('Failed to delete notification:', error);
+       // console.error('Failed to delete notification:', error);
         this.messageService.add({
           severity: 'error',
           summary: 'Error',

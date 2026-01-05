@@ -204,7 +204,7 @@ export class WorkerDashboardComponent implements OnInit {
       }, 500);
     } else {
       // Not authenticated, auth guard should redirect
-      console.warn('Dashboard: User not authenticated');
+     // console.warn('Dashboard: User not authenticated');
     }
   }
 
@@ -232,14 +232,13 @@ export class WorkerDashboardComponent implements OnInit {
     // The interceptor will automatically retry if cookies aren't ready yet
     this.profileService.getMyProfile().subscribe({
       next: (response) => {
-        console.log('Profile loaded in dashboard:', response.data);
         checkCompletion();
       },
       error: (error) => {
         // Only log non-initialization errors
         const errorMessage = error?.message || '';
         if (!errorMessage.includes('Session may be initializing')) {
-          console.error('Error loading profile:', error);
+         // console.error('Error loading profile:', error);
         }
         checkCompletion();
       }
@@ -253,12 +252,11 @@ export class WorkerDashboardComponent implements OnInit {
             ? response.data 
             : response.data?.applications || [];
           this.recentApplications.set(applications);
-          console.log('Recent applications loaded:', applications);
         }
         checkCompletion();
       },
       error: (error) => {
-        console.error('Error loading applications:', error);
+       // console.error('Error loading applications:', error);
         checkCompletion();
       }
     });
@@ -268,12 +266,11 @@ export class WorkerDashboardComponent implements OnInit {
       next: (response) => {
         if (response.success && response.data) {
           this.recommendedJobs.set(response.data.slice(0, 3));
-          console.log('Recommended jobs loaded:', response.data);
         }
         checkCompletion();
       },
       error: (error) => {
-        console.error('Error loading recommended jobs:', error);
+       // console.error('Error loading recommended jobs:', error);
         checkCompletion();
       }
     });
@@ -284,12 +281,11 @@ export class WorkerDashboardComponent implements OnInit {
         if (response.success && response.data) {
           const matchingJobs = Array.isArray(response.data) ? response.data : [];
           this.profileBasedJobs.set(matchingJobs);
-          console.log('Matching jobs loaded:', matchingJobs);
         }
         checkCompletion();
       },
       error: (error) => {
-        console.error('Error loading matching jobs:', error);
+      //  console.error('Error loading matching jobs:', error);
         // Check if error is a 401 (session expired) - don't retry in that case
         // The error interceptor will handle clearing auth and redirecting
         const httpError = error?.error || error;
@@ -306,7 +302,7 @@ export class WorkerDashboardComponent implements OnInit {
               }
             },
             error: (fallbackError) => {
-              console.error('Error loading fallback recommended jobs:', fallbackError);
+             // console.error('Error loading fallback recommended jobs:', fallbackError);
             }
           });
         }
@@ -323,12 +319,11 @@ export class WorkerDashboardComponent implements OnInit {
             : response.data?.applications || [];
           const jobs = applications.map((app: Application) => app.job).filter((job): job is Job => job !== undefined);
           this.appliedJobs.set(jobs);
-          console.log('Applied jobs loaded:', jobs);
         }
         checkCompletion();
       },
       error: (error) => {
-        console.error('Error loading applied jobs:', error);
+        //console.error('Error loading applied jobs:', error);
         checkCompletion();
       }
     });
@@ -338,9 +333,6 @@ export class WorkerDashboardComponent implements OnInit {
       next: (response) => {
         if (response.success && response.data) {
           this.statistics.set(response.data);
-          console.log('Statistics loaded:', response.data);
-          console.log('Profile Views:', response.data.search_appearances);
-          console.log('Employer Actions:', response.data.employer_actions);
         } else {
           // Set default statistics if response is invalid
           this.statistics.set({
@@ -352,7 +344,7 @@ export class WorkerDashboardComponent implements OnInit {
         checkCompletion();
       },
       error: (error) => {
-        console.error('Error loading statistics:', error);
+       // console.error('Error loading statistics:', error);
         // Set default statistics if API fails
         this.statistics.set({
           total: 0,
@@ -373,12 +365,11 @@ export class WorkerDashboardComponent implements OnInit {
           // Update unread count
           const unreadCount = notifications.filter(n => !n.is_read).length;
           this.notificationService.unreadCount.set(unreadCount);
-          console.log('Notifications loaded:', notifications);
         }
         checkCompletion();
       },
       error: (error) => {
-        console.error('Error loading notifications:', error);
+        //console.error('Error loading notifications:', error);
         checkCompletion();
       }
     });
@@ -393,17 +384,15 @@ export class WorkerDashboardComponent implements OnInit {
     // Fetch companies with limit and sort by active jobs count
     this.companyService.getCompanies({ per_page: 10, sort_by: 'active_jobs_count', sort_direction: 'desc' }).subscribe({
       next: (response: any) => {
-        console.log('Top employers API response:', response);
         if (response && response.data) {
           // Handle nested data structure from API (same as company-list component)
           const companiesData = response.data.data || response.data;
           this.topEmployers.set(companiesData);
-          console.log('Top employers loaded:', companiesData);
         }
         this.isLoadingEmployers.set(false);
       },
       error: (error) => {
-        console.error('Error loading top employers:', error);
+       // console.error('Error loading top employers:', error);
         this.isLoadingEmployers.set(false);
       }
     });
@@ -429,7 +418,6 @@ export class WorkerDashboardComponent implements OnInit {
       }
       
       if (Object.keys(queryParams).length > 0) {
-        console.log('Searching for:', searchData);
         const jobsRoute = this.languageService.getRouteWithLanguage('/jobs');
         this.router.navigate([jobsRoute], { queryParams });
       }
@@ -440,7 +428,6 @@ export class WorkerDashboardComponent implements OnInit {
     if (searchData.query.trim()) {
       // Navigate to job search with query
       // This would typically use a router navigation
-      console.log('Searching for:', searchData);
       // Example: this.router.navigate(['/jobs'], { queryParams: { q: searchData.query, location: searchData.location } });
     }
   }
@@ -763,7 +750,6 @@ export class WorkerDashboardComponent implements OnInit {
 
   onUploadCV(): void {
     // Navigate to profile page for CV upload
-    console.log('CV upload clicked - navigating to profile page');
     // You can implement direct CV upload here or navigate to profile page
     // For now, we'll navigate to the profile page where CV upload is available
     window.location.href = '/worker/profile';
@@ -771,21 +757,20 @@ export class WorkerDashboardComponent implements OnInit {
 
   onUploadPhoto(): void {
     // Navigate to profile page for photo upload
-    console.log('Photo upload clicked - navigating to profile page');
     window.location.href = '/worker/profile';
   }
 
   onImageError(event: any): void {
     const profile = this.profile();
-    console.warn('Failed to load profile image. URL:', event.target?.src);
-    console.warn('Current profile data:', profile);
-    console.warn('Profile photo path:', profile?.profile_photo_path);
-    console.warn('Profile photo URL:', profile?.profile_photo_url);
+   // console.warn('Failed to load profile image. URL:', event.target?.src);
+   // console.warn('Current profile data:', profile);
+   // console.warn('Profile photo path:', profile?.profile_photo_path);
+   // console.warn('Profile photo URL:', profile?.profile_photo_url);
     
     // Try to generate a new URL from the path
     if (profile?.profile_photo_path && !profile?.profile_photo_url) {
       const newUrl = `http://localhost:8000/storage/${profile.profile_photo_path}?t=${Date.now()}`;
-      console.warn('Attempting to use generated URL:', newUrl);
+    //  console.warn('Attempting to use generated URL:', newUrl);
       
       // Update the profile with the new URL
       const updatedProfile = {
@@ -838,7 +823,7 @@ export class WorkerDashboardComponent implements OnInit {
           this.notificationService.unreadCount.set(unreadCount);
         },
         error: (error) => {
-          console.error('Error marking notification as read:', error);
+          //console.error('Error marking notification as read:', error);
         }
       });
     }

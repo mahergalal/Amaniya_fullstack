@@ -86,7 +86,6 @@ export class NotificationService {
 
     // Listen for new job posted events (for workers)
     channel.listen('.new-job-posted', (data: any) => {
-      console.log('New job posted notification received:', data);
       const notification: Notification = {
         id: Date.now(), // Temporary ID until received from server
         type: 'job_match',
@@ -107,7 +106,6 @@ export class NotificationService {
 
     // Listen for new job application events (for companies)
     channel.listen('.new-job-application', (data: any) => {
-      console.log('New job application notification received:', data);
       const notification: Notification = {
         id: Date.now(), // Temporary ID until received from server
         type: 'job_application',
@@ -127,7 +125,6 @@ export class NotificationService {
     });
 
     this.isInitialized = true;
-    console.log('Laravel Echo initialized for user:', userId);
   }
 
   /**
@@ -150,8 +147,6 @@ export class NotificationService {
       detail: notification
     });
     window.dispatchEvent(event);
-    
-    console.log('New notification:', notification);
   }
 
   /**

@@ -90,15 +90,11 @@ export class WorkerProfileService {
    */
   getMyProfile(): Observable<ApiResponse<WorkerProfile>> {
     this.isLoading.set(true);
-    console.log('WorkerProfileService: Loading profile from /worker/me');
     return this.apiService.get<WorkerProfile>('/worker/me').pipe(
       tap((response: any) => {
-        console.log('WorkerProfileService: Response from /worker/me:', response);
         if (response.data) {
-          console.log('WorkerProfileService: Setting profile data:', response.data);
           this.profile.set(response.data);
         } else {
-          console.log('WorkerProfileService: No profile data, loading user data instead');
           // If no worker profile exists, try to get user data and create a basic profile
           this.loadUserDataAndCreateProfile();
         }
@@ -107,7 +103,6 @@ export class WorkerProfileService {
       tap({
         error: (error: any) => {
           // Handle errors - ensure loading state is cleared even on error
-          console.log('WorkerProfileService: Error loading profile:', error);
           // For 404 errors (profile not found), this is expected for new users
           // Clear loading state so the form can display
           this.isLoading.set(false);
@@ -120,10 +115,8 @@ export class WorkerProfileService {
    * Load user data from /auth/me and create basic profile if worker profile doesn't exist
    */
   private loadUserDataAndCreateProfile(): void {
-    console.log('WorkerProfileService: Loading user data from /auth/me');
     this.apiService.get<any>('/auth/me').subscribe({
       next: (response: any) => {
-        console.log('WorkerProfileService: Response from /auth/me:', response);
         if (response.success && response.data) {
           // Create a basic profile from user data
           const basicProfile: WorkerProfile = {
@@ -176,12 +169,11 @@ export class WorkerProfileService {
               country_of_residence: response.data.country_of_residence
             }
           };
-          console.log('WorkerProfileService: Created basic profile from user data:', basicProfile);
           this.profile.set(basicProfile);
         }
       },
       error: (error) => {
-        console.error('WorkerProfileService: Error loading user data:', error);
+       // console.error('WorkerProfileService: Error loading user data:', error);
         this.isLoading.set(false);
       }
     });

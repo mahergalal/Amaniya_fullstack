@@ -404,22 +404,18 @@ export class HeaderComponent implements OnInit, OnDestroy {
 
   navigateToProfile(): void {
     const user = this.user();
-    console.log('HeaderComponent: navigateToProfile called, user:', user);
     if (!user) return;
 
     const currentLang = this.languageService.currentLanguage();
     switch (user.role) {
       case 'worker':
-        console.log('HeaderComponent: Navigating to worker profile');
         this.router.navigate([`/${currentLang}/worker/profile`]);
         break;
       case 'company_admin':
       case 'hr_company':
-        console.log('HeaderComponent: Navigating to company profile');
         this.router.navigate([`/${currentLang}/company/profile`]);
         break;
       default:
-        console.log('HeaderComponent: Navigating to default profile');
         this.router.navigate([`/${currentLang}/profile`]);
     }
   }
@@ -430,8 +426,6 @@ export class HeaderComponent implements OnInit, OnDestroy {
   }
 
   logout(): void {
-    console.log('Header: Starting logout process');
-
     // Disconnect real-time notifications immediately
     this.notificationService.disconnect();
 
@@ -442,7 +436,6 @@ export class HeaderComponent implements OnInit, OnDestroy {
     // Call auth service to logout and clear session
     this.authService.logout().subscribe({
       next: () => {
-        console.log('Header: Logout successful');
         // Show success message
         this.messageService.add({
           severity: 'success',
@@ -455,7 +448,7 @@ export class HeaderComponent implements OnInit, OnDestroy {
         this.router.navigate([`/${currentLang}`]);
       },
       error: (error) => {
-        console.error('Header: Logout error (still clearing local session):', error);
+       // console.error('Header: Logout error (still clearing local session):', error);
         // Even if API fails, user is logged out on frontend
         // Session and localStorage are already cleared in finalize()
         this.messageService.add({
@@ -530,7 +523,7 @@ export class HeaderComponent implements OnInit, OnDestroy {
       error: (error) => {
         // Only log error if it's not a 401 (session expired)
         if (error.status !== 401) {
-          console.error('Failed to load notifications:', error);
+          //console.error('Failed to load notifications:', error);
         }
       },
     });
@@ -566,7 +559,7 @@ export class HeaderComponent implements OnInit, OnDestroy {
         this.loadNotifications();
       },
       error: (error) => {
-        console.error('Failed to mark all notifications as read:', error);
+        //console.error('Failed to mark all notifications as read:', error);
       },
     });
   }
@@ -595,7 +588,7 @@ export class HeaderComponent implements OnInit, OnDestroy {
           this.notificationService.unreadCount.set(unread);
         },
         error: (error) => {
-          console.error('Failed to mark as read:', error);
+          //console.error('Failed to mark as read:', error);
         },
       });
     }
@@ -637,7 +630,6 @@ export class HeaderComponent implements OnInit, OnDestroy {
           const jobId = parts[3];
           // Navigate to company job view page with language prefix
           this.router.navigate([`/${currentLang}/company/jobs/view`, jobId]).then(() => {
-            console.log('Navigated to company job view:', jobId);
           });
         }
       }
@@ -649,7 +641,6 @@ export class HeaderComponent implements OnInit, OnDestroy {
           const jobId = parts[1];
           // Navigate to job details page with language prefix
           this.router.navigate([`/${currentLang}/jobs`, jobId]).then(() => {
-            console.log('Navigated to job:', jobId);
           });
         }
       } else {
@@ -697,7 +688,6 @@ export class HeaderComponent implements OnInit, OnDestroy {
   // Toggle language
   toggleLanguage(): void {
     const newLang = this.languageService.currentLanguage() === 'en' ? 'ar' : 'en';
-    console.log('[HeaderComponent] Toggling language to:', newLang);
     
     // Update translation service first
     this.translationService.setLanguage(newLang);
@@ -733,10 +723,9 @@ export class HeaderComponent implements OnInit, OnDestroy {
       this.notificationService
         .initializeEcho(token, user.id)
         .then(() => {
-          console.log('Real-time notifications initialized');
         })
         .catch((error) => {
-          console.error('Failed to initialize real-time notifications:', error);
+         // console.error('Failed to initialize real-time notifications:', error);
         });
     }
   }

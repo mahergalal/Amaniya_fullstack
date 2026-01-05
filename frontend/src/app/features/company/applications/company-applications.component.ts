@@ -137,7 +137,7 @@ export class CompanyApplicationsComponent implements OnInit, OnDestroy {
           this.isLoading.set(false);
         },
         error: (error) => {
-          console.error('Error loading company applications:', error);
+         // console.error('Error loading company applications:', error);
           this.isLoading.set(false);
           this.messageService.add({
             severity: 'error',
@@ -281,7 +281,7 @@ export class CompanyApplicationsComponent implements OnInit, OnDestroy {
             this.loadApplications(); // Reload the list
           },
           error: (error) => {
-            console.error('Error updating application status:', error);
+            //console.error('Error updating application status:', error);
             this.messageService.add({
               severity: 'error',
               summary: this.translateService.instant('common.error'),
@@ -393,7 +393,7 @@ export class CompanyApplicationsComponent implements OnInit, OnDestroy {
             this.onApplicationDialogClose(); // Close dialog
           },
           error: (error) => {
-            console.error('Error updating application status:', error);
+          //  console.error('Error updating application status:', error);
             this.messageService.add({
               severity: 'error',
               summary: this.translateService.instant('common.error'),

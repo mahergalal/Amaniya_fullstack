@@ -365,7 +365,7 @@ export class SettingsComponent {
       const parsed = JSON.parse(stored) as Partial<NotificationPreferences>;
       return { ...defaults, ...parsed };
     } catch (error) {
-      console.warn('Failed to parse saved notification preferences:', error);
+    //  console.warn('Failed to parse saved notification preferences:', error);
       return defaults;
     }
   }

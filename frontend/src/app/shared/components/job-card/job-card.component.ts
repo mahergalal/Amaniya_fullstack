@@ -42,10 +42,9 @@ export class JobCardComponent {
     // Increment view count first
     this.jobService.incrementJobView(this.job.id).subscribe({
       next: () => {
-        console.log('View count incremented for job:', this.job.id);
       },
       error: (error) => {
-        console.error('Failed to increment view count:', error);
+        //console.error('Failed to increment view count:', error);
         // Don't show error to user as this is not critical
       }
     });

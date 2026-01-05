@@ -34,7 +34,7 @@ export class ViewTrackingService {
       const stored = localStorage.getItem(this.STORAGE_KEY);
       return stored ? JSON.parse(stored) : [];
     } catch (error) {
-      console.error('Error reading viewed jobs from localStorage:', error);
+      //console.error('Error reading viewed jobs from localStorage:', error);
       return [];
     }
   }
@@ -46,7 +46,7 @@ export class ViewTrackingService {
     try {
       localStorage.setItem(this.STORAGE_KEY, JSON.stringify(jobIds));
     } catch (error) {
-      console.error('Error saving viewed jobs to localStorage:', error);
+    //  console.error('Error saving viewed jobs to localStorage:', error);
     }
   }
 
@@ -91,7 +91,7 @@ export class ViewTrackingService {
       const stored = localStorage.getItem(this.PROFILE_STORAGE_KEY);
       return stored ? JSON.parse(stored) : [];
     } catch (error) {
-      console.error('Error reading viewed profiles from localStorage:', error);
+      //console.error('Error reading viewed profiles from localStorage:', error);
       return [];
     }
   }
@@ -103,7 +103,7 @@ export class ViewTrackingService {
     try {
       localStorage.setItem(this.PROFILE_STORAGE_KEY, JSON.stringify(profileIds));
     } catch (error) {
-      console.error('Error saving viewed profiles to localStorage:', error);
+      //console.error('Error saving viewed profiles to localStorage:', error);
     }
   }
 

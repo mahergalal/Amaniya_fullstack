@@ -244,7 +244,7 @@ export class CompanyDashboardComponent implements OnInit {
           }
         }
       } catch (statsError) {
-        console.warn('Error loading statistics, using fallback:', statsError);
+       // console.warn('Error loading statistics, using fallback:', statsError);
       }
 
       // Load jobs - use getCompanyJobsWithCursor same as company/jobs page
@@ -292,7 +292,7 @@ export class CompanyDashboardComponent implements OnInit {
           }
         }
       } catch (jobsError) {
-        console.error('Error loading company jobs:', jobsError);
+       // console.error('Error loading company jobs:', jobsError);
       }
 
       // Load applications - use getCompanyApplications for company users
@@ -342,10 +342,10 @@ export class CompanyDashboardComponent implements OnInit {
           }
         }
       } catch (applicationsError) {
-        console.error('Error loading company applications:', applicationsError);
+       // console.error('Error loading company applications:', applicationsError);
       }
     } catch (error) {
-      console.error('Error loading dashboard data:', error);
+    //  console.error('Error loading dashboard data:', error);
     } finally {
       this.isLoading.set(false);
     }
@@ -433,15 +433,13 @@ export class CompanyDashboardComponent implements OnInit {
   }
 
   navigateTo(route: string): void {
-    console.log('CompanyDashboardComponent: Navigating to route:', route);
     const routeWithLanguage = this.languageService.getRouteWithLanguage(route);
     this.router
       .navigate([routeWithLanguage])
       .then((success) => {
-        console.log('CompanyDashboardComponent: Navigation result:', success);
       })
       .catch((error) => {
-        console.error('CompanyDashboardComponent: Navigation error:', error);
+       // console.error('CompanyDashboardComponent: Navigation error:', error);
       });
   }
 

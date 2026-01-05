@@ -346,15 +346,10 @@ export class FreelancerWorkersComponent implements OnInit, AfterViewInit {
           this.nationalities = response.data.nationalities;
           this.locations = response.data.locations;
           this.professions = response.data.professions;
-          console.log('Search options loaded:', {
-            nationalities: this.nationalities.length,
-            locations: this.locations.length,
-            professions: this.professions.length
-          });
         }
       },
       error: (error) => {
-        console.error('Failed to load search options:', error);
+        //console.error('Failed to load search options:', error);
       }
     });
   }
@@ -382,12 +377,8 @@ export class FreelancerWorkersComponent implements OnInit, AfterViewInit {
       searchParams.boolean_search = true;
     }
 
-    console.log('Loading freelancer workers with params:', searchParams);
-
     this.workerProfileService.getWorkerProfiles(searchParams).subscribe({
       next: (response: any) => {
-        console.log('API Response:', response);
-        
         // Check if we have data in the response
         if (response.data && Array.isArray(response.data)) {
           const workerData = response.data;
@@ -404,20 +395,17 @@ export class FreelancerWorkersComponent implements OnInit, AfterViewInit {
             this.totalWorkers.set(workerData.length);
             this.totalRecords.set(workerData.length);
           }
-          
-          console.log('Freelancer workers set:', this.workers());
-          console.log('Total freelancer workers:', this.totalWorkers());
         } else {
-          console.error('API returned no data or invalid data format');
+         // console.error('API returned no data or invalid data format');
           this.error.set(response.message || 'Failed to load freelancer profiles');
         }
         this.isLoading.set(false);
       },
       error: (error) => {
-        console.error('API Error:', error);
-        console.error('Error status:', error.status);
-        console.error('Error message:', error.message);
-        console.error('Error details:', error.error);
+       // console.error('API Error:', error);
+       // console.error('Error status:', error.status);
+       // console.error('Error message:', error.message);
+       // console.error('Error details:', error.error);
         
         if (error.status === 401) {
           this.error.set('Authentication required. Please log in again.');
@@ -549,9 +537,6 @@ export class FreelancerWorkersComponent implements OnInit, AfterViewInit {
   }
 
   getWorkerLanguages(worker: WorkerProfile): string {
-    // Debug logging to see what data we're receiving
-    console.log('getWorkerLanguages called for:', worker.first_name, 'languages:', worker.languages);
-    
     // Handle languages as object with proficiency levels - extract only language names
     if (worker.languages && typeof worker.languages === 'object') {
       const languageEntries = Object.entries(worker.languages);
@@ -963,8 +948,6 @@ export class FreelancerWorkersComponent implements OnInit, AfterViewInit {
     // Create WhatsApp URL
     const whatsappUrl = `https://wa.me/${phoneNumber.replace(/\D/g, '')}?text=${encodeURIComponent(message)}`;
     
-    console.log('WhatsApp URL:', whatsappUrl);
-    
     // Try to open WhatsApp
     try {
       // Open WhatsApp in a new tab
@@ -972,12 +955,12 @@ export class FreelancerWorkersComponent implements OnInit, AfterViewInit {
       
       // Check if popup was blocked
       if (!newWindow || newWindow.closed || typeof newWindow.closed == 'undefined') {
-        console.warn('Popup blocked, trying alternative method');
+       // console.warn('Popup blocked, trying alternative method');
         // Alternative: redirect in same window
         window.location.href = whatsappUrl;
       }
     } catch (error) {
-      console.error('Error opening WhatsApp:', error);
+     // console.error('Error opening WhatsApp:', error);
       // Fallback: redirect in same window
       window.location.href = whatsappUrl;
     }

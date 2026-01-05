@@ -266,7 +266,7 @@ export class CompanyProductsComponent implements OnInit {
       const plans = await this.subscriptionService.getActivePlans().toPromise();
       this.plans.set(plans || []);
     } catch (error) {
-      console.error('Failed to load subscription plans:', error);
+      //console.error('Failed to load subscription plans:', error);
     } finally {
       this.isLoadingPlans.set(false);
     }
@@ -277,7 +277,7 @@ export class CompanyProductsComponent implements OnInit {
       const response = await this.systemSettingsService.getCompanyJobPostingSetting().toPromise();
       this.jobPostingRequiresSubscription.set(response?.value || false);
     } catch (error) {
-      console.error('Failed to load job posting setting:', error);
+      //console.error('Failed to load job posting setting:', error);
       this.jobPostingRequiresSubscription.set(false);
     }
   }
@@ -287,7 +287,7 @@ export class CompanyProductsComponent implements OnInit {
       const response = await this.systemSettingsService.getCompanySubscriptionPaymentMode().toPromise();
       this.subscriptionAsRequest.set(response?.value ?? true);
     } catch (error) {
-      console.error('Failed to load subscription payment mode setting:', error);
+      //console.error('Failed to load subscription payment mode setting:', error);
       // Default to true (as request mode)
       this.subscriptionAsRequest.set(true);
     }
@@ -296,7 +296,6 @@ export class CompanyProductsComponent implements OnInit {
   async loadActiveSubscription(): Promise<void> {
     const user = this.authService.currentUser();
     if (!user) {
-      console.log('Products: No user logged in');
       return;
     }
 
@@ -305,21 +304,18 @@ export class CompanyProductsComponent implements OnInit {
       // Get company ID
       const response = await this.companyService.getMyCompany().toPromise();
       const companyId = response?.data?.id;
-      console.log('Products: Company ID:', companyId);
 
       if (companyId) {
         const subscriptionResponse = await this.subscriptionService
           .getCompanyActiveSubscription(companyId)
           .toPromise();
-        console.log('Products: Subscription Response:', subscriptionResponse);
 
         // Extract subscription from response (API returns { data: subscription })
         const subscription = (subscriptionResponse as any)?.data || subscriptionResponse;
-        console.log('Products: Active Subscription:', subscription);
         this.activeSubscription.set(subscription);
       }
     } catch (error) {
-      console.error('Failed to load active subscription:', error);
+    //  console.error('Failed to load active subscription:', error);
       this.activeSubscription.set(null);
     } finally {
       this.isLoadingSubscription.set(false);
@@ -328,12 +324,6 @@ export class CompanyProductsComponent implements OnInit {
 
   isPlanActive(plan: CompanySubscriptionPlan): boolean {
     const subscription = this.activeSubscription();
-    console.log('Products: Checking if plan is active', {
-      planId: plan.id,
-      planName: plan.name,
-      subscription: subscription,
-      subscriptionPlanId: subscription?.subscription_plan?.id,
-    });
     return subscription?.subscription_plan?.id === plan.id;
   }
 
@@ -348,30 +338,22 @@ export class CompanyProductsComponent implements OnInit {
     const diffTime = expiryDate.getTime() - today.getTime();
     const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
 
-    console.log('Products: Remaining days calculation', {
-      expiryDate,
-      today,
-      diffDays,
-    });
-
     return diffDays > 0 ? diffDays : 0;
   }
 
   async loadPendingRequests(): Promise<void> {
     const user = this.authService.currentUser();
     if (!user) {
-      console.log('Products: No user logged in for pending requests');
       return;
     }
 
     try {
       const requests = await this.subscriptionRequestService.getMyRequests().toPromise();
-      console.log('Products: Pending Requests:', requests);
       // Filter only pending requests
       const pending = (requests || []).filter((r: any) => r.status === 'pending');
       this.pendingRequests.set(pending);
     } catch (error) {
-      console.error('Failed to load pending requests:', error);
+    //  console.error('Failed to load pending requests:', error);
       this.pendingRequests.set([]);
     }
   }
@@ -455,7 +437,7 @@ export class CompanyProductsComponent implements OnInit {
     
     const plan = this.selectedPlanForPayment();
     if (!plan) {
-      console.error('No plan selected for payment');
+      //console.error('No plan selected for payment');
         this.messageService.add({
           severity: 'error',
           summary: this.translateService.instant('company_products.toast_error'),
@@ -478,19 +460,16 @@ export class CompanyProductsComponent implements OnInit {
       // Create payment intent in the background
       this.isCreatingSubscription.set(true);
       try {
-        console.log('Creating Stripe payment intent for plan:', plan.id);
         const response = await this.subscriptionService.createStripePayment(plan.id).toPromise();
-        console.log('Stripe payment intent response:', response);
         
         if (response?.success && response?.data) {
           this.stripeClientSecret.set(response.data.client_secret);
           this.paymentIntentId.set(response.data.payment_intent_id);
-          console.log('Stripe payment intent created successfully');
         } else {
           throw new Error(response?.message || this.translateService.instant('company_products.toast_payment_error'));
         }
       } catch (error: any) {
-        console.error('Failed to create Stripe payment intent:', error);
+        //console.error('Failed to create Stripe payment intent:', error);
         this.messageService.add({
           severity: 'error',
           summary: this.translateService.instant('company_products.toast_payment_failed'),
@@ -628,7 +607,7 @@ export class CompanyProductsComponent implements OnInit {
             throw new Error(confirmResponse?.message || 'Payment confirmation failed');
           }
         } catch (error: any) {
-          console.error('Payment confirmation error:', error);
+         // console.error('Payment confirmation error:', error);
           
           // Extract error message from response
           let errorMessage = 'Payment could not be processed. Please try again.';
@@ -664,7 +643,7 @@ export class CompanyProductsComponent implements OnInit {
       // Reload active subscription to update UI
       await this.loadActiveSubscription();
     } catch (error: any) {
-      console.error('Failed to process payment:', error);
+    //  console.error('Failed to process payment:', error);
       const errorMessage =
         error?.error?.message || this.translateService.instant('company_products.toast_payment_error');
       this.messageService.add({
@@ -685,7 +664,7 @@ export class CompanyProductsComponent implements OnInit {
       const countries = Array.isArray(response) ? response : response?.data || [];
       this.countries.set(countries);
     } catch (error) {
-      console.error('Failed to load countries:', error);
+      //console.error('Failed to load countries:', error);
       this.countries.set([]);
     }
   }
@@ -715,7 +694,7 @@ export class CompanyProductsComponent implements OnInit {
         });
       }
     } catch (error) {
-      console.error('Failed to prefill form:', error);
+     // console.error('Failed to prefill form:', error);
       // Fallback to user data
       this.requestForm.patchValue({
         contact_name: user.name || '',
@@ -743,7 +722,7 @@ export class CompanyProductsComponent implements OnInit {
       const response = await this.companyService.getMyCompany().toPromise();
       companyId = response?.data?.id;
     } catch (error) {
-      console.error('Failed to get company:', error);
+     // console.error('Failed to get company:', error);
     }
 
     if (!companyId) {
@@ -781,7 +760,7 @@ export class CompanyProductsComponent implements OnInit {
       // Reload pending requests to update UI
       await this.loadPendingRequests();
     } catch (error: any) {
-      console.error('Failed to submit request:', error);
+      //console.error('Failed to submit request:', error);
       const errorMessage =
         error?.error?.message || this.translateService.instant('company_products.toast_error');
       this.messageService.add({

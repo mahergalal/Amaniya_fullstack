@@ -158,7 +158,7 @@ export class CompanyEditDialogComponent implements OnInit {
         }
       },
       error: (error) => {
-        console.error('Error updating company:', error);
+       // console.error('Error updating company:', error);
         this.messageService.add({
           severity: 'error',
           summary: 'Error',

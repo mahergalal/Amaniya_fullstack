@@ -81,7 +81,7 @@ export class EmployerHomeComponent implements OnInit {
       const plans = await this.subscriptionService.getActivePlans().toPromise();
       this.plans.set(plans || []);
     } catch (error) {
-      console.error('Failed to load subscription plans:', error);
+      //console.error('Failed to load subscription plans:', error);
     } finally {
       this.isLoadingPlans.set(false);
     }

@@ -967,20 +967,15 @@ export class EditIdentityDialogComponent implements OnInit {
     
     this.isSaving = true;
     const formData = { ...this.form.value };
-    console.log('EditIdentityDialog: Form data before sending:', formData);
     
     // Rename 'type' field to 'company_type' for API
     if (formData.type) {
       formData.company_type = formData.type;
       delete formData.type;
-      console.log('EditIdentityDialog: Renamed type -> company_type:', formData.company_type);
     }
-    
-    console.log('EditIdentityDialog: Sending to API:', formData);
 
     this.companyService.updateMyCompany(formData).subscribe({
       next: (response) => {
-        console.log('EditIdentityDialog: Update response:', response);
         if (response?.data || response?.success) {
           this.messageService.add({ 
             severity: 'success', 
@@ -989,7 +984,7 @@ export class EditIdentityDialogComponent implements OnInit {
           });
           this.ref.close({ success: true, data: response.data });
         } else {
-          console.error('EditIdentityDialog: No data in response:', response);
+         // console.error('EditIdentityDialog: No data in response:', response);
           this.messageService.add({ 
             severity: 'error', 
             summary: this.translateService.instant('common.error'), 
@@ -999,7 +994,7 @@ export class EditIdentityDialogComponent implements OnInit {
         }
       },
       error: (error) => {
-        console.error('EditIdentityDialog: Update error:', error);
+        //console.error('EditIdentityDialog: Update error:', error);
         this.messageService.add({ 
           severity: 'error', 
           summary: this.translateService.instant('common.error'), 

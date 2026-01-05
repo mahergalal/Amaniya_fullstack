@@ -188,7 +188,7 @@ export class CompanySubscriptionManagementComponent implements OnInit {
       const response = await this.companyService.getCompanies().toPromise();
       this.companies.set(response?.data || []);
     } catch (error) {
-      console.error('Failed to load companies:', error);
+     // console.error('Failed to load companies:', error);
       this.messageService.add({
         severity: 'error',
         summary: 'Error',
@@ -205,7 +205,7 @@ export class CompanySubscriptionManagementComponent implements OnInit {
       this.plans.set(plans || []);
       this.activePlans.set(plans || []);
     } catch (error) {
-      console.error('Failed to load plans:', error);
+      //console.error('Failed to load plans:', error);
       this.messageService.add({
         severity: 'error',
         summary: 'Error',
@@ -220,7 +220,7 @@ export class CompanySubscriptionManagementComponent implements OnInit {
       this.subscriptions.set(subscriptions || []);
       this.expiredSubscriptions.set((subscriptions || []).filter((s) => s.status === 'expired'));
     } catch (error) {
-      console.error('Failed to load subscriptions:', error);
+     // console.error('Failed to load subscriptions:', error);
       // Show error but continue - user might not be authenticated
       this.messageService.add({
         severity: 'warn',
@@ -238,7 +238,7 @@ export class CompanySubscriptionManagementComponent implements OnInit {
       const response = await this.subscriptionRequestService.getAllRequests(1, 100).toPromise();
       this.subscriptionRequests.set(response?.requests || []);
     } catch (error) {
-      console.error('Failed to load subscription requests:', error);
+     // console.error('Failed to load subscription requests:', error);
       this.messageService.add({
         severity: 'error',
         summary: 'Error',
@@ -255,7 +255,7 @@ export class CompanySubscriptionManagementComponent implements OnInit {
       const stats = await this.subscriptionService.getPlanStats().toPromise();
       this.planStats.set(stats?.data || { total: 0, active: 0, inactive: 0 });
     } catch (error) {
-      console.error('Failed to load plan stats:', error);
+    //  console.error('Failed to load plan stats:', error);
       // Calculate stats from loaded plans as fallback
       const plans = this.plans();
       this.planStats.set({
@@ -271,7 +271,7 @@ export class CompanySubscriptionManagementComponent implements OnInit {
       const stats = await this.subscriptionService.getSubscriptionStats().toPromise();
       this.subscriptionStats.set(stats?.data || { total: 0, active: 0, expired: 0, cancelled: 0 });
     } catch (error) {
-      console.error('Failed to load subscription stats:', error);
+     // console.error('Failed to load subscription stats:', error);
       // Calculate stats from loaded subscriptions as fallback
       const subscriptions = this.subscriptions();
       this.subscriptionStats.set({
@@ -575,7 +575,7 @@ export class CompanySubscriptionManagementComponent implements OnInit {
           await this.loadSubscriptionRequests();
           await this.loadSubscriptions();
         } catch (error: any) {
-          console.error('Failed to approve request:', error);
+          //console.error('Failed to approve request:', error);
           this.messageService.add({
             severity: 'error',
             summary: 'Error',
@@ -607,7 +607,7 @@ export class CompanySubscriptionManagementComponent implements OnInit {
           });
           await this.loadSubscriptionRequests();
         } catch (error: any) {
-          console.error('Failed to reject request:', error);
+        //  console.error('Failed to reject request:', error);
           this.messageService.add({
             severity: 'error',
             summary: 'Error',
@@ -624,7 +624,7 @@ export class CompanySubscriptionManagementComponent implements OnInit {
       const setting = await this.systemSettingsService.getCompanyJobPostingSetting().toPromise();
       this.jobPostingRequiresSubscription.set(setting?.value || false);
     } catch (error) {
-      console.error('Failed to load job posting setting:', error);
+     // console.error('Failed to load job posting setting:', error);
       // Default to false (allow posting without subscription)
       this.jobPostingRequiresSubscription.set(false);
     }
@@ -646,7 +646,7 @@ export class CompanySubscriptionManagementComponent implements OnInit {
           : 'All companies can now post jobs without subscription',
       });
     } catch (error) {
-      console.error('Failed to update job posting setting:', error);
+      //console.error('Failed to update job posting setting:', error);
       // Revert to previous value on error
       this.jobPostingRequiresSubscription.set(currentValue);
       this.messageService.add({
@@ -665,7 +665,7 @@ export class CompanySubscriptionManagementComponent implements OnInit {
       const setting = await this.systemSettingsService.getCompanySubscriptionPaymentMode().toPromise();
       this.subscriptionAsRequest.set(setting?.value ?? true);
     } catch (error) {
-      console.error('Failed to load subscription payment mode setting:', error);
+     // console.error('Failed to load subscription payment mode setting:', error);
       // Default to true (as request mode)
       this.subscriptionAsRequest.set(true);
     }
@@ -687,7 +687,7 @@ export class CompanySubscriptionManagementComponent implements OnInit {
           : 'Company subscriptions now work with automatic payment',
       });
     } catch (error) {
-      console.error('Failed to update subscription payment mode setting:', error);
+      //console.error('Failed to update subscription payment mode setting:', error);
       // Revert to previous value on error
       this.subscriptionAsRequest.set(currentValue);
       this.messageService.add({

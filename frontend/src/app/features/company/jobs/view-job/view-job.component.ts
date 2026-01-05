@@ -175,7 +175,7 @@ export class ViewJobComponent implements OnInit {
         }
       },
       error: (error) => {
-        console.error('Error loading countries:', error);
+        //console.error('Error loading countries:', error);
       }
     });
   }
@@ -198,7 +198,7 @@ export class ViewJobComponent implements OnInit {
         this.isLoading.set(false);
       },
       error: (error) => {
-        console.error('Error loading job:', error);
+       // console.error('Error loading job:', error);
         this.isLoading.set(false);
         this.messageService.add({
           severity: 'error',
@@ -276,7 +276,7 @@ export class ViewJobComponent implements OnInit {
         this.isSaving.set(false);
       },
       error: (error) => {
-        console.error('Error updating job:', error);
+        //console.error('Error updating job:', error);
         this.isSaving.set(false);
         this.messageService.add({
           severity: 'error',
@@ -355,25 +355,22 @@ export class ViewJobComponent implements OnInit {
       return;
     }
 
-    console.log('Loading applications for job ID:', jobId);
     this.isLoadingApplications.set(true);
     // Match scores are automatically calculated when applications are created
     this.applicationService.getJobApplications(+jobId).subscribe({
       next: (response) => {
-        console.log('Applications response:', response);
         if (response.success && response.data) {
           const applications = Array.isArray(response.data) 
             ? response.data 
             : response.data?.applications || [];
           this.applications.set(applications);
-          console.log('Applications loaded:', applications);
         }
         this.isLoadingApplications.set(false);
       },
       error: (error) => {
-        console.error('Error loading applications:', error);
-        console.error('Error status:', error.status);
-        console.error('Error message:', error.message);
+       // console.error('Error loading applications:', error);
+       //console.error('Error status:', error.status);
+       //console.error('Error message:', error.message);
         this.isLoadingApplications.set(false);
         
         let errorMessage = 'Failed to load applications. Please try again.';
@@ -787,7 +784,7 @@ export class ViewJobComponent implements OnInit {
         this.isUpdatingStatus.set(false);
       },
       error: (error) => {
-        console.error('Error updating application status:', error);
+       // console.error('Error updating application status:', error);
         
         // Revert the status change in the UI
         // You might want to reload the applications or handle this differently

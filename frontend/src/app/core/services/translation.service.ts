@@ -33,11 +33,8 @@ export class TranslationService {
    * @param translateService: TranslateService
    */
   constructor(private translateService: TranslateService) {
-    console.log('[TranslationService] Service created');
-
     // Subscribe to language changes (translations are already loaded by APP_INITIALIZER)
     this.translateService.onLangChange.subscribe((event: LangChangeEvent) => {
-      console.log('[TranslationService] Language changed to:', event.lang);
       this.currentLang.next(event.lang);
       localStorage.setItem('amaniya_language', event.lang);
       this.applyLanguageAttributes(event.lang);
@@ -47,9 +44,6 @@ export class TranslationService {
     const currentLang = this.translateService.currentLang || this.translateService.getDefaultLang() || environment.defaultLanguage;
     this.currentLang.next(currentLang);
     this.applyLanguageAttributes(currentLang);
-    
-    console.log('[TranslationService] Current language:', currentLang);
-    console.log('[TranslationService] Test translation:', this.translateService.instant('common.home'));
   }
 
   /**
@@ -127,14 +121,11 @@ export class TranslationService {
    * Refresh/reload translations (ensures they're available)
    */
   refreshTranslations(): void {
-    console.log('[TranslationService] Refreshing translations');
     this.translateService.setTranslation('en', EN_TRANSLATIONS);
     this.translateService.setTranslation('ar', AR_TRANSLATIONS);
     
     const currentLang = this.translateService.currentLang || environment.defaultLanguage;
     this.translateService.use(currentLang);
-    
-    console.log('[TranslationService] Translations refreshed for:', currentLang);
   }
 
   /**
@@ -150,7 +141,7 @@ export class TranslationService {
       const translation = this.translateService.instant(key, params);
       return translation && translation !== key ? translation : key;
     } catch (error) {
-      console.error(`[TranslationService] Error translating "${key}":`, error);
+    //  console.error(`[TranslationService] Error translating "${key}":`, error);
       return key;
     }
   }

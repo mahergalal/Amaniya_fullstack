@@ -73,23 +73,18 @@ export class InactivityService {
     
     // Start the inactivity timer
     this.resetInactivityTimer();
-    
-    console.log('InactivityService: Started monitoring user activity (10 min timeout)');
   }
   
   /**
    * Stop monitoring user activity and clear all data
    */
   stopMonitoring(): void {
-    console.log('InactivityService: Stopping monitoring and clearing data');
     this.isMonitoring = false;
     this.clearTimers();
     this.destroy$.next();
     
     // Clear activity tracking from localStorage
     localStorage.removeItem(this.ACTIVITY_CHECK_KEY);
-    
-    console.log('InactivityService: Monitoring stopped, data cleared');
   }
   
   /**
@@ -105,7 +100,6 @@ export class InactivityService {
     const timeSinceLastActivity = now - lastActivity;
     
     if (timeSinceLastActivity >= this.INACTIVITY_TIMEOUT) {
-      console.log('InactivityService: User was inactive, logging out');
       this.logoutDueToInactivity();
     } else {
       // Start monitoring with remaining time
@@ -143,12 +137,10 @@ export class InactivityService {
     this.warningTimer = setTimeout(() => {
       const remainingSeconds = 120; // 2 minutes
       this.warningSubject.next(remainingSeconds);
-      console.log('InactivityService: Warning - 2 minutes until logout');
     }, this.INACTIVITY_TIMEOUT - this.WARNING_TIME);
     
     // Set logout timer (10 minutes)
     this.inactivityTimer = setTimeout(() => {
-      console.log('InactivityService: Timeout reached, logging out');
       this.logoutDueToInactivity();
     }, this.INACTIVITY_TIMEOUT);
   }

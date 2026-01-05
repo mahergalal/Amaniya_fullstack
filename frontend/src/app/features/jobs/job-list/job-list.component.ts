@@ -210,7 +210,7 @@ export class JobListComponent implements OnInit, OnDestroy {
         this.isLoading.set(false);
       },
       error: (error) => {
-        console.error('Error loading data:', error);
+       // console.error('Error loading data:', error);
         this.isLoading.set(false);
       }
     });
@@ -367,7 +367,7 @@ export class JobListComponent implements OnInit, OnDestroy {
         this.isLoading.set(false);
       },
       error: (error) => {
-        console.error('Error loading jobs:', error);
+      //console.error('Error loading jobs:', error);
         this.isLoading.set(false);
       }
     });
@@ -384,7 +384,7 @@ export class JobListComponent implements OnInit, OnDestroy {
         this.handleApplicationsResponse(response);
       },
       error: (error) => {
-        console.error('Error fetching applications:', error);
+        //console.error('Error fetching applications:', error);
         // Silently fail - user just won't see applied status
       }
     });
@@ -479,43 +479,21 @@ export class JobListComponent implements OnInit, OnDestroy {
     const target = event.target as HTMLElement;
     const isButton = target.closest('button') || target.closest('[role="button"]') || target.closest('.job-actions');
     
-    // Debug logging
-    console.log('Card click detected:', {
-      target: target.tagName,
-      className: target.className,
-      isButton: !!isButton,
-      jobId: job.id,
-      isApplied: this.appliedJobIds().has(job.id),
-      targetText: target.textContent?.trim(),
-      parentElement: target.parentElement?.tagName,
-      parentClassName: target.parentElement?.className
-    });
-    
     if (isButton) {
       // Don't navigate if clicking on buttons
-      console.log('Click came from button, preventing navigation');
       return;
     }
     
     // Navigate to job details for card clicks
-    console.log('Navigating to job details');
     this.onViewJob(job);
   }
 
   onAppliedButtonClick(job: Job, event: Event): void {
-    console.log('Applied button clicked!', {
-      jobId: job.id,
-      event: event,
-      target: event.target,
-      currentTarget: event.currentTarget
-    });
-    
     // Stop all event propagation
     event.stopPropagation();
     event.preventDefault();
     
     // This should never happen since button is disabled, but just in case
-    console.log('Applied button click blocked - job already applied');
     return;
   }
 
@@ -526,7 +504,6 @@ export class JobListComponent implements OnInit, OnDestroy {
     
     // Prevent any action if job is already applied
     if (this.appliedJobIds().has(job.id)) {
-      console.log('Job already applied, ignoring click');
       return; // Already applied - button should be disabled but just in case
     }
     
@@ -553,8 +530,6 @@ export class JobListComponent implements OnInit, OnDestroy {
     
     this.applicationService.applyForJob(jobId, coverLetter).subscribe({
       next: (response: any) => {
-        console.log('Application submitted successfully:', response);
-        
         // Add job to applied jobs set
         const currentAppliedIds = this.appliedJobIds();
         currentAppliedIds.add(jobId);
@@ -579,7 +554,7 @@ export class JobListComponent implements OnInit, OnDestroy {
         });
       },
       error: (error: any) => {
-        console.error('Error submitting application:', error);
+       // console.error('Error submitting application:', error);
         this.isApplying.set(false);
         
         this.messageService.add({
@@ -592,23 +567,11 @@ export class JobListComponent implements OnInit, OnDestroy {
   }
 
   onViewDetailsClick(job: Job, event: Event): void {
-    console.log('View Details button clicked!', {
-      jobId: job.id,
-      event: event,
-      target: event.target,
-      currentTarget: event.currentTarget
-    });
-    
     event.stopPropagation();
     this.router.navigate([this.languageService.getRouteWithLanguage(`/jobs/${job.id}`)]);
   }
 
   onViewJob(job: Job, event?: Event): void {
-    console.log('onViewJob called!', {
-      jobId: job.id,
-      event: event,
-      stackTrace: new Error().stack
-    });
     
     if (event) {
       event.stopPropagation();

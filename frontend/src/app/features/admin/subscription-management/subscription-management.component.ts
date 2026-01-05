@@ -299,7 +299,7 @@ export class SubscriptionManagementComponent implements OnInit {
         this.subscriptionRequests.set(response.data);
       }
     } catch (error) {
-      console.error('Error loading subscription requests:', error);
+      //console.error('Error loading subscription requests:', error);
     }
   }
 
@@ -310,7 +310,7 @@ export class SubscriptionManagementComponent implements OnInit {
         this.subscriptionRequestStats.set(response.data);
       }
     } catch (error) {
-      console.error('Error loading subscription request stats:', error);
+      //console.error('Error loading subscription request stats:', error);
     }
   }
 
@@ -434,8 +434,6 @@ export class SubscriptionManagementComponent implements OnInit {
         priority_order: Number(formData.priority_order)
       };
       
-      console.log('Sending plan data:', processedData);
-      
       if (this.selectedPlan()) {
         // Update existing plan
         await firstValueFrom(this.subscriptionService.updatePlan(this.selectedPlan()!.id, processedData));
@@ -458,7 +456,7 @@ export class SubscriptionManagementComponent implements OnInit {
       await this.loadPlans();
       await this.loadPlanStats();
     } catch (error) {
-      console.error('Plan creation error:', error);
+     // console.error('Plan creation error:', error);
       this.messageService.add({
         severity: 'error',
         summary: 'Error',
@@ -561,8 +559,6 @@ export class SubscriptionManagementComponent implements OnInit {
         // Remove starts_at and expires_at - let backend calculate based on plan duration
       };
       
-      console.log('Sending subscription data:', processedData);
-      
       if (this.selectedUserSubscription()) {
         // Update existing subscription - use the same processed data without dates
         await firstValueFrom(this.subscriptionService.updateUserSubscription(this.selectedUserSubscription()!.id, processedData));
@@ -585,7 +581,7 @@ export class SubscriptionManagementComponent implements OnInit {
       await this.loadUserSubscriptions();
       await this.loadUserSubscriptionStats();
     } catch (error) {
-      console.error('Subscription creation error:', error);
+      //console.error('Subscription creation error:', error);
       this.messageService.add({
         severity: 'error',
         summary: 'Error',
