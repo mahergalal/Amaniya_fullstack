@@ -18,6 +18,7 @@ import { LanguageService } from '../../core/services/language.service';
 import { SeoService } from '../../core/services/seo.service';
 import { StructuredDataService } from '../../core/services/structured-data.service';
 import { Job, Company, JobType, JobCategory, JobCategoryOptions, PopularJobCategories } from '../../core/models';
+import { FormattingUtil } from '../../core/utils/formatting.util';
 import { environment } from '../../../environments/environment';
 
 @Component({
@@ -86,16 +87,8 @@ export class HomeComponent implements OnInit {
     value: category
   }));
 
-  topEmployers = [
-    { name: 'UBS' }, { name: 'NMC' }, { name: 'APPAREL GROUP' }, { name: 'THUMBAY' },
-    { name: 'TARRAD' }, { name: 'KBC' }, { name: 'MAANDAG' }, { name: 'ARCHIRODON' },
-    { name: 'WIPRO' }, { name: 'REPORTAGE PROPERTIES' }, { name: 'SAFEEN GROUP' },
-    { name: 'RAQMIYAT' }, { name: 'SHARAF GROUP' }, { name: 'MPH' }, { name: 'DUNCAN & ROSS' },
-    { name: 'BINGHATTI' }, { name: 'TELEPERFORMANCE' }, { name: 'SUNDUS' }, { name: 'ALMARAI' },
-    { name: 'ZULEKHA HOSPITAL' }, { name: 'EKTIFA' }, { name: 'INNOVO' }, { name: 'ABC' },
-    { name: 'INNOVATIONS' }, { name: 'SALAM' }, { name: 'ROBT STONE' }, { name: 'TROJAN' },
-    { name: 'IMTIAZ' }, { name: 'AIR PRODUCTS' }
-  ];
+  topEmployers = signal<any[]>([]);
+  isLoadingEmployers = signal<boolean>(false);
 
   careerReads = [
     {
@@ -143,6 +136,7 @@ export class HomeComponent implements OnInit {
     this.setupSEO();
     this.loadRecentJobs();
     this.loadFeaturedCompanies();
+    this.loadTopEmployers();
   }
 
   setupSEO(): void {
@@ -252,6 +246,48 @@ export class HomeComponent implements OnInit {
 
   onViewJob(job: Job): void {
     this.router.navigate(['/jobs', job.id]);
+  }
+
+  /**
+   * Load top employers with most active jobs
+   */
+  loadTopEmployers(): void {
+    this.isLoadingEmployers.set(true);
+    
+    // Fetch companies with limit and sort by active jobs count
+    this.companyService.getCompanies({ per_page: 10, sort_by: 'active_jobs_count', sort_direction: 'desc' }).subscribe({
+      next: (response: any) => {
+        if (response && response.data) {
+          // Handle nested data structure from API
+          const companiesData = response.data.data || response.data;
+          this.topEmployers.set(companiesData);
+        }
+        this.isLoadingEmployers.set(false);
+      },
+      error: (error) => {
+        // console.error('Error loading top employers:', error);
+        this.isLoadingEmployers.set(false);
+      }
+    });
+  }
+
+  onViewAllCompanies(): void {
+    const companiesRoute = this.languageService.getRouteWithLanguage('/companies');
+    this.router.navigate([companiesRoute]);
+  }
+
+  onViewCompany(companyId: number): void {
+    const companyRoute = this.languageService.getRouteWithLanguage(`/companies/${companyId}`);
+    this.router.navigate([companyRoute]);
+  }
+
+  onCompanyLogoError(event: any, employer: any): void {
+    // Set logo_url to null so the fallback avatar is shown
+    employer.logo_url = null;
+  }
+
+  formatIndustry(industry: string | undefined): string {
+    return FormattingUtil.formatIndustry(industry);
   }
 }
 
