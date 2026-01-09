@@ -1,0 +1,307 @@
+@if (authService.currentUser()) {
+<app-header></app-header>
+} @else {
+<app-company-header></app-company-header>
+}
+
+<div class="cookies-container">
+  <div class="cookies-content" [dir]="languageService.currentLanguage() === 'ar' ? 'rtl' : 'ltr'">
+    <div class="last-updated">
+      @if (languageService.currentLanguage() === 'ar') {
+        آخر تحديث: 5 يناير 2026
+      } @else {
+        Last Updated: 5 January 2026
+      }
+    </div>
+
+    @if (languageService.currentLanguage() === 'ar') {
+      <!-- Arabic Content -->
+      <h1>رابعًا: سياسة ملفات تعريف الارتباط (الكوكيز) – منصة أمانيا</h1>
+      
+      <div class="section">
+        <h2>1) ما هي ملفات تعريف الارتباط؟</h2>
+        <p>ملفات تعريف الارتباط (Cookies) هي ملفات نصية صغيرة يتم تخزينها على جهازك عند زيارة موقعنا.</p>
+        <p>تساعدنا هذه الملفات في:</p>
+        <ul>
+          <li>تذكر إعداداتك</li>
+          <li>حفظ تفضيلاتك</li>
+          <li>تحسين تجربتك في التصفح</li>
+          <li>قياس أداء المنصة</li>
+        </ul>
+      </div>
+
+      <div class="section">
+        <h2>2) أنواع ملفات تعريف الارتباط التي نستخدمها</h2>
+        
+        <h3>أ) ملفات أساسية (ضرورية)</h3>
+        <p><strong>وظيفتها:</strong></p>
+        <ul>
+          <li>تشغيل الموقع</li>
+          <li>تسجيل الدخول</li>
+          <li>حماية الحساب</li>
+          <li>تذكر الجلسة</li>
+        </ul>
+        <p>ولا يمكن تعطيلها لأنها أساسية لعمل المنصة.</p>
+
+        <h3>ب) ملفات الأداء والتحليلات</h3>
+        <p>نستخدمها من أجل:</p>
+        <ul>
+          <li>معرفة عدد الزوار</li>
+          <li>تحليل سلوك الاستخدام</li>
+          <li>تحسين الأداء والخدمات</li>
+        </ul>
+        <p>قد يتم استخدام:</p>
+        <ul>
+          <li>Google Analytics أو أدوات تحليل مشابهة</li>
+        </ul>
+
+        <h3>ج) ملفات التخصيص</h3>
+        <p>تستخدم لـ:</p>
+        <ul>
+          <li>تذكر تفضيلات اللغة</li>
+          <li>حفظ إعدادات العرض</li>
+          <li>تفضيلات الحساب</li>
+        </ul>
+
+        <h3>د) ملفات الإعلانات (إن وُجدت)</h3>
+        <p>قد تُستخدم لعرض:</p>
+        <ul>
+          <li>إعلانات مرتبطة باهتماماتك</li>
+          <li>محتوى مستهدف</li>
+        </ul>
+        <p>وذلك بما يتوافق مع القوانين في دولة الإمارات العربية المتحدة.</p>
+      </div>
+
+      <div class="section">
+        <h2>3) كيف نستخدم ملفات تعريف الارتباط؟</h2>
+        <p>نستخدم الكوكيز من أجل:</p>
+        <ul>
+          <li>التعرف عليك عند تسجيل الدخول</li>
+          <li>حفظ معلومات الجلسة</li>
+          <li>منع الاحتيال وإساءة الاستخدام</li>
+          <li>تحليل خدماتنا وتطويرها</li>
+          <li>تقديم تجربة مخصصة</li>
+        </ul>
+        <p><strong>لا نستخدم الكوكيز لجمع:</strong></p>
+        <ul>
+          <li>❌ كلمات المرور</li>
+          <li>❌ المعلومات البنكية</li>
+          <li>❌ بيانات حساسة</li>
+        </ul>
+      </div>
+
+      <div class="section">
+        <h2>4) ملفات الطرف الثالث</h2>
+        <p>قد يقوم شركاء خارجيون بوضع كوكيز عبر منصتنا، مثل:</p>
+        <ul>
+          <li>مزودي الإعلان</li>
+          <li>مزودي التحليل</li>
+          <li>بوابات الدفع</li>
+        </ul>
+        <p>ولا تتحكم منصة أمانيا في سياساتهم، لذا يُنصح بمراجعتها لديهم.</p>
+      </div>
+
+      <div class="section">
+        <h2>5) التحكم في ملفات تعريف الارتباط</h2>
+        <p>يمكنك:</p>
+        <ul>
+          <li>قبولها</li>
+          <li>رفضها</li>
+          <li>حذفها عبر إعدادات المتصفح</li>
+        </ul>
+        <p><strong>لكن يرجى العلم:</strong></p>
+        <p>⚠️ تعطيل بعض ملفات تعريف الارتباط قد يؤثر على:</p>
+        <ul>
+          <li>تسجيل الدخول</li>
+          <li>أداء الموقع</li>
+          <li>بعض الميزات</li>
+        </ul>
+      </div>
+
+      <div class="section">
+        <h2>6) الموافقة</h2>
+        <p>باستمرارك في استخدام منصة أمانيا:</p>
+        <p>✔ فإنك توافق على استخدامنا لملفات تعريف الارتباط وفق هذه السياسة.</p>
+      </div>
+
+      <div class="section">
+        <h2>7) تحديث سياسة ملفات تعريف الارتباط</h2>
+        <p>قد نقوم بتحديث هذه السياسة لأي سبب تشريعي أو تقني.</p>
+        <p>عند إجراء تغييرات جوهرية:</p>
+        <ul>
+          <li>سنقوم بتحديث تاريخ "آخر تحديث"</li>
+          <li>وقد نعرض إشعارًا للمستخدمين</li>
+        </ul>
+      </div>
+
+      <div class="section">
+        <h2>8) التواصل معنا</h2>
+        <p>إذا كان لديك أي استفسار حول سياسة ملفات تعريف الارتباط:</p>
+        <p><strong>📧 info@amaniyajobs.com</strong></p>
+      </div>
+    } @else {
+      <!-- English Content -->
+      <h1>Cookies & Tracking Policy – Amania Platform (English Version)</h1>
+      
+      <div class="section">
+        <h2>1) What Are Cookies?</h2>
+        <p>Cookies are small text files stored on your device when you visit websites or use applications.</p>
+        <p>They help us:</p>
+        <ul>
+          <li>recognize your device</li>
+          <li>remember your preferences</li>
+          <li>improve functionality</li>
+          <li>enhance user experience</li>
+          <li>analyze traffic and usage</li>
+          <li>secure the Platform</li>
+        </ul>
+        <p>Cookies do not typically identify you personally unless combined with account data.</p>
+      </div>
+
+      <div class="section">
+        <h2>2) Types of Cookies We Use</h2>
+        
+        <h3>a) Strictly Necessary Cookies</h3>
+        <p>These are essential to:</p>
+        <ul>
+          <li>login</li>
+          <li>secure your session</li>
+          <li>enable navigation</li>
+          <li>process payments</li>
+        </ul>
+        <p>They cannot be disabled through our systems.</p>
+
+        <h3>b) Performance & Analytics Cookies</h3>
+        <p>Used to:</p>
+        <ul>
+          <li>measure traffic</li>
+          <li>understand how users interact with the Platform</li>
+          <li>improve services and design</li>
+        </ul>
+        <p>Examples: Google Analytics or similar tools.</p>
+
+        <h3>c) Functionality Cookies</h3>
+        <p>They:</p>
+        <ul>
+          <li>remember language preferences</li>
+          <li>save login details (if selected)</li>
+          <li>store user settings</li>
+        </ul>
+
+        <h3>d) Advertising & Marketing Cookies</h3>
+        <p>These may:</p>
+        <ul>
+          <li>deliver relevant ads</li>
+          <li>measure ad effectiveness</li>
+          <li>limit repeated ads</li>
+        </ul>
+        <p>They may be placed by us or trusted third-party partners.</p>
+
+        <h3>e) Mobile Identifiers</h3>
+        <p>If using our mobile app, we may use:</p>
+        <ul>
+          <li>device identifiers</li>
+          <li>push notification tokens</li>
+        </ul>
+      </div>
+
+      <div class="section">
+        <h2>3) Third-Party Cookies</h2>
+        <p>We may allow trusted third parties to set cookies, including:</p>
+        <ul>
+          <li>analytics providers</li>
+          <li>advertising partners</li>
+          <li>payment gateways</li>
+          <li>security tools</li>
+        </ul>
+        <p>We do not control their cookies and recommend reviewing their policies.</p>
+      </div>
+
+      <div class="section">
+        <h2>4) How We Use Cookies</h2>
+        <p>Cookies are used to:</p>
+        <ul>
+          <li>authenticate users</li>
+          <li>maintain secure sessions</li>
+          <li>remember preferences</li>
+          <li>customize content</li>
+          <li>analyze platform usage</li>
+          <li>improve performance</li>
+          <li>prevent fraud and abuse</li>
+        </ul>
+        <p>We do not sell personal data.</p>
+      </div>
+
+      <div class="section">
+        <h2>5) Managing Cookies</h2>
+        <p>You can manage or disable cookies by:</p>
+        <ul>
+          <li>adjusting browser settings</li>
+          <li>clearing cookies from your device</li>
+          <li>using built-in privacy controls</li>
+        </ul>
+        <p>If you disable certain cookies:</p>
+        <ul>
+          <li>some features may not work</li>
+          <li>login and services may be limited</li>
+        </ul>
+      </div>
+
+      <div class="section">
+        <h2>6) Consent</h2>
+        <p>By using the Platform:</p>
+        <ul>
+          <li>you consent to cookie usage</li>
+          <li>you may withdraw consent by disabling cookies</li>
+        </ul>
+        <p>Some cookies remain necessary for service delivery.</p>
+      </div>
+
+      <div class="section">
+        <h2>7) Data Retention</h2>
+        <p>Cookies are retained either:</p>
+        <ul>
+          <li><strong>session cookies</strong> – deleted when you close the browser</li>
+          <li><strong>persistent cookies</strong> – remain until expiry or manual deletion</li>
+        </ul>
+        <p>Retention duration depends on purpose and legal requirements.</p>
+      </div>
+
+      <div class="section">
+        <h2>8) Do We Use Tracking Technologies?</h2>
+        <p>Yes, we may also use:</p>
+        <ul>
+          <li>pixels</li>
+          <li>web beacons</li>
+          <li>tags</li>
+          <li>SDKs in mobile apps</li>
+        </ul>
+        <p>They help analyze usage and deliver relevant content.</p>
+      </div>
+
+      <div class="section">
+        <h2>9) Protection of Your Data</h2>
+        <p>We apply appropriate technical and organizational security measures consistent with:</p>
+        <ul>
+          <li>UAE data protection principles</li>
+          <li>cybercrime and electronic transactions laws</li>
+        </ul>
+      </div>
+
+      <div class="section">
+        <h2>10) Updates to This Policy</h2>
+        <p>We may update this Policy periodically.</p>
+        <p>Updates will be posted with a revised "Last Updated" date.</p>
+      </div>
+
+      <div class="section">
+        <h2>11) Contact Us</h2>
+        <p>For questions about cookies or privacy:</p>
+        <p><strong>📧 info@amaniyajobs.com</strong></p>
+      </div>
+    }
+  </div>
+</div>
+
+<app-footer></app-footer>
+

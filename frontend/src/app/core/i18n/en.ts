@@ -1218,6 +1218,7 @@ export const EN_TRANSLATIONS = {
     privacy_policy: 'Privacy Policy',
     terms: 'Terms',
     privacy: 'Privacy',
+    subscription_policy: 'Subscription & Payment Policy',
     cookies: 'Cookies',
     all_rights_reserved: 'Job Portal. All rights reserved.',
   },
@@ -1428,22 +1429,66 @@ export const EN_TRANSLATIONS = {
     contact_fraud: 'Fraudulent listings on the Site may be reported at: compliance@beamanya.com',
     contact_complaints:
       'Complaints related to content on the Platform/Site may be made to the Grievance Officer appointed by the Company using the interface available on the Platform.',
+    section_1_text:
+      'Be Amanyia.com (the "Site") and the Licensed Mobile Application for Accessing the Site (including all associated media and online or electronic documentation) ("the Application"), are owned and operated by Amaniya ("Company"). The Site and Application are hereinafter collectively referred to as "Platform". For the purposes of the Terms of Use, "You" shall mean the person who is accessing the Platform. The Company makes available its services and products to you, through the Platform on the condition that you abide by these Terms of Use (hereinafter referred to as "Terms of Use"), as updated from time to time. If you do not accept the Terms of Use or you do not meet or comply with their provisions, you should not use or access the Platform and/or avail of the Company\'s services or products via the Platform.',
     section_1_text_1:
       'Be Amanyia.com (the "Site") and the Licensed Mobile Application for Accessing the Site (including all associated media and online or electronic documentation) ("the Application"), are owned and operated by Amaniya ("Company"). The Site and Application are hereinafter collectively referred to as "Platform". For the purposes of the Terms of Use, "You" shall mean the person who is accessing the Platform.',
     section_1_text_2:
       'The Company makes available its services and products to you, through the Platform on the condition that you abide by these Terms of Use (hereinafter referred to as "Terms of Use"), as updated from time to time. If you do not accept the Terms of Use or you do not meet or comply with their provisions, you should not use or access the Platform and/or avail of the Company\'s services or products via the Platform.',
+    section_2_text:
+      'The Platform is made available for use only by: (a) individuals who are searching for job opportunities and vacancies and/or are interested in availing of other career enhancement services which are provided or might be provided by the Company ("Job Seekers"); and (b) by individuals and/or organizations desirous of making available information pertaining to job vacancies including but not limited to agencies acting for multiple employers / organizations in order to fill the job vacancies available with those employers/organizations ("Recruiters"). Job Seekers and Recruiters are hereinafter collectively referred to as "Users". The Platform is intended to serve only as a preliminary medium of contact and exchange of information between the Users, who have a bona fide intention to contact and/or be contacted for the purposes related to genuine existing job vacancies and for other career enhancement services ("Purpose").',
+    section_2_item_1: 'Connect job seekers with job opportunities',
+    section_2_item_2: 'Enable recruiters to post job vacancies',
+    section_2_item_3: 'Facilitate career enhancement services',
+    section_2_item_4: 'Provide a platform for information exchange',
+    section_2_item_5: 'Support recruitment and hiring processes',
     section_2_text_1:
       'The Platform is made available for use only by: (a) individuals who are searching for job opportunities and vacancies and/or are interested in availing of other career enhancement services which are provided or might be provided by the Company ("Job Seekers"); and (b) by individuals and/or organizations desirous of making available information pertaining to job vacancies including but not limited to agencies acting for multiple employers / organizations in order to fill the job vacancies available with those employers/organizations ("Recruiters").',
     section_2_text_2:
       'Job Seekers and Recruiters are hereinafter collectively referred to as "Users".',
     section_2_text_3:
       'The Platform is intended to serve only as a preliminary medium of contact and exchange of information between the Users, who have a bona fide intention to contact and/or be contacted for the purposes related to genuine existing job vacancies and for other career enhancement services ("Purpose").',
+    section_3_text:
+      'The Terms of Use constitute a binding legal agreement ("Agreement") between you and the Company. To the extent that you are accessing this Platform in your capacity as a representative of or as an employee of, a Recruiter, you represent and warrant that you are agreeing to these Terms of Use on your own behalf as well as on behalf of the Recruiter and have the authority to bind such Recruiter to this Agreement. YOUR ACCESS TO OR USE OF THE PLATFORM, ANY PART THEREOF OR USE AND/OR DOWNLOADING OF ANY CONTENT AVAILABLE ON IT, INDICATES YOUR ACCEPTANCE OF THESE TERMS OF USE AND IS CONTINGENT ON YOUR COMPLIANCE WITH THE TERMS OF USE. YOU AGREE TO USE THE PLATFORM OF YOUR OWN FREE WILL AND AT YOUR OWN RISK.',
+    section_3_item_1: 'These Terms form a legally binding agreement between you and the Company',
+    section_3_item_2: 'By accessing the Platform, you accept and agree to these Terms',
+    section_3_item_3: 'If you represent a Recruiter, you agree on behalf of both yourself and the Recruiter',
+    section_3_item_4: 'You must have authority to bind the Recruiter to this Agreement',
+    section_3_guarantee:
+      'YOUR ACCESS TO OR USE OF THE PLATFORM, ANY PART THEREOF OR USE AND/OR DOWNLOADING OF ANY CONTENT AVAILABLE ON IT, INDICATES YOUR ACCEPTANCE OF THESE TERMS OF USE AND IS CONTINGENT ON YOUR COMPLIANCE WITH THE TERMS OF USE. YOU AGREE TO USE THE PLATFORM OF YOUR OWN FREE WILL AND AT YOUR OWN RISK.',
     section_3_text_1:
       'The Terms of Use constitute a binding legal agreement ("Agreement") between you and the Company. To the extent that you are accessing this Platform in your capacity as a representative of or as an employee of, a Recruiter, you represent and warrant that you are agreeing to these Terms of Use on your own behalf as well as on behalf of the Recruiter and have the authority to bind such Recruiter to this Agreement.',
     section_3_highlight:
       'YOUR ACCESS TO OR USE OF THE PLATFORM, ANY PART THEREOF OR USE AND/OR DOWNLOADING OF ANY CONTENT AVAILABLE ON IT, INDICATES YOUR ACCEPTANCE OF THESE TERMS OF USE AND IS CONTINGENT ON YOUR COMPLIANCE WITH THE TERMS OF USE. YOU AGREE TO USE THE PLATFORM OF YOUR OWN FREE WILL AND AT YOUR OWN RISK.',
     section_4_text:
       'By using and accessing the platform, you represent and warrant that: a) you are competent to enter into a valid binding contract as per applicable law; and b) you are eligible to conduct the Purpose lawfully.',
+    section_4_item_1: 'You are at least 18 years of age',
+    section_4_item_2: 'You have the legal capacity to enter into binding agreements',
+    section_4_item_3: 'You meet all eligibility requirements for using the Platform',
+    section_4_item_4: 'You will use the Platform only for lawful purposes',
+    section_4_item_5: 'All information you provide is accurate and truthful',
+    section_4_no_guarantee:
+      'The Company does not guarantee that you will find employment or candidates through the Platform.',
+    section_5_text:
+      'The Platform and the services and products offered via the Platform (which includes both paid and free services/products) are meant for only for legitimate and lawful uses which fall within the scope of the Purpose. The Company has the sole and absolute right to determine whether a specific type of action or use falls within the scope of the Purpose or not. The following actions will inter alia constitute a misuse of the Platform and are strictly prohibited:',
+    section_5_item_1:
+      'Copying, extracting, downloading, sharing, modifying, selling, storing, or distributing any content, data, or information from the Platform in any manner inconsistent with the Purpose',
+    section_5_item_2:
+      'Using the Platform for any commercial purposes without prior written consent of the Company',
+    section_5_item_3:
+      'Using automated programs, software, or systems (including spiders, robots, crawlers) to access, navigate, search, copy, or extract data from the Platform',
+    section_5_item_4:
+      'Gaining unauthorized access to any portion of the Platform or attempting to breach security measures',
+    section_5_item_5:
+      'Modifying, reverse engineering, decompiling, or attempting to derive source code for the Platform',
+    section_5_item_6:
+      'Impersonating any other person or entity or making misrepresentations about employment or affiliation',
+    section_5_item_7:
+      'Hosting, uploading, posting, or distributing any material that violates applicable laws or infringes on rights of others',
+    section_5_item_8:
+      'Using the Platform to transmit spam, unsolicited communications, or any content that is harmful, harassing, or offensive',
+    section_5_notice:
+      'In case of any misuse of the Platform or suspicious activity noticed through your account, the Company reserves its rights to take any actions as it may deem fit, including suspending or terminating your access to the Platform without notice.',
     section_5_text_1:
       'The Platform and the services and products offered via the Platform (which includes both paid and free services/products) are meant for only for legitimate and lawful uses which fall within the scope of the Purpose. The Company has the sole and absolute right to determine whether a specific type of action or use falls within the scope of the Purpose or not.',
     section_5_text_2:
@@ -1520,10 +1565,31 @@ export const EN_TRANSLATIONS = {
       "In case of any misuse of the Platform or suspicious activity noticed through your account on the Platform the Company reserves its rights to take any actions as it may deem fit, including (i) seeking adequate supporting documents to substantiate the claims made by you through your account (ii) suspending or terminating your access to the Platform and/or the Company's products and/or service, forthwith and without any notice; (iii) removing or disabling any content which is non-compliant with the Terms of Use; and/or (iv) reporting the incident/misuse to relevant authorities and/or initiating any legal proceedings. In case your misuse of the Platform results in or is likely to result in any loss or depletion of revenue, reputation or customer base of the Company, the Company additionally reserves its right to seek adequate relief against the said misuse, including relief by way of damages, injunction, etc.",
     section_6_text:
       'You agree to strictly abide by any limitations imposed on usage of the Platform by the Company, including limitations in terms of geography or location (e.g. of access) or quantity (e.g. number of resume accessed or downloaded in a day). Any violation entitles the Company to stop your access or service and initiate action as it may deem fit.',
+    section_6_item_1: 'Geographic or location-based access restrictions',
+    section_6_item_2: 'Limitations on quantity (e.g., number of resumes accessed per day)',
+    section_6_item_3: 'Any other limitations imposed by the Company',
+    section_6_disclaimer:
+      'Any violation of these limitations entitles the Company to stop your access or service and initiate action as it may deem fit.',
+    section_7_text:
+      'While using, registering on and/or creating a profile on the Platform you undertake to provide only true and correct information and further undertake to, at all times, keep the information up to date. Users are prohibited from impersonating or masquerading as any other person, whether living or dead. The Company reserves the right to remove/suspend any content or profile which is violative of these Terms of Use including any profile providing false, incorrect, incomplete or outdated information.',
+    section_7_item_1: 'Provide only true and correct information',
+    section_7_item_2: 'Keep all information up to date at all times',
+    section_7_item_3: 'Do not impersonate or masquerade as any other person',
+    section_7_item_4: 'Furnish accurate and updated contact details',
+    section_7_item_5: 'Be prepared to substantiate claims made during registration',
+    section_7_protected:
+      "The Company reserves the right to remove/suspend any content or profile which violates these Terms of Use, and to terminate any User's access to the Platform if they fail to furnish accurate or updated contact details.",
     section_7_text_1:
       'While using, registering on and/or creating a profile on the Platform you undertake to provide only true and correct information and further undertake to, at all times, keep the information up to date. Users are prohibited from impersonating or masquerading as any other person, whether living or dead.',
     section_7_text_2:
       "The Company reserves the right to remove/suspend any content or profile which is violative of these Terms of Use including any profile providing false, incorrect, incomplete or outdated information. The Company also reserves the right to terminate any User's access to the Platform, if he or she fails to furnish accurate or updated contact details. The Company reserves the right, but is not obligated to, seek a substantiation of the claims made by a User while registering on the Platform.",
+    section_8_text:
+      'If you have registered on the Platform, the safety and security of your log-in credentials (i.e. your account access information and passwords) and/or your devices is your responsibility. You should not share your log-in credentials and/or your devices with any other person. You are fully responsible for all uses of your log-in credentials including all activities that occur under your account/device through the Platform.',
+    section_8_item_1: 'Do not share passwords with any other individual or entity',
+    section_8_item_2: 'Keep your login credentials secure and confidential',
+    section_8_item_3: 'Be responsible for all activities that occur under your account',
+    section_8_right:
+      'You agree to immediately notify the Company of any unauthorized use of your account/device and/or log-in credentials. The Company undertakes to take all reasonable precautions to ensure that there is no compromise of login credentials provided to you.',
     section_8_text_1:
       'You are requested not to share passwords to your account(s) on the Platform with any other individual /entity and be responsible in what you post.',
     section_8_text_2:
@@ -1532,6 +1598,12 @@ export const EN_TRANSLATIONS = {
       'You agree to immediately notify the Company of any unauthorized use of your account/device and/or log-in credentials.',
     section_9_text:
       'The Platform may make available links to other websites. When you click on such links, you may leave our Platform. These links are provided solely as convenience to you and the presence of these links shall not under any circumstances be considered as an endorsement of the contents of the same by the Company. The Company is not responsible for the content on such linked third party websites and does not make any representations relating to the content on such websites. If you chose to access these websites you do so at your own risk.',
+    section_9_disclaimer:
+      'The Company is not responsible for the content on linked third-party websites and does not make any representations relating to the content on such websites. If you choose to access these websites, you do so at your own risk.',
+    section_10_text:
+      'THE COMPANY IS AN INTERMEDIARY AS DEFINED UNDER APPLICABLE INFORMATION TECHNOLOGY LAWS. The Company shall not be responsible for any content posted by any Users / third parties on the Platform. The Platform primarily serves as a portal for online distribution and publication of information submitted by Users. The Company is not obligated to screen any communications or information posted by Users. Views expressed by the Users are their own and the Company does not endorse the same. ALL INFORMATION AVAILABLE ON THE PLATFORM IS PROVIDED ON AN "AS IS" BASIS WITHOUT ANY WARRANTIES OF ANY KIND, EXPRESS OR IMPLIED.',
+    section_10_policy_link:
+      'For more details, please refer to our Privacy Policy and Disclaimers section.',
     section_10_text_1:
       'THE COMPANY IS AN INTERMEDIARY AS DEFINED UNDER APPLICABLE INFORMATION TECHNOLOGY LAWS.',
     section_10_text_2:
@@ -1549,14 +1621,26 @@ export const EN_TRANSLATIONS = {
       'THE COMPANY MAKES NO REPRESENTATIONS REGARDING THE TRUTHFULNESS, ACCURACY, COMPLETENESS, TIMELINESS OR RELIABILITY OF ANY CONTENT POSTED BY USERS, OR OF ANY OTHER FORM OF COMMUNICATION ENGAGED IN BY USERS',
     section_10_disclaimer_3:
       'THE COMPANY MAKES NO REPRESENTATIONS REGARDING THE EFFECTIVENESS OF THE SERVICES OR TIMELINESS OF THE PRODUCTS OR SERVICES OFFERED THROUGH THE PLATFORM. THE COMPANY DOES NOT GUARANTEE THAT THE SERVICES OR PRODUCTS OFFERED THROUGH THE PLATFORM WILL RESULT IN CANDIDATES BEING HIRED AND/OR VACANCIES BEING FILLED, AND IS NOT RESPONSIBLE OR LIABLE FOR ANY BUSINESS, EMPLOYMENT, HIRING AND/OR SALARY DECISIONS, FOR WHATEVER REASON MADE, MADE BY YOU.',
+    section_11_text:
+      'YOU AGREE THAT ANY RELIANCE ON CONTENT OR INFORMATION POSTED ON THE PLATFORM INCLUDING BY OTHER USERS, OR ON ANY OTHER FORM OF COMMUNICATION OR INTERACTION WITH OTHER USERS, WILL BE AT YOUR OWN RISK. USERS ARE REQUESTED TO CONDUCT INDEPENDENT CHECKS BEFORE PROCEEDING WITH ANY TRANSACTION OR EXPLORING ANY EMPLOYMENT OPPORTUNITY, BASED ON THE DATA AVAILABLE ON THE PLATFORM. THE COMPANY DOES NOT GUARANTEE THE AUTHENTICITY, NATURE AND/OR QUANTUM OF THE RESPONSES TO ANY POST OR APPLICATION UPLOADED BY A USER OR THAT THERE WILL BE ANY RESPONSE AT ALL. All decisions made would be entirely your prerogative and the Company does not claim to offer any advice, either legal or financial, neither does it provide any guarantees or warranties.',
+    section_11_item_1:
+      'Any reliance on content or information posted on the Platform is at your own risk',
+    section_11_item_2:
+      'You should conduct independent checks before proceeding with any transaction or employment opportunity',
     section_11_highlight:
       'YOU AGREE THAT ANY RELIANCE ON CONTENT OR INFORMATION POSTED ON THE PLATFORM INCLUDING BY OTHER USERS, OR ON ANY OTHER FORM OF COMMUNICATION OR INTERACTION WITH OTHER USERS, WILL BE AT YOUR OWN RISK. USERS ARE REQUESTED TO CONDUCT INDEPENDENT CHECKS BEFORE PROCEEDING WITH ANY TRANSACTION OR EXPLORING ANY EMPLOYMENT OPPORTUNITY, BASED ON THE DATA AVAILABLE ON THE PLATFORM.',
     section_11_text_1:
       'THE COMPANY DOES NOT GUARANTEE THE AUTHENTICITY, NATURE AND/OR QUANTUM OF THE RESPONSES TO ANY POST OR APPLICATION UPLOADED BY A USER OR THAT THERE WILL BE ANY RESPONSE AT ALL.',
     section_11_text_2:
       'All or any decisions made would be entirely your prerogative and company does not claim to offer any advice, either legal or financial, neither does it provide any guarantees or warrantees.',
+    section_12_text:
+      "YOU EXPRESSLY UNDERSTAND AND AGREE THAT, TO THE MAXIMUM EXTENT PERMISSIBLE UNDER APPLICABLE LAW, COMPANY SHALL NOT BE LIABLE FOR ANY INDIRECT, INCIDENTAL, SPECIAL, CONSEQUENTIAL OR EXEMPLARY DAMAGES, INCLUDING BUT NOT LIMITED TO, DAMAGES FOR LOSS OF PROFITS, REVENUE, GOODWILL, USE, DATA OR OTHER INTANGIBLE LOSSES (EVEN IF YOU HAVE BEEN ADVISED OF THE POSSIBILITY OF SUCH DAMAGES). THE COMPANY PROVIDES NO GUARANTEES OF SERVER UPTIME OR APPLICATIONS WORKING PROPERLY. IN NO EVENT WILL COMPANY'S AGGREGATE LIABILITY TO YOU FOR ANY CLAIMS, INCLUDING UNDER TORT, CONTRACT OR OTHERWISE, EXCEED THE AMOUNT OF FEES PAID BY YOU TO THE COMPANY. THESE LIMITATIONS AND EXCLUSIONS WILL APPLY NOTWITHSTANDING ANY FAILURE OF ESSENTIAL PURPOSE OF ANY LIMITED REMEDY.",
     section_12_highlight:
       "YOU EXPRESSLY UNDERSTAND AND AGREE THAT, TO THE MAXIMUM EXTENT PERMISSIBLE UNDER APPLICABLE LAW, COMPANY SHALL NOT BE LIABLE FOR ANY INDIRECT, INCIDENTAL, SPECIAL, CONSEQUENTIAL OR EXEMPLARY DAMAGES, INCLUDING BUT NOT LIMITED TO, DAMAGES FOR LOSS OF PROFITS, REVENUE, GOODWILL, USE, DATA OR OTHER INTANGIBLE LOSSES (EVEN IF YOU HAVE BEEN ADVISED OF THE POSSIBILITY OF SUCH DAMAGES). THE COMPANY PROVIDES NO GUARANTEES OF SERVER UPTIME OR APPLICATIONS WORKING PROPERLY. IN NO EVENT WILL COMPANY'S AGGREGATE LIABILITY TO YOU FOR ANY CLAIMS, INCLUDING UNDER TORT, CONTRACT OR OTHERWISE, EXCEED THE AMOUNT OF FEES PAID BY YOU TO THE COMPANY. THESE LIMITATIONS AND EXCLUSIONS WILL APPLY NOTWITHSTANDING ANY FAILURE OF ESSENTIAL PURPOSE OF ANY LIMITED REMEDY.",
+    section_13_text:
+      'PLEASE USE THE PRIVACY SETTINGS AVAILABLE ON THE PLATFORM TO PROTECT YOUR INFORMATION. The Privacy Policy of the Platform explains how we may use your personal data. We will at all times respect and ensure adherence to the privacy policy on a best efforts basis. Various settings are provided to help you control the manner in which others may view your information as chosen by you to be displayed on your profile and the manner in which you may have chosen to be contacted. When you share or upload or store information, others may be able to view, copy or download such information.',
+    section_13_email:
+      'For inquiries regarding privacy, please contact us at: info@amaniyajobs.com',
     section_13_highlight:
       'PLEASE USE THE PRIVACY SETTINGS AVAILABLE ON THE PLATFORM TO PROTECT YOUR INFORMATION.',
     section_13_text_1:
@@ -1784,10 +1868,103 @@ export const EN_TRANSLATIONS = {
     contact_compliance_email: 'compliance@beamanya.com',
     contact_dpo:
       'You may also contact our Data Protection Officer (if applicable) or submit a request through your account dashboard.',
+    section_1_text:
+      'This Privacy Policy explains how Amania ("we", "us", or "our") collects, uses, stores, shares, and protects your personal information when you use our website, mobile application, and related services ("the Platform"). By using the Platform, you agree to this Privacy Policy. If you do not agree, please do not use the Platform.',
     section_1_text_1:
       'Be Amanyia.com ("we," "our," or "us") is committed to protecting your privacy. This Privacy Policy explains how we collect, use, disclose, and safeguard your information when you use our platform, including the website and mobile application (collectively, the "Platform").',
     section_1_text_2:
       'By accessing or using the Platform, you agree to the collection and use of information in accordance with this Privacy Policy. If you do not agree with our policies and practices, please do not use the Platform.',
+    section_2_text: 'We collect the following types of information:',
+    section_2_item_1:
+      'Personal information you provide directly (name, email, phone number, CV/resume, work experience, qualifications)',
+    section_2_item_2:
+      'Information collected automatically (IP address, device information, browser type, usage data, cookies)',
+    section_2_item_3:
+      'Information from third parties (when you log in through Google, Facebook, or other services)',
+    section_2_item_4:
+      'Payment information (processed through secure third-party payment gateways, we do not store full payment card details)',
+    section_3_text: 'We use your information for the following purposes:',
+    section_3_subtitle_a: 'A) Information you provide directly',
+    section_3_item_a1: 'Name',
+    section_3_item_a2: 'Email address',
+    section_3_item_a3: 'Phone number',
+    section_3_item_a4: 'Nationality and age',
+    section_3_item_a5: 'CV/Resume',
+    section_3_item_a6: 'Qualifications and experience',
+    section_3_item_a7: 'Jobs you have applied for',
+    section_3_item_a8: 'Profile information',
+    section_3_subtitle_b: 'B) Information automatically collected',
+    section_3_item_b1: 'IP address',
+    section_3_item_b2: 'Device and browser type',
+    section_3_item_b3: 'Usage logs',
+    section_3_item_b4: 'Approximate location',
+    section_3_item_b5: 'Cookies',
+    section_3_subtitle_c: 'C) Information from third parties',
+    section_3_text_c: 'When you log in through:',
+    section_3_item_c1: 'Google',
+    section_3_item_c2: 'Facebook',
+    section_4_text: 'We may share your information with:',
+    section_4_item_1: 'Employers when you apply for jobs',
+    section_4_item_2: 'Technical service providers (hosting, payment processing, technical support)',
+    section_4_item_3: 'Government authorities if required by law',
+    section_4_item_4: 'Legal advisors and auditors',
+    section_4_item_5: 'Business partners (with your consent)',
+    section_4_item_6: 'In case of business transfer or merger',
+    section_4_item_7: 'To protect our rights and prevent fraud',
+    section_4_item_8: 'With your explicit consent',
+    section_4_no_sell: '❌ We do not sell your personal information to third parties.',
+    section_5_text: 'You can control your privacy settings through:',
+    section_5_item_1: 'Account settings to control profile visibility',
+    section_5_item_2: 'Email preferences to manage notifications',
+    section_5_item_3: 'Cookie settings in your browser',
+    section_5_condition:
+      'You can update your privacy preferences at any time through your account settings.',
+    section_6_text: 'We implement security measures including:',
+    section_6_item_1: 'Encryption of data in transit and at rest',
+    section_6_item_2: 'Secure authentication systems',
+    section_6_item_3: 'Regular security audits and updates',
+    section_6_item_4: 'Access restrictions and controls',
+    section_6_item_5: 'Employee training on data protection',
+    section_6_contact:
+      'If you suspect a security breach, please contact us immediately at: 📧 info@amaniyajobs.com',
+    section_7_text: 'We use cookies and similar technologies to:',
+    section_7_item_1: 'Remember your preferences and settings',
+    section_7_item_2: 'Analyze how you use the Platform',
+    section_7_item_3: 'Provide personalized content and advertisements',
+    section_7_item_4: 'Improve our services and user experience',
+    section_7_warning:
+      '⚠️ You can control cookies through your browser settings, but some features may not work properly if cookies are disabled.',
+    section_8_text:
+      'We retain your personal information for as long as necessary to fulfill the purposes outlined in this policy, unless a longer retention period is required or permitted by law. We retain your data as long as your account is active or as needed to provide you with services. We may also retain some information for longer periods if required by law or to resolve disputes or enforce our agreements.',
+    section_8_item_1: 'As long as your account is active',
+    section_8_item_2: 'As needed to provide you with services',
+    section_8_delete:
+      'You can request deletion of your account and associated data at any time through your account settings or by contacting us.',
+    section_9_text:
+      'You have certain rights regarding your personal information, including: the right to access (you can request access to your personal information), the right to correction (you can request correction of inaccurate personal information), and the right to deletion (you can request deletion of your personal information under certain circumstances).',
+    section_9_item_1: 'Right to access your personal information',
+    section_9_item_2: 'Right to correct inaccurate personal information',
+    section_9_item_3: 'Right to delete your personal information under certain circumstances',
+    section_9_note:
+      'To exercise these rights, please contact us at: info@amaniyajobs.com. We will respond to your request within a reasonable time frame.',
+    section_11_text:
+      'Your personal information may be transferred to and processed in countries outside the United Arab Emirates. When transferring your information to other countries, we take steps to ensure that your information is protected in accordance with this policy and applicable laws.',
+    section_11_item_1:
+      'Your information may be transferred to countries outside the United Arab Emirates',
+    section_11_item_2:
+      'We take steps to ensure your information is protected in accordance with this policy',
+    section_12_text:
+      'The Platform may contain links to third-party websites or services. We are not responsible for the privacy practices or content of these third parties. We encourage you to review the privacy policies of any third-party sites you visit.',
+    section_13_text:
+      'We may update this policy from time to time. We will notify you of any material changes by posting the updated policy on this page and updating the "Last Updated" date at the top. We encourage you to review this policy periodically to stay informed about how we protect your information.',
+    section_13_email:
+      'For inquiries regarding this Privacy Policy, please contact us at: info@amaniyajobs.com',
+    section_14_text:
+      'If you have any questions or concerns about this policy or our privacy practices, please contact us at: info@amaniyajobs.com',
+    section_16_text:
+      'If you are a job seeker, we may share your information with employers and hiring managers when you apply for a job or make your profile searchable. You can control who can view your profile through privacy settings.',
+    section_16_email:
+      'For inquiries regarding job seeker privacy, please contact us at: info@amaniyajobs.com',
     section_2_1_intro: 'We may collect the following types of personal information:',
     account_info: 'Account Information:',
     account_info_details:
@@ -1937,16 +2114,6 @@ export const EN_TRANSLATIONS = {
     standard_clauses: 'Using standard contractual clauses approved by data protection authorities',
     adequate_laws: 'Ensuring the recipient country has adequate data protection laws',
     additional_security: 'Implementing additional security measures as appropriate',
-    section_12_text:
-      'The Platform may contain links to third-party websites or services. We are not responsible for the privacy practices or content of these third parties. We encourage you to review the privacy policies of any third-party sites you visit.',
-    section_13_intro:
-      'We may update this Privacy Policy from time to time to reflect changes in our practices or for other operational, legal, or regulatory reasons.',
-    section_13_highlight:
-      'We will notify you of any material changes by posting the new Privacy Policy on this page and updating the "Last Updated" date. You are advised to review this Privacy Policy periodically for any changes.',
-    section_13_footer:
-      'Your continued use of the Platform after any changes to this Privacy Policy constitutes your acceptance of such changes.',
-    section_14_intro:
-      'If you have any questions, concerns, or requests regarding this Privacy Policy or our privacy practices, please contact us:',
     section_15_text:
       'If you are located in certain jurisdictions (such as the European Union), you have the right to lodge a complaint with your local data protection authority if you believe we have not addressed your concerns satisfactorily.',
     section_16_list_1:
@@ -2934,5 +3101,126 @@ export const EN_TRANSLATIONS = {
     warning: 'Warning',
     success: 'Success',
     info: 'Info',
+  },
+  subscription_policy: {
+    last_updated: 'Last Updated: 5 January 2026',
+    title: 'Refunds, Subscription & Payments Policy – Amania Platform',
+    subtitle: 'This Policy explains payment terms, subscription rules, and refund conditions for services purchased through Amania Platform.',
+    subtitle_item_1: 'Payment terms and conditions',
+    subtitle_item_2: 'Subscription management',
+    subtitle_item_3: 'Refund eligibility and process',
+    subtitle_item_4: 'Service cancellation',
+    subtitle_item_5: 'Dispute resolution',
+    subtitle_footer:
+      'This Policy applies to: job seekers purchasing premium services; employers purchasing job posting or database access plans; any subscription or one-time paid services on the Platform. By subscribing or making a payment, you agree to this Policy in addition to the Terms of Use.',
+    section_1_title: '1) Nature of Services',
+    section_1_text: 'Amania provides digital platform services, including:',
+    section_1_item_1: 'job posting tools',
+    section_1_item_2: 'CV database access',
+    section_1_item_3: 'profile promotion services',
+    section_1_item_4: 'premium visibility features',
+    section_1_item_5: 'other digital recruitment-support services',
+    section_1_format:
+      'We do not guarantee: employment for job seekers; hiring of candidates for employers; number of applications or responses. Services are considered rendered upon activation, not dependent on results.',
+    section_1_format_1:
+      'We provide the platform and tools, but outcomes depend on market conditions and user actions',
+    section_1_format_2: 'Services are delivered digitally and considered consumed upon activation',
+    section_1_format_3:
+      'No guarantees are made regarding job placement, candidate quality, or response rates',
+    section_2_title: '2) Payments',
+    section_2_item_1: 'All fees must be paid in advance',
+    section_2_item_2: 'Prices may be shown in AED or other supported currencies',
+    section_2_item_3: 'VAT will apply where required by UAE Federal Tax Authority regulations',
+    section_2_item_4: 'Payments are made via approved third-party payment gateways',
+    section_2_item_5: 'We do not store full bank card details.',
+    section_2_item_6: '',
+    section_2_receipt: 'Invoices may be issued electronically to your registered email.',
+    section_2_receipt_item: 'Please keep your invoice/receipt for your records',
+    section_3_title: '3) Subscription Plans',
+    section_3_text: 'Subscriptions may be:',
+    section_3_item_1: 'monthly',
+    section_3_item_2: 'quarterly',
+    section_3_item_3:
+      'annual; one-time service packages. Subscriptions automatically expire at the end of the selected term unless renewed. Auto-renewal applies only if you enable it.',
+    section_3_right:
+      'You have the right to cancel future renewals at any time through your account settings',
+    section_4_title: '4) Non-Refundable Services',
+    section_4_general: 'General Refund Policy',
+    section_4_text:
+      'Due to the nature of digital services, the following are non-refundable once activated:',
+    section_4_item_1: 'CV database access plans',
+    section_4_item_2: 'job posting credits',
+    section_4_item_3:
+      'featured job listings; profile promotion services; paid resume visibility boosts; any downloadable or delivered digital product.',
+    section_4_refund_cases: 'Refunds are not issued because of:',
+    section_4_refund_1: 'lack of applicants',
+    section_4_refund_2: 'unsuitability of candidates',
+    section_4_refund_3:
+      'change of mind; internal company policy change; user error during posting; failure to secure a job or hire candidates. This complies with UAE e-commerce and digital service norms.',
+    section_4_refund_process: 'If a refund is approved (in exceptional cases only):',
+    section_4_refund_process_1:
+      'Contact us at info@amaniyajobs.com with your transaction details',
+    section_4_refund_process_2: 'Provide proof of the issue (screenshots, transaction ID, etc.)',
+    section_4_refund_process_3:
+      'Refunds will be processed within 14-30 business days to the original payment method',
+    section_4_no_refund: 'Service usage after purchase removes refund eligibility.',
+    section_4_no_refund_1: 'Services that have been activated or accessed',
+    section_4_no_refund_2: 'Digital products that have been downloaded or delivered',
+    section_4_no_refund_3: 'Subscriptions that have been used, even partially',
+    section_4_no_refund_4: 'Any service where usage has occurred after purchase',
+    section_5_title: '5) Refund Eligibility (Exceptional Cases)',
+    section_5_text: 'Refunds may be considered only in the following limited cases:',
+    section_5_item_1: 'duplicate payment due to technical error',
+    section_5_item_2: 'payment processed but service not activated',
+    section_5_item_3:
+      'unauthorized transaction proven with bank evidence; legal requirement from competent UAE authority.',
+    section_5_disclaimer: 'Where approved:',
+    section_5_disclaimer_1: 'refunds will be processed to the original payment method',
+    section_5_disclaimer_2: 'processing time depends on the bank or payment gateway',
+    section_5_disclaimer_3: 'Amania does not control bank processing duration',
+    section_6_title: '6) Cancellation of Subscription',
+    section_6_text: 'You may cancel future renewals at any time.',
+    section_6_item_1: 'Access your account settings',
+    section_6_item_2: 'Navigate to subscription management',
+    section_6_user_action: 'Cancellation:',
+    section_6_user_action_1: 'stops further billing',
+    section_6_user_action_2:
+      'does not entitle refund for remaining period; allows continued use until plan expiry.',
+    section_7_title: '7) Service Suspension or Termination',
+    section_7_text: 'We may suspend or terminate services if:',
+    section_7_item_1: 'Terms of Use are violated',
+    section_7_item_2: 'fraudulent activity is detected',
+    section_7_item_3:
+      'misuse of candidate data occurs; illegal postings are made; spam or scam behavior is reported.',
+    section_7_current:
+      'In such cases: fees already paid are non-refundable; access may be permanently restricted.',
+    section_8_title: '8) Pricing Changes',
+    section_8_text: 'We reserve the right to:',
+    section_8_item_1: 'modify pricing',
+    section_8_item_2: 'introduce new plans',
+    section_8_item_3: 'discontinue old plans',
+    section_8_item_4: 'Price changes do not affect previously paid subscriptions until renewal.',
+    section_8_no_refund:
+      'Price changes do not entitle existing subscribers to refunds or price adjustments for their current subscription period',
+    section_9_title: '9) Chargebacks & Disputes',
+    section_9_text: 'If a user initiates a chargeback without contacting us first:',
+    section_9_item_1: 'account may be suspended',
+    section_9_item_2: 'legal action may be considered under UAE cyber & commerce laws',
+    section_9_item_3: 'future services may be denied',
+    section_9_item_4:
+      'We strongly encourage contacting us first at info@amaniyajobs.com to resolve any issues',
+    section_9_email:
+      'Contact us at info@amaniyajobs.com before initiating any chargeback or dispute',
+    section_10_title: '10) Governing Law',
+    section_10_text:
+      'This Policy is governed by: UAE Laws; local economic department regulations; Federal commercial & electronic transaction laws.',
+    section_11_title: '11) Contact for Billing Support',
+    section_11_text: 'For payment or refund inquiries:',
+    section_11_email: '📧 info@amaniyajobs.com',
+    section_11_include: 'Please include:',
+    section_11_include_1: 'full name',
+    section_11_include_2: 'registered email',
+    section_11_include_3: 'invoice/transaction reference',
+    section_11_include_4: 'description of issue',
   },
 };

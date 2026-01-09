@@ -485,6 +485,16 @@ export const routes: Routes = [
         loadComponent: () =>
           import('./features/privacy/privacy.component').then((m) => m.PrivacyComponent),
       },
+      {
+        path: 'cookies',
+        loadComponent: () =>
+          import('./features/cookies/cookies.component').then((m) => m.CookiesComponent),
+      },
+      {
+        path: 'subscription-policy',
+        loadComponent: () =>
+          import('./features/subscription-policy/subscription-policy.component').then((m) => m.SubscriptionPolicyComponent),
+      },
       // Public Contact Page
       {
         path: 'contact',

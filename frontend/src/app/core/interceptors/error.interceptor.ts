@@ -44,6 +44,9 @@ export const errorInterceptor: HttpInterceptorFn = (req, next) => {
         
         // Check if this is a health check request - we'll suppress logging for these
         const isHealthCheckRequest = request.url.includes('/health');
+        
+        // Check if this is an expected 404 (active subscription endpoint when no subscription exists)
+        const isExpected404 = request.url.includes('/active-subscription') && error.status === 404;
 
         if (error.error instanceof ErrorEvent) {
           // Client-side error
@@ -226,7 +229,13 @@ export const errorInterceptor: HttpInterceptorFn = (req, next) => {
               router.navigate(['/unauthorized']);
             }
           } else if (error.status === 404) {
-            errorMessage = 'Resource not found.';
+            // For expected 404s (like active-subscription when no subscription exists),
+            // use a friendly message but still let the service handle it
+            if (isExpected404) {
+              errorMessage = 'No active subscription found'; // Expected case
+            } else {
+              errorMessage = 'Resource not found.';
+            }
           } else if (error.status === 422) {
             // Validation error
             errorMessage = error.error?.message || 'Validation error occurred.';
@@ -237,8 +246,8 @@ export const errorInterceptor: HttpInterceptorFn = (req, next) => {
           }
         }
 
-        // Don't log health check failures - they're expected when server is down
-        if (!isHealthCheckRequest) {
+        // Don't log health check failures or expected 404s - they're expected
+        if (!isHealthCheckRequest && !isExpected404) {
           // console.error('HTTP Error:', errorMessage, error);
         }
         return throwError(() => ({ message: errorMessage, error }));

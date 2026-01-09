@@ -11,9 +11,11 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
-use Stripe\Stripe;
-use Stripe\PaymentIntent;
-use Stripe\Webhook;
+use Illuminate\Support\Facades\Http;
+// STRIPE IMPORTS COMMENTED OUT - USING NOMOD INSTEAD
+// use Stripe\Stripe;
+// use Stripe\PaymentIntent;
+// use Stripe\Webhook;
 use PayPal\Api\Amount;
 use PayPal\Api\Payer;
 use PayPal\Api\Payment;
@@ -27,10 +29,20 @@ class ProfessionalPaymentController extends Controller
 {
     /**
      * Initialize Stripe with API key
+     * COMMENTED OUT - USING NOMOD INSTEAD
      */
     private function initializeStripe(): void
     {
-        Stripe::setApiKey(env('STRIPE_SECRET_KEY'));
+        // STRIPE CODE COMMENTED OUT - USING NOMOD INSTEAD
+        // Stripe::setApiKey(env('STRIPE_SECRET_KEY'));
+    }
+
+    /**
+     * Get Nomod API Key
+     */
+    private function getNomodApiKey(): string
+    {
+        return 'sk_live_T6oDxp3f.IvDETQJKj1hjhPC7JeP7cwqeRyEBTuO2';
     }
 
     /**
@@ -50,9 +62,16 @@ class ProfessionalPaymentController extends Controller
 
     /**
      * Create Stripe Payment Intent for Visa/MasterCard
+     * COMMENTED OUT - USING NOMOD INSTEAD
+     * Now using createNomodPayment method
      */
     public function createStripePayment(Request $request): JsonResponse
     {
+        // STRIPE CODE COMMENTED OUT - USING NOMOD INSTEAD
+        // Redirecting to Nomod payment method
+        return $this->createNomodPayment($request);
+        
+        /* COMMENTED OUT STRIPE CODE:
         try {
             $subscriptionPlan = SubscriptionPlan::findOrFail($request->subscription_plan_id);
             
@@ -107,6 +126,89 @@ class ProfessionalPaymentController extends Controller
             return response()->json([
                 'success' => false,
                 'message' => 'Failed to create payment intent: ' . $e->getMessage()
+            ], 500);
+        }
+        */
+    }
+
+    /**
+     * Create Nomod Payment for Visa/MasterCard
+     */
+    public function createNomodPayment(Request $request): JsonResponse
+    {
+        try {
+            $subscriptionPlan = SubscriptionPlan::findOrFail($request->subscription_plan_id);
+            
+            // Check if user already has an active subscription
+            $userId = Auth::id();
+            $existingSubscription = UserSubscription::where('user_id', $userId)
+                ->where('status', 'active')
+                ->where('expires_at', '>', now())
+                ->first();
+            
+            if ($existingSubscription) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'You already have an active subscription. You can only have one active subscription at a time.',
+                    'data' => [
+                        'current_subscription' => [
+                            'plan_name' => $existingSubscription->subscriptionPlan->name,
+                            'expires_at' => $existingSubscription->expires_at,
+                            'status' => $existingSubscription->status
+                        ]
+                    ]
+                ], 400);
+            }
+            
+            $amount = (float) $subscriptionPlan->price;
+            $apiKey = $this->getNomodApiKey();
+            
+            // Create payment with Nomod API
+            // Note: Update the endpoint URL based on Nomod's actual API documentation
+            $response = Http::withHeaders([
+                'X-API-KEY' => $apiKey,
+                'Content-Type' => 'application/json'
+            ])->post('https://api.nomod.com/v1/payments/create', [
+                'amount' => $amount,
+                'currency' => 'USD',
+                'description' => "Subscription: {$subscriptionPlan->name}",
+                'metadata' => [
+                    'user_id' => $userId,
+                    'subscription_plan_id' => $subscriptionPlan->id,
+                    'plan_name' => $subscriptionPlan->name,
+                ],
+                'callback_url' => url('/api/v1/payments/nomod/callback'),
+            ]);
+
+            if ($response->successful()) {
+                $data = $response->json();
+                
+                return response()->json([
+                    'success' => true,
+                    'data' => [
+                        'payment_id' => $data['id'] ?? $data['payment_id'] ?? null,
+                        'checkout_url' => $data['checkout_url'] ?? $data['url'] ?? null,
+                        'client_secret' => $data['client_secret'] ?? $data['secret'] ?? null,
+                    ],
+                    'message' => 'Nomod payment created successfully'
+                ]);
+            } else {
+                Log::error('Nomod payment creation failed', [
+                    'status' => $response->status(),
+                    'response' => $response->body()
+                ]);
+                
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Failed to create payment: ' . ($response->json()['message'] ?? 'Unknown error')
+                ], 500);
+            }
+
+        } catch (\Exception $e) {
+            Log::error('Nomod payment creation failed: ' . $e->getMessage());
+            return response()->json([
+                'success' => false,
+                'message' => 'Failed to create payment: ' . $e->getMessage()
             ], 500);
         }
     }
@@ -193,9 +295,15 @@ class ProfessionalPaymentController extends Controller
 
     /**
      * Handle Stripe Webhook - Payment Confirmation
+     * COMMENTED OUT - USING NOMOD INSTEAD
+     * Now using nomodWebhook method
      */
     public function stripeWebhook(Request $request): JsonResponse
     {
+        // STRIPE WEBHOOK COMMENTED OUT - USING NOMOD INSTEAD
+        return $this->nomodWebhook($request);
+        
+        /* COMMENTED OUT STRIPE WEBHOOK CODE:
         try {
             $this->initializeStripe();
             
@@ -236,6 +344,58 @@ class ProfessionalPaymentController extends Controller
 
         } catch (\Exception $e) {
             Log::error('Stripe webhook error: ' . $e->getMessage());
+            return response()->json(['status' => 'error'], 400);
+        }
+        */
+    }
+
+    /**
+     * Handle Nomod Webhook - Payment Confirmation
+     */
+    public function nomodWebhook(Request $request): JsonResponse
+    {
+        try {
+            $payload = $request->all();
+            Log::info('Nomod webhook received', ['payload' => $payload]);
+
+            // Handle Nomod webhook events
+            // Update this based on Nomod's actual webhook structure
+            if (isset($payload['event']) && $payload['event'] === 'payment.succeeded') {
+                $paymentData = $payload['data'] ?? $payload;
+                
+                $userId = $paymentData['metadata']['user_id'] ?? null;
+                $subscriptionPlanId = $paymentData['metadata']['subscription_plan_id'] ?? null;
+                $paymentId = $paymentData['id'] ?? $paymentData['payment_id'] ?? null;
+                $amount = $paymentData['amount'] ?? 0;
+
+                if ($userId && $subscriptionPlanId) {
+                    DB::beginTransaction();
+                    try {
+                        $subscription = UserSubscription::create([
+                            'user_id' => $userId,
+                            'subscription_plan_id' => $subscriptionPlanId,
+                            'starts_at' => now(),
+                            'expires_at' => now()->addMonths(SubscriptionPlan::find($subscriptionPlanId)->duration_months),
+                            'status' => 'active',
+                            'amount_paid' => $amount,
+                            'payment_method' => 'nomod',
+                            'transaction_id' => $paymentId,
+                        ]);
+
+                        Log::info("Nomod payment confirmed for user {$userId}, subscription {$subscription->id}");
+                        
+                        DB::commit();
+                    } catch (\Exception $e) {
+                        DB::rollBack();
+                        Log::error('Failed to create subscription after Nomod payment: ' . $e->getMessage());
+                    }
+                }
+            }
+
+            return response()->json(['status' => 'success'], 200);
+
+        } catch (\Exception $e) {
+            Log::error('Nomod webhook error: ' . $e->getMessage());
             return response()->json(['status' => 'error'], 400);
         }
     }
@@ -343,7 +503,7 @@ class ProfessionalPaymentController extends Controller
             'success' => true,
             'data' => [
                 [
-                    'id' => 'stripe',
+                    'id' => 'nomod', // Changed from 'stripe' to 'nomod'
                     'name' => 'Visa / MasterCard',
                     'icon' => 'pi pi-credit-card',
                     'description' => 'Pay securely with your credit or debit card',
@@ -370,7 +530,35 @@ class ProfessionalPaymentController extends Controller
         $paymentMethod = $request->payment_method;
 
         try {
-            if ($paymentMethod === 'stripe') {
+            if ($paymentMethod === 'nomod') {
+                // Verify payment with Nomod API
+                $apiKey = $this->getNomodApiKey();
+                
+                $response = Http::withHeaders([
+                    'X-API-KEY' => $apiKey,
+                    'Content-Type' => 'application/json'
+                ])->get("https://api.nomod.com/v1/payments/{$transactionId}");
+                
+                if ($response->successful()) {
+                    $data = $response->json();
+                    
+                    return response()->json([
+                        'success' => true,
+                        'data' => [
+                            'status' => $data['status'] ?? $data['state'] ?? 'unknown',
+                            'amount' => $data['amount'] ?? 0,
+                            'currency' => $data['currency'] ?? 'USD',
+                        ]
+                    ]);
+                } else {
+                    return response()->json([
+                        'success' => false,
+                        'message' => 'Failed to verify payment'
+                    ], 500);
+                }
+            } elseif ($paymentMethod === 'stripe') {
+                // STRIPE VERIFICATION COMMENTED OUT - USING NOMOD INSTEAD
+                /* COMMENTED OUT STRIPE CODE:
                 $this->initializeStripe();
                 $paymentIntent = PaymentIntent::retrieve($transactionId);
                 
@@ -382,6 +570,11 @@ class ProfessionalPaymentController extends Controller
                         'currency' => $paymentIntent->currency,
                     ]
                 ]);
+                */
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Stripe payment method is no longer supported. Please use Nomod.'
+                ], 400);
             } elseif ($paymentMethod === 'paypal') {
                 $payment = Payment::get($transactionId, $this->getPayPalApiContext());
                 

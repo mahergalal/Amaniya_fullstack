@@ -508,11 +508,18 @@
       </div>
 
       @if (selectedPaymentMethod()?.id === 'stripe') {
-        <!-- Loading state while creating payment intent -->
-        @if (isCreatingSubscription() && !stripeClientSecret()) {
+        <!-- Loading state while creating payment intent/link -->
+        @if (isCreatingSubscription() && !stripeClientSecret() && !nomodCheckoutUrl()) {
           <div class="text-center py-8">
             <i class="pi pi-spin pi-spinner text-4xl text-aman-primary mb-4"></i>
             <p class="text-slate-600 dark:text-slate-400">{{ 'company_products.payment_form_initializing' | translate }}</p>
+          </div>
+        } @else if (nomodCheckoutUrl()) {
+          <!-- Nomod redirect message -->
+          <div class="text-center py-8">
+            <i class="pi pi-spin pi-spinner text-4xl text-aman-primary mb-4"></i>
+            <p class="text-slate-600 dark:text-slate-400">{{ 'company_products.payment_form_redirecting' | translate }}</p>
+            <p class="text-sm text-slate-500 dark:text-slate-500 mt-2">{{ 'company_products.payment_form_redirecting_note' | translate }}</p>
           </div>
         } @else {
           <!-- Credit Card Form -->

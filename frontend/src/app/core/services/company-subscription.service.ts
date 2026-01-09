@@ -128,9 +128,28 @@ export class CompanySubscriptionService {
     return this.http.get<CompanySubscription[]>(`${this.baseUrl}/subscriptions/expiring-soon`, { params });
   }
 
-  // Stripe Payment Methods
-  createStripePayment(companySubscriptionPlanId: number): Observable<ApiResponse<{client_secret: string, payment_intent_id: string}>> {
-    return this.http.post<ApiResponse<{client_secret: string, payment_intent_id: string}>>(
+  // Stripe/Nomod Payment Methods
+  // Response can be either Stripe (client_secret) or Nomod (checkout_url/url)
+  createStripePayment(companySubscriptionPlanId: number): Observable<ApiResponse<{
+    client_secret?: string;
+    payment_intent_id?: string;
+    checkout_url?: string;
+    url?: string;
+    payment_id?: string;
+    link_id?: string;
+    plan_id?: number;
+    reference_id?: string;
+  }>> {
+    return this.http.post<ApiResponse<{
+      client_secret?: string;
+      payment_intent_id?: string;
+      checkout_url?: string;
+      url?: string;
+      payment_id?: string;
+      link_id?: string;
+      plan_id?: number;
+      reference_id?: string;
+    }>>(
       `${this.baseUrl}/stripe/create-payment`,
       { company_subscription_plan_id: companySubscriptionPlanId }
     );
@@ -162,7 +181,20 @@ export class CompanySubscriptionService {
   }
 
   getCompanyActiveSubscription(companyId: number): Observable<CompanySubscriptionResponse> {
-    return this.http.get<CompanySubscriptionResponse>(`${this.baseUrl}/company/${companyId}/active-subscription`);
+    return this.http.get<CompanySubscriptionResponse>(`${this.baseUrl}/company/${companyId}/active-subscription`).pipe(
+      catchError((error: any) => {
+        // 404 is expected when there's no active subscription - return empty response
+        if (error.status === 404) {
+          return of({
+            success: false,
+            message: 'No active subscription found',
+            data: undefined
+          } as CompanySubscriptionResponse);
+        }
+        // Re-throw other errors
+        throw error;
+      })
+    );
   }
 
   getCompanyUsageStats(companyId: number): Observable<CompanyUsageStatsResponse> {

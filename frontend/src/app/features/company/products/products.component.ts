@@ -1,6 +1,6 @@
 import { Component, OnInit, inject, signal, computed } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { RouterModule, Router } from '@angular/router';
+import { RouterModule, Router, ActivatedRoute } from '@angular/router';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { CardModule } from 'primeng/card';
 import { ButtonModule } from 'primeng/button';
@@ -64,6 +64,7 @@ export class CompanyProductsComponent implements OnInit {
   private enumService = inject(EnumService);
   private messageService = inject(MessageService);
   private router = inject(Router);
+  private route = inject(ActivatedRoute);
   private fb = inject(FormBuilder);
   private translateService = inject(TranslateService);
   public languageService = inject(LanguageService);
@@ -89,6 +90,7 @@ export class CompanyProductsComponent implements OnInit {
   selectedPaymentMethod = signal<PaymentMethod | null>(null);
   stripeClientSecret = signal<string | null>(null);
   paymentIntentId = signal<string | null>(null);
+  nomodCheckoutUrl = signal<string | null>(null); // For Nomod payment links
 
   // Request Form
   requestForm: FormGroup;
@@ -186,6 +188,9 @@ export class CompanyProductsComponent implements OnInit {
     this.loadActiveSubscription();
     this.loadPendingRequests();
     this.prefillFormWithUserData();
+    
+    // Handle payment redirect callbacks
+    this.handlePaymentCallback();
     this.setupFormatters();
   }
 
@@ -457,26 +462,66 @@ export class CompanyProductsComponent implements OnInit {
         this.showPaymentFormDialog.set(true);
       }, 150);
       
-      // Create payment intent in the background
+      // Create payment intent/link in the background
       this.isCreatingSubscription.set(true);
       try {
         const response = await this.subscriptionService.createStripePayment(plan.id).toPromise();
         
         if (response?.success && response?.data) {
-          this.stripeClientSecret.set(response.data.client_secret);
-          this.paymentIntentId.set(response.data.payment_intent_id);
+          // Check if it's Nomod (has checkout_url) or Stripe (has client_secret)
+          const checkoutUrl = response.data.checkout_url || response.data.url;
+          
+          if (checkoutUrl) {
+            // Nomod payment link - store payment info for verification after redirect
+            const linkId = response.data.link_id || response.data.payment_id || response.data.payment_intent_id;
+            const planId = response.data.plan_id || plan.id;
+            
+            if (linkId && planId) {
+              // Store payment info in sessionStorage for verification after redirect
+              sessionStorage.setItem('nomod_payment_link_id', linkId.toString());
+              sessionStorage.setItem('nomod_payment_plan_id', planId.toString());
+            }
+            
+            // Nomod payment link - redirect to checkout URL
+            // Convert undefined to null for signal compatibility
+            this.nomodCheckoutUrl.set(checkoutUrl ?? null);
+            
+            // Close dialogs before redirecting
+            this.closePaymentDialogs();
+            
+            // Show success message
+            this.messageService.add({
+              severity: 'info',
+              summary: this.translateService.instant('company_products.toast_redirecting'),
+              detail: this.translateService.instant('company_products.toast_redirecting_to_payment'),
+              life: 3000,
+            });
+            
+            // Redirect user to Nomod checkout page after a brief delay
+            // TypeScript: checkoutUrl is guaranteed to be string here due to the if check
+            const urlToRedirect = checkoutUrl as string;
+            setTimeout(() => {
+              window.location.href = urlToRedirect;
+            }, 500);
+          } else if (response.data.client_secret) {
+            // Stripe payment intent - store for card form
+            this.stripeClientSecret.set(response.data.client_secret);
+            this.paymentIntentId.set(response.data.payment_intent_id ?? null);
+          } else {
+            throw new Error('Invalid payment response: missing checkout_url or client_secret');
+          }
         } else {
           throw new Error(response?.message || this.translateService.instant('company_products.toast_payment_error'));
         }
       } catch (error: any) {
-        //console.error('Failed to create Stripe payment intent:', error);
+        //console.error('Failed to create payment:', error);
         this.messageService.add({
           severity: 'error',
           summary: this.translateService.instant('company_products.toast_payment_failed'),
           detail: error?.error?.message || error?.message || this.translateService.instant('company_products.toast_payment_error'),
           life: 5000,
         });
-        // Close the payment form dialog if payment intent creation failed
+        // Close the payment form dialog if payment creation failed
         this.showPaymentFormDialog.set(false);
       } finally {
         this.isCreatingSubscription.set(false);
@@ -497,6 +542,7 @@ export class CompanyProductsComponent implements OnInit {
     this.selectedPaymentMethod.set(null);
     this.stripeClientSecret.set(null);
     this.paymentIntentId.set(null);
+    this.nomodCheckoutUrl.set(null);
     this.paymentForm.reset();
   }
   
@@ -540,8 +586,9 @@ export class CompanyProductsComponent implements OnInit {
         errorMessage = this.translateService.instant('company_products.toast_cardholder_required');
       }
       
-      // Check if Stripe client secret is available
-      if (!this.stripeClientSecret() || !this.paymentIntentId()) {
+      // Check if Stripe client secret is available (only for Stripe, not Nomod)
+      // Nomod uses checkout_url and redirects, so we don't need client_secret for Nomod
+      if (this.selectedPaymentMethod()?.id === 'stripe' && (!this.stripeClientSecret() || !this.paymentIntentId())) {
         isValid = false;
         errorMessage = this.translateService.instant('company_products.toast_payment_not_initialized');
       }
@@ -797,6 +844,110 @@ export class CompanyProductsComponent implements OnInit {
         behavior: 'smooth',
         block: 'start',
       });
+    }
+  }
+
+  /**
+   * Handle payment callback from Nomod redirect
+   */
+  private handlePaymentCallback(): void {
+    this.route.queryParams.subscribe(params => {
+      const paymentStatus = params['payment'];
+      
+      if (paymentStatus === 'success') {
+        // Get stored payment info
+        const linkId = sessionStorage.getItem('nomod_payment_link_id');
+        const planId = sessionStorage.getItem('nomod_payment_plan_id');
+        
+        if (linkId && planId) {
+          // Verify and confirm payment with backend
+          this.confirmNomodPayment(linkId, parseInt(planId, 10));
+        } else {
+          // Fallback: just reload subscription (payment might have been confirmed via webhook)
+          this.loadActiveSubscription();
+          this.messageService.add({
+            severity: 'info',
+            summary: 'Payment Processing',
+            detail: 'Your payment is being processed. Please wait a moment...',
+            life: 5000,
+          });
+        }
+        
+        // Remove query parameter from URL
+        this.router.navigate([], {
+          relativeTo: this.route,
+          queryParams: { payment: null },
+          queryParamsHandling: 'merge',
+        });
+      } else if (paymentStatus === 'cancel') {
+        // Payment cancelled - clean up stored data
+        sessionStorage.removeItem('nomod_payment_link_id');
+        sessionStorage.removeItem('nomod_payment_plan_id');
+        
+        this.messageService.add({
+          severity: 'warn',
+          summary: this.translateService.instant('company_products.payment_cancelled_title') || 'Payment Cancelled',
+          detail: this.translateService.instant('company_products.payment_cancelled_message') || 'Your payment was cancelled. You can try again anytime.',
+          life: 5000,
+        });
+        
+        // Remove query parameter from URL
+        this.router.navigate([], {
+          relativeTo: this.route,
+          queryParams: { payment: null },
+          queryParamsHandling: 'merge',
+        });
+      }
+    });
+  }
+
+  /**
+   * Confirm Nomod payment and create subscription
+   */
+  private async confirmNomodPayment(linkId: string, planId: number): Promise<void> {
+    try {
+      // For Nomod, we don't have card details, so we pass empty object
+      // The backend will verify payment with Nomod API
+      const response = await this.subscriptionService.confirmStripePayment(
+        linkId,
+        planId,
+        {
+          card_number: '',
+          expiry_date: '',
+          cvv: '',
+          cardholder_name: ''
+        }
+      ).toPromise();
+
+      if (response?.success) {
+        // Payment confirmed and subscription created
+        this.messageService.add({
+          severity: 'success',
+          summary: this.translateService.instant('company_products.payment_success_title') || 'Payment Successful',
+          detail: this.translateService.instant('company_products.payment_success_message') || 'Your payment was processed successfully. Your subscription is now active.',
+          life: 5000,
+        });
+        
+        // Clean up stored data
+        sessionStorage.removeItem('nomod_payment_link_id');
+        sessionStorage.removeItem('nomod_payment_plan_id');
+        
+        // Reload active subscription
+        this.loadActiveSubscription();
+      } else {
+        throw new Error(response?.message || 'Payment confirmation failed');
+      }
+    } catch (error: any) {
+      console.error('Failed to confirm payment:', error);
+      this.messageService.add({
+        severity: 'error',
+        summary: 'Payment Verification Failed',
+        detail: error?.error?.message || error?.message || 'Unable to verify payment. Please contact support if payment was deducted.',
+        life: 7000,
+      });
+      
+      // Still reload subscription in case webhook already processed it
+      this.loadActiveSubscription();
     }
   }
 }
