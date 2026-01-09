@@ -1452,7 +1452,8 @@ export const EN_TRANSLATIONS = {
       'The Terms of Use constitute a binding legal agreement ("Agreement") between you and the Company. To the extent that you are accessing this Platform in your capacity as a representative of or as an employee of, a Recruiter, you represent and warrant that you are agreeing to these Terms of Use on your own behalf as well as on behalf of the Recruiter and have the authority to bind such Recruiter to this Agreement. YOUR ACCESS TO OR USE OF THE PLATFORM, ANY PART THEREOF OR USE AND/OR DOWNLOADING OF ANY CONTENT AVAILABLE ON IT, INDICATES YOUR ACCEPTANCE OF THESE TERMS OF USE AND IS CONTINGENT ON YOUR COMPLIANCE WITH THE TERMS OF USE. YOU AGREE TO USE THE PLATFORM OF YOUR OWN FREE WILL AND AT YOUR OWN RISK.',
     section_3_item_1: 'These Terms form a legally binding agreement between you and the Company',
     section_3_item_2: 'By accessing the Platform, you accept and agree to these Terms',
-    section_3_item_3: 'If you represent a Recruiter, you agree on behalf of both yourself and the Recruiter',
+    section_3_item_3:
+      'If you represent a Recruiter, you agree on behalf of both yourself and the Recruiter',
     section_3_item_4: 'You must have authority to bind the Recruiter to this Agreement',
     section_3_guarantee:
       'YOUR ACCESS TO OR USE OF THE PLATFORM, ANY PART THEREOF OR USE AND/OR DOWNLOADING OF ANY CONTENT AVAILABLE ON IT, INDICATES YOUR ACCEPTANCE OF THESE TERMS OF USE AND IS CONTINGENT ON YOUR COMPLIANCE WITH THE TERMS OF USE. YOU AGREE TO USE THE PLATFORM OF YOUR OWN FREE WILL AND AT YOUR OWN RISK.',
@@ -1639,8 +1640,7 @@ export const EN_TRANSLATIONS = {
       "YOU EXPRESSLY UNDERSTAND AND AGREE THAT, TO THE MAXIMUM EXTENT PERMISSIBLE UNDER APPLICABLE LAW, COMPANY SHALL NOT BE LIABLE FOR ANY INDIRECT, INCIDENTAL, SPECIAL, CONSEQUENTIAL OR EXEMPLARY DAMAGES, INCLUDING BUT NOT LIMITED TO, DAMAGES FOR LOSS OF PROFITS, REVENUE, GOODWILL, USE, DATA OR OTHER INTANGIBLE LOSSES (EVEN IF YOU HAVE BEEN ADVISED OF THE POSSIBILITY OF SUCH DAMAGES). THE COMPANY PROVIDES NO GUARANTEES OF SERVER UPTIME OR APPLICATIONS WORKING PROPERLY. IN NO EVENT WILL COMPANY'S AGGREGATE LIABILITY TO YOU FOR ANY CLAIMS, INCLUDING UNDER TORT, CONTRACT OR OTHERWISE, EXCEED THE AMOUNT OF FEES PAID BY YOU TO THE COMPANY. THESE LIMITATIONS AND EXCLUSIONS WILL APPLY NOTWITHSTANDING ANY FAILURE OF ESSENTIAL PURPOSE OF ANY LIMITED REMEDY.",
     section_13_text:
       'PLEASE USE THE PRIVACY SETTINGS AVAILABLE ON THE PLATFORM TO PROTECT YOUR INFORMATION. The Privacy Policy of the Platform explains how we may use your personal data. We will at all times respect and ensure adherence to the privacy policy on a best efforts basis. Various settings are provided to help you control the manner in which others may view your information as chosen by you to be displayed on your profile and the manner in which you may have chosen to be contacted. When you share or upload or store information, others may be able to view, copy or download such information.',
-    section_13_email:
-      'For inquiries regarding privacy, please contact us at: info@amaniyajobs.com',
+    section_13_email: 'For inquiries regarding privacy, please contact us at: info@amaniyajobs.com',
     section_13_highlight:
       'PLEASE USE THE PRIVACY SETTINGS AVAILABLE ON THE PLATFORM TO PROTECT YOUR INFORMATION.',
     section_13_text_1:
@@ -1905,7 +1905,8 @@ export const EN_TRANSLATIONS = {
     section_3_item_c2: 'Facebook',
     section_4_text: 'We may share your information with:',
     section_4_item_1: 'Employers when you apply for jobs',
-    section_4_item_2: 'Technical service providers (hosting, payment processing, technical support)',
+    section_4_item_2:
+      'Technical service providers (hosting, payment processing, technical support)',
     section_4_item_3: 'Government authorities if required by law',
     section_4_item_4: 'Legal advisors and auditors',
     section_4_item_5: 'Business partners (with your consent)',
@@ -3105,7 +3106,8 @@ export const EN_TRANSLATIONS = {
   subscription_policy: {
     last_updated: 'Last Updated: 5 January 2026',
     title: 'Refunds, Subscription & Payments Policy – Amania Platform',
-    subtitle: 'This Policy explains payment terms, subscription rules, and refund conditions for services purchased through Amania Platform.',
+    subtitle:
+      'This Policy explains payment terms, subscription rules, and refund conditions for services purchased through Amania Platform.',
     subtitle_item_1: 'Payment terms and conditions',
     subtitle_item_2: 'Subscription management',
     subtitle_item_3: 'Refund eligibility and process',
@@ -3158,8 +3160,7 @@ export const EN_TRANSLATIONS = {
     section_4_refund_3:
       'change of mind; internal company policy change; user error during posting; failure to secure a job or hire candidates. This complies with UAE e-commerce and digital service norms.',
     section_4_refund_process: 'If a refund is approved (in exceptional cases only):',
-    section_4_refund_process_1:
-      'Contact us at info@amaniyajobs.com with your transaction details',
+    section_4_refund_process_1: 'Contact us at info@amaniyajobs.com with your transaction details',
     section_4_refund_process_2: 'Provide proof of the issue (screenshots, transaction ID, etc.)',
     section_4_refund_process_3:
       'Refunds will be processed within 14-30 business days to the original payment method',
@@ -3222,5 +3223,60 @@ export const EN_TRANSLATIONS = {
     section_11_include_2: 'registered email',
     section_11_include_3: 'invoice/transaction reference',
     section_11_include_4: 'description of issue',
+  },
+  resume_guide: {
+    title: '🚀 How to Write a Perfect Resume',
+    subtitle: 'How to Write a Resume That Makes Employers Call You Back',
+    hook_title: '🎯 Hook',
+    hook_text_1: 'Imagine your resume being opened… and the employer calling you within minutes.',
+    hook_text_2:
+      "It's not magic — it's smart writing that showcases your true value instead of just listing information.",
+    hook_text_3:
+      'Many people have strong experience — but only a few know how to present it correctly.',
+    hook_quote: '"I am the right person for this job."',
+    section_1_title: '✍️ 1. Start with a powerful professional summary',
+    section_1_text: 'The summary is the first 6 seconds the employer reads.',
+    section_1_include: 'Include:',
+    section_1_item_1: 'years of experience',
+    section_1_item_2: 'specialization',
+    section_1_item_3: 'two key achievements',
+    section_1_item_4: 'what value you will add to the company',
+    section_1_example_label: '✔ Strong example:',
+    section_1_example:
+      'HR Manager with 15+ years of experience; reduced hiring costs by AED 2M and led recruitment for 7,000+ employees.',
+    section_2_title: '🧩 2. Focus on achievements, not duties',
+    section_2_wrong: '❌ Common mistake:',
+    section_2_wrong_item_1: 'Responsible for recruitment',
+    section_2_wrong_item_2: 'Responsible for files',
+    section_2_correct: '✔ Correct style:',
+    section_2_correct_item_1: 'Reduced turnover rate by 20%',
+    section_2_correct_item_2: 'Cut hiring costs by 30%',
+    section_2_correct_item_3: 'Implemented a new HRMS system',
+    section_2_note: 'Numbers attract attention more than words.',
+    section_3_title: '🔍 3. Use keywords for ATS systems',
+    section_3_text: 'Include:',
+    section_3_item_1: 'job title',
+    section_3_item_2: 'skills mentioned in the job post',
+    section_3_item_3: 'tools you use at work',
+    section_3_note:
+      'This helps your resume pass applicant tracking systems instead of being rejected automatically.',
+    section_4_title: '🎨 4. Keep the design clean and simple',
+    section_4_item_1: '1–2 pages',
+    section_4_item_2: 'clear fonts',
+    section_4_item_3: 'no heavy colors',
+    section_4_item_4: 'always send as PDF',
+    section_4_note: 'Simplicity = professionalism.',
+    section_5_title: '⭐ 5. Major mistakes to avoid',
+    section_5_item_1: 'long paragraphs',
+    section_5_item_2: 'adding reasons for leaving jobs',
+    section_5_item_3: 'unnecessary photos',
+    section_5_item_4: 'spelling or grammar mistakes',
+    conclusion_title: '🌟 Positive closing',
+    conclusion_text_1: 'Your resume is not just a document — it is your future.',
+    conclusion_text_2: 'When written professionally:',
+    conclusion_item_1: 'it stands out',
+    conclusion_item_2: 'it beats hundreds of other applicants',
+    conclusion_item_3: 'it opens interview doors faster',
+    conclusion_text_3: 'Start now — your next opportunity is closer than you think 🚀',
   },
 };

@@ -115,8 +115,9 @@
               ></button>
               <button
                 pButton
-                [label]="'home.create_job_alert' | translate"
-                icon="pi pi-bell"
+                [label]="'common.login' | translate"
+                icon="pi pi-sign-in"
+                [routerLink]="languageService.getRouteWithLanguage('/auth/login')"
                 [outlined]="true"
                 class="border-2 border-aman-accent text-aman-accent hover:bg-aman-accent hover:text-white px-8 py-3 rounded-xl font-semibold transition-all duration-200 transform hover:-translate-y-0.5"
               ></button>
@@ -360,18 +361,11 @@
               {{ 'home.career_reads_title' | translate }}
             </h3>
           </div>
-          <button
-            pButton
-            [label]="'home.view_all' | translate"
-            icon="pi pi-arrow-right"
-            iconPos="right"
-            [text]="true"
-            class="text-yellow-600 hover:text-yellow-700"
-          ></button>
         </div>
         <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
           <div
             class="group bg-aman-surface dark:bg-aman-surface-dark rounded-2xl shadow-lg border border-aman-border dark:border-aman-border-dark overflow-hidden hover:shadow-xl hover:border-yellow-400 transition-all duration-300 cursor-pointer transform hover:-translate-y-1"
+            (click)="onResumeGuideClick()"
           >
             <div
               class="h-48 bg-gradient-to-br from-yellow-100 to-yellow-200 flex items-center justify-center"
@@ -387,15 +381,6 @@
               <p class="text-gray-600 text-sm mb-4">
                 {{ 'career_articles.resume_description' | translate }}
               </p>
-              <div class="flex justify-between items-center text-sm">
-                <span class="flex items-center text-gray-500">
-                  <i class="pi pi-eye mr-2"></i>
-                  {{ 'home.views' | translate : { count: '1.2K' } }}
-                </span>
-                <span class="text-gray-400">{{
-                  'career_articles.days_ago' | translate : { count: 2 }
-                }}</span>
-              </div>
             </div>
           </div>
           <div
@@ -415,15 +400,6 @@
               <p class="text-gray-600 text-sm mb-4">
                 {{ 'career_articles.interview_description' | translate }}
               </p>
-              <div class="flex justify-between items-center text-sm">
-                <span class="flex items-center text-gray-500">
-                  <i class="pi pi-eye mr-2"></i>
-                  {{ 'home.views' | translate : { count: '856' } }}
-                </span>
-                <span class="text-gray-400">{{
-                  'career_articles.days_ago' | translate : { count: 5 }
-                }}</span>
-              </div>
             </div>
           </div>
           <div
@@ -443,13 +419,6 @@
               <p class="text-gray-600 text-sm mb-4">
                 {{ 'career_articles.growth_description' | translate }}
               </p>
-              <div class="flex justify-between items-center text-sm">
-                <span class="flex items-center text-gray-500">
-                  <i class="pi pi-eye mr-2"></i>
-                  {{ 'home.views' | translate : { count: '2.1K' } }}
-                </span>
-                <span class="text-gray-400">{{ 'career_articles.week_ago' | translate }}</span>
-              </div>
             </div>
           </div>
         </div>

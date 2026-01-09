@@ -26,7 +26,6 @@ import { AuthService } from '../../../core/services/auth.service';
 import { NotificationService, Notification } from '../../../core/services/notification.service';
 import { ThemeToggleComponent } from '../theme-toggle/theme-toggle.component';
 import { ConnectivityStatusComponent } from '../connectivity-status/connectivity-status.component';
-import { ConnectivityTestComponent } from '../connectivity-test/connectivity-test.component';
 import { ToastModule } from 'primeng/toast';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { LanguageService } from '../../../core/services/language.service';
@@ -49,7 +48,6 @@ import { toSignal } from '@angular/core/rxjs-interop';
     TranslateModule,
     ThemeToggleComponent,
     ConnectivityStatusComponent,
-    ConnectivityTestComponent,
   ],
   providers: [MessageService],
   templateUrl: './header.component.html',

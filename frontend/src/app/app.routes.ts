@@ -92,6 +92,11 @@ export const routes: Routes = [
         path: 'about',
         loadComponent: () => import('./features/about/about.component').then((m) => m.AboutComponent),
       },
+      // Public Career Articles
+      {
+        path: 'career-articles/resume-guide',
+        loadComponent: () => import('./features/career-articles/resume-guide/resume-guide.component').then((m) => m.ResumeGuideComponent),
+      },
       // Public Company Products Page
       {
         path: 'company/products',
