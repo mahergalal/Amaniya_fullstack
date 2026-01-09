@@ -9,7 +9,7 @@
       <div class="hero-overlay"></div>
       <div class="hero-pattern"></div>
     </div>
-    
+
     <div class="container mx-auto px-4 relative z-10">
       <div class="hero-content">
         <div class="profile-header-card">
@@ -23,53 +23,56 @@
                 </div>
               </div>
             </div>
-            
+
             <div class="company-info">
               <div class="company-header-row">
                 <h1 class="company-name">
                   <span>{{ job()?.title || 'Loading...' }}</span>
                 </h1>
-                <button 
-                  pButton 
-                  [label]="'company_jobs.view_job.back_to_jobs' | translate" 
+                <button
+                  pButton
+                  [label]="'company_jobs.view_job.back_to_jobs' | translate"
                   icon="pi pi-arrow-left"
                   (click)="onBack()"
-                  class="edit-identity-btn desktop-edit-btn">
-                </button>
+                  class="edit-identity-btn desktop-edit-btn"
+                ></button>
               </div>
-              
+
               <div class="company-meta">
                 <div class="meta-item">
                   <span class="meta-label">Status:</span>
-                  <p-tag 
-                    [value]="getJobStatusLabel(job()?.status || '')" 
-                    [severity]="getJobStatusSeverity(job()?.status || '')">
+                  <p-tag
+                    [value]="getJobStatusLabel(job()?.status || '')"
+                    [severity]="getJobStatusSeverity(job()?.status || '')"
+                  >
                   </p-tag>
                 </div>
-                
+
                 <div class="meta-item">
                   <span class="meta-label">Type:</span>
                   <span class="meta-value">{{ getJobTypeLabel(job()?.type || '') }}</span>
                 </div>
-                
+
                 <div class="meta-item">
                   <span class="meta-label">Location:</span>
                   <span class="meta-value">{{ job()?.location }}</span>
                 </div>
-                
+
                 <div class="meta-item">
                   <span class="meta-label">Country:</span>
                   <span class="meta-value">{{ getCountryLabel(job()?.country || '') }}</span>
                 </div>
-                
+
                 <div class="meta-item">
                   <span class="meta-label">City:</span>
                   <span class="meta-value">{{ job()?.city || 'Not specified' }}</span>
                 </div>
-                
+
                 <div class="meta-item">
                   <span class="meta-label">Salary:</span>
-                  <span class="meta-value">{{ formatSalary(job()?.salary_min, job()?.salary_max) }}</span>
+                  <span class="meta-value">{{
+                    formatSalary(job()?.salary_min, job()?.salary_max)
+                  }}</span>
                 </div>
               </div>
             </div>
@@ -83,157 +86,187 @@
   <section class="profile-content-section">
     <div class="container mx-auto px-4">
       <div class="profile-grid">
-        
         <!-- Main Content -->
         <div class="main-column">
-          
           <!-- Job Details Card -->
           <div class="profile-card">
             <div class="card-header">
               <h2 class="card-title">
                 <i class="pi pi-file-text"></i>
-                  {{ 'company_jobs.view_job.job_details' | translate }}
+                {{ 'company_jobs.view_job.job_details' | translate }}
               </h2>
               @if (!isEditing()) {
-                <button 
-                  pButton 
-                    [label]="'company_jobs.view_job.edit_job' | translate" 
-                  icon="pi pi-pencil"
-                  (click)="onEdit()"
-                  class="edit-btn">
-                </button>
+              <button
+                pButton
+                [label]="'company_jobs.view_job.edit_job' | translate"
+                icon="pi pi-pencil"
+                (click)="onEdit()"
+                class="edit-btn"
+              ></button>
               }
             </div>
-            
+
             <div class="card-content">
               <form [formGroup]="jobForm" class="space-y-6">
-                
                 <!-- Title and Status Row -->
                 <div class="location-details">
                   <div class="detail-item">
-                    <label class="detail-label">{{ 'company_jobs.create_dialog.job_title' | translate }}</label>
+                    <label class="detail-label">{{
+                      'company_jobs.create_dialog.job_title' | translate
+                    }}</label>
                     @if (isEditing()) {
-                      <input 
-                        pInputText 
-                        formControlName="title"
-                        [placeholder]="'company_jobs.update_dialog.job_title_placeholder' | translate"
-                        class="detail-input">
+                    <input
+                      pInputText
+                      formControlName="title"
+                      [placeholder]="'company_jobs.update_dialog.job_title_placeholder' | translate"
+                      class="detail-input"
+                    />
                     } @else {
-                      <div class="detail-value">{{ job()?.title }}</div>
+                    <div class="detail-value">{{ job()?.title }}</div>
                     }
                   </div>
 
                   <div class="detail-item">
-                    <label class="detail-label">{{ 'company_jobs.view_job.status' | translate }}</label>
+                    <label class="detail-label">{{
+                      'company_jobs.view_job.status' | translate
+                    }}</label>
                     @if (isEditing()) {
-                      <p-dropdown 
-                        formControlName="status"
-                        [options]="jobStatuses()"
-                        [placeholder]="'company_jobs.update_dialog.select_status' | translate"
-                        styleClass="detail-dropdown">
-                      </p-dropdown>
+                    <p-dropdown
+                      formControlName="status"
+                      [options]="jobStatuses()"
+                      [placeholder]="'company_jobs.update_dialog.select_status' | translate"
+                      styleClass="detail-dropdown"
+                    >
+                    </p-dropdown>
                     } @else {
-                      <div class="detail-value">
-                        <p-tag 
-                          [value]="getJobStatusLabel(job()?.status || '')" 
-                          [severity]="getJobStatusSeverity(job()?.status || '')">
-                        </p-tag>
-                      </div>
+                    <div class="detail-value">
+                      <p-tag
+                        [value]="getJobStatusLabel(job()?.status || '')"
+                        [severity]="getJobStatusSeverity(job()?.status || '')"
+                      >
+                      </p-tag>
+                    </div>
                     }
                   </div>
                 </div>
 
-                    <!-- Type and Location Row -->
-                    <div class="location-details">
-                      <div class="detail-item">
-                        <label class="detail-label">{{ 'company_jobs.view_job.type' | translate }}</label>
-                        @if (isEditing()) {
-                          <p-dropdown 
-                            formControlName="type"
-                            [options]="jobTypes()"
-                            [placeholder]="'company_jobs.update_dialog.select_job_type' | translate"
-                            styleClass="detail-dropdown">
-                          </p-dropdown>
-                        } @else {
-                          <div class="detail-value">{{ getJobTypeLabel(job()?.type || '') }}</div>
-                        }
-                      </div>
-
-                      <div class="detail-item">
-                        <label class="detail-label">{{ 'company_jobs.view_job.location' | translate }}</label>
-                        @if (isEditing()) {
-                          <input 
-                            pInputText 
-                            formControlName="location"
-                            [placeholder]="'company_jobs.update_dialog.location_placeholder' | translate"
-                            class="detail-input">
-                        } @else {
-                          <div class="detail-value">{{ job()?.location }}</div>
-                        }
-                      </div>
-                    </div>
-
-                    <!-- Country and City Row -->
-                    <div class="location-details">
-                      <div class="detail-item">
-                        <label class="detail-label">{{ 'company_jobs.view_job.country' | translate }}</label>
-                        @if (isEditing()) {
-                          <p-dropdown 
-                            formControlName="country"
-                            [options]="countries()"
-                            [placeholder]="'company_jobs.update_dialog.select_country' | translate"
-                            styleClass="detail-dropdown">
-                          </p-dropdown>
-                        } @else {
-                          <div class="detail-value">{{ getCountryLabel(job()?.country || '') }}</div>
-                        }
-                      </div>
-
-                      <div class="detail-item">
-                        <label class="detail-label">{{ 'company_jobs.view_job.city' | translate }}</label>
-                        @if (isEditing()) {
-                          <input 
-                            pInputText 
-                            formControlName="city"
-                            [placeholder]="'company_jobs.update_dialog.city_placeholder' | translate"
-                            class="detail-input">
-                        } @else {
-                          <div class="detail-value">{{ job()?.city || 'Not specified' }}</div>
-                        }
-                      </div>
-                    </div>
-
-                <!-- Salary Range Row -->
+                <!-- Type and Location Row -->
                 <div class="location-details">
                   <div class="detail-item">
-                    <label class="detail-label">{{ 'company_jobs.view_job.min_salary' | translate }}</label>
+                    <label class="detail-label">{{
+                      'company_jobs.view_job.type' | translate
+                    }}</label>
                     @if (isEditing()) {
-                      <p-inputNumber 
-                        formControlName="salary_min"
-                        mode="currency"
-                        currency="USD"
-                        locale="en-US"
-                        [placeholder]="'company_jobs.update_dialog.min_salary_placeholder' | translate"
-                        styleClass="detail-input">
-                      </p-inputNumber>
+                    <p-dropdown
+                      formControlName="type"
+                      [options]="jobTypes()"
+                      [placeholder]="'company_jobs.update_dialog.select_job_type' | translate"
+                      styleClass="detail-dropdown"
+                    >
+                    </p-dropdown>
                     } @else {
-                      <div class="detail-value">${{ job()?.salary_min?.toLocaleString() || 'Not specified' }}</div>
+                    <div class="detail-value">{{ getJobTypeLabel(job()?.type || '') }}</div>
                     }
                   </div>
 
                   <div class="detail-item">
-                    <label class="detail-label">{{ 'company_jobs.view_job.max_salary' | translate }}</label>
+                    <label class="detail-label">{{
+                      'company_jobs.view_job.location' | translate
+                    }}</label>
                     @if (isEditing()) {
-                      <p-inputNumber 
-                        formControlName="salary_max"
-                        mode="currency"
-                        currency="USD"
-                        locale="en-US"
-                        [placeholder]="'company_jobs.update_dialog.max_salary_placeholder' | translate"
-                        styleClass="detail-input">
-                      </p-inputNumber>
+                    <input
+                      pInputText
+                      formControlName="location"
+                      [placeholder]="'company_jobs.update_dialog.location_placeholder' | translate"
+                      class="detail-input"
+                    />
                     } @else {
-                      <div class="detail-value">${{ job()?.salary_max?.toLocaleString() || 'Not specified' }}</div>
+                    <div class="detail-value">{{ job()?.location }}</div>
+                    }
+                  </div>
+                </div>
+
+                <!-- Country and City Row -->
+                <div class="location-details">
+                  <div class="detail-item">
+                    <label class="detail-label">{{
+                      'company_jobs.view_job.country' | translate
+                    }}</label>
+                    @if (isEditing()) {
+                    <p-dropdown
+                      formControlName="country"
+                      [options]="countries()"
+                      [placeholder]="'company_jobs.update_dialog.select_country' | translate"
+                      styleClass="detail-dropdown"
+                    >
+                    </p-dropdown>
+                    } @else {
+                    <div class="detail-value">{{ getCountryLabel(job()?.country || '') }}</div>
+                    }
+                  </div>
+
+                  <div class="detail-item">
+                    <label class="detail-label">{{
+                      'company_jobs.view_job.city' | translate
+                    }}</label>
+                    @if (isEditing()) {
+                    <input
+                      pInputText
+                      formControlName="city"
+                      [placeholder]="'company_jobs.update_dialog.city_placeholder' | translate"
+                      class="detail-input"
+                    />
+                    } @else {
+                    <div class="detail-value">{{ job()?.city || 'Not specified' }}</div>
+                    }
+                  </div>
+                </div>
+
+                <!-- Salary Range Row -->
+                <div class="location-details">
+                  <div class="detail-item">
+                    <label class="detail-label">{{
+                      'company_jobs.view_job.min_salary' | translate
+                    }}</label>
+                    @if (isEditing()) {
+                    <p-inputNumber
+                      formControlName="salary_min"
+                      mode="currency"
+                      currency="USD"
+                      locale="en-US"
+                      [placeholder]="
+                        'company_jobs.update_dialog.min_salary_placeholder' | translate
+                      "
+                      styleClass="detail-input"
+                    >
+                    </p-inputNumber>
+                    } @else {
+                    <div class="detail-value">
+                      ${{ job()?.salary_min?.toLocaleString() || 'Not specified' }}
+                    </div>
+                    }
+                  </div>
+
+                  <div class="detail-item">
+                    <label class="detail-label">{{
+                      'company_jobs.view_job.max_salary' | translate
+                    }}</label>
+                    @if (isEditing()) {
+                    <p-inputNumber
+                      formControlName="salary_max"
+                      mode="currency"
+                      currency="USD"
+                      locale="en-US"
+                      [placeholder]="
+                        'company_jobs.update_dialog.max_salary_placeholder' | translate
+                      "
+                      styleClass="detail-input"
+                    >
+                    </p-inputNumber>
+                    } @else {
+                    <div class="detail-value">
+                      ${{ job()?.salary_max?.toLocaleString() || 'Not specified' }}
+                    </div>
                     }
                   </div>
                 </div>
@@ -241,17 +274,22 @@
                 <!-- Description -->
                 <div class="about-content">
                   <div class="detail-item">
-                    <label class="detail-label">{{ 'company_jobs.view_job.description' | translate }}</label>
+                    <label class="detail-label">{{
+                      'company_jobs.view_job.description' | translate
+                    }}</label>
                     @if (isEditing()) {
-                      <textarea 
-                        pInputTextarea 
-                        formControlName="description"
-                        [placeholder]="'company_jobs.update_dialog.description_placeholder' | translate"
-                        rows="6"
-                        class="about-textarea">
-                      </textarea>
+                    <textarea
+                      pInputTextarea
+                      formControlName="description"
+                      [placeholder]="
+                        'company_jobs.update_dialog.description_placeholder' | translate
+                      "
+                      rows="6"
+                      class="about-textarea"
+                    >
+                    </textarea>
                     } @else {
-                      <div class="about-text">{{ job()?.description }}</div>
+                    <div class="about-text">{{ job()?.description }}</div>
                     }
                   </div>
                 </div>
@@ -259,39 +297,44 @@
                 <!-- Requirements -->
                 <div class="about-content">
                   <div class="detail-item">
-                    <label class="detail-label">{{ 'company_jobs.view_job.requirements' | translate }}</label>
+                    <label class="detail-label">{{
+                      'company_jobs.view_job.requirements' | translate
+                    }}</label>
                     @if (isEditing()) {
-                      <textarea 
-                        pInputTextarea 
-                        formControlName="requirements"
-                        [placeholder]="'company_jobs.update_dialog.requirements_placeholder' | translate"
-                        rows="4"
-                        class="about-textarea">
-                      </textarea>
+                    <textarea
+                      pInputTextarea
+                      formControlName="requirements"
+                      [placeholder]="
+                        'company_jobs.update_dialog.requirements_placeholder' | translate
+                      "
+                      rows="4"
+                      class="about-textarea"
+                    >
+                    </textarea>
                     } @else {
-                      <div class="about-text">{{ job()?.requirements }}</div>
+                    <div class="about-text">{{ job()?.requirements }}</div>
                     }
                   </div>
                 </div>
 
                 <!-- Form Actions -->
                 @if (isEditing()) {
-                  <div class="edit-actions">
-                    <button 
-                      pButton 
-                      [label]="'company_jobs.view_job.save_changes' | translate" 
-                      icon="pi pi-check"
-                      (click)="onSave()"
-                      class="save-btn">
-                    </button>
-                    <button 
-                      pButton 
-                      [label]="'company_jobs.view_job.cancel' | translate" 
-                      icon="pi pi-times"
-                      (click)="onCancel()"
-                      class="cancel-btn">
-                    </button>
-                  </div>
+                <div class="edit-actions">
+                  <button
+                    pButton
+                    [label]="'company_jobs.view_job.save_changes' | translate"
+                    icon="pi pi-check"
+                    (click)="onSave()"
+                    class="save-btn"
+                  ></button>
+                  <button
+                    pButton
+                    [label]="'company_jobs.view_job.cancel' | translate"
+                    icon="pi pi-times"
+                    (click)="onCancel()"
+                    class="cancel-btn"
+                  ></button>
+                </div>
                 }
               </form>
             </div>
@@ -300,7 +343,6 @@
 
         <!-- Right Column -->
         <div class="right-column">
-          
           <!-- Statistics Card -->
           <div class="profile-card">
             <div class="card-header">
@@ -313,7 +355,9 @@
               <div class="stats-grid">
                 <div class="stat-item">
                   <div class="stat-number">{{ job()?.applications_count || 0 }}</div>
-                  <div class="stat-label">{{ 'company_jobs.view_job.applications' | translate }}</div>
+                  <div class="stat-label">
+                    {{ 'company_jobs.view_job.applications' | translate }}
+                  </div>
                 </div>
 
                 <div class="stat-item">
@@ -323,7 +367,9 @@
 
                 <div class="stat-item">
                   <div class="stat-number">{{ formatDate(job()?.created_at || '') }}</div>
-                  <div class="stat-label">{{ 'company_jobs.view_job.posted_date' | translate }}</div>
+                  <div class="stat-label">
+                    {{ 'company_jobs.view_job.posted_date' | translate }}
+                  </div>
                 </div>
 
                 <div class="stat-item">
@@ -335,39 +381,6 @@
           </div>
 
           <!-- Quick Actions Card -->
-          <div class="profile-card">
-            <div class="card-header">
-              <h3 class="card-title">
-                <i class="pi pi-cog"></i>
-                {{ 'company_jobs.view_job.quick_actions' | translate }}
-              </h3>
-            </div>
-            <div class="card-content">
-              <div class="location-details">
-                <div class="detail-item">
-                  <button 
-                    pButton 
-                    [label]="'company_jobs.view_job.share_job' | translate" 
-                    icon="pi pi-share-alt"
-                    class="edit-btn"
-                    style="width: 100%;">
-                  </button>
-                </div>
-                
-                <!-- Delete button hidden as requested -->
-                <!-- <div class="detail-item">
-                  <button 
-                    pButton 
-                    label="Delete Job" 
-                    icon="pi pi-trash"
-                    (click)="onDelete()"
-                    class="edit-btn"
-                    style="width: 100%; background: linear-gradient(135deg, #dc2626 0%, #b91c1c 100%);">
-                  </button>
-                </div> -->
-              </div>
-            </div>
-          </div>
         </div>
       </div>
     </div>
@@ -379,329 +392,458 @@
     <div class="container mx-auto px-4">
       <!-- Section Header -->
       <div class="section-header text-center mb-12">
-        <h2 class="section-title text-4xl font-bold text-gray-900 mb-4">{{ 'company_jobs.view_job.job_applications' | translate }}</h2>
-        <p class="section-subtitle text-xl text-gray-600 max-w-2xl mx-auto">{{ 'company_jobs.view_job.review_manage' | translate }}</p>
+        <h2 class="section-title text-4xl font-bold text-gray-900 mb-4">
+          {{ 'company_jobs.view_job.job_applications' | translate }}
+        </h2>
+        <p class="section-subtitle text-xl text-gray-600 max-w-2xl mx-auto">
+          {{ 'company_jobs.view_job.review_manage' | translate }}
+        </p>
       </div>
 
       <!-- Applications Card -->
-      <div class="dashboard-card bg-white rounded-xl shadow-lg border border-gray-200 hover:shadow-xl hover:border-gray-300 transition-all duration-300 max-w-6xl mx-auto">
+      <div
+        class="dashboard-card bg-white rounded-xl shadow-lg border border-gray-200 hover:shadow-xl hover:border-gray-300 transition-all duration-300 max-w-6xl mx-auto"
+      >
         <div class="card-header flex items-center justify-between p-6 border-b border-gray-100">
           <h3 class="card-title flex items-center gap-3 text-xl font-semibold text-gray-900">
             <i class="pi pi-users text-gray-600"></i>
-            {{ 'company_jobs.view_job.applications_count' | translate: {count: applications().length} }}
+            {{
+              'company_jobs.view_job.applications_count'
+                | translate : { count: applications().length }
+            }}
           </h3>
         </div>
-          <div class="card-content p-6">
-            @if (isLoadingApplications()) {
-              <div class="loading-skeleton space-y-4">
-                <div class="skeleton-item h-20 bg-gray-200 rounded-lg animate-pulse" *ngFor="let item of [1,2,3]"></div>
+        <div class="card-content p-6">
+          @if (isLoadingApplications()) {
+          <div class="loading-skeleton space-y-4">
+            <div
+              class="skeleton-item h-20 bg-gray-200 rounded-lg animate-pulse"
+              *ngFor="let item of [1, 2, 3]"
+            ></div>
+          </div>
+          } @else if (applications().length === 0) {
+          <div class="text-center py-12 text-gray-500">
+            <i class="pi pi-users text-5xl text-gray-300 mb-4 block"></i>
+            <p class="text-lg font-medium mb-4">
+              {{ 'company_jobs.view_job.no_applications' | translate }}
+            </p>
+            <p class="text-gray-600 mb-6">
+              {{ 'company_jobs.view_job.no_applications_desc' | translate }}
+            </p>
+            <button
+              pButton
+              type="button"
+              class="text-white px-6 py-3 rounded-lg font-semibold transition-all duration-300"
+              routerLink="/company/jobs"
+            >
+              {{ 'company_jobs.view_job.back_to_jobs' | translate }}
+            </button>
+          </div>
+          } @else {
+          <div class="applications-list space-y-6">
+            @for (application of applications(); track application.id) {
+            <div
+              class="application-item bg-white rounded-xl p-6 border border-gray-200 hover:border-gray-300 hover:shadow-lg transition-all duration-300 shadow-sm"
+            >
+              <!-- Application Header -->
+              <div class="application-header flex items-center justify-between mb-4">
+                <div class="application-date text-sm text-gray-500 flex items-center gap-2">
+                  <i class="pi pi-calendar text-xs"></i>
+                  {{
+                    'company_jobs.view_job.applied'
+                      | translate : { date: (application.created_at | date : 'MMM d, y') }
+                  }}
+                </div>
+                <div class="application-status">
+                  <p-dropdown
+                    [options]="statusOptions"
+                    [(ngModel)]="application.status"
+                    (onChange)="onStatusChange(application, $event.value)"
+                    [placeholder]="'company_jobs.view_job.select_status' | translate"
+                    [disabled]="isUpdatingStatus()"
+                    styleClass="w-32"
+                  >
+                  </p-dropdown>
+                  @if (isUpdatingStatus()) {
+                  <i class="pi pi-spin pi-spinner text-sm text-gray-500 ml-2"></i>
+                  }
+                </div>
               </div>
-            } @else if (applications().length === 0) {
-              <div class="text-center py-12 text-gray-500">
-                <i class="pi pi-users text-5xl text-gray-300 mb-4 block"></i>
-                <p class="text-lg font-medium mb-4">{{ 'company_jobs.view_job.no_applications' | translate }}</p>
-                <p class="text-gray-600 mb-6">{{ 'company_jobs.view_job.no_applications_desc' | translate }}</p>
-                <button pButton type="button" class="text-white px-6 py-3 rounded-lg font-semibold transition-all duration-300" routerLink="/company/jobs">
-                  {{ 'company_jobs.view_job.back_to_jobs' | translate }}
-                </button>
-              </div>
-            } @else {
-              <div class="applications-list space-y-6">
-                @for (application of applications(); track application.id) {
-                  <div class="application-item bg-white rounded-xl p-6 border border-gray-200 hover:border-gray-300 hover:shadow-lg transition-all duration-300 shadow-sm">
-                    <!-- Application Header -->
-                    <div class="application-header flex items-center justify-between mb-4">
-                      <div class="application-date text-sm text-gray-500 flex items-center gap-2">
-                        <i class="pi pi-calendar text-xs"></i>
-                        {{ 'company_jobs.view_job.applied' | translate: {date: (application.created_at | date:'MMM d, y')} }}
-                      </div>
-                      <div class="application-status">
-                        <p-dropdown 
-                          [options]="statusOptions" 
-                          [(ngModel)]="application.status"
-                          (onChange)="onStatusChange(application, $event.value)"
-                          [placeholder]="'company_jobs.view_job.select_status' | translate"
-                          [disabled]="isUpdatingStatus()"
-                          styleClass="w-32">
-                        </p-dropdown>
-                        @if (isUpdatingStatus()) {
-                          <i class="pi pi-spin pi-spinner text-sm text-gray-500 ml-2"></i>
-                        }
+
+              <!-- AI Match Score Card -->
+              @if (application.match_score) {
+              <div
+                class="match-score-card rounded-lg p-4 mb-4 border transition-all duration-300"
+                [style.background]="'var(--bg-secondary)'"
+                [style.border-color]="'var(--color-border)'"
+              >
+                <div class="flex items-center justify-between mb-3">
+                  <div class="flex items-center gap-3">
+                    <div class="match-score-circle relative w-20 h-20">
+                      <svg class="w-20 h-20 transform -rotate-90">
+                        <circle
+                          cx="40"
+                          cy="40"
+                          r="32"
+                          [attr.stroke]="'var(--color-border)'"
+                          stroke-width="6"
+                          fill="none"
+                        ></circle>
+                        <circle
+                          cx="40"
+                          cy="40"
+                          r="32"
+                          [attr.stroke]="getMatchScoreColor(application.match_score.overall_score)"
+                          stroke-width="6"
+                          fill="none"
+                          [style.stroke-dasharray]="
+                            (application.match_score.overall_score / 100) * 201 + ' 201'
+                          "
+                          class="transition-all duration-500"
+                        ></circle>
+                      </svg>
+                      <div class="absolute inset-0 flex items-center justify-center">
+                        <span
+                          class="text-2xl font-bold"
+                          [style.color]="getMatchScoreColor(application.match_score.overall_score)"
+                        >
+                          {{ application.match_score.overall_score }}%
+                        </span>
                       </div>
                     </div>
-
-                    <!-- AI Match Score Card -->
-                    @if (application.match_score) {
-                      <div class="match-score-card rounded-lg p-4 mb-4 border transition-all duration-300" 
-                           [style.background]="'var(--bg-secondary)'"
-                           [style.border-color]="'var(--color-border)'">
-                        <div class="flex items-center justify-between mb-3">
-                          <div class="flex items-center gap-3">
-                            <div class="match-score-circle relative w-20 h-20">
-                              <svg class="w-20 h-20 transform -rotate-90">
-                                <circle cx="40" cy="40" r="32" [attr.stroke]="'var(--color-border)'" stroke-width="6" fill="none"></circle>
-                                <circle 
-                                  cx="40" 
-                                  cy="40" 
-                                  r="32" 
-                                  [attr.stroke]="getMatchScoreColor(application.match_score.overall_score)"
-                                  stroke-width="6" 
-                                  fill="none"
-                                  [style.stroke-dasharray]="(application.match_score.overall_score / 100) * 201 + ' 201'"
-                                  class="transition-all duration-500">
-                                </circle>
-                              </svg>
-                              <div class="absolute inset-0 flex items-center justify-center">
-                                <span class="text-2xl font-bold" [style.color]="getMatchScoreColor(application.match_score.overall_score)">
-                                  {{ application.match_score.overall_score }}%
-                                </span>
-                              </div>
-                            </div>
-                            <div>
-                              <h5 class="text-lg font-bold mb-1" [style.color]="'var(--color-text-primary)'">{{ 'company_jobs.view_job.ai_match_score' | translate }}</h5>
-                              <p class="text-sm" [style.color]="'var(--color-text-secondary)'">{{ application.match_score.summary }}</p>
-                              <div class="flex items-center gap-2 mt-2">
-                                <p-tag 
-                                  [value]="getMatchRecommendationLabel(application.match_score.recommendation)"
-                                  [severity]="getMatchRecommendationSeverity(application.match_score.recommendation)">
-                                </p-tag>
-                              </div>
-                            </div>
-                          </div>
-                        </div>
-
-                        <!-- Match Breakdown -->
-                        <div class="match-breakdown grid grid-cols-2 md:grid-cols-4 gap-3 mt-4">
-                          @if (application.match_score.breakdown.skills_match) {
-                            <div class="breakdown-item rounded p-2 transition-all duration-300"
-                                 [style.background]="'var(--color-surface)'"
-                                 [style.border]="'1px solid var(--color-border)'">
-                              <div class="text-xs mb-1" [style.color]="'var(--color-text-secondary)'">{{ 'company_jobs.view_job.skills' | translate }}</div>
-                              <div class="text-lg font-semibold" [style.color]="getScoreColor(application.match_score.breakdown.skills_match.score)">
-                                {{ application.match_score.breakdown.skills_match.score }}%
-                              </div>
-                            </div>
-                          }
-                          @if (application.match_score.breakdown.experience_match) {
-                            <div class="breakdown-item rounded p-2 transition-all duration-300"
-                                 [style.background]="'var(--color-surface)'"
-                                 [style.border]="'1px solid var(--color-border)'">
-                              <div class="text-xs mb-1" [style.color]="'var(--color-text-secondary)'">{{ 'company_jobs.view_job.experience' | translate }}</div>
-                              <div class="text-lg font-semibold" [style.color]="getScoreColor(application.match_score.breakdown.experience_match.score)">
-                                {{ application.match_score.breakdown.experience_match.score }}%
-                              </div>
-                            </div>
-                          }
-                          @if (application.match_score.breakdown.education_match) {
-                            <div class="breakdown-item rounded p-2 transition-all duration-300"
-                                 [style.background]="'var(--color-surface)'"
-                                 [style.border]="'1px solid var(--color-border)'">
-                              <div class="text-xs mb-1" [style.color]="'var(--color-text-secondary)'">{{ 'company_jobs.view_job.education' | translate }}</div>
-                              <div class="text-lg font-semibold" [style.color]="getScoreColor(application.match_score.breakdown.education_match.score)">
-                                {{ application.match_score.breakdown.education_match.score }}%
-                              </div>
-                            </div>
-                          }
-                          @if (application.match_score.breakdown.location_match) {
-                            <div class="breakdown-item rounded p-2 transition-all duration-300"
-                                 [style.background]="'var(--color-surface)'"
-                                 [style.border]="'1px solid var(--color-border)'">
-                              <div class="text-xs mb-1" [style.color]="'var(--color-text-secondary)'">Location</div>
-                              <div class="text-lg font-semibold" [style.color]="getScoreColor(application.match_score.breakdown.location_match.score)">
-                                {{ application.match_score.breakdown.location_match.score }}%
-                              </div>
-                            </div>
-                          }
-                        </div>
-
-                        <!-- Strengths and Weaknesses -->
-                        @if (application.match_score.strengths.length > 0 || application.match_score.weaknesses.length > 0) {
-                          <div class="strengths-weaknesses grid grid-cols-1 md:grid-cols-2 gap-3 mt-4">
-                            @if (application.match_score.strengths.length > 0) {
-                              <div class="strengths rounded p-3 transition-all duration-300"
-                                   [style.background]="'rgba(16, 185, 129, 0.1)'"
-                                   [style.border]="'1px solid rgba(16, 185, 129, 0.3)'">
-                                <h6 class="text-sm font-semibold mb-2 flex items-center gap-1" [style.color]="'var(--accent-success)'">
-                                  <i class="pi pi-check-circle"></i>
-                                  {{ 'company_jobs.view_job.strengths' | translate }}
-                                </h6>
-                                <ul class="text-xs space-y-1" [style.color]="'var(--color-text-secondary)'">
-                                  @for (strength of application.match_score.strengths; track strength) {
-                                    <li class="flex items-start gap-1">
-                                      <i class="pi pi-check text-xs mt-0.5" [style.color]="'var(--accent-success)'"></i>
-                                      <span>{{ strength }}</span>
-                                    </li>
-                                  }
-                                </ul>
-                              </div>
-                            }
-                            @if (application.match_score.weaknesses.length > 0) {
-                              <div class="weaknesses rounded p-3 transition-all duration-300"
-                                   [style.background]="'rgba(245, 158, 11, 0.1)'"
-                                   [style.border]="'1px solid rgba(245, 158, 11, 0.3)'">
-                                <h6 class="text-sm font-semibold mb-2 flex items-center gap-1" [style.color]="'var(--warning-color)'">
-                                  <i class="pi pi-exclamation-triangle"></i>
-                                  {{ 'company_jobs.view_job.areas_to_consider' | translate }}
-                                </h6>
-                                <ul class="text-xs space-y-1" [style.color]="'var(--color-text-secondary)'">
-                                  @for (weakness of application.match_score.weaknesses; track weakness) {
-                                    <li class="flex items-start gap-1">
-                                      <i class="pi pi-times text-xs mt-0.5" [style.color]="'var(--warning-color)'"></i>
-                                      <span>{{ weakness }}</span>
-                                    </li>
-                                  }
-                                </ul>
-                              </div>
-                            }
-                          </div>
-                        }
-                      </div>
-                    }
-
-                    <!-- Worker Profile Card -->
-                    <div class="worker-profile-card bg-gray-50 rounded-lg p-4">
-                      <div class="flex items-start gap-4">
-                        <!-- Profile Photo -->
-                        <div class="profile-photo">
-                          <img 
-                            [src]="getProfilePhotoUrl(application)" 
-                            [alt]="getWorkerDisplayName(application.worker_profile)"
-                            class="profile-photo-img"
-                            (error)="onImageError($event)"
-                          />
-                        </div>
-
-                        <!-- Worker Information -->
-                        <div class="worker-info flex-1">
-                          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                            <!-- Basic Info -->
-                            <div class="basic-info">
-                              <h4 class="worker-name text-xl font-bold text-gray-900 mb-2">
-                                {{ getWorkerDisplayName(application.worker_profile) }}
-                              </h4>
-                              <div class="info-grid space-y-2">
-                                <div class="info-item flex items-center gap-2">
-                                  <i class="pi pi-flag text-gray-500 text-sm"></i>
-                                  <span class="text-sm text-gray-600">
-                                    <strong>{{ 'company_jobs.view_job.nationality' | translate }}:</strong> {{ getHumanReadableNationality(application.worker_profile) }}
-                                  </span>
-                                </div>
-                                <div class="info-item flex items-center gap-2">
-                                  <i class="pi pi-briefcase text-gray-500 text-sm"></i>
-                                  <span class="text-sm text-gray-600">
-                                    <strong>{{ 'company_jobs.view_job.profession' | translate }}:</strong> {{ getHumanReadableProfession(application.worker_profile) }}
-                                  </span>
-                                </div>
-                                <div class="info-item flex items-center gap-2">
-                                  <i class="pi pi-user text-gray-500 text-sm"></i>
-                                  <span class="text-sm text-gray-600">
-                                    <strong>{{ 'company_jobs.view_job.worker_type' | translate }}:</strong> {{ getHumanReadableWorkerType(application.worker_profile) }}
-                                  </span>
-                                </div>
-                              </div>
-                            </div>
-
-                            <!-- Experience & Skills -->
-                            <div class="experience-skills">
-                              <div class="info-grid space-y-2">
-                                <div class="info-item flex items-center gap-2">
-                                  <i class="pi pi-clock text-gray-500 text-sm"></i>
-                                  <span class="text-sm text-gray-600">
-                                    <strong>{{ 'company_jobs.view_job.experience' | translate }}:</strong> {{ getHumanReadableExperience(application.worker_profile) }}
-                                  </span>
-                                </div>
-                                <div class="info-item flex items-center gap-2">
-                                  <i class="pi pi-globe text-gray-500 text-sm"></i>
-                                  <span class="text-sm text-gray-600">
-                                    <strong>{{ 'company_jobs.view_job.languages' | translate }}:</strong> {{ getLanguages(application.worker_profile) }}
-                                  </span>
-                                </div>
-                                <div class="info-item flex items-center gap-2">
-                                  <i class="pi pi-map-marker text-gray-500 text-sm"></i>
-                                  <span class="text-sm text-gray-600">
-                                    <strong>Location:</strong> {{ getHumanReadableLocation(application.worker_profile) }}
-                                  </span>
-                                </div>
-                                <div class="info-item flex items-center gap-2">
-                                  <i class="pi pi-graduation-cap text-gray-500 text-sm"></i>
-                                  <span class="text-sm text-gray-600">
-                                    <strong>{{ 'company_jobs.view_job.education' | translate }}:</strong> {{ getHumanReadableEducation(application.worker_profile) }}
-                                  </span>
-                                </div>
-                              </div>
-                            </div>
-                          </div>
-
-                          <!-- Skills Tags -->
-                          @if (getSkills(application.worker_profile).length > 0) {
-                            <div class="skills-section mt-4">
-                              <h5 class="text-sm font-semibold text-gray-700 mb-2">{{ 'company_jobs.view_job.skills' | translate }}:</h5>
-                              <div class="skills-tags flex flex-wrap gap-2">
-                                @for (skill of getSkills(application.worker_profile); track skill) {
-                                  <span class="skill-tag bg-blue-100 text-blue-800 px-2 py-1 rounded-full text-xs font-medium">
-                                    {{ skill }}
-                                  </span>
-                                }
-                              </div>
-                            </div>
-                          }
-
-                          <!-- Application Message -->
-                          @if (hasApplicationMessage(application)) {
-                            <div class="application-message mt-4 p-3 bg-white rounded-lg border border-gray-200">
-                              <h5 class="text-sm font-semibold text-gray-700 mb-2">{{ 'company_jobs.view_job.application_message' | translate }}</h5>
-                              <p class="text-sm text-gray-600">{{ getApplicationMessage(application) }}</p>
-                            </div>
-                          }
-                        </div>
-                      </div>
-
-                      <!-- Action Buttons -->
-                      <div class="action-buttons flex justify-end gap-3 mt-4 pt-4 border-t border-gray-200">
-                        <button 
-                          pButton 
-                          type="button" 
-                          [label]="'company_jobs.view_job.whatsapp' | translate" 
-                          icon="pi pi-whatsapp"
-                          class="p-button-success p-button-sm"
-                          (click)="contactViaWhatsApp(application, $event)">
-                        </button>
-                        <button 
-                          pButton 
-                          type="button" 
-                          [label]="'company_jobs.view_job.view_full_profile' | translate" 
-                          icon="pi pi-user"
-                          class="p-button-outlined p-button-sm"
-                          (click)="onViewWorkerProfile(application)">
-                        </button>
+                    <div>
+                      <h5
+                        class="text-lg font-bold mb-1"
+                        [style.color]="'var(--color-text-primary)'"
+                      >
+                        {{ 'company_jobs.view_job.ai_match_score' | translate }}
+                      </h5>
+                      <p class="text-sm" [style.color]="'var(--color-text-secondary)'">
+                        {{ application.match_score.summary }}
+                      </p>
+                      <div class="flex items-center gap-2 mt-2">
+                        <p-tag
+                          [value]="
+                            getMatchRecommendationLabel(application.match_score.recommendation)
+                          "
+                          [severity]="
+                            getMatchRecommendationSeverity(application.match_score.recommendation)
+                          "
+                        >
+                        </p-tag>
                       </div>
                     </div>
                   </div>
+                </div>
+
+                <!-- Match Breakdown -->
+                <div class="match-breakdown grid grid-cols-2 md:grid-cols-4 gap-3 mt-4">
+                  @if (application.match_score.breakdown.skills_match) {
+                  <div
+                    class="breakdown-item rounded p-2 transition-all duration-300"
+                    [style.background]="'var(--color-surface)'"
+                    [style.border]="'1px solid var(--color-border)'"
+                  >
+                    <div class="text-xs mb-1" [style.color]="'var(--color-text-secondary)'">
+                      {{ 'company_jobs.view_job.skills' | translate }}
+                    </div>
+                    <div
+                      class="text-lg font-semibold"
+                      [style.color]="
+                        getScoreColor(application.match_score.breakdown.skills_match.score)
+                      "
+                    >
+                      {{ application.match_score.breakdown.skills_match.score }}%
+                    </div>
+                  </div>
+                  } @if (application.match_score.breakdown.experience_match) {
+                  <div
+                    class="breakdown-item rounded p-2 transition-all duration-300"
+                    [style.background]="'var(--color-surface)'"
+                    [style.border]="'1px solid var(--color-border)'"
+                  >
+                    <div class="text-xs mb-1" [style.color]="'var(--color-text-secondary)'">
+                      {{ 'company_jobs.view_job.experience' | translate }}
+                    </div>
+                    <div
+                      class="text-lg font-semibold"
+                      [style.color]="
+                        getScoreColor(application.match_score.breakdown.experience_match.score)
+                      "
+                    >
+                      {{ application.match_score.breakdown.experience_match.score }}%
+                    </div>
+                  </div>
+                  } @if (application.match_score.breakdown.education_match) {
+                  <div
+                    class="breakdown-item rounded p-2 transition-all duration-300"
+                    [style.background]="'var(--color-surface)'"
+                    [style.border]="'1px solid var(--color-border)'"
+                  >
+                    <div class="text-xs mb-1" [style.color]="'var(--color-text-secondary)'">
+                      {{ 'company_jobs.view_job.education' | translate }}
+                    </div>
+                    <div
+                      class="text-lg font-semibold"
+                      [style.color]="
+                        getScoreColor(application.match_score.breakdown.education_match.score)
+                      "
+                    >
+                      {{ application.match_score.breakdown.education_match.score }}%
+                    </div>
+                  </div>
+                  } @if (application.match_score.breakdown.location_match) {
+                  <div
+                    class="breakdown-item rounded p-2 transition-all duration-300"
+                    [style.background]="'var(--color-surface)'"
+                    [style.border]="'1px solid var(--color-border)'"
+                  >
+                    <div class="text-xs mb-1" [style.color]="'var(--color-text-secondary)'">
+                      Location
+                    </div>
+                    <div
+                      class="text-lg font-semibold"
+                      [style.color]="
+                        getScoreColor(application.match_score.breakdown.location_match.score)
+                      "
+                    >
+                      {{ application.match_score.breakdown.location_match.score }}%
+                    </div>
+                  </div>
+                  }
+                </div>
+
+                <!-- Strengths and Weaknesses -->
+                @if (application.match_score.strengths.length > 0 ||
+                application.match_score.weaknesses.length > 0) {
+                <div class="strengths-weaknesses grid grid-cols-1 md:grid-cols-2 gap-3 mt-4">
+                  @if (application.match_score.strengths.length > 0) {
+                  <div
+                    class="strengths rounded p-3 transition-all duration-300"
+                    [style.background]="'rgba(16, 185, 129, 0.1)'"
+                    [style.border]="'1px solid rgba(16, 185, 129, 0.3)'"
+                  >
+                    <h6
+                      class="text-sm font-semibold mb-2 flex items-center gap-1"
+                      [style.color]="'var(--accent-success)'"
+                    >
+                      <i class="pi pi-check-circle"></i>
+                      {{ 'company_jobs.view_job.strengths' | translate }}
+                    </h6>
+                    <ul class="text-xs space-y-1" [style.color]="'var(--color-text-secondary)'">
+                      @for (strength of application.match_score.strengths; track strength) {
+                      <li class="flex items-start gap-1">
+                        <i
+                          class="pi pi-check text-xs mt-0.5"
+                          [style.color]="'var(--accent-success)'"
+                        ></i>
+                        <span>{{ strength }}</span>
+                      </li>
+                      }
+                    </ul>
+                  </div>
+                  } @if (application.match_score.weaknesses.length > 0) {
+                  <div
+                    class="weaknesses rounded p-3 transition-all duration-300"
+                    [style.background]="'rgba(245, 158, 11, 0.1)'"
+                    [style.border]="'1px solid rgba(245, 158, 11, 0.3)'"
+                  >
+                    <h6
+                      class="text-sm font-semibold mb-2 flex items-center gap-1"
+                      [style.color]="'var(--warning-color)'"
+                    >
+                      <i class="pi pi-exclamation-triangle"></i>
+                      {{ 'company_jobs.view_job.areas_to_consider' | translate }}
+                    </h6>
+                    <ul class="text-xs space-y-1" [style.color]="'var(--color-text-secondary)'">
+                      @for (weakness of application.match_score.weaknesses; track weakness) {
+                      <li class="flex items-start gap-1">
+                        <i
+                          class="pi pi-times text-xs mt-0.5"
+                          [style.color]="'var(--warning-color)'"
+                        ></i>
+                        <span>{{ weakness }}</span>
+                      </li>
+                      }
+                    </ul>
+                  </div>
+                  }
+                </div>
                 }
               </div>
+              }
+
+              <!-- Worker Profile Card -->
+              <div class="worker-profile-card bg-gray-50 rounded-lg p-4">
+                <div class="flex items-start gap-4">
+                  <!-- Profile Photo -->
+                  <div class="profile-photo">
+                    <img
+                      [src]="getProfilePhotoUrl(application)"
+                      [alt]="getWorkerDisplayName(application.worker_profile)"
+                      class="profile-photo-img"
+                      (error)="onImageError($event)"
+                    />
+                  </div>
+
+                  <!-- Worker Information -->
+                  <div class="worker-info flex-1">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                      <!-- Basic Info -->
+                      <div class="basic-info">
+                        <h4 class="worker-name text-xl font-bold text-gray-900 mb-2">
+                          {{ getWorkerDisplayName(application.worker_profile) }}
+                        </h4>
+                        <div class="info-grid space-y-2">
+                          <div class="info-item flex items-center gap-2">
+                            <i class="pi pi-flag text-gray-500 text-sm"></i>
+                            <span class="text-sm text-gray-600">
+                              <strong
+                                >{{ 'company_jobs.view_job.nationality' | translate }}:</strong
+                              >
+                              {{ getHumanReadableNationality(application.worker_profile) }}
+                            </span>
+                          </div>
+                          <div class="info-item flex items-center gap-2">
+                            <i class="pi pi-briefcase text-gray-500 text-sm"></i>
+                            <span class="text-sm text-gray-600">
+                              <strong>{{ 'company_jobs.view_job.profession' | translate }}:</strong>
+                              {{ getHumanReadableProfession(application.worker_profile) }}
+                            </span>
+                          </div>
+                          <div class="info-item flex items-center gap-2">
+                            <i class="pi pi-user text-gray-500 text-sm"></i>
+                            <span class="text-sm text-gray-600">
+                              <strong
+                                >{{ 'company_jobs.view_job.worker_type' | translate }}:</strong
+                              >
+                              {{ getHumanReadableWorkerType(application.worker_profile) }}
+                            </span>
+                          </div>
+                        </div>
+                      </div>
+
+                      <!-- Experience & Skills -->
+                      <div class="experience-skills">
+                        <div class="info-grid space-y-2">
+                          <div class="info-item flex items-center gap-2">
+                            <i class="pi pi-clock text-gray-500 text-sm"></i>
+                            <span class="text-sm text-gray-600">
+                              <strong>{{ 'company_jobs.view_job.experience' | translate }}:</strong>
+                              {{ getHumanReadableExperience(application.worker_profile) }}
+                            </span>
+                          </div>
+                          <div class="info-item flex items-center gap-2">
+                            <i class="pi pi-globe text-gray-500 text-sm"></i>
+                            <span class="text-sm text-gray-600">
+                              <strong>{{ 'company_jobs.view_job.languages' | translate }}:</strong>
+                              {{ getLanguages(application.worker_profile) }}
+                            </span>
+                          </div>
+                          <div class="info-item flex items-center gap-2">
+                            <i class="pi pi-map-marker text-gray-500 text-sm"></i>
+                            <span class="text-sm text-gray-600">
+                              <strong>Location:</strong>
+                              {{ getHumanReadableLocation(application.worker_profile) }}
+                            </span>
+                          </div>
+                          <div class="info-item flex items-center gap-2">
+                            <i class="pi pi-graduation-cap text-gray-500 text-sm"></i>
+                            <span class="text-sm text-gray-600">
+                              <strong>{{ 'company_jobs.view_job.education' | translate }}:</strong>
+                              {{ getHumanReadableEducation(application.worker_profile) }}
+                            </span>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+
+                    <!-- Skills Tags -->
+                    @if (getSkills(application.worker_profile).length > 0) {
+                    <div class="skills-section mt-4">
+                      <h5 class="text-sm font-semibold text-gray-700 mb-2">
+                        {{ 'company_jobs.view_job.skills' | translate }}:
+                      </h5>
+                      <div class="skills-tags flex flex-wrap gap-2">
+                        @for (skill of getSkills(application.worker_profile); track skill) {
+                        <span
+                          class="skill-tag bg-blue-100 text-blue-800 px-2 py-1 rounded-full text-xs font-medium"
+                        >
+                          {{ skill }}
+                        </span>
+                        }
+                      </div>
+                    </div>
+                    }
+
+                    <!-- Application Message -->
+                    @if (hasApplicationMessage(application)) {
+                    <div
+                      class="application-message mt-4 p-3 bg-white rounded-lg border border-gray-200"
+                    >
+                      <h5 class="text-sm font-semibold text-gray-700 mb-2">
+                        {{ 'company_jobs.view_job.application_message' | translate }}
+                      </h5>
+                      <p class="text-sm text-gray-600">{{ getApplicationMessage(application) }}</p>
+                    </div>
+                    }
+                  </div>
+                </div>
+
+                <!-- Action Buttons -->
+                <div
+                  class="action-buttons flex justify-end gap-3 mt-4 pt-4 border-t border-gray-200"
+                >
+                  <button
+                    pButton
+                    type="button"
+                    [label]="'company_jobs.view_job.whatsapp' | translate"
+                    icon="pi pi-whatsapp"
+                    class="p-button-success p-button-sm"
+                    (click)="contactViaWhatsApp(application, $event)"
+                  ></button>
+                  <button
+                    pButton
+                    type="button"
+                    [label]="'company_jobs.view_job.view_full_profile' | translate"
+                    icon="pi pi-user"
+                    class="p-button-outlined p-button-sm"
+                    (click)="onViewWorkerProfile(application)"
+                  ></button>
+                </div>
+              </div>
+            </div>
             }
           </div>
+          }
         </div>
       </div>
-    </section>
+    </div>
+  </section>
   } @else {
-    <!-- Subscription Required Message -->
-    <section class="applications-section py-16 bg-slate-50">
-      <div class="container mx-auto px-4">
-        <div class="dashboard-card bg-white rounded-xl shadow-lg border border-gray-200 max-w-6xl mx-auto p-12 text-center">
-          <i class="pi pi-lock text-6xl text-gray-400 mb-6"></i>
-          <h3 class="text-2xl font-bold text-gray-900 mb-4">{{ 'company_jobs.view_job.subscription_required' | translate }}</h3>
-          <p class="text-gray-600 mb-6">{{ 'company_jobs.view_job.subscription_required_desc' | translate }}</p>
-          <button 
-            pButton 
-            [label]="'company_jobs.view_job.view_subscription_plans' | translate" 
-            icon="pi pi-credit-card"
-            (click)="onViewProducts()"
-            class="p-button-primary">
-          </button>
-        </div>
+  <!-- Subscription Required Message -->
+  <section class="applications-section py-16 bg-slate-50">
+    <div class="container mx-auto px-4">
+      <div
+        class="dashboard-card bg-white rounded-xl shadow-lg border border-gray-200 max-w-6xl mx-auto p-12 text-center"
+      >
+        <i class="pi pi-lock text-6xl text-gray-400 mb-6"></i>
+        <h3 class="text-2xl font-bold text-gray-900 mb-4">
+          {{ 'company_jobs.view_job.subscription_required' | translate }}
+        </h3>
+        <p class="text-gray-600 mb-6">
+          {{ 'company_jobs.view_job.subscription_required_desc' | translate }}
+        </p>
+        <button
+          pButton
+          [label]="'company_jobs.view_job.view_subscription_plans' | translate"
+          icon="pi pi-credit-card"
+          (click)="onViewProducts()"
+          class="p-button-primary"
+        ></button>
       </div>
-    </section>
+    </div>
+  </section>
   }
 </main>
 
