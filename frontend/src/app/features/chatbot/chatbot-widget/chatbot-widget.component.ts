@@ -6,6 +6,7 @@ import { DialogModule } from 'primeng/dialog';
 import { InputTextModule } from 'primeng/inputtext';
 import { ScrollPanelModule } from 'primeng/scrollpanel';
 import { TooltipModule } from 'primeng/tooltip';
+import { Subscription } from 'rxjs';
 import {
   ChatbotService,
   ChatbotMessage,
@@ -495,8 +496,15 @@ export class ChatbotWidgetComponent implements OnInit, OnDestroy {
   isAuthenticated = signal(false);
 
   @ViewChild('messageInput') messageInput?: ElementRef<HTMLInputElement>;
+  
+  private openChatbotSubscription?: Subscription;
 
   ngOnInit(): void {
+    // Subscribe to open chatbot events from other components
+    this.openChatbotSubscription = this.chatbotService.openChatbot$.subscribe(() => {
+      this.openChatbot();
+    });
+
     // Use computed signals from AuthService
     // Delay to ensure AuthService is initialized
     try {
@@ -539,13 +547,25 @@ export class ChatbotWidgetComponent implements OnInit, OnDestroy {
   }
 
   ngOnDestroy(): void {
-    // Cleanup if needed
+    // Cleanup subscriptions
+    if (this.openChatbotSubscription) {
+      this.openChatbotSubscription.unsubscribe();
+    }
   }
 
   toggleChat(): void {
     if (this.isOpen()) {
       this.isOpen.set(false);
     } else {
+      this.openChatbot();
+    }
+  }
+
+  /**
+   * Open chatbot dialog and start session
+   */
+  openChatbot(): void {
+    if (!this.isOpen()) {
       this.isOpen.set(true);
       this.startSession();
       this.focusInput();

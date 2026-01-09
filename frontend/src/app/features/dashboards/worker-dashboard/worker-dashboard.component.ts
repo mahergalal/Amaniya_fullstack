@@ -25,6 +25,7 @@ import { WorkerProfileService } from '../../../core/services/worker-profile.serv
 import { NotificationService, Notification } from '../../../core/services/notification.service';
 import { CompanyService } from '../../../core/services/company.service';
 import { LanguageService } from '../../../core/services/language.service';
+import { ChatbotService } from '../../../core/services/chatbot.service';
 import { Job, Application, WorkerProfile, JobCategory } from '../../../core/models';
 import { FormattingUtil } from '../../../core/utils/formatting.util';
 import { calculateProfileCompletionPercentage } from '../../../core/utils/profile-completion.util';
@@ -68,6 +69,7 @@ export class WorkerDashboardComponent implements OnInit {
   companyService = inject(CompanyService);
   languageService = inject(LanguageService);
   translateService = inject(TranslateService);
+  chatbotService = inject(ChatbotService);
 
   user = this.authService.currentUser;
   profile = this.profileService.profile;
@@ -864,6 +866,13 @@ export class WorkerDashboardComponent implements OnInit {
     if (notification.action_url) {
       this.router.navigateByUrl(notification.action_url);
     }
+  }
+
+  /**
+   * Open chatbot assistant when Create CV button is clicked
+   */
+  onCreateCV(): void {
+    this.chatbotService.openChatbot();
   }
 }
 

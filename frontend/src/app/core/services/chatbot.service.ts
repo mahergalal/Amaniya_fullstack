@@ -1,6 +1,6 @@
 import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { Observable } from 'rxjs';
+import { Observable, Subject } from 'rxjs';
 import { map } from 'rxjs/operators';
 import { environment } from '../../../environments/environment';
 import { LanguageService } from './language.service';
@@ -34,6 +34,17 @@ export class ChatbotService {
   private http = inject(HttpClient);
   private languageService = inject(LanguageService);
   private apiUrl = `${environment.apiUrl}/chatbot`;
+  
+  // Subject to control chatbot widget open/close from other components
+  private openChatbotSubject = new Subject<void>();
+  public openChatbot$ = this.openChatbotSubject.asObservable();
+  
+  /**
+   * Trigger chatbot widget to open
+   */
+  openChatbot(): void {
+    this.openChatbotSubject.next();
+  }
 
   /**
    * Start a new chatbot session

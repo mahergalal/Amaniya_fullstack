@@ -14,7 +14,7 @@
           <h1
             class="text-3xl md:text-4xl lg:text-5xl font-bold mb-3 md:mb-4 text-aman-text-primary dark:text-aman-text-primary-dark tracking-tight"
           >
-            {{ 'worker_dashboard.welcome_back' | translate: {name: getFullName()} }}
+            {{ 'worker_dashboard.welcome_back' | translate : { name: getFullName() } }}
           </h1>
           <p
             class="text-base md:text-lg text-aman-text-secondary dark:text-aman-text-secondary-dark max-w-2xl mx-auto leading-relaxed"
@@ -216,7 +216,8 @@
               <span class="font-semibold text-aman-accent"
                 >{{ getProfileCompletionPercentage() }}%</span
               >
-              {{ 'dashboard.complete' | translate }}. {{ 'dashboard.profile_complete_desc' | translate }}
+              {{ 'dashboard.complete' | translate }}.
+              {{ 'dashboard.profile_complete_desc' | translate }}
             </p>
             <div class="mb-6">
               <div class="flex justify-between items-center mb-2">
@@ -297,7 +298,11 @@
 
           <div class="p-8">
             <p-tabView styleClass="modern-tabs">
-              <p-tabPanel [header]="('dashboard.matching_jobs' | translate) + ' (' + getProfileBasedJobsCount() + ')'">
+              <p-tabPanel
+                [header]="
+                  ('dashboard.matching_jobs' | translate) + ' (' + getProfileBasedJobsCount() + ')'
+                "
+              >
                 <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                   @for (job of profileBasedJobs(); track job.id) {
                   <div
@@ -377,7 +382,9 @@
                 </div>
               </p-tabPanel>
 
-              <p-tabPanel [header]="('dashboard.applied' | translate) + ' (' + getTotalApplications() + ')'">
+              <p-tabPanel
+                [header]="('dashboard.applied' | translate) + ' (' + getTotalApplications() + ')'"
+              >
                 <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                   @for (job of appliedJobs(); track job.id) {
                   <div
@@ -431,7 +438,9 @@
                 </div>
               </p-tabPanel>
 
-              <p-tabPanel [header]="('dashboard.alerts' | translate) + ' (' + getNotificationsCount() + ')'">
+              <p-tabPanel
+                [header]="('dashboard.alerts' | translate) + ' (' + getNotificationsCount() + ')'"
+              >
                 <div class="space-y-4">
                   @if (notifications().length === 0) {
                   <div class="text-center py-12">
@@ -600,8 +609,12 @@
         <div
           class="bg-white dark:bg-aman-surface-dark rounded-2xl shadow-sm border border-gray-200 dark:border-aman-border-dark overflow-hidden"
         >
-          <div class="px-6 md:px-8 py-5 md:py-6 border-b border-gray-200 dark:border-aman-border-dark">
-            <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+          <div
+            class="px-6 md:px-8 py-5 md:py-6 border-b border-gray-200 dark:border-aman-border-dark"
+          >
+            <div
+              class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4"
+            >
               <div>
                 <h2
                   class="text-xl md:text-2xl font-bold text-aman-text-primary dark:text-aman-text-primary-dark mb-1"
@@ -676,7 +689,7 @@
                       >
                     </div>
                     }
-                    
+
                     <!-- Job Count Badge -->
                     @if (employer.active_jobs_count && employer.active_jobs_count > 0) {
                     <div
@@ -719,67 +732,20 @@
               >
                 No Employers Found
               </h3>
-              <p class="text-aman-text-secondary dark:text-aman-text-secondary-dark mb-6 max-w-md mx-auto">
+              <p
+                class="text-aman-text-secondary dark:text-aman-text-secondary-dark mb-6 max-w-md mx-auto"
+              >
                 We're currently loading employer information. Please check back soon!
               </p>
             </div>
             }
           </div>
         </div>
-            <br> <br>
-        <!-- Career Tips -->
-        <p-card>
-          <ng-template pTemplate="header">
-            <div
-              class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 px-6 py-5 border-b border-gray-200 dark:border-aman-border-dark"
-            >
-              <h2
-                class="text-xl md:text-2xl font-bold text-aman-text-primary dark:text-aman-text-primary-dark"
-              >
-                {{ 'dashboard.career_tips' | translate }}
-              </h2>
-              <button
-                pButton
-                [label]="'dashboard.view_all' | translate"
-                icon="pi pi-arrow-right"
-                iconPos="right"
-                [text]="true"
-                class="text-aman-accent hover:text-aman-accent-hover text-sm font-semibold"
-              ></button>
-            </div>
-          </ng-template>
+        <br />
+        <br />
 
-          <div class="p-6">
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-4 md:gap-6">
-              @for (tip of careerTips; track tip.title) {
-              <div
-                class="group career-tip-card-modern bg-white dark:bg-aman-surface-dark border border-gray-200 dark:border-aman-border-dark rounded-xl p-5 hover:shadow-md hover:border-aman-accent/30 transition-all duration-300 cursor-pointer"
-              >
-                <div
-                  class="w-full h-28 bg-aman-accent/5 dark:bg-aman-accent/10 rounded-lg mb-4 flex items-center justify-center group-hover:bg-aman-accent/10 dark:group-hover:bg-aman-accent/15 transition-colors"
-                >
-                  <i class="pi pi-book text-2xl md:text-3xl text-aman-accent"></i>
-                </div>
-                <h3
-                  class="font-bold text-base md:text-lg mb-3 text-aman-text-primary dark:text-aman-text-primary-dark group-hover:text-aman-accent transition-colors line-clamp-2"
-                >
-                  {{ tip.title }}
-                </h3>
-                <div
-                  class="flex items-center justify-between text-xs md:text-sm text-aman-text-secondary dark:text-aman-text-secondary-dark"
-                >
-                  <span class="flex items-center gap-1">
-                    <i class="pi pi-eye text-aman-accent"></i>
-                    {{ tip.views | number }}
-                  </span>
-                  <span>{{ tip.date }}</span>
-                </div>
-              </div>
-              }
-            </div>
-          </div>
-        </p-card>
-    <br> <br>
+        <br />
+        <br />
         <!-- CV Builder -->
         <p-card class="cv-builder-modern">
           <div class="p-6 md:p-8">
@@ -823,6 +789,7 @@
                   icon="pi pi-plus"
                   iconPos="right"
                   class="bg-aman-accent hover:bg-aman-accent-hover text-white px-6 py-2.5 rounded-lg font-semibold text-sm shadow-sm hover:shadow-md transition-all duration-200"
+                  (click)="onCreateCV()"
                 ></button>
               </div>
               <div class="ml-0 md:ml-8 flex-shrink-0">
@@ -837,7 +804,7 @@
         </p-card>
 
         <!-- Companies Hiring -->
-       <!-- <p-card>
+        <!-- <p-card>
           <ng-template pTemplate="header">
             <div
               class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 px-6 py-5 border-b border-gray-200 dark:border-aman-border-dark"
@@ -1163,35 +1130,6 @@
         </p-card> -->
 
         <!-- Job Hunt Tools -->
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 md:gap-6">
-          @for (tool of jobHuntTools; track tool.title) {
-          <p-card class="job-hunt-tool-modern">
-            <div class="p-5 md:p-6 text-center">
-              <div
-                class="w-16 h-16 bg-aman-accent/10 dark:bg-aman-accent/20 rounded-xl flex items-center justify-center mx-auto mb-4 group-hover:bg-aman-accent/20 dark:group-hover:bg-aman-accent/30 transition-colors"
-              >
-                <i [class]="tool.icon + ' text-2xl md:text-3xl text-aman-accent'"></i>
-              </div>
-              <h3
-                class="text-base md:text-lg font-semibold mb-2 text-aman-text-primary dark:text-aman-text-primary-dark"
-              >
-                {{ tool.title }}
-              </h3>
-              <p
-                class="text-xs md:text-sm text-aman-text-secondary dark:text-aman-text-secondary-dark mb-4 leading-relaxed"
-              >
-                {{ tool.description }}
-              </p>
-              <button
-                pButton
-                [label]="tool.action"
-                [outlined]="true"
-                class="w-full border-aman-accent text-aman-accent hover:bg-aman-accent hover:text-white text-sm py-2 rounded-lg font-semibold transition-all duration-200"
-              ></button>
-            </div>
-          </p-card>
-          }
-        </div>
       </div>
 
       <!-- Right Column (1/4 width) -->
@@ -1394,7 +1332,8 @@
                     class="text-xs md:text-sm font-semibold text-aman-text-primary dark:text-aman-text-primary-dark"
                     >Search Appearances Trend</span
                   >
-                  <span class="text-xs text-aman-text-secondary dark:text-aman-text-secondary-dark"
+                  <span
+                    class="text-xs text-aman-text-secondary dark:text-aman-text-secondary-dark"
                     >{{ 'dashboard.last_3_months' | translate }}</span
                   >
                 </div>
@@ -1436,152 +1375,9 @@
         </div>
 
         <!-- FAQ -->
-        <p-card>
-          <ng-template pTemplate="header">
-            <div class="px-5 py-4 border-b border-gray-200 dark:border-aman-border-dark">
-              <h3
-                class="text-base md:text-lg font-bold text-aman-text-primary dark:text-aman-text-primary-dark"
-              >
-                {{ 'dashboard.faq' | translate }}
-              </h3>
-            </div>
-          </ng-template>
-
-          <div class="p-4 md:p-5">
-            <div class="space-y-1">
-              @for (faq of faqs; track faq.question) {
-              <div
-                class="flex items-center justify-between py-2.5 px-3 hover:bg-gray-50 dark:hover:bg-aman-surface-dark cursor-pointer rounded-lg transition-colors group faq-item-modern"
-              >
-                <div class="flex items-center min-w-0 flex-1">
-                  <i [class]="faq.icon + ' text-aman-accent mr-3 flex-shrink-0'"></i>
-                  <span
-                    class="text-sm text-aman-text-primary dark:text-aman-text-primary-dark group-hover:text-aman-accent transition-colors"
-                    >{{ faq.question | translate }}</span
-                  >
-                </div>
-                <i
-                  class="pi pi-chevron-down text-xs text-aman-text-secondary dark:text-aman-text-secondary-dark group-hover:text-aman-accent transition-colors flex-shrink-0 ml-2"
-                ></i>
-              </div>
-              }
-            </div>
-          </div>
-        </p-card>
 
         <!-- Poll -->
-        <p-card>
-          <div class="p-5 md:p-6">
-            <h3
-              class="text-base md:text-lg font-bold text-aman-text-primary dark:text-aman-text-primary-dark mb-3"
-            >
-              {{ 'dashboard.your_opinion_matters' | translate }}
-            </h3>
-            <p
-              class="text-xs md:text-sm text-aman-text-secondary dark:text-aman-text-secondary-dark mb-4 leading-relaxed"
-            >
-              {{ 'dashboard.poll_question' | translate }}
-            </p>
-
-            <div class="space-y-2.5 mb-4">
-              @for (option of pollOptions; track option) {
-              <div class="flex items-start group cursor-pointer poll-option-modern">
-                <input
-                  type="radio"
-                  [id]="'poll-' + $index"
-                  name="poll"
-                  class="mt-1 mr-3 text-aman-accent focus:ring-aman-accent border-gray-300 dark:border-aman-border-dark"
-                />
-                <label
-                  [for]="'poll-' + $index"
-                  class="text-xs md:text-sm text-aman-text-primary dark:text-aman-text-primary-dark cursor-pointer group-hover:text-aman-accent transition-colors flex-1"
-                >
-                  {{ option | translate }}
-                </label>
-              </div>
-              }
-            </div>
-
-            <div
-              class="text-xs text-aman-text-secondary dark:text-aman-text-secondary-dark mb-4 flex items-center"
-            >
-              <i class="pi pi-users mr-2 text-aman-accent"></i>
-              {{ 'dashboard.total_votes' | translate:{count: 347} }}
-            </div>
-            <button
-              pButton
-              label="Submit your vote"
-              size="small"
-              class="w-full bg-aman-accent hover:bg-aman-accent-hover text-white py-2.5 rounded-lg font-semibold text-sm shadow-sm hover:shadow-md transition-all duration-200"
-            ></button>
-          </div>
-        </p-card>
       </div>
-    </div>
-
-    <!-- Mobile App Promotion -->
-    <div class="mt-8">
-      <p-card
-        class="bg-gradient-to-r from-yellow-50 to-yellow-100 text-gray-900 border border-yellow-200 amaniya-app-promotion"
-      >
-        <div class="p-8">
-          <div class="flex flex-col lg:flex-row items-center justify-between">
-            <div class="flex-1 text-center lg:text-left mb-6 lg:mb-0">
-              <h2 class="text-3xl font-bold mb-4">{{ 'dashboard.get_access_app' | translate }}</h2>
-              <p class="text-gray-600 text-lg mb-6">
-                {{ 'dashboard.realtime_job_updates' | translate }}
-              </p>
-
-              <div class="flex flex-col sm:flex-row gap-4 justify-center lg:justify-start">
-                <div class="flex items-center gap-3">
-                  <div class="w-12 h-12 bg-yellow-500 rounded-lg flex items-center justify-center">
-                    <i class="pi pi-qrcode text-2xl text-white"></i>
-                  </div>
-                  <div>
-                    <p class="text-sm font-semibold">{{ 'dashboard.scan_qr_code' | translate }}</p>
-                    <p class="text-xs text-gray-500">{{ 'dashboard.download_app' | translate }}</p>
-                  </div>
-                </div>
-
-                <div class="flex gap-3">
-                  <button
-                    class="flex items-center gap-2 bg-yellow-500 text-white px-4 py-2 rounded-lg hover:bg-yellow-600 transition-colors"
-                  >
-                    <i class="pi pi-google-play text-xl"></i>
-                    <div class="text-left">
-                      <p class="text-xs text-gray-200">{{ 'dashboard.get_it_on' | translate }}</p>
-                      <p class="text-sm font-semibold">{{ 'dashboard.google_play' | translate }}</p>
-                    </div>
-                  </button>
-
-                  <button
-                    class="flex items-center gap-2 bg-yellow-500 text-white px-4 py-2 rounded-lg hover:bg-yellow-600 transition-colors"
-                  >
-                    <i class="pi pi-apple text-xl"></i>
-                    <div class="text-left">
-                      <p class="text-xs text-gray-200">{{ 'dashboard.download_on' | translate }}</p>
-                      <p class="text-sm font-semibold">{{ 'dashboard.app_store' | translate }}</p>
-                    </div>
-                  </button>
-                </div>
-              </div>
-            </div>
-
-            <div class="flex gap-4">
-              <div
-                class="w-32 h-48 bg-aman-surface dark:bg-aman-surface-dark rounded-lg shadow-lg flex items-center justify-center border border-aman-border dark:border-aman-border-dark"
-              >
-                <i class="pi pi-mobile text-4xl text-gray-400"></i>
-              </div>
-              <div
-                class="w-32 h-48 bg-aman-surface dark:bg-aman-surface-dark rounded-lg shadow-lg flex items-center justify-center border border-aman-border dark:border-aman-border-dark"
-              >
-                <i class="pi pi-mobile text-4xl text-gray-400"></i>
-              </div>
-            </div>
-          </div>
-        </div>
-      </p-card>
     </div>
   </div>
 </main>
