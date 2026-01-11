@@ -1,7 +1,7 @@
 import { Injectable, inject, signal, Injector, PLATFORM_ID } from '@angular/core';
 import { Router } from '@angular/router';
 import { isPlatformBrowser } from '@angular/common';
-import { Observable, tap, finalize } from 'rxjs';
+import { Observable, tap, finalize, BehaviorSubject, throwError, of, timer, switchMap, catchError } from 'rxjs';
 import { ApiService } from './api.service';
 import { User, AuthResponse, LoginRequest, RegisterRequest, UserRole } from '../models';
 import { environment } from '../../../environments/environment';
@@ -22,9 +22,18 @@ export class AuthService {
 
   private readonly TOKEN_KEY = 'auth_token';
   private readonly USER_KEY = 'current_user';
+  
+  // Token refresh management
+  private refreshTokenInProgress = false;
+  private refreshTokenSubject = new BehaviorSubject<string | null>(null);
+  private refreshTokenObservable: Observable<string> | null = null;
+  private tokenRefreshTimer: any = null;
+  private readonly TOKEN_REFRESH_THRESHOLD = 5 * 60 * 1000; // Refresh 5 minutes before expiry
+  private readonly TOKEN_CHECK_INTERVAL = 60 * 1000; // Check every minute
 
   constructor() {
     this.loadUserFromStorage();
+    this.startTokenRefreshMonitoring();
   }
 
   /**
@@ -207,6 +216,9 @@ export class AuthService {
     this.currentUser.set(null);
     this.isAuthenticated.set(false);
 
+    // Stop token refresh monitoring
+    this.stopTokenRefreshMonitoring();
+
     // Stop inactivity monitoring first
     try {
       import('./inactivity.service').then(({ InactivityService }) => {
@@ -267,14 +279,13 @@ export class AuthService {
 
       // Check if token has expired
       if (payload.exp && payload.exp * 1000 < Date.now()) {
-        // console.warn('AuthService: Token has expired, clearing auth');
+        // Token expired - attempt refresh if user is authenticated
+        if (this.isAuthenticated()) {
+          // Trigger refresh attempt (will be handled by interceptor)
+          return token; // Return expired token so interceptor can attempt refresh
+        }
         this.clearAuth();
         return null;
-      }
-
-      // Check if token will expire in less than 5 minutes
-      if (payload.exp && payload.exp * 1000 - Date.now() < 5 * 60 * 1000) {
-        // console.warn('AuthService: Token expires soon, consider refreshing');
       }
 
       return token;
@@ -283,6 +294,153 @@ export class AuthService {
       this.clearAuth();
       return null;
     }
+  }
+
+  /**
+   * Get token expiration time in milliseconds
+   */
+  private getTokenExpirationTime(token: string): number | null {
+    try {
+      const payload = JSON.parse(atob(token.split('.')[1]));
+      return payload.exp ? payload.exp * 1000 : null;
+    } catch {
+      return null;
+    }
+  }
+
+  /**
+   * Check if token is expired or about to expire
+   */
+  private isTokenExpiringSoon(token: string): boolean {
+    const expirationTime = this.getTokenExpirationTime(token);
+    if (!expirationTime) {
+      return true; // Treat invalid token as expiring
+    }
+    const timeUntilExpiry = expirationTime - Date.now();
+    return timeUntilExpiry < this.TOKEN_REFRESH_THRESHOLD;
+  }
+
+  /**
+   * Refresh authentication token
+   * Returns an observable that will emit the new token when refresh completes
+   * If refresh is already in progress, returns the same observable to prevent concurrent refreshes
+   */
+  refreshToken(): Observable<string> {
+    // If refresh is already in progress, return the existing observable
+    if (this.refreshTokenInProgress && this.refreshTokenObservable) {
+      return this.refreshTokenObservable;
+    }
+
+    this.refreshTokenInProgress = true;
+    this.refreshTokenSubject.next(null);
+
+    // Create the refresh observable
+    this.refreshTokenObservable = this.apiService.post<{ token: string; token_type: string; expires_in: number }>('/auth/refresh', {}).pipe(
+      switchMap((response: any) => {
+        const newToken = response.data?.token || response.token;
+        if (newToken) {
+          // Update token in storage
+          if (isPlatformBrowser(this.platformId)) {
+            localStorage.setItem(this.TOKEN_KEY, newToken);
+          }
+          this.refreshTokenSubject.next(newToken);
+          this.refreshTokenInProgress = false;
+          this.refreshTokenObservable = null;
+          
+          // Restart monitoring with new token
+          this.startTokenRefreshMonitoring();
+          
+          return of(newToken);
+        } else {
+          throw new Error('No token in refresh response');
+        }
+      }),
+      catchError((error) => {
+        this.refreshTokenInProgress = false;
+        this.refreshTokenObservable = null;
+        this.refreshTokenSubject.next(null);
+        
+        // If refresh fails, clear auth (token is invalid or refresh endpoint failed)
+        this.clearAuth();
+        return throwError(() => error);
+      })
+    );
+
+    return this.refreshTokenObservable;
+  }
+
+  /**
+   * Start monitoring token expiration and refresh proactively
+   */
+  private startTokenRefreshMonitoring(): void {
+    if (!isPlatformBrowser(this.platformId)) {
+      return;
+    }
+
+    // Clear existing timer
+    if (this.tokenRefreshTimer) {
+      clearInterval(this.tokenRefreshTimer);
+      this.tokenRefreshTimer = null;
+    }
+
+    // Only monitor if user is authenticated
+    if (!this.isAuthenticated()) {
+      return;
+    }
+
+    // Check token expiration periodically
+    this.tokenRefreshTimer = setInterval(() => {
+      if (!this.isAuthenticated()) {
+        this.stopTokenRefreshMonitoring();
+        return;
+      }
+
+      const token = this.getToken();
+      if (!token) {
+        this.stopTokenRefreshMonitoring();
+        return;
+      }
+
+      // Check if token is expiring soon
+      if (this.isTokenExpiringSoon(token)) {
+        // Proactively refresh token before it expires
+        this.refreshToken().subscribe({
+          next: () => {
+            // Token refreshed successfully
+          },
+          error: () => {
+            // Refresh failed - will be handled by error interceptor
+            this.stopTokenRefreshMonitoring();
+          }
+        });
+      }
+    }, this.TOKEN_CHECK_INTERVAL);
+  }
+
+  /**
+   * Stop token refresh monitoring
+   */
+  private stopTokenRefreshMonitoring(): void {
+    if (this.tokenRefreshTimer) {
+      clearInterval(this.tokenRefreshTimer);
+      this.tokenRefreshTimer = null;
+    }
+  }
+
+  /**
+   * Get observable for token refresh (used by interceptors)
+   * Returns an observable that emits the new token when refresh completes
+   */
+  getRefreshTokenObservable(): Observable<string> {
+    // If refresh is in progress, return the refresh observable
+    if (this.refreshTokenInProgress && this.refreshTokenObservable) {
+      return this.refreshTokenObservable;
+    }
+    
+    // Otherwise, return the subject's observable filtered to only emit non-null tokens
+    return this.refreshTokenSubject.asObservable().pipe(
+      switchMap(token => token ? of(token) : throwError(() => new Error('Token refresh failed')))
+    );
   }
 
   /**

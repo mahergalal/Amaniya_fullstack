@@ -1,7 +1,7 @@
 import { HttpInterceptorFn, HttpErrorResponse, HttpRequest, HttpEvent } from '@angular/common/http';
 import { inject } from '@angular/core';
 import { Router } from '@angular/router';
-import { catchError, throwError, timer, mergeMap, Observable } from 'rxjs';
+import { catchError, throwError, timer, mergeMap, Observable, switchMap, of } from 'rxjs';
 import { AuthService } from '../services/auth.service';
 import { ConnectivityService } from '../services/connectivity.service';
 
@@ -87,12 +87,12 @@ export const errorInterceptor: HttpInterceptorFn = (req, next) => {
             
             errorMessage = 'Server is currently unavailable. Please try again later.';
           } else if (error.status === 401) {
-            // Unauthorized - clear auth and redirect to login
-            // Skip if this is already a logout request, auth-related request, or validation endpoint
+            // Unauthorized - attempt token refresh before logging out
+            // Skip if this is already a logout request, auth-related request, or refresh endpoint
             const isAuthEndpoint = request.url.includes('/auth/logout') || 
                                    request.url.includes('/auth/login') || 
                                    request.url.includes('/auth/register') ||
-                                   request.url.includes('/auth/me');
+                                   request.url.includes('/auth/refresh');
             
             if (!isAuthEndpoint) {
               const now = Date.now();
@@ -164,24 +164,32 @@ export const errorInterceptor: HttpInterceptorFn = (req, next) => {
                 
                 errorMessage = 'Session expired. Please login again.';
               } else if (!isProcessing401 && timeSinceLast401 > DEBOUNCE_DELAY) {
-                // First 401 or enough time has passed - validate session
+                // First 401 or enough time has passed - attempt token refresh
                 isProcessing401 = true;
                 
-                // Only clear auth if user appears to be authenticated in frontend
+                // Only attempt refresh if user appears to be authenticated in frontend
                 const isAuthenticated = authService.isAuthenticated();
                 
                 if (isAuthenticated) {
-                  // User appears authenticated in frontend but backend says otherwise
-                  // Validate session by checking /auth/me before clearing auth
-                  authService.getCurrentUser().subscribe({
-                    next: (response: any) => {
-                      // If /auth/me succeeds, session is valid - reset counter
-                      // console.warn('ErrorInterceptor: Session validation succeeded - session is valid. Resetting 401 counter.');
-                      consecutive401Count = 0;
+                  // Attempt to refresh token (will reuse existing refresh if in progress)
+                  return authService.refreshToken().pipe(
+                    switchMap((newToken) => {
+                      // Token refreshed successfully - retry the original request
                       isProcessing401 = false;
-                    },
-                    error: (validationError: any) => {
-                      // If /auth/me also fails, session is definitely expired
+                      consecutive401Count = 0;
+                      
+                      // Clone the original request with new token
+                      const clonedRequest = request.clone({
+                        headers: request.headers.set('Authorization', `Bearer ${newToken}`)
+                      });
+                      
+                      // Retry the request with the new token
+                      return makeRequest(clonedRequest, 0);
+                    }),
+                    catchError((refreshError) => {
+                      // Token refresh failed - clear auth and redirect to login
+                      isProcessing401 = false;
+                      
                       authService.clearAuth();
                       
                       // Clear all auth-related localStorage items
@@ -204,9 +212,11 @@ export const errorInterceptor: HttpInterceptorFn = (req, next) => {
                           } 
                         });
                       }
-                      isProcessing401 = false;
-                    }
-                  });
+                      
+                      errorMessage = 'Session expired. Please login again.';
+                      return throwError(() => ({ message: errorMessage, error: refreshError }));
+                    })
+                  );
                 } else {
                   // User is not authenticated in frontend - 401 is expected
                   // console.warn('ErrorInterceptor: 401 received but user is not authenticated in frontend - skipping');

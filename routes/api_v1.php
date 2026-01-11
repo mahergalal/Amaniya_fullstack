@@ -58,10 +58,12 @@ Route::prefix('auth')->group(function () {
         Route::get('google/callback', [GoogleAuthController::class, 'callback'])->name('auth.google.callback');
     });
     
+    // Refresh endpoint - allows expired tokens within refresh_ttl window
+    Route::post('refresh', [AuthController::class, 'refresh'])->name('auth.refresh');
+    
     Route::middleware('auth:api')->group(function () {
         Route::post('logout', [AuthController::class, 'logout'])->name('auth.logout');
         Route::get('me', [AuthController::class, 'me'])->name('auth.me');
-        Route::post('refresh', [AuthController::class, 'refresh'])->name('auth.refresh');
         Route::post('change-password', [AuthController::class, 'changePassword'])->name('auth.change-password');
         Route::delete('delete-account', [AuthController::class, 'deleteAccount'])->name('auth.delete-account');
         

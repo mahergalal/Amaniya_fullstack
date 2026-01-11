@@ -410,27 +410,37 @@ class AuthController extends Controller
 
     /**
      * Refresh the user's authentication token.
+     * 
+     * This endpoint allows expired tokens to be refreshed as long as they are within
+     * the refresh_ttl window (default: 2 weeks). This enables seamless token refresh
+     * without requiring users to re-authenticate.
      *
      * @OA\Post(
      *     path="/api/v1/auth/refresh",
      *     tags={"Authentication"},
      *     summary="Refresh authentication token",
-     *     description="Generate a new authentication token for the user",
+     *     description="Generate a new authentication token for the user. Allows expired tokens within refresh_ttl window.",
      *     security={{"bearerAuth": {}}},
      *     @OA\Response(
      *         response=200,
      *         description="Token refreshed successfully",
      *         @OA\JsonContent(
-     *             @OA\Property(property="message", type="string", example="Token refreshed successfully"),
-     *             @OA\Property(property="token", type="string", example="2|abc123..."),
-     *             @OA\Property(property="token_type", type="string", example="Bearer"),
-     *             @OA\Property(property="expires_in", type="integer", example=86400)
+     *             @OA\Property(property="success", type="boolean", example=true),
+     *             @OA\Property(property="data", type="object",
+     *                 @OA\Property(property="token", type="string", example="eyJ0eXAiOiJKV1QiLCJhbGc..."),
+     *                 @OA\Property(property="token_type", type="string", example="Bearer"),
+     *                 @OA\Property(property="expires_in", type="integer", example=3600)
+     *             ),
+     *             @OA\Property(property="message", type="string", example="Token refreshed successfully")
      *         )
      *     ),
      *     @OA\Response(
      *         response=401,
-     *         description="Unauthenticated",
-     *         @OA\JsonContent(@OA\Property(property="message", type="string", example="Unauthenticated"))
+     *         description="Unauthenticated or token refresh window expired",
+     *         @OA\JsonContent(
+     *             @OA\Property(property="success", type="boolean", example=false),
+     *             @OA\Property(property="message", type="string", example="Token refresh failed")
+     *         )
      *     )
      * )
      * 
@@ -440,17 +450,47 @@ class AuthController extends Controller
     public function refresh(Request $request): JsonResponse
     {
         try {
-            $newToken = JWTAuth::refresh(JWTAuth::getToken());
+            // Manually extract token from Authorization header
+            // This allows expired tokens to be used for refresh (within refresh_ttl window)
+            $authHeader = $request->header('Authorization');
+            
+            if (!$authHeader || !str_starts_with($authHeader, 'Bearer ')) {
+                return $this->unauthorized('Token not provided');
+            }
+
+            // Extract token from "Bearer {token}" format
+            $token = substr($authHeader, 7);
+            
+            if (empty($token)) {
+                return $this->unauthorized('Token not provided');
+            }
+
+            // Set the token for JWTAuth (this doesn't validate expiration)
+            JWTAuth::setToken($token);
+
+            // Refresh the token (this works even if token is expired, as long as it's within refresh_ttl)
+            // The refresh() method validates that the token is within the refresh_ttl window
+            $newToken = JWTAuth::refresh($token);
 
             $data = [
                 'token' => $newToken,
                 'token_type' => 'Bearer',
-                'expires_in' => config('jwt.ttl') * 60,
+                'expires_in' => config('jwt.ttl') * 60, // Convert minutes to seconds
             ];
 
             return $this->success($data, 'Token refreshed successfully');
 
+        } catch (\Tymon\JWTAuth\Exceptions\TokenExpiredException $e) {
+            // Token is expired and outside refresh_ttl window
+            return $this->unauthorized('Token refresh window has expired. Please login again.');
+        } catch (\Tymon\JWTAuth\Exceptions\TokenInvalidException $e) {
+            // Token is invalid or malformed
+            return $this->unauthorized('Invalid token provided.');
+        } catch (\Tymon\JWTAuth\Exceptions\JWTException $e) {
+            // General JWT exception
+            return $this->unauthorized('Token refresh failed: ' . $e->getMessage());
         } catch (\Exception $e) {
+            // Other exceptions
             return $this->serverError('Token refresh failed', $e->getMessage());
         }
     }
