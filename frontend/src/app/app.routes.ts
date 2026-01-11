@@ -97,6 +97,14 @@ export const routes: Routes = [
         path: 'career-articles/resume-guide',
         loadComponent: () => import('./features/career-articles/resume-guide/resume-guide.component').then((m) => m.ResumeGuideComponent),
       },
+      {
+        path: 'career-articles/interview-guide',
+        loadComponent: () => import('./features/career-articles/interview-guide/interview-guide.component').then((m) => m.InterviewGuideComponent),
+      },
+      {
+        path: 'career-articles/career-growth-guide',
+        loadComponent: () => import('./features/career-articles/career-growth-guide/career-growth-guide.component').then((m) => m.CareerGrowthGuideComponent),
+      },
       // Public Company Products Page
       {
         path: 'company/products',

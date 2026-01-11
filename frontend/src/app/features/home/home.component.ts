@@ -286,6 +286,16 @@ export class HomeComponent implements OnInit {
     this.router.navigate([resumeGuideRoute]);
   }
 
+  onInterviewGuideClick(): void {
+    const interviewGuideRoute = this.languageService.getRouteWithLanguage('/career-articles/interview-guide');
+    this.router.navigate([interviewGuideRoute]);
+  }
+
+  onCareerGrowthGuideClick(): void {
+    const careerGrowthGuideRoute = this.languageService.getRouteWithLanguage('/career-articles/career-growth-guide');
+    this.router.navigate([careerGrowthGuideRoute]);
+  }
+
   onCompanyLogoError(event: any, employer: any): void {
     // Set logo_url to null so the fallback avatar is shown
     employer.logo_url = null;

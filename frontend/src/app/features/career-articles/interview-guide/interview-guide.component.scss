@@ -1,0 +1,83 @@
+.interview-guide-container {
+  min-height: 100vh;
+  background-color: var(--aman-bg);
+  
+  .interview-guide-content {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 2rem;
+    
+    h1 {
+      font-size: 2.5rem;
+      font-weight: 700;
+      margin-bottom: 1.5rem;
+      color: var(--aman-text-primary);
+    }
+    
+    h2 {
+      font-size: 1.75rem;
+      font-weight: 600;
+      margin-top: 2rem;
+      margin-bottom: 1rem;
+      color: var(--aman-text-primary);
+    }
+    
+    h3 {
+      font-size: 1.25rem;
+      font-weight: 600;
+      margin-top: 1.5rem;
+      margin-bottom: 0.75rem;
+      color: var(--aman-text-primary);
+    }
+    
+    p {
+      margin-bottom: 1rem;
+      line-height: 1.6;
+      color: var(--aman-text-secondary);
+    }
+    
+    ul, ol {
+      margin-bottom: 1rem;
+      padding-left: 2rem;
+      color: var(--aman-text-secondary);
+      
+      li {
+        margin-bottom: 0.5rem;
+        line-height: 1.6;
+      }
+    }
+    
+    .section {
+      margin-bottom: 2rem;
+    }
+    
+    .highlight {
+      background-color: var(--aman-accent-light);
+      padding: 0.25rem 0.5rem;
+      border-radius: 0.25rem;
+      font-weight: 600;
+    }
+    
+    .subtitle {
+      font-size: 1.25rem;
+      color: var(--aman-text-secondary);
+      margin-bottom: 2rem;
+    }
+  }
+}
+
+@media (max-width: 768px) {
+  .interview-guide-container {
+    .interview-guide-content {
+      padding: 1rem;
+      
+      h1 {
+        font-size: 2rem;
+      }
+      
+      h2 {
+        font-size: 1.5rem;
+      }
+    }
+  }
+}

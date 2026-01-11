@@ -161,14 +161,15 @@ export class ConnectivityService {
    * Handle server offline scenario
    */
   private handleServerOffline(): void {
-    // Clear all authentication data
-    this.authService.clearAuth();
+    // Don't clear auth - keep user logged in even when server is offline
+    // User can continue using the app with cached data
+    // When server comes back online, token refresh will work again
     
-    // Clear any other application-specific data from localStorage
-    this.clearApplicationData();
+    // Clear any other application-specific data from localStorage (but keep auth)
+    // this.clearApplicationData(); // Commented out to keep user logged in
     
-    // Redirect to home page when user gets logged out automatically
-    this.router.navigate(['/']);
+    // Don't redirect - user stays on current page
+    // this.router.navigate(['/']); // Commented out to keep user logged in
     
     // Show server offline notification (commented out for now)
     // Uncomment this line before publishing if you want to show the notification

@@ -59,14 +59,16 @@ export class AuthService {
           this.currentUser.set(user);
           this.isAuthenticated.set(true);
         } else {
-          // console.warn('AuthService: Invalid user data in storage, clearing auth');
-          this.clearAuth();
+          // Invalid user data - but don't clear auth
+          // Try to refresh user data from server instead
+          // console.warn('AuthService: Invalid user data in storage, will refresh from server');
+          // Keep user logged in and let getCurrentUser() refresh the data
         }
       } catch (error) {
+        // Error parsing user data - but don't clear auth
+        // Try to refresh user data from server instead
         // console.error('AuthService: Error parsing user data from storage:', error);
-        this.clearAuth();
-        // Redirect to home page when user data is corrupted and gets cleared
-        this.router.navigate(['/']);
+        // Keep user logged in and let getCurrentUser() refresh the data
       }
     }
   }
@@ -279,19 +281,16 @@ export class AuthService {
 
       // Check if token has expired
       if (payload.exp && payload.exp * 1000 < Date.now()) {
-        // Token expired - attempt refresh if user is authenticated
-        if (this.isAuthenticated()) {
-          // Trigger refresh attempt (will be handled by interceptor)
-          return token; // Return expired token so interceptor can attempt refresh
-        }
-        this.clearAuth();
-        return null;
+        // Token expired - always return token so refresh can be attempted
+        // Don't clear auth - keep user logged in and let refresh handle it
+        return token; // Return expired token so interceptor can attempt refresh
       }
 
       return token;
     } catch (error) {
-      // console.error('AuthService: Invalid token format, clearing auth');
-      this.clearAuth();
+      // Invalid token format - but don't clear auth
+      // Return null but keep user logged in (refresh might fix it)
+      // console.error('AuthService: Invalid token format');
       return null;
     }
   }
@@ -360,8 +359,9 @@ export class AuthService {
         this.refreshTokenObservable = null;
         this.refreshTokenSubject.next(null);
         
-        // If refresh fails, clear auth (token is invalid or refresh endpoint failed)
-        this.clearAuth();
+        // If refresh fails, don't clear auth - keep user logged in
+        // The error will be handled by the caller, but user stays authenticated
+        // This allows retry on next request or inactivity timeout
         return throwError(() => error);
       })
     );

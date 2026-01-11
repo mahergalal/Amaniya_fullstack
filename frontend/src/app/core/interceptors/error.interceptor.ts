@@ -130,40 +130,9 @@ export const errorInterceptor: HttpInterceptorFn = (req, next) => {
               consecutive401Count++;
               last401Time = now;
               
-              // If we have multiple consecutive 401s, clear auth immediately without validation
-              // This handles persistent session expiry issues
-              if (consecutive401Count >= MAX_CONSECUTIVE_401) {
-                // console.warn(`ErrorInterceptor: ${consecutive401Count} consecutive 401s detected - clearing auth immediately`);
-                const isAuthenticated = authService.isAuthenticated();
-                
-                if (isAuthenticated) {
-                  // Clear auth immediately and aggressively clean up
-                  authService.clearAuth();
-                  
-                  // Clear all auth-related localStorage items
-                  const authKeys = ['current_user', 'auth_token', 'last_login_time'];
-                  authKeys.forEach(key => localStorage.removeItem(key));
-                  
-                  // Clear session storage
-                  sessionStorage.clear();
-                  
-                  // Reset counter
-                  consecutive401Count = 0;
-                  
-                  // Only redirect if we're not already on a login/register page
-                  const currentUrl = router.url;
-                  if (!currentUrl.includes('/auth/login') && !currentUrl.includes('/auth/register')) {
-                    router.navigate(['/auth/login'], { 
-                      queryParams: { 
-                        reason: 'session_expired',
-                        returnUrl: currentUrl 
-                      } 
-                    });
-                  }
-                }
-                
-                errorMessage = 'Session expired. Please login again.';
-              } else if (!isProcessing401 && timeSinceLast401 > DEBOUNCE_DELAY) {
+              // Never automatically logout - always attempt token refresh
+              // Even after multiple 401s, keep trying to refresh the token
+              if (!isProcessing401 && timeSinceLast401 > DEBOUNCE_DELAY) {
                 // First 401 or enough time has passed - attempt token refresh
                 isProcessing401 = true;
                 
@@ -187,33 +156,17 @@ export const errorInterceptor: HttpInterceptorFn = (req, next) => {
                       return makeRequest(clonedRequest, 0);
                     }),
                     catchError((refreshError) => {
-                      // Token refresh failed - clear auth and redirect to login
+                      // Token refresh failed - but don't logout user
+                      // Keep user logged in and let them continue (requests may fail, but user stays logged in)
                       isProcessing401 = false;
                       
-                      authService.clearAuth();
-                      
-                      // Clear all auth-related localStorage items
-                      const authKeys = ['current_user', 'auth_token', 'last_login_time'];
-                      authKeys.forEach(key => localStorage.removeItem(key));
-                      
-                      // Clear session storage
-                      sessionStorage.clear();
-                      
-                      // Reset counter
+                      // Reset counter to allow retry on next request
                       consecutive401Count = 0;
                       
-                      // Only redirect if we're not already on a login/register page
-                      const currentUrl = router.url;
-                      if (!currentUrl.includes('/auth/login') && !currentUrl.includes('/auth/register')) {
-                        router.navigate(['/auth/login'], { 
-                          queryParams: { 
-                            reason: 'session_expired',
-                            returnUrl: currentUrl 
-                          } 
-                        });
-                      }
-                      
-                      errorMessage = 'Session expired. Please login again.';
+                      // Don't clear auth - user stays logged in
+                      // Don't redirect - user stays on current page
+                      // Just return the error so the request fails, but user remains authenticated
+                      errorMessage = 'Request failed. Please try again.';
                       return throwError(() => ({ message: errorMessage, error: refreshError }));
                     })
                   );

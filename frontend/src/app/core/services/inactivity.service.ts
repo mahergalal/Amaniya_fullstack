@@ -174,18 +174,11 @@ export class InactivityService {
         this.resetInactivityTimer();
       },
       error: (error) => {
-        // Token refresh failed - user must log in again
-        this.stopMonitoring();
-        
-        // Clear auth data and logout
-        this.authService.logout().subscribe({
-          complete: () => {
-            // Navigate to login with inactivity message
-            this.router.navigate(['/auth/login'], {
-              queryParams: { reason: 'inactivity' }
-            });
-          }
-        });
+        // Token refresh failed - but don't logout user
+        // Keep user logged in and reset timer to try again later
+        // User stays on current page, no interruption
+        this.updateLastActivity();
+        this.resetInactivityTimer();
       }
     });
   }
