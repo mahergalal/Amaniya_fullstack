@@ -43,12 +43,14 @@ class JobApplicationNotification extends Notification implements ShouldQueue
             $this->application->load('worker');
         }
 
+        $frontendUrl = config('app.frontend_url');
+        
         return (new MailMessage)
             ->subject('New Job Application Received')
             ->line('You have received a new job application!')
             ->line("Job: {$this->application->job->title}")
             ->line("Applicant: {$this->application->worker->name}")
-            ->action('View Application', url("/company/jobs/view/{$this->application->job_id}"))
+            ->action('View Application', rtrim($frontendUrl, '/') . "/en/company/jobs/view/{$this->application->job_id}")
             ->line('Thank you for using our application!');
     }
 

@@ -40,12 +40,14 @@ class JobMatchNotification extends Notification implements ShouldQueue
             $this->job->load('company');
         }
 
+        $frontendUrl = config('app.frontend_url');
+        
         return (new MailMessage)
             ->subject('New Job Match Found')
             ->line('A new job that matches your profile has been posted!')
             ->line("Job: {$this->job->title}")
             ->line("Company: " . ($this->job->company->name ?? 'Unknown Company'))
-            ->action('View Job', url("/jobs/{$this->job->id}"))
+            ->action('View Job', rtrim($frontendUrl, '/') . "/en/jobs/{$this->job->id}")
             ->line('Thank you for using our application!');
     }
 
