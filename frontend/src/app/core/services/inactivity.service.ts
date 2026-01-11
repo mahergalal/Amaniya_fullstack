@@ -100,6 +100,7 @@ export class InactivityService {
     const timeSinceLastActivity = now - lastActivity;
     
     if (timeSinceLastActivity >= this.INACTIVITY_TIMEOUT) {
+      // Attempt token refresh instead of immediate logout
       this.logoutDueToInactivity();
     } else {
       // Start monitoring with remaining time
@@ -160,17 +161,30 @@ export class InactivityService {
   }
   
   /**
-   * Logout user due to inactivity
+   * Handle inactivity timeout - attempt token refresh first
    */
   private logoutDueToInactivity(): void {
-    this.stopMonitoring();
-    
-    // Clear auth data
-    this.authService.logout().subscribe({
-      complete: () => {
-        // Navigate to login with inactivity message
-        this.router.navigate(['/auth/login'], {
-          queryParams: { reason: 'inactivity' }
+    // First, attempt to refresh the token instead of logging out immediately
+    // This keeps users logged in even after inactivity periods
+    this.authService.refreshToken().subscribe({
+      next: (newToken) => {
+        // Token refreshed successfully - user stays logged in
+        // Reset inactivity timer to continue monitoring
+        this.updateLastActivity();
+        this.resetInactivityTimer();
+      },
+      error: (error) => {
+        // Token refresh failed - user must log in again
+        this.stopMonitoring();
+        
+        // Clear auth data and logout
+        this.authService.logout().subscribe({
+          complete: () => {
+            // Navigate to login with inactivity message
+            this.router.navigate(['/auth/login'], {
+              queryParams: { reason: 'inactivity' }
+            });
+          }
         });
       }
     });

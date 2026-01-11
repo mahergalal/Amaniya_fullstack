@@ -24,7 +24,7 @@ Disallow: /settings
 Disallow: /api/
 
 # Sitemap location
-Sitemap: https://yourdomin.com/sitemap.xml
+Sitemap: https://amaniyajobs.com/sitemap.xml
 
 # Crawl-delay (optional - adjust as needed)
 Crawl-delay: 1

@@ -22,6 +22,9 @@ return [
     'allowed_origins' => [
         'http://localhost:4200',
         'http://127.0.0.1:4200',
+        'https://amaniyajobs.com',
+        'https://www.amaniyajobs.com',
+        'https://api.amaniyajobs.com',
     ],
 
     'allowed_origins_patterns' => [],
