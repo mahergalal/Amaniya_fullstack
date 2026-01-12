@@ -853,15 +853,19 @@ export class CompanyProductsComponent implements OnInit {
   private handlePaymentCallback(): void {
     this.route.queryParams.subscribe(params => {
       const paymentStatus = params['payment'];
+      const checkoutId = params['checkout_id']; // Extract checkout_id from redirect URL
       
       if (paymentStatus === 'success') {
         // Get stored payment info
         const linkId = sessionStorage.getItem('nomod_payment_link_id');
         const planId = sessionStorage.getItem('nomod_payment_plan_id');
         
-        if (linkId && planId) {
-          // Verify and confirm payment with backend
-          this.confirmNomodPayment(linkId, parseInt(planId, 10));
+        // Use checkout_id from URL if available (preferred), otherwise use stored linkId
+        const paymentId = checkoutId || linkId;
+        
+        if (paymentId && planId) {
+          // Verify and confirm payment with backend using checkout_id
+          this.confirmNomodPayment(paymentId, parseInt(planId, 10));
         } else {
           // Fallback: just reload subscription (payment might have been confirmed via webhook)
           this.loadActiveSubscription();
@@ -873,10 +877,10 @@ export class CompanyProductsComponent implements OnInit {
           });
         }
         
-        // Remove query parameter from URL
+        // Remove query parameters from URL
         this.router.navigate([], {
           relativeTo: this.route,
-          queryParams: { payment: null },
+          queryParams: { payment: null, checkout_id: null },
           queryParamsHandling: 'merge',
         });
       } else if (paymentStatus === 'cancel') {
@@ -891,10 +895,29 @@ export class CompanyProductsComponent implements OnInit {
           life: 5000,
         });
         
-        // Remove query parameter from URL
+        // Remove query parameters from URL
         this.router.navigate([], {
           relativeTo: this.route,
-          queryParams: { payment: null },
+          queryParams: { payment: null, checkout_id: null },
+          queryParamsHandling: 'merge',
+        });
+      } else if (paymentStatus === 'error') {
+        // Payment error
+        const errorMessage = params['message'] || 'Payment verification failed';
+        sessionStorage.removeItem('nomod_payment_link_id');
+        sessionStorage.removeItem('nomod_payment_plan_id');
+        
+        this.messageService.add({
+          severity: 'error',
+          summary: 'Payment Error',
+          detail: decodeURIComponent(errorMessage),
+          life: 7000,
+        });
+        
+        // Remove query parameters from URL
+        this.router.navigate([], {
+          relativeTo: this.route,
+          queryParams: { payment: null, checkout_id: null, message: null },
           queryParamsHandling: 'merge',
         });
       }
@@ -903,13 +926,14 @@ export class CompanyProductsComponent implements OnInit {
 
   /**
    * Confirm Nomod payment and create subscription
+   * Uses checkout_id to retrieve full transaction details from Nomod API
    */
-  private async confirmNomodPayment(linkId: string, planId: number): Promise<void> {
+  private async confirmNomodPayment(checkoutId: string, planId: number): Promise<void> {
     try {
       // For Nomod, we don't have card details, so we pass empty object
-      // The backend will verify payment with Nomod API
+      // The backend will verify payment with Nomod API using Retrieve Checkout endpoint
       const response = await this.subscriptionService.confirmStripePayment(
-        linkId,
+        checkoutId, // This is now the checkout_id from the redirect URL
         planId,
         {
           card_number: '',

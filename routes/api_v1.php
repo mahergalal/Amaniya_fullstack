@@ -421,6 +421,9 @@ Route::prefix('payments/paypal')->name('payments.paypal.')->group(function () {
     Route::get('cancel', [ProfessionalPaymentController::class, 'paypalCancel'])->name('cancel');
 });
 
+// Nomod Callback Route (no auth required)
+Route::get('payments/nomod/callback', [ProfessionalPaymentController::class, 'nomodCallback'])->name('payments.nomod.callback');
+
 // Stripe Webhook Route (no auth required)
 Route::post('stripe/webhook', [ProfessionalPaymentController::class, 'stripeWebhook'])->name('stripe.webhook');
 

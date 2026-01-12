@@ -701,8 +701,14 @@ class CompanySubscriptionController extends Controller
                 ],
                 'title' => "Company Subscription: {$plan->name}",
                 'note' => "Subscription plan for company ID: {$companyId}",
-                'success_url' => $this->getFrontendUrl("/company/products?payment=success"),
-                'failure_url' => $this->getFrontendUrl("/company/products?payment=cancel"),
+                'metadata' => [
+                    'company_id' => $companyId,
+                    'company_subscription_plan_id' => $planId,
+                    'plan_name' => $plan->name,
+                ],
+                // Use backend callback handler to retrieve full payment details before redirecting
+                'success_url' => url('/api/v1/payments/nomod/callback?type=company&plan_id=' . $planId . '&company_id=' . $companyId),
+                'failure_url' => url('/api/v1/payments/nomod/callback?type=company&plan_id=' . $planId . '&company_id=' . $companyId . '&status=cancel'),
                 'allow_tabby' => true,
                 'allow_tamara' => true,
                 'allow_service_fee' => true,
@@ -806,6 +812,7 @@ class CompanySubscriptionController extends Controller
                         'data' => [
                             'payment_id' => $linkId,
                             'payment_intent_id' => $linkId,
+                            'checkout_id' => $linkId, // Include checkout_id for Retrieve Checkout API
                             'reference_id' => $referenceId,
                             'checkout_url' => $paymentUrl,
                             'url' => $paymentUrl, // For compatibility
@@ -1216,76 +1223,102 @@ class CompanySubscriptionController extends Controller
 
             $planId = $request->company_subscription_plan_id;
             $plan = CompanySubscriptionPlan::findOrFail($planId);
-            $linkId = $request->payment_intent_id; // This is actually the link_id for Nomod
+            $checkoutId = $request->payment_intent_id ?? $request->checkout_id; // Could be checkout_id or link_id
             $apiKey = $this->getNomodApiKey();
 
-            // For Nomod, we need to check payments on the link
-            // First, try to get the link to see if there are payments
-            $linkResponse = Http::withHeaders([
+            // According to Nomod documentation, we should use Retrieve Checkout endpoint
+            // Try Retrieve Checkout endpoint first (recommended by Nomod)
+            $checkoutResponse = Http::withHeaders([
                 'X-API-KEY' => $apiKey,
                 'Content-Type' => 'application/json'
-            ])->get("https://api.nomod.com/v1/links/{$linkId}");
+            ])->get("https://api.nomod.com/v1/checkout/{$checkoutId}");
 
-            if (!$linkResponse->successful()) {
-                Log::error('Nomod link verification failed', [
-                    'link_id' => $linkId,
-                    'status' => $linkResponse->status(),
-                    'response' => $linkResponse->body()
-                ]);
-                return response()->json([
-                    'success' => false,
-                    'message' => 'Payment link verification failed'
-                ], 400);
-            }
-
-            $linkData = $linkResponse->json();
-            
-            // Check if link has payments - Nomod might return payments in the link data
-            // Or we need to check payments endpoint with link_id filter
-            $paymentId = null;
+            $checkoutData = null;
             $paymentStatus = 'unknown';
-            
-            // Try to get payments for this link
-            $paymentsResponse = Http::withHeaders([
-                'X-API-KEY' => $apiKey,
-                'Content-Type' => 'application/json'
-            ])->get("https://api.nomod.com/v1/payments", [
-                'link_id' => $linkId,
-                'limit' => 1
-            ]);
+            $paymentId = null;
+            $amount = null;
 
-            if ($paymentsResponse->successful()) {
-                $paymentsData = $paymentsResponse->json();
-                // Nomod might return payments in different formats
-                if (isset($paymentsData['results']) && is_array($paymentsData['results']) && count($paymentsData['results']) > 0) {
-                    $latestPayment = $paymentsData['results'][0];
-                    $paymentId = $latestPayment['id'] ?? null;
-                    $paymentStatus = $latestPayment['status'] ?? $latestPayment['state'] ?? 'unknown';
-                } elseif (isset($paymentsData['data']) && is_array($paymentsData['data']) && count($paymentsData['data']) > 0) {
-                    $latestPayment = $paymentsData['data'][0];
-                    $paymentId = $latestPayment['id'] ?? null;
-                    $paymentStatus = $latestPayment['status'] ?? $latestPayment['state'] ?? 'unknown';
-                }
-            }
+            if ($checkoutResponse->successful()) {
+                // Successfully retrieved checkout details
+                $checkoutData = $checkoutResponse->json();
+                $paymentStatus = $checkoutData['status'] ?? 'unknown';
+                $paymentId = $checkoutData['id'] ?? $checkoutId;
+                $amount = $checkoutData['amount'] ?? null;
+                
+                Log::info('Nomod checkout retrieved for company subscription', [
+                    'checkout_id' => $checkoutId,
+                    'status' => $paymentStatus,
+                    'checkout_data' => $checkoutData
+                ]);
+            } else {
+                // Fallback: Try link endpoint (for older implementations)
+                $linkResponse = Http::withHeaders([
+                    'X-API-KEY' => $apiKey,
+                    'Content-Type' => 'application/json'
+                ])->get("https://api.nomod.com/v1/links/{$checkoutId}");
 
-            // If no payment found, check link status directly
-            if (!$paymentId) {
-                // Check if link itself indicates payment status
-                $linkStatus = $linkData['status'] ?? 'unknown';
-                // For Nomod links, if status is 'paid' or similar, payment was successful
-                if (isset($linkData['amount']) && $linkData['amount'] > 0) {
-                    // Link exists and has amount - assume payment successful if we got here
-                    // In production, you might want to check webhook or payment records
-                    $paymentStatus = 'paid';
-                    $paymentId = $linkId; // Use link ID as payment reference
+                if ($linkResponse->successful()) {
+                    $linkData = $linkResponse->json();
+                    $checkoutData = $linkData;
+                    
+                    // Try to get payments for this link
+                    $paymentsResponse = Http::withHeaders([
+                        'X-API-KEY' => $apiKey,
+                        'Content-Type' => 'application/json'
+                    ])->get("https://api.nomod.com/v1/payments", [
+                        'link_id' => $checkoutId,
+                        'limit' => 1
+                    ]);
+
+                    if ($paymentsResponse->successful()) {
+                        $paymentsData = $paymentsResponse->json();
+                        if (isset($paymentsData['results']) && is_array($paymentsData['results']) && count($paymentsData['results']) > 0) {
+                            $latestPayment = $paymentsData['results'][0];
+                            $paymentId = $latestPayment['id'] ?? null;
+                            $paymentStatus = $latestPayment['status'] ?? $latestPayment['state'] ?? 'unknown';
+                            $amount = $latestPayment['amount'] ?? null;
+                        } elseif (isset($paymentsData['data']) && is_array($paymentsData['data']) && count($paymentsData['data']) > 0) {
+                            $latestPayment = $paymentsData['data'][0];
+                            $paymentId = $latestPayment['id'] ?? null;
+                            $paymentStatus = $latestPayment['status'] ?? $latestPayment['state'] ?? 'unknown';
+                            $amount = $latestPayment['amount'] ?? null;
+                        }
+                    }
+
+                    // If no payment found, check link status directly
+                    if (!$paymentId) {
+                        $linkStatus = $linkData['status'] ?? 'unknown';
+                        if (isset($linkData['amount']) && $linkData['amount'] > 0) {
+                            $paymentStatus = 'paid';
+                            $paymentId = $checkoutId;
+                            $amount = $linkData['amount'];
+                        } else {
+                            Log::error('Nomod payment verification failed - no payment found', [
+                                'checkout_id' => $checkoutId,
+                                'link_data' => $linkData
+                            ]);
+                            return response()->json([
+                                'success' => false,
+                                'message' => 'No payment found for this checkout/link'
+                            ], 400);
+                        }
+                    }
                 } else {
+                    Log::error('Nomod checkout/link verification failed', [
+                        'checkout_id' => $checkoutId,
+                        'checkout_status' => $checkoutResponse->status(),
+                        'checkout_response' => $checkoutResponse->body(),
+                        'link_status' => $linkResponse->status() ?? 'N/A',
+                        'link_response' => $linkResponse->body() ?? 'N/A'
+                    ]);
                     return response()->json([
                         'success' => false,
-                        'message' => 'No payment found for this link'
+                        'message' => 'Payment verification failed. Please check the checkout ID.'
                     ], 400);
                 }
             }
 
+            // Validate payment status
             if ($paymentStatus !== 'succeeded' && $paymentStatus !== 'paid' && $paymentStatus !== 'completed') {
                 return response()->json([
                     'success' => false,
@@ -1295,24 +1328,29 @@ class CompanySubscriptionController extends Controller
 
             DB::beginTransaction();
             try {
-                // Get amount from payment data or link data or plan
-                $amount = null;
-                if ($paymentId && $paymentId !== $linkId) {
-                    // Try to get payment details
-                    $paymentDetailResponse = Http::withHeaders([
-                        'X-API-KEY' => $apiKey,
-                        'Content-Type' => 'application/json'
-                    ])->get("https://api.nomod.com/v1/payments/{$paymentId}");
-                    
-                    if ($paymentDetailResponse->successful()) {
-                        $paymentDetailData = $paymentDetailResponse->json();
-                        $amount = $paymentDetailData['amount'] ?? null;
-                    }
-                }
-                
-                // Fallback to link amount or plan price
+                // Get amount from checkout data, payment data, or plan
                 if (!$amount) {
-                    $amount = $linkData['amount'] ?? $plan->price;
+                    if ($checkoutData) {
+                        $amount = $checkoutData['amount'] ?? null;
+                    }
+                    
+                    // Fallback: try to get payment details if we have a payment ID
+                    if (!$amount && $paymentId && $paymentId !== $checkoutId) {
+                        $paymentDetailResponse = Http::withHeaders([
+                            'X-API-KEY' => $apiKey,
+                            'Content-Type' => 'application/json'
+                        ])->get("https://api.nomod.com/v1/payments/{$paymentId}");
+                        
+                        if ($paymentDetailResponse->successful()) {
+                            $paymentDetailData = $paymentDetailResponse->json();
+                            $amount = $paymentDetailData['amount'] ?? null;
+                        }
+                    }
+                    
+                    // Final fallback to plan price
+                    if (!$amount) {
+                        $amount = $plan->price;
+                    }
                 }
                 
                 // Convert amount to float if it's a string
@@ -1331,7 +1369,7 @@ class CompanySubscriptionController extends Controller
                         'status' => 'active',
                         'amount_paid' => $amount,
                         'payment_method' => 'nomod',
-                        'transaction_id' => $paymentId ?? $linkId, // Use payment ID or link ID as transaction reference
+                        'transaction_id' => $paymentId ?? $checkoutId, // Use payment ID or checkout ID as transaction reference
                     ]
                 );
 
