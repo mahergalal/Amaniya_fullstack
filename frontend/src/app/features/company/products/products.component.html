@@ -19,7 +19,10 @@
             <i class="pi pi-star-fill"></i>
             <span>{{ 'company_products.hero_badge' | translate }}</span>
           </div>
-          <h1 class="hero-title">{{ 'company_products.hero_title_1' | translate }} <span class="gradient-text">{{ 'company_products.hero_title_2' | translate }}</span></h1>
+          <h1 class="hero-title">
+            {{ 'company_products.hero_title_1' | translate }}
+            <span class="gradient-text">{{ 'company_products.hero_title_2' | translate }}</span>
+          </h1>
           <p class="hero-subtitle">
             {{ 'company_products.hero_subtitle' | translate }}
           </p>
@@ -102,14 +105,32 @@
             }
           </div>
 
-          @if (isPlanActive(plan)) {
+          <!-- Show subscription info on all cards if there's an active subscription -->
+          @if (hasActiveSubscription()) {
+          <div
+            class="subscription-info mb-4 p-4 bg-blue-50 dark:bg-blue-900/20 rounded-lg border border-blue-200 dark:border-blue-800"
+          >
+            <div class="text-sm font-semibold text-blue-900 dark:text-blue-100 mb-2">
+              <i class="pi pi-check-circle mr-2"></i>
+              You are currently subscribed
+            </div>
+            <div class="text-xs text-blue-700 dark:text-blue-300 space-y-1">
+              <div><strong>Plan:</strong> {{ getActiveSubscriptionPlanName() }}</div>
+              <div><strong>Expires:</strong> {{ getActiveSubscriptionExpiryDate() }}</div>
+              <div><strong>Days remaining:</strong> {{ getActiveSubscriptionRemainingDays() }}</div>
+            </div>
+          </div>
+          } @if (isPlanActive(plan)) {
           <button class="pricing-btn pricing-btn-active" disabled>
             <i class="pi pi-check-circle"></i>
             <span>{{ 'company_products.pricing_selected' | translate }}</span>
           </button>
           <div class="remaining-days">
             <i class="pi pi-clock"></i>
-            <span>{{ getRemainingDays(plan) }} {{ 'company_products.pricing_days_remaining' | translate }}</span>
+            <span
+              >{{ getRemainingDays(plan) }}
+              {{ 'company_products.pricing_days_remaining' | translate }}</span
+            >
           </div>
           } @else if (hasPendingRequest(plan)) {
           <button class="pricing-btn pricing-btn-pending" disabled>
@@ -121,17 +142,21 @@
             <span>{{ 'company_products.pricing_pending_info' | translate }}</span>
           </div>
           } @else {
-          <button 
-            class="pricing-btn" 
+          <button
+            class="pricing-btn"
+            [class.pricing-btn-disabled]="hasActiveSubscription() && !isPlanActive(plan)"
             (click)="selectPlan(plan)"
-            [disabled]="isCreatingSubscription()"
+            [disabled]="isCreatingSubscription() || hasActiveSubscription()"
           >
             @if (isCreatingSubscription()) {
-              <i class="pi pi-spin pi-spinner"></i>
-              <span>{{ 'company_products.pricing_processing' | translate }}</span>
+            <i class="pi pi-spin pi-spinner"></i>
+            <span>{{ 'company_products.pricing_processing' | translate }}</span>
+            } @else if (hasActiveSubscription() && !isPlanActive(plan)) {
+            <i class="pi pi-lock"></i>
+            <span>{{ 'company_products.pricing_already_subscribed' | translate }}</span>
             } @else {
-              <i class="pi pi-shopping-cart"></i>
-              <span>{{ 'company_products.pricing_select_plan' | translate }}</span>
+            <i class="pi pi-shopping-cart"></i>
+            <span>{{ 'company_products.pricing_select_plan' | translate }}</span>
             }
           </button>
           }
@@ -142,7 +167,9 @@
       <!-- No Plans Available -->
       <div class="text-center py-12">
         <i class="pi pi-inbox text-6xl text-gray-300 mb-4"></i>
-        <h3 class="text-2xl font-bold text-gray-700 mb-2">{{ 'company_products.pricing_no_plans_title' | translate }}</h3>
+        <h3 class="text-2xl font-bold text-gray-700 mb-2">
+          {{ 'company_products.pricing_no_plans_title' | translate }}
+        </h3>
         <p class="text-gray-500">
           {{ 'company_products.pricing_no_plans_desc' | translate }}
         </p>
@@ -221,7 +248,10 @@
             <i class="pi pi-shopping-cart"></i>
             <span>{{ 'company_products.cta_view_pricing' | translate }}</span>
           </a>
-          <a [routerLink]="languageService.getRouteWithLanguage('/employer-home')" class="cta-secondary large">
+          <a
+            [routerLink]="languageService.getRouteWithLanguage('/employer-home')"
+            class="cta-secondary large"
+          >
             <i class="pi pi-home"></i>
             <span>{{ 'company_products.cta_back_home' | translate }}</span>
           </a>
@@ -386,7 +416,10 @@
         </div>
         <div class="selected-plan-details">
           <div class="plan-name">{{ selectedPlanForRequest()!.name }}</div>
-          <div class="plan-price">{{ selectedPlanForRequest()!.formatted_price }}</div>
+          <div class="plan-price">
+            <span class="currency">AED</span>
+            <span class="amount">{{ selectedPlanForRequest()!.price }}</span>
+          </div>
         </div>
         @if (selectedPlanForRequest()!.description) {
         <p class="plan-description">
@@ -440,7 +473,9 @@
         <i class="pi pi-credit-card"></i>
       </div>
       <div class="dialog-header-text">
-        <h3 class="dialog-title">{{ 'company_products.payment_method_dialog_title' | translate }}</h3>
+        <h3 class="dialog-title">
+          {{ 'company_products.payment_method_dialog_title' | translate }}
+        </h3>
         <p class="dialog-subtitle">{{ selectedPlanForPayment()?.name || 'Plan' }}</p>
       </div>
     </div>
@@ -450,21 +485,31 @@
     <div class="request-dialog-content">
       <div class="space-y-3">
         @for (method of paymentMethods(); track method.id) {
+        <div
+          class="payment-method-card-modern group flex items-center gap-4 p-5 bg-white dark:bg-aman-surface-dark border-2 border-aman-border dark:border-aman-border-dark rounded-xl cursor-pointer hover:shadow-lg hover:border-aman-primary dark:hover:border-aman-accent transition-all duration-300"
+          (click)="selectPaymentMethod(method)"
+        >
           <div
-            class="payment-method-card-modern group flex items-center gap-4 p-5 bg-white dark:bg-aman-surface-dark border-2 border-aman-border dark:border-aman-border-dark rounded-xl cursor-pointer hover:shadow-lg hover:border-aman-primary dark:hover:border-aman-accent transition-all duration-300"
-            (click)="selectPaymentMethod(method)"
+            class="method-icon-modern w-14 h-14 bg-aman-primary/10 dark:bg-aman-accent/20 rounded-xl flex items-center justify-center flex-shrink-0 group-hover:bg-aman-primary/20 dark:group-hover:bg-aman-accent/30 transition-colors"
           >
-            <div class="method-icon-modern w-14 h-14 bg-aman-primary/10 dark:bg-aman-accent/20 rounded-xl flex items-center justify-center flex-shrink-0 group-hover:bg-aman-primary/20 dark:group-hover:bg-aman-accent/30 transition-colors">
-              <i [class]="method.icon + ' text-aman-primary dark:text-aman-accent text-2xl'"></i>
-            </div>
-            <div class="method-info-modern flex-1 min-w-0">
-              <h4 class="text-base font-semibold text-aman-text-primary dark:text-aman-text-primary-dark mb-1">{{ method.name }}</h4>
-              <p class="text-sm text-aman-text-secondary dark:text-aman-text-secondary-dark">{{ method.description }}</p>
-            </div>
-            <div class="method-arrow-modern text-aman-text-secondary dark:text-aman-text-secondary-dark group-hover:text-aman-primary dark:group-hover:text-aman-accent transition-colors flex-shrink-0">
-              <i class="pi pi-chevron-right text-xl"></i>
-            </div>
+            <i [class]="method.icon + ' text-aman-primary dark:text-aman-accent text-2xl'"></i>
           </div>
+          <div class="method-info-modern flex-1 min-w-0">
+            <h4
+              class="text-base font-semibold text-aman-text-primary dark:text-aman-text-primary-dark mb-1"
+            >
+              {{ method.name }}
+            </h4>
+            <p class="text-sm text-aman-text-secondary dark:text-aman-text-secondary-dark">
+              {{ method.description }}
+            </p>
+          </div>
+          <div
+            class="method-arrow-modern text-aman-text-secondary dark:text-aman-text-secondary-dark group-hover:text-aman-primary dark:group-hover:text-aman-accent transition-colors flex-shrink-0"
+          >
+            <i class="pi pi-chevron-right text-xl"></i>
+          </div>
+        </div>
         }
       </div>
     </div>
@@ -489,7 +534,10 @@
       </div>
       <div class="dialog-header-text">
         <h3 class="dialog-title">{{ 'company_products.payment_form_dialog_title' | translate }}</h3>
-        <p class="dialog-subtitle">{{ selectedPlanForPayment()?.name || 'Plan' }} - {{ selectedPlanForPayment()?.formatted_price || '' }}</p>
+        <p class="dialog-subtitle">
+          {{ selectedPlanForPayment()?.name || 'Plan' }} -
+          {{ selectedPlanForPayment()?.formatted_price || '' }}
+        </p>
       </div>
     </div>
   </ng-template>
@@ -500,119 +548,124 @@
         <i class="pi pi-info-circle"></i>
         <p>
           @if (selectedPaymentMethod()?.id === 'stripe') {
-            {{ 'company_products.payment_form_stripe_intro' | translate }}
+          {{ 'company_products.payment_form_stripe_intro' | translate }}
           } @else {
-            {{ 'company_products.payment_form_paypal_intro' | translate }}
+          {{ 'company_products.payment_form_paypal_intro' | translate }}
           }
         </p>
       </div>
 
       @if (selectedPaymentMethod()?.id === 'stripe') {
-        <!-- Loading state while creating payment intent/link -->
-        @if (isCreatingSubscription() && !stripeClientSecret() && !nomodCheckoutUrl()) {
-          <div class="text-center py-8">
-            <i class="pi pi-spin pi-spinner text-4xl text-aman-primary mb-4"></i>
-            <p class="text-slate-600 dark:text-slate-400">{{ 'company_products.payment_form_initializing' | translate }}</p>
-          </div>
-        } @else if (nomodCheckoutUrl()) {
-          <!-- Nomod redirect message -->
-          <div class="text-center py-8">
-            <i class="pi pi-spin pi-spinner text-4xl text-aman-primary mb-4"></i>
-            <p class="text-slate-600 dark:text-slate-400">{{ 'company_products.payment_form_redirecting' | translate }}</p>
-            <p class="text-sm text-slate-500 dark:text-slate-500 mt-2">{{ 'company_products.payment_form_redirecting_note' | translate }}</p>
-          </div>
-        } @else {
-          <!-- Credit Card Form -->
-          <div class="dialog-form-group">
-            <label for="cardNumber" class="dialog-label">
-              <i class="pi pi-credit-card"></i>
-              <span>{{ 'company_products.payment_form_card_number' | translate }}</span>
-              <span class="required">*</span>
-            </label>
-            <input
-              pInputText
-              id="cardNumber"
-              formControlName="cardNumber"
-              [placeholder]="'company_products.payment_form_card_number_placeholder' | translate"
-              maxlength="16"
-              type="text"
-              inputmode="numeric"
-              pattern="[0-9]*"
-              class="dialog-input"
-            />
-          </div>
-
-          <div class="grid grid-cols-2 gap-4">
-            <div class="dialog-form-group">
-              <label for="expiryDate" class="dialog-label">
-                <i class="pi pi-calendar"></i>
-                <span>{{ 'company_products.payment_form_expiry_date' | translate }}</span>
-                <span class="required">*</span>
-              </label>
-              <input
-                pInputText
-                id="expiryDate"
-                formControlName="expiryDate"
-                [placeholder]="'company_products.payment_form_expiry_placeholder' | translate"
-                maxlength="5"
-                type="text"
-                inputmode="numeric"
-                pattern="[0-9/]*"
-                class="dialog-input"
-              />
-            </div>
-            <div class="dialog-form-group">
-              <label for="cvv" class="dialog-label">
-                <i class="pi pi-lock"></i>
-                <span>{{ 'company_products.payment_form_cvv' | translate }}</span>
-                <span class="required">*</span>
-              </label>
-              <input
-                pInputText
-                id="cvv"
-                formControlName="cvv"
-                type="password"
-                [placeholder]="'company_products.payment_form_cvv_placeholder' | translate"
-                maxlength="4"
-                inputmode="numeric"
-                pattern="[0-9]*"
-                class="dialog-input"
-              />
-            </div>
-          </div>
-
-          <div class="dialog-form-group">
-            <label for="cardholderName" class="dialog-label">
-              <i class="pi pi-user"></i>
-              <span>{{ 'company_products.payment_form_cardholder_name' | translate }}</span>
-              <span class="required">*</span>
-            </label>
-            <input
-              pInputText
-              id="cardholderName"
-              formControlName="cardholderName"
-              [placeholder]="'company_products.payment_form_cardholder_placeholder' | translate"
-              class="dialog-input"
-            />
-          </div>
-        }
+      <!-- Loading state while creating payment intent/link -->
+      @if (isCreatingSubscription() && !stripeClientSecret() && !nomodCheckoutUrl()) {
+      <div class="text-center py-8">
+        <i class="pi pi-spin pi-spinner text-4xl text-aman-primary mb-4"></i>
+        <p class="text-slate-600 dark:text-slate-400">
+          {{ 'company_products.payment_form_initializing' | translate }}
+        </p>
+      </div>
+      } @else if (nomodCheckoutUrl()) {
+      <!-- Nomod redirect message -->
+      <div class="text-center py-8">
+        <i class="pi pi-spin pi-spinner text-4xl text-aman-primary mb-4"></i>
+        <p class="text-slate-600 dark:text-slate-400">
+          {{ 'company_products.payment_form_redirecting' | translate }}
+        </p>
+        <p class="text-sm text-slate-500 dark:text-slate-500 mt-2">
+          {{ 'company_products.payment_form_redirecting_note' | translate }}
+        </p>
+      </div>
       } @else {
-        <!-- PayPal Form -->
+      <!-- Credit Card Form -->
+      <div class="dialog-form-group">
+        <label for="cardNumber" class="dialog-label">
+          <i class="pi pi-credit-card"></i>
+          <span>{{ 'company_products.payment_form_card_number' | translate }}</span>
+          <span class="required">*</span>
+        </label>
+        <input
+          pInputText
+          id="cardNumber"
+          formControlName="cardNumber"
+          [placeholder]="'company_products.payment_form_card_number_placeholder' | translate"
+          maxlength="16"
+          type="text"
+          inputmode="numeric"
+          pattern="[0-9]*"
+          class="dialog-input"
+        />
+      </div>
+
+      <div class="grid grid-cols-2 gap-4">
         <div class="dialog-form-group">
-          <label for="email" class="dialog-label">
-            <i class="pi pi-envelope"></i>
-            <span>{{ 'company_products.payment_form_paypal_email' | translate }}</span>
+          <label for="expiryDate" class="dialog-label">
+            <i class="pi pi-calendar"></i>
+            <span>{{ 'company_products.payment_form_expiry_date' | translate }}</span>
             <span class="required">*</span>
           </label>
           <input
             pInputText
-            id="email"
-            type="email"
-            formControlName="email"
-            [placeholder]="'company_products.payment_form_paypal_placeholder' | translate"
+            id="expiryDate"
+            formControlName="expiryDate"
+            [placeholder]="'company_products.payment_form_expiry_placeholder' | translate"
+            maxlength="5"
+            type="text"
+            inputmode="numeric"
+            pattern="[0-9/]*"
             class="dialog-input"
           />
         </div>
+        <div class="dialog-form-group">
+          <label for="cvv" class="dialog-label">
+            <i class="pi pi-lock"></i>
+            <span>{{ 'company_products.payment_form_cvv' | translate }}</span>
+            <span class="required">*</span>
+          </label>
+          <input
+            pInputText
+            id="cvv"
+            formControlName="cvv"
+            type="password"
+            [placeholder]="'company_products.payment_form_cvv_placeholder' | translate"
+            maxlength="4"
+            inputmode="numeric"
+            pattern="[0-9]*"
+            class="dialog-input"
+          />
+        </div>
+      </div>
+
+      <div class="dialog-form-group">
+        <label for="cardholderName" class="dialog-label">
+          <i class="pi pi-user"></i>
+          <span>{{ 'company_products.payment_form_cardholder_name' | translate }}</span>
+          <span class="required">*</span>
+        </label>
+        <input
+          pInputText
+          id="cardholderName"
+          formControlName="cardholderName"
+          [placeholder]="'company_products.payment_form_cardholder_placeholder' | translate"
+          class="dialog-input"
+        />
+      </div>
+      } } @else {
+      <!-- PayPal Form -->
+      <div class="dialog-form-group">
+        <label for="email" class="dialog-label">
+          <i class="pi pi-envelope"></i>
+          <span>{{ 'company_products.payment_form_paypal_email' | translate }}</span>
+          <span class="required">*</span>
+        </label>
+        <input
+          pInputText
+          id="email"
+          type="email"
+          formControlName="email"
+          [placeholder]="'company_products.payment_form_paypal_placeholder' | translate"
+          class="dialog-input"
+        />
+      </div>
       }
     </div>
   </form>
@@ -629,14 +682,19 @@
       ></button>
       <button
         type="button"
-        [disabled]="paymentForm.invalid || isCreatingSubscription() || (selectedPaymentMethod()?.id === 'stripe' && !stripeClientSecret())"
+        [disabled]="
+          paymentForm.invalid ||
+          isCreatingSubscription() ||
+          (selectedPaymentMethod()?.id === 'stripe' && !stripeClientSecret())
+        "
         class="dialog-btn-submit"
-        (click)="processPayment()">
+        (click)="processPayment()"
+      >
         @if (isCreatingSubscription()) {
-          <i class="pi pi-spin pi-spinner mr-2"></i>
-          {{ 'company_products.payment_form_processing' | translate }}
+        <i class="pi pi-spin pi-spinner mr-2"></i>
+        {{ 'company_products.payment_form_processing' | translate }}
         } @else {
-          {{ 'company_products.payment_form_complete' | translate }}
+        {{ 'company_products.payment_form_complete' | translate }}
         }
       </button>
     </div>

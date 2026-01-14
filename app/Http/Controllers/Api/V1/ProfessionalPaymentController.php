@@ -183,9 +183,9 @@ class ProfessionalPaymentController extends Controller
                     ]
                 ],
                 'discount' => '0.00',
-                'success_url' => url('/api/v1/payments/nomod/callback?type=worker&plan_id=' . $subscriptionPlan->id),
-                'failure_url' => url('/api/v1/payments/nomod/callback?type=worker&plan_id=' . $subscriptionPlan->id . '&status=cancel'),
-                'cancelled_url' => url('/api/v1/payments/nomod/callback?type=worker&plan_id=' . $subscriptionPlan->id . '&status=cancel'),
+                'success_url' => url('/api/v1/payments/nomod/callback?type=worker&plan_id=' . $subscriptionPlan->id . '&user_id=' . $userId),
+                'failure_url' => url('/api/v1/payments/nomod/callback?type=worker&plan_id=' . $subscriptionPlan->id . '&user_id=' . $userId . '&status=cancel'),
+                'cancelled_url' => url('/api/v1/payments/nomod/callback?type=worker&plan_id=' . $subscriptionPlan->id . '&user_id=' . $userId . '&status=cancel'),
                 'metadata' => [
                     'user_id' => (string) $userId,
                     'subscription_plan_id' => (string) $subscriptionPlan->id,
@@ -198,6 +198,35 @@ class ProfessionalPaymentController extends Controller
                 
                 // Extract checkout_id (could be 'id', 'checkout_id', or 'payment_id' depending on Nomod API response)
                 $checkoutId = $data['id'] ?? $data['checkout_id'] ?? $data['payment_id'] ?? null;
+                
+                // Store checkout_id in session and database for callback retrieval
+                if ($checkoutId) {
+                    // Store in session
+                    session([
+                        'nomod_checkout_id_' . $userId . '_' . $subscriptionPlan->id => $checkoutId,
+                        'nomod_checkout_created_at_' . $userId . '_' . $subscriptionPlan->id => now()->toDateTimeString()
+                    ]);
+                    
+                    // Store in database as fallback
+                    try {
+                        DB::table('nomod_payment_links')->updateOrInsert(
+                            ['link_id' => $checkoutId],
+                            [
+                                'user_id' => $userId,
+                                'subscription_plan_id' => $subscriptionPlan->id,
+                                'reference_id' => 'subscription_' . $userId . '_' . $subscriptionPlan->id . '_' . time(),
+                                'status' => 'created',
+                                'created_at' => now(),
+                                'updated_at' => now(),
+                            ]
+                        );
+                    } catch (\Exception $e) {
+                        Log::warning('Could not store checkout_id in database', [
+                            'error' => $e->getMessage(),
+                            'checkout_id' => $checkoutId
+                        ]);
+                    }
+                }
                 
                 return response()->json([
                     'success' => true,
@@ -374,12 +403,14 @@ class ProfessionalPaymentController extends Controller
     public function nomodCallback(Request $request)
     {
         try {
-            // Get ID from query parameters - could be checkout_id, link_id, id, or checkout
+            // Get ID from query parameters - Nomod might use different parameter names
             $checkoutId = $request->query('checkout_id') 
                 ?? $request->query('link_id') 
                 ?? $request->query('id') 
                 ?? $request->query('checkout')
-                ?? $request->query('link');
+                ?? $request->query('link')
+                ?? $request->query('checkout_id')
+                ?? $request->query('session_id');
             
             // Also check for link ID in the URL path if callback comes from link payment
             if (!$checkoutId && $request->has('l')) {
@@ -388,29 +419,153 @@ class ProfessionalPaymentController extends Controller
             
             // Check if this is a company subscription (from query params) - needed before redirect
             $isCompanySubscription = $request->query('type') === 'company';
+            $companyId = $request->query('company_id');
+            $planId = $request->query('plan_id');
             $frontendUrl = env('FRONTEND_URL', 'http://localhost:4200');
             
-            // If status is cancel in query params and no checkout_id, redirect immediately
-            if (!$checkoutId && $request->query('status') === 'cancel') {
-                Log::info('Nomod payment cancelled (no checkout_id provided)', [
-                    'query_params' => $request->all()
-                ]);
-                if ($isCompanySubscription) {
-                    return redirect($frontendUrl . '/en/company/products?payment=cancel');
-                } else {
-                    return redirect($frontendUrl . '/en/worker/subscription?payment=cancel');
-                }
-            }
-            
+            // If no checkout_id, try to retrieve it from session (stored when creating payment)
             if (!$checkoutId) {
-                Log::error('Nomod callback missing checkout/link ID', [
-                    'query_params' => $request->all(),
-                    'full_url' => $request->fullUrl()
-                ]);
-                if ($isCompanySubscription) {
-                    return redirect($frontendUrl . '/en/company/products?payment=error&message=' . urlencode('Missing checkout information'));
-                } else {
-                    return redirect($frontendUrl . '/en/worker/subscription?payment=error&message=' . urlencode('Missing checkout information'));
+                if ($isCompanySubscription && $companyId && $planId) {
+                    // Try to get link_id from session first
+                    $sessionKey = 'nomod_link_id_' . $companyId . '_' . $planId;
+                    $checkoutId = session($sessionKey);
+                    
+                    if ($checkoutId) {
+                        Log::info('Retrieved Nomod link_id from session', [
+                            'link_id' => $checkoutId,
+                            'company_id' => $companyId,
+                            'plan_id' => $planId
+                        ]);
+                    } else {
+                        // Fallback: Try to get from database
+                        try {
+                            $linkRecord = DB::table('nomod_payment_links')
+                                ->where('company_id', $companyId)
+                                ->where('plan_id', $planId)
+                                ->orderBy('created_at', 'desc')
+                                ->first();
+                            
+                            if ($linkRecord && $linkRecord->link_id) {
+                                $checkoutId = $linkRecord->link_id;
+                                Log::info('Retrieved Nomod link_id from database', [
+                                    'link_id' => $checkoutId,
+                                    'company_id' => $companyId,
+                                    'plan_id' => $planId
+                                ]);
+                            }
+                        } catch (\Exception $e) {
+                            Log::warning('Could not retrieve link_id from database', [
+                                'error' => $e->getMessage()
+                            ]);
+                        }
+                    }
+                    
+                    if (!$checkoutId) {
+                        // Last resort: Try to get from user_id and plan_id (for worker subscriptions)
+                        $userId = $request->query('user_id');
+                        $subscriptionPlanId = $request->query('plan_id');
+                        
+                        if ($userId && $subscriptionPlanId) {
+                            try {
+                                $linkRecord = DB::table('nomod_payment_links')
+                                    ->where('user_id', $userId)
+                                    ->where('subscription_plan_id', $subscriptionPlanId)
+                                    ->orderBy('created_at', 'desc')
+                                    ->first();
+                                
+                                if ($linkRecord && $linkRecord->link_id) {
+                                    $checkoutId = $linkRecord->link_id;
+                                    Log::info('Retrieved Nomod checkout_id from database (worker subscription)', [
+                                        'checkout_id' => $checkoutId,
+                                        'user_id' => $userId,
+                                        'plan_id' => $subscriptionPlanId
+                                    ]);
+                                }
+                            } catch (\Exception $e) {
+                                Log::warning('Could not retrieve checkout_id from database', [
+                                    'error' => $e->getMessage()
+                                ]);
+                            }
+                        }
+                    }
+                    
+                    if (!$checkoutId) {
+                        Log::warning('Nomod link_id not found in session, trying to find by querying payments', [
+                            'company_id' => $companyId,
+                            'plan_id' => $planId,
+                            'query_params' => $request->all()
+                        ]);
+                        
+                        // Try to find the link by querying recent payments for this company
+                        // This is a fallback if session doesn't work
+                        $apiKey = $this->getNomodApiKey();
+                        try {
+                            // Query payments API to find recent payment for this company
+                            $paymentsResponse = Http::withHeaders([
+                                'X-API-KEY' => $apiKey,
+                                'Content-Type' => 'application/json'
+                            ])->get("https://api.nomod.com/v1/payments", [
+                                'limit' => 10
+                            ]);
+                            
+                            if ($paymentsResponse->successful()) {
+                                $paymentsData = $paymentsResponse->json();
+                                $payments = $paymentsData['results'] ?? $paymentsData['data'] ?? [];
+                                
+                                // Look for a payment with matching metadata
+                                foreach ($payments as $payment) {
+                                    $paymentMetadata = $payment['metadata'] ?? [];
+                                    if (isset($paymentMetadata['company_id']) && 
+                                        (string)$paymentMetadata['company_id'] === (string)$companyId &&
+                                        isset($paymentMetadata['company_subscription_plan_id']) &&
+                                        (string)$paymentMetadata['company_subscription_plan_id'] === (string)$planId) {
+                                        // Found matching payment, get the link_id
+                                        $checkoutId = $payment['link_id'] ?? $payment['checkout_id'] ?? null;
+                                        if ($checkoutId) {
+                                            Log::info('Found Nomod link_id from payments API', [
+                                                'link_id' => $checkoutId,
+                                                'payment_id' => $payment['id'] ?? null
+                                            ]);
+                                            break;
+                                        }
+                                    }
+                                }
+                            }
+                        } catch (\Exception $e) {
+                            Log::error('Failed to query payments API for link_id', [
+                                'error' => $e->getMessage()
+                            ]);
+                        }
+                    }
+                }
+                
+                // If still no checkout_id and status is cancel, redirect immediately
+                if (!$checkoutId && $request->query('status') === 'cancel') {
+                    Log::info('Nomod payment cancelled (no checkout_id found)', [
+                        'query_params' => $request->all()
+                    ]);
+                    if ($isCompanySubscription) {
+                        return redirect($frontendUrl . '/en/company/products?payment=cancel');
+                    } else {
+                        return redirect($frontendUrl . '/en/worker/subscription?payment=cancel');
+                    }
+                }
+                
+                // If still no checkout_id, log error and redirect
+                if (!$checkoutId) {
+                    Log::error('Nomod callback: Unable to find checkout/link ID', [
+                        'query_params' => $request->all(),
+                        'full_url' => $request->fullUrl(),
+                        'is_company' => $isCompanySubscription,
+                        'company_id' => $companyId,
+                        'plan_id' => $planId
+                    ]);
+                    
+                    if ($isCompanySubscription) {
+                        return redirect($frontendUrl . '/en/company/products?payment=error&message=' . urlencode('Unable to verify payment. Please contact support with your payment reference.'));
+                    } else {
+                        return redirect($frontendUrl . '/en/worker/subscription?payment=error&message=' . urlencode('Unable to verify payment. Please contact support with your payment reference.'));
+                    }
                 }
             }
 
@@ -540,13 +695,30 @@ class ProfessionalPaymentController extends Controller
 
             // Extract metadata if available (according to Nomod API, metadata is in checkout response)
             $metadata = $checkoutData['metadata'] ?? [];
-            $userId = $metadata['user_id'] ?? null;
-            $subscriptionPlanId = $metadata['subscription_plan_id'] ?? null;
             
             // Check if this is a company subscription (from query params)
             $isCompanySubscription = $request->query('type') === 'company';
-            $companyPlanId = $request->query('plan_id') ?? $metadata['company_subscription_plan_id'] ?? null;
-            $companyId = $request->query('company_id') ?? $metadata['company_id'] ?? null;
+            
+            // Get IDs from query params first (more reliable), then fallback to metadata
+            // Note: Metadata values are strings, so convert to integers if needed
+            $userId = $request->query('user_id') ?? ($metadata['user_id'] ?? null);
+            $subscriptionPlanId = $request->query('plan_id') ?? ($metadata['subscription_plan_id'] ?? null);
+            $companyPlanId = $request->query('plan_id') ?? ($metadata['company_subscription_plan_id'] ?? null);
+            $companyId = $request->query('company_id') ?? ($metadata['company_id'] ?? null);
+            
+            // Convert string IDs to integers if they're strings
+            if ($userId && is_string($userId)) {
+                $userId = (int) $userId;
+            }
+            if ($subscriptionPlanId && is_string($subscriptionPlanId)) {
+                $subscriptionPlanId = (int) $subscriptionPlanId;
+            }
+            if ($companyPlanId && is_string($companyPlanId)) {
+                $companyPlanId = (int) $companyPlanId;
+            }
+            if ($companyId && is_string($companyId)) {
+                $companyId = (int) $companyId;
+            }
             
             // Log the retrieved data for debugging
             Log::info('Nomod callback processing', [
@@ -557,14 +729,38 @@ class ProfessionalPaymentController extends Controller
                 'company_plan_id' => $companyPlanId,
                 'user_id' => $userId,
                 'subscription_plan_id' => $subscriptionPlanId,
-                'metadata' => $metadata
+                'metadata' => $metadata,
+                'query_params' => $request->all(),
+                'charges_count' => isset($checkoutData['charges']) ? count($checkoutData['charges']) : 0
             ]);
             
             $frontendUrl = env('FRONTEND_URL', 'http://localhost:4200');
             
             // Check payment status - According to Nomod API: status can be 'paid', 'created', 'cancelled', 'expired'
-            // Only 'paid' indicates successful payment
-            if ($status === 'paid') {
+            // Also check charges array for payment confirmation
+            $hasPaidCharge = false;
+            if (isset($checkoutData['charges']) && is_array($checkoutData['charges'])) {
+                foreach ($checkoutData['charges'] as $charge) {
+                    $chargeStatus = $charge['status'] ?? '';
+                    if ($chargeStatus === 'paid' || $chargeStatus === 'authorised') {
+                        $hasPaidCharge = true;
+                        break;
+                    }
+                }
+            }
+            
+            // Payment is successful if: checkout status is 'paid' OR there's a paid/authorised charge
+            $isPaymentSuccessful = ($status === 'paid') || $hasPaidCharge;
+            
+            Log::info('Nomod payment status check', [
+                'checkout_id' => $checkoutId,
+                'checkout_status' => $status,
+                'has_paid_charge' => $hasPaidCharge,
+                'is_payment_successful' => $isPaymentSuccessful,
+                'charges' => $checkoutData['charges'] ?? []
+            ]);
+            
+            if ($isPaymentSuccessful) {
                 // Payment successful - create subscription if not already created
                 if ($isCompanySubscription && $companyPlanId && $companyId) {
                     // Handle company subscription
@@ -634,18 +830,46 @@ class ProfessionalPaymentController extends Controller
                                 'transaction_id' => $paymentId ?? $checkoutId,
                             ]);
 
-                            Log::info("Nomod payment confirmed via callback for user {$userId}, subscription {$subscription->id}");
+                            Log::info("Nomod payment confirmed via callback for user {$userId}, subscription {$subscription->id}", [
+                                'subscription_id' => $subscription->id,
+                                'user_id' => $userId,
+                                'plan_id' => $subscriptionPlanId,
+                                'amount' => $finalAmount,
+                                'transaction_id' => $paymentId ?? $checkoutId
+                            ]);
                             
                             DB::commit();
                         } catch (\Exception $e) {
                             DB::rollBack();
-                            Log::error('Failed to create subscription after Nomod callback: ' . $e->getMessage());
+                            Log::error('Failed to create subscription after Nomod callback', [
+                                'error' => $e->getMessage(),
+                                'trace' => $e->getTraceAsString(),
+                                'user_id' => $userId,
+                                'plan_id' => $subscriptionPlanId,
+                                'checkout_id' => $checkoutId
+                            ]);
+                            // Still redirect to success but log the error
                         }
+                    } else {
+                        Log::info("Subscription already exists for user {$userId}, plan {$subscriptionPlanId}", [
+                            'existing_subscription_id' => $existingSubscription->id
+                        ]);
                     }
                     
                     return redirect($frontendUrl . '/en/worker/subscription?payment=success&checkout_id=' . urlencode($checkoutId));
                 } else {
-                    // No metadata - redirect with checkout ID for frontend to handle
+                    // No metadata or missing user_id/plan_id - log warning and redirect
+                    Log::warning('Nomod payment successful but missing user_id or subscription_plan_id', [
+                        'checkout_id' => $checkoutId,
+                        'status' => $status,
+                        'user_id' => $userId,
+                        'subscription_plan_id' => $subscriptionPlanId,
+                        'is_company' => $isCompanySubscription,
+                        'metadata' => $metadata,
+                        'query_params' => $request->all()
+                    ]);
+                    
+                    // Redirect with checkout ID for frontend to handle
                     if ($isCompanySubscription) {
                         return redirect($frontendUrl . '/en/company/products?payment=success&checkout_id=' . urlencode($checkoutId));
                     } else {

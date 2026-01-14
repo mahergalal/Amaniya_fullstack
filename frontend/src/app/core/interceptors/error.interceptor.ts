@@ -47,6 +47,9 @@ export const errorInterceptor: HttpInterceptorFn = (req, next) => {
         
         // Check if this is an expected 404 (active subscription endpoint when no subscription exists)
         const isExpected404 = request.url.includes('/active-subscription') && error.status === 404;
+        
+        // Check if this is a 400 error from payment creation endpoint - suppress error display
+        const isPayment400Error = request.url.includes('/stripe/create-payment') && error.status === 400;
 
         if (error.error instanceof ErrorEvent) {
           // Client-side error
@@ -209,9 +212,15 @@ export const errorInterceptor: HttpInterceptorFn = (req, next) => {
           }
         }
 
-        // Don't log health check failures or expected 404s - they're expected
-        if (!isHealthCheckRequest && !isExpected404) {
+        // Don't log health check failures, expected 404s, or payment 400 errors - they're expected
+        if (!isHealthCheckRequest && !isExpected404 && !isPayment400Error) {
           // console.error('HTTP Error:', errorMessage, error);
+        }
+        // For payment 400 errors, return error without message to suppress toast and console
+        if (isPayment400Error) {
+          // Suppress console error for payment 400 errors
+          // Return error silently without throwing to prevent browser console message
+          return throwError(() => ({ message: '', error, silent: true }));
         }
         return throwError(() => ({ message: errorMessage, error }));
       })

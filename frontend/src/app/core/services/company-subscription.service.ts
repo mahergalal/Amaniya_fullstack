@@ -137,6 +137,7 @@ export class CompanySubscriptionService {
     url?: string;
     payment_id?: string;
     link_id?: string;
+    checkout_id?: string;
     plan_id?: number;
     reference_id?: string;
   }>> {

@@ -807,6 +807,36 @@ class CompanySubscriptionController extends Controller
                         ], 500);
                     }
                     
+                    // Store link_id in session AND database for callback retrieval (Nomod might not pass it in redirect)
+                    if ($linkId) {
+                        // Store in session (for immediate use)
+                        session([
+                            'nomod_link_id_' . $companyId . '_' . $planId => $linkId,
+                            'nomod_link_created_at_' . $companyId . '_' . $planId => now()->toDateTimeString()
+                        ]);
+                        
+                        // Also store in database as fallback (in case session expires)
+                        try {
+                            DB::table('nomod_payment_links')->updateOrInsert(
+                                ['link_id' => $linkId],
+                                [
+                                    'company_id' => $companyId,
+                                    'plan_id' => $planId,
+                                    'reference_id' => $referenceId,
+                                    'status' => 'created',
+                                    'created_at' => now(),
+                                    'updated_at' => now(),
+                                ]
+                            );
+                        } catch (\Exception $e) {
+                            // If table doesn't exist or error occurs, just log and continue (session will be used)
+                            Log::warning('Could not store link_id in database', [
+                                'error' => $e->getMessage(),
+                                'link_id' => $linkId
+                            ]);
+                        }
+                    }
+                    
                     return response()->json([
                         'success' => true,
                         'data' => [

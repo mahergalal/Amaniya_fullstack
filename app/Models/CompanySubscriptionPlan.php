@@ -57,7 +57,7 @@ class CompanySubscriptionPlan extends Model
 
     public function getFormattedPriceAttribute(): string
     {
-        return '$' . number_format($this->price, 2) . '/month';
+        return 'AED ' . number_format($this->price, 2) . '/month';
     }
 
     public function getPlanTypeAttribute(): string

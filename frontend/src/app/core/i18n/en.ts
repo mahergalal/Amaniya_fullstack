@@ -2219,6 +2219,7 @@ export const EN_TRANSLATIONS = {
     pricing_pending_review: 'Pending Review',
     pricing_pending_info: 'Your request is under review',
     pricing_select_plan: 'Select Plan',
+    pricing_already_subscribed: 'Already Subscribed',
     pricing_processing: 'Processing...',
     pricing_no_plans_title: 'No Plans Available',
     pricing_no_plans_desc:
@@ -2312,6 +2313,8 @@ export const EN_TRANSLATIONS = {
     toast_payment_failed: 'Payment Failed',
     toast_payment_error: 'Payment could not be processed. Please try again.',
     toast_validation_error: 'Validation Error',
+    toast_redirecting: 'Redirecting',
+    toast_redirecting_to_payment: 'You will be redirected to the payment page shortly.',
     toast_payment_not_initialized:
       'Payment not initialized. Please try selecting the payment method again.',
     toast_invalid_card_number: 'Please enter a valid card number',
