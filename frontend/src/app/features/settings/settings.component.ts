@@ -1,4 +1,4 @@
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, computed, inject, signal, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router, RouterModule } from '@angular/router';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators, FormsModule } from '@angular/forms';
@@ -24,11 +24,16 @@ import { LanguageService } from '../../core/services/language.service';
 import { ThemeService, ThemeMode } from '../../core/services/theme.service';
 import { UserRole, UserStatus } from '../../core/models';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
+import { WorkerProfileService } from '../../core/services/worker-profile.service';
 
 interface NotificationPreferences {
   emailUpdates: boolean;
   jobAlerts: boolean;
   productAnnouncements: boolean;
+}
+
+interface VisibilityPreferences {
+  showToCompanies: boolean;
 }
 
 interface SecurityRecommendation {
@@ -62,7 +67,7 @@ interface SecurityRecommendation {
   templateUrl: './settings.component.html',
   styleUrl: './settings.component.scss'
 })
-export class SettingsComponent {
+export class SettingsComponent implements OnInit {
   private readonly fb = inject(FormBuilder);
   private readonly accountSettingsService = inject(AccountSettingsService);
   private readonly messageService = inject(MessageService);
@@ -71,10 +76,13 @@ export class SettingsComponent {
   private readonly router = inject(Router);
   private readonly themeService = inject(ThemeService);
   private readonly languageService = inject(LanguageService);
+  private readonly workerProfileService = inject(WorkerProfileService);
   readonly translateService = inject(TranslateService);
 
   private readonly notificationPrefsStorageKey = 'amaniya:notification-preferences';
+  private readonly visibilityPrefsStorageKey = 'amaniya:visibility-preferences';
   private readonly initialNotificationPreferences = this.loadNotificationPreferences();
+  private readonly initialVisibilityPreferences = this.loadVisibilityPreferences();
 
   readonly currentUser = this.authService.currentUser;
   readonly isAuthenticated = this.authService.isAuthenticated;
@@ -99,12 +107,17 @@ export class SettingsComponent {
   readonly isDeletingAccount = signal(false);
 
   readonly notificationPreferences = signal<NotificationPreferences>(this.initialNotificationPreferences);
+  readonly visibilityPreferences = signal<VisibilityPreferences>(this.initialVisibilityPreferences);
   readonly lastLoginDisplay = signal<string | null>(this.buildLastLoginDisplay());
 
   readonly notificationForm: FormGroup = this.fb.group({
     emailUpdates: [this.initialNotificationPreferences.emailUpdates],
     jobAlerts: [this.initialNotificationPreferences.jobAlerts],
     productAnnouncements: [this.initialNotificationPreferences.productAnnouncements]
+  });
+
+  readonly visibilityForm: FormGroup = this.fb.group({
+    showToCompanies: [this.initialVisibilityPreferences.showToCompanies]
   });
 
   readonly accountRoleLabel = computed(() => this.getRoleLabel(this.currentUser()?.role));
@@ -130,6 +143,13 @@ export class SettingsComponent {
       icon: 'pi pi-desktop' 
     }
   ]);
+
+  ngOnInit(): void {
+    // Load visibility preference from backend after component initialization
+    if (this.isAuthenticated() && this.currentUser()?.role === UserRole.WORKER) {
+      this.loadVisibilityPreferenceFromBackend();
+    }
+  }
 
   readonly securityRecommendations = computed(() => [
     {
@@ -270,6 +290,47 @@ export class SettingsComponent {
     });
   }
 
+  onVisibilityPreferenceChange(key: keyof VisibilityPreferences, event: any): void {
+    const value = !!event?.checked;
+    this.visibilityForm.patchValue({ [key]: value }, { emitEvent: false });
+
+    const updated = {
+      ...this.visibilityPreferences(),
+      [key]: value
+    } as VisibilityPreferences;
+
+    this.visibilityPreferences.set(updated);
+    localStorage.setItem(this.visibilityPrefsStorageKey, JSON.stringify(updated));
+
+    // Sync to backend if user is authenticated and has a worker profile
+    if (this.isAuthenticated() && this.currentUser()?.role === UserRole.WORKER) {
+      this.syncVisibilityPreferenceToBackend(value);
+    }
+
+    const message = value 
+      ? this.translateService.instant('settings.toast_visibility_enabled') 
+      : this.translateService.instant('settings.toast_visibility_disabled');
+    this.messageService.add({ 
+      severity: 'info', 
+      summary: this.translateService.instant('settings.toast_visibility_updated'), 
+      detail: message, 
+      life: 1800 
+    });
+  }
+
+  private syncVisibilityPreferenceToBackend(showToCompanies: boolean): void {
+    // Update the worker profile with the new visibility preference
+    this.workerProfileService.updateMyProfile({ show_to_companies: showToCompanies }).subscribe({
+      next: () => {
+        // Successfully synced to backend
+      },
+      error: (error) => {
+        // Log error but don't show error message to user as localStorage is already updated
+        console.warn('Failed to sync visibility preference to backend:', error);
+      }
+    });
+  }
+
   formatDate(value?: string | null): string {
     if (!value) {
       return this.translateService.instant('settings.not_available');
@@ -331,6 +392,7 @@ export class SettingsComponent {
       this.deleteAccountForm.reset({ acknowledge: false });
       this.authService.clearAuth();
       localStorage.removeItem(this.notificationPrefsStorageKey);
+      localStorage.removeItem(this.visibilityPrefsStorageKey);
       this.router.navigate(['/']);
     } catch (error: any) {
       const detail = this.resolveErrorMessage(error, this.translateService.instant('settings.toast_deletion_failed_detail'));
@@ -368,6 +430,66 @@ export class SettingsComponent {
     //  console.warn('Failed to parse saved notification preferences:', error);
       return defaults;
     }
+  }
+
+  private loadVisibilityPreferences(): VisibilityPreferences {
+    const defaults: VisibilityPreferences = {
+      showToCompanies: true
+    };
+
+    const stored = localStorage.getItem(this.visibilityPrefsStorageKey);
+
+    if (!stored) {
+      return defaults;
+    }
+
+    try {
+      const parsed = JSON.parse(stored) as Partial<VisibilityPreferences>;
+      return { ...defaults, ...parsed };
+    } catch (error) {
+      return defaults;
+    }
+  }
+
+  private loadVisibilityPreferenceFromBackend(): void {
+    // Load the worker profile to get the current show_to_companies value
+    // This is called after component initialization to avoid blocking
+    const currentLocalStorage = localStorage.getItem(this.visibilityPrefsStorageKey);
+    
+    // If localStorage already has a value, prioritize it and sync to backend if needed
+    // This prevents the backend default value from overwriting user's explicit choice
+    if (currentLocalStorage) {
+      try {
+        const localValue = JSON.parse(currentLocalStorage) as VisibilityPreferences;
+        // Sync localStorage value to backend to ensure they're in sync
+        this.syncVisibilityPreferenceToBackend(localValue.showToCompanies);
+        return; // Don't overwrite localStorage with backend value
+      } catch (error) {
+        // If parsing fails, continue to load from backend
+        console.warn('Failed to parse localStorage visibility preference:', error);
+      }
+    }
+    
+    // Only load from backend if localStorage doesn't have a value
+    this.workerProfileService.getMyProfile().subscribe({
+      next: (response) => {
+        if (response.success && response.data?.show_to_companies !== undefined) {
+          const backendValue = response.data.show_to_companies;
+          const updated: VisibilityPreferences = {
+            showToCompanies: backendValue
+          };
+          
+          // Update localStorage and form
+          this.visibilityPreferences.set(updated);
+          localStorage.setItem(this.visibilityPrefsStorageKey, JSON.stringify(updated));
+          this.visibilityForm.patchValue({ showToCompanies: backendValue }, { emitEvent: false });
+        }
+      },
+      error: (error) => {
+        // If profile doesn't exist or error occurs, use localStorage/default
+        console.warn('Failed to load visibility preference from backend:', error);
+      }
+    });
   }
 
   private buildLastLoginDisplay(): string | null {

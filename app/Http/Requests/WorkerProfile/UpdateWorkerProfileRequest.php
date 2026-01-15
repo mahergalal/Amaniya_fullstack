@@ -52,6 +52,10 @@ class UpdateWorkerProfileRequest extends FormRequest
                 'sometimes',
                 'boolean'
             ],
+            'show_to_companies' => [
+                'sometimes',
+                'boolean'
+            ],
         'profession' => [
             'sometimes',
             'string',

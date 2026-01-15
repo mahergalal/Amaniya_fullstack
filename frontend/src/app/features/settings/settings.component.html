@@ -280,6 +280,30 @@
       <section class="settings-card card-aman">
         <div class="card-header">
           <div>
+            <h3>{{ 'settings.visibility_preferences' | translate }}</h3>
+            <p>{{ 'settings.visibility_description' | translate }}</p>
+          </div>
+          <i class="pi pi-eye"></i>
+        </div>
+        <form [formGroup]="visibilityForm" class="preferences-form">
+          <div class="preference-item">
+            <div>
+              <h4>{{ 'settings.show_to_companies' | translate }}</h4>
+              <p>{{ 'settings.show_to_companies_description' | translate }}</p>
+            </div>
+            <p-toggleButton
+              formControlName="showToCompanies"
+              [onLabel]="'settings.toggle_on' | translate"
+              [offLabel]="'settings.toggle_off' | translate"
+              (onChange)="onVisibilityPreferenceChange('showToCompanies', $event)"
+            ></p-toggleButton>
+          </div>
+        </form>
+      </section>
+
+      <section class="settings-card card-aman">
+        <div class="card-header">
+          <div>
             <h3>{{ 'settings.account_snapshot' | translate }}</h3>
             <p>{{ 'settings.account_snapshot_description' | translate }}</p>
           </div>

@@ -1328,6 +1328,13 @@ export const EN_TRANSLATIONS = {
     toast_preferences_updated: 'Preferences updated',
     toast_preference_enabled: 'Preference enabled.',
     toast_preference_disabled: 'Preference disabled.',
+    visibility_preferences: 'Privacy & Visibility',
+    visibility_description: 'Control who can see your profile and information.',
+    show_to_companies: 'Show profile to companies',
+    show_to_companies_description: 'Allow companies to view your profile when searching for candidates.',
+    toast_visibility_updated: 'Visibility preferences updated',
+    toast_visibility_enabled: 'Your profile is now visible to companies.',
+    toast_visibility_disabled: 'Your profile is now hidden from companies.',
     confirm_delete_header: 'Delete account',
     confirm_delete_message:
       'This action is permanent. All of your profile data, job applications, and saved preferences will be removed.',

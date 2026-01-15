@@ -17,7 +17,8 @@ class UpdateWorkerProfileDTO
         public readonly ?int $experience = null,
         public readonly ?array $skills = null,
         public readonly ?array $interests = null,
-        public readonly ?string $cvPath = null
+        public readonly ?string $cvPath = null,
+        public readonly ?bool $showToCompanies = null
     ) {}
 
     /**
@@ -33,7 +34,8 @@ class UpdateWorkerProfileDTO
             experience: $data['experience'] ?? null,
             skills: $data['skills'] ?? null,
             interests: $data['interests'] ?? null,
-            cvPath: $data['cv_path'] ?? null
+            cvPath: $data['cv_path'] ?? null,
+            showToCompanies: isset($data['show_to_companies']) ? (bool)$data['show_to_companies'] : null
         );
     }
 
@@ -51,6 +53,7 @@ class UpdateWorkerProfileDTO
             'skills' => $this->skills,
             'interests' => $this->interests,
             'cv_path' => $this->cvPath,
+            'show_to_companies' => $this->showToCompanies,
         ], fn($value) => $value !== null);
     }
 }

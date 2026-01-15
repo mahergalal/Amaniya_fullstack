@@ -1321,6 +1321,13 @@ export const AR_TRANSLATIONS = {
     toast_preferences_updated: 'تم تحديث التفضيلات',
     toast_preference_enabled: 'تم تفعيل التفضيل.',
     toast_preference_disabled: 'تم إلغاء تفعيل التفضيل.',
+    visibility_preferences: 'الخصوصية والظهور',
+    visibility_description: 'تحكم في من يمكنه رؤية ملفك الشخصي ومعلوماتك.',
+    show_to_companies: 'إظهار الملف الشخصي للشركات',
+    show_to_companies_description: 'السماح للشركات بعرض ملفك الشخصي عند البحث عن المرشحين.',
+    toast_visibility_updated: 'تم تحديث تفضيلات الظهور',
+    toast_visibility_enabled: 'ملفك الشخصي مرئي الآن للشركات.',
+    toast_visibility_disabled: 'ملفك الشخصي مخفي الآن عن الشركات.',
     confirm_delete_header: 'حذف الحساب',
     confirm_delete_message:
       'هذا الإجراء دائم. سيتم إزالة جميع بيانات ملفك الشخصي وتطبيقات الوظائف والتفضيلات المحفوظة.',

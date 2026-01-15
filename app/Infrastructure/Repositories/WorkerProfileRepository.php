@@ -106,6 +106,11 @@ class WorkerProfileRepository implements WorkerProfileRepositoryInterface
     {
         $query = WorkerProfile::query()->with('user');
 
+        // Filter by show_to_companies - only show profiles that are visible to companies
+        if (Schema::hasColumn('worker_profiles', 'show_to_companies')) {
+            $query->where('show_to_companies', true);
+        }
+
         // Filter by ID if provided
         if (isset($criteria['id'])) {
             $query->where('id', $criteria['id']);
@@ -170,6 +175,13 @@ class WorkerProfileRepository implements WorkerProfileRepositoryInterface
                          WHEN subscription_plans.priority_order = 50 THEN 1 
                          ELSE 2 
                      END as subscription_tier_sort');
+
+        // Filter by show_to_companies - only show profiles that are visible to companies
+        // This ensures privacy: workers who set show_to_companies to false won't appear in company searches
+        // Check if column exists to prevent errors if migration hasn't been run yet
+        if (Schema::hasColumn('worker_profiles', 'show_to_companies')) {
+            $query->where('worker_profiles.show_to_companies', true);
+        }
 
         // Filter by ID if provided
         if (isset($criteria['id'])) {

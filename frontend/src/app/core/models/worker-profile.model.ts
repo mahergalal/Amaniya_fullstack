@@ -106,6 +106,7 @@ export interface WorkerProfile {
   subscription_plan_name?: string;
   subscription_plan_slug?: string;
   subscription_priority_order?: number;
+  show_to_companies?: boolean;
   subscription_tier?: 'platinum' | 'gold' | 'basic' | null;
   
   // User relationship (when loaded)

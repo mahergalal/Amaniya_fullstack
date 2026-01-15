@@ -105,6 +105,7 @@ class WorkerProfileResource extends JsonResource
             'profession_type' => $this->profession_type, // 'skilled' or 'unskilled'
             'worker_type' => $this->worker_type?->getDisplayName() ?? $this->worker_type,
             'has_driver_license' => $this->has_driver_license,
+            'show_to_companies' => $this->show_to_companies ?? true,
             
             // Education Records
             'education_records' => $this->education_records ?? [],
