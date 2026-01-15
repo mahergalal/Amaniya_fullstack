@@ -1,5 +1,6 @@
 import { Component, OnInit, OnDestroy, signal, computed } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { Router, ActivatedRoute } from '@angular/router';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { firstValueFrom } from 'rxjs';
 
@@ -19,9 +20,14 @@ import { TranslateModule, TranslateService } from '@ngx-translate/core';
 // Services
 import { SubscriptionService } from '../../../core/services/subscription.service';
 import { ApiService } from '../../../core/services/api.service';
+import { SystemSettingsService } from '../../../core/services/system-settings.service';
 
 // Models
-import { SubscriptionPlan, UserSubscription, SubscriptionRequest } from '../../../core/models/subscription.model';
+import {
+  SubscriptionPlan,
+  UserSubscription,
+  SubscriptionRequest,
+} from '../../../core/models/subscription.model';
 
 @Component({
   selector: 'app-professional-subscription-cards',
@@ -36,11 +42,11 @@ import { SubscriptionPlan, UserSubscription, SubscriptionRequest } from '../../.
     DropdownModule,
     TagModule,
     ToastModule,
-    TranslateModule
+    TranslateModule,
   ],
   providers: [MessageService],
   templateUrl: './professional-subscription-cards.component.html',
-  styleUrl: './professional-subscription-cards.component.scss'
+  styleUrl: './professional-subscription-cards.component.scss',
 })
 export class ProfessionalSubscriptionCardsComponent implements OnInit, OnDestroy {
   // Signals
@@ -55,13 +61,24 @@ export class ProfessionalSubscriptionCardsComponent implements OnInit, OnDestroy
   currentSubscription = signal<UserSubscription | null>(null);
   pendingRequest = signal<SubscriptionRequest | null>(null);
   private pendingRequestCheckInterval: any = null;
-  
+  subscriptionAsRequest = signal(true); // Default to true (as request mode)
+  isPaymentModeLoaded = signal(false); // Track if payment mode setting has been loaded
+  isCreatingSubscription = signal(false);
+
   isSubscribed = computed(() => {
     const subscription = this.currentSubscription();
-    return subscription && subscription.status === 'active' && new Date(subscription.expires_at) > new Date();
+    return (
+      subscription &&
+      subscription.status === 'active' &&
+      new Date(subscription.expires_at) > new Date()
+    );
   });
   hasPendingRequest = computed(() => {
     return this.pendingRequest() !== null && this.pendingRequest()?.status === 'pending';
+  });
+
+  hasRejectedRequest = computed(() => {
+    return this.pendingRequest() !== null && this.pendingRequest()?.status === 'rejected';
   });
 
   // Form
@@ -73,22 +90,25 @@ export class ProfessionalSubscriptionCardsComponent implements OnInit, OnDestroy
       id: 'stripe',
       name: 'Visa / MasterCard',
       icon: 'pi pi-credit-card',
-      description: 'Pay securely with Stripe'
+      description: 'Pay securely with Stripe',
     },
     {
       id: 'paypal',
       name: 'PayPal',
       icon: 'pi pi-paypal',
-      description: 'Pay securely with PayPal'
-    }
+      description: 'Pay securely with PayPal',
+    },
   ];
 
   constructor(
     private fb: FormBuilder,
     private subscriptionService: SubscriptionService,
     private apiService: ApiService,
+    private systemSettingsService: SystemSettingsService,
     private messageService: MessageService,
-    private translateService: TranslateService
+    private translateService: TranslateService,
+    private router: Router,
+    private route: ActivatedRoute
   ) {
     this.paymentForm = this.fb.group({
       email: ['', [Validators.email]],
@@ -96,7 +116,7 @@ export class ProfessionalSubscriptionCardsComponent implements OnInit, OnDestroy
       cardNumber: [''],
       expiryDate: [''],
       cvv: [''],
-      cardholderName: ['']
+      cardholderName: [''],
     });
   }
 
@@ -105,7 +125,11 @@ export class ProfessionalSubscriptionCardsComponent implements OnInit, OnDestroy
     this.loadCurrentSubscription();
     this.loadPendingRequestFromStorage();
     this.loadPendingRequest();
-    
+    this.loadSubscriptionPaymentMode();
+
+    // Handle payment redirect callbacks
+    this.handlePaymentCallback();
+
     // Set up periodic check for pending requests (every 30 seconds)
     this.startPendingRequestPolling();
   }
@@ -128,7 +152,7 @@ export class ProfessionalSubscriptionCardsComponent implements OnInit, OnDestroy
       this.messageService.add({
         severity: 'error',
         summary: this.translateService.instant('common.error'),
-        detail: this.translateService.instant('worker_profile.toast_failed_load_plans')
+        detail: this.translateService.instant('worker_profile.toast_failed_load_plans'),
       });
     } finally {
       this.isLoading.set(false);
@@ -140,7 +164,7 @@ export class ProfessionalSubscriptionCardsComponent implements OnInit, OnDestroy
       const response = await firstValueFrom(this.subscriptionService.getMyActiveSubscription());
       if (response.success && response.data) {
         this.currentSubscription.set(response.data);
-        
+
         // If subscription is now active, clear pending request (it was approved)
         if (this.isSubscribed()) {
           this.pendingRequest.set(null);
@@ -154,27 +178,41 @@ export class ProfessionalSubscriptionCardsComponent implements OnInit, OnDestroy
       // The error interceptor will handle clearing auth and redirecting
       const httpError = error?.error || error;
       const isUnauthorized = httpError?.status === 401;
-      
+
       if (!isUnauthorized) {
-       // console.error('Error loading current subscription:', error);
+        // console.error('Error loading current subscription:', error);
         // Only show error message for non-auth errors
         this.messageService.add({
           severity: 'error',
           summary: this.translateService.instant('common.error'),
-          detail: this.translateService.instant('worker_profile.toast_failed_load_subscription')
+          detail: this.translateService.instant('worker_profile.toast_failed_load_subscription'),
         });
       }
       this.currentSubscription.set(null);
     }
   }
 
-  selectPlan(plan: SubscriptionPlan): void {
+  async loadSubscriptionPaymentMode(): Promise<void> {
+    try {
+      const response = await this.systemSettingsService
+        .getWorkerSubscriptionPaymentMode()
+        .toPromise();
+      this.subscriptionAsRequest.set(response?.value ?? true);
+      this.isPaymentModeLoaded.set(true);
+    } catch (error) {
+      // Default to true (as request mode)
+      this.subscriptionAsRequest.set(true);
+      this.isPaymentModeLoaded.set(true);
+    }
+  }
+
+  async selectPlan(plan: SubscriptionPlan): Promise<void> {
     // Check if user is already subscribed
     if (this.isSubscribed()) {
       this.messageService.add({
         severity: 'warn',
         summary: this.translateService.instant('worker_profile.toast_already_subscribed'),
-        detail: this.translateService.instant('worker_profile.toast_already_subscribed_detail')
+        detail: this.translateService.instant('worker_profile.toast_already_subscribed_detail'),
       });
       return;
     }
@@ -184,13 +222,96 @@ export class ProfessionalSubscriptionCardsComponent implements OnInit, OnDestroy
       this.messageService.add({
         severity: 'warn',
         summary: this.translateService.instant('worker_profile.toast_request_already_exists'),
-        detail: this.translateService.instant('worker_profile.toast_pending_request_exists')
+        detail: this.translateService.instant('worker_profile.toast_pending_request_exists'),
       });
       return;
     }
 
-    // Create subscription request instead of opening payment dialog
-    this.createSubscriptionRequest(plan);
+    // Ensure payment mode setting is loaded before proceeding
+    if (!this.isPaymentModeLoaded()) {
+      await this.loadSubscriptionPaymentMode();
+    }
+
+    // Check payment mode setting
+    if (this.subscriptionAsRequest()) {
+      // As Request mode: Create subscription request
+      this.createSubscriptionRequest(plan);
+    } else {
+      // Pay Automatically mode: Automatically create payment and redirect to Nomod
+      await this.createPaymentAndRedirect(plan);
+    }
+  }
+
+  /**
+   * Create payment and redirect to Nomod checkout URL automatically
+   * This is used when payment mode is enabled (subscriptionAsRequest = false)
+   */
+  async createPaymentAndRedirect(plan: SubscriptionPlan): Promise<void> {
+    this.isCreatingSubscription.set(true);
+
+    try {
+      // Create Nomod payment link
+      const response = await this.subscriptionService.createStripePayment(plan.id).toPromise();
+
+      if (response?.success && response?.data) {
+        // Get checkout URL from response
+        const checkoutUrl = response.data.checkout_url || response.data.url;
+
+        if (checkoutUrl) {
+          // Store payment info for verification after redirect
+          const linkId =
+            response.data.link_id ||
+            response.data.payment_id ||
+            response.data.payment_intent_id ||
+            response.data.checkout_id;
+          const planId = response.data.plan_id || plan.id;
+
+          if (linkId && planId) {
+            // Store payment info in sessionStorage for verification after redirect
+            sessionStorage.setItem('nomod_payment_link_id', linkId.toString());
+            sessionStorage.setItem('nomod_payment_plan_id', planId.toString());
+          }
+
+          // Show redirecting message
+          this.messageService.add({
+            severity: 'info',
+            summary: 'Redirecting',
+            detail: 'You will be redirected to the payment page shortly.',
+            life: 2000,
+          });
+
+          // Redirect to Nomod checkout page
+          setTimeout(() => {
+            window.location.href = checkoutUrl as string;
+          }, 500);
+        } else {
+          throw new Error('Invalid payment response: missing checkout_url');
+        }
+      } else {
+        throw new Error(response?.message || 'Payment creation failed');
+      }
+    } catch (error: any) {
+      // Suppress 400 Bad Request errors from payment creation endpoint
+      const is400Error = error?.error?.status === 400 || error?.status === 400;
+      const isPaymentEndpoint =
+        error?.error?.url?.includes('/stripe/create-payment') ||
+        error?.url?.includes('/stripe/create-payment') ||
+        error?.error?.error?.url?.includes('/stripe/create-payment');
+
+      if (!is400Error || !isPaymentEndpoint) {
+        this.messageService.add({
+          severity: 'error',
+          summary: 'Payment Failed',
+          detail:
+            error?.error?.message ||
+            error?.message ||
+            'Payment could not be processed. Please try again.',
+          life: 5000,
+        });
+      }
+    } finally {
+      this.isCreatingSubscription.set(false);
+    }
   }
 
   async createSubscriptionRequest(plan: SubscriptionPlan): Promise<void> {
@@ -200,7 +321,7 @@ export class ProfessionalSubscriptionCardsComponent implements OnInit, OnDestroy
     try {
       const response = await firstValueFrom(
         this.subscriptionService.createSubscriptionRequest({
-          subscription_plan_id: plan.id
+          subscription_plan_id: plan.id,
         })
       );
 
@@ -212,7 +333,10 @@ export class ProfessionalSubscriptionCardsComponent implements OnInit, OnDestroy
         this.messageService.add({
           severity: 'success',
           summary: this.translateService.instant('worker_profile.toast_request_submitted'),
-          detail: this.translateService.instant('worker_profile.toast_subscription_request_success', { planName: plan.name })
+          detail: this.translateService.instant(
+            'worker_profile.toast_subscription_request_success',
+            { planName: plan.name }
+          ),
         });
       } else {
         throw new Error(response.message || 'Failed to create subscription request');
@@ -221,7 +345,7 @@ export class ProfessionalSubscriptionCardsComponent implements OnInit, OnDestroy
       // Extract error information - handle different error formats
       const httpError = error.error || error;
       const errorStatus = error.status || httpError?.status || httpError?.statusCode;
-      
+
       // Try multiple ways to extract the error message
       let errorMessage = '';
       if (typeof httpError === 'string') {
@@ -235,25 +359,25 @@ export class ProfessionalSubscriptionCardsComponent implements OnInit, OnDestroy
       } else if (typeof httpError === 'object' && httpError !== null) {
         errorMessage = JSON.stringify(httpError);
       }
-      
+
       const errorText = errorMessage.toLowerCase();
-      
+
       // Check if it's a duplicate request error (400 Bad Request)
       // The backend returns 400 when there's already a pending request
       // Check the URL to see if it's a subscription request endpoint
       const requestUrl = error.config?.url || error.url || error.message || '';
       const isSubscriptionRequestEndpoint = requestUrl.toString().includes('subscription-requests');
-      
+
       // If it's a 400 error on subscription-requests endpoint, treat it as pending request
       // (The backend only returns 400 for duplicate/pending requests on this endpoint)
-      const isPendingRequestError = errorStatus === 400 && (
-        isSubscriptionRequestEndpoint ||
-        errorText.includes('pending request') ||
-        errorText.includes('already have') ||
-        errorText.includes('pending') ||
-        errorText.includes('duplicate') ||
-        errorText.includes('subscription request')
-      );
+      const isPendingRequestError =
+        errorStatus === 400 &&
+        (isSubscriptionRequestEndpoint ||
+          errorText.includes('pending request') ||
+          errorText.includes('already have') ||
+          errorText.includes('pending') ||
+          errorText.includes('duplicate') ||
+          errorText.includes('subscription request'));
 
       // Log for debugging (only if not a pending request error)
       if (!isPendingRequestError) {
@@ -267,32 +391,37 @@ export class ProfessionalSubscriptionCardsComponent implements OnInit, OnDestroy
         this.pendingRequest.set(pendingRequest);
         // Save to localStorage for persistence
         this.savePendingRequestToStorage(pendingRequest);
-        
+
         // Try to load the actual pending request (in case endpoint exists)
-        this.loadPendingRequest().then(() => {
-          // If loadPendingRequest succeeded, it will update pendingRequest with real data
-          // Otherwise, we keep the one we created above
-        }).catch(() => {
-          // Silently fail - we already have a pending request object
-        });
-        
+        this.loadPendingRequest()
+          .then(() => {
+            // If loadPendingRequest succeeded, it will update pendingRequest with real data
+            // Otherwise, we keep the one we created above
+          })
+          .catch(() => {
+            // Silently fail - we already have a pending request object
+          });
+
         // Show warning message (not error) - this is expected behavior
         this.messageService.add({
           severity: 'warn',
           summary: this.translateService.instant('worker_profile.toast_request_already_exists'),
-          detail: errorText || this.translateService.instant('worker_profile.toast_pending_request_exists')
+          detail:
+            errorText ||
+            this.translateService.instant('worker_profile.toast_pending_request_exists'),
         });
-        
+
         // Stop here - don't show error message
         this.isLoading.set(false);
         return;
       }
-      
+
       // For other errors, show error message
       this.messageService.add({
         severity: 'error',
         summary: this.translateService.instant('worker_profile.toast_request_failed'),
-        detail: errorText || this.translateService.instant('worker_profile.toast_failed_submit_request')
+        detail:
+          errorText || this.translateService.instant('worker_profile.toast_failed_submit_request'),
       });
     } finally {
       this.isLoading.set(false);
@@ -559,7 +688,9 @@ export class ProfessionalSubscriptionCardsComponent implements OnInit, OnDestroy
     this.paymentForm.reset();
   }
 
-  getBadgeSeverity(plan: SubscriptionPlan): "success" | "warning" | "info" | "danger" | "secondary" | "contrast" {
+  getBadgeSeverity(
+    plan: SubscriptionPlan
+  ): 'success' | 'warning' | 'info' | 'danger' | 'secondary' | 'contrast' {
     return plan.name.toLowerCase() === 'platinum' ? 'success' : 'warning';
   }
 
@@ -570,7 +701,7 @@ export class ProfessionalSubscriptionCardsComponent implements OnInit, OnDestroy
   // TEST METHOD
   // testShowDialog(): void {
   //   this.showPaymentFormDialog.set(true);
-  //   
+  //
   //   // Set some test data
   //   this.selectedPlan.set({ id: 1, name: 'Test Plan', price: 99 } as any);
   //   this.selectedPaymentMethod.set({ id: 'stripe', name: 'Test Payment' });
@@ -585,7 +716,7 @@ export class ProfessionalSubscriptionCardsComponent implements OnInit, OnDestroy
   getSubscriptionStatus(): string {
     const subscription = this.currentSubscription();
     if (!subscription) return 'Not Subscribed';
-    
+
     if (subscription.status === 'active' && new Date(subscription.expires_at) > new Date()) {
       return 'Active';
     } else if (subscription.status === 'cancelled') {
@@ -593,26 +724,26 @@ export class ProfessionalSubscriptionCardsComponent implements OnInit, OnDestroy
     } else if (new Date(subscription.expires_at) <= new Date()) {
       return 'Expired';
     }
-    
+
     return subscription.status;
   }
 
   getSubscriptionExpiryDate(): string {
     const subscription = this.currentSubscription();
     if (!subscription) return '';
-    
+
     return new Date(subscription.expires_at).toLocaleDateString();
   }
 
   getDaysRemaining(): number {
     const subscription = this.currentSubscription();
     if (!subscription || subscription.status !== 'active') return 0;
-    
+
     const expiryDate = new Date(subscription.expires_at);
     const now = new Date();
     const diffTime = expiryDate.getTime() - now.getTime();
     const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
-    
+
     return Math.max(0, diffDays);
   }
 
@@ -632,7 +763,7 @@ export class ProfessionalSubscriptionCardsComponent implements OnInit, OnDestroy
         }
       }
     } catch (error) {
-     // console.error('Error loading pending request from storage:', error);
+      // console.error('Error loading pending request from storage:', error);
       localStorage.removeItem('pending_subscription_request');
     }
   }
@@ -646,7 +777,7 @@ export class ProfessionalSubscriptionCardsComponent implements OnInit, OnDestroy
         localStorage.removeItem('pending_subscription_request');
       }
     } catch (error) {
-     // console.error('Error saving pending request to storage:', error);
+      // console.error('Error saving pending request to storage:', error);
     }
   }
 
@@ -654,13 +785,19 @@ export class ProfessionalSubscriptionCardsComponent implements OnInit, OnDestroy
     try {
       const response = await firstValueFrom(this.subscriptionService.getMySubscriptionRequests());
       if (response.success && response.data && response.data.length > 0) {
-        // Find the first pending request
-        const pending = response.data.find(req => req.status === 'pending');
+        // Find the most recent pending or rejected request (prioritize pending)
+        const pending = response.data.find((req) => req.status === 'pending');
+        const rejected = response.data.find((req) => req.status === 'rejected');
+
         if (pending) {
           this.pendingRequest.set(pending);
           this.savePendingRequestToStorage(pending);
+        } else if (rejected) {
+          // Show rejected request so user can see the rejection status
+          this.pendingRequest.set(rejected);
+          this.savePendingRequestToStorage(rejected);
         } else {
-          // No pending request found - clear storage if subscription is active
+          // No pending or rejected request found - clear storage if subscription is active
           if (this.isSubscribed()) {
             this.pendingRequest.set(null);
             this.savePendingRequestToStorage(null);
@@ -683,7 +820,9 @@ export class ProfessionalSubscriptionCardsComponent implements OnInit, OnDestroy
   startPendingRequestPolling(): void {
     // Check every 30 seconds if there's a pending request
     this.pendingRequestCheckInterval = setInterval(() => {
-      if (this.hasPendingRequest()) {
+      if (this.hasPendingRequest() || this.hasRejectedRequest()) {
+        // Reload request status to check if it was approved/rejected
+        this.loadPendingRequest();
         // Reload subscription to check if it was approved
         this.loadCurrentSubscription();
         // If subscription is now active, clear pending request
@@ -704,18 +843,18 @@ export class ProfessionalSubscriptionCardsComponent implements OnInit, OnDestroy
       status: 'pending',
       created_at: new Date().toISOString(),
       updated_at: new Date().toISOString(),
-      subscription_plan: plan
+      subscription_plan: plan,
     } as SubscriptionRequest;
   }
 
   shouldShowSubscribeButton(plan: SubscriptionPlan): boolean {
     // Don't show subscribe button if user is already subscribed
     if (this.isSubscribed()) return false;
-    
+
     // Don't show subscribe button for the plan they're already subscribed to
     const currentPlan = this.getCurrentSubscriptionPlan();
     if (currentPlan && currentPlan.id === plan.id) return false;
-    
+
     // Show button even if there's a pending request (it will be disabled)
     // The pending status will be shown in the else block
     return true;
@@ -723,14 +862,21 @@ export class ProfessionalSubscriptionCardsComponent implements OnInit, OnDestroy
 
   hasPendingRequestForPlan(plan: SubscriptionPlan): boolean {
     const pending = this.pendingRequest();
-    return pending !== null && pending.status === 'pending' && pending.subscription_plan?.id === plan.id;
+    if (!pending) return false;
+    return pending.subscription_plan?.id === plan.id || pending.subscription_plan_id === plan.id;
+  }
+
+  hasRejectedRequestForPlan(plan: SubscriptionPlan): boolean {
+    const rejected = this.pendingRequest();
+    if (!rejected || rejected.status !== 'rejected') return false;
+    return rejected.subscription_plan?.id === plan.id || rejected.subscription_plan_id === plan.id;
   }
 
   getSubscribeButtonText(plan: SubscriptionPlan): string {
     if (this.isSubscribed()) {
       return this.translateService.instant('worker_profile.subscription_already_subscribed');
     }
-    
+
     if (this.hasPendingRequest()) {
       const pendingPlan = this.pendingRequest()?.subscription_plan;
       if (pendingPlan && pendingPlan.id === plan.id) {
@@ -738,25 +884,157 @@ export class ProfessionalSubscriptionCardsComponent implements OnInit, OnDestroy
       }
       return this.translateService.instant('worker_profile.subscription_has_pending_request');
     }
-    
+
     const currentPlan = this.getCurrentSubscriptionPlan();
     if (currentPlan && currentPlan.id === plan.id) {
       return this.translateService.instant('worker_profile.subscription_current_plan');
     }
-    
+
     return this.translateService.instant('dashboard.request_subscription');
   }
 
-  getSubscribeButtonSeverity(plan: SubscriptionPlan): "success" | "warning" | "info" | "danger" | "secondary" | "contrast" {
+  getSubscribeButtonSeverity(
+    plan: SubscriptionPlan
+  ): 'success' | 'warning' | 'info' | 'danger' | 'secondary' | 'contrast' {
     if (this.isSubscribed()) {
       return 'success';
     }
-    
+
     const currentPlan = this.getCurrentSubscriptionPlan();
     if (currentPlan && currentPlan.id === plan.id) {
       return 'info';
     }
-    
+
     return 'secondary';
+  }
+
+  /**
+   * Handle payment callback from Nomod redirect
+   */
+  private handlePaymentCallback(): void {
+    this.route.queryParams.subscribe((params) => {
+      const paymentStatus = params['payment'];
+      const checkoutId = params['checkout_id']; // Extract checkout_id from redirect URL
+
+      if (paymentStatus === 'success') {
+        // Get stored payment info
+        const linkId = sessionStorage.getItem('nomod_payment_link_id');
+        const planId = sessionStorage.getItem('nomod_payment_plan_id');
+
+        // Use checkout_id from URL if available (preferred), otherwise use stored linkId
+        const paymentId = checkoutId || linkId;
+
+        if (paymentId && planId) {
+          // Verify and confirm payment with backend using checkout_id
+          this.confirmNomodPayment(paymentId, parseInt(planId, 10));
+        } else {
+          // Fallback: just reload subscription (payment might have been confirmed via webhook)
+          this.loadCurrentSubscription();
+          this.messageService.add({
+            severity: 'info',
+            summary: 'Payment Processing',
+            detail: 'Your payment is being processed. Redirecting to dashboard...',
+            life: 3000,
+          });
+
+          // Redirect to dashboard after showing message
+          setTimeout(() => {
+            this.router.navigate(['/en/worker/dashboard']);
+          }, 2000);
+        }
+      } else if (paymentStatus === 'cancel') {
+        // Payment cancelled - clean up stored data
+        sessionStorage.removeItem('nomod_payment_link_id');
+        sessionStorage.removeItem('nomod_payment_plan_id');
+
+        this.messageService.add({
+          severity: 'error',
+          summary: 'Payment Issue',
+          detail:
+            'We encountered an issue processing your payment. Please verify your payment details and try again.',
+          life: 6000,
+        });
+
+        // Redirect to dashboard after showing message
+        setTimeout(() => {
+          this.router.navigate(['/en/worker/dashboard']);
+        }, 2000);
+      } else if (paymentStatus === 'error') {
+        // Payment error
+        const errorMessage = params['message'] || 'Payment verification failed';
+        sessionStorage.removeItem('nomod_payment_link_id');
+        sessionStorage.removeItem('nomod_payment_plan_id');
+
+        this.messageService.add({
+          severity: 'error',
+          summary: 'Payment Error',
+          detail: decodeURIComponent(errorMessage),
+          life: 7000,
+        });
+
+        // Remove query parameters from URL
+        this.router.navigate([], {
+          relativeTo: this.route,
+          queryParams: { payment: null, checkout_id: null, message: null },
+          queryParamsHandling: 'merge',
+        });
+      }
+    });
+  }
+
+  /**
+   * Confirm Nomod payment and reload subscription
+   * The backend callback already creates the subscription, so we just need to reload it
+   */
+  private async confirmNomodPayment(checkoutId: string, planId: number): Promise<void> {
+    try {
+      // The backend callback (nomodCallback) already created the subscription
+      // We just need to reload the subscription status
+      await this.loadCurrentSubscription();
+
+      // Check if subscription was created
+      if (this.isSubscribed()) {
+        // Payment confirmed and subscription created
+        this.messageService.add({
+          severity: 'success',
+          summary: 'Payment Successful',
+          detail: 'Your payment was processed successfully. Your subscription is now active.',
+          life: 5000,
+        });
+
+        // Clean up stored data
+        sessionStorage.removeItem('nomod_payment_link_id');
+        sessionStorage.removeItem('nomod_payment_plan_id');
+
+        // Clear any pending request since subscription is now active
+        this.pendingRequest.set(null);
+        this.savePendingRequestToStorage(null);
+
+        // Redirect to dashboard after showing success message
+        setTimeout(() => {
+          this.router.navigate(['/en/worker/dashboard']);
+        }, 2000); // Wait 2 seconds to show success message before redirecting
+      } else {
+        // Subscription not found - might still be processing
+        this.messageService.add({
+          severity: 'info',
+          summary: 'Payment Processing',
+          detail: 'Your payment is being processed. Please wait a moment and refresh the page.',
+          life: 5000,
+        });
+      }
+    } catch (error: any) {
+      // Log error but don't show to user (subscription might have been created via webhook)
+      console.error('Error loading subscription after payment:', error);
+
+      // Still clean up stored data
+      sessionStorage.removeItem('nomod_payment_link_id');
+      sessionStorage.removeItem('nomod_payment_plan_id');
+
+      // Try to reload subscription one more time
+      setTimeout(() => {
+        this.loadCurrentSubscription();
+      }, 2000);
+    }
   }
 }

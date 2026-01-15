@@ -84,7 +84,7 @@
         <div class="plan-price-modern flex items-baseline justify-center gap-1 mb-2">
           <span
             class="text-lg md:text-xl font-medium text-aman-text-secondary dark:text-aman-text-secondary-dark"
-            >$</span
+            >AED</span
           >
           <span
             class="text-3xl md:text-4xl font-bold text-aman-text-primary dark:text-aman-text-primary-dark"
@@ -150,7 +150,7 @@
             </div>
           </div>
         </div>
-        } @else if (hasPendingRequestForPlan(plan)) {
+        } @else if (hasPendingRequestForPlan(plan) && hasPendingRequest()) {
         <!-- Pending Request Status for This Plan -->
         <div
           class="subscription-status-modern p-4 bg-yellow-50 dark:bg-yellow-900/20 rounded-lg border border-yellow-200 dark:border-yellow-800"
@@ -169,6 +169,35 @@
             </p>
           </div>
         </div>
+        } @else if (hasRejectedRequestForPlan(plan)) {
+        <!-- Rejected Request Status for This Plan -->
+        <div
+          class="subscription-status-modern p-4 bg-red-50 dark:bg-red-900/20 rounded-lg border border-red-200 dark:border-red-800"
+        >
+          <div class="rejected-request-info text-center">
+            <p
+              class="text-red-600 dark:text-red-400 font-semibold mb-2 flex items-center justify-center"
+            >
+              <i class="pi pi-times-circle mr-2"></i>
+              {{ 'worker_profile.subscription_request_rejected' | translate }}
+            </p>
+            @if (pendingRequest()?.rejection_reason) {
+            <p
+              class="text-xs text-aman-text-secondary dark:text-aman-text-secondary-dark mt-1"
+            >
+              {{ pendingRequest()?.rejection_reason }}
+            </p>
+            }
+            <button
+              pButton
+              type="button"
+              [label]="'dashboard.request_subscription' | translate"
+              [loading]="isLoading()"
+              (click)="selectPlan(plan)"
+              class="mt-3 w-full bg-aman-accent hover:bg-aman-accent-hover text-white py-2 rounded-lg font-semibold text-sm shadow-sm hover:shadow-md transition-all duration-200"
+            ></button>
+          </div>
+        </div>
         } @else if (shouldShowSubscribeButton(plan)) {
         <!-- Subscribe Button (Disabled if any pending request exists) -->
         <button
@@ -176,7 +205,7 @@
           type="button"
           [label]="'dashboard.request_subscription' | translate"
           [loading]="isLoading()"
-          [disabled]="hasPendingRequest() || isLoading()"
+          [disabled]="(hasPendingRequest() && !hasRejectedRequest()) || isLoading()"
           (click)="selectPlan(plan)"
           class="subscribe-btn-modern w-full bg-aman-accent hover:bg-aman-accent-hover text-white py-2.5 rounded-lg font-semibold text-sm shadow-sm hover:shadow-md transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:bg-aman-accent"
         ></button>
@@ -282,7 +311,7 @@ Payment Method Selection Dialog
         How would you like to pay?
       </h3>
       <p class="text-sm text-aman-text-secondary dark:text-aman-text-secondary-dark">
-        Select your preferred payment method for {{ selectedPlan()?.name }} plan (${{ selectedPlan()?.price }})
+        Select your preferred payment method for {{ selectedPlan()?.name }} plan (AED {{ selectedPlan()?.price }})
       </p>
     </div>
 
@@ -321,7 +350,7 @@ Payment Form Dialog
     <div class="payment-form-modern">
       <div class="payment-summary-modern mb-6 p-4 bg-gray-50 dark:bg-aman-surface-dark rounded-xl border border-gray-200 dark:border-aman-border-dark text-center">
         <h3 class="text-lg md:text-xl font-bold text-aman-text-primary dark:text-aman-text-primary-dark mb-2">
-          {{ selectedPlan()?.name }} Plan - ${{ selectedPlan()?.price }}
+          {{ selectedPlan()?.name }} Plan - AED {{ selectedPlan()?.price }}
         </h3>
         <p class="text-sm text-aman-text-secondary dark:text-aman-text-secondary-dark">
           Paying with {{ selectedPaymentMethod()?.name }}

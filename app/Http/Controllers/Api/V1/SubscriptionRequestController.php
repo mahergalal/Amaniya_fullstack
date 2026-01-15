@@ -277,4 +277,36 @@ class SubscriptionRequestController extends Controller
             );
         }
     }
+
+    /**
+     * Get current user's subscription requests.
+     * 
+     * @OA\Get(
+     *     path="/api/v1/subscriptions/my-subscription-requests",
+     *     tags={"Subscription Requests"},
+     *     summary="Get current user's subscription requests",
+     *     security={{"bearerAuth": {}}},
+     *     @OA\Response(
+     *         response=200,
+     *         description="Subscription requests retrieved successfully"
+     *     )
+     * )
+     */
+    public function myRequests(): JsonResponse
+    {
+        try {
+            $requests = $this->subscriptionRequestService->getUserRequests(Auth::id());
+
+            return $this->success(
+                SubscriptionRequestResource::collection($requests),
+                'Subscription requests retrieved successfully'
+            );
+        } catch (\Exception $e) {
+            return $this->error(
+                ['message' => $e->getMessage()],
+                'Failed to retrieve subscription requests',
+                500
+            );
+        }
+    }
 }

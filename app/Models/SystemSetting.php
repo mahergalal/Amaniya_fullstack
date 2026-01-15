@@ -145,4 +145,30 @@ class SystemSetting extends Model
             'If true, companies submit subscription requests that require admin approval. If false, companies can pay automatically and get subscription immediately.'
         );
     }
+
+    /**
+     * Check if worker subscriptions work as request (require admin approval).
+     * 
+     * @return bool
+     */
+    public static function workerSubscriptionAsRequest(): bool
+    {
+        return self::get('worker_subscription_as_request', true);
+    }
+
+    /**
+     * Set whether worker subscriptions work as request or with automatic payment.
+     * 
+     * @param bool $asRequest
+     * @return self
+     */
+    public static function setWorkerSubscriptionAsRequest(bool $asRequest): self
+    {
+        return self::set(
+            'worker_subscription_as_request',
+            $asRequest,
+            'boolean',
+            'If true, workers submit subscription requests that require admin approval. If false, workers can pay automatically and get subscription immediately.'
+        );
+    }
 }

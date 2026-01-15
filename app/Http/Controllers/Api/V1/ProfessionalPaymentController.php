@@ -173,7 +173,7 @@ class ProfessionalPaymentController extends Controller
             ])->post('https://api.nomod.com/v1/checkout', [
                 'reference_id' => 'subscription_' . $userId . '_' . $subscriptionPlan->id . '_' . time(),
                 'amount' => (string) $amount, // Amount must be string according to API
-                'currency' => 'USD',
+                'currency' => 'AED',
                 'items' => [
                     [
                         'item_id' => 'plan_' . $subscriptionPlan->id,
@@ -425,6 +425,9 @@ class ProfessionalPaymentController extends Controller
             
             // If no checkout_id, try to retrieve it from session (stored when creating payment)
             if (!$checkoutId) {
+                $userId = $request->query('user_id');
+                $subscriptionPlanId = $request->query('plan_id');
+                
                 if ($isCompanySubscription && $companyId && $planId) {
                     // Try to get link_id from session first
                     $sessionKey = 'nomod_link_id_' . $companyId . '_' . $planId;
@@ -457,35 +460,6 @@ class ProfessionalPaymentController extends Controller
                             Log::warning('Could not retrieve link_id from database', [
                                 'error' => $e->getMessage()
                             ]);
-                        }
-                    }
-                    
-                    if (!$checkoutId) {
-                        // Last resort: Try to get from user_id and plan_id (for worker subscriptions)
-                        $userId = $request->query('user_id');
-                        $subscriptionPlanId = $request->query('plan_id');
-                        
-                        if ($userId && $subscriptionPlanId) {
-                            try {
-                                $linkRecord = DB::table('nomod_payment_links')
-                                    ->where('user_id', $userId)
-                                    ->where('subscription_plan_id', $subscriptionPlanId)
-                                    ->orderBy('created_at', 'desc')
-                                    ->first();
-                                
-                                if ($linkRecord && $linkRecord->link_id) {
-                                    $checkoutId = $linkRecord->link_id;
-                                    Log::info('Retrieved Nomod checkout_id from database (worker subscription)', [
-                                        'checkout_id' => $checkoutId,
-                                        'user_id' => $userId,
-                                        'plan_id' => $subscriptionPlanId
-                                    ]);
-                                }
-                            } catch (\Exception $e) {
-                                Log::warning('Could not retrieve checkout_id from database', [
-                                    'error' => $e->getMessage()
-                                ]);
-                            }
                         }
                     }
                     
@@ -537,6 +511,81 @@ class ProfessionalPaymentController extends Controller
                             ]);
                         }
                     }
+                } elseif (!$isCompanySubscription && $userId && $subscriptionPlanId) {
+                    // Worker subscription: Try to get checkout_id from session first
+                    $sessionKey = 'nomod_checkout_id_' . $userId . '_' . $subscriptionPlanId;
+                    $checkoutId = session($sessionKey);
+                    
+                    if ($checkoutId) {
+                        Log::info('Retrieved Nomod checkout_id from session (worker subscription)', [
+                            'checkout_id' => $checkoutId,
+                            'user_id' => $userId,
+                            'plan_id' => $subscriptionPlanId
+                        ]);
+                    } else {
+                        // Fallback: Try to get from database
+                        try {
+                            $linkRecord = DB::table('nomod_payment_links')
+                                ->where('user_id', $userId)
+                                ->where('subscription_plan_id', $subscriptionPlanId)
+                                ->orderBy('created_at', 'desc')
+                                ->first();
+                            
+                            if ($linkRecord && $linkRecord->link_id) {
+                                $checkoutId = $linkRecord->link_id;
+                                Log::info('Retrieved Nomod checkout_id from database (worker subscription)', [
+                                    'checkout_id' => $checkoutId,
+                                    'user_id' => $userId,
+                                    'plan_id' => $subscriptionPlanId
+                                ]);
+                            }
+                        } catch (\Exception $e) {
+                            Log::warning('Could not retrieve checkout_id from database', [
+                                'error' => $e->getMessage()
+                            ]);
+                        }
+                    }
+                    
+                    if (!$checkoutId) {
+                        // Last resort: Query Nomod payments API to find recent payment for this user
+                        $apiKey = $this->getNomodApiKey();
+                        try {
+                            $paymentsResponse = Http::withHeaders([
+                                'X-API-KEY' => $apiKey,
+                                'Content-Type' => 'application/json'
+                            ])->get("https://api.nomod.com/v1/payments", [
+                                'limit' => 10
+                            ]);
+                            
+                            if ($paymentsResponse->successful()) {
+                                $paymentsData = $paymentsResponse->json();
+                                $payments = $paymentsData['results'] ?? $paymentsData['data'] ?? [];
+                                
+                                // Look for a payment with matching metadata
+                                foreach ($payments as $payment) {
+                                    $paymentMetadata = $payment['metadata'] ?? [];
+                                    if (isset($paymentMetadata['user_id']) && 
+                                        (string)$paymentMetadata['user_id'] === (string)$userId &&
+                                        isset($paymentMetadata['subscription_plan_id']) &&
+                                        (string)$paymentMetadata['subscription_plan_id'] === (string)$subscriptionPlanId) {
+                                        // Found matching payment, get the checkout_id
+                                        $checkoutId = $payment['checkout_id'] ?? $payment['link_id'] ?? $payment['id'] ?? null;
+                                        if ($checkoutId) {
+                                            Log::info('Found Nomod checkout_id from payments API (worker subscription)', [
+                                                'checkout_id' => $checkoutId,
+                                                'payment_id' => $payment['id'] ?? null
+                                            ]);
+                                            break;
+                                        }
+                                    }
+                                }
+                            }
+                        } catch (\Exception $e) {
+                            Log::error('Failed to query payments API for checkout_id', [
+                                'error' => $e->getMessage()
+                            ]);
+                        }
+                    }
                 }
                 
                 // If still no checkout_id and status is cancel, redirect immediately
@@ -547,7 +596,7 @@ class ProfessionalPaymentController extends Controller
                     if ($isCompanySubscription) {
                         return redirect($frontendUrl . '/en/company/products?payment=cancel');
                     } else {
-                        return redirect($frontendUrl . '/en/worker/subscription?payment=cancel');
+                        return redirect($frontendUrl . '/en/worker/dashboard?payment=cancel');
                     }
                 }
                 
@@ -564,7 +613,7 @@ class ProfessionalPaymentController extends Controller
                     if ($isCompanySubscription) {
                         return redirect($frontendUrl . '/en/company/products?payment=error&message=' . urlencode('Unable to verify payment. Please contact support with your payment reference.'));
                     } else {
-                        return redirect($frontendUrl . '/en/worker/subscription?payment=error&message=' . urlencode('Unable to verify payment. Please contact support with your payment reference.'));
+                        return redirect($frontendUrl . '/en/worker/dashboard?payment=error&message=' . urlencode('Unable to verify payment. Please contact support with your payment reference.'));
                     }
                 }
             }
@@ -689,7 +738,7 @@ class ProfessionalPaymentController extends Controller
                         'link_response' => $linkResponse->body() ?? 'N/A'
                     ]);
                     $frontendUrl = env('FRONTEND_URL', 'http://localhost:4200');
-                    return redirect($frontendUrl . '/worker/subscription?payment=error&message=' . urlencode('Failed to retrieve payment details'));
+                    return redirect($frontendUrl . '/en/worker/dashboard?payment=error&message=' . urlencode('Failed to retrieve payment details'));
                 }
             }
 
@@ -856,7 +905,7 @@ class ProfessionalPaymentController extends Controller
                         ]);
                     }
                     
-                    return redirect($frontendUrl . '/en/worker/subscription?payment=success&checkout_id=' . urlencode($checkoutId));
+                    return redirect($frontendUrl . '/en/worker/dashboard?payment=success&checkout_id=' . urlencode($checkoutId));
                 } else {
                     // No metadata or missing user_id/plan_id - log warning and redirect
                     Log::warning('Nomod payment successful but missing user_id or subscription_plan_id', [
@@ -873,7 +922,7 @@ class ProfessionalPaymentController extends Controller
                     if ($isCompanySubscription) {
                         return redirect($frontendUrl . '/en/company/products?payment=success&checkout_id=' . urlencode($checkoutId));
                     } else {
-                        return redirect($frontendUrl . '/en/worker/subscription?payment=success&checkout_id=' . urlencode($checkoutId));
+                        return redirect($frontendUrl . '/en/worker/dashboard?payment=success&checkout_id=' . urlencode($checkoutId));
                     }
                 }
             } elseif ($status === 'cancelled' || $status === 'expired' || $request->query('status') === 'cancel') {
@@ -886,7 +935,7 @@ class ProfessionalPaymentController extends Controller
                     // Include language prefix in redirect URL
                     return redirect($frontendUrl . '/en/company/products?payment=cancel' . ($checkoutId ? '&checkout_id=' . urlencode($checkoutId) : ''));
                 } else {
-                    return redirect($frontendUrl . '/en/worker/subscription?payment=cancel' . ($checkoutId ? '&checkout_id=' . urlencode($checkoutId) : ''));
+                    return redirect($frontendUrl . '/en/worker/dashboard?payment=cancel' . ($checkoutId ? '&checkout_id=' . urlencode($checkoutId) : ''));
                 }
             } else {
                 // Status is 'created' or unknown - payment not yet completed
@@ -900,7 +949,7 @@ class ProfessionalPaymentController extends Controller
                 if ($isCompanySubscription) {
                     return redirect($frontendUrl . '/en/company/products?payment=pending&checkout_id=' . urlencode($checkoutId) . '&status=' . urlencode($status));
                 } else {
-                    return redirect($frontendUrl . '/en/worker/subscription?payment=pending&checkout_id=' . urlencode($checkoutId) . '&status=' . urlencode($status));
+                    return redirect($frontendUrl . '/en/worker/dashboard?payment=pending&checkout_id=' . urlencode($checkoutId) . '&status=' . urlencode($status));
                 }
             }
 
@@ -910,7 +959,7 @@ class ProfessionalPaymentController extends Controller
                 'request_params' => $request->all()
             ]);
             $frontendUrl = env('FRONTEND_URL', 'http://localhost:4200');
-            return redirect($frontendUrl . '/worker/subscription?payment=error&message=' . urlencode('Payment verification failed'));
+            return redirect($frontendUrl . '/en/worker/dashboard?payment=error&message=' . urlencode('Payment verification failed'));
         }
     }
 

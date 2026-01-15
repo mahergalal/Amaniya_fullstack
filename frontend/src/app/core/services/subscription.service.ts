@@ -106,7 +106,17 @@ export class SubscriptionService {
   }
 
   // Professional Payment Methods
-  createStripePayment(subscriptionPlanId: number): Observable<ApiResponse<{client_secret: string, payment_intent_id: string}>> {
+  createStripePayment(subscriptionPlanId: number): Observable<ApiResponse<{
+    client_secret?: string;
+    payment_intent_id?: string;
+    checkout_url?: string;
+    url?: string;
+    payment_id?: string;
+    link_id?: string;
+    checkout_id?: string;
+    plan_id?: number;
+    reference_id?: string;
+  }>> {
     return this.apiService.post('/payments/stripe/create', { subscription_plan_id: subscriptionPlanId });
   }
 

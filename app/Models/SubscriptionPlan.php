@@ -71,7 +71,7 @@ class SubscriptionPlan extends Model
      */
     public function getFormattedPriceAttribute(): string
     {
-        return '$' . number_format($this->price, 2);
+        return 'AED ' . number_format($this->price, 2);
     }
 
     /**

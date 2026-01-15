@@ -384,6 +384,9 @@ Route::prefix('subscriptions')->middleware(['auth:api'])->group(function () {
         return app(App\Http\Controllers\Api\V1\UserSubscriptionController::class)->getUserSubscriptions($userId);
     })->name('subscriptions.my-subscriptions');
     
+    // User's own subscription requests (for workers)
+    Route::get('my-subscription-requests', [SubscriptionRequestController::class, 'myRequests'])->name('subscriptions.my-subscription-requests');
+    
     // Subscription Requests (workers can create, admins can manage)
     Route::post('subscription-requests', [SubscriptionRequestController::class, 'store'])->name('subscriptions.requests.store');
     Route::get('subscription-requests/stats', [SubscriptionRequestController::class, 'stats'])->name('subscriptions.requests.stats');
@@ -615,8 +618,14 @@ Route::prefix('system-settings')->middleware(['auth:api', 'permission:admin:mana
     Route::put('{key}', [App\Http\Controllers\Api\V1\SystemSettingController::class, 'update'])->name('system-settings.update');
     Route::get('company-job-posting/requires-subscription', [App\Http\Controllers\Api\V1\SystemSettingController::class, 'getCompanyJobPostingSetting'])->name('system-settings.company-job-posting.get');
     Route::put('company-job-posting/requires-subscription', [App\Http\Controllers\Api\V1\SystemSettingController::class, 'updateCompanyJobPostingSetting'])->name('system-settings.company-job-posting.update');
-    Route::get('company-subscription/payment-mode', [App\Http\Controllers\Api\V1\SystemSettingController::class, 'getCompanySubscriptionPaymentMode'])->name('system-settings.company-subscription.payment-mode.get');
     Route::put('company-subscription/payment-mode', [App\Http\Controllers\Api\V1\SystemSettingController::class, 'updateCompanySubscriptionPaymentMode'])->name('system-settings.company-subscription.payment-mode.update');
+    Route::put('worker-subscription/payment-mode', [App\Http\Controllers\Api\V1\SystemSettingController::class, 'updateWorkerSubscriptionPaymentMode'])->name('system-settings.worker-subscription.payment-mode.update');
+});
+
+// Payment mode GET endpoints - accessible to all authenticated users (companies and workers need to read them)
+Route::prefix('system-settings')->middleware('auth:api')->group(function () {
+    Route::get('company-subscription/payment-mode', [App\Http\Controllers\Api\V1\SystemSettingController::class, 'getCompanySubscriptionPaymentMode'])->name('system-settings.company-subscription.payment-mode.get');
+    Route::get('worker-subscription/payment-mode', [App\Http\Controllers\Api\V1\SystemSettingController::class, 'getWorkerSubscriptionPaymentMode'])->name('system-settings.worker-subscription.payment-mode.get');
 });
 
 /*

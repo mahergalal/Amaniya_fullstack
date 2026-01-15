@@ -190,4 +190,54 @@ class SystemSettingController extends BaseController
             return $this->serverError('Failed to update subscription payment mode setting', $e->getMessage());
         }
     }
+
+    /**
+     * Get worker subscription payment mode setting.
+     * 
+     * @return JsonResponse
+     */
+    public function getWorkerSubscriptionPaymentMode(): JsonResponse
+    {
+        $asRequest = SystemSetting::workerSubscriptionAsRequest();
+
+        return $this->success([
+            'key' => 'worker_subscription_as_request',
+            'value' => $asRequest,
+            'type' => 'boolean',
+            'description' => 'If true, workers submit subscription requests that require admin approval. If false, workers can pay automatically and get subscription immediately.',
+        ], 'Worker subscription payment mode setting retrieved successfully');
+    }
+
+    /**
+     * Update worker subscription payment mode setting.
+     * 
+     * @param Request $request
+     * @return JsonResponse
+     */
+    public function updateWorkerSubscriptionPaymentMode(Request $request): JsonResponse
+    {
+        try {
+            $request->validate([
+                'as_request' => 'required|boolean',
+            ]);
+
+            $asRequest = $request->boolean('as_request');
+            SystemSetting::setWorkerSubscriptionAsRequest($asRequest);
+
+            return $this->success([
+                'key' => 'worker_subscription_as_request',
+                'value' => $asRequest,
+                'type' => 'boolean',
+                'description' => 'If true, workers submit subscription requests that require admin approval. If false, workers can pay automatically and get subscription immediately.',
+            ], 'Worker subscription payment mode setting updated successfully');
+        } catch (\Illuminate\Validation\ValidationException $e) {
+            return $this->validationError($e->errors(), 'Validation failed');
+        } catch (\Exception $e) {
+            \Log::error('Failed to update worker subscription payment mode setting', [
+                'error' => $e->getMessage(),
+                'trace' => $e->getTraceAsString()
+            ]);
+            return $this->serverError('Failed to update subscription payment mode setting', $e->getMessage());
+        }
+    }
 }

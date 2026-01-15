@@ -671,7 +671,7 @@ export const AR_TRANSLATIONS = {
     create_cv: 'إنشاء سيرة ذاتية',
     no_jobs_matching_profile:
       'لم نتمكن من العثور على أي وظائف تطابق ملفك الشخصي. حاول تحديث مهاراتك وتفضيلاتك للحصول على تطابقات أفضل!',
-    request_subscription: 'طلب اشتراك',
+    request_subscription: 'اختر الخطة',
   },
   job_categories: {
     all_categories: 'جميع الفئات',
@@ -942,6 +942,7 @@ export const AR_TRANSLATIONS = {
       'لديك بالفعل طلب اشتراك قيد الانتظار. يرجى انتظار موافقة المسؤول.',
     subscription_already_subscribed: 'مشترك بالفعل',
     subscription_request_pending: 'طلب قيد الانتظار',
+    subscription_request_rejected: 'تم رفض الطلب',
     subscription_has_pending_request: 'لديك طلب قيد الانتظار لخطة أخرى',
     subscription_current_plan: 'الخطة الحالية',
     subscription_currently_subscribed: 'أنت مشترك حالياً',

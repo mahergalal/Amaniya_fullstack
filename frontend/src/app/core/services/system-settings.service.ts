@@ -26,6 +26,13 @@ export interface CompanySubscriptionPaymentModeSetting {
   description: string;
 }
 
+export interface WorkerSubscriptionPaymentModeSetting {
+  key: string;
+  value: boolean;
+  type: 'boolean';
+  description: string;
+}
+
 @Injectable({
   providedIn: 'root',
 })
@@ -105,6 +112,31 @@ export class SystemSettingsService {
     return this.http
       .put<ApiResponse<CompanySubscriptionPaymentModeSetting>>(
         `${this.baseUrl}/company-subscription/payment-mode`,
+        { as_request: asRequest }
+      )
+      .pipe(map((response) => response.data!));
+  }
+
+  /**
+   * Get worker subscription payment mode setting
+   */
+  getWorkerSubscriptionPaymentMode(): Observable<WorkerSubscriptionPaymentModeSetting> {
+    return this.http
+      .get<ApiResponse<WorkerSubscriptionPaymentModeSetting>>(
+        `${this.baseUrl}/worker-subscription/payment-mode`
+      )
+      .pipe(map((response) => response.data!));
+  }
+
+  /**
+   * Update worker subscription payment mode setting
+   */
+  updateWorkerSubscriptionPaymentMode(
+    asRequest: boolean
+  ): Observable<WorkerSubscriptionPaymentModeSetting> {
+    return this.http
+      .put<ApiResponse<WorkerSubscriptionPaymentModeSetting>>(
+        `${this.baseUrl}/worker-subscription/payment-mode`,
         { as_request: asRequest }
       )
       .pipe(map((response) => response.data!));

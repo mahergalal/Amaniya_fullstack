@@ -675,7 +675,7 @@ export const EN_TRANSLATIONS = {
     create_cv: 'Create CV',
     no_jobs_matching_profile:
       "We couldn't find any jobs matching your profile. Try updating your skills and preferences to get better matches!",
-    request_subscription: 'Request Subscription',
+    request_subscription: 'Select Plan',
   },
   job_categories: {
     all_categories: 'All Categories',
@@ -945,6 +945,7 @@ export const EN_TRANSLATIONS = {
       'You already have a pending subscription request. Please wait for admin approval.',
     subscription_already_subscribed: 'Already Subscribed',
     subscription_request_pending: 'Request Pending',
+    subscription_request_rejected: 'Request Rejected',
     subscription_has_pending_request: 'You have a pending request for another plan',
     subscription_current_plan: 'Current Plan',
     subscription_currently_subscribed: 'You are currently subscribed',
