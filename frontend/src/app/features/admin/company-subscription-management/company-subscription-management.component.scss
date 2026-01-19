@@ -1,206 +1,587 @@
-/* Company Subscription Management Component Styles */
+// Modern Company Subscription Management Styles
+:host {
+  // Background pattern
+  .bg-pattern {
+    background-image: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23C4A76A' fill-opacity='0.05'%3E%3Ccircle cx='30' cy='30' r='2'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+  }
 
-.modern-tabview {
-  .p-tabview-nav {
-    background: transparent;
-    border: none;
-    
-    .p-tabview-nav-link {
+  // Modern table styling with enhanced effects
+  .modern-table {
+    .p-datatable {
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04), 0 4px 16px rgba(0, 0, 0, 0.03);
+      background: var(--color-surface);
+      
+      .p-datatable-header {
+        background: linear-gradient(135deg, var(--color-bg) 0%, var(--color-surface) 100%);
+        border-bottom: 2px solid var(--color-border);
+        padding: 1.5rem;
+      }
+      
+      .p-datatable-tbody > tr {
+        transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+        
+        &:hover {
+          background: linear-gradient(135deg, var(--color-bg) 0%, var(--color-surface) 100%);
+          transform: scale(1.005);
+          box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+        }
+      }
+    }
+  }
+
+  // Enhanced modern dialog styling with professional appearance
+  .modern-dialog {
+    .p-dialog {
+      border-radius: 24px;
+      box-shadow: 0 32px 64px rgba(0, 0, 0, 0.3), 0 0 0 1px rgba(255, 255, 255, 0.1);
+      overflow: hidden;
+      backdrop-filter: blur(20px);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      
+      .p-dialog-header {
+        background: linear-gradient(135deg, var(--color-bg) 0%, var(--color-surface) 100%);
+        border-bottom: 2px solid var(--color-border);
+        border-radius: 24px 24px 0 0;
+        padding: 2rem 2.5rem 1.5rem;
+        position: relative;
+        
+        // Add subtle pattern overlay
+        &::before {
+          content: '';
+          position: absolute;
+          top: 0;
+          left: 0;
+          right: 0;
+          bottom: 0;
+          background: url("data:image/svg+xml,%3Csvg width='40' height='40' viewBox='0 0 40 40' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='%23C4A76A' fill-opacity='0.03'%3E%3Cpath d='M20 20c0-5.5-4.5-10-10-10s-10 4.5-10 10 4.5 10 10 10 10-4.5 10-10zm10 0c0-5.5-4.5-10-10-10s-10 4.5-10 10 4.5 10 10 10 10-4.5 10-10z'/%3E%3C/g%3E%3C/svg%3E");
+          opacity: 0.5;
+          pointer-events: none;
+        }
+        
+        // Header content styling
+        .p-dialog-title {
+          font-size: 1.5rem;
+          font-weight: 700;
+          color: var(--color-text-primary);
+          margin: 0;
+          text-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
+        }
+        
+        .p-dialog-subtitle {
+          font-size: 0.875rem;
+          color: var(--color-text-secondary);
+          margin-top: 0.5rem;
+          font-weight: 400;
+        }
+      }
+      
+      .p-dialog-content {
+        background: var(--color-surface);
+        border-radius: 0;
+        padding: 2.5rem;
+        position: relative;
+        
+        // Add subtle gradient overlay
+        &::before {
+          content: '';
+          position: absolute;
+          top: 0;
+          left: 0;
+          right: 0;
+          height: 1px;
+          background: linear-gradient(90deg, transparent 0%, var(--color-border) 50%, transparent 100%);
+        }
+      }
+      
+      .p-dialog-footer {
+        background: linear-gradient(135deg, var(--color-surface) 0%, var(--color-bg) 100%);
+        border-top: 1px solid var(--color-border);
+        border-radius: 0 0 24px 24px;
+        padding: 1.5rem 2.5rem 2rem;
+        
+        // Button spacing
+        .p-button {
+          margin-left: 0.75rem;
+          
+          &:first-child {
+            margin-left: 0;
+          }
+        }
+      }
+    }
+  }
+
+  // Modern tab view styling with button appearance
+  .modern-tabview {
+    .p-tabview-nav {
       background: transparent;
       border: none;
-      color: #64748b;
-      font-weight: 500;
-      padding: 1rem 1.5rem;
-      transition: all 0.3s ease;
+      padding: 0;
+      margin-bottom: 2rem;
+      
+      .p-tabview-nav-link {
+        border: 1.5px solid var(--color-border);
+        background: var(--color-surface);
+        color: var(--color-text-secondary);
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        border-radius: 12px;
+        margin-right: 1rem;
+        padding: 0.75rem 1.5rem;
+        font-weight: 500;
+        box-shadow: 0 2px 4px var(--shadow-light);
+        
+        &:hover:not(.p-highlight) {
+          background: var(--color-bg);
+          color: var(--color-text-primary);
+          border-color: var(--color-accent-hover);
+          transform: translateY(-2px);
+          box-shadow: 0 8px 16px var(--shadow-medium);
+        }
+        
+        &.p-highlight {
+          background: linear-gradient(135deg, var(--color-accent) 0%, var(--color-accent-hover) 100%);
+          color: white;
+          border-color: var(--color-accent);
+          transform: translateY(-2px);
+          box-shadow: 0 8px 16px rgba(196, 167, 106, 0.3);
+          
+          .p-tabview-nav-link-icon {
+            color: white;
+          }
+        }
+        
+        .p-tabview-nav-link-icon {
+          margin-right: 0.5rem;
+          transition: color 0.2s ease;
+        }
+      }
+    }
+    
+    .p-tabview-panels {
+      background: transparent;
+      border: none;
+      padding: 0;
+    }
+  }
+}
+
+// Card hover effects with modern styling
+:host ::ng-deep {
+  // Modern table styling
+  .p-datatable {
+    .p-datatable-header {
+      background: var(--color-surface);
+      border: 1px solid var(--color-border);
+      color: var(--color-text-primary);
+      border-radius: 16px 16px 0 0;
+    }
+    
+    .p-datatable-thead > tr > th {
+      background: var(--color-bg);
+      border: 1px solid var(--color-border);
+      color: var(--color-text-primary);
+      font-weight: 600;
+      padding: 1.25rem;
+      font-size: 0.875rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+    
+    .p-datatable-tbody > tr {
+      background: var(--color-surface);
+      border: 1px solid var(--color-border);
+      transition: all 0.2s ease;
       
       &:hover {
-        color: #3b82f6;
-        background: rgba(59, 130, 246, 0.1);
+        background: var(--color-bg);
+        transform: scale(1.01);
+      }
+      
+      > td {
+        border: 1px solid var(--color-border);
+        color: var(--color-text-primary);
+        padding: 1.25rem;
+      }
+    }
+    
+    .p-paginator {
+      background: var(--color-surface);
+      border: 1px solid var(--color-border);
+      color: var(--color-text-primary);
+      border-radius: 0 0 16px 16px;
+      
+      .p-paginator-page,
+      .p-paginator-first,
+      .p-paginator-prev,
+      .p-paginator-next,
+      .p-paginator-last {
+        color: var(--color-text-primary);
+        border-radius: 8px;
+        transition: all 0.2s ease;
+        
+        &:hover {
+          background: var(--color-accent);
+          color: white;
+          transform: translateY(-1px);
+        }
+        
+        &.p-highlight {
+          background: var(--color-accent);
+          color: white;
+        }
+      }
+    }
+  }
+  
+  // Modern dialog styling
+  .p-dialog {
+    .p-dialog-header {
+      background: var(--color-surface);
+      border-bottom: 1px solid var(--color-border);
+      color: var(--color-text-primary);
+      border-radius: 20px 20px 0 0;
+    }
+    
+    .p-dialog-content {
+      background: var(--color-surface);
+      color: var(--color-text-primary);
+    }
+    
+    .p-dialog-footer {
+      background: var(--color-surface);
+      border-top: 1px solid var(--color-border);
+      border-radius: 0 0 20px 20px;
+    }
+  }
+  
+  // Form styling with modern inputs
+  .p-inputtext,
+  .p-dropdown {
+    background: var(--color-surface);
+    border: 1.5px solid var(--color-border);
+    color: var(--color-text-primary);
+    border-radius: 10px;
+    
+    &:focus {
+      border-color: var(--color-accent);
+      box-shadow: 0 0 0 3px rgba(196, 167, 106, 0.1);
+    }
+  }
+  
+  .p-dropdown-panel {
+    background: var(--color-surface);
+    border: 1.5px solid var(--color-border);
+    border-radius: 10px;
+    box-shadow: 0 8px 24px var(--shadow-dark);
+    
+    .p-dropdown-item {
+      color: var(--color-text-primary);
+      border-radius: 8px;
+      margin: 0.25rem;
+      transition: all 0.2s ease;
+      
+      &:hover {
+        background: var(--color-bg);
+        transform: translateX(4px);
       }
       
       &.p-highlight {
-        color: #3b82f6;
-        background: rgba(59, 130, 246, 0.1);
-        border-bottom: 2px solid #3b82f6;
+        background: var(--color-accent);
+        color: white;
       }
     }
   }
   
-  .p-tabview-panels {
-    background: transparent;
-    border: none;
-    padding: 0;
-  }
-}
-
-.p-datatable-sm {
-  .p-datatable-header {
-    background: transparent;
-    border: none;
-    padding: 0;
-  }
-  
-  .p-datatable-thead > tr > th {
-    background: #f8fafc;
-    border: none;
-    color: #475569;
-    font-weight: 600;
-    padding: 1rem;
-    font-size: 0.875rem;
-  }
-  
-  .p-datatable-tbody > tr {
-    border-bottom: 1px solid #e2e8f0;
+  // Button styling with enhanced effects
+  .p-button {
+    transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
     
-    &:hover {
-      background: #f8fafc;
+    &:hover:not(:disabled) {
+      transform: translateY(-2px);
     }
     
-    > td {
-      border: none;
-      padding: 1rem;
-      vertical-align: middle;
+    &:active:not(:disabled) {
+      transform: translateY(0);
     }
-  }
-}
-
-.p-button-sm {
-  padding: 0.5rem 0.75rem;
-  font-size: 0.875rem;
-  
-  &.p-button-text {
-    background: transparent;
-    border: none;
-    color: #64748b;
     
-    &:hover {
-      background: rgba(100, 116, 139, 0.1);
-      color: #475569;
+    &.p-button-success {
+      background: #10b981;
+      border-color: #10b981;
+      
+      &:hover {
+        background: #059669;
+        border-color: #059669;
+      }
+    }
+    
+    &.p-button-warning {
+      background: #f59e0b;
+      border-color: #f59e0b;
+      
+      &:hover {
+        background: #d97706;
+        border-color: #d97706;
+      }
     }
     
     &.p-button-danger {
-      color: #dc2626;
+      background: #ef4444;
+      border-color: #ef4444;
       
       &:hover {
-        background: rgba(220, 38, 38, 0.1);
-        color: #b91c1c;
+        background: #dc2626;
+        border-color: #dc2626;
       }
+    }
+    
+    &.p-button-info {
+      background: #3b82f6;
+      border-color: #3b82f6;
+      
+      &:hover {
+        background: #2563eb;
+        border-color: #2563eb;
+      }
+    }
+  }
+  
+  // Enhanced tag styling with theme support
+  .p-tag {
+    border-radius: 8px;
+    font-weight: 600;
+    font-size: 0.75rem;
+    padding: 0.375rem 0.875rem;
+    color: white !important;
+    
+    &.p-tag-success {
+      background: #10b981 !important;
+      color: white !important;
+    }
+    
+    &.p-tag-warning {
+      background: #f59e0b !important;
+      color: white !important;
+    }
+    
+    &.p-tag-danger {
+      background: #ef4444 !important;
+      color: white !important;
+    }
+    
+    &.p-tag-info {
+      background: #3b82f6 !important;
+      color: white !important;
+    }
+    
+    &.p-tag-secondary {
+      background: #6b7280 !important;
+      color: white !important;
+    }
+  }
+  
+  // Toast styling with modern design
+  .p-toast {
+    .p-toast-message {
+      background: var(--color-surface);
+      border: 1px solid var(--color-border);
+      color: var(--color-text-primary);
+      border-radius: 12px;
+      box-shadow: 0 8px 24px var(--shadow-dark);
+      
+      &.p-toast-message-success {
+        border-left: 4px solid #10b981;
+      }
+      
+      &.p-toast-message-error {
+        border-left: 4px solid #ef4444;
+      }
+      
+      &.p-toast-message-warn {
+        border-left: 4px solid #f59e0b;
+      }
+      
+      &.p-toast-message-info {
+        border-left: 4px solid #3b82f6;
+      }
+    }
+  }
+  
+  // Confirm dialog styling
+  .p-confirmdialog {
+    .p-dialog {
+      border-radius: 20px;
+      
+      .p-dialog-content {
+        .p-confirmdialog-message {
+          color: var(--color-text-primary);
+        }
+      }
+    }
+  }
+  
+  // Input number styling
+  .p-inputnumber {
+    .p-inputnumber-input {
+      border-radius: 10px;
+      border: 1.5px solid var(--color-border);
+      
+      &:focus {
+        border-color: var(--color-accent);
+        box-shadow: 0 0 0 3px rgba(196, 167, 106, 0.1);
+      }
+    }
+  }
+  
+  // Textarea styling
+  .p-inputtextarea {
+    border-radius: 10px;
+    border: 1.5px solid var(--color-border);
+    
+    &:focus {
+      border-color: var(--color-accent);
+      box-shadow: 0 0 0 3px rgba(196, 167, 106, 0.1);
+    }
+  }
+  
+  // Enhanced checkbox styling
+  .p-checkbox {
+    .p-checkbox-box {
+      border-radius: 8px;
+      border: 2px solid var(--color-border);
+      width: 20px;
+      height: 20px;
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+      
+      &:hover {
+        border-color: var(--color-accent-hover);
+        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+      }
+      
+      &.p-highlight {
+        background: linear-gradient(135deg, var(--color-accent) 0%, var(--color-accent-hover) 100%);
+        border-color: var(--color-accent);
+        box-shadow: 0 4px 12px rgba(196, 167, 106, 0.3);
+        
+        .p-checkbox-icon {
+          color: white;
+          font-weight: bold;
+        }
+      }
+    }
+    
+    .p-checkbox-label {
+      margin-left: 0.75rem;
+      font-weight: 500;
+      color: var(--color-text-primary);
+      cursor: pointer;
+    }
+  }
+  
+  // Enhanced dropdown panel styling
+  .p-dropdown-panel {
+    background: var(--color-surface);
+    border: 2px solid var(--color-border);
+    border-radius: 12px;
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.15);
+    backdrop-filter: blur(20px);
+    overflow: hidden;
+    
+    .p-dropdown-item {
+      color: var(--color-text-primary);
+      border-radius: 8px;
+      margin: 0.25rem;
+      padding: 0.75rem 1rem;
+      transition: all 0.2s ease;
+      font-weight: 500;
+      
+      &:hover {
+        background: var(--color-bg);
+        transform: translateX(4px);
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+      }
+      
+      &.p-highlight {
+        background: linear-gradient(135deg, var(--color-accent) 0%, var(--color-accent-hover) 100%);
+        color: white;
+        box-shadow: 0 4px 12px rgba(196, 167, 106, 0.3);
+      }
+    }
+  }
+  
+  // Enhanced input number styling
+  .p-inputnumber {
+    .p-inputnumber-input {
+      border-radius: 12px;
+      border: 2px solid var(--color-border);
+      padding: 1rem 1.25rem;
+      font-size: 0.875rem;
+      font-weight: 500;
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      
+      &:focus {
+        border-color: var(--color-accent);
+        box-shadow: 0 0 0 4px rgba(196, 167, 106, 0.15), 0 4px 12px rgba(0, 0, 0, 0.1);
+        transform: translateY(-1px);
+      }
+    }
+    
+    .p-inputnumber-button-group {
+      .p-inputnumber-button {
+        border-radius: 0 12px 12px 0;
+        border: 2px solid var(--color-border);
+        border-left: none;
+        background: var(--color-bg);
+        color: var(--color-text-primary);
+        transition: all 0.2s ease;
+        
+        &:hover {
+          background: var(--color-accent);
+          color: white;
+        }
+      }
+    }
+  }
+  
+  // Enhanced textarea styling
+  .p-inputtextarea {
+    border-radius: 12px;
+    border: 2px solid var(--color-border);
+    padding: 1rem 1.25rem;
+    font-size: 0.875rem;
+    font-weight: 500;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    resize: vertical;
+    min-height: 100px;
+    
+    &:focus {
+      border-color: var(--color-accent);
+      box-shadow: 0 0 0 4px rgba(196, 167, 106, 0.15), 0 4px 12px rgba(0, 0, 0, 0.1);
+      outline: none;
+      transform: translateY(-1px);
+    }
+    
+    &:hover:not(:disabled) {
+      border-color: var(--color-accent-hover);
+      box-shadow: 0 4px 8px rgba(0, 0, 0, 0.05);
     }
   }
 }
 
+// Form group styling
 .form-group {
-  margin-bottom: 1rem;
+  margin-bottom: 1.5rem;
+  
+  &:last-child {
+    margin-bottom: 0;
+  }
   
   label {
     display: block;
     margin-bottom: 0.5rem;
     font-weight: 500;
-    color: #374151;
-  }
-  
-  .p-inputtext,
-  .p-inputtextarea,
-  .p-dropdown,
-  .p-inputnumber {
-    width: 100%;
-  }
-}
-
-.p-dialog {
-  .p-dialog-header {
-    background: #f8fafc;
-    border-bottom: 1px solid #e2e8f0;
-    
-    .p-dialog-title {
-      font-weight: 600;
-      color: #1e293b;
-    }
-  }
-  
-  .p-dialog-content {
-    padding: 1.5rem;
-  }
-}
-
-.p-toast {
-  .p-toast-message {
-    border-radius: 0.75rem;
-    box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
-  }
-}
-
-.p-confirmdialog {
-  .p-dialog {
-    border-radius: 1rem;
-    box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
-  }
-}
-
-/* Dark mode styles */
-.dark {
-  .modern-tabview {
-    .p-tabview-nav-link {
-      color: #94a3b8;
-      
-      &:hover {
-        color: #60a5fa;
-        background: rgba(96, 165, 250, 0.1);
-      }
-      
-      &.p-highlight {
-        color: #60a5fa;
-        background: rgba(96, 165, 250, 0.1);
-        border-bottom-color: #60a5fa;
-      }
-    }
-  }
-  
-  .p-datatable-sm {
-    .p-datatable-thead > tr > th {
-      background: #1e293b;
-      color: #cbd5e1;
-    }
-    
-    .p-datatable-tbody > tr {
-      border-bottom-color: #334155;
-      
-      &:hover {
-        background: #1e293b;
-      }
-    }
-  }
-  
-  .p-button-sm.p-button-text {
-    color: #94a3b8;
-    
-    &:hover {
-      background: rgba(148, 163, 184, 0.1);
-      color: #cbd5e1;
-    }
-    
-    &.p-button-danger {
-      color: #f87171;
-      
-      &:hover {
-        background: rgba(248, 113, 113, 0.1);
-        color: #fca5a5;
-      }
-    }
-  }
-  
-  .form-group label {
-    color: #d1d5db;
-  }
-  
-  .p-dialog {
-    .p-dialog-header {
-      background: #1e293b;
-      border-bottom-color: #334155;
-      
-      .p-dialog-title {
-        color: #f1f5f9;
-      }
-    }
+    color: var(--color-text-primary);
   }
 }

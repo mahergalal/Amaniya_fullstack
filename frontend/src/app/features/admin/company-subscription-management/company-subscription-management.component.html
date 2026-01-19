@@ -461,7 +461,7 @@
                   <p-table
                     [value]="plans()"
                     [loading]="isLoading()"
-                    styleClass="p-datatable-sm"
+                    styleClass="modern-table"
                     [paginator]="true"
                     [rows]="10"
                     [showCurrentPageReport]="true"
@@ -592,7 +592,7 @@
                   <p-table
                     [value]="subscriptions()"
                     [loading]="isLoading()"
-                    styleClass="p-datatable-sm"
+                    styleClass="modern-table"
                     [paginator]="true"
                     [rows]="10"
                     [showCurrentPageReport]="true"
@@ -713,7 +713,7 @@
                   <p-table
                     [value]="subscriptionRequests()"
                     [loading]="isLoadingRequests()"
-                    styleClass="p-datatable-sm"
+                    styleClass="modern-table"
                     [paginator]="true"
                     [rows]="10"
                     [showCurrentPageReport]="true"
@@ -838,6 +838,9 @@
   [modal]="true"
   [style]="{ width: '600px' }"
   [closable]="true"
+  [draggable]="false"
+  [resizable]="false"
+  styleClass="modern-dialog"
 >
   <form [formGroup]="planForm" (ngSubmit)="savePlan()">
     <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -1056,6 +1059,9 @@
   [modal]="true"
   [style]="{ width: '600px' }"
   [closable]="true"
+  [draggable]="false"
+  [resizable]="false"
+  styleClass="modern-dialog"
 >
   <form [formGroup]="subscriptionForm" (ngSubmit)="saveSubscription()">
     <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -1254,6 +1260,9 @@
   [modal]="true"
   [style]="{ width: '500px' }"
   [closable]="true"
+  [draggable]="false"
+  [resizable]="false"
+  styleClass="modern-dialog"
 >
   <div class="space-y-4">
     <div class="grid grid-cols-2 gap-4">
@@ -1287,6 +1296,9 @@
   [modal]="true"
   [style]="{ width: '500px' }"
   [closable]="true"
+  [draggable]="false"
+  [resizable]="false"
+  styleClass="modern-dialog"
 >
   <div class="space-y-4">
     <div class="grid grid-cols-2 gap-4">
