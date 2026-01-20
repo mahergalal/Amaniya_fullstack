@@ -62,6 +62,7 @@ import {
 import { MessageService } from 'primeng/api';
 import { calculateProfileCompletionPercentage } from '../../../core/utils/profile-completion.util';
 import { LanguageService } from '../../../core/services/language.service';
+import { environment } from '../../../../environments/environment';
 
 @Component({
   selector: 'app-worker-profile',
@@ -1278,7 +1279,7 @@ export class WorkerProfileComponent implements OnInit, AfterViewInit {
         if (response.data) {
           // Handle profile photo URL with cache busting
           if (response.data.profile_photo_path && !response.data.profile_photo_url) {
-            response.data.profile_photo_url = `http://localhost:8000/storage/${response.data.profile_photo_path}${cacheBuster}`;
+            response.data.profile_photo_url = `${environment.baseUrl}/storage/${response.data.profile_photo_path}${cacheBuster}`;
           }
 
           this.populateForms(response.data);
@@ -2458,7 +2459,7 @@ export class WorkerProfileComponent implements OnInit, AfterViewInit {
 
     // Try to generate a new URL from the path
     if (profile?.profile_photo_path && !profile?.profile_photo_url) {
-      const newUrl = `http://localhost:8000/storage/${profile.profile_photo_path}?t=${Date.now()}`;
+      const newUrl = `${environment.baseUrl}/storage/${profile.profile_photo_path}?t=${Date.now()}`;
       //console.warn('Attempting to use generated URL:', newUrl);
 
       // Update the profile with the new URL
@@ -3615,7 +3616,7 @@ export class WorkerProfileComponent implements OnInit, AfterViewInit {
       if (profile.cv_url) {
         cvUrl = profile.cv_url;
       } else if (profile.cv_path) {
-        cvUrl = `http://localhost:8000/storage/${profile.cv_path}`;
+        cvUrl = `${environment.baseUrl}/storage/${profile.cv_path}`;
       } else {
         this.messageService.add({
           severity: 'error',

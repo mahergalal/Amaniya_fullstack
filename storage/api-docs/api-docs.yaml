@@ -547,6 +547,119 @@ paths:
                     type: string
                     example: 'Validation failed'
                 type: object
+  /api/v1/auth/register/multi-step:
+    post:
+      tags:
+        - Authentication
+      summary: 'Multi-step worker registration'
+      description: 'Create a new worker account with complete profile information in one step'
+      operationId: 3261fe4fb1b6c8e5f953b210814a923b
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              required:
+                - name
+                - email
+                - password
+                - password_confirmation
+                - highestEducation
+                - course
+                - specialization
+                - instituteLocation
+                - nationality
+                - currentCountry
+                - keyskills
+              properties:
+                name:
+                  type: string
+                  example: 'John Doe'
+                email:
+                  type: string
+                  format: email
+                  example: john@example.com
+                password:
+                  type: string
+                  format: password
+                  example: password123
+                password_confirmation:
+                  type: string
+                  format: password
+                  example: password123
+                highestEducation:
+                  type: string
+                  enum:
+                    - basic
+                    - masters
+                    - doctorate
+                  example: basic
+                course:
+                  type: string
+                  example: 'Bachelor of Computer Science'
+                specialization:
+                  type: string
+                  example: 'Software Engineering'
+                instituteLocation:
+                  type: string
+                  example: 'United States'
+                nationality:
+                  type: string
+                  example: American
+                currentCountry:
+                  type: string
+                  example: 'United States'
+                keyskills:
+                  type: array
+                  items:
+                    type: string
+                  example:
+                    - PHP
+                    - Laravel
+                    - JavaScript
+              type: object
+      responses:
+        201:
+          description: 'User registered successfully'
+          content:
+            application/json:
+              schema:
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  message:
+                    type: string
+                    example: 'User registered successfully'
+                  data:
+                    properties:
+                      user:
+                        $ref: '#/components/schemas/User'
+                      token:
+                        type: string
+                        example: eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9...
+                      token_type:
+                        type: string
+                        example: Bearer
+                      expires_in:
+                        type: integer
+                        example: 3600
+                    type: object
+                type: object
+        422:
+          description: 'Validation error'
+          content:
+            application/json:
+              schema:
+                properties:
+                  errors:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/response.Error'
+                  message:
+                    type: string
+                    example: 'Validation failed'
+                type: object
   /api/v1/auth/login:
     post:
       tags:
@@ -714,7 +827,7 @@ paths:
       tags:
         - Authentication
       summary: 'Refresh authentication token'
-      description: 'Generate a new authentication token for the user'
+      description: 'Generate a new authentication token for the user. Allows expired tokens within refresh_ttl window.'
       operationId: c42c3cd7fd7fe0dbd5bcc42962059e90
       responses:
         200:
@@ -723,29 +836,170 @@ paths:
             application/json:
               schema:
                 properties:
+                  success:
+                    type: boolean
+                    example: true
+                  data:
+                    properties:
+                      token:
+                        type: string
+                        example: eyJ0eXAiOiJKV1QiLCJhbGc...
+                      token_type:
+                        type: string
+                        example: Bearer
+                      expires_in:
+                        type: integer
+                        example: 3600
+                    type: object
                   message:
                     type: string
                     example: 'Token refreshed successfully'
-                  token:
-                    type: string
-                    example: 2|abc123...
-                  token_type:
-                    type: string
-                    example: Bearer
-                  expires_in:
-                    type: integer
-                    example: 86400
                 type: object
         401:
-          description: Unauthenticated
+          description: 'Unauthenticated or token refresh window expired'
           content:
             application/json:
               schema:
                 properties:
+                  success:
+                    type: boolean
+                    example: false
                   message:
                     type: string
-                    example: Unauthenticated
+                    example: 'Token refresh failed'
                 type: object
+      security:
+        -
+          bearerAuth: []
+  /api/v1/cv/parse:
+    post:
+      tags:
+        - CV
+      summary: 'Parse CV and extract data'
+      description: "Parse CV file and extract structured data\nSupports PDF, Word (DOC/DOCX), and text files"
+      operationId: f7795548775963993bcc99ff387e6a1b
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              properties:
+                cv:
+                  description: 'CV file (PDF, DOC, DOCX, or TXT)'
+                  type: string
+                  format: binary
+              type: object
+      responses:
+        200:
+          description: 'CV parsed successfully'
+          content:
+            application/json:
+              schema:
+                properties:
+                  success:
+                    type: boolean
+                  data:
+                    type: object
+                  message:
+                    type: string
+                type: object
+        422:
+          description: 'Validation error'
+          content:
+            application/json:
+              schema:
+                properties:
+                  success:
+                    type: boolean
+                    example: false
+                  message:
+                    type: string
+                  errors:
+                    type: object
+                type: object
+        429:
+          description: 'OpenAI quota exceeded'
+          content:
+            application/json:
+              schema:
+                properties:
+                  success:
+                    type: boolean
+                    example: false
+                  message:
+                    type: string
+                type: object
+        500:
+          description: 'Server error'
+          content:
+            application/json:
+              schema:
+                properties:
+                  success:
+                    type: boolean
+                    example: false
+                  message:
+                    type: string
+                type: object
+      security:
+        -
+          bearerAuth: []
+  /api/v1/chatbot/start:
+    post:
+      tags:
+        - Chatbot
+      summary: 'Start chatbot session'
+      description: 'Start a new chatbot session'
+      operationId: 8aa685229d38cb0916f4a59276853938
+      responses:
+        200:
+          description: 'Session started successfully'
+      security:
+        -
+          bearerAuth: []
+  /api/v1/chatbot/message:
+    post:
+      tags:
+        - Chatbot
+      summary: 'Send message to chatbot'
+      description: 'Send message to chatbot'
+      operationId: 5f3b64e77737b9a226132a858854fcda
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              properties:
+                session_id:
+                  type: string
+                message:
+                  type: string
+              type: object
+      responses:
+        200:
+          description: 'Message processed successfully'
+      security:
+        -
+          bearerAuth: []
+  /api/v1/chatbot/generate-cv:
+    post:
+      tags:
+        - Chatbot
+      summary: 'Generate PDF CV from chatbot data'
+      description: 'Generate PDF CV from chatbot collected data'
+      operationId: d937e170a8bd798ad0e5cc92996f2662
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              properties:
+                session_id:
+                  type: string
+              type: object
+      responses:
+        200:
+          description: 'CV generated successfully'
       security:
         -
           bearerAuth: []
@@ -1148,6 +1402,45 @@ paths:
                   message:
                     type: string
                     example: 'Company not found'
+                type: object
+      security:
+        -
+          bearerAuth: []
+  /api/v1/me/company/upload-logo:
+    post:
+      tags:
+        - Companies
+      summary: 'Upload company logo'
+      description: "Upload logo for the authenticated company's profile"
+      operationId: b2a018a70f027cbc02285cde652c3ab6
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              properties:
+                logo:
+                  description: 'Logo file (JPG, PNG, SVG - max 2MB)'
+                  type: string
+                  format: binary
+              type: object
+      responses:
+        200:
+          description: 'Logo uploaded successfully'
+          content:
+            application/json:
+              schema:
+                properties:
+                  message:
+                    type: string
+                    example: 'Logo uploaded successfully'
+                  logo_path:
+                    type: string
+                    example: logos/logo_123.jpg
+                  logo_url:
+                    type: string
+                    format: url
+                    example: 'https://example.com/storage/logos/logo_123.jpg'
                 type: object
       security:
         -
@@ -1731,6 +2024,141 @@ paths:
       security:
         -
           bearerAuth: []
+  '/api/v1/companies/{id}/jobs':
+    get:
+      tags:
+        - Companies
+      summary: 'Get company jobs'
+      description: 'Retrieve paginated list of jobs for a specific company'
+      operationId: fd8fa617e718ac16a3f7b315d9950e81
+      parameters:
+        -
+          name: id
+          in: path
+          description: 'Company ID'
+          required: true
+          schema:
+            type: integer
+            example: 1
+        -
+          name: page
+          in: query
+          description: 'Page number'
+          required: false
+          schema:
+            type: integer
+            example: 1
+        -
+          name: per_page
+          in: query
+          description: 'Items per page'
+          required: false
+          schema:
+            type: integer
+            example: 12
+      responses:
+        200:
+          description: 'Company jobs retrieved successfully'
+          content:
+            application/json:
+              schema:
+                properties:
+                  message:
+                    type: string
+                    example: 'Company jobs retrieved successfully'
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Job'
+                type: object
+        404:
+          description: 'Company not found'
+          content:
+            application/json:
+              schema:
+                properties:
+                  message:
+                    type: string
+                    example: 'Company not found'
+                type: object
+  /api/v1/me/company/statistics:
+    get:
+      tags:
+        - Companies
+        - Dashboard
+      summary: 'Get company dashboard statistics'
+      description: "Retrieve dashboard statistics for the authenticated user's company including percentage changes and success rate"
+      operationId: a6716a6fe6d32f1385c5b07e3bdb4206
+      responses:
+        200:
+          description: 'Dashboard statistics retrieved successfully'
+          content:
+            application/json:
+              schema:
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  message:
+                    type: string
+                    example: 'Dashboard statistics retrieved successfully'
+                  data:
+                    properties:
+                      total_jobs:
+                        type: integer
+                        example: 25
+                      jobs_change_percent:
+                        type: number
+                        format: float
+                        example: 12.5
+                      total_applications:
+                        type: integer
+                        example: 150
+                      applications_change_percent:
+                        type: number
+                        format: float
+                        example: 8.3
+                      pending_applications:
+                        type: integer
+                        example: 15
+                      success_rate:
+                        type: number
+                        format: float
+                        example: 95.2
+                      success_rate_performance:
+                        type: string
+                        example: 'Excellent performance'
+                      accepted_applications:
+                        type: integer
+                        example: 143
+                      active_jobs:
+                        type: integer
+                        example: 20
+                    type: object
+                type: object
+        401:
+          description: Unauthenticated
+          content:
+            application/json:
+              schema:
+                properties:
+                  message:
+                    type: string
+                    example: Unauthenticated
+                type: object
+        404:
+          description: 'Company not found'
+          content:
+            application/json:
+              schema:
+                properties:
+                  message:
+                    type: string
+                    example: 'Company not found'
+                type: object
+      security:
+        -
+          bearerAuth: []
   /api/v1/enums:
     get:
       tags:
@@ -1815,6 +2243,31 @@ paths:
                     type: array
                     items:
                       $ref: '#/components/schemas/UserRoleOption'
+                type: object
+  /api/v1/enums/user-statuses:
+    get:
+      tags:
+        - Enums
+      summary: 'Get user statuses enum'
+      description: 'Retrieve all available user statuses'
+      operationId: 82c4db55676d771bb040678e33979478
+      responses:
+        200:
+          description: 'Successfully retrieved user statuses'
+          content:
+            application/json:
+              schema:
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  message:
+                    type: string
+                    example: 'User statuses retrieved successfully'
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/UserStatusOption'
                 type: object
   /api/v1/enums/job-types:
     get:
@@ -2015,6 +2468,216 @@ paths:
                     type: array
                     items:
                       $ref: '#/components/schemas/NotificationTypeOption'
+                type: object
+  /api/v1/enums/languages:
+    get:
+      tags:
+        - Enums
+      summary: 'Get languages enum'
+      description: 'Retrieve all available languages'
+      operationId: 40d8b8c4c2dfb16140f39c97c8db8d4a
+      responses:
+        200:
+          description: 'Successfully retrieved languages'
+          content:
+            application/json:
+              schema:
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  message:
+                    type: string
+                    example: 'Languages retrieved successfully'
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/LanguageOption'
+                type: object
+  /api/v1/enums/skilled-professionals:
+    get:
+      tags:
+        - Enums
+      summary: 'Get skilled professionals enum'
+      description: 'Retrieve all available skilled professional occupations'
+      operationId: bc6fd20917ff038a00bc2d8d7cacac63
+      responses:
+        200:
+          description: 'Successfully retrieved skilled professionals'
+          content:
+            application/json:
+              schema:
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  message:
+                    type: string
+                    example: 'Skilled professionals retrieved successfully'
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/SkilledProfessionalOption'
+                type: object
+  /api/v1/enums/unskilled-workers:
+    get:
+      tags:
+        - Enums
+      summary: 'Get unskilled workers enum'
+      description: 'Retrieve all available unskilled worker occupations'
+      operationId: 8ea8e2c87163038621458875d5e7bad3
+      responses:
+        200:
+          description: 'Successfully retrieved unskilled workers'
+          content:
+            application/json:
+              schema:
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  message:
+                    type: string
+                    example: 'Unskilled workers retrieved successfully'
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/UnskilledWorkerOption'
+                type: object
+  /api/v1/enums/countries:
+    get:
+      tags:
+        - Enums
+      summary: 'Get all countries enum'
+      description: 'Retrieve all available countries for nationality and residence'
+      operationId: 451f15a8c80530b480c92586f5bdffc3
+      responses:
+        200:
+          description: 'Successfully retrieved all countries'
+          content:
+            application/json:
+              schema:
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  message:
+                    type: string
+                    example: 'All countries retrieved successfully'
+                  data:
+                    type: array
+                    items:
+                      properties:
+                        value:
+                          type: string
+                          example: uae
+                        label:
+                          type: string
+                          example: 'United Arab Emirates'
+                      type: object
+                type: object
+  /api/v1/enums/nationalities:
+    get:
+      tags:
+        - Enums
+      summary: 'Get all nationalities enum'
+      description: 'Retrieve all available nationalities'
+      operationId: 820879373b640782e18095f5f2a8aedf
+      responses:
+        200:
+          description: 'Successfully retrieved all nationalities'
+          content:
+            application/json:
+              schema:
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  message:
+                    type: string
+                    example: 'All nationalities retrieved successfully'
+                  data:
+                    type: array
+                    items:
+                      properties:
+                        value:
+                          type: string
+                          example: saudi
+                        label:
+                          type: string
+                          example: Saudi
+                      type: object
+                type: object
+  /api/v1/enums/professions:
+    get:
+      tags:
+        - Enums
+      summary: 'Get all professions enum'
+      description: 'Retrieve all available professions (both skilled and unskilled) in a unified list'
+      operationId: 7d76ef99c9c03bd5ba8e95a5d24bf306
+      responses:
+        200:
+          description: 'Successfully retrieved all professions'
+          content:
+            application/json:
+              schema:
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  message:
+                    type: string
+                    example: 'All professions retrieved successfully'
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/ProfessionOption'
+                type: object
+  /api/v1/enums/validate-profession:
+    post:
+      tags:
+        - Enums
+      summary: 'Validate profession'
+      description: 'Validate if the entered text is a valid profession and check spelling'
+      operationId: b43e850583016a78ffca5daf30a002a6
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              required:
+                - profession
+              properties:
+                profession:
+                  type: string
+                  example: 'Software Engineer'
+              type: object
+      responses:
+        200:
+          description: 'Profession validation result'
+          content:
+            application/json:
+              schema:
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  data:
+                    properties:
+                      is_valid:
+                        type: boolean
+                        example: true
+                      is_profession:
+                        type: boolean
+                        example: true
+                      corrected:
+                        type: string
+                        example: 'Software Engineer'
+                        nullable: true
+                      message:
+                        type: string
+                        nullable: true
+                    type: object
                 type: object
   /api/v1/auth/google:
     get:
@@ -2459,6 +3122,22 @@ paths:
                     - contract
                     - freelance
                   example: full_time
+                category:
+                  type: string
+                  enum:
+                    - top_management
+                    - accounts_tax
+                    - banking_financial_services
+                    - construction
+                    - hr_industrial_relations
+                    - it_software
+                    - sales_business_development
+                    - marketing
+                    - healthcare
+                    - education
+                    - engineering
+                    - customer_service
+                  example: it_software
               type: object
       responses:
         200:
@@ -2565,6 +3244,159 @@ paths:
       security:
         -
           bearerAuth: []
+  /api/v1/me/company/jobs:
+    get:
+      tags:
+        - 'Company Jobs'
+      summary: 'Get my company jobs'
+      description: 'Retrieve paginated list of jobs posted by the authenticated company with optional filtering'
+      operationId: f5f2f5dc082ef87840d5e6dd22f3f738
+      parameters:
+        -
+          name: page
+          in: query
+          description: 'Page number'
+          required: false
+          schema:
+            type: integer
+            example: 1
+        -
+          name: per_page
+          in: query
+          description: 'Items per page'
+          required: false
+          schema:
+            type: integer
+            example: 12
+        -
+          name: search
+          in: query
+          description: 'Search term for job title or description'
+          required: false
+          schema:
+            type: string
+            example: developer
+        -
+          name: type
+          in: query
+          description: 'Job type filter'
+          required: false
+          schema:
+            type: string
+            enum:
+              - full_time
+              - part_time
+              - contract
+              - freelance
+              - internship
+        -
+          name: status
+          in: query
+          description: 'Job status filter'
+          required: false
+          schema:
+            type: string
+            enum:
+              - active
+              - draft
+              - paused
+              - closed
+      responses:
+        200:
+          description: 'Company jobs retrieved successfully'
+          content:
+            application/json:
+              schema:
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  message:
+                    type: string
+                    example: 'Company jobs retrieved successfully'
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Job'
+                  pagination:
+                    properties:
+                      current_page:
+                        type: integer
+                        example: 1
+                      per_page:
+                        type: integer
+                        example: 12
+                      total:
+                        type: integer
+                        example: 25
+                      last_page:
+                        type: integer
+                        example: 3
+                    type: object
+                type: object
+        401:
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                properties:
+                  message:
+                    type: string
+                    example: Unauthenticated
+                type: object
+        403:
+          description: 'Forbidden - Only company users can access'
+          content:
+            application/json:
+              schema:
+                properties:
+                  message:
+                    type: string
+                    example: 'Only company users can access company jobs'
+                type: object
+      security:
+        -
+          bearerAuth: []
+  '/api/v1/jobs/{id}/view':
+    post:
+      tags:
+        - Jobs
+      summary: 'Increment job view count'
+      description: 'Increment the view count for a specific job when a user views it'
+      operationId: bea4bdb219f33f066482919774891729
+      parameters:
+        -
+          name: id
+          in: path
+          description: 'Job ID'
+          required: true
+          schema:
+            type: integer
+            example: 1
+      responses:
+        200:
+          description: 'View count incremented successfully'
+          content:
+            application/json:
+              schema:
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  message:
+                    type: string
+                    example: 'View count incremented successfully'
+                type: object
+        404:
+          description: 'Job not found'
+          content:
+            application/json:
+              schema:
+                properties:
+                  message:
+                    type: string
+                    example: 'Job not found'
+                type: object
   /api/v1/notifications:
     get:
       tags:
@@ -2681,6 +3513,167 @@ paths:
                     type: string
                     example: 'Insufficient permissions'
                 type: object
+      security:
+        -
+          bearerAuth: []
+  '/api/v1/applications/{application}/score':
+    post:
+      tags:
+        - Scorecard
+      summary: 'Score candidate for application'
+      description: 'Score a candidate for a job application'
+      operationId: 51fed575e168f08c11024995240e2dab
+      parameters:
+        -
+          name: application
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        200:
+          description: 'Score generated successfully'
+      security:
+        -
+          bearerAuth: []
+  /api/v1/subscription-requests:
+    get:
+      tags:
+        - 'Subscription Requests'
+      summary: 'Get all subscription requests'
+      description: 'Display a listing of subscription requests.'
+      operationId: 21592282822b6b1d8b517b377164f9ac
+      parameters:
+        -
+          name: page
+          in: query
+          description: 'Page number'
+          required: false
+          schema:
+            type: integer
+            default: 1
+        -
+          name: limit
+          in: query
+          description: 'Items per page'
+          required: false
+          schema:
+            type: integer
+            default: 15
+        -
+          name: status
+          in: query
+          description: 'Filter by status'
+          required: false
+          schema:
+            type: string
+            enum:
+              - pending
+              - approved
+              - rejected
+      responses:
+        200:
+          description: 'Subscription requests retrieved successfully'
+      security:
+        -
+          bearerAuth: []
+    post:
+      tags:
+        - 'Subscription Requests'
+      summary: 'Create a subscription request'
+      description: 'Store a newly created subscription request.'
+      operationId: aa060c700eeebfe398d885cf8d616487
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              required:
+                - subscription_plan_id
+              properties:
+                subscription_plan_id:
+                  type: integer
+                  example: 1
+              type: object
+      responses:
+        201:
+          description: 'Subscription request created successfully'
+      security:
+        -
+          bearerAuth: []
+  '/api/v1/subscription-requests/{id}/approve':
+    post:
+      tags:
+        - 'Subscription Requests'
+      summary: 'Approve a subscription request'
+      description: 'Approve a subscription request.'
+      operationId: 745d77d6abbcb21efe54db6d7a97cd6b
+      parameters:
+        -
+          name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        200:
+          description: 'Subscription request approved successfully'
+      security:
+        -
+          bearerAuth: []
+  '/api/v1/subscription-requests/{id}/reject':
+    post:
+      tags:
+        - 'Subscription Requests'
+      summary: 'Reject a subscription request'
+      description: 'Reject a subscription request.'
+      operationId: ec282c510fc2a400ce7b0b08579a6369
+      parameters:
+        -
+          name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              properties:
+                reason:
+                  type: string
+                  example: 'Incomplete profile'
+              type: object
+      responses:
+        200:
+          description: 'Subscription request rejected successfully'
+      security:
+        -
+          bearerAuth: []
+  /api/v1/subscription-requests/stats:
+    get:
+      tags:
+        - 'Subscription Requests'
+      summary: 'Get subscription request statistics'
+      description: 'Get subscription request statistics.'
+      operationId: cfde4996d9b54c545a4b082a358f8b19
+      responses:
+        200:
+          description: 'Statistics retrieved successfully'
+      security:
+        -
+          bearerAuth: []
+  /api/v1/subscriptions/my-subscription-requests:
+    get:
+      tags:
+        - 'Subscription Requests'
+      summary: "Get current user's subscription requests"
+      description: "Get current user's subscription requests."
+      operationId: c3945f6dca243bbf73e11c90e96a5ad7
+      responses:
+        200:
+          description: 'Subscription requests retrieved successfully'
       security:
         -
           bearerAuth: []
@@ -3026,8 +4019,52 @@ paths:
       tags:
         - Users
       summary: 'List company admins'
-      description: 'Get list of all users with company_admin role'
+      description: 'Get paginated list of all users with company_admin role'
       operationId: 40dcb5527004994d0c8f1ba2b7e2f6c9
+      parameters:
+        -
+          name: page
+          in: query
+          description: 'Page number'
+          required: false
+          schema:
+            type: integer
+            example: 1
+        -
+          name: limit
+          in: query
+          description: 'Items per page (max 100)'
+          required: false
+          schema:
+            type: integer
+            example: 15
+        -
+          name: search
+          in: query
+          description: 'Search by name or email'
+          required: false
+          schema:
+            type: string
+            example: admin
+        -
+          name: sort_by
+          in: query
+          description: 'Sort field'
+          required: false
+          schema:
+            type: string
+            example: created_at
+        -
+          name: sort_direction
+          in: query
+          description: 'Sort direction'
+          required: false
+          schema:
+            type: string
+            enum:
+              - asc
+              - desc
+            example: desc
       responses:
         200:
           description: 'Company admins retrieved successfully'
@@ -3045,6 +4082,34 @@ paths:
                     type: array
                     items:
                       $ref: '#/components/schemas/User'
+                  pagination:
+                    type: object
+                type: object
+        401:
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                properties:
+                  success:
+                    type: boolean
+                    example: false
+                  message:
+                    type: string
+                    example: 'Authentication required'
+                type: object
+        403:
+          description: 'Forbidden - Insufficient permissions'
+          content:
+            application/json:
+              schema:
+                properties:
+                  success:
+                    type: boolean
+                    example: false
+                  message:
+                    type: string
+                    example: 'Insufficient permissions'
                 type: object
       security:
         -
@@ -3054,8 +4119,52 @@ paths:
       tags:
         - Users
       summary: 'List workers'
-      description: 'Get list of all users with worker role'
+      description: 'Get paginated list of all users with worker role'
       operationId: 3c2fe33585fe495f750b2ea0db64c9db
+      parameters:
+        -
+          name: page
+          in: query
+          description: 'Page number'
+          required: false
+          schema:
+            type: integer
+            example: 1
+        -
+          name: limit
+          in: query
+          description: 'Items per page (max 100)'
+          required: false
+          schema:
+            type: integer
+            example: 15
+        -
+          name: search
+          in: query
+          description: 'Search by name or email'
+          required: false
+          schema:
+            type: string
+            example: worker
+        -
+          name: sort_by
+          in: query
+          description: 'Sort field'
+          required: false
+          schema:
+            type: string
+            example: created_at
+        -
+          name: sort_direction
+          in: query
+          description: 'Sort direction'
+          required: false
+          schema:
+            type: string
+            enum:
+              - asc
+              - desc
+            example: desc
       responses:
         200:
           description: 'Workers retrieved successfully'
@@ -3073,10 +4182,302 @@ paths:
                     type: array
                     items:
                       $ref: '#/components/schemas/User'
+                  pagination:
+                    type: object
+                type: object
+        401:
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                properties:
+                  success:
+                    type: boolean
+                    example: false
+                  message:
+                    type: string
+                    example: 'Authentication required'
+                type: object
+        403:
+          description: 'Forbidden - Insufficient permissions'
+          content:
+            application/json:
+              schema:
+                properties:
+                  success:
+                    type: boolean
+                    example: false
+                  message:
+                    type: string
+                    example: 'Insufficient permissions'
                 type: object
       security:
         -
           bearerAuth: []
+  '/api/v1/users/by-status/{status}':
+    get:
+      tags:
+        - Users
+      summary: 'Get users by status'
+      description: 'Get all users with a specific status'
+      operationId: e3d1f5d221774037ac04d9b8b6350a16
+      parameters:
+        -
+          name: status
+          in: path
+          description: 'User status'
+          required: true
+          schema:
+            type: string
+            enum:
+              - active
+              - inactive
+              - pending
+      responses:
+        200:
+          description: 'Users retrieved successfully'
+          content:
+            application/json:
+              schema:
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  message:
+                    type: string
+                    example: 'Users retrieved successfully'
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/User'
+                type: object
+        400:
+          description: 'Invalid status'
+          content:
+            application/json:
+              schema:
+                properties:
+                  success:
+                    type: boolean
+                    example: false
+                  message:
+                    type: string
+                    example: 'Invalid status'
+                type: object
+      security:
+        -
+          bearerAuth: []
+  '/api/v1/users/{id}/status':
+    patch:
+      tags:
+        - Users
+      summary: 'Update user status'
+      description: "Update a user's status (active, inactive, pending)"
+      operationId: 1895838b6bbdf4324a0adcbeb1bb1c21
+      parameters:
+        -
+          name: id
+          in: path
+          description: 'User ID'
+          required: true
+          schema:
+            type: integer
+            example: 1
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              required:
+                - status
+              properties:
+                status:
+                  type: string
+                  enum:
+                    - active
+                    - inactive
+                    - pending
+                  example: active
+              type: object
+      responses:
+        200:
+          description: 'User status updated successfully'
+          content:
+            application/json:
+              schema:
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  message:
+                    type: string
+                    example: 'User status updated successfully'
+                  data:
+                    $ref: '#/components/schemas/User'
+                type: object
+        404:
+          description: 'User not found'
+          content:
+            application/json:
+              schema:
+                properties:
+                  success:
+                    type: boolean
+                    example: false
+                  message:
+                    type: string
+                    example: 'User not found'
+                type: object
+        422:
+          description: 'Validation error'
+          content:
+            application/json:
+              schema:
+                properties:
+                  success:
+                    type: boolean
+                    example: false
+                  message:
+                    type: string
+                    example: 'Validation failed'
+                  errors:
+                    type: object
+                type: object
+      security:
+        -
+          bearerAuth: []
+  '/api/v1/users/{id}/activate':
+    patch:
+      tags:
+        - Users
+      summary: 'Activate user'
+      description: 'Activate a user account'
+      operationId: 605af294e5b36b2939ae1942bf013a12
+      parameters:
+        -
+          name: id
+          in: path
+          description: 'User ID'
+          required: true
+          schema:
+            type: integer
+            example: 1
+      responses:
+        200:
+          description: 'User activated successfully'
+          content:
+            application/json:
+              schema:
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  message:
+                    type: string
+                    example: 'User activated successfully'
+                  data:
+                    $ref: '#/components/schemas/User'
+                type: object
+        404:
+          description: 'User not found'
+          content:
+            application/json:
+              schema:
+                properties:
+                  success:
+                    type: boolean
+                    example: false
+                  message:
+                    type: string
+                    example: 'User not found'
+                type: object
+      security:
+        -
+          bearerAuth: []
+  '/api/v1/users/{id}/deactivate':
+    patch:
+      tags:
+        - Users
+      summary: 'Deactivate user'
+      description: 'Deactivate a user account'
+      operationId: 37f8471bcfb416aa6f158d95a83f2003
+      parameters:
+        -
+          name: id
+          in: path
+          description: 'User ID'
+          required: true
+          schema:
+            type: integer
+            example: 1
+      responses:
+        200:
+          description: 'User deactivated successfully'
+          content:
+            application/json:
+              schema:
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  message:
+                    type: string
+                    example: 'User deactivated successfully'
+                  data:
+                    $ref: '#/components/schemas/User'
+                type: object
+        404:
+          description: 'User not found'
+          content:
+            application/json:
+              schema:
+                properties:
+                  success:
+                    type: boolean
+                    example: false
+                  message:
+                    type: string
+                    example: 'User not found'
+                type: object
+      security:
+        -
+          bearerAuth: []
+  /api/v1/speech-to-text:
+    post:
+      tags:
+        - Voice
+      summary: 'Convert speech to text'
+      description: 'Convert speech to text'
+      operationId: b69e49da25ac9a95a545cc8ea0585b89
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              properties:
+                audio:
+                  description: 'Audio file (webm, mp3, wav)'
+                  type: string
+                  format: binary
+                language:
+                  description: "Language code: 'ar' for Arabic, 'en' for English, 'auto' for auto-detection (default)"
+                  type: string
+                  default: auto
+              type: object
+      responses:
+        200:
+          description: 'Transcription successful'
+          content:
+            application/json:
+              schema:
+                properties:
+                  success:
+                    type: boolean
+                  data:
+                    type: object
+                  message:
+                    type: string
+                type: object
   /api/v1/worker-profiles:
     get:
       tags:
@@ -3125,6 +4526,45 @@ paths:
           schema:
             type: string
             example: "Bachelor's Degree"
+        -
+          name: worker_type
+          in: query
+          description: 'Filter by worker type'
+          required: false
+          schema:
+            type: string
+            enum:
+              - employee
+              - contractor
+              - freelancer
+              - consultant
+              - intern
+              - student
+            example: employee
+        -
+          name: location
+          in: query
+          description: 'Filter by location (country, residence, etc.)'
+          required: false
+          schema:
+            type: string
+            example: 'United States'
+        -
+          name: profession
+          in: query
+          description: 'Filter by profession or specialization'
+          required: false
+          schema:
+            type: string
+            example: 'Software Developer'
+        -
+          name: category
+          in: query
+          description: 'Filter by job category'
+          required: false
+          schema:
+            type: string
+            example: Technology
       responses:
         200:
           description: 'Worker profiles retrieved successfully'
@@ -3247,6 +4687,39 @@ paths:
       security:
         -
           bearerAuth: []
+  /api/v1/worker-profiles/search-options:
+    get:
+      tags:
+        - 'Worker Profiles'
+      summary: 'Get search dropdown options'
+      description: 'Retrieve unique values for nationality, location, and profession dropdowns'
+      operationId: e84eea26432c8a10522bc29ae0239d42
+      responses:
+        200:
+          description: 'Search options retrieved successfully'
+          content:
+            application/json:
+              schema:
+                properties:
+                  message:
+                    type: string
+                    example: 'Search options retrieved successfully'
+                  data:
+                    properties:
+                      nationalities:
+                        type: array
+                        items:
+                          type: string
+                      locations:
+                        type: array
+                        items:
+                          type: string
+                      professions:
+                        type: array
+                        items:
+                          type: string
+                    type: object
+                type: object
   '/api/v1/worker-profiles/{id}':
     get:
       tags:
@@ -3258,7 +4731,7 @@ paths:
         -
           name: id
           in: path
-          description: 'Worker User ID'
+          description: 'Worker Profile ID'
           required: true
           schema:
             type: integer
@@ -3865,6 +5338,16 @@ paths:
                 nationality:
                   type: string
                   example: American
+                worker_type:
+                  type: string
+                  enum:
+                    - employee
+                    - contractor
+                    - freelancer
+                    - consultant
+                    - intern
+                    - student
+                  example: employee
                 gender:
                   type: string
                   enum:
@@ -3877,6 +5360,14 @@ paths:
                 phone_country_code:
                   type: string
                   example: '+1'
+                languages:
+                  type: array
+                  items:
+                    type: string
+                  example:
+                    - English
+                    - Arabic
+                    - French
               type: object
       responses:
         200:
@@ -4031,10 +5522,6 @@ paths:
         content:
           application/json:
             schema:
-              required:
-                - desired_professional_level
-                - desired_job_titles
-                - desired_countries
               properties:
                 desired_professional_level:
                   type: string
@@ -4060,6 +5547,19 @@ paths:
                   example:
                     - 'United States'
                     - Canada
+                desired_work_type:
+                  type: string
+                  enum:
+                    - full_time
+                    - part_time
+                    - contract
+                    - freelance
+                    - internship
+                    - remote
+                  example: full_time
+                expected_salary:
+                  type: string
+                  example: '$80,000 - $100,000 per year'
               type: object
       responses:
         200:
@@ -4071,6 +5571,41 @@ paths:
                   message:
                     type: string
                     example: 'Job preferences updated successfully'
+                  data:
+                    $ref: '#/components/schemas/WorkerProfile'
+                type: object
+      security:
+        -
+          bearerAuth: []
+  /api/v1/worker/me/profile-summary:
+    put:
+      tags:
+        - 'Worker Profiles'
+      summary: 'Update profile summary'
+      description: "Update the bio/professional summary section of the authenticated worker's profile"
+      operationId: 8a40a9e3540702def6e70626d860d553
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              required:
+                - bio
+              properties:
+                bio:
+                  type: string
+                  example: 'Experienced software engineer with 5+ years in web development...'
+              type: object
+      responses:
+        200:
+          description: 'Profile summary updated successfully'
+          content:
+            application/json:
+              schema:
+                properties:
+                  message:
+                    type: string
+                    example: 'Profile summary updated successfully'
                   data:
                     $ref: '#/components/schemas/WorkerProfile'
                 type: object
@@ -4193,6 +5728,52 @@ paths:
                   message:
                     type: string
                     example: 'Worker profile not found'
+                type: object
+      security:
+        -
+          bearerAuth: []
+  '/api/v1/worker-profiles/{id}/download-cv':
+    get:
+      tags:
+        - 'Worker Profiles'
+      summary: 'Download worker CV'
+      description: 'Download CV for a specific worker profile. Requires company subscription.'
+      operationId: 14ab8bc2cf25d086afb68b3c9735df70
+      parameters:
+        -
+          name: id
+          in: path
+          description: 'Worker profile ID'
+          required: true
+          schema:
+            type: integer
+      responses:
+        200:
+          description: 'CV downloaded successfully'
+          content:
+            application/pdf:
+              schema:
+                type: string
+                format: binary
+        403:
+          description: 'Subscription required or limit reached'
+          content:
+            application/json:
+              schema:
+                properties:
+                  message:
+                    type: string
+                    example: 'Subscription required'
+                type: object
+        404:
+          description: 'Worker profile or CV not found'
+          content:
+            application/json:
+              schema:
+                properties:
+                  message:
+                    type: string
+                    example: 'CV not found'
                 type: object
       security:
         -
@@ -4431,7 +6012,25 @@ components:
       enum:
         - male
         - female
+        - other
       example: male
+    JobCategory:
+      description: 'Categories of jobs available in the platform'
+      type: string
+      enum:
+        - top_management
+        - accounts_tax
+        - banking_financial
+        - construction
+        - hr_industrial
+        - it_software
+        - sales_business
+        - marketing
+        - healthcare
+        - education
+        - engineering
+        - customer_service
+      example: it_software
     JobStatus:
       description: 'Status of job postings in the system'
       type: string
@@ -4449,7 +6048,46 @@ components:
         - contract
         - freelance
         - internship
+        - remote
       example: full_time
+    Language:
+      description: 'Languages for worker profiles'
+      type: string
+      enum:
+        - english
+        - arabic
+        - french
+        - german
+        - spanish
+        - italian
+        - portuguese
+        - russian
+        - chinese
+        - japanese
+        - korean
+        - hindi
+        - urdu
+        - bengali
+        - punjabi
+        - tamil
+        - turkish
+        - dutch
+        - swedish
+        - norwegian
+        - danish
+        - finnish
+        - polish
+        - czech
+        - greek
+        - hebrew
+        - thai
+        - vietnamese
+        - indonesian
+        - malay
+        - tagalog
+        - swahili
+        - afrikaans
+      example: english
     NotificationType:
       description: 'Types of notifications in the system'
       type: string
@@ -4458,6 +6096,7 @@ components:
         - job_application
         - application_status_update
         - new_job_posting
+        - job_match
         - job_closed
         - system_maintenance
       example: job_application
@@ -4472,6 +6111,1261 @@ components:
         - lead
         - executive
       example: mid_level
+    SkilledProfessional:
+      description: 'Skilled professional occupations'
+      type: string
+      enum:
+        - government_minister
+        - senior_government_official
+        - undersecretary
+        - assistant_undersecretary
+        - chairman_of_the_board
+        - vice_chairman
+        - chairman
+        - chief_executive
+        - chief_executive_officer
+        - managing_director
+        - director
+        - executive_director
+        - airport_director
+        - finance_director
+        - industrial_affairs_director
+        - air_transport_director
+        - road_transport_director
+        - sea_transport_director
+        - railway_station_director
+        - telecommunication_director
+        - health_affairs_director
+        - veterinarian_hospital_director
+        - electricity_director
+        - institute_director
+        - information_director
+        - hospital_director
+        - education_affairs_director
+        - nursery_director
+        - kindergarten_director
+        - administration_director
+        - cultural_information_director
+        - historic_monuments_director
+        - seaport_director
+        - water_and_sewage_system_director
+        - social_services_director
+        - central_service_director
+        - diplomatic_corp_director
+        - municipal_director
+        - finance_manager
+        - internal_auditing_manager
+        - accounts_manager
+        - human_resource_manager
+        - human_resource_coordinator
+        - customer_service_manager
+        - industrial_relations_manager
+        - policy_and_planning_manager
+        - administration_manager
+        - office_manager
+        - head_of_section
+        - purchasing_manager
+        - contracts_and_service_manager
+        - area_manager
+        - business_service_manager
+        - quality_control_manager
+        - project_manager
+        - security_manager
+        - marketing_manager
+        - sales_manager
+        - commercial_manager
+        - public_relations_manager
+        - promotions_manager
+        - research_and_development_manager
+        - research_studies_manager
+        - development_manager
+        - agricultural_manager
+        - agricultural_supervisor
+        - farm_manager
+        - livestock_farm_manager
+        - poultry_farm_manager
+        - aquaculture_production_manager
+        - pisciculturist
+        - production_manager
+        - manufacturing_manager
+        - operations_manager
+        - follow_up_manager
+        - plant_manager
+        - factory_manager
+        - oil_and_gas_production_manager
+        - construction_manager
+        - contracts_manager
+        - contracts_officer
+        - supply_and_distribution_manager
+        - warehouse_manager
+        - transportation_manager
+        - transportation_supervisor
+        - supply_chain_manager
+        - computer_systems_manager
+        - it_manager
+        - ict_service_manager
+        - child_care_services_manager
+        - health_services_manager
+        - clinic_manager
+        - aged_care_services_manager
+        - social_welfare_manager
+        - school_principal
+        - university_president
+        - university_vice_president
+        - college_dean
+        - training_manager
+        - school_deputy_principal
+        - chief_of_teachers
+        - school_department_head
+        - secondary_education_supervisor
+        - primary_education_supervisor
+        - kindergarten_education_supervisor
+        - banking_operations_manager
+        - banking_consultant
+        - credit_manager
+        - credit_supervisor
+        - insurance_manager
+        - claims_department_manager
+        - car_insurance_manager
+        - health_insurance_manager
+        - life_insurance_manager
+        - life_claims_manager
+        - investment_manager
+        - chief_fire_officer
+        - hotel_manager
+        - restaurant_manager
+        - food_and_beverage_manager
+        - coffee_shop_manager
+        - catering_manager
+        - catering_supervisor
+        - wholesale_manager
+        - retail_store_manager
+        - general_manager
+        - assistant_general_manager
+        - service_station_manager
+        - club_manager
+        - stadium_official
+        - library_manager
+        - youth_sport_manager
+        - cinema_manager
+        - travel_agency_manager
+        - tourist_information_manager
+        - tourist_supervisor
+        - nuclear_physicist
+        - physicist
+        - sound_physicist
+        - astronomer
+        - meteorologist
+        - weather_forecaster
+        - chemist
+        - organic_chemist
+        - inorganic_chemist
+        - industrial_chemist
+        - water_chemist
+        - nutritional_chemist
+        - chemical_analyst
+        - geologist
+        - petroleum_geologist
+        - mathematician
+        - statistician
+        - biologist
+        - biochemist
+        - botanist
+        - zoologist
+        - cytologist
+        - pharmacologist
+        - environmental_protection_officer
+        - industrial_engineer
+        - production_engineer
+        - mechanical_production_engineer
+        - manufacturing_engineer
+        - supply_chain_analyst
+        - civil_engineer
+        - metal_construction_engineer
+        - dam_engineer
+        - highway_engineer
+        - airport_engineer
+        - railways_engineer
+        - irrigation_engineer
+        - factory_planning_engineer
+        - ports_engineer
+        - building_engineer
+        - project_engineer
+        - survey_engineer
+        - consultant_engineer
+        - environment_engineer
+        - mechanical_engineer
+        - mechanical_maintenance_engineer
+        - mechanical_machinery_engineer
+        - mechanical_equipment_engineer
+        - marine_engineer
+        - chemical_engineer
+        - mining_engineer
+        - petroleum_engineer
+        - well_drilling_engineer
+        - material_engineer
+        - construction_material_engineer
+        - development_and_specification_engineer
+        - agriculture_engineer
+        - nuclear_power_engineer
+        - quality_engineer
+        - quality_control_engineer
+        - health_and_safety_engineer
+        - quantity_surveyor
+        - quantities_and_calculation_engineer
+        - electrical_engineer
+        - electrical_monitor_engineer
+        - electrical_medical_engineer
+        - power_distribution_engineer
+        - electrical_precision_engineer
+        - electrical_transmission_engineer
+        - electronic_engineer
+        - computer_engineer
+        - telecommunication_engineer
+        - building_architect
+        - landscape_architect
+        - landscape_designer
+        - fashion_designer
+        - model_maker
+        - urban_planner
+        - traffic_planner
+        - surveyor
+        - land_surveyor
+        - highway_and_road_surveyor
+        - accident_surveyor
+        - publication_designer
+        - cinematographer
+        - graphic_and_multimedia_designer
+        - graphic_artist
+        - technical_manager
+        - design_manager
+        - technical_advisor
+        - general_medical_practitioner
+        - anaesthetist
+        - cardiologist
+        - surgeon
+        - dermatologist
+        - gynaecologist
+        - neurologist
+        - pathologist
+        - radiologist
+        - specialist_physician
+        - consulting_physician
+        - paediatrician
+        - pulmonologist
+        - rheumatologist
+        - gastroenterologist
+        - nephrologist
+        - obstetrician
+        - ophthalmologist
+        - otolaryngologist
+        - venereologist
+        - nosologist
+        - orthopaedic
+        - urologist
+        - proctologist
+        - phlebologist
+        - haematologist
+        - endocrinologist
+        - allergist
+        - occupational_physician
+        - tropical_medicine_doctor
+        - plastic_surgeon
+        - nurse
+        - male_nurse
+        - emergency_nurse
+        - clinic_nurse
+        - school_health_nurse
+        - private_nurse
+        - midwife
+        - paramedic
+        - veterinarian
+        - dentist
+        - dental_surgeon
+        - pharmacist
+        - occupational_health_advisor
+        - physiotherapist
+        - physiotherapy_specialist
+        - orthopaedic_physiotherapist
+        - dietician
+        - speech_therapist
+        - optometrist
+        - chiropractor
+        - university_professor
+        - assistant_professor
+        - anthropology_professor
+        - botany_professor
+        - chemical_engineering_professor
+        - chemistry_professor
+        - computer_science_professor
+        - dentistry_professor
+        - economic_sciences_professor
+        - electrical_engineer_professor
+        - electronic_engineer_professor
+        - environmental_engineer_professor
+        - finance_commerce_professor
+        - geology_professor
+        - history_professor
+        - information_systems_professor
+        - languages_professor
+        - mathematics_professor
+        - mechanical_engineer_professor
+        - medical_sciences_professor
+        - music_professor
+        - pathology_professor
+        - physical_education_professor
+        - physics_professor
+        - plastic_arts_professor
+        - political_sciences_professor
+        - psychology_professor
+        - religious_sciences_professor
+        - statistics_professor
+        - geography_professor
+        - architecture_professor
+        - drama_professor
+        - navigation_professor
+        - archaeology_professor
+        - astronomy_professor
+        - civil_engineer_professor
+        - industrial_engineer_professor
+        - law_professor
+        - meteorology_professor
+        - pharmacology_professor
+        - sociology_professor
+        - veterinary_professor
+        - zoology_professor
+        - agriculture_professor
+        - horticulture_professor
+        - science_professor
+        - vocational_teacher
+        - vocational_industry_teacher
+        - vocational_agriculture_teacher
+        - vocational_commerce_teacher
+        - vocational_hotels_teacher
+        - vocational_nursing_teacher
+        - vocational_trainer
+        - air_navigation_trainer
+        - industry_trainer
+        - commerce_trainer
+        - hotelier_trainer
+        - nursing_trainer
+        - secondary_education_teacher
+        - accounting_teacher
+        - arts_teacher
+        - biology_teacher
+        - chemistry_teacher
+        - commerce_teacher
+        - computer_teacher
+        - domestic_science_teacher
+        - drama_teacher
+        - economics_teacher
+        - geography_teacher
+        - geology_teacher
+        - history_teacher
+        - languages_teacher
+        - management_teacher
+        - mathematics_teacher
+        - physical_education_teacher
+        - physics_teacher
+        - projects_and_technology_teacher
+        - psychology_teacher
+        - religious_education_teacher
+        - sociology_teacher
+        - primary_school_teacher
+        - arabic_primary_teacher
+        - arts_primary_teacher
+        - mathematics_primary_teacher
+        - physical_education_primary_teacher
+        - religious_primary_teacher
+        - sciences_primary_teacher
+        - social_primary_teacher
+        - kindergarten_teacher
+        - education_expert
+        - education_methods_specialist
+        - educational_means_specialist
+        - special_education_needs_teacher
+        - arabic_language_teacher
+        - foreign_language_teacher
+        - english_language_teacher
+        - music_instructor
+        - ict_trainer
+        - student_affairs_supervisor
+        - private_teacher
+        - accountant
+        - cost_accountant
+        - financial_controller
+        - financial_auditor
+        - tax_advisor
+        - financial_advisor
+        - financial_officer
+        - investor
+        - financial_analyst
+        - credit_analyst
+        - management_consultant
+        - political_advisor
+        - administrative_officer
+        - personnel_officer
+        - personnel_affairs_supervisor
+        - advertising_representative
+        - commercial_advertising_specialist
+        - publicity_advertising_agent
+        - marketing_specialist
+        - advertising_designer
+        - public_relations_officer
+        - medical_sales_representative
+        - medical_instruments_sales_representative
+        - ict_sales_representative
+        - systems_analyst
+        - information_technology_consultant
+        - software_developer
+        - web_developer
+        - multimedia_developer
+        - computer_programmer
+        - database_designer
+        - system_administrator
+        - computer_network_analyst
+        - ict_security_specialist
+        - lawyer
+        - legal_advisor
+        - legal_director
+        - judge
+        - notary
+        - archivist
+        - museum_curator
+        - librarian
+        - economist
+        - economic_analyst
+        - geographer
+        - sociologist
+        - archaeologist
+        - anthropologist
+        - political_scientist
+        - psychologist
+        - psychoanalyst
+        - social_worker
+        - social_services_specialist
+        - holly_quran_reader
+        - muezzin
+        - iman
+        - priest
+        - literary_writer
+        - poet
+        - journalist
+        - editor_in_chief
+        - press_editor
+        - advertising_editor
+        - critic
+        - art_critic
+        - music_critic
+        - interpreter
+        - linguist
+        - translator
+        - cartoonist
+        - sculptor
+        - artistic_painter
+        - painting_restorer
+        - composer
+        - instrumentalist
+        - musician
+        - singer
+        - choreographer
+        - dancer
+        - television_director
+        - theatre_director
+        - movie_producer
+        - broadcasting_director
+        - actor
+        - media_presenter
+        - sports_commentator
+        - news_presenter
+        - puppet_artist
+        - circus_performer
+        - clown
+        - magician
+        - geology_technician
+        - geology_laboratory_technician
+        - chemical_technician
+        - chemical_laboratory_technician
+        - petroleum_technician
+        - pesticides_technician
+        - painting_industries_technician
+        - physics_technician
+        - physics_laboratory_technician
+        - nuclear_technician
+        - radiation_protection_technician
+        - civil_engineer_technician
+        - road_maintenance_technician
+        - building_control_surveyor
+        - construction_safety_officer
+        - electrical_engineer_technician
+        - transmission_engineer_technician
+        - power_plant_technician
+        - electrical_controller
+        - electronics_engineer_technician
+        - mechanical_engineer_technician
+        - transmission_engineer
+        - mechanical_production_technician
+        - industrial_maintenance_supervisor
+        - mechanical_maintenance_supervisor
+        - machinery_maintenance_supervisor
+        - chemical_engineer_technician
+        - mining_technician
+        - mechanical_draftsperson
+        - electrical_draftsperson
+        - electronic_draftsperson
+        - architecture_draftsperson
+        - building_draftsperson
+        - roads_draftsperson
+        - fire_investigator
+        - quarry_supervisor
+        - manufacturing_supervisor
+        - production_supervisor
+        - construction_supervisor
+        - site_supervisor
+        - building_construction_supervisor
+        - highway_construction_supervisor
+        - sewage_supervisor
+        - turbine_operator
+        - turbine_operation_supervisor
+        - hydraulic_turbine_operator
+        - steam_turbine_operator
+        - gas_turbine_operator
+        - power_production_plant_operator
+        - nuclear_reactor_operator
+        - water_treatment_plant_operator
+        - desulphurisation_unit_operator
+        - water_plant_technician
+        - chemical_processing_plant_controller
+        - petroleum_and_natural_gas_refining_plant_operator
+        - refinery_operator
+        - control_room_operator
+        - metal_furnace_operator
+        - aluminium_furnace_operator
+        - smelting_furnace_operator
+        - metal_production_process_controller
+        - life_science_technician
+        - scientific_laboratory_technician
+        - agricultural_technician
+        - horticulture_technician
+        - irrigation_technician
+        - forestry_technician
+        - ship_engineer
+        - ship_mechanical_engineer
+        - boat_mechanic
+        - ship_captain
+        - cruise_ship_captain
+        - tanker_captain
+        - ferryboat_captain
+        - cargo_ship_captain
+        - pilot_captain
+        - deck_officer
+        - ship_captain_assistant
+        - aircraft_pilot
+        - test_pilot
+        - commercial_pilot
+        - flight_instructor
+        - helicopter_pilot
+        - air_traffic_controller
+        - marine_traffic_controller
+        - air_traffic_safety_electronics_technician
+        - medical_imaging_technician
+        - radiographer
+        - x_ray_technician
+        - medical_laboratory_technician
+        - anaesthesia_technician
+        - science_technician
+        - school_laboratory_technician
+        - operating_theatre_technician
+        - medical_laboratory_assistant
+        - laboratory_technician_assistant
+        - pharmacist_assistant
+        - pharmacist_technician
+        - dental_technician
+        - prosthesis_technician
+        - dental_prosthesis_technician
+        - nurse_assistant
+        - assistant_midwife
+        - complementary_medicine_associate
+        - acupuncture_technician
+        - veterinary_technician
+        - veterinary_nurse
+        - dental_assistant
+        - medical_records_clerk
+        - optician
+        - medical_assistant
+        - healthcare_technician
+        - occupational_health_and_safety_inspector
+        - occupation_health_and_safety_technician
+        - emergency_ambulance_driver
+        - stock_broker
+        - foreign_currency_trader
+        - credit_officer
+        - bank_officer
+        - assistant_accountant
+        - cost_account_clerk
+        - tax_account_clerk
+        - bookkeeper
+        - statistical_assistant
+        - valuer_and_loss_assessor
+        - property_appraiser
+        - insurance_agent
+        - insurance_specialist
+        - reinsurance_specialist
+        - hazard_insurance_specialist
+        - cargo_insurance_agent
+        - vehicle_insurance_agent
+        - factory_insurance_agent
+        - real_estate_insurance_agent
+        - life_insurance_agent
+        - commercial_sales_representative
+        - commercial_agents
+        - marines_tool_salesperson
+        - building_materials_salesperson
+        - air_conditioning_supply_salesperson
+        - industrial_equipment_salesperson
+        - agriculture_salesperson
+        - sanitary_salesperson
+        - food_supplies_salesperson
+        - dairy_products_salesperson
+        - textiles_salesperson
+        - metal_salesperson
+        - plastic_materials_salesperson
+        - electrical_supplies_salesperson
+        - office_equipment_salesperson
+        - wood_supplies_salesperson
+        - gas_salesperson
+        - construction_supplies_salesperson
+        - sales_supervisor
+        - automotive_sales_representative
+        - purchasing_representative
+        - purchasing_supervisor
+        - commodity_broker
+        - commercial_broker
+        - shipping_agent
+        - cargo_agent
+        - cargo_supervisor
+        - customs_clearance_agent
+        - freight_forwarder
+        - exhibition_designer
+        - conference_supervisor
+        - event_planner
+        - employment_agent
+        - real_estate_agent
+        - real_estate_broker
+        - real_estate_property_manager
+        - auctioneer
+        - office_supervisor
+        - data_processing_supervisor
+        - administrative_supervisor
+        - legal_secretary
+        - civil_registrar
+        - executive_secretary
+        - private_representative
+        - medical_secretary
+        - custom_and_border_inspector
+        - government_tax_official
+        - social_security_clerk
+        - government_licensing_official
+        - police_inspector
+        - police_detective
+        - court_clerk
+        - legal_assistant
+        - lawyer_clerk
+        - legal_researcher
+        - disabled_care_specialist
+        - private_coach
+        - sports_referee
+        - sports_trainer
+        - personal_trainer
+        - photographer
+        - decorator
+        - interior_designer
+        - head_chef
+        - sous_chef
+        - henna_applicator
+        - lighting_technician
+        - ict_operations_technician
+        - ict_user_support_technician
+        - computer_network_and_systems_technician
+        - computer_networking_supervisor
+        - web_technician
+        - sound_technician
+        - projectionist
+        - broadcasting_technician
+        - telecommunications_engineering_technician
+        - office_clerk
+        - identity_documents_clerk
+        - documentation_authentication_clerk
+        - real_estate_registration_clerk
+        - administration_clerk
+        - school_attendance_clerk
+        - student_affairs_clerk
+        - public_relations_clerk
+        - secretary
+        - typist
+        - data_entry_clerk
+        - bank_teller
+        - counting_clerk
+        - debt_collector
+        - travel_agent
+        - tourist_agent
+        - reservation_clerk
+        - travel_tickets_clerk
+        - passenger_service_clerk
+        - tourist_information_clerk
+        - airport_check_in_agent
+        - telephone_switchboard_operator
+        - telecommunications_clerk
+        - hotel_receptionist
+        - information_clerk
+        - correspondence_clerk
+        - customer_service_clerk
+        - happiness_consultant
+        - receptionist
+        - survey_and_market_research_interviewer
+        - sample_collector
+        - hospital_admissions_clerk
+        - hotel_concierge
+        - accounting_clerk
+        - auditing_clerk
+        - brokerage_clerk
+        - insurance_claims_clerk
+        - wages_clerk
+        - stock_clerk
+        - goods_receiving_and_delivery_clerk
+        - weighting_clerk
+        - production_clerk
+        - follow_up_clerk
+        - shipping_services_clerk
+        - air_freight_clerk
+        - transport_clerk
+        - library_clerk
+        - mailing_clerk
+        - postman
+        - filing_clerk
+        - archive_clerk
+        - staff_clerk
+        - personal_affairs_clerk
+        - employment_services_clerk
+        - flight_attendant
+        - steward_stewardess
+        - ticket_conductor
+        - tour_guide
+        - museum_guide
+        - religious_guide
+        - visitors_guide
+        - arabic_food_cook
+        - foreign_food_cook
+        - fish_cook
+        - cook
+        - waiter
+        - head_waiter
+        - bartender
+        - hairstylist
+        - hairdresser
+        - barber
+        - beautician
+        - make_up_artist
+        - manicurist
+        - masseur
+        - cleaning_supervisor
+        - housekeeping_supervisor
+        - housekeeper
+        - building_caretaker
+        - personal_companion
+        - corpse_washer
+        - grave_digger
+        - undertaker
+        - horse_trainer
+        - stable_groom
+        - hunting_dogs_trainer
+        - falconist
+        - jockey
+        - tamer
+        - driving_examiner
+        - driving_instructor
+        - stall_and_market_salesperson
+        - gifts_and_curious_sales
+        - grocer
+        - storekeeper
+        - supermarket_supervisor
+        - shop_supervisor
+        - shop_assistant
+        - vegetable_and_fruit_assistant
+        - meat_counter_sales_assistant
+        - chemist_sales_assistant
+        - retail_sales_assistant
+        - perfume_and_cosmetic_sales_assistant
+        - rugs_and_carpets_sales_assistant
+        - paint_and_decorating_sales_assistant
+        - clothes_sales_assistant
+        - footwear_sales_assistant
+        - bags_and_accessories_sales_assistant
+        - furniture_sales_assistant
+        - electrical_products_sales_assistant
+        - household_sales_assistant
+        - jewellery_sales_assistant
+        - toys_sales_assistant
+        - electronic_sales_assistant
+        - books_sales_assistant
+        - sports_equipment_sales_assistant
+        - hardware_sales_assistant
+        - automotive_parts_sales_assistant
+        - building_materials_sales_assistant
+        - garden_sales_assistant
+        - water_salesperson
+        - pet_shop_salesperson
+        - musical_equipment_salesperson
+        - bakery_sales_assistant
+        - pastries_sales_assistant
+        - cashier
+        - cash_desk_clerk
+        - service_station_cashier
+        - fashion_model
+        - sales_demonstrator
+        - commercial_promoter
+        - gas_station_attendant
+        - marina_attendant
+        - aircraft_deport_operator
+        - food_service_counter_attendant
+        - food_service_supervisor
+        - vehicle_rental_agent
+        - babysitter
+        - nanny
+        - nursery_supervisor
+        - assistant_teacher
+        - health_care_assistant
+        - hospital_porter
+        - fire_fighter
+        - fire_fighter_instructor
+        - police_officer
+        - prison_guard
+        - security_guard
+        - doorman
+        - life_guard
+      example: government_minister
+    UnskilledWorker:
+      description: 'Unskilled worker occupations and positions'
+      type: string
+      enum:
+        - field_crop_and_vegetable_grower
+        - tree_and_shrub_crop_grower
+        - palm_farmer
+        - florist
+        - horticulturist
+        - mixed_crop_grower
+        - livestock_and_dairy_farmer
+        - shepherd
+        - poultry_producer
+        - beekeeper
+        - silkworm_farmer
+        - bird_breeder
+        - crop_and_animal_farmer
+        - skilled_forester
+        - aquaculture_worker
+        - inland_fisher
+        - sea_fisher
+        - boatmaster
+        - hunter
+        - house_builder
+        - bricklayer
+        - brick_mason
+        - stonemason
+        - stone_worker
+        - stone_sorter
+        - stone_carver
+        - stone_decorator
+        - marble_stone_cutter
+        - concrete_mason
+        - concrete_structure_mason
+        - joiner
+        - woodworker
+        - decorative_woodworker
+        - furniture_woodworker
+        - wood_carver
+        - kitchen_fitter
+        - carpenter
+        - construction_carpenter
+        - shipwright
+        - carpentry_work_supervisor
+        - woodworker_supervisor
+        - scaffolder
+        - scaffolder_supervisor
+        - asphalt_roofer
+        - ceiling_fixer
+        - carpet_layer
+        - tile_layer
+        - mosaic_fitter
+        - plasterer
+        - insulation_worker
+        - building_insulation_worker
+        - pipe_insulation_worker
+        - electric_insulation_worker
+        - boiler_insulation_worker
+        - glazier
+        - vehicle_glass_installer
+        - gas_fitter
+        - pipe_fitter
+        - gas_turbine_fitter
+        - plumber
+        - sewage_pipelayer
+        - air_conditioning_mechanic
+        - automotive_air_conditioning_mechanic
+        - central_air_cooling_mechanic
+        - refrigeration_mechanic
+        - painter
+        - building_painter
+        - wood_painter
+        - ship_painter
+        - spray_painter
+        - automotive_spray_painter
+        - metal_spray_painter
+        - metal_spray_painter_supervisor
+        - chimney_sweeper
+        - building_exterior_cleaner
+        - moulder_and_coremaker
+        - welder
+        - arc_welder
+        - oxygen_welder
+        - tig_welder
+        - mig_welder
+        - welding_supervisor
+        - welding_inspector
+        - sheet_metal_worker
+        - tinsmith
+        - coppersmith
+        - metal_structure_maker
+        - metal_doors_maker
+        - aluminium_fabricator
+        - aluminium_fitter
+        - aluminium_doors_maker
+        - steel_fixer
+        - metal_structure_installation_worker
+        - rigger
+        - blacksmith
+        - gunsmith
+        - locksmith
+        - die_maker
+        - turner
+        - milling_machine_operator
+        - engine_cylinders_turner
+        - turning_work_supervisor
+        - machine_tool_operator
+        - machine_operator_supervisor
+        - casting_machine_operator
+        - tool_grinder_and_sharpener
+        - grinding_worker
+        - vehicle_mechanic
+        - heavy_vehicle_mechanic
+        - brakes_mechanic
+        - injection_pump_mechanic
+        - exhaust_system_mechanic
+        - wheel_and_balancing_mechanic
+        - radiator_mechanic
+        - suspension_mechanic
+        - auto_body_repairer
+        - tyre_repairer
+        - vehicle_maintenance_supervisor
+        - airframe_mechanic
+        - aircraft_engine_mechanic
+        - turbine_engine_mechanic
+        - agricultural_mechanic
+        - turbine_mechanic
+        - hydraulic_turbine_mechanic
+        - steam_turbine_mechanic
+        - industrial_maintenance_mechanic
+        - industrial_equipment_mechanic
+        - compressor_mechanic
+        - train_fitter
+        - bicycle_mechanic
+        - precision_instrument_maker
+        - measuring_instruments_mechanic
+        - watchmaker
+        - watch_repairer
+        - musical_instrument_maker
+        - jeweller
+        - goldsmith
+        - potter
+        - glass_maker
+        - glass_blower
+        - glass_carver
+        - glass_polisher
+        - lens_maker
+        - decorative_painter
+        - ceramic_painter
+        - engraver
+        - metal_etcher
+        - ceramic_carver
+        - stamp_carver
+        - weaver
+        - handicraft_knitter
+        - fishing_net_maker
+        - typesetter
+        - plate_printing_maker
+        - printing_press_machine_operator
+        - reprographics_machine_operator
+        - printing_silk_machine_operator
+        - printer
+        - printer_work_supervisor
+        - block_printer
+        - bookbinder
+        - manual_book_embosser
+        - bookbinding_machine_operator
+        - electrician
+        - elevator_electrician
+        - appliance_electrician
+        - industrial_electrician
+        - distribution_electrician
+        - power_plant_electrician
+        - control_panel_electrician
+        - auto_electrician
+        - ship_electrician
+        - aircraft_electrician
+        - electrical_mechanic
+        - electrical_equipment_mechanic
+        - electrical_powerline_installer
+        - electronics_mechanic
+        - electronic_equipment_mechanic
+        - avionics_technician
+        - telecommunication_line_installer
+        - telecommunications_equipment_repairer
+        - telecommunication_technician
+        - slaughterer
+        - butcher
+        - fish_filleter
+        - fishmonger
+        - fish_processing_worker
+        - baker
+        - dough_kneader
+        - bread_and_pastry_worker
+        - biscuit_maker
+        - pastry_maker
+        - confectioner
+        - confectioner_supervisor
+        - dairy_products_maker
+        - fruit_and_vegetable_preserver
+        - product_quality_controller
+        - tobacco_products_maker
+        - wood_treater
+        - cane_furniture_maker
+        - wood_turner
+        - tailor
+        - curtain_tailor
+        - tent_maker
+        - dressmaker
+        - garment_and_pattern_cutter
+        - embroider
+        - embroidering_machine_operator
+        - seamstress
+        - upholsterer
+        - furniture_upholster
+        - vehicle_upholster
+        - mattress_upholster
+        - tanner
+        - shoemaker
+        - saddler
+        - underwater_diver
+        - blaster
+        - explosive_technician
+        - pesticides_controller
+        - artificial_flower_maker
+        - miner
+        - stone_processing_plant_operator
+        - stone_crushing_machine_operator
+        - drill_operator
+        - drilling_and_boring_machine_operator
+        - water_well_driller
+        - stone_driller
+        - drilling_supervisor
+        - pipeline_pump_operator
+        - concrete_machine_operator
+        - concrete_mixing_operator
+        - concrete_pump_operator
+        - cement_compressor_operator
+        - cement_kiln_operator
+        - stone_polishing_machine_operator
+        - marble_burnish_machine_operator
+        - metal_machine_processing_operator
+        - metal_plates_roller_operator
+        - tin_cutting_machine_operator
+        - torsion_machine_operator
+        - metal_plating_operator
+        - chemical_products_machine_operator
+        - cosmetic_manufacturing_operator
+        - pharmaceutical_machine_operator
+        - photographic_product_machine_operator
+        - rubber_products_machine_operator
+        - plastic_products_machine_operator
+        - plastic_injection_machine_operator
+        - plastic_moulding_press_operator
+        - plastic_extruder_operator
+        - plastic_cutting_machine_operator
+        - synthetic_fibre_machine_operator
+        - fibreglass_machine_operator
+        - paper_products_machine_operator
+        - paper_cutter_machine_operator
+        - folding_machine_operator
+        - fibre_machine_operator
+        - knitting_machine_operator
+        - loom_machine_operator
+        - sewing_machine_operator
+        - yarn_dyeing_machine_operator
+        - colour_press_operator
+        - leather_preparing_machine_operator
+        - shoemaking_machine_operator
+        - bag_machine_operator
+        - steam_press_machine_operator
+        - laundry_machine_operator
+        - textile_machine_operator
+        - food_products_machine_operator
+        - paper_pulp_machine_operator
+        - paper_mixing_operator
+        - wood_processing_plant_operator
+        - laminated_wood_manufacturing_operator
+        - wood_sewing_machine_operator
+        - wood_smoothing_machine_operator
+        - glass_and_ceramic_plant_operator
+        - glass_cutter_operator
+        - glass_grinder_operator
+        - brick_kiln_operator
+        - boiler_operator
+        - packaging_machine_operator
+        - cable_and_rope_splicing_machine_operator
+        - machine_assembler
+        - household_appliance_assembler
+        - milling_machine_assembler
+        - land_surveying_equipment_assembler
+        - printing_press_assembler
+        - vehicle_assembler
+        - electrical_equipment_assembler
+        - transformer_assembler
+        - electrical_switch_assembler
+        - power_distribution_board_assembler
+        - circuit_breaker_assembler
+        - electronic_equipment_assembler
+        - telephone_assembler
+        - computer_assembler
+        - surveillance_equipment_assembler
+        - bicycle_assembler
+        - train_driver
+        - signal_operator
+        - motorcyclist
+        - taxi_driver
+        - light_vehicle_driver
+        - all_vehicles_driver
+        - private_driver
+        - bus_driver
+        - bus_supervisor
+        - heavy_truck_driver
+        - garbage_truck_driver
+        - aircraft_fuelling_operator
+        - farm_vehicle_driver
+        - tractor_driver
+        - harvesting_machine_driver
+        - bulldozer_driver
+        - asphalt_spreader_driver
+        - trench_digger_operator
+        - steam_roller_driver
+        - shovel_operation_driver
+        - dredger_driver
+        - crane_operator
+        - cantilever_crane_operator
+        - forklift_driver
+        - seaman
+        - sailor
+        - housemaid
+        - domestic_worker
+        - cleaner
+        - hospital_cleaner
+        - hotel_cleaner
+        - office_cleaner
+        - launderer
+        - hand_presser
+        - vehicle_cleaner
+        - window_cleaner
+        - tile_polisher
+        - sewerage_cleaner
+        - agriculture_worker
+        - livestock_farm_worker
+        - farm_worker
+        - garden_worker
+        - forestry_worker
+        - fishery_worker
+        - mining_labourer
+        - civil_engineer_labourer
+        - metal_structure_assistant
+        - road_maintenance_labourer
+        - road_sign_installer
+        - traffic_control_assistant
+        - asphalt_mixer
+        - crane_operator_assistant
+        - bricklayer_assistant
+        - cement_mixer
+        - building_labourer
+        - tent_installation_worker
+        - carpenter_assistant
+        - reinforcing_fitter_assistant
+        - demolition_labourer
+        - electrician_assistant
+        - elevator_electrician_assistant
+        - powerplant_electrician_assistant
+        - ship_electrician_assistant
+        - electrical_network_assistant
+        - plumber_assistant
+        - central_heating_assistant
+        - painter_assistant
+        - building_painter_assistant
+        - vehicle_painter_assistant
+        - metal_painter_assistant
+        - wood_painter_assistant
+        - tile_layer_assistant
+        - packer
+        - vegetable_and_fruit_packer
+        - factory_worker
+        - moulding_maker_assistant
+        - furnace_assistant
+        - turner_assistant
+        - sheet_metal_worker_assistant
+        - milling_machine_assistant
+        - freight_handler
+        - stevedore
+        - stock_filler
+        - arabic_coffee_maker
+        - fast_food_maker
+        - grilled_meat_maker
+        - grilled_fish_maker
+        - grilled_chicken_maker
+        - shawarma_maker
+        - falafel_maker
+        - sandwich_maker
+        - beverage_maker
+        - juice_maker
+        - kitchen_helper
+        - fruit_and_vegetable_preparer
+        - dish_washer
+        - restaurant_worker
+        - shoe_polisher
+        - street_vendor
+        - refuse_collector
+        - scrap_merchant
+        - street_sweeper
+        - porter
+        - messenger
+        - meter_reader
+        - ticket_collector
+        - air_conditioning_assistant
+        - central_cooling_mechanic_assistant
+        - vehicles_mechanic_assistant
+        - heavy_vehicle_mechanic_assistant
+        - car_electrician_assistant
+        - welder_assistant
+        - mechanic_assistant
+        - maintenance_mechanic_assistant
+        - hydraulic_mechanic_assistant
+        - telecommunication_assistant
+        - network_cable_installer
+        - upholsterer_assistant
+        - elevator_operator
     UserRole:
       description: 'Available user roles in the system'
       type: string
@@ -4481,6 +7375,25 @@ components:
         - hr_company
         - super_admin
       example: worker
+    UserStatus:
+      description: 'Available user statuses in the system'
+      type: string
+      enum:
+        - active
+        - inactive
+        - pending
+      example: active
+    WorkerType:
+      description: 'Types of workers in the system'
+      type: string
+      enum:
+        - employee
+        - contractor
+        - freelancer
+        - consultant
+        - intern
+        - student
+      example: employee
     CreateHRUserRequest:
       required:
         - name
@@ -4656,6 +7569,64 @@ components:
           type: string
           format: url
           example: 'https://example.com/storage/cover-photos/company-cover.jpg'
+        city:
+          description: 'Company city'
+          type: string
+          example: Dubai
+        country:
+          description: 'Company country code'
+          type: string
+          example: uae
+        country_label:
+          description: 'Company country name'
+          type: string
+          example: 'United Arab Emirates'
+        address:
+          description: 'Company address'
+          type: string
+          example: 'Sheikh Zayed Road, Business Bay'
+        postal_code:
+          description: 'Postal/ZIP code'
+          type: string
+          example: '12345'
+        contact_person_name:
+          description: 'Contact person name'
+          type: string
+          example: 'Ahmed Al-Rashid'
+        contact_person_designation:
+          description: 'Contact person designation'
+          type: string
+          example: 'HR Manager'
+        contact_phone:
+          description: 'Contact phone number'
+          type: string
+          example: '+971501234567'
+        contact_email:
+          description: 'Contact email'
+          type: string
+          format: email
+          example: hr@company.ae
+        website_url:
+          description: 'Company website'
+          type: string
+          format: url
+          example: 'https://www.company.ae'
+        company_type:
+          description: 'Company type'
+          type: string
+          enum:
+            - corporate
+            - startup
+            - sme
+            - enterprise
+            - non_profit
+            - government
+            - educational
+          example: corporate
+        company_type_label:
+          description: 'Company type label'
+          type: string
+          example: Corporate
         created_at:
           description: 'Creation timestamp'
           type: string
@@ -4689,6 +7660,22 @@ components:
         description:
           type: string
           example: 'Job seeker who can apply for positions and manage their profile'
+      type: object
+    UserStatusOption:
+      properties:
+        value:
+          type: string
+          enum:
+            - active
+            - inactive
+            - pending
+          example: active
+        label:
+          type: string
+          example: Active
+        description:
+          type: string
+          example: 'User account is active and can access the system'
       type: object
     JobTypeOption:
       properties:
@@ -4853,6 +7840,54 @@ components:
             - low
           example: medium
       type: object
+    LanguageOption:
+      properties:
+        value:
+          type: string
+          example: english
+        label:
+          type: string
+          example: English
+        description:
+          type: string
+          example: 'English language proficiency'
+      type: object
+    SkilledProfessionalOption:
+      properties:
+        value:
+          type: string
+          example: software_engineer
+        label:
+          type: string
+          example: 'Software Engineer'
+        description:
+          type: string
+          example: 'Skilled professional position: Software Engineer'
+      type: object
+    UnskilledWorkerOption:
+      properties:
+        value:
+          type: string
+          example: field_crop_and_vegetable_grower
+        label:
+          type: string
+          example: 'Field Crop and Vegetable Grower'
+        description:
+          type: string
+          example: 'Unskilled worker position: Field Crop and Vegetable Grower'
+      type: object
+    ProfessionOption:
+      properties:
+        value:
+          type: string
+          example: software_engineer
+        label:
+          type: string
+          example: 'Software Engineer'
+        description:
+          type: string
+          example: 'Professional occupation'
+      type: object
     EnumsResponse:
       properties:
         success:
@@ -4942,6 +7977,18 @@ components:
           description: 'Job location'
           type: string
           example: 'New York, NY'
+        country:
+          description: 'Job country'
+          type: string
+          example: united_states
+        city:
+          description: 'Job city'
+          type: string
+          example: 'New York'
+        formatted_country:
+          description: 'Formatted country name'
+          type: string
+          example: 'United States'
         type:
           description: 'Job type'
           type: string
@@ -4950,6 +7997,14 @@ components:
           description: 'Formatted job type'
           type: string
           example: 'Full Time'
+        category:
+          description: 'Job category'
+          type: string
+          example: it_software
+        formatted_category:
+          description: 'Formatted job category'
+          type: string
+          example: 'IT / Software'
         status:
           description: 'Job status'
           type: string
@@ -5003,6 +8058,13 @@ components:
             - hr_company
             - super_admin
           example: worker
+        status:
+          type: string
+          enum:
+            - active
+            - inactive
+            - pending
+          example: active
         first_name:
           type: string
           example: John
@@ -5097,6 +8159,28 @@ components:
           description: 'Worker nationality'
           type: string
           example: American
+        profession:
+          description: 'Worker profession'
+          type: string
+          example: 'Software Engineer'
+        profession_type:
+          description: 'Profession classification: skilled or unskilled'
+          type: string
+          enum:
+            - skilled
+            - unskilled
+          example: skilled
+        worker_type:
+          description: 'Worker type'
+          type: string
+          enum:
+            - employee
+            - contractor
+            - freelancer
+            - consultant
+            - intern
+            - student
+          example: employee
         education_records:
           description: 'Education records array'
           type: array
@@ -5205,6 +8289,21 @@ components:
           example:
             - 'United States'
             - Canada
+        desired_work_type:
+          description: 'Desired work type'
+          type: string
+          enum:
+            - full_time
+            - part_time
+            - contract
+            - freelance
+            - internship
+            - remote
+          example: full_time
+        expected_salary:
+          description: 'Expected salary range'
+          type: string
+          example: '$80,000 - $100,000 per year'
         skills:
           description: 'List of skills'
           type: array
@@ -5224,6 +8323,15 @@ components:
             - 'Web Development'
             - AI
             - Startups
+        languages:
+          description: 'Languages spoken'
+          type: array
+          items:
+            type: string
+          example:
+            - English
+            - Arabic
+            - French
         bio:
           description: 'Worker bio'
           type: string
@@ -5240,6 +8348,10 @@ components:
           description: 'Whether worker has uploaded CV'
           type: boolean
           example: true
+        cv_path:
+          description: 'CV file path (privacy aware)'
+          type: string
+          example: cvs/worker-cv.pdf
         cv_url:
           description: 'CV download URL (privacy aware)'
           type: string
@@ -5294,8 +8406,29 @@ tags:
     name: 'User Profile'
     description: 'User Profile'
   -
+    name: CV
+    description: CV
+  -
+    name: Chatbot
+    description: Chatbot
+  -
     name: 'HR Management'
     description: 'HR Management'
+  -
+    name: Dashboard
+    description: Dashboard
+  -
+    name: 'Company Jobs'
+    description: 'Company Jobs'
+  -
+    name: Scorecard
+    description: Scorecard
+  -
+    name: 'Subscription Requests'
+    description: 'Subscription Requests'
+  -
+    name: Voice
+    description: Voice
 externalDocs:
   description: 'Find out more about Amaniya'
   url: 'https://amaniya.com'

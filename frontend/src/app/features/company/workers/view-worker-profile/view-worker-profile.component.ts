@@ -30,6 +30,7 @@ import { MessageService } from 'primeng/api';
 
 // Models
 import { WorkerProfile } from '../../../../core/models';
+import { environment } from '../../../../../environments/environment';
 
 @Component({
   selector: 'app-view-worker-profile',
@@ -174,7 +175,7 @@ export class ViewWorkerProfileComponent implements OnInit {
         cvUrl = worker.cv_url;
       } else if (worker.cv_path) {
         // Construct URL from CV path (use backend URL)
-        cvUrl = `http://localhost:8000/storage/${worker.cv_path}`;
+        cvUrl = `${environment.baseUrl}/storage/${worker.cv_path}`;
       } else {
         // Fallback: try to construct a generic CV URL based on user ID
         // This should not happen if the API is working correctly
@@ -829,7 +830,7 @@ export class ViewWorkerProfileComponent implements OnInit {
     if (worker.cv_url) {
       return worker.cv_url;
     } else if (worker.cv_path) {
-      return `http://localhost:8000/storage/${worker.cv_path}`;
+      return `${environment.baseUrl}/storage/${worker.cv_path}`;
     }
 
     return null;

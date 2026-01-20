@@ -12,6 +12,14 @@ namespace App\Http\Resources;
  * )
  *
  * @OA\Schema(
+ *     schema="UserStatusOption",
+ *     type="object",
+ *     @OA\Property(property="value", type="string", enum={"active", "inactive", "pending"}, example="active"),
+ *     @OA\Property(property="label", type="string", example="Active"),
+ *     @OA\Property(property="description", type="string", example="User account is active and can access the system")
+ * )
+ *
+ * @OA\Schema(
  *     schema="JobTypeOption",
  *     type="object",
  *     @OA\Property(property="value", type="string", enum={"full_time", "part_time", "contract", "freelance", "internship"}, example="full_time"),
@@ -78,6 +86,38 @@ namespace App\Http\Resources;
  *     @OA\Property(property="label", type="string", example="Job Application"),
  *     @OA\Property(property="description", type="string", example="Notification when a new job application is received"),
  *     @OA\Property(property="priority", type="string", enum={"high", "medium", "low"}, example="medium")
+ * )
+ *
+ * @OA\Schema(
+ *     schema="LanguageOption",
+ *     type="object",
+ *     @OA\Property(property="value", type="string", example="english"),
+ *     @OA\Property(property="label", type="string", example="English"),
+ *     @OA\Property(property="description", type="string", example="English language proficiency")
+ * )
+ *
+ * @OA\Schema(
+ *     schema="SkilledProfessionalOption",
+ *     type="object",
+ *     @OA\Property(property="value", type="string", example="software_engineer"),
+ *     @OA\Property(property="label", type="string", example="Software Engineer"),
+ *     @OA\Property(property="description", type="string", example="Skilled professional position: Software Engineer")
+ * )
+ *
+ * @OA\Schema(
+ *     schema="UnskilledWorkerOption",
+ *     type="object",
+ *     @OA\Property(property="value", type="string", example="field_crop_and_vegetable_grower"),
+ *     @OA\Property(property="label", type="string", example="Field Crop and Vegetable Grower"),
+ *     @OA\Property(property="description", type="string", example="Unskilled worker position: Field Crop and Vegetable Grower")
+ * )
+ *
+ * @OA\Schema(
+ *     schema="ProfessionOption",
+ *     type="object",
+ *     @OA\Property(property="value", type="string", example="software_engineer"),
+ *     @OA\Property(property="label", type="string", example="Software Engineer"),
+ *     @OA\Property(property="description", type="string", example="Professional occupation")
  * )
  *
  * @OA\Schema(

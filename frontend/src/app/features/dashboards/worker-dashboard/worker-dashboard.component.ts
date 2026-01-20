@@ -28,6 +28,7 @@ import { LanguageService } from '../../../core/services/language.service';
 import { ChatbotService } from '../../../core/services/chatbot.service';
 import { Job, Application, WorkerProfile, JobCategory } from '../../../core/models';
 import { FormattingUtil } from '../../../core/utils/formatting.util';
+import { environment } from '../../../../environments/environment';
 import { calculateProfileCompletionPercentage } from '../../../core/utils/profile-completion.util';
 
 @Component({
@@ -736,7 +737,7 @@ export class WorkerDashboardComponent implements OnInit {
       // Generate URL from path if URL is not available
       // Add cache buster to ensure fresh image loading
       const cacheBuster = Date.now();
-      return `http://localhost:8000/storage/${profile.profile_photo_path}?t=${cacheBuster}`;
+      return `${environment.baseUrl}/storage/${profile.profile_photo_path}?t=${cacheBuster}`;
     }
     return undefined;
   }
@@ -771,7 +772,7 @@ export class WorkerDashboardComponent implements OnInit {
     
     // Try to generate a new URL from the path
     if (profile?.profile_photo_path && !profile?.profile_photo_url) {
-      const newUrl = `http://localhost:8000/storage/${profile.profile_photo_path}?t=${Date.now()}`;
+      const newUrl = `${environment.baseUrl}/storage/${profile.profile_photo_path}?t=${Date.now()}`;
     //  console.warn('Attempting to use generated URL:', newUrl);
       
       // Update the profile with the new URL

@@ -1,5 +1,5 @@
 import { Injectable, inject } from '@angular/core';
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { Router } from '@angular/router';
 import { BehaviorSubject, interval, Observable, of, fromEvent } from 'rxjs';
 import { catchError, switchMap, tap, startWith } from 'rxjs/operators';
@@ -32,13 +32,13 @@ export class ConnectivityService {
   public networkOnline$ = this.networkOnlineSubject.asObservable();
   public connectivityStatus$ = this.connectivityStatusSubject.asObservable();
 
-  // Check interval (every 30 seconds)
-  private readonly CHECK_INTERVAL = 30000;
+  // Check interval (every 60 seconds - less aggressive)
+  private readonly CHECK_INTERVAL = 60000;
   private checkInterval?: any;
   
   // Track consecutive failures to avoid false positives
   private consecutiveFailures = 0;
-  private readonly MAX_FAILURES = 2; // Only logout after 2 consecutive failures
+  private readonly MAX_FAILURES = 3; // Only mark offline after 3 consecutive failures
 
   constructor() {
     // Start network monitoring immediately
@@ -48,9 +48,10 @@ export class ConnectivityService {
     this.checkRecentLogin();
     
     // Delay server health check to avoid false positives during page load
+    // Increased delay to 5 seconds to allow app to fully initialize
     setTimeout(() => {
       this.startServerHealthCheck();
-    }, 2000); // 2 second delay
+    }, 5000); // 5 second delay
   }
 
   /**
@@ -78,12 +79,28 @@ export class ConnectivityService {
    * Start periodic server health checks
    */
   private startServerHealthCheck(): void {
-    // Initial check
-    this.checkServerHealth().subscribe();
+    // Check if we're in a browser environment
+    if (typeof window === 'undefined') {
+      return; // Skip in SSR or non-browser environments
+    }
+
+    // Initial check with error handling
+    this.checkServerHealth().subscribe({
+      next: (isOnline) => {
+        // Health check succeeded - already handled in the pipe
+      },
+      error: (error) => {
+        // Silently handle errors - don't spam console
+        // The catchError in the pipe will handle the offline state
+      }
+    });
 
     // Set up interval for periodic checks
     this.checkInterval = setInterval(() => {
-      this.checkServerHealth().subscribe();
+      this.checkServerHealth().subscribe({
+        next: () => {},
+        error: () => {}
+      });
     }, this.CHECK_INTERVAL);
   }
 
@@ -91,8 +108,18 @@ export class ConnectivityService {
    * Check if server is online
    */
   private checkServerHealth(): Observable<boolean> {
-    return this.http.get(`${this.apiUrl}/health`, { 
-      timeout: 10000 // 10 second timeout
+    // Health endpoint is at /api/health (not /api/v1/health)
+    const baseUrl = this.apiUrl.replace('/api/v1', '');
+    const healthUrl = `${baseUrl}/api/health`;
+    
+    const headers = new HttpHeaders({
+      'Accept': 'application/json'
+    });
+    
+    return this.http.get(healthUrl, { 
+      timeout: 15000, // 15 second timeout
+      observe: 'response', // Get full response to better handle errors
+      headers: headers
     }).pipe(
       tap(() => {
         // Server is online - reset failure counter
@@ -103,20 +130,23 @@ export class ConnectivityService {
           this.updateConnectivityStatus();
         }
       }),
-      switchMap(() => of(true)), // Convert to boolean Observable
+      switchMap((response) => {
+        // Check if response is successful (200-299)
+        if (response.status >= 200 && response.status < 300) {
+          return of(true);
+        } else {
+          throw new Error(`Health check returned status ${response.status}`);
+        }
+      }),
       catchError((error) => {
         // Increment failure counter
         this.consecutiveFailures++;
         
-        // Only log warnings if we're accumulating failures or if it's a significant change
-        if (this.consecutiveFailures >= this.MAX_FAILURES || !this.serverOnlineSubject.value) {
-        //  console.warn(`ConnectivityService: Server check failed (${this.consecutiveFailures}/${this.MAX_FAILURES})`);
-        }
-        
-        // Only trigger logout after multiple consecutive failures
+        // Only mark as offline after multiple consecutive failures to avoid false positives
+        // Don't log errors for network timeouts or temporary failures
         if (this.consecutiveFailures >= this.MAX_FAILURES) {
           if (this.serverOnlineSubject.value) {
-           // console.warn('ConnectivityService: Server is offline after multiple failures - logging out user');
+            // Only mark as offline if we're currently marked as online
             this.serverOnlineSubject.next(false);
             this.updateConnectivityStatus();
             this.handleServerOffline();

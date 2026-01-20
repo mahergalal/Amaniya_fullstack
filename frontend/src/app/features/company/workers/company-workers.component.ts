@@ -37,6 +37,7 @@ import { LanguageService } from '../../../core/services/language.service';
 
 // Models
 import { WorkerProfile, ApiResponse, getNationalityLabel } from '../../../core/models';
+import { environment } from '../../../../environments/environment';
 
 interface WorkerSearchParams {
   search?: string;
@@ -1256,7 +1257,7 @@ export class CompanyWorkersComponent implements OnInit, AfterViewInit, OnDestroy
   // Test method for API connection
   testApiConnection(): void {
     // Test with a simple fetch
-    fetch('http://localhost:8000/api/v1/worker-profiles')
+    fetch(`${environment.apiUrl}/worker-profiles`)
       .then(response => {
         return response.json();
       })

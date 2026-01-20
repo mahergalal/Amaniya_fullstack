@@ -28,7 +28,7 @@ import { Subscription } from 'rxjs';
     <div *ngIf="isNetworkOnline && !isServerOnline" class="connectivity-banner server-offline">
       <div class="banner-content">
         <i class="pi pi-server"></i>
-        <span>Server is offline. Your data has been cleared for security.</span>
+        <span>Server is offline. Please check your connection or try again later.</span>
       </div>
     </div>
 
