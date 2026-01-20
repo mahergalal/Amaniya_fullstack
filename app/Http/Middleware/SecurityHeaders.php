@@ -54,7 +54,7 @@ class SecurityHeaders
             "style-src 'self' 'unsafe-inline'",
             "img-src 'self' data: blob: https: " . config('app.url', 'http://localhost:8000'),
             "font-src 'self' data:",
-            "connect-src 'self' " . config('app.frontend_url', '*'),
+            "connect-src 'self' http://localhost:4200 http://localhost:8000 https://amaniyajobs.com https://www.amaniyajobs.com https://api.amaniyajobs.com",
             "frame-ancestors 'none'",
             "base-uri 'self'",
             "form-action 'self'"
