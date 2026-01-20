@@ -21,6 +21,7 @@ return Application::configure(basePath: dirname(__DIR__))
         
         // Add localization middleware to API routes to detect language from Accept-Language header
         $middleware->api(prepend: [
+            \Illuminate\Http\Middleware\HandleCors::class,
             \App\Http\Middleware\LocalizationMiddleware::class,
             // \Laravel\Sanctum\Http\Middleware\EnsureFrontendRequestsAreStateful::class,
         ]);
