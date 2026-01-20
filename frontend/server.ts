@@ -37,7 +37,7 @@ export function app(): express.Express {
     // Content Security Policy with frame-ancestors (must be in HTTP header, not meta tag)
     res.setHeader(
       'Content-Security-Policy',
-      "default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://fonts.googleapis.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://fonts.gstatic.com; img-src 'self' data: blob: https: http://localhost:8000; font-src 'self' data: https://fonts.gstatic.com; connect-src 'self' http://localhost:8000 https://api.amaniya.com; frame-ancestors 'none'; base-uri 'self'; form-action 'self';"
+      "default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://fonts.googleapis.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://fonts.gstatic.com; img-src 'self' data: blob: https: http://localhost:8000; font-src 'self' data: https://fonts.gstatic.com; connect-src 'self' http://localhost:8000 https://api.amaniya.com https://amaniyajobs.com https://api.amaniyajobs.com; frame-ancestors 'none'; base-uri 'self'; form-action 'self';"
     );
     
     // Additional security headers

@@ -13,8 +13,18 @@ use Illuminate\Support\Facades\Route;
 |
 */
 
+// Default Laravel Welcome Check
+// Route::get('/', function () {
+//     return view('welcome');
+// });
+
+// Angular SPA Catch-All Route (Enable this after copying Angular build to public folder)
+Route::any('/{any}', function () {
+    return file_get_contents(public_path('index.html'));
+})->where('any', '^(?!api|storage).*$'); // Exclude /api and /storage requests
+
 Route::get('/', function () {
-    return view('welcome');
+    return file_get_contents(public_path('index.html'));
 });
 
 // Simple login route to prevent authentication errors
