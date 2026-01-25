@@ -20,6 +20,7 @@ import { BadgeModule } from 'primeng/badge';
 import { AvatarModule } from 'primeng/avatar';
 import { MenuModule } from 'primeng/menu';
 import { OverlayPanelModule, OverlayPanel } from 'primeng/overlaypanel';
+import { SidebarModule } from 'primeng/sidebar';
 import { MessageService } from 'primeng/api';
 import { MenuItem } from 'primeng/api';
 import { AuthService } from '../../../core/services/auth.service';
@@ -44,6 +45,7 @@ import { toSignal } from '@angular/core/rxjs-interop';
     AvatarModule,
     MenuModule,
     OverlayPanelModule,
+    SidebarModule,
     ToastModule,
     TranslateModule,
     ThemeToggleComponent,
@@ -62,6 +64,19 @@ export class HeaderComponent implements OnInit, OnDestroy {
   translationService = inject(TranslationService);
   private injector = inject(Injector);
   private cdr = inject(ChangeDetectorRef);
+
+  // Mobile Menu State
+  isMobileMenuOpen = signal<boolean>(false);
+
+  toggleMobileMenu(): void {
+    // Logic to toggle mobile menu - for now, we can emit an event or toggle a local state
+    // If there is a global sidebar service, we should use it.
+    // For now, I'll toggle the state which can be used in the template if I add a Sidebar.
+    this.isMobileMenuOpen.update(v => !v);
+    
+    // Dispatch event for MainLayout to handle if needed
+    window.dispatchEvent(new CustomEvent('toggle-mobile-menu'));
+  }
 
   // Convert translation currentLang to signal for reactivity
   translationLangSignal = toSignal(this.translationService.currentLang, { 
@@ -548,7 +563,7 @@ export class HeaderComponent implements OnInit, OnDestroy {
     this.recentNotifications.update((notifications: Notification[]) =>
       notifications.map((n: Notification) => ({ ...n, is_read: true }))
     );
-    this.notificationService.unreadCount.set(0);
+    this.notificationService.unreadCount.set(0);  
 
     // Persist change on backend (fire-and-forget)
     this.notificationService.markAllAsRead().subscribe({

@@ -234,10 +234,31 @@ class GoogleAuthController extends Controller
                     'password' => Hash::make(Str::random(32)), // Random password for OAuth users
                     'email_verified_at' => now(), // Google users are considered verified
                     'role' => $role,
+                    'status' => UserStatus::ACTIVE,
                 ]);
 
                 // Assign role
                 $user->assignRole($role);
+
+                // Create worker_profile for workers or Company for company_admin so dashboards work
+                if ($role === 'worker') {
+                    $nameParts = explode(' ', $googleName ?? '', 2);
+                    $user->workerProfile()->create([
+                        'first_name' => $nameParts[0] ?? '',
+                        'last_name' => $nameParts[1] ?? '',
+                        'show_to_companies' => false,
+                    ]);
+                } elseif ($role === 'company_admin') {
+                    $company = \App\Domain\Entities\Company::create([
+                        'user_id' => $user->id,
+                        'name' => ($googleName ?? 'Company') . ' Company',
+                        'industry' => 'Not Specified',
+                        'size' => null,
+                        'location' => null,
+                        'description' => null,
+                    ]);
+                    $user->update(['company_id' => $company->id]);
+                }
             }
 
             // Generate JWT token

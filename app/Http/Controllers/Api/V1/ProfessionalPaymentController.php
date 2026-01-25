@@ -422,6 +422,19 @@ class ProfessionalPaymentController extends Controller
             $companyId = $request->query('company_id');
             $planId = $request->query('plan_id');
             $frontendUrl = env('FRONTEND_URL', 'http://localhost:4200');
+
+            // If user cancelled (failure_url adds status=cancel), redirect to cancel immediately.
+            // Do not create subscription or treat as success.
+            if ($request->query('status') === 'cancel') {
+                Log::info('Nomod payment cancelled by user (status=cancel in callback)', [
+                    'query_params' => $request->all()
+                ]);
+                if ($isCompanySubscription) {
+                    return redirect($frontendUrl . '/en/company/products?payment=cancel');
+                } else {
+                    return redirect($frontendUrl . '/en/worker/dashboard?payment=cancel');
+                }
+            }
             
             // If no checkout_id, try to retrieve it from session (stored when creating payment)
             if (!$checkoutId) {
@@ -712,10 +725,11 @@ class ProfessionalPaymentController extends Controller
                         }
                     }
                     
-                    // If no payment found, check link status
+                    // If no payment found, check link status. Only 'paid' means payment received.
+                    // 'enabled' with amount>0 means the link is configured for payment, not that it was paid.
                     if (!$paymentId) {
                         $linkStatus = $linkData['status'] ?? 'unknown';
-                        if ($linkStatus === 'paid' || (isset($linkData['amount']) && $linkData['amount'] > 0)) {
+                        if ($linkStatus === 'paid') {
                             $status = 'paid';
                             $paymentId = $checkoutId;
                             $amount = $linkData['amount'] ?? null;
@@ -828,7 +842,7 @@ class ProfessionalPaymentController extends Controller
                                 $plan = \App\Models\CompanySubscriptionPlan::findOrFail($companyPlanId);
                                 $finalAmount = $amount ?? $checkoutData['amount'] ?? $plan->price;
                                 
-                                $subscriptionService = app(\App\Services\CompanySubscriptionService::class);
+                                $subscriptionService = app(\App\Application\Services\CompanySubscriptionService::class);
                                 $subscription = $subscriptionService->createSubscription(
                                     $company->id,
                                     $companyPlanId,

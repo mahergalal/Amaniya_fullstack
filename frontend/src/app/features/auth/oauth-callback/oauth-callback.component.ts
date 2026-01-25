@@ -146,8 +146,8 @@ export class OAuthCallbackComponent implements OnInit {
   }
 
   private checkCompanyProfileCompletion(user: any): void {
-    // Check if user has company profile
-    this.apiService.get('/companies/me').subscribe({
+    // Check if user has company profile (route is /me/company, not /companies/me)
+    this.apiService.get('/me/company').subscribe({
       next: (response: any) => {
         if (response.success && response.data) {
           const company = response.data;

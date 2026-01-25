@@ -2224,45 +2224,55 @@ export class WorkerProfileComponent implements OnInit, AfterViewInit {
     if (file) {
       this.workerProfileService.uploadProfilePhoto(file).subscribe({
         next: (response) => {
-          if (response.success) {
-            // Update the profile immediately with the new photo data
-            // Add cache-busting parameter to force browser to reload image
-            const currentProfile = this.workerProfileService.profile();
-            if (currentProfile) {
-              const photoUrl = response.data.profile_photo_url;
-              const cacheBustedUrl = photoUrl ? `${photoUrl}?t=${Date.now()}` : null;
+          if (!response?.success) return;
+          // Support both { data: { profile_photo_path, profile_photo_url } } and top-level
+          const d = response.data ?? response;
+          const rawPath = d?.profile_photo_path ?? (response as { profile_photo_path?: string })?.profile_photo_path;
+          const path = (typeof rawPath === 'string' && rawPath.trim()) ? rawPath.trim() : null;
+          const base = environment?.baseUrl || (environment?.apiUrl || '').replace(/\/api\/v1\/?$/, '');
+          const urlFromPath = path && base ? `${base}/storage/${path}?t=${Date.now()}` : null;
+          const rawPhotoUrl = d?.profile_photo_url ?? (response as { profile_photo_url?: string })?.profile_photo_url;
+          const cacheBustedUrl = (typeof rawPhotoUrl === 'string' && rawPhotoUrl)
+            ? `${rawPhotoUrl.split('?')[0]}?t=${Date.now()}`
+            : null;
 
-              const updatedProfile = {
-                ...currentProfile,
-                profile_photo_path: response.data.profile_photo_path,
-                profile_photo_url: cacheBustedUrl || response.data.profile_photo_url,
-              };
-              this.workerProfileService.profile.set(updatedProfile);
-            }
-
-            // Update completion percentage
-            this.safeUpdateProfileCompletionPercentage();
-
-            this.messageService.add({
-              severity: 'success',
-              summary: 'Success',
-              detail: 'Profile photo uploaded successfully',
-            });
+          const currentProfile = this.workerProfileService.profile();
+          if (currentProfile && (path || urlFromPath || cacheBustedUrl)) {
+            const resolvedUrl = urlFromPath || cacheBustedUrl || currentProfile.profile_photo_url;
+            const updatedProfile = {
+              ...currentProfile,
+              profile_photo_path: path ?? currentProfile.profile_photo_path,
+              profile_photo_url: resolvedUrl ?? undefined,
+            };
+            this.workerProfileService.profile.set(updatedProfile);
+            this.cdr.detectChanges();
           }
+
+          // Refetch from server so UI stays in sync (handles null currentProfile and DB consistency)
+          setTimeout(() => this.loadProfile(), 400);
+
+          // Update completion percentage
+          this.safeUpdateProfileCompletionPercentage();
+
+          this.messageService.add({
+            severity: 'success',
+            summary: 'Success',
+            detail: 'Profile photo uploaded successfully',
+          });
         },
         error: (error) => {
-          // console.error('Error uploading profile photo:', error);
-          // console.error('Error details:', {
-          //   status: error?.status,
-          //   statusText: error?.statusText,
-          //   message: error?.error?.message,
-          //   errors: error?.error?.errors,
-          //   fullError: error,
-          // });
+          let detail: string;
+          if (error?.status === 413) {
+            detail = 'The photo is too large. Please choose an image under 5 MB. Accepted formats: JPG, PNG, or WebP.';
+          } else if (error?.status === 403 && String(error?.error?.message || '').toLowerCase().includes('permission')) {
+            detail = "You don't have permission to upload photos. Please logout and login again to refresh your permissions.";
+          } else {
+            detail = error?.error?.message || 'Failed to upload profile photo';
+          }
           this.messageService.add({
             severity: 'error',
             summary: 'Error',
-            detail: error?.error?.message || 'Failed to upload profile photo',
+            detail,
           });
         },
       });
@@ -2388,58 +2398,54 @@ export class WorkerProfileComponent implements OnInit, AfterViewInit {
       // Upload the file
       this.workerProfileService.uploadProfilePhoto(file).subscribe({
         next: (response) => {
-          if (response.success) {
-            // Update the profile immediately with the new photo data
-            // Add cache-busting parameter to force browser to reload image
-            const currentProfile = this.workerProfileService.profile();
-            if (currentProfile) {
-              const photoUrl = response.data.profile_photo_url;
-              const cacheBustedUrl = photoUrl ? `${photoUrl}?t=${Date.now()}` : null;
+          if (!response?.success) return;
+          const d = response.data ?? response;
+          const rawPath = d?.profile_photo_path ?? (response as { profile_photo_path?: string })?.profile_photo_path;
+          const path = (typeof rawPath === 'string' && rawPath.trim()) ? rawPath.trim() : null;
+          const base = environment?.baseUrl || (environment?.apiUrl || '').replace(/\/api\/v1\/?$/, '');
+          const urlFromPath = path && base ? `${base}/storage/${path}?t=${Date.now()}` : null;
+          const rawPhotoUrl = d?.profile_photo_url ?? (response as { profile_photo_url?: string })?.profile_photo_url;
+          const cacheBustedUrl = (typeof rawPhotoUrl === 'string' && rawPhotoUrl)
+            ? `${rawPhotoUrl.split('?')[0]}?t=${Date.now()}`
+            : null;
 
-              const updatedProfile = {
-                ...currentProfile,
-                profile_photo_path: response.data.profile_photo_path,
-                profile_photo_url: cacheBustedUrl || response.data.profile_photo_url,
-              };
-              this.workerProfileService.profile.set(updatedProfile);
-            }
-
-            // Update completion percentage
-            this.safeUpdateProfileCompletionPercentage();
-
-            // Also reload the profile from the server to ensure consistency
-            setTimeout(() => {
-              this.loadProfile();
-            }, 500);
-
-            this.messageService.add({
-              severity: 'success',
-              summary: 'Success',
-              detail: 'Profile photo uploaded successfully',
-            });
+          const currentProfile = this.workerProfileService.profile();
+          if (currentProfile && (path || urlFromPath || cacheBustedUrl)) {
+            const resolvedUrl = urlFromPath || cacheBustedUrl || currentProfile.profile_photo_url;
+            const updatedProfile = {
+              ...currentProfile,
+              profile_photo_path: path ?? currentProfile.profile_photo_path,
+              profile_photo_url: resolvedUrl ?? undefined,
+            };
+            this.workerProfileService.profile.set(updatedProfile);
+            this.cdr.detectChanges();
           }
+
+          // Update completion percentage
+          this.safeUpdateProfileCompletionPercentage();
+
+          // Refetch from server to ensure consistency (handles null currentProfile)
+          setTimeout(() => this.loadProfile(), 500);
+
+          this.messageService.add({
+            severity: 'success',
+            summary: 'Success',
+            detail: 'Profile photo uploaded successfully',
+          });
         },
         error: (error) => {
-          //  console.error('Error uploading profile photo:', error);
-          // console.error('Error details:', {
-          //   status: error?.status,
-          //   statusText: error?.statusText,
-          //   message: error?.error?.message,
-          //   errors: error?.error?.errors,
-          //   fullError: error,
-          // });
-
-          // Provide helpful message for permission errors
-          let errorMessage = error?.error?.message || 'Failed to upload profile photo';
-          if (error?.status === 403 && errorMessage.toLowerCase().includes('permission')) {
-            errorMessage =
-              "You don't have permission to upload photos. Please logout and login again to refresh your permissions.";
+          let detail: string;
+          if (error?.status === 413) {
+            detail = 'The photo is too large. Please choose an image under 5 MB. Accepted formats: JPG, PNG, or WebP.';
+          } else if (error?.status === 403 && String(error?.error?.message || '').toLowerCase().includes('permission')) {
+            detail = "You don't have permission to upload photos. Please logout and login again to refresh your permissions.";
+          } else {
+            detail = error?.error?.message || 'Failed to upload profile photo';
           }
-
           this.messageService.add({
             severity: 'error',
             summary: 'Error',
-            detail: errorMessage,
+            detail,
           });
         },
       });
@@ -2479,6 +2485,20 @@ export class WorkerProfileComponent implements OnInit, AfterViewInit {
         event.target.style.display = 'none';
       }
     }
+  }
+
+  /**
+   * Resolve profile photo URL. Prefer building from profile_photo_path using environment.baseUrl
+   * so the image loads even when the backend asset() uses a different base (e.g. APP_URL mismatch).
+   */
+  getProfilePhotoUrl(): string | undefined {
+    const p = this.profile();
+    if (!p) return undefined;
+    const base = environment?.baseUrl || (environment?.apiUrl || '').replace(/\/api\/v1\/?$/, '');
+    if (p.profile_photo_path && base) {
+      return `${base}/storage/${p.profile_photo_path}`;
+    }
+    return (p.profile_photo_url && typeof p.profile_photo_url === 'string') ? p.profile_photo_url : undefined;
   }
 
   // Helper methods

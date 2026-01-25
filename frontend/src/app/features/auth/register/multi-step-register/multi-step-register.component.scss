@@ -1,5 +1,5 @@
 // Multi-step registration component styles
-@import '../../../../core/styles/form-components';
+@use '../../../../core/styles/form-components';
 
 // CRITICAL: Override imported form-components styles to ensure consistent 2.25rem height
 // These must come after the import to override the 2.125rem from form-components.scss
@@ -10,166 +10,8 @@
 
 // ULTIMATE OVERRIDE: Direct override of form-components.scss .form-input
 // This must be very specific to override the imported !important styles
-:host ::ng-deep {
-  // Override ALL .form-input instances - highest specificity
-  .form-input,
-  input.form-input,
-  .form-content .form-input,
-  .registration-form .form-input,
-  .form-field .form-input,
-  .field .form-input {
-    min-height: 2.25rem !important;
-    height: 2.25rem !important;
-    padding: 0.375rem 0.875rem !important;
-    font-size: 0.875rem !important;
-    line-height: 1.5 !important;
-  }
-
-  // CRITICAL: Specific ID-based overrides for the problematic inputs
-  // These have maximum specificity to override form-components.scss
-  input#email.form-input,
-  input#email.p-inputtext.form-input,
-  input#email[class*="form-input"],
-  input#phoneNumber.form-input,
-  input#phoneNumber.p-inputtext.form-input,
-  input#phoneNumber[class*="form-input"],
-  input#password.form-input,
-  input#password.p-inputtext.form-input,
-  input#password[class*="form-input"],
-  input#password_confirmation.form-input,
-  input#password_confirmation.p-inputtext.form-input,
-  input#password_confirmation[class*="form-input"],
-  // Type-based with class
-  input[type="email"].form-input,
-  input[type="email"].p-inputtext.form-input,
-  input[type="tel"].form-input,
-  input[type="tel"].p-inputtext.form-input,
-  input[type="password"].form-input,
-  input[type="password"].p-inputtext.form-input,
-  // With wrapper classes for extra specificity
-  .form-field input.form-input,
-  .form-field input.p-inputtext.form-input,
-  .form-content input.form-input,
-  .form-content input.p-inputtext.form-input,
-  .password-input-wrapper input.form-input,
-  .password-input-wrapper input.p-inputtext.form-input,
-  .phone-number-input.form-input,
-  .phone-number-input.p-inputtext.form-input {
-    min-height: 2.25rem !important;
-    height: 2.25rem !important;
-    max-height: 2.25rem !important;
-    padding: 0.375rem 0.875rem !important;
-    font-size: 0.875rem !important;
-    line-height: 1.5 !important;
-    box-sizing: border-box !important;
-  }
-}
-
-// Global input height consistency - Apply to ALL inputs across the entire component
-::ng-deep {
-  // Regular input fields
-  input.p-inputtext,
-  input[type='text'],
-  input[type='email'],
-  input[type='tel'],
-  input[type='password'],
-  input[type='number'] {
-    min-height: 2.25rem !important;
-    height: 2.25rem !important;
-    padding: 0.375rem 0.875rem !important;
-    font-size: 0.875rem !important;
-    line-height: 1.5 !important;
-  }
-
-  // PrimeNG Dropdown - Global override
-  .p-dropdown {
-    min-height: 2.25rem !important;
-    height: 2.25rem !important;
-
-    .p-dropdown-label {
-      padding: 0.375rem 0.875rem !important;
-      min-height: 2.25rem !important;
-      height: 2.25rem !important;
-      line-height: 1.5 !important;
-      font-size: 0.875rem !important;
-      display: flex !important;
-      align-items: center !important;
-    }
-
-    .p-dropdown-trigger {
-      height: 2.25rem !important;
-      width: 2.25rem !important;
-      min-height: 2.25rem !important;
-    }
-  }
-
-  // PrimeNG Calendar - Global override
-  .p-calendar {
-    .p-inputtext {
-      min-height: 2.25rem !important;
-      height: 2.25rem !important;
-      padding: 0.375rem 0.875rem !important;
-      font-size: 0.875rem !important;
-      line-height: 1.5 !important;
-    }
-
-    .p-datepicker-trigger {
-      height: 2.25rem !important;
-      width: 2.25rem !important;
-      min-height: 2.25rem !important;
-    }
-  }
-
-  // PrimeNG InputNumber - Global override
-  .p-inputnumber {
-    min-height: 2.25rem !important;
-    height: 2.25rem !important;
-
-    .p-inputtext {
-      min-height: 2.25rem !important;
-      height: 2.25rem !important;
-      padding: 0.375rem 0.875rem !important;
-      font-size: 0.875rem !important;
-      line-height: 1.5 !important;
-    }
-
-    .p-inputnumber-button {
-      height: 1.125rem !important;
-    }
-  }
-
-  // PrimeNG Chips - Global override
-  .p-chips {
-    min-height: 2.25rem !important;
-    padding: 0.25rem 0.5rem !important;
-
-    .p-chips-multiple-container {
-      min-height: 1.75rem !important;
-    }
-  }
-
-  // PrimeNG MultiSelect - Global override
-  .p-multiselect {
-    min-height: 2.25rem !important;
-    height: 2.25rem !important;
-
-    .p-multiselect-label {
-      padding: 0.375rem 0.875rem !important;
-      min-height: 2.25rem !important;
-      height: 2.25rem !important;
-      line-height: 1.5 !important;
-      font-size: 0.875rem !important;
-      display: flex !important;
-      align-items: center !important;
-    }
-
-    .p-multiselect-trigger {
-      height: 2.25rem !important;
-      width: 2.25rem !important;
-      min-height: 2.25rem !important;
-    }
-  }
-}
+// Redundant height overrides removed. 
+// Visual consistency now maintained by styles.scss and form-components.scss
 
 // Header Icon
 .header-icon-wrapper {
@@ -188,9 +30,11 @@
     box-shadow: 0 15px 40px -5px rgba(163, 139, 93, 0.5);
   }
 
-  .header-icon {
-    font-size: 2.5rem;
-    color: white;
+  .header-icon-img {
+    width: 48px;
+    height: 48px;
+    object-fit: contain;
+    filter: drop-shadow(0 4px 8px rgba(0,0,0,0.1));
   }
 }
 
@@ -233,11 +77,11 @@
 // Form Content
 .form-content {
   padding: 2.5rem;
-  background: white;
+  padding: 2.5rem;
+  background: transparent; // Let parent container handle background color
 
-  .dark-theme & {
-    background: rgba(30, 41, 59, 0.5);
-  }
+  // Remove rigid background: white that was blocking dark mode
+  // The parent div already has bg-white dark:bg-aman-surface-dark
 
   // Force all inputs to same height within form-content
   input,
@@ -271,7 +115,7 @@
       height: 2.25rem !important;
 
       .p-dropdown-label {
-        padding: 0.375rem 0.875rem !important;
+        padding: 0.375rem 2.5rem 0.375rem 0.875rem !important;
         min-height: 2.25rem !important;
         height: 2.25rem !important;
         line-height: 1.5 !important;
@@ -485,217 +329,144 @@
 // Form Input - Additional component-specific styles
 // CRITICAL OVERRIDE: Must override form-components.scss .form-input (2.125rem -> 2.25rem)
 // Using :host to increase specificity
-:host {
-  // CRITICAL: Override form-components.scss .form-input
-  // Using multiple selectors for maximum specificity
-  .form-input,
-  input.form-input,
-  input[class*="form-input"],
-  .p-inputtext.form-input,
-  .p-dropdown.form-input,
-  .p-calendar.form-input,
-  .p-inputnumber.form-input,
-  // Specific input types
-  input.form-input[type="text"],
-  input.form-input[type="email"],
-  input.form-input[type="tel"],
-  input.form-input[type="password"],
-  // With pInputText directive
-  input.p-inputtext.form-input,
-  input.form-input.p-inputtext {
-    min-height: 2.25rem !important;
-    height: 2.25rem !important;
-    padding: 0.375rem 0.875rem !important;
-    font-size: 0.875rem !important;
-    line-height: 1.5 !important;
-    box-sizing: border-box !important;
-  }
-
-  // Ensure all inputs in a row have the same height
-  .form-row .form-input {
-    flex: 1;
-  }
-}
-
-// Override all PrimeNG components with form-input class - MUST override form-components.scss (2.125rem -> 2.25rem)
-// Using :host to increase specificity and override imported styles
-:host ::ng-deep {
-  // Dropdowns - Multiple selectors for maximum specificity - Match profession-input exactly
-  // MUST override form-components.scss .form-input.p-dropdown and .p-dropdown.form-input
-  .form-input.p-dropdown,
-  .p-dropdown.form-input,
-  .form-content .form-input.p-dropdown,
-  .form-content .p-dropdown.form-input,
-  .registration-form .form-input.p-dropdown,
-  .registration-form .p-dropdown.form-input,
-  .form-field .form-input.p-dropdown,
-  .form-field .p-dropdown.form-input,
-  .field .form-input.p-dropdown,
-  .field .p-dropdown.form-input,
-  app-multi-step-register .form-input.p-dropdown,
-  app-multi-step-register .p-dropdown.form-input {
-    min-height: 2.25rem !important;
-    height: 2.25rem !important;
-    box-sizing: border-box !important;
-
-    .p-dropdown-label {
-      padding: 0.375rem 0.875rem !important;
-      min-height: 2.25rem !important;
-      height: 2.25rem !important;
-      line-height: 1.5 !important;
-      font-size: 0.875rem !important;
-      box-sizing: border-box !important;
+// Redundant form-content overrides removed.
+  // FORCE WHITE BACKGROUND FOR LIGHT MODE DROPDOWNS
+  .p-dropdown,
+  .p-calendar .p-inputtext,
+  .p-inputnumber .p-inputtext,
+  .p-multiselect {
+    background-color: #ffffff !important;
+    color: #1e293b !important;
+    border-color: #e2e8f0 !important;
+    
+    .p-dropdown-label,
+    .p-multiselect-label {
+      color: #1e293b !important;
     }
-
-    .p-dropdown-trigger {
-      height: 2.25rem !important;
-      width: 2.25rem !important;
-      min-height: 2.25rem !important;
-      box-sizing: border-box !important;
+    
+    .p-dropdown-trigger,
+    .p-multiselect-trigger {
+      color: #6b7280 !important;
     }
   }
 
-  // Calendars - Match profession-input exactly - MUST override form-components.scss
-  // Using multiple class combinations for maximum specificity to override .form-input.p-calendar from form-components
-  .form-input.p-calendar,
-  .p-calendar.form-input,
-  .form-content .form-input.p-calendar,
-  .form-content .p-calendar.form-input,
-  .registration-form .form-input.p-calendar,
-  .registration-form .p-calendar.form-input,
-  .form-field .form-input.p-calendar,
-  .form-field .p-calendar.form-input,
-  .field .form-input.p-calendar,
-  .field .p-calendar.form-input,
-  app-multi-step-register .form-input.p-calendar,
-  app-multi-step-register .p-calendar.form-input {
-    min-height: 2.25rem !important;
-    height: 2.25rem !important;
-    display: flex !important;
-    align-items: center !important;
-    box-sizing: border-box !important;
-
-    .p-inputtext {
-      width: 100% !important;
-      min-height: 2.25rem !important;
-      height: 2.25rem !important;
-      padding: 0.375rem 0.875rem !important;
-      font-size: 0.875rem !important;
-      line-height: 1.5 !important;
-      box-sizing: border-box !important;
-      border: 1px solid #e2e8f0 !important;
-      border-radius: 6px !important;
-      flex: 1 !important;
-    }
-
-    .p-datepicker-trigger {
-      height: 2.25rem !important;
-      width: 2.25rem !important;
-      min-height: 2.25rem !important;
-      box-sizing: border-box !important;
-      flex-shrink: 0 !important;
+  // DROPDOWN PANEL STYLES (The list of items)
+  // Ensure the dropdown list has correct contrasting colors
+  .p-dropdown-panel,
+  .p-multiselect-panel {
+    background-color: #ffffff !important;
+    border: 1px solid #e2e8f0 !important;
+    
+    .p-dropdown-items .p-dropdown-item,
+    .p-multiselect-items .p-multiselect-item {
+      color: #1e293b !important;
+      background: transparent !important;
+      
+      &:hover {
+        background: #f1f5f9 !important;
+        color: #1e293b !important;
+      }
+      
+      &.p-highlight {
+        background: #a38b5d !important;
+        color: #ffffff !important;
+      }
     }
   }
 
-  // InputNumbers - Match profession-input exactly
-  .form-input.p-inputnumber,
-  .p-inputnumber.form-input,
-  .form-content .p-inputnumber,
-  .registration-form .p-inputnumber,
-  .form-field .p-inputnumber,
-  .field .p-inputnumber,
-  app-multi-step-register .p-inputnumber {
-    min-height: 2.25rem !important;
-    height: 2.25rem !important;
-    box-sizing: border-box !important;
+  // NORMALIZE INPUT COLORS FOR DARK MODE
+  // This block forces all input types (Dropdown, Calendar, InputNumber, Text) 
+  // to have the same visual style in dark mode.
+  :host-context(.dark),
+  :host-context([data-theme='dark']) {
+    
+    // 1. Reset background for wrapper components to avoid white/transparent issues
+    .p-dropdown,
+    .p-calendar,
+    .p-inputnumber,
+    .p-multiselect,
+    .p-chips,
+    .p-password,
+    .form-input {
+      background: transparent !important;
+    }
 
-    .p-inputtext {
-      min-height: 2.25rem !important;
-      height: 2.25rem !important;
-      padding: 0.375rem 0.875rem !important;
-      font-size: 0.875rem !important;
-      line-height: 1.5 !important;
-      box-sizing: border-box !important;
+    // 2. TARGET THE ACTUAL INPUT ELEMENT (The visible box)
+    // We use !important to override PrimeNG default styles and any other conflicting CSS
+    .p-dropdown,               // Dropdown itself is the box
+    .p-calendar .p-inputtext,  // Calendar's input
+    .p-inputnumber .p-inputtext, // InputNumber's input
+    .p-multiselect,            // MultiSelect itself is the box
+    .p-chips .p-chips-multiple-container,
+    input.p-inputtext,
+    textarea.p-inputtextarea,
+    .profession-input,
+    .p-password input {
+      background-color: rgba(30, 41, 59, 1) !important; // Dark Slate Background
+      border-color: rgba(71, 85, 105, 0.5) !important;  // Slate Border
+      color: #f1f5f9 !important;                        // Light Text
+      
+      &:enabled:hover {
+        border-color: rgba(148, 163, 184, 0.5) !important; // Lighter border on hover
+      }
+      
+      &:enabled:focus {
+        border-color: #a38b5d !important; // Gold border on focus
+        box-shadow: 0 0 0 1px #a38b5d !important;
+      }
+      
+      &::placeholder {
+        color: #94a3b8 !important; // Visible placeholder
+      }
+    }
+
+    // 3. DROPDOWN SPECIFICS
+    .p-dropdown,
+    .p-multiselect {
+      .p-dropdown-label, 
+      .p-multiselect-label {
+        background: transparent !important;
+        color: #f1f5f9 !important;
+        
+        &.p-placeholder {
+          color: #94a3b8 !important;
+        }
+      }
+      
+      .p-dropdown-trigger,
+      .p-multiselect-trigger {
+        background: transparent !important;
+        color: #94a3b8 !important; // Icon color
+      }
+    }
+
+    // 4. CALENDAR SPECIFICS
+    .p-calendar {
+      .p-datepicker-trigger {
+        background-color: rgba(30, 41, 59, 1) !important;
+        border-color: rgba(71, 85, 105, 0.5) !important;
+        color: #a38b5d !important;
+        border-left: 0 none !important;
+      }
+    }
+    
+    // 5. INPUT NUMBER SPECIFICS
+    .p-inputnumber {
+      .p-inputnumber-button {
+        background-color: rgba(30, 41, 59, 1) !important;
+        border-color: rgba(71, 85, 105, 0.5) !important;
+        color: #94a3b8 !important;
+        
+        &:hover {
+           background-color: rgba(51, 65, 85, 1) !important;
+           color: #f1f5f9 !important;
+        }
+      }
     }
   }
 
-  // All regular text inputs - Match profession-input exactly
-  // MUST override form-components.scss .form-input (2.125rem -> 2.25rem)
-  .form-content input,
-  .registration-form input,
-  .form-field input,
-  .field input,
-  input.form-input,
-  input.p-inputtext,
-  input.form-input.p-inputtext,
-  .p-inputtext.form-input,
-  app-multi-step-register input[type='text'],
-  app-multi-step-register input[type='email'],
-  app-multi-step-register input[type='tel'],
-  app-multi-step-register input[type='password'],
-  // Specific overrides for form-components.scss
-  .form-content input.form-input,
-  .form-content input.p-inputtext,
-  .form-field input.form-input,
-  .form-field input.p-inputtext,
-  .registration-form input.form-input,
-  .registration-form input.p-inputtext {
-    min-height: 2.25rem !important;
-    height: 2.25rem !important;
-    padding: 0.375rem 0.875rem !important;
-    font-size: 0.875rem !important;
-    line-height: 1.5 !important;
-    box-sizing: border-box !important;
-  }
-
-  // Specific overrides for password inputs
-  .password-input-wrapper input,
-  .password-input-wrapper input.form-input,
-  .password-input-wrapper input.p-inputtext {
-    min-height: 2.25rem !important;
-    height: 2.25rem !important;
-    padding: 0.375rem 0.875rem !important;
-    font-size: 0.875rem !important;
-    line-height: 1.5 !important;
-    box-sizing: border-box !important;
-  }
-
-  // Phone number input
-  .phone-number-input,
-  .phone-number-input.form-input,
-  .phone-number-input.p-inputtext {
-    min-height: 2.25rem !important;
-    height: 2.25rem !important;
-    padding: 0.375rem 0.875rem !important;
-    font-size: 0.875rem !important;
-    line-height: 1.5 !important;
-    box-sizing: border-box !important;
-  }
-
-  // CRITICAL: Override form-components.scss .form-input for specific input types
-  // These must be very specific to override the imported styles
-  input#email.form-input,
-  input#email.p-inputtext,
-  input#phoneNumber.form-input,
-  input#phoneNumber.p-inputtext,
-  input#password.form-input,
-  input#password.p-inputtext,
-  input#password_confirmation.form-input,
-  input#password_confirmation.p-inputtext,
-  input.form-input[type='email'],
-  input.form-input[type='tel'],
-  input.form-input[type='password'],
-  input.p-inputtext[type='email'],
-  input.p-inputtext[type='tel'],
-  input.p-inputtext[type='password'] {
-    min-height: 2.25rem !important;
-    height: 2.25rem !important;
-    padding: 0.375rem 0.875rem !important;
-    font-size: 0.875rem !important;
-    line-height: 1.5 !important;
-    box-sizing: border-box !important;
-  }
-}
+// Redundant dark mode consistency blocks removed.
+// Visuals are now globalized in styles.scss.
 
 // Profession Input - reduced height
 .profession-input {
@@ -745,57 +516,7 @@
   }
 }
 
-// CRITICAL OVERRIDE: Force ALL inputs to match profession-input height
-// This must override form-components.scss completely
-// Using the SAME pattern as form-components.scss but with higher specificity
-:host ::ng-deep {
-  // Override form-components.scss .form-input directly
-  // Match the exact selector pattern but with :host for higher specificity
-  .form-input {
-    min-height: 2.25rem !important;
-    height: 2.25rem !important;
-    max-height: 2.25rem !important;
-    padding: 0.375rem 0.875rem !important;
-    font-size: 0.875rem !important;
-    line-height: 1.5 !important;
-    box-sizing: border-box !important;
-  }
-
-  // Target ALL form-input text inputs (not textareas)
-  input.form-input:not(textarea),
-  input.p-inputtext.form-input:not(textarea),
-  input[type="text"].form-input,
-  input[type="email"].form-input,
-  input[type="tel"].form-input,
-  input[type="password"].form-input,
-  // With parent containers for extra specificity
-  .form-content input.form-input:not(textarea),
-  .form-field input.form-input:not(textarea),
-  .registration-form input.form-input:not(textarea),
-  .field input.form-input:not(textarea),
-  // Specific IDs - Maximum specificity
-  input#email.form-input,
-  input#email.p-inputtext.form-input,
-  input#phoneNumber.form-input,
-  input#phoneNumber.p-inputtext.form-input,
-  input#password.form-input,
-  input#password.p-inputtext.form-input,
-  input#password_confirmation.form-input,
-  input#password_confirmation.p-inputtext.form-input,
-  // Wrapper-specific
-  .password-input-wrapper input.form-input,
-  .password-input-wrapper input.p-inputtext.form-input,
-  .phone-number-input.form-input,
-  .phone-number-input.p-inputtext.form-input {
-    min-height: 2.25rem !important;
-    height: 2.25rem !important;
-    max-height: 2.25rem !important;
-    padding: 0.375rem 0.875rem !important;
-    font-size: 0.875rem !important;
-    line-height: 1.5 !important;
-    box-sizing: border-box !important;
-  }
-}
+// Final height standardization removed.
 
 // Input Number Button Styling - Smaller, modern arrows
 ::ng-deep {
@@ -867,22 +588,9 @@
     flex-shrink: 0;
 
     ::ng-deep .p-dropdown {
-      height: 2.25rem !important;
-      min-height: 2.25rem !important;
       width: 100% !important;
-
-      .p-dropdown-label {
-        padding: 0.375rem 0.875rem !important;
-        min-height: 2.25rem !important;
-        height: 2.25rem !important;
-        line-height: 1.5 !important;
-        font-size: 0.875rem !important;
-      }
-
-      .p-dropdown-trigger {
-        height: 2.25rem !important;
-        width: 2.25rem !important;
-      }
+      border-radius: 8px !important;
+      padding: 0 !important; // Fix double border ghosting
     }
   }
 
@@ -1272,50 +980,8 @@
     height: 2.25rem !important;
   }
 
-  // Specific PrimeNG component height overrides
-  ::ng-deep {
-    .p-dropdown {
-      .p-dropdown-label {
-        padding: 0.375rem 0.875rem !important;
-        min-height: 2.25rem !important;
-        height: 2.25rem !important;
-        line-height: 1.5 !important;
-        font-size: 0.875rem !important;
-      }
+  // Redundant blocks removed to fix layout glitch
 
-      .p-dropdown-trigger {
-        height: 2.25rem !important;
-        width: 2.25rem !important;
-      }
-    }
-
-    .p-calendar {
-      .p-inputtext {
-        min-height: 2.25rem !important;
-        height: 2.25rem !important;
-        padding: 0.375rem 0.875rem !important;
-        font-size: 0.875rem !important;
-      }
-
-      .p-datepicker-trigger {
-        height: 2.25rem !important;
-        width: 2.25rem !important;
-      }
-    }
-
-    .p-inputnumber {
-      .p-inputtext {
-        min-height: 2.25rem !important;
-        height: 2.25rem !important;
-        padding: 0.375rem 0.875rem !important;
-        font-size: 0.875rem !important;
-      }
-
-      .p-inputnumber-button {
-        height: 1.125rem !important;
-      }
-    }
-  }
 
   // Textarea specific
   textarea,

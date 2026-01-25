@@ -209,20 +209,106 @@
           icon="pi pi-sign-in"
           [outlined]="true"
           [routerLink]="languageService.getRouteWithLanguage('/auth/login')"
-          class="auth-btn login-btn"
+          class="auth-btn login-btn hidden md:flex"
         ></button>
         <button
           pButton
           [label]="'common.register' | translate"
           icon="pi pi-user-plus"
           [routerLink]="languageService.getRouteWithLanguage('/auth/register/step-by-step')"
-          class="auth-btn register-btn"
+          class="auth-btn register-btn hidden md:flex"
+        ></button>
+        }
+
+        <!-- Mobile Menu Button (hidden for company auth – they use the tablet menu) -->
+        @if (!(isAuthenticated() && (user()?.role === 'company_admin' || user()?.role === 'hr_company'))) {
+        <button
+          pButton
+          icon="pi pi-bars"
+          class="mobile-menu-btn md:hidden"
+          [text]="true"
+          severity="secondary"
+          (click)="toggleMobileMenu()"
         ></button>
         }
       </div>
     </div>
   </div>
 </header>
+
+<!-- Mobile Sidebar Menu -->
+<p-sidebar [(visible)]="isMobileMenuOpen" position="right" styleClass="mobile-sidebar" [modal]="true">
+  <div class="mobile-menu-content">
+    <div class="mobile-menu-header mb-6">
+      <div class="logo-section flex items-center gap-2">
+        <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-[#a38b5d] to-[#b09265] flex items-center justify-center overflow-hidden">
+          <img src="assets/images/logo-golden.png" alt="Amaniya Logo" class="w-6 h-6 object-contain" />
+        </div>
+        <span class="text-xl font-bold dark:text-gray-100">{{ 'app.name' | translate }}</span>
+      </div>
+    </div>
+
+    <div class="mobile-nav-items flex flex-col gap-2">
+      @for (item of menuItems(); track item.label) {
+        @if (item.items) {
+          <!-- Dropdown items (like Employer) -->
+          <div class="mobile-nav-group mb-2">
+            <div class="px-3 py-2 text-sm font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider">
+              {{ item.label }}
+            </div>
+            <div class="pl-2 flex flex-col gap-1">
+              @for (subItem of item.items; track subItem.label) {
+                <a 
+                  [routerLink]="subItem.routerLink" 
+                  (click)="toggleMobileMenu()"
+                  class="flex items-center gap-3 px-3 py-3 rounded-lg text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors"
+                  routerLinkActive="bg-gray-50 dark:bg-gray-800 text-[#a38b5d] dark:text-[#a38b5d] font-medium"
+                >
+                  <i [class]="subItem.icon" class="text-lg"></i>
+                  <span>{{ subItem.label }}</span>
+                </a>
+              }
+            </div>
+          </div>
+        } @else {
+          <!-- Regular items -->
+          <a 
+            [routerLink]="item.routerLink"
+            (click)="toggleMobileMenu()"
+            class="flex items-center gap-3 px-3 py-3 rounded-lg text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors"
+            routerLinkActive="bg-gray-50 dark:bg-gray-800 text-[#a38b5d] dark:text-[#a38b5d] font-medium"
+            [routerLinkActiveOptions]="{ exact: item.routerLink === '/' || item.routerLink === '/worker/dashboard' }"
+          >
+            <i [class]="item.icon" class="text-lg"></i>
+            <span>{{ item.label }}</span>
+          </a>
+        }
+      }
+
+      <!-- Mobile Authentication Buttons (if not logged in) -->
+      @if (!isAuthenticated()) {
+        <div class="mt-4 pt-4 border-t border-gray-100 dark:border-gray-800 flex flex-col gap-3">
+          <a 
+            [routerLink]="languageService.getRouteWithLanguage('/auth/login')"
+            (click)="toggleMobileMenu()"
+            class="w-full flex items-center justify-center gap-2 px-4 py-3 border border-[#a38b5d] text-[#a38b5d] rounded-lg font-medium hover:bg-amber-50 dark:hover:bg-gray-800 transition-colors"
+          >
+            <i class="pi pi-sign-in"></i>
+            {{ 'common.login' | translate }}
+          </a>
+          <a 
+            [routerLink]="languageService.getRouteWithLanguage('/auth/register/step-by-step')"
+            (click)="toggleMobileMenu()"
+            class="w-full flex items-center justify-center gap-2 px-4 py-3 bg-gradient-to-r from-[#a38b5d] to-[#b09265] text-white rounded-lg font-medium shadow-md hover:shadow-lg transition-all"
+          >
+            <i class="pi pi-user-plus"></i>
+            {{ 'common.register' | translate }}
+          </a>
+        </div>
+      }
+    </div>
+  </div>
+</p-sidebar>
 
 <!-- Toast Notifications -->
 <p-toast></p-toast>

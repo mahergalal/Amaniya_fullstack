@@ -155,6 +155,7 @@ class MultiStepRegisterUserDTO
             'phone_number' => $this->phoneNumber,
             'phone_country_code' => $this->phoneCountryCode,
             'nationality' => $this->nationality,
+            'country_of_residence' => $this->currentCountry,
             'profession' => $this->profession,
             'has_driver_license' => $this->has_driver_license,
             'education' => $this->course,
@@ -162,16 +163,17 @@ class MultiStepRegisterUserDTO
             'course' => $this->course,
             'specialization' => $this->specialization,
             'institute_location' => $this->instituteLocation,
-            'education_records' => $this->education_records,
-            'experience' => $this->experience,
-            'work_experiences' => $this->work_experience,
-            'keyskills' => $this->keyskills,
-            'skills' => $this->keyskills, // Also populate skills for compatibility
-            'interests' => $this->interests,
-            'languages' => $this->languages,
+            'education_records' => $this->education_records ?? [],
+            'experience' => $this->experience ?? 0,
+            'work_experiences' => $this->work_experience ?? [],
+            'keyskills' => $this->keyskills ?? [],
+            'skills' => $this->keyskills ?? [], // Also populate skills for compatibility
+            'interests' => $this->interests ?? [],
+            'languages' => $this->languages ?? [],
             'bio' => $this->bio,
-            'desired_job_titles' => $this->desired_job_titles,
-            'desired_countries' => $this->desired_countries,
+            'desired_job_titles' => $this->desired_job_titles ?? [],
+            'desired_countries' => $this->desired_countries ?? [],
+            'show_to_companies' => true,
         ];
     }
 

@@ -31,7 +31,7 @@ import { CompanyService } from '../../../../core/services/company.service';
 
       <!-- Form Content -->
       <div class="dialog-content">
-        <form [formGroup]="form" (ngSubmit)="onSave()" class="modern-form">
+        <form id="locationForm" [formGroup]="form" (ngSubmit)="onSave()" class="modern-form">
           <div class="form-section">
             <div class="form-row">
               <div class="form-field enhanced">
@@ -60,6 +60,8 @@ import { CompanyService } from '../../../../core/services/company.service';
                     id="country" 
                     formControlName="country" 
                     [options]="countries" 
+                    optionLabel="label"
+                    optionValue="value"
                     [filter]="true" 
                     filterBy="label" 
                     [placeholder]="'company_profile.dialogs.edit_location.country_placeholder' | translate" 
@@ -68,8 +70,8 @@ import { CompanyService } from '../../../../core/services/company.service';
                   </p-dropdown>
                 </div>
               </div>
+            </div>
           </div>
-        </div>
 
           <div class="form-section">
             <div class="form-field enhanced">
@@ -87,7 +89,7 @@ import { CompanyService } from '../../../../core/services/company.service';
                 <div class="input-focus-border"></div>
               </div>
             </div>
-        </div>
+          </div>
 
           <div class="form-section">
             <div class="form-field enhanced">
@@ -123,12 +125,12 @@ import { CompanyService } from '../../../../core/services/company.service';
           <button 
             pButton 
             type="submit" 
+            form="locationForm"
             [label]="'common.save_changes' | translate" 
             icon="pi pi-check"
             [disabled]="isSaving" 
             [loading]="isSaving" 
-            class="save-btn"
-            (click)="onSave()">
+            class="save-btn">
           </button>
         </div>
       </div>
@@ -721,8 +723,16 @@ export class EditLocationDialogComponent implements OnInit {
   onSave(): void {
     this.isSaving = true;
     const formData = { ...this.form.value };
-    
-    // No conversion needed - API now works with enum values directly
+
+    // Ensure country is sent as string (value). p-dropdown with optionValue="value" already
+    // stores the value; handle edge case where it might be an object.
+    if (formData.country != null) {
+      if (typeof formData.country === 'object' && (formData.country as { value?: string })?.value) {
+        formData.country = (formData.country as { value: string }).value;
+      } else if (typeof formData.country !== 'string') {
+        formData.country = String(formData.country);
+      }
+    }
 
     this.companyService.updateMyCompany(formData).subscribe({
       next: (response) => {

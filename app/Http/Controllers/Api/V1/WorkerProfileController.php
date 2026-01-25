@@ -866,7 +866,12 @@ class WorkerProfileController extends Controller
             $profile = $user->workerProfile;
 
             if (!$profile) {
-                return $this->notFound('Worker profile');
+                $nameParts = explode(' ', $user->name ?? '', 2);
+                $profile = $user->workerProfile()->create([
+                    'first_name' => $nameParts[0] ?? '',
+                    'last_name' => $nameParts[1] ?? '',
+                    'show_to_companies' => false,
+                ]);
             }
 
             $cvPath = $this->workerProfileService->uploadCV($profile->id, $request->file('cv'));
@@ -1077,15 +1082,21 @@ class WorkerProfileController extends Controller
     public function uploadProfilePhoto(Request $request): JsonResponse
     {
         $request->validate([
-            'profile_photo' => 'required|file|mimes:jpeg,jpg,png|max:5120'
+            'profile_photo' => 'required|file|mimes:jpeg,jpg,png,webp|max:5120'
         ]);
 
         try {
             $user = $request->user();
             $profile = $user->workerProfile;
 
+            // Auto-create minimal worker profile if missing
             if (!$profile) {
-                return $this->notFound('Worker profile');
+                $nameParts = explode(' ', $user->name ?? '', 2);
+                $profile = $user->workerProfile()->create([
+                    'first_name' => $nameParts[0] ?? '',
+                    'last_name' => $nameParts[1] ?? '',
+                    'show_to_companies' => false,
+                ]);
             }
 
             $photoPath = $this->workerProfileService->uploadProfilePhoto($profile->id, $request->file('profile_photo'));
@@ -1140,7 +1151,7 @@ class WorkerProfileController extends Controller
     public function uploadCoverPhoto(Request $request): JsonResponse
     {
         $request->validate([
-            'cover_photo' => 'required|file|mimes:jpeg,jpg,png|max:5120'
+            'cover_photo' => 'required|file|mimes:jpeg,jpg,png,webp|max:5120'
         ]);
 
         try {
@@ -1148,7 +1159,12 @@ class WorkerProfileController extends Controller
             $profile = $user->workerProfile;
 
             if (!$profile) {
-                return $this->notFound('Worker profile');
+                $nameParts = explode(' ', $user->name ?? '', 2);
+                $profile = $user->workerProfile()->create([
+                    'first_name' => $nameParts[0] ?? '',
+                    'last_name' => $nameParts[1] ?? '',
+                    'show_to_companies' => false,
+                ]);
             }
 
             $photoPath = $this->workerProfileService->uploadCoverPhoto($profile->id, $request->file('cover_photo'));
@@ -1207,8 +1223,14 @@ class WorkerProfileController extends Controller
             $user = $request->user();
             $profile = $user->workerProfile;
 
+            // Auto-create minimal worker profile if missing (e.g. after simple registration or Google sign-up)
             if (!$profile) {
-                return $this->notFound('Worker profile');
+                $nameParts = explode(' ', $user->name ?? '', 2);
+                $profile = $user->workerProfile()->create([
+                    'first_name' => $nameParts[0] ?? '',
+                    'last_name' => $nameParts[1] ?? '',
+                    'show_to_companies' => false,
+                ]);
             }
 
             $data = $request->validated();
@@ -1351,7 +1373,12 @@ class WorkerProfileController extends Controller
             $profile = $user->workerProfile;
 
             if (!$profile) {
-                return $this->notFound('Worker profile');
+                $nameParts = explode(' ', $user->name ?? '', 2);
+                $profile = $user->workerProfile()->create([
+                    'first_name' => $nameParts[0] ?? '',
+                    'last_name' => $nameParts[1] ?? '',
+                    'show_to_companies' => false,
+                ]);
             }
 
             $data = $request->validated();
@@ -1415,7 +1442,12 @@ class WorkerProfileController extends Controller
             $profile = $user->workerProfile;
 
             if (!$profile) {
-                return $this->notFound('Worker profile');
+                $nameParts = explode(' ', $user->name ?? '', 2);
+                $profile = $user->workerProfile()->create([
+                    'first_name' => $nameParts[0] ?? '',
+                    'last_name' => $nameParts[1] ?? '',
+                    'show_to_companies' => false,
+                ]);
             }
 
             $data = $request->validated();
@@ -1476,7 +1508,12 @@ class WorkerProfileController extends Controller
             $profile = $user->workerProfile;
 
             if (!$profile) {
-                return $this->notFound('Worker profile');
+                $nameParts = explode(' ', $user->name ?? '', 2);
+                $profile = $user->workerProfile()->create([
+                    'first_name' => $nameParts[0] ?? '',
+                    'last_name' => $nameParts[1] ?? '',
+                    'show_to_companies' => false,
+                ]);
             }
 
             $data = $request->validated();
@@ -1532,7 +1569,12 @@ class WorkerProfileController extends Controller
             $profile = $user->workerProfile;
 
             if (!$profile) {
-                return $this->notFound('Worker profile');
+                $nameParts = explode(' ', $user->name ?? '', 2);
+                $profile = $user->workerProfile()->create([
+                    'first_name' => $nameParts[0] ?? '',
+                    'last_name' => $nameParts[1] ?? '',
+                    'show_to_companies' => false,
+                ]);
             }
 
             $data = $request->validated();

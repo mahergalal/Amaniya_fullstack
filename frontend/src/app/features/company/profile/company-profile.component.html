@@ -4,7 +4,7 @@
 <p-toast></p-toast>
 
 <main class="company-profile-page min-h-screen">
-  <!-- Hero Section -->c
+  <!-- Hero Section -->
   <section class="profile-hero-section">
     <div class="hero-bg">
       <div class="hero-overlay"></div>
@@ -24,11 +24,11 @@
           <div class="company-identity">
             <div class="logo-section">
               <div class="logo-container" *ngIf="!isEditingLogo()">
-                <img *ngIf="companyForm.get('logo_url')?.value" 
-                     [src]="companyForm.get('logo_url')?.value" 
+                <img *ngIf="getCompanyLogoUrl()" 
+                     [src]="getCompanyLogoUrl()" 
                      [alt]="companyForm.get('name')?.value + ' Logo'"
                      class="company-logo">
-                <div *ngIf="!companyForm.get('logo_url')?.value" class="logo-placeholder">
+                <div *ngIf="!getCompanyLogoUrl()" class="logo-placeholder">
                   <i class="pi pi-building"></i>
                   <span>{{ 'company_profile.upload_logo' | translate }}</span>
                 </div>

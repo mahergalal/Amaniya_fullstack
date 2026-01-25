@@ -728,18 +728,16 @@ export class WorkerDashboardComponent implements OnInit {
     return !!(profile?.cv_path || profile?.cv_url || profile?.has_cv);
   }
 
+  /**
+   * Prefer building from profile_photo_path using environment.baseUrl so the image
+   * loads even when the backend asset() uses a different base (e.g. APP_URL mismatch).
+   */
   getProfilePhotoUrl(): string | undefined {
     const profile = this.profile();
-    if (profile?.profile_photo_url) {
-      return profile.profile_photo_url;
-    }
     if (profile?.profile_photo_path) {
-      // Generate URL from path if URL is not available
-      // Add cache buster to ensure fresh image loading
-      const cacheBuster = Date.now();
-      return `${environment.baseUrl}/storage/${profile.profile_photo_path}?t=${cacheBuster}`;
+      return `${environment.baseUrl}/storage/${profile.profile_photo_path}`;
     }
-    return undefined;
+    return profile?.profile_photo_url ?? undefined;
   }
 
   getCVStatus(): { hasCV: boolean; status: string; statusColor: string } {

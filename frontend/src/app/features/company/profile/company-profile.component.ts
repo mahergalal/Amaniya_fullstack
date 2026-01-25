@@ -32,6 +32,7 @@ import { TranslateModule, TranslateService } from '@ngx-translate/core';
 
 // Models
 import { Company, CompanySize, COMPANY_TYPE_OPTIONS, COUNTRY_OPTIONS, CompanyType } from '../../../core/models';
+import { environment } from '../../../../environments/environment';
 
 @Component({
   selector: 'app-company-profile',
@@ -139,7 +140,8 @@ export class CompanyProfileComponent implements OnInit, OnDestroy {
       contact_person_designation: [''],
       contact_phone: [''],
       size: [CompanySize.SMALL],
-      logo_url: ['']
+      logo_url: [''],
+      logo_path: [null as string | null]
     });
   }
 
@@ -153,7 +155,14 @@ export class CompanyProfileComponent implements OnInit, OnDestroy {
       if (companyResponse?.data) {
         const company = companyResponse.data;
         
-        // Update form with company data
+        // Update form with company data. Prefer building logo URL from logo_path using
+        // environment.baseUrl so the image loads even when the backend asset() uses a different base.
+        // Preserve existing logo_path/logo_url when API omits them (e.g. older backend or cached).
+        const logoPath = company.logo_path ?? this.companyForm.get('logo_path')?.value ?? null;
+        const base = environment?.baseUrl || (environment?.apiUrl || '').replace(/\/api\/v1\/?$/, '');
+        const logoUrl = logoPath && base
+          ? `${base}/storage/${logoPath}`
+          : (company.logo_url || this.companyForm.get('logo_url')?.value || '');
         this.companyForm.patchValue({
           id: company.id || null,
           name: company.name || '',
@@ -170,7 +179,8 @@ export class CompanyProfileComponent implements OnInit, OnDestroy {
           contact_person_designation: company.contact_person_designation || '',
           contact_phone: company.contact_phone || '',
           size: company.size || CompanySize.SMALL,
-          logo_url: company.logo_url || company.logo_path || ''
+          logo_url: logoUrl,
+          logo_path: logoPath
         });
         
         // Set company statistics if available
@@ -328,7 +338,11 @@ export class CompanyProfileComponent implements OnInit, OnDestroy {
    */
   private updateFormWithResponseData(responseData: any): void {
     // API now returns enum values directly (e.g., 'corporate', 'startup', etc.)
-    // No conversion needed!
+    // No conversion needed! Prefer building logo_url from logo_path when available.
+    const base = environment?.baseUrl || (environment?.apiUrl || '').replace(/\/api\/v1\/?$/, '');
+    const logoUrl = (responseData.logo_path && base)
+      ? `${base}/storage/${responseData.logo_path}`
+      : (responseData.logo_url || this.companyForm.get('logo_url')?.value);
     const updateData = {
       id: responseData.id || this.companyForm.get('id')?.value,
       name: responseData.name || this.companyForm.get('name')?.value,
@@ -345,7 +359,8 @@ export class CompanyProfileComponent implements OnInit, OnDestroy {
       contact_person_designation: responseData.contact_person_designation || this.companyForm.get('contact_person_designation')?.value,
       contact_phone: responseData.contact_phone || this.companyForm.get('contact_phone')?.value,
       size: responseData.size || this.companyForm.get('size')?.value,
-      logo_url: responseData.logo_url || this.companyForm.get('logo_url')?.value
+      logo_url: logoUrl,
+      logo_path: responseData.logo_path ?? this.companyForm.get('logo_path')?.value
     };
     
     this.companyForm.patchValue(updateData);
@@ -418,15 +433,8 @@ export class CompanyProfileComponent implements OnInit, OnDestroy {
     const file = event.files[0];
     if (file) {
       this.selectedLogoFile = file;
-      
-      // Preview the image
-      const reader = new FileReader();
-      reader.onload = (e) => {
-        this.companyForm.patchValue({
-          logo_url: e.target?.result as string
-        });
-      };
-      reader.readAsDataURL(file);
+      // Do not patch logo_url/logo_path here; saveLogo will set them from the API response.
+      // Patching with a data URL would overwrite the current logo and break cancel/display.
     }
   }
 
@@ -444,25 +452,34 @@ export class CompanyProfileComponent implements OnInit, OnDestroy {
     
     this.companyService.uploadLogo(this.selectedLogoFile).subscribe({
       next: (response) => {
-        if (response.success) {
-          // Update the form with the new logo URL
-          if (response.data?.logo_url) {
-            // Add cache-busting parameter to force browser to reload image
-            const cacheBustedUrl = `${response.data.logo_url}?t=${Date.now()}`;
-            this.companyForm.patchValue({
-              logo_url: cacheBustedUrl
-            });
-          }
-          
-          this.messageService.add({
-            severity: 'success',
-            summary: this.translateService.instant('common.success'),
-            detail: this.translateService.instant('company_profile.messages.logo_upload_success')
+        if (!response?.success) return;
+        // Support both { data: { logo_path, logo_url } } and top-level { logo_path, logo_url }
+        const d = response.data ?? response;
+        const rawPath = d?.logo_path ?? (response as { logo_path?: string })?.logo_path;
+        const path = (typeof rawPath === 'string' && rawPath.trim()) ? rawPath.trim() : null;
+        const base = environment?.baseUrl || (environment?.apiUrl || '').replace(/\/api\/v1\/?$/, '');
+        const rawUrl = d?.logo_url ?? (response as { logo_url?: string })?.logo_url;
+        const url = path && base
+          ? `${base}/storage/${path}?t=${Date.now()}`
+          : (typeof rawUrl === 'string' && rawUrl)
+            ? `${String(rawUrl).split('?')[0]}?t=${Date.now()}`
+            : null;
+        if (path || url) {
+          this.companyForm.patchValue({
+            logo_url: url || this.companyForm.get('logo_url')?.value || '',
+            logo_path: path || this.companyForm.get('logo_path')?.value || null
           });
-          
-          this.isEditingLogo.set(false);
-          this.selectedLogoFile = null;
+          this.cdr.detectChanges();
         }
+        this.messageService.add({
+          severity: 'success',
+          summary: this.translateService.instant('common.success'),
+          detail: this.translateService.instant('company_profile.messages.logo_upload_success')
+        });
+        this.isEditingLogo.set(false);
+        this.selectedLogoFile = null;
+        // Refetch company so UI stays in sync with server (handles any backend shape/caching)
+        setTimeout(() => this.loadCompanyProfile(), 400);
       },
       error: (error) => {
        // console.error('Error uploading logo:', error);
@@ -476,6 +493,20 @@ export class CompanyProfileComponent implements OnInit, OnDestroy {
         this.isSaving.set(false);
       }
     });
+  }
+
+  /**
+   * Resolve company logo URL. Prefer building from logo_path using environment.baseUrl
+   * so the image loads even when the backend asset() uses a different base.
+   */
+  getCompanyLogoUrl(): string | undefined {
+    const path = this.companyForm.get('logo_path')?.value;
+    const base = environment?.baseUrl || (environment?.apiUrl || '').replace(/\/api\/v1\/?$/, '');
+    if (path && base) {
+      return `${base}/storage/${path}`;
+    }
+    const url = this.companyForm.get('logo_url')?.value;
+    return url && typeof url === 'string' ? url : undefined;
   }
 
   getCurrentUser(): any {

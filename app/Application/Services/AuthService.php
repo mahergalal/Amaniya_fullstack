@@ -74,6 +74,16 @@ class AuthService implements AuthServiceInterface
                 
                 // Assign role to user
                 $user->assignRole($dto->role);
+
+                // Create minimal worker profile for workers so /worker/me/* endpoints work
+                if ($dto->role === UserRole::WORKER->value) {
+                    $nameParts = explode(' ', $dto->name, 2);
+                    $user->workerProfile()->create([
+                        'first_name' => $nameParts[0] ?? '',
+                        'last_name' => $nameParts[1] ?? '',
+                        'show_to_companies' => false,
+                    ]);
+                }
             }
 
             $token = JWTAuth::fromUser($user);

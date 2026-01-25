@@ -1909,6 +1909,9 @@ export class MultiStepRegisterComponent implements OnInit, OnDestroy {
   completeRegistration(): void {
     this.errorMessage = '';
 
+    // Save current step form into registrationData (in case Complete is used from step 5 or 6)
+    this.saveCurrentStepData();
+
     // Validate all steps before final submission
     if (!this.step1Form.valid) {
       this.errorMessage = 'Please fix all errors in Step 1 before completing registration.';
@@ -3457,10 +3460,15 @@ export class MultiStepRegisterComponent implements OnInit, OnDestroy {
         this.router.navigate(['/worker/dashboard']);
       },
       error: (error) => {
-        //console.error('Failed to upload profile photo:', error);
         this.isUploadingPhoto.set(false);
-        // Still navigate to dashboard even if photo upload fails
-        // User can upload photo later from profile page
+        if (error?.status === 413) {
+          this.messageService.add({
+            severity: 'warn',
+            summary: 'Photo too large',
+            detail: 'The photo is too large. Please upload a smaller image (under 5 MB) later from your profile. Accepted: JPG, PNG, or WebP.',
+          });
+        }
+        // Still navigate to dashboard; user can upload photo later from profile
         this.router.navigate(['/worker/dashboard']);
       },
     });
