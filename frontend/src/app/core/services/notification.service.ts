@@ -2,6 +2,7 @@ import { Injectable, inject, signal } from '@angular/core';
 import { Observable } from 'rxjs';
 import { ApiService } from './api.service';
 import { ApiResponse } from '../models';
+import { environment } from '../../../environments/environment';
 import Pusher from 'pusher-js';
 
 // Import Echo dynamically or use require
@@ -60,19 +61,28 @@ export class NotificationService {
       return;
     }
 
+    // Skip if Pusher is not configured (avoids failed connections in production)
+    const key = environment.pusherKey;
+    if (!key || key === 'your-pusher-key') {
+      return;
+    }
+
     // Ensure Echo is loaded
     if (!window.Echo) {
       const EchoModule = await import('laravel-echo');
       window.Echo = EchoModule.default;
     }
 
+    // authEndpoint must be the full API/base URL: Laravel's route is /broadcasting/auth
+    const authEndpoint = `${environment.baseUrl}/broadcasting/auth`;
+
     this.echo = new window.Echo({
       broadcaster: 'pusher',
-      key: 'your-pusher-key', // Replace with your actual Pusher key
-      cluster: 'mt1',
+      key,
+      cluster: environment.pusherCluster ?? 'mt1',
       forceTLS: true,
       encrypted: true,
-      authEndpoint: '/api/v1/broadcasting/auth',
+      authEndpoint,
       auth: {
         headers: {
           Authorization: `Bearer ${token}`,

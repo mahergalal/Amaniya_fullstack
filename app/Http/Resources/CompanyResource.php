@@ -62,6 +62,7 @@ class CompanyResource extends JsonResource
             'location' => $this->location,
             'description' => $this->description,
             'logo_url' => $this->logo_url,
+            'logo_path' => $this->logo_path,
             'cover_photo_url' => $this->when(
                 $this->cover_photo_path,
                 asset('storage/' . $this->cover_photo_path)

@@ -236,9 +236,10 @@ sudo systemctl enable nginx
 
 ```bash
 cd /var/www
-sudo git clone https://your-repo-url.git amaniya-backend
-sudo chown -R amaniya:www-data amaniya-backend
-cd amaniya-backend
+sudo mkdir -p api
+sudo git clone https://your-repo-url.git api/laravel
+sudo chown -R amaniya:www-data api
+cd /var/www/api/laravel
 ```
 
 ### 6.2 Install Dependencies
@@ -287,6 +288,16 @@ MAIL_PASSWORD=your-email-password
 MAIL_ENCRYPTION=tls
 MAIL_FROM_ADDRESS=noreply@yourdomain.com
 MAIL_FROM_NAME="${APP_NAME}"
+
+# Required for links in notification/application emails
+FRONTEND_URL=https://yourdomain.com
+
+# Optional: real-time (Pusher). If unset, in-app notifications still work via API polling.
+# BROADCAST_DRIVER=pusher
+# PUSHER_APP_ID=
+# PUSHER_APP_KEY=
+# PUSHER_APP_SECRET=
+# PUSHER_APP_CLUSTER=mt1
 
 # Update CORS allowed origins
 # (Will be configured in config/cors.php)
@@ -522,7 +533,11 @@ php artisan config:cache
 
 ---
 
-## 🔄 Step 10: Configure Queue Workers (if using queues)
+## 🔄 Step 10: Configure Queue Workers (required for emails & notifications)
+
+**Emails and in-app notifications are queued.** If the worker is not running, they will not be sent. The worker must process both `default` and `notifications` queues.
+
+> **See also:** [NOTIFICATIONS_EMAILS_DEPLOYMENT.md](NOTIFICATIONS_EMAILS_DEPLOYMENT.md) for full troubleshooting of notifications and emails.
 
 ### 10.1 Create Systemd Service
 
@@ -543,7 +558,7 @@ After=network.target
 User=www-data
 Group=www-data
 Restart=always
-ExecStart=/usr/bin/php /var/www/amaniya-backend/artisan queue:work --sleep=3 --tries=3 --max-time=3600
+ExecStart=/usr/bin/php /var/www/api/laravel/artisan queue:work database --queue=default,notifications --sleep=3 --tries=3 --max-time=3600
 
 [Install]
 WantedBy=multi-user.target
@@ -558,14 +573,11 @@ sudo systemctl start amaniya-queue
 
 ---
 
-## 📧 Step 11: Configure Email (Optional)
+## 📧 Step 11: Configure Email
 
-Update `.env` with your SMTP settings or use a service like:
+Update `.env` with your SMTP settings (see Step 6.3) or use a service like Mailgun, SendGrid, AWS SES, or Postmark. Set `FRONTEND_URL` so links in emails are correct.
 
--   Mailgun
--   SendGrid
--   AWS SES
--   Postmark
+**If emails or notifications do not work after deployment,** see [NOTIFICATIONS_EMAILS_DEPLOYMENT.md](NOTIFICATIONS_EMAILS_DEPLOYMENT.md).
 
 ---
 
@@ -585,7 +597,7 @@ Visit `https://yourdomain.com` in browser
 
 ```bash
 # Laravel logs
-tail -f /var/www/amaniya-backend/storage/logs/laravel.log
+tail -f /var/www/api/laravel/storage/logs/laravel.log
 
 # Nginx error logs
 sudo tail -f /var/log/nginx/error.log
@@ -627,7 +639,7 @@ sudo ufw enable
 ### Backend Updates
 
 ```bash
-cd /var/www/amaniya-backend
+cd /var/www/api/laravel
 git pull origin main
 composer install --optimize-autoloader --no-dev
 php artisan migrate --force
@@ -635,6 +647,7 @@ php artisan config:cache
 php artisan route:cache
 php artisan view:cache
 sudo systemctl restart php8.2-fpm
+sudo systemctl restart amaniya-queue   # required: picks up code changes for jobs
 ```
 
 ### Frontend Updates
@@ -684,6 +697,15 @@ sudo systemctl reload nginx
 -   Verify CORS config in `config/cors.php`
 -   Clear config cache: `php artisan config:clear`
 -   Check allowed origins match your domain
+
+### Emails or Notifications Not Sending
+
+-   **Queue worker:** Ensure `amaniya-queue` is running and uses `--queue=default,notifications`. Restart after deploy.
+-   **Mail:** Check `MAIL_*` and `MAIL_FROM_*` in `.env`; run `php artisan config:cache` after changes.
+-   **FRONTEND_URL:** Must be set for links in emails.
+-   **In-app API:** Ensure frontend `environment.prod.ts` `apiUrl` points to the production API.
+
+Full guide: [NOTIFICATIONS_EMAILS_DEPLOYMENT.md](NOTIFICATIONS_EMAILS_DEPLOYMENT.md).
 
 ---
 
