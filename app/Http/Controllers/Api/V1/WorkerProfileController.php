@@ -20,6 +20,7 @@ use App\Application\DTOs\CreateWorkerProfileDTO;
 use App\Application\DTOs\UpdateWorkerProfileDTO;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
 
 /**
  * Worker Profile Controller V1
@@ -1810,8 +1811,16 @@ class WorkerProfileController extends Controller
             }
 
             // Check if worker has a CV uploaded
-            if (!$workerProfile->cv_path || !file_exists(storage_path('app/' . $workerProfile->cv_path))) {
+            // CVs are stored in the 'public' disk, so path is relative to storage/app/public/
+            $cvPath = $workerProfile->cv_path;
+            if (!$cvPath) {
                 return $this->notFound('CV not found for this worker');
+            }
+            
+            // Ensure path includes 'public/' prefix for storage_path check
+            $fullPath = Storage::disk('public')->path($cvPath);
+            if (!file_exists($fullPath)) {
+                return $this->notFound('CV file not found for this worker');
             }
 
             // Record CV download usage (middleware already checked subscription)
@@ -1823,7 +1832,7 @@ class WorkerProfileController extends Controller
 
             // Return file download
             return response()->download(
-                storage_path('app/' . $workerProfile->cv_path),
+                $fullPath,
                 $workerProfile->user->name . '_CV.pdf'
             );
 

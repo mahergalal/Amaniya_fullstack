@@ -8,6 +8,7 @@ import { AvatarModule } from 'primeng/avatar';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { Application, ApplicationStatus } from '../../../core/models/application.model';
 import { ScorecardComponent } from '../../../features/company/applications/scorecard/scorecard.component';
+import { environment } from '../../../../environments/environment';
 
 @Component({
   selector: 'app-application-detail-dialog',
@@ -113,11 +114,21 @@ export class ApplicationDetailDialogComponent {
     if (application.worker_profile?.profile_photo_url) {
       return application.worker_profile.profile_photo_url;
     }
+    // Build URL from path if available
     if (application.worker_profile?.profile_photo_path) {
+      const base = environment?.baseUrl || (environment?.apiUrl || '').replace(/\/api\/v1\/?$/, '');
+      if (base) {
+        return `${base}/storage/${application.worker_profile.profile_photo_path}`;
+      }
+      // Fallback to path if baseUrl not available (shouldn't happen in production)
       return application.worker_profile.profile_photo_path;
     }
     // Fallback to worker object
     if (application.worker?.profile_photo_path) {
+      const base = environment?.baseUrl || (environment?.apiUrl || '').replace(/\/api\/v1\/?$/, '');
+      if (base) {
+        return `${base}/storage/${application.worker.profile_photo_path}`;
+      }
       return application.worker.profile_photo_path;
     }
     // Return a data URI for a simple default avatar

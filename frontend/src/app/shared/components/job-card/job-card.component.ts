@@ -7,6 +7,7 @@ import { TagModule } from 'primeng/tag';
 import { ChipModule } from 'primeng/chip';
 import { Job } from '../../../core/models';
 import { JobService } from '../../../core/services/job.service';
+import { environment } from '../../../../environments/environment';
 
 @Component({
   selector: 'app-job-card',
@@ -111,6 +112,25 @@ export class JobCardComponent {
     }
 
     return 'Just now';
+  }
+
+  getCompanyLogoUrl(): string | undefined {
+    if (!this.job?.company) return undefined;
+    
+    // Prefer logo_url if available (full URL from API)
+    if (this.job.company.logo_url) {
+      return this.job.company.logo_url;
+    }
+    
+    // Build URL from logo_path if available
+    if (this.job.company.logo_path) {
+      const base = environment?.baseUrl || (environment?.apiUrl || '').replace(/\/api\/v1\/?$/, '');
+      if (base) {
+        return `${base}/storage/${this.job.company.logo_path}`;
+      }
+    }
+    
+    return undefined;
   }
 }
 

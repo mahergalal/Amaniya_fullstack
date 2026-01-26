@@ -262,7 +262,9 @@ APP_NAME=Amaniya
 APP_ENV=production
 APP_KEY=base64:YOUR_GENERATED_KEY_HERE
 APP_DEBUG=false
-APP_URL=https://api.yourdomain.com
+# IMPORTANT: APP_URL must be the main domain (where frontend is served), not the API subdomain
+# This is because storage files are served from the main domain via the symlink
+APP_URL=https://yourdomain.com
 
 APP_LOCALE=en
 APP_FALLBACK_LOCALE=en
@@ -325,14 +327,103 @@ php artisan view:cache
 php artisan event:cache
 ```
 
-### 6.6 Set Permissions
+### 6.6 Link storage (required for uploaded photos/files)
+
+**English:** The API saves uploads to `storage/app/public/`. Browsers request them via `/storage/...`. Create the symlink so Nginx can serve files from the public directory.
+
+**العربية:** الـ API يحفظ الملفات المرفوعة (صور، شعارات، ملفات PDF) في مجلد `storage/app/public/`. لكن المتصفح يطلبها من رابط مثل `/storage/logos/xyz.jpg`. يجب إنشاء رابط رمزي (symlink) بين `public/storage` و `storage/app/public` حتى يستطيع Nginx تقديم الملفات.
+
+#### Step 1: Navigate to Laravel project directory / الخطوة 1: الانتقال لمجلد المشروع
+
+```bash
+cd /var/www/api/laravel
+```
+
+#### Step 2: Create the storage link / الخطوة 2: إنشاء رابط التخزين
+
+```bash
+php artisan storage:link
+```
+
+**Expected output / النتيجة المتوقعة:**
+
+- ✅ **Success:** `The [public/storage] link has been connected to [storage/app/public].`  
+  **نجح:** تم إنشاء الرابط بنجاح.
+
+- ℹ️ **Already exists:** `The [public/storage] link already exists.`  
+  **موجود مسبقاً:** الرابط موجود بالفعل (لا مشكلة).
+
+#### What this does / ماذا يفعل هذا الأمر:
+
+- Creates: `public/storage` → points to → `storage/app/public`  
+  **ينشئ:** `public/storage` → يشير إلى → `storage/app/public`
+
+- **Why needed / لماذا ضروري:**
+  - Files are saved in: `storage/app/public/logos/xyz.jpg`  
+    **الملفات تُحفظ في:** `storage/app/public/logos/xyz.jpg`
+  - Browser requests: `https://yourdomain.com/storage/logos/xyz.jpg`  
+    **المتصفح يطلب:** `https://yourdomain.com/storage/logos/xyz.jpg`
+  - Nginx looks in: `public/storage/logos/xyz.jpg` (via symlink → `storage/app/public/logos/xyz.jpg`)  
+    **Nginx يبحث في:** `public/storage/logos/xyz.jpg` (عبر الرابط الرمزي → `storage/app/public/logos/xyz.jpg`)
+
+#### Verify the link / التحقق من الرابط
+
+```bash
+ls -la /var/www/api/laravel/public/storage
+```
+
+**Should show / يجب أن يظهر:**
+```
+storage -> ../storage/app/public
+```
+
+#### Troubleshooting / حل المشاكل
+
+**If photos still don't display / إذا لم تظهر الصور:**
+
+1. **Check permissions / تحقق من الصلاحيات:**
+   ```bash
+   sudo chown -R www-data:www-data /var/www/api/laravel/storage
+   sudo chmod -R 775 /var/www/api/laravel/storage
+   ```
+
+2. **Verify APP_URL in .env / تحقق من APP_URL في .env:**
+   ```env
+   APP_URL=https://amaniyajobs.com
+   ```
+   Then run / ثم نفذ:
+   ```bash
+   php artisan config:cache
+   ```
+
+3. **Check Nginx root / تحقق من root في Nginx:**
+   - Must be: `root /var/www/api/laravel/public;`  
+     **يجب أن يكون:** `root /var/www/api/laravel/public;`
+
+4. **Test a photo URL manually / اختبر رابط صورة يدوياً:**
+   - After uploading, try opening: `https://yourdomain.com/storage/logos/xyz.jpg` in browser  
+     **بعد الرفع، جرّب فتح:** `https://yourdomain.com/storage/logos/xyz.jpg` في المتصفح
+   - If 404 → symlink missing or wrong path  
+     **إذا 404 → الرابط الرمزي مفقود أو المسار خاطئ**
+   - If image shows → problem is in frontend (cache or URL handling)  
+     **إذا ظهرت الصورة → المشكلة في الواجهة (كاش أو معالجة الرابط)**
+
+**Without this link / بدون هذا الرابط:**
+- ✅ Files upload successfully  
+  **الملفات تُرفع بنجاح**
+- ❌ Photos don't display (404 error)  
+  **الصور لا تظهر (خطأ 404)**
+- ✅ CV downloads work (served via API endpoint, not direct file access)  
+  **تحميل CV يعمل (يُقدم عبر API endpoint، وليس وصول مباشر للملف)**
+
+### 6.7 Set Permissions
 
 ```bash
 sudo chown -R www-data:www-data storage bootstrap/cache
 sudo chmod -R 775 storage bootstrap/cache
 ```
 
-### 6.7 Configure Nginx for Laravel
+### 6.8 Configure Nginx for Laravel
 
 Create `/etc/nginx/sites-available/amaniya-api`:
 
@@ -346,7 +437,7 @@ Add configuration:
 server {
     listen 80;
     server_name api.yourdomain.com;
-    root /var/www/amaniya-backend/public;
+    root /var/www/api/laravel/public;
 
     add_header X-Frame-Options "SAMEORIGIN";
     add_header X-Content-Type-Options "nosniff";
@@ -646,6 +737,7 @@ php artisan migrate --force
 php artisan config:cache
 php artisan route:cache
 php artisan view:cache
+php artisan storage:link   # ensures public/storage exists for photos/files
 sudo systemctl restart php8.2-fpm
 sudo systemctl restart amaniya-queue   # required: picks up code changes for jobs
 ```
@@ -697,6 +789,71 @@ sudo systemctl reload nginx
 -   Verify CORS config in `config/cors.php`
 -   Clear config cache: `php artisan config:clear`
 -   Check allowed origins match your domain
+
+### Photos/Files upload but don’t display
+
+**If photos work when accessed directly (e.g., `https://amaniyajobs.com/storage/logos/xyz.jpg`) but don't display in the website:**
+
+This usually means `APP_URL` is correct, but the **config cache** still has old values, or the API response is cached.
+
+1. **Verify `APP_URL` is correct:**
+   ```bash
+   cd /var/www/api/laravel
+   grep APP_URL .env
+   ```
+   - **Must be:** `APP_URL=https://amaniyajobs.com` (main domain, where frontend is served)
+   - **NOT:** `APP_URL=https://api.amaniyajobs.com` (API subdomain)
+
+2. **Clear ALL caches and rebuild:**
+   ```bash
+   cd /var/www/api/laravel
+   
+   # Clear all caches
+   php artisan config:clear
+   php artisan cache:clear
+   php artisan route:clear
+   php artisan view:clear
+   
+   # Rebuild config cache (this reads fresh values from .env)
+   php artisan config:cache
+   ```
+
+3. **Restart queue worker** (to pick up new config):
+   ```bash
+   sudo systemctl restart amaniya-queue
+   ```
+
+4. **Test what the API returns:**
+   ```bash
+   # Quick test - check what asset() generates
+   php -r "require 'vendor/autoload.php'; \$app = require_once 'bootstrap/app.php'; \$app->make(\Illuminate\Contracts\Console\Kernel::class)->bootstrap(); echo asset('storage/logos/test.jpg') . PHP_EOL;"
+   ```
+   - Should output: `https://amaniyajobs.com/storage/logos/test.jpg`
+   - If it shows a different domain, the cache wasn't cleared properly
+
+5. **Check browser console:**
+   - Open browser DevTools (F12) → Console tab
+   - Look for 404 errors or CORS errors on image URLs
+   - Check the Network tab to see what URL the browser is actually requesting
+   - **Clear browser cache** (Ctrl+Shift+Delete) and reload
+
+6. **Verify the symlink exists:**
+   ```bash
+   php artisan storage:link
+   ls -la public/storage
+   # Should show: storage -> ../storage/app/public
+   ```
+
+**Quick fix script:**
+You can also use the provided `fix-image-urls.sh` script:
+```bash
+cd /var/www/api/laravel
+chmod +x fix-image-urls.sh
+./fix-image-urls.sh
+```
+
+**If photos don't work at all (404 when accessing directly):**
+-   Run `php artisan storage:link` (creates `public/storage` → `storage/app/public`). Without it, `/storage/...` URLs return 404.
 
 ### Emails or Notifications Not Sending
 

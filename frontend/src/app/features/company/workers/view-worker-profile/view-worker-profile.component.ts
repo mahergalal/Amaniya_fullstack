@@ -175,7 +175,12 @@ export class ViewWorkerProfileComponent implements OnInit {
         cvUrl = worker.cv_url;
       } else if (worker.cv_path) {
         // Construct URL from CV path (use backend URL)
-        cvUrl = `${environment.baseUrl}/storage/${worker.cv_path}`;
+        // Ensure path includes 'cvs/' directory prefix
+        let cvPath = worker.cv_path;
+        if (!cvPath.startsWith('cvs/')) {
+          cvPath = `cvs/${cvPath}`;
+        }
+        cvUrl = `${environment.baseUrl}/storage/${cvPath}`;
       } else {
         // Fallback: try to construct a generic CV URL based on user ID
         // This should not happen if the API is working correctly
