@@ -376,7 +376,7 @@ class CompanySubscriptionController extends Controller
      */
     private function getFrontendUrl(string $path = ''): string
     {
-        $frontendUrl = env('FRONTEND_URL', 'http://localhost:4200');
+        $frontendUrl = config('app.frontend_url');
         // Remove trailing slash from frontend URL and add path
         $frontendUrl = rtrim($frontendUrl, '/');
         $path = ltrim($path, '/');

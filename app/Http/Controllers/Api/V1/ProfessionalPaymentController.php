@@ -162,7 +162,7 @@ class ProfessionalPaymentController extends Controller
             
             $amount = (float) $subscriptionPlan->price;
             $apiKey = $this->getNomodApiKey();
-            $frontendUrl = env('FRONTEND_URL', 'http://localhost:4200');
+            $frontendUrl = config('app.frontend_url');
             
             // Create checkout with Nomod Checkout API (POST /v1/checkout)
             // According to Nomod API documentation
@@ -421,7 +421,7 @@ class ProfessionalPaymentController extends Controller
             $isCompanySubscription = $request->query('type') === 'company';
             $companyId = $request->query('company_id');
             $planId = $request->query('plan_id');
-            $frontendUrl = env('FRONTEND_URL', 'http://localhost:4200');
+            $frontendUrl = config('app.frontend_url');
 
             // If user cancelled (failure_url adds status=cancel), redirect to cancel immediately.
             // Do not create subscription or treat as success.
@@ -657,7 +657,7 @@ class ProfessionalPaymentController extends Controller
                     $paidCharge = null;
                     foreach ($charges as $charge) {
                         $chargeStatus = $charge['status'] ?? '';
-                        if ($chargeStatus === 'paid' || $chargeStatus === 'authorised') {
+                        if ($chargeStatus === 'paid' || $chargeStatus === 'authorised' || $chargeStatus === 'enabled') {
                             $paidCharge = $charge;
                             break; // Use first paid charge found
                         }
@@ -665,7 +665,8 @@ class ProfessionalPaymentController extends Controller
                     
                     if ($paidCharge) {
                         // Payment confirmed via charges array
-                        $status = 'paid';
+                        // Preserve the original status if it's 'enabled', otherwise set to 'paid'
+                        $status = ($status === 'enabled') ? 'enabled' : 'paid';
                         $paymentId = $paidCharge['id'] ?? $paymentId;
                         $amount = $paidCharge['amount'] ?? $amount;
                         
@@ -675,9 +676,9 @@ class ProfessionalPaymentController extends Controller
                             'charge_status' => $paidCharge['status'] ?? null,
                             'amount' => $amount
                         ]);
-                    } elseif ($status === 'paid') {
-                        // Checkout status is paid but no charge found - still consider it paid
-                        Log::info('Nomod checkout status is paid (no charges array)', [
+                    } elseif ($status === 'paid' || $status === 'enabled') {
+                        // Checkout status is paid or enabled but no charge found - still consider it paid
+                        Log::info('Nomod checkout status is paid/enabled (no charges array)', [
                             'checkout_id' => $checkoutId,
                             'status' => $status
                         ]);
@@ -725,12 +726,12 @@ class ProfessionalPaymentController extends Controller
                         }
                     }
                     
-                    // If no payment found, check link status. Only 'paid' means payment received.
-                    // 'enabled' with amount>0 means the link is configured for payment, not that it was paid.
+                    // If no payment found, check link status. 'paid' or 'enabled' means payment received.
+                    // Note: 'enabled' status from Nomod can indicate a successful payment
                     if (!$paymentId) {
                         $linkStatus = $linkData['status'] ?? 'unknown';
-                        if ($linkStatus === 'paid') {
-                            $status = 'paid';
+                        if ($linkStatus === 'paid' || $linkStatus === 'enabled') {
+                            $status = $linkStatus; // Keep the original status ('paid' or 'enabled')
                             $paymentId = $checkoutId;
                             $amount = $linkData['amount'] ?? null;
                         } else {
@@ -751,7 +752,7 @@ class ProfessionalPaymentController extends Controller
                         'link_status' => $linkResponse->status() ?? 'N/A',
                         'link_response' => $linkResponse->body() ?? 'N/A'
                     ]);
-                    $frontendUrl = env('FRONTEND_URL', 'http://localhost:4200');
+                    $frontendUrl = config('app.frontend_url');
                     return redirect($frontendUrl . '/en/worker/dashboard?payment=error&message=' . urlencode('Failed to retrieve payment details'));
                 }
             }
@@ -797,23 +798,24 @@ class ProfessionalPaymentController extends Controller
                 'charges_count' => isset($checkoutData['charges']) ? count($checkoutData['charges']) : 0
             ]);
             
-            $frontendUrl = env('FRONTEND_URL', 'http://localhost:4200');
+            $frontendUrl = config('app.frontend_url');
             
-            // Check payment status - According to Nomod API: status can be 'paid', 'created', 'cancelled', 'expired'
+            // Check payment status - According to Nomod API: status can be 'paid', 'enabled', 'created', 'cancelled', 'expired'
+            // 'enabled' status also indicates a successful payment
             // Also check charges array for payment confirmation
             $hasPaidCharge = false;
             if (isset($checkoutData['charges']) && is_array($checkoutData['charges'])) {
                 foreach ($checkoutData['charges'] as $charge) {
                     $chargeStatus = $charge['status'] ?? '';
-                    if ($chargeStatus === 'paid' || $chargeStatus === 'authorised') {
+                    if ($chargeStatus === 'paid' || $chargeStatus === 'authorised' || $chargeStatus === 'enabled') {
                         $hasPaidCharge = true;
                         break;
                     }
                 }
             }
             
-            // Payment is successful if: checkout status is 'paid' OR there's a paid/authorised charge
-            $isPaymentSuccessful = ($status === 'paid') || $hasPaidCharge;
+            // Payment is successful if: checkout status is 'paid' or 'enabled' OR there's a paid/authorised/enabled charge
+            $isPaymentSuccessful = ($status === 'paid' || $status === 'enabled') || $hasPaidCharge;
             
             Log::info('Nomod payment status check', [
                 'checkout_id' => $checkoutId,
@@ -972,7 +974,7 @@ class ProfessionalPaymentController extends Controller
                 'trace' => $e->getTraceAsString(),
                 'request_params' => $request->all()
             ]);
-            $frontendUrl = env('FRONTEND_URL', 'http://localhost:4200');
+            $frontendUrl = config('app.frontend_url');
             return redirect($frontendUrl . '/en/worker/dashboard?payment=error&message=' . urlencode('Payment verification failed'));
         }
     }
