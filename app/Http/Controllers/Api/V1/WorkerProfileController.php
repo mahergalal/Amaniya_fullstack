@@ -1084,7 +1084,8 @@ class WorkerProfileController extends Controller
     public function uploadProfilePhoto(Request $request): JsonResponse
     {
         $request->validate([
-            'profile_photo' => 'required|file|mimes:jpeg,jpg,png,webp|max:5120'
+            // Allow profile photos up to 10 MB
+            'profile_photo' => 'required|file|mimes:jpeg,jpg,png,webp|max:10240'
         ]);
 
         try {

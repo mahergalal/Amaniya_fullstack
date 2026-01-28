@@ -928,23 +928,16 @@
               <label for="keyskills" class="field-label">
                 {{ 'auth.step_by_step.key_skills' | translate }} <span class="required">*</span>
               </label>
-              <p class="field-hint">{{ 'auth.step_by_step.select_professional_strengths' | translate }}</p>
-              <p-multiSelect
+              <p class="field-hint">
+                {{ 'auth.step_by_step.select_professional_strengths' | translate }}
+              </p>
+              <p-chips
                 id="keyskills"
                 formControlName="keyskills"
-                [options]="skills"
-                optionLabel="label"
-                optionValue="value"
                 [placeholder]="'auth.step_by_step.skills_placeholder' | translate"
-                [filter]="true"
-                [showClear]="true"
-                [showHeader]="true"
-                [maxSelectedLabels]="3"
-                [selectedItemsLabel]="'auth.step_by_step.skills_selected' | translate"
-                [class.ng-invalid]="isFieldInvalid(step4Form, 'keyskills')"
-                styleClass="form-input"
+                styleClass="form-input w-full"
               >
-              </p-multiSelect>
+              </p-chips>
               @if (isFieldInvalid(step4Form, 'keyskills')) {
               <small class="field-error">{{ getFieldError(step4Form, 'keyskills') }}</small>
               }

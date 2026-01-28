@@ -55,12 +55,13 @@ class VoiceController extends BaseController
     public function speechToText(Request $request): JsonResponse
     {
         $validator = Validator::make($request->all(), [
-            'audio' => 'required|file|mimes:webm,mp3,wav,m4a|max:10240', // 10MB max
+            'audio' => 'required|file|mimes:webm,mp3,wav,m4a,ogg,mp4|max:10240',
             'language' => 'sometimes|string|in:ar,en,auto',
         ]);
 
         if ($validator->fails()) {
-            return $this->validationError($validator->errors(), 'Validation failed');
+            // Convert MessageBag to array for standardized API response
+            return $this->validationError($validator->errors()->toArray(), 'Validation failed');
         }
 
         try {

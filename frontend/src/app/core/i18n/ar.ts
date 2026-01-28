@@ -399,7 +399,7 @@ export const AR_TRANSLATIONS = {
       preferences_help_recommend: 'هذه التفضيلات تساعدنا في التوصية بتطابقات وظيفية أفضل',
       can_update_anytime: 'يمكنك تحديث هذه في أي وقت من ملفك الشخصي',
       upload_profile_photo: 'رفع صورة الملف الشخصي',
-      supported_formats: 'تنسيق الملف المدعوم png، jpg، jpeg، gif | حتى 3 ميجابايت',
+      supported_formats: 'تنسيقات الملفات المدعومة png، jpg، jpeg، webp | حتى 10 ميجابايت',
       browse_file_to_upload: 'تصفح الملف للرفع',
       previous: 'السابق',
       next_step: 'الخطوة التالية',

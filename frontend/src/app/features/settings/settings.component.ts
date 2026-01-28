@@ -395,11 +395,22 @@ export class SettingsComponent implements OnInit {
       localStorage.removeItem(this.visibilityPrefsStorageKey);
       this.router.navigate(['/']);
     } catch (error: any) {
-      const detail = this.resolveErrorMessage(error, this.translateService.instant('settings.toast_deletion_failed_detail'));
-      this.messageService.add({ 
-        severity: 'error', 
-        summary: this.translateService.instant('settings.toast_deletion_failed'), 
-        detail 
+      // For delete-account 422 responses (e.g. incorrect password), always show
+      // a clear, user-friendly message instead of the raw backend error.
+      let detail: string;
+      if (error?.status === 422) {
+        detail = this.translateService.instant('settings.toast_deletion_failed_detail');
+      } else {
+        detail = this.resolveErrorMessage(
+          error,
+          this.translateService.instant('settings.toast_deletion_failed_detail')
+        );
+      }
+
+      this.messageService.add({
+        severity: 'error',
+        summary: this.translateService.instant('settings.toast_deletion_failed'),
+        detail,
       });
     } finally {
       this.isDeletingAccount.set(false);

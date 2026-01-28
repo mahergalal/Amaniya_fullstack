@@ -401,7 +401,7 @@ export const EN_TRANSLATIONS = {
       preferences_help_recommend: 'These preferences help us recommend better job matches',
       can_update_anytime: 'You can update these anytime from your profile',
       upload_profile_photo: 'Upload Profile Photo',
-      supported_formats: 'Supported file format png, jpg, jpeg, gif | upto 3 MB',
+      supported_formats: 'Supported file format png, jpg, jpeg, webp | up to 10 MB',
       browse_file_to_upload: 'Browse file to upload',
       previous: 'Previous',
       next_step: 'Next Step',
