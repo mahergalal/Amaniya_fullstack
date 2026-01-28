@@ -146,6 +146,7 @@ export class HeaderComponent implements OnInit, OnDestroy {
     const currentLang = this.languageService.currentLanguage();
     // Also depend on translation language to rebuild when translations load
     const translationLang = this.translationLangSignal();
+    const user = this.user();
     
     // Get routes with language prefix
     const homeRoute = this.languageService.getRouteWithLanguage(this.homeRoute());
@@ -158,12 +159,16 @@ export class HeaderComponent implements OnInit, OnDestroy {
         icon: 'pi pi-home',
         routerLink: homeRoute,
       },
-      {
+    ];
+
+    // Add public Jobs link for everyone EXCEPT company admins/HR (they manage jobs via their own dashboard)
+    if (!user || (user.role !== 'company_admin' && user.role !== 'hr_company')) {
+      baseItems.push({
         label: this.translate('common.jobs'),
         icon: 'pi pi-briefcase',
         routerLink: jobsRoute,
-      },
-    ];
+      });
+    }
 
     // Add "About" only for guest users (not authenticated)
     if (!this.isAuthenticated()) {
@@ -343,11 +348,6 @@ export class HeaderComponent implements OnInit, OnDestroy {
           label: this.translate('common.home'),
           icon: 'pi pi-home',
           routerLink: this.languageService.getRouteWithLanguage(this.homeRoute()),
-        },
-        {
-          label: this.translate('common.jobs'),
-          icon: 'pi pi-briefcase',
-          routerLink: this.languageService.getRouteWithLanguage('/jobs'),
         },
         {
           label: this.translate('header.tawteen'),
