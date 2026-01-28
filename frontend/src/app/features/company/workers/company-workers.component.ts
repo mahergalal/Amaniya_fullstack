@@ -756,7 +756,9 @@ export class CompanyWorkersComponent implements OnInit, AfterViewInit, OnDestroy
   getWorkerJobTitle(worker: WorkerProfile): string {
     // Try to get job title from various possible fields
     if (worker.profession) {
-      return worker.profession;
+      // Format profession value: replace underscores with spaces and capitalize
+      // This shows the profession in a readable format without translation
+      return this.formatProfessionValue(worker.profession);
     }
     if (worker.work_experiences && worker.work_experiences.length > 0) {
       return worker.work_experiences[0].job_title;
@@ -768,6 +770,20 @@ export class CompanyWorkersComponent implements OnInit, AfterViewInit, OnDestroy
       return worker.skills[0]; // Use first skill as job title fallback
     }
     return 'Professional Worker';
+  }
+
+  /**
+   * Format profession value to be readable (replace underscores with spaces, capitalize)
+   * but keep it the same in both Arabic and English (no translation)
+   */
+  formatProfessionValue(profession: string): string {
+    if (!profession) return '';
+    
+    // Replace underscores with spaces and capitalize each word
+    return profession
+      .split('_')
+      .map(word => word.charAt(0).toUpperCase() + word.slice(1).toLowerCase())
+      .join(' ');
   }
 
   isFeaturedWorker(worker: WorkerProfile): boolean {

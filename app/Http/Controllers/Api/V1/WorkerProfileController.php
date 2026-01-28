@@ -858,8 +858,9 @@ class WorkerProfileController extends Controller
      */
     public function uploadCV(Request $request): JsonResponse
     {
+        // Allow common CV formats: PDF, Word, and text/RTF (up to 5MB)
         $request->validate([
-            'cv' => 'required|file|mimes:pdf,doc,docx|max:5120'
+            'cv' => 'required|file|mimes:pdf,doc,docx,txt,rtf|max:5120'
         ]);
 
         try {
@@ -1830,11 +1831,16 @@ class WorkerProfileController extends Controller
                 $subscriptionService->recordCvDownload($companyId, $id);
             }
 
-            // Return file download
-            return response()->download(
-                $fullPath,
-                $workerProfile->user->name . '_CV.pdf'
-            );
+            // Determine original extension to keep correct file type on download
+            $extension = pathinfo($cvPath, PATHINFO_EXTENSION) ?: 'pdf';
+            $safeExtension = in_array(strtolower($extension), ['pdf', 'doc', 'docx', 'txt', 'rtf'])
+                ? strtolower($extension)
+                : 'pdf';
+
+            $downloadName = $workerProfile->user->name . '_CV.' . $safeExtension;
+
+            // Return file download with appropriate filename
+            return response()->download($fullPath, $downloadName);
 
         } catch (\Exception $e) {
             return $this->serverError('Failed to download CV', $e->getMessage());

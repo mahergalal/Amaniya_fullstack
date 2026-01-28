@@ -76,9 +76,11 @@
                   <i class="pi pi-id-card mr-2"></i
                   >{{ 'worker_profile.has_driver_license' | translate }}
                 </p>
-                } @if (profile()?.phone_number) {
+              } @if (profile()?.phone_number) {
                 <p class="text-blue-100 text-sm mb-1">
-                  <i class="pi pi-phone mr-2"></i>{{ profile()?.phone_number }}
+                  <i class="pi pi-phone mr-2"></i>
+                  {{ profile()?.phone_country_code || '' }}
+                  {{ profile()?.phone_number }}
                 </p>
                 } @if (profile()?.user?.email) {
                 <p class="text-blue-100 text-sm">
@@ -161,7 +163,7 @@
               <p-fileUpload
                 mode="basic"
                 name="cv"
-                accept=".pdf,.doc,.docx"
+                accept=".pdf,.doc,.docx,.txt,.rtf,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document,text/plain,text/rtf"
                 maxFileSize="5000000"
                 [chooseLabel]="'worker_profile.upload_cv' | translate"
                 (onSelect)="onCVUpload($event)"
@@ -263,16 +265,30 @@
     <!-- Profile Sections Navigation -->
     <div class="profile-tabs mb-6">
       <nav class="flex flex-wrap" aria-label="Tabs">
-        <button class="tab-item active">{{ 'worker_profile.cv_headline' | translate }}</button>
-        <button class="tab-item">{{ 'worker_profile.key_skills' | translate }}</button>
-        <button class="tab-item incomplete">{{ 'worker_profile.professional' | translate }}</button>
-        <button class="tab-item">{{ 'worker_profile.employment' | translate }}</button>
-        <button class="tab-item incomplete">{{ 'worker_profile.education' | translate }}</button>
-        <button class="tab-item incomplete">
-          {{ 'worker_profile.profile_summary' | translate }}
+        <button class="tab-item" (click)="scrollToProfileSection('cv-headline')">
+          {{ 'worker_profile.cv_headline' | translate }}
         </button>
-        <button class="tab-item">{{ 'worker_profile.personal' | translate }}</button>
-        <button class="tab-item incomplete">{{ 'worker_profile.desired_job' | translate }}</button>
+        <button class="tab-item" (click)="scrollToProfileSection('key-skills')">
+          {{ 'worker_profile.key_skills' | translate }}
+        </button>
+        <button class="tab-item" (click)="scrollToProfileSection('professional')">
+          {{ 'worker_profile.professional' | translate }} <span class="text-red-500">*</span>
+        </button>
+        <button class="tab-item" (click)="scrollToProfileSection('employment')">
+          {{ 'worker_profile.employment' | translate }}
+        </button>
+        <button class="tab-item" (click)="scrollToProfileSection('education')">
+          {{ 'worker_profile.education' | translate }} <span class="text-red-500">*</span>
+        </button>
+        <button class="tab-item" (click)="scrollToProfileSection('profile-summary')">
+          {{ 'worker_profile.profile_summary' | translate }} <span class="text-red-500">*</span>
+        </button>
+        <button class="tab-item" (click)="scrollToProfileSection('personal')">
+          {{ 'worker_profile.personal' | translate }}
+        </button>
+        <button class="tab-item" (click)="scrollToProfileSection('desired-job')">
+          {{ 'worker_profile.desired_job' | translate }} <span class="text-red-500">*</span>
+        </button>
       </nav>
     </div>
 
@@ -281,7 +297,7 @@
       <!-- Main Content -->
       <div class="lg:col-span-2 space-y-12">
         <!-- CV Headline -->
-        <div class="profile-section">
+        <div class="profile-section" id="cv-headline-section">
           <div class="section-header">
             <div class="flex justify-between items-start">
               <div>
@@ -305,7 +321,7 @@
         </div>
 
         <!-- Key Skills -->
-        <div class="profile-section">
+        <div class="profile-section" id="key-skills-section">
           <div class="section-header">
             <div class="flex justify-between items-start">
               <div>
@@ -362,7 +378,7 @@
         <div class="mb-16"></div>
 
         <!-- Work Experience -->
-        <div class="profile-section">
+        <div class="profile-section" id="employment-section">
           <div class="section-header">
             <div class="flex justify-between items-start">
               <div>
@@ -462,7 +478,7 @@
         <div class="mb-16"></div>
 
         <!-- Education -->
-        <div class="profile-section">
+        <div class="profile-section" id="education-section">
           <div class="section-header">
             <div class="flex justify-between items-start">
               <div>
@@ -552,7 +568,7 @@
         <div class="mb-16"></div>
 
         <!-- Profile Summary -->
-        <div class="profile-section">
+        <div class="profile-section" id="profile-summary-section">
           <div class="section-header">
             <div class="flex justify-between items-start">
               <div>
@@ -613,7 +629,7 @@
         <div class="mb-16"></div>
 
         <!-- Personal Information -->
-        <div class="profile-section">
+        <div class="profile-section" id="personal-section">
           <div class="section-header">
             <div class="flex justify-between items-start">
               <div>
@@ -750,7 +766,7 @@
         <div class="mb-16"></div>
 
         <!-- Desired Job -->
-        <div class="profile-section">
+        <div class="profile-section" id="desired-job-section">
           <div class="section-header">
             <div class="flex justify-between items-start">
               <div>

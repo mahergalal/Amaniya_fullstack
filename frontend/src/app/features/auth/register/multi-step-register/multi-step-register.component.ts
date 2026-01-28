@@ -77,7 +77,7 @@ export interface RegistrationData {
   nationality: string;
   profession: string;
   experience?: number;
-  has_driver_license: boolean;
+  has_driver_license?: boolean;
   agreeToTerms: boolean;
 
   // Step 2: Education
@@ -149,6 +149,9 @@ export class MultiStepRegisterComponent implements OnInit, OnDestroy {
 
   // Store Google OAuth data if coming from Google
   googleOAuthData: any = null;
+
+  // Store selected CV file to upload after registration
+  private selectedCVFile: File | null = null;
 
   // CV Parsing signals
   isParsingCV = signal(false);
@@ -1685,7 +1688,7 @@ export class MultiStepRegisterComponent implements OnInit, OnDestroy {
         nationality: ['', [Validators.required]],
         profession: ['', [Validators.required]],
         experience: [null, [Validators.min(0), Validators.max(50)]],
-        has_driver_license: [null, [Validators.required]],
+        has_driver_license: [null],
         password: [
           '',
           [
@@ -2033,12 +2036,13 @@ export class MultiStepRegisterComponent implements OnInit, OnDestroy {
 
     this.authService.multiStepRegister(registrationPayload).subscribe({
       next: (response) => {
-        // If profile photo was uploaded, upload it after registration
+        // After successful registration, upload profile photo and/or CV if available
         if (this.registrationData.profilePhoto) {
+          // Profile photo upload will chain CV upload and then navigate
           this.uploadProfilePhotoAfterRegistration();
         } else {
-          // No photo to upload, navigate directly
-          this.router.navigate(['/worker/dashboard']);
+          // No photo to upload, but we may still have a CV file to upload
+          this.uploadCVAfterRegistrationAndNavigate();
         }
       },
       error: (error) => {
@@ -3171,6 +3175,8 @@ export class MultiStepRegisterComponent implements OnInit, OnDestroy {
 
     // Store selected file name for display
     this.selectedCVFileName.set(file.name);
+    // Keep a reference to the actual file so we can upload it after registration
+    this.selectedCVFile = file;
 
     // Validate file type - accept PDF and also check file extension as fallback
     const validTypes = ['application/pdf'];
@@ -3446,8 +3452,8 @@ export class MultiStepRegisterComponent implements OnInit, OnDestroy {
    */
   private uploadProfilePhotoAfterRegistration(): void {
     if (!this.registrationData.profilePhoto) {
-      // console.warn('No profile photo to upload');
-      this.router.navigate(['/worker/dashboard']);
+      // No photo to upload; fall back to CV upload (if any) then navigate
+      this.uploadCVAfterRegistrationAndNavigate();
       return;
     }
 
@@ -3456,8 +3462,8 @@ export class MultiStepRegisterComponent implements OnInit, OnDestroy {
     this.workerProfileService.uploadProfilePhoto(this.registrationData.profilePhoto).subscribe({
       next: (response) => {
         this.isUploadingPhoto.set(false);
-        // Navigate to dashboard after successful photo upload
-        this.router.navigate(['/worker/dashboard']);
+        // After photo upload, try to upload CV (if any), then navigate
+        this.uploadCVAfterRegistrationAndNavigate();
       },
       error: (error) => {
         this.isUploadingPhoto.set(false);
@@ -3468,7 +3474,32 @@ export class MultiStepRegisterComponent implements OnInit, OnDestroy {
             detail: 'The photo is too large. Please upload a smaller image (under 5 MB) later from your profile. Accepted: JPG, PNG, or WebP.',
           });
         }
-        // Still navigate to dashboard; user can upload photo later from profile
+        // Even if photo upload fails, still attempt CV upload (if any) then navigate
+        this.uploadCVAfterRegistrationAndNavigate();
+      },
+    });
+  }
+
+  /**
+   * Upload selected CV file after registration (if any), then navigate to dashboard.
+   * This mirrors the behavior of CV upload from the worker profile page.
+   */
+  private uploadCVAfterRegistrationAndNavigate(): void {
+    // If no CV file was selected during registration, just navigate
+    if (!this.selectedCVFile) {
+      this.router.navigate(['/worker/dashboard']);
+      return;
+    }
+
+    const cvFile = this.selectedCVFile;
+
+    this.workerProfileService.uploadCV(cvFile).subscribe({
+      next: () => {
+        // CV uploaded successfully; navigate to dashboard
+        this.router.navigate(['/worker/dashboard']);
+      },
+      error: () => {
+        // If CV upload fails, still navigate; user can re-upload from profile
         this.router.navigate(['/worker/dashboard']);
       },
     });

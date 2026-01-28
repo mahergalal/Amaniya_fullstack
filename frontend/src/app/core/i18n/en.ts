@@ -2315,6 +2315,12 @@ export const EN_TRANSLATIONS = {
     toast_payment_success: 'Payment Successful',
     toast_payment_success_detail:
       'Successfully subscribed to {{plan}} plan! Your subscription is now active.',
+    payment_success_title: 'Payment Successful',
+    payment_success_message:
+      'Your payment was processed successfully. Your subscription is now active.',
+    payment_cancelled_title: 'Payment Cancelled',
+    payment_cancelled_message:
+      'Your payment was cancelled. You can try again anytime.',
     toast_error: 'Error',
     toast_company_not_found: 'Company not found. Please try again.',
     toast_login_required: 'Please log in to continue',

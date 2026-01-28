@@ -1100,6 +1100,70 @@ export class WorkerProfileComponent implements OnInit, AfterViewInit {
     this.updateProfileCompletionPercentage();
   }
 
+  /**
+   * Smoothly scroll to a specific profile section when a tab button is clicked.
+   */
+  scrollToProfileSection(
+    section:
+      | 'cv-headline'
+      | 'key-skills'
+      | 'professional'
+      | 'employment'
+      | 'education'
+      | 'profile-summary'
+      | 'personal'
+      | 'desired-job',
+  ): void {
+    if (typeof window === 'undefined' || typeof document === 'undefined') {
+      return;
+    }
+
+    let targetId = '';
+    switch (section) {
+      case 'cv-headline':
+        targetId = 'cv-headline-section';
+        break;
+      case 'key-skills':
+        targetId = 'key-skills-section';
+        break;
+      case 'employment':
+        targetId = 'employment-section';
+        break;
+      case 'education':
+        targetId = 'education-section';
+        break;
+      case 'profile-summary':
+        targetId = 'profile-summary-section';
+        break;
+      case 'personal':
+        targetId = 'personal-section';
+        break;
+      case 'desired-job':
+        targetId = 'desired-job-section';
+        break;
+      case 'professional':
+        // Map "Professional *" to the profile summary section for now
+        targetId = 'profile-summary-section';
+        break;
+      default:
+        return;
+    }
+
+    const el = document.getElementById(targetId);
+    if (!el) {
+      return;
+    }
+
+    const headerOffset = 140; // account for main header + profile header
+    const rect = el.getBoundingClientRect();
+    const scrollTop = window.scrollY + rect.top - headerOffset;
+
+    window.scrollTo({
+      top: scrollTop < 0 ? 0 : scrollTop,
+      behavior: 'smooth',
+    });
+  }
+
   private initializeForms(): void {
     // Personal Information Form
     this.personalInfoForm = this.fb.group({
