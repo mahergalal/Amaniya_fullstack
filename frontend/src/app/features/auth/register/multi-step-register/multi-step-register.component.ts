@@ -1968,17 +1968,27 @@ export class MultiStepRegisterComponent implements OnInit, OnDestroy {
       specialization: primaryEducation?.major || 'Not Specified',
       instituteLocation: primaryEducation?.education_country || 'Not Specified',
 
-      // Education information (full records)
+      // Education information (full records) - filter out incomplete entries
       education_records:
-        this.registrationData.education_records?.map((record: any) => ({
-          education_level: record.education_level,
-          university: record.university,
-          major: record.major,
-          education_country: record.education_country,
-          graduation_date: record.graduation_date
-            ? record.graduation_date.toISOString().split('T')[0]
-            : null,
-        })) || [],
+        this.registrationData.education_records
+          ?.filter((record: any) => {
+            // Check if all required fields are present and non-empty
+            return (
+              record.education_level &&
+              record.university &&
+              record.major &&
+              record.education_country
+            );
+          })
+          .map((record: any) => ({
+            education_level: record.education_level,
+            university: record.university,
+            major: record.major,
+            education_country: record.education_country,
+            graduation_date: record.graduation_date
+              ? record.graduation_date.toISOString().split('T')[0]
+              : null,
+          })) || [],
 
       // Work experience - filter out incomplete entries (only include entries with all required fields)
       work_experience:
@@ -2009,8 +2019,11 @@ export class MultiStepRegisterComponent implements OnInit, OnDestroy {
             description: record.description || null,
           })) || [],
 
-      // Personal information
-      nationality: this.registrationData.nationality!,
+      // Personal information (infer nationality from currentCountry when CV parse returned null)
+      nationality:
+        this.registrationData.nationality ||
+        this.inferNationalityFromCountry(this.registrationData.currentCountry) ||
+        null,
       currentCountry: this.registrationData.currentCountry!,
       profession: this.convertProfessionLabelToValue(this.registrationData.profession!),
       experience: this.registrationData.experience || 0,
@@ -2257,8 +2270,11 @@ export class MultiStepRegisterComponent implements OnInit, OnDestroy {
       gender: this.registrationData.gender || null,
       role: UserRole.WORKER,
 
-      // Required fields from Step 1
-      nationality: this.registrationData.nationality!,
+      // Required fields from Step 1 (infer nationality from currentCountry when empty)
+      nationality:
+        this.registrationData.nationality ||
+        this.inferNationalityFromCountry(this.registrationData.currentCountry) ||
+        null,
       profession: this.convertProfessionLabelToValue(this.registrationData.profession!),
       experience: this.registrationData.experience || 0,
       has_driver_license: this.registrationData.has_driver_license,
@@ -2268,7 +2284,7 @@ export class MultiStepRegisterComponent implements OnInit, OnDestroy {
       course: 'Not Specified',
       specialization: 'Not Specified',
       instituteLocation: 'Not Specified',
-      currentCountry: this.registrationData.nationality || 'Not Specified', // Use nationality as default
+      currentCountry: this.registrationData.currentCountry || 'Not Specified',
       keyskills: ['communication'], // Default skill - user can update later
 
       // Empty arrays for optional fields
@@ -2736,6 +2752,22 @@ export class MultiStepRegisterComponent implements OnInit, OnDestroy {
 
     // Return the cleaned text
     return cleanedText || null;
+  }
+
+  /**
+   * Infer nationality enum value from current country string (e.g. from CV: "Saudi Arabia" -> "saudi").
+   * Used when CV parse returns nationality: null but current_country is set.
+   */
+  private inferNationalityFromCountry(country: string | null | undefined): string | null {
+    if (!country || typeof country !== 'string') return null;
+    const c = country.toLowerCase().trim();
+    const found = this.nationalities.find(
+      (n) =>
+        n.label.toLowerCase().includes(c) ||
+        c.includes(n.label.toLowerCase()) ||
+        n.value.toLowerCase() === c.replace(/\s+/g, '_')
+    );
+    return found ? found.value : null;
   }
 
   /**

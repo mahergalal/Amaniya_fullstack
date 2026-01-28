@@ -914,27 +914,44 @@ class OpenAIService
      */
     public function parseJsonResponse(string $content): array
     {
-        // Try to extract JSON from the response
-        $json = json_decode($content, true);
-        
-        if (json_last_error() !== JSON_ERROR_NONE) {
-            // Try to extract JSON from markdown code blocks
-            if (preg_match('/```json\s*(.*?)\s*```/s', $content, $matches)) {
-                $json = json_decode($matches[1], true);
-            } elseif (preg_match('/```\s*(.*?)\s*```/s', $content, $matches)) {
-                $json = json_decode($matches[1], true);
+        // OpenAI is instructed to return pure JSON, but can sometimes include
+        // comments or markdown code fences. Be defensive and try multiple
+        // strategies before failing.
+
+        $attempts = [];
+
+        // 1) Raw content first
+        $attempts[] = $content;
+
+        // 2) Strip common JS-style comments (e.g. "// Assuming ...")
+        //    and block comments before decoding.
+        $strippedComments = preg_replace('/\/\/.*$/m', '', $content);
+        $strippedComments = preg_replace('/\/\*.*?\*\//s', '', $strippedComments);
+        $attempts[] = $strippedComments;
+
+        // 3) Extract JSON from ```json ... ``` or ``` ... ``` blocks
+        if (preg_match('/```json\s*(.*?)\s*```/s', $content, $matches)) {
+            $attempts[] = $matches[1];
+        } elseif (preg_match('/```\s*(.*?)\s*```/s', $content, $matches)) {
+            $attempts[] = $matches[1];
+        }
+
+        foreach ($attempts as $candidate) {
+            if (!is_string($candidate) || trim($candidate) === '') {
+                continue;
+            }
+
+            $json = json_decode($candidate, true);
+            if (json_last_error() === JSON_ERROR_NONE && is_array($json)) {
+                return $json;
             }
         }
 
-        if (json_last_error() !== JSON_ERROR_NONE) {
-            Log::warning('Failed to parse OpenAI JSON response', [
-                'content' => substr($content, 0, 500),
-                'error' => json_last_error_msg(),
-            ]);
-            throw new \Exception('Invalid JSON response from OpenAI');
-        }
-
-        return $json;
+        Log::warning('Failed to parse OpenAI JSON response', [
+            'content' => substr($content, 0, 500),
+            'error' => json_last_error_msg(),
+        ]);
+        throw new \Exception('Invalid JSON response from OpenAI');
     }
 }
 

@@ -146,7 +146,7 @@ class MultiStepRegisterRequest extends FormRequest
                 'max:50'
             ],
             'has_driver_license' => [
-                'required',
+                'nullable',
                 'boolean'
             ],
             'work_experience' => [
@@ -197,9 +197,9 @@ class MultiStepRegisterRequest extends FormRequest
                 'max:1000'
             ],
             
-            // Personal information
+            // Personal information (nullable when CV parse returns null and user has not selected)
             'nationality' => [
-                'required',
+                'nullable',
                 'string',
                 Nationality::getValidationRule()
             ],
@@ -261,16 +261,10 @@ class MultiStepRegisterRequest extends FormRequest
             'desired_countries.*' => [
                 'string',
                 'max:255'
-            ],
-            
-            // Profile photo (optional)
-            'profilePhoto' => [
-                'nullable',
-                'file',
-                'image',
-                'mimes:jpeg,png,jpg,gif',
-                'max:3072' // 3MB
             ]
+            
+            // Note: profilePhoto is NOT validated here because it's uploaded separately
+            // after registration via /api/v1/worker/me/upload-profile-photo endpoint
         ];
     }
 
@@ -312,12 +306,7 @@ class MultiStepRegisterRequest extends FormRequest
             'keyskills.array' => 'Skills must be provided as a list',
             'keyskills.min' => 'At least one key skill is required',
             'keyskills.*.required' => 'Each skill is required',
-            'keyskills.*.max' => 'Each skill must not exceed 100 characters',
-            
-            // Profile photo error messages
-            'profilePhoto.image' => 'Profile photo must be an image',
-            'profilePhoto.mimes' => 'Profile photo must be a JPEG, PNG, JPG, or GIF file',
-            'profilePhoto.max' => 'Profile photo must not exceed 3MB'
+            'keyskills.*.max' => 'Each skill must not exceed 100 characters'
         ];
     }
 
