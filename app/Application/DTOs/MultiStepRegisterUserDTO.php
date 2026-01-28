@@ -129,9 +129,9 @@ class MultiStepRegisterUserDTO
             'role' => $this->role,
             'phone_number' => $this->phoneNumber,
             'phone_country_code' => $this->phoneCountryCode,
-            'status' => $this->complete_profile_later
-                ? UserStatus::ACTIVE->value
-                : UserStatus::PENDING->value,
+            // Always activate accounts created via multi-step registration.
+            // Admins can still deactivate later if needed.
+            'status' => UserStatus::ACTIVE->value,
         ];
         
         // Only include password if it's provided (not for Google OAuth)

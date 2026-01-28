@@ -36,10 +36,12 @@ use App\Http\Middleware\CheckCompanySubscription;
 |--------------------------------------------------------------------------
 */
 Route::prefix('auth')->group(function () {
-    // Traditional authentication routes with rate limiting
-    // Increased to 10 attempts per minute for better UX (was 5)
+    // Login route – per-user throttling is handled in LoginRequest (identifier + IP),
+    // so we don't apply global IP-based throttling here to avoid blocking other users.
+    Route::post('login', [AuthController::class, 'login'])->name('auth.login');
+
+    // Forgot-password request – keep moderate IP-based throttling for abuse protection.
     Route::middleware('throttle:10,1')->group(function () {
-        Route::post('login', [AuthController::class, 'login'])->name('auth.login');
         Route::post('forgot-password/request', [ForgotPasswordController::class, 'sendOtp'])->name('auth.forgot-password.request');
     });
     

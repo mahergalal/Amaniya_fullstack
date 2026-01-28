@@ -8,11 +8,13 @@ use App\Http\Requests\Auth\ResetPasswordWithOtpRequest;
 use App\Http\Traits\HasApiResponse;
 use App\Mail\PasswordResetOtpMail;
 use App\Models\User;
+use App\Enums\UserStatus;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Str;
 
 class ForgotPasswordController extends Controller
@@ -80,10 +82,18 @@ class ForgotPasswordController extends Controller
             return $this->notFound('User');
         }
 
+        // Ensure the user account is active after a successful password reset.
+        // This helps users who were pending/locked to regain access without admin intervention.
         $user->forceFill([
             'password' => Hash::make($password),
             'remember_token' => Str::random(60),
+            'status' => UserStatus::ACTIVE,
         ])->save();
+
+        // Clear any login lock / failed-attempt counters for this email
+        $lockKeyBase = 'login_attempts:' . Str::lower($email);
+        Cache::forget($lockKeyBase);
+        Cache::forget($lockKeyBase . '_locked');
 
         DB::table('password_reset_tokens')->where('email', $email)->delete();
 
