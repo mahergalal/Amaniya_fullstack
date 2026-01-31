@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\SitemapController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -13,6 +14,18 @@ use Illuminate\Support\Facades\Route;
 |
 */
 
+// Sitemap for search engines (Google, etc.) – must be before catch-all
+Route::get('sitemap.xml', SitemapController::class)->name('sitemap');
+
+// Favicon: serve golden logo (matches header) so Google/search show same branding
+Route::get('favicon.ico', function () {
+    $path = public_path('favicon-golden.png');
+    if (!file_exists($path)) {
+        abort(404);
+    }
+    return response()->file($path, ['Content-Type' => 'image/png']);
+})->name('favicon');
+
 // Default Laravel Welcome Check
 // Route::get('/', function () {
 //     return view('welcome');
@@ -21,7 +34,7 @@ use Illuminate\Support\Facades\Route;
 // Angular SPA Catch-All Route (Enable this after copying Angular build to public folder)
 Route::any('/{any}', function () {
     return file_get_contents(public_path('index.html'));
-})->where('any', '^(?!api|storage).*$'); // Exclude /api and /storage requests
+})->where('any', '^(?!api|storage|sitemap\.xml|favicon\.ico).*$'); // Exclude /api, /storage, sitemap, favicon
 
 Route::get('/', function () {
     return file_get_contents(public_path('index.html'));
