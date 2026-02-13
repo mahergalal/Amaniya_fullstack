@@ -287,7 +287,7 @@ export class ProfessionalWorkersComponent implements OnInit, AfterViewInit {
     }
     if (params['boolean_search']) {
       this.booleanSearch.set(
-        params['boolean_search'] === 'true' || params['boolean_search'] === true
+        params['boolean_search'] === 'true' || params['boolean_search'] === true,
       );
     }
 
@@ -345,7 +345,7 @@ export class ProfessionalWorkersComponent implements OnInit, AfterViewInit {
 
         // Find existing icons and position them
         const icons = container.querySelectorAll(
-          'i[class*="pi-"], .p-input-icon, .p-dropdown-filter-icon'
+          'i[class*="pi-"], .p-input-icon, .p-dropdown-filter-icon',
         );
         icons.forEach((icon) => {
           const iconElement = icon as HTMLElement;
@@ -1739,7 +1739,7 @@ export class ProfessionalWorkersComponent implements OnInit, AfterViewInit {
           // Convert enum values to display names (e.g., 'mining_labourer' -> 'Mining Labourer')
           const displayName = p.replace(/_/g, ' ').replace(/\b\w/g, (l) => l.toUpperCase());
           return displayName.toLowerCase().trim();
-        })
+        }),
       ),
     ];
 
@@ -1762,7 +1762,7 @@ export class ProfessionalWorkersComponent implements OnInit, AfterViewInit {
 
       // First, check if this is a skilled profession (even if it's in the unskilled enum)
       const isSkilledProfession = skilledProfessions.some(
-        (skilled) => normalizedProfession === skilled || normalizedProfession.includes(skilled)
+        (skilled) => normalizedProfession === skilled || normalizedProfession.includes(skilled),
       );
 
       if (isSkilledProfession) {
@@ -1836,13 +1836,11 @@ export class ProfessionalWorkersComponent implements OnInit, AfterViewInit {
     this.workerProfileService.getWorkerProfiles(searchParams).subscribe({
       next: (response: any) => {
         // Check if we have data in the response
-        if (response.data && Array.isArray(response.data)) {
-          const workerData = response.data;
+        const data = response?.data;
+        if (Array.isArray(data)) {
+          this.workers.set(data);
+          this.error.set(null);
 
-          // Set the workers directly from backend (already filtered)
-          this.workers.set(workerData);
-
-          // Update pagination info from backend response
           if (response.pagination) {
             this.paginationInfo.set({
               current_page: response.pagination.current_page,
@@ -1855,31 +1853,56 @@ export class ProfessionalWorkersComponent implements OnInit, AfterViewInit {
             this.totalWorkers.set(response.pagination.total);
             this.totalRecords.set(response.pagination.total);
           } else {
-            // Fallback pagination info
             this.paginationInfo.set({
               current_page: this.currentPage(),
               last_page: 1,
               per_page: this.pageSize(),
-              total: workerData.length,
-              from: workerData.length > 0 ? 1 : 0,
-              to: workerData.length,
+              total: data.length,
+              from: data.length > 0 ? 1 : 0,
+              to: data.length,
             });
-            this.totalWorkers.set(workerData.length);
-            this.totalRecords.set(workerData.length);
+            this.totalWorkers.set(data.length);
+            this.totalRecords.set(data.length);
           }
         } else {
-          // console.error('API returned no data or invalid data format');
-          this.error.set(response.message || 'Failed to load professional profiles');
+          // No matches (e.g. boolean search) -> show "No Workers Found"
+          this.workers.set([]);
+          this.error.set(null);
+          this.totalWorkers.set(0);
+          this.totalRecords.set(0);
+          this.paginationInfo.set({
+            current_page: this.currentPage(),
+            last_page: 1,
+            per_page: this.pageSize(),
+            total: 0,
+            from: 0,
+            to: 0,
+          });
         }
         this.isLoading.set(false);
       },
       error: (error) => {
-        //console.error('API Error:', error);
-        //console.error('Error status:', error.status);
-        //console.error('Error message:', error.message);
-        //console.error('Error details:', error.error);
+        const isServerUnavailable =
+          error?.status === 502 ||
+          error?.status === 503 ||
+          error?.status === 504 ||
+          (typeof error?.message === 'string' &&
+            error.message.toLowerCase().includes('unavailable'));
 
-        if (error.status === 401) {
+        if (isServerUnavailable) {
+          this.workers.set([]);
+          this.error.set(null);
+          this.totalWorkers.set(0);
+          this.totalRecords.set(0);
+          this.paginationInfo.set({
+            current_page: this.currentPage(),
+            last_page: 1,
+            per_page: this.pageSize(),
+            total: 0,
+            from: 0,
+            to: 0,
+          });
+        } else if (error.status === 401) {
           this.error.set('Authentication required. Please log in again.');
         } else if (error.status === 403) {
           this.error.set('Access denied. You need company permissions to view worker profiles.');
@@ -1887,7 +1910,7 @@ export class ProfessionalWorkersComponent implements OnInit, AfterViewInit {
           this.error.set('Worker profiles endpoint not found. Please contact support.');
         } else {
           this.error.set(
-            `Error loading professional profiles: ${error.message || 'Unknown error'}`
+            `Error loading professional profiles: ${error.message || 'Unknown error'}`,
           );
         }
         this.isLoading.set(false);
@@ -1994,9 +2017,17 @@ export class ProfessionalWorkersComponent implements OnInit, AfterViewInit {
     this.showFilters.set(!this.showFilters());
   }
 
-  getCategoryLabel(value: string): string {
-    const category = this.jobCategories.find((cat) => cat.value === value);
-    return category ? category.label : value;
+  getCategoryLabel(value: string | { label: string; value: string } | null): string {
+    if (value == null) return '';
+    const valueKey =
+      typeof value === 'object' && value !== null && 'value' in value
+        ? (value as { label: string; value: string }).value
+        : String(value);
+    const category = this.jobCategories.find((cat) => cat.value === valueKey);
+    if (category) return category.label;
+    if (typeof value === 'object' && value !== null && 'label' in value)
+      return (value as { label: string; value: string }).label;
+    return valueKey;
   }
 
   onPageChange(event: PaginatorState): void {
@@ -2192,7 +2223,7 @@ export class ProfessionalWorkersComponent implements OnInit, AfterViewInit {
   }
 
   getExperienceLevelColor(
-    experience: number
+    experience: number,
   ): 'success' | 'info' | 'warning' | 'danger' | 'secondary' {
     if (experience === 0) return 'info';
     if (experience < 2) return 'success';
@@ -2273,7 +2304,7 @@ export class ProfessionalWorkersComponent implements OnInit, AfterViewInit {
       fullNumber = phoneNumber;
     } else {
       this.showContactError(
-        "Sorry, this worker's phone number is not available for WhatsApp contact."
+        "Sorry, this worker's phone number is not available for WhatsApp contact.",
       );
       return;
     }
@@ -2282,7 +2313,7 @@ export class ProfessionalWorkersComponent implements OnInit, AfterViewInit {
 
     if (!cleanNumber || cleanNumber.length < 10) {
       this.showContactError(
-        "Sorry, this worker's phone number is not available for WhatsApp contact."
+        "Sorry, this worker's phone number is not available for WhatsApp contact.",
       );
       return;
     }
@@ -2293,7 +2324,7 @@ export class ProfessionalWorkersComponent implements OnInit, AfterViewInit {
   private showContactConfirmation(
     worker: WorkerProfile,
     cleanPhoneNumber: string,
-    event: Event
+    event: Event,
   ): void {
     // Create confirmation dialog
     const dialog = document.createElement('div');
@@ -2306,7 +2337,7 @@ export class ProfessionalWorkersComponent implements OnInit, AfterViewInit {
         </div>
         <div class="dialog-body">
           <p>Would you like to contact <strong>${this.getWorkerDisplayName(
-            worker
+            worker,
           )}</strong> via WhatsApp?</p>
           <p class="phone-number">Phone: ${this.formatPhoneNumber(worker)}</p>
         </div>
@@ -2454,12 +2485,12 @@ export class ProfessionalWorkersComponent implements OnInit, AfterViewInit {
 
   private proceedWithWhatsApp(worker: WorkerProfile, phoneNumber: string): void {
     const message = `Hello ${this.getWorkerDisplayName(
-      worker
+      worker,
     )}, I'm interested in your professional services. Could we discuss further?`;
 
     // Create WhatsApp URL
     const whatsappUrl = `https://wa.me/${phoneNumber.replace(/\D/g, '')}?text=${encodeURIComponent(
-      message
+      message,
     )}`;
 
     // Try to open WhatsApp
@@ -2552,7 +2583,7 @@ export class ProfessionalWorkersComponent implements OnInit, AfterViewInit {
         const profileId = worker.id;
         if (profileId) {
           const route = this.languageService.getRouteWithLanguage(
-            `/company/allcvs/view/${profileId}`
+            `/company/allcvs/view/${profileId}`,
           );
           this.router.navigate([route]);
         }
@@ -2658,7 +2689,7 @@ export class ProfessionalWorkersComponent implements OnInit, AfterViewInit {
       if (withoutPlus.length >= 10) {
         return `+${withoutPlus.substring(0, 2)} ${withoutPlus.substring(
           2,
-          5
+          5,
         )} ${withoutPlus.substring(5, 8)} ${withoutPlus.substring(8, 12)}`;
       }
     } else if (cleaned.length >= 10) {
@@ -2839,13 +2870,13 @@ export class ProfessionalWorkersComponent implements OnInit, AfterViewInit {
 
   getAverageExperience(): number {
     const workersWithExperience = this.workers().filter(
-      (worker) => worker.experience && worker.experience > 0
+      (worker) => worker.experience && worker.experience > 0,
     );
     if (workersWithExperience.length === 0) return 0;
 
     const totalExperience = workersWithExperience.reduce(
       (sum: number, worker: WorkerProfile) => sum + (worker.experience || 0),
-      0
+      0,
     );
     return Math.round(totalExperience / workersWithExperience.length);
   }
@@ -2854,7 +2885,7 @@ export class ProfessionalWorkersComponent implements OnInit, AfterViewInit {
     const countries = new Set(
       this.workers()
         .map((worker: WorkerProfile) => worker.country_of_residence)
-        .filter(Boolean)
+        .filter(Boolean),
     );
     return countries.size;
   }

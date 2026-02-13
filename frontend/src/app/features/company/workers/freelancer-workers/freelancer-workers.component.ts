@@ -1,4 +1,13 @@
-import { Component, OnInit, inject, signal, AfterViewInit, ElementRef, ViewChild, computed } from '@angular/core';
+import {
+  Component,
+  OnInit,
+  inject,
+  signal,
+  AfterViewInit,
+  ElementRef,
+  ViewChild,
+  computed,
+} from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule, ReactiveFormsModule, FormBuilder, FormGroup } from '@angular/forms';
 import { RouterModule, ActivatedRoute, Router } from '@angular/router';
@@ -91,11 +100,11 @@ interface PaginationInfo {
     TooltipModule,
     TranslateModule,
     HeaderComponent,
-    FooterComponent
+    FooterComponent,
   ],
   providers: [MessageService],
   templateUrl: './freelancer-workers.component.html',
-  styleUrl: './freelancer-workers.component.scss'
+  styleUrl: './freelancer-workers.component.scss',
 })
 export class FreelancerWorkersComponent implements OnInit, AfterViewInit {
   private workerProfileService = inject(WorkerProfileService);
@@ -107,7 +116,7 @@ export class FreelancerWorkersComponent implements OnInit, AfterViewInit {
   private router = inject(Router);
   private translateService = inject(TranslateService);
   public languageService = inject(LanguageService);
-  
+
   @ViewChild('filterCard', { static: false }) filterCard!: ElementRef;
 
   // Signals
@@ -127,16 +136,16 @@ export class FreelancerWorkersComponent implements OnInit, AfterViewInit {
   // Form
   searchForm: FormGroup;
   showFilters = signal<boolean>(true);
-  
+
   // General search
   generalSearch = signal<string>('');
   booleanSearch = signal<boolean>(false);
-  
+
   // Boolean search getter/setter for ngModel compatibility
   get booleanSearchEnabled(): boolean {
     return this.booleanSearch();
   }
-  
+
   set booleanSearchEnabled(value: boolean) {
     this.booleanSearch.set(value);
   }
@@ -156,12 +165,12 @@ export class FreelancerWorkersComponent implements OnInit, AfterViewInit {
     { label: "Bachelor's Degree", value: "Bachelor's Degree" },
     { label: "Master's Degree", value: "Master's Degree" },
     { label: 'PhD', value: 'PhD' },
-    { label: 'Professional Certification', value: 'Professional Certification' }
+    { label: 'Professional Certification', value: 'Professional Certification' },
   ];
 
   // Search options from API
   nationalities: string[] = [];
-  
+
   // Helper function for template
   getNationalityLabel = getNationalityLabel;
   locations: string[] = [];
@@ -169,18 +178,34 @@ export class FreelancerWorkersComponent implements OnInit, AfterViewInit {
 
   // Popular options for quick filters
   popularLocations = [
-    'United Arab Emirates', 'Saudi Arabia', 'Qatar', 'Kuwait', 'Oman', 'Bahrain',
-    'Egypt', 'Jordan', 'Lebanon', 'Turkey', 'India', 'Pakistan'
+    'United Arab Emirates',
+    'Saudi Arabia',
+    'Qatar',
+    'Kuwait',
+    'Oman',
+    'Bahrain',
+    'Egypt',
+    'Jordan',
+    'Lebanon',
+    'Turkey',
+    'India',
+    'Pakistan',
   ];
 
   popularProfessions = [
-    'Software Engineer', 'Web Developer', 'Data Scientist', 'Project Manager',
-    'Business Analyst', 'Marketing Manager', 'Sales Representative', 'Accountant'
+    'Software Engineer',
+    'Web Developer',
+    'Data Scientist',
+    'Project Manager',
+    'Business Analyst',
+    'Marketing Manager',
+    'Sales Representative',
+    'Accountant',
   ];
 
   // Active filters tracking
-  activeFilters = signal<{key: string, label: string, value: any}[]>([]);
-  
+  activeFilters = signal<{ key: string; label: string; value: any }[]>([]);
+
   jobCategories = [
     { label: 'All Categories', value: '' },
     { label: 'Housemaid', value: 'Housemaid' },
@@ -192,7 +217,7 @@ export class FreelancerWorkersComponent implements OnInit, AfterViewInit {
     { label: 'Gardener', value: 'Gardener' },
     { label: 'Electrician', value: 'Electrician' },
     { label: 'Plumber', value: 'Plumber' },
-    { label: 'Other', value: 'Other' }
+    { label: 'Other', value: 'Other' },
   ];
 
   constructor() {
@@ -205,18 +230,20 @@ export class FreelancerWorkersComponent implements OnInit, AfterViewInit {
       min_experience: [null],
       max_experience: [null],
       education: [''],
-      category: ['']
+      category: [''],
     });
   }
 
   ngOnInit(): void {
-    this.subscriptionPermissionService.canViewProfiles().subscribe(can => this.canViewProfiles.set(!!can));
+    this.subscriptionPermissionService
+      .canViewProfiles()
+      .subscribe((can) => this.canViewProfiles.set(!!can));
     this.loadSearchOptions();
-    
+
     // Get initial query params and apply filters
     const params = this.route.snapshot.queryParams;
     let hasInitialParams = false;
-    
+
     if (params['skills']) {
       this.searchForm.patchValue({ skills: params['skills'] });
       hasInitialParams = true;
@@ -250,9 +277,11 @@ export class FreelancerWorkersComponent implements OnInit, AfterViewInit {
       hasInitialParams = true;
     }
     if (params['boolean_search']) {
-      this.booleanSearch.set(params['boolean_search'] === 'true' || params['boolean_search'] === true);
+      this.booleanSearch.set(
+        params['boolean_search'] === 'true' || params['boolean_search'] === true,
+      );
     }
-    
+
     // Always load freelancer workers
     this.loadWorkers();
   }
@@ -270,15 +299,15 @@ export class FreelancerWorkersComponent implements OnInit, AfterViewInit {
           mutation.addedNodes.forEach((node) => {
             if (node.nodeType === Node.ELEMENT_NODE) {
               const element = node as Element;
-              
+
               // Check if it's a dropdown panel
               if (element.classList.contains('p-dropdown-panel')) {
                 this.positionFilterIcons(element);
               }
-              
+
               // Also check for nested dropdown panels
               const dropdownPanels = element.querySelectorAll('.p-dropdown-panel');
-              dropdownPanels.forEach(panel => this.positionFilterIcons(panel));
+              dropdownPanels.forEach((panel) => this.positionFilterIcons(panel));
             }
           });
         }
@@ -288,24 +317,26 @@ export class FreelancerWorkersComponent implements OnInit, AfterViewInit {
     // Start observing
     observer.observe(document.body, {
       childList: true,
-      subtree: true
+      subtree: true,
     });
   }
 
   private positionFilterIcons(panel: Element): void {
     // Find all filter containers in the panel
     const filterContainers = panel.querySelectorAll('.p-dropdown-filter-container');
-    
-    filterContainers.forEach(container => {
+
+    filterContainers.forEach((container) => {
       // Find the filter input
       const filterInput = container.querySelector('.p-dropdown-filter') as HTMLInputElement;
       if (filterInput) {
         // Set proper padding for the icon
         filterInput.style.paddingRight = '40px';
-        
+
         // Find existing icons and position them
-        const icons = container.querySelectorAll('i[class*="pi-"], .p-input-icon, .p-dropdown-filter-icon');
-        icons.forEach(icon => {
+        const icons = container.querySelectorAll(
+          'i[class*="pi-"], .p-input-icon, .p-dropdown-filter-icon',
+        );
+        icons.forEach((icon) => {
           const iconElement = icon as HTMLElement;
           iconElement.style.position = 'absolute';
           iconElement.style.right = '24px';
@@ -318,18 +349,18 @@ export class FreelancerWorkersComponent implements OnInit, AfterViewInit {
           iconElement.style.pointerEvents = 'none';
           iconElement.style.transition = 'all 0.2s ease';
         });
-        
+
         // Add focus event listener to change icon color
         filterInput.addEventListener('focus', () => {
-          icons.forEach(icon => {
+          icons.forEach((icon) => {
             const iconElement = icon as HTMLElement;
             iconElement.style.color = '#C7A76E';
             iconElement.style.opacity = '1';
           });
         });
-        
+
         filterInput.addEventListener('blur', () => {
-          icons.forEach(icon => {
+          icons.forEach((icon) => {
             const iconElement = icon as HTMLElement;
             iconElement.style.color = '#6B7280';
             iconElement.style.opacity = '0.7';
@@ -350,7 +381,7 @@ export class FreelancerWorkersComponent implements OnInit, AfterViewInit {
       },
       error: (error) => {
         //console.error('Failed to load search options:', error);
-      }
+      },
     });
   }
 
@@ -365,7 +396,7 @@ export class FreelancerWorkersComponent implements OnInit, AfterViewInit {
       per_page: this.pageSize(),
       worker_type: 'freelancer', // Always filter for freelancers
       sort_by: 'updated_at',
-      sort_direction: 'desc'
+      sort_direction: 'desc',
     };
 
     // Add general search if not already provided in params
@@ -380,34 +411,42 @@ export class FreelancerWorkersComponent implements OnInit, AfterViewInit {
     this.workerProfileService.getWorkerProfiles(searchParams).subscribe({
       next: (response: any) => {
         // Check if we have data in the response
-        if (response.data && Array.isArray(response.data)) {
-          const workerData = response.data;
-          
-          // Always replace workers for proper pagination
-          this.workers.set(workerData);
-          
-          // Handle pagination info if available
+        const data = response?.data;
+        if (Array.isArray(data)) {
+          this.workers.set(data);
+          this.error.set(null);
+
           if (response.pagination) {
             this.paginationInfo.set(response.pagination);
             this.totalWorkers.set(response.pagination.total);
             this.totalRecords.set(response.pagination.total);
           } else {
-            this.totalWorkers.set(workerData.length);
-            this.totalRecords.set(workerData.length);
+            this.totalWorkers.set(data.length);
+            this.totalRecords.set(data.length);
           }
         } else {
-         // console.error('API returned no data or invalid data format');
-          this.error.set(response.message || 'Failed to load freelancer profiles');
+          // No matches (e.g. boolean search) -> show "No Workers Found"
+          this.workers.set([]);
+          this.error.set(null);
+          this.totalWorkers.set(0);
+          this.totalRecords.set(0);
         }
         this.isLoading.set(false);
       },
       error: (error) => {
-       // console.error('API Error:', error);
-       // console.error('Error status:', error.status);
-       // console.error('Error message:', error.message);
-       // console.error('Error details:', error.error);
-        
-        if (error.status === 401) {
+        const isServerUnavailable =
+          error?.status === 502 ||
+          error?.status === 503 ||
+          error?.status === 504 ||
+          (typeof error?.message === 'string' &&
+            error.message.toLowerCase().includes('unavailable'));
+
+        if (isServerUnavailable) {
+          this.workers.set([]);
+          this.error.set(null);
+          this.totalWorkers.set(0);
+          this.totalRecords.set(0);
+        } else if (error.status === 401) {
           this.error.set('Authentication required. Please log in again.');
         } else if (error.status === 403) {
           this.error.set('Access denied. You need company permissions to view worker profiles.');
@@ -417,7 +456,7 @@ export class FreelancerWorkersComponent implements OnInit, AfterViewInit {
           this.error.set(`Error loading freelancer profiles: ${error.message || 'Unknown error'}`);
         }
         this.isLoading.set(false);
-      }
+      },
     });
   }
 
@@ -463,7 +502,7 @@ export class FreelancerWorkersComponent implements OnInit, AfterViewInit {
     this.currentPage.set(1);
     this.updateActiveFilters();
     this.loadWorkers(params);
-    
+
     // Update URL with search params
     const urlParams = { ...this.searchForm.value };
     if (this.generalSearch()) {
@@ -475,7 +514,7 @@ export class FreelancerWorkersComponent implements OnInit, AfterViewInit {
     this.router.navigate([], {
       relativeTo: this.route,
       queryParams: urlParams,
-      queryParamsHandling: 'merge'
+      queryParamsHandling: 'merge',
     });
   }
 
@@ -489,18 +528,18 @@ export class FreelancerWorkersComponent implements OnInit, AfterViewInit {
       min_experience: null,
       max_experience: null,
       education: '',
-      category: ''
+      category: '',
     });
     this.generalSearch.set('');
     this.booleanSearch.set(false);
     this.activeFilters.set([]);
     this.currentPage.set(1);
     this.loadWorkers();
-    
+
     // Clear URL params
     this.router.navigate([], {
       relativeTo: this.route,
-      queryParams: {}
+      queryParams: {},
     });
   }
 
@@ -508,9 +547,17 @@ export class FreelancerWorkersComponent implements OnInit, AfterViewInit {
     this.showFilters.set(!this.showFilters());
   }
 
-  getCategoryLabel(value: string): string {
-    const category = this.jobCategories.find(cat => cat.value === value);
-    return category ? category.label : value;
+  getCategoryLabel(value: string | { label: string; value: string } | null): string {
+    if (value == null) return '';
+    const valueKey =
+      typeof value === 'object' && value !== null && 'value' in value
+        ? (value as { label: string; value: string }).value
+        : String(value);
+    const category = this.jobCategories.find((cat) => cat.value === valueKey);
+    if (category) return category.label;
+    if (typeof value === 'object' && value !== null && 'label' in value)
+      return (value as { label: string; value: string }).label;
+    return valueKey;
   }
 
   onPageChange(event: PaginatorState): void {
@@ -546,30 +593,34 @@ export class FreelancerWorkersComponent implements OnInit, AfterViewInit {
           .join(', ');
       }
     }
-    
+
     // Handle languages as array (fallback)
     if (worker.languages && Array.isArray(worker.languages) && worker.languages.length > 0) {
-      return worker.languages
-        .map(lang => this.getLanguageDisplayName(lang))
-        .join(', ');
+      return worker.languages.map((lang) => this.getLanguageDisplayName(lang)).join(', ');
     }
-    
+
     // Also check personal_information.languages
     if (worker.personal_information?.languages) {
-      if (typeof worker.personal_information.languages === 'object' && !Array.isArray(worker.personal_information.languages)) {
+      if (
+        typeof worker.personal_information.languages === 'object' &&
+        !Array.isArray(worker.personal_information.languages)
+      ) {
         const languageEntries = Object.entries(worker.personal_information.languages);
         if (languageEntries.length > 0) {
           return languageEntries
             .map(([language, proficiency]) => this.getLanguageDisplayName(language)) // Convert to display name
             .join(', ');
         }
-      } else if (Array.isArray(worker.personal_information.languages) && worker.personal_information.languages.length > 0) {
+      } else if (
+        Array.isArray(worker.personal_information.languages) &&
+        worker.personal_information.languages.length > 0
+      ) {
         return worker.personal_information.languages
-          .map(lang => this.getLanguageDisplayName(lang))
+          .map((lang) => this.getLanguageDisplayName(lang))
           .join(', ');
       }
     }
-    
+
     return '';
   }
 
@@ -580,40 +631,40 @@ export class FreelancerWorkersComponent implements OnInit, AfterViewInit {
     // Language mapping based on the Language enum from the backend
     const languageMap: { [key: string]: string } = {
       // Enum values
-      'english': 'English',
-      'arabic': 'Arabic',
-      'french': 'French',
-      'german': 'German',
-      'spanish': 'Spanish',
-      'italian': 'Italian',
-      'portuguese': 'Portuguese',
-      'russian': 'Russian',
-      'chinese': 'Chinese (Mandarin)',
-      'japanese': 'Japanese',
-      'korean': 'Korean',
-      'hindi': 'Hindi',
-      'urdu': 'Urdu',
-      'bengali': 'Bengali',
-      'punjabi': 'Punjabi',
-      'tamil': 'Tamil',
-      'turkish': 'Turkish',
-      'dutch': 'Dutch',
-      'swedish': 'Swedish',
-      'norwegian': 'Norwegian',
-      'danish': 'Danish',
-      'finnish': 'Finnish',
-      'polish': 'Polish',
-      'czech': 'Czech',
-      'greek': 'Greek',
-      'hebrew': 'Hebrew',
-      'thai': 'Thai',
-      'vietnamese': 'Vietnamese',
-      'indonesian': 'Indonesian',
-      'malay': 'Malay',
-      'tagalog': 'Tagalog',
-      'swahili': 'Swahili',
-      'afrikaans': 'Afrikaans',
-      
+      english: 'English',
+      arabic: 'Arabic',
+      french: 'French',
+      german: 'German',
+      spanish: 'Spanish',
+      italian: 'Italian',
+      portuguese: 'Portuguese',
+      russian: 'Russian',
+      chinese: 'Chinese (Mandarin)',
+      japanese: 'Japanese',
+      korean: 'Korean',
+      hindi: 'Hindi',
+      urdu: 'Urdu',
+      bengali: 'Bengali',
+      punjabi: 'Punjabi',
+      tamil: 'Tamil',
+      turkish: 'Turkish',
+      dutch: 'Dutch',
+      swedish: 'Swedish',
+      norwegian: 'Norwegian',
+      danish: 'Danish',
+      finnish: 'Finnish',
+      polish: 'Polish',
+      czech: 'Czech',
+      greek: 'Greek',
+      hebrew: 'Hebrew',
+      thai: 'Thai',
+      vietnamese: 'Vietnamese',
+      indonesian: 'Indonesian',
+      malay: 'Malay',
+      tagalog: 'Tagalog',
+      swahili: 'Swahili',
+      afrikaans: 'Afrikaans',
+
       // Numeric indices (0-based)
       '0': 'English',
       '1': 'Arabic',
@@ -647,7 +698,7 @@ export class FreelancerWorkersComponent implements OnInit, AfterViewInit {
       '29': 'Malay',
       '30': 'Tagalog',
       '31': 'Swahili',
-      '32': 'Afrikaans'
+      '32': 'Afrikaans',
     };
 
     const languageKey = String(language);
@@ -675,7 +726,7 @@ export class FreelancerWorkersComponent implements OnInit, AfterViewInit {
   private createDefaultAvatar(worker: WorkerProfile): string {
     const name = this.getWorkerDisplayName(worker);
     const initials = this.getInitials(name);
-    
+
     // Create a simple SVG data URI
     const svg = `
       <svg width="100" height="100" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
@@ -689,7 +740,7 @@ export class FreelancerWorkersComponent implements OnInit, AfterViewInit {
         <text x="50" y="50" text-anchor="middle" dy="0.35em" fill="white" font-family="Arial, sans-serif" font-size="32" font-weight="bold">${initials}</text>
       </svg>
     `;
-    
+
     return 'data:image/svg+xml;base64,' + btoa(svg);
   }
 
@@ -701,7 +752,9 @@ export class FreelancerWorkersComponent implements OnInit, AfterViewInit {
     return 'Expert';
   }
 
-  getExperienceLevelColor(experience: number): 'success' | 'info' | 'warning' | 'danger' | 'secondary' {
+  getExperienceLevelColor(
+    experience: number,
+  ): 'success' | 'info' | 'warning' | 'danger' | 'secondary' {
     if (experience === 0) return 'info';
     if (experience < 2) return 'success';
     if (experience < 5) return 'warning';
@@ -734,37 +787,45 @@ export class FreelancerWorkersComponent implements OnInit, AfterViewInit {
 
   contactViaWhatsApp(worker: WorkerProfile, event: Event): void {
     event.stopPropagation();
-    
+
     const workerId = worker.user_id || worker.id;
     if (!workerId) {
-      this.messageService.add({ severity: 'error', summary: this.translateService.instant('toasts.error'), detail: this.translateService.instant('toasts.worker_id_not_found') });
+      this.messageService.add({
+        severity: 'error',
+        summary: this.translateService.instant('toasts.error'),
+        detail: this.translateService.instant('toasts.worker_id_not_found'),
+      });
       return;
     }
 
     this.subscriptionPermissionService.canContactWorker(workerId).subscribe({
       next: (canContact) => {
         if (!canContact) {
-          this.messageService.add({ 
-            severity: 'warn', 
-            summary: this.translateService.instant('toasts.subscription_required'), 
+          this.messageService.add({
+            severity: 'warn',
+            summary: this.translateService.instant('toasts.subscription_required'),
             detail: this.translateService.instant('toasts.subscription_required_detail'),
-            life: 5000 
+            life: 5000,
           });
           return;
         }
-        
+
         this.openWhatsAppContact(worker, event);
       },
       error: () => {
-        this.messageService.add({ severity: 'error', summary: this.translateService.instant('toasts.error'), detail: this.translateService.instant('toasts.failed_check_permissions') });
-      }
+        this.messageService.add({
+          severity: 'error',
+          summary: this.translateService.instant('toasts.error'),
+          detail: this.translateService.instant('toasts.failed_check_permissions'),
+        });
+      },
     });
   }
 
   private openWhatsAppContact(worker: WorkerProfile, event: Event): void {
     const countryCode = worker.phone_country_code || '';
     const phoneNumber = worker.phone_number || '';
-    
+
     let fullNumber = '';
     if (countryCode && phoneNumber) {
       const cleanCountryCode = countryCode.replace(/^\+/, '');
@@ -772,21 +833,29 @@ export class FreelancerWorkersComponent implements OnInit, AfterViewInit {
     } else if (phoneNumber) {
       fullNumber = phoneNumber;
     } else {
-      this.showContactError('Sorry, this worker\'s phone number is not available for WhatsApp contact.');
+      this.showContactError(
+        "Sorry, this worker's phone number is not available for WhatsApp contact.",
+      );
       return;
     }
-    
+
     const cleanNumber = fullNumber.replace(/[^\d+]/g, '');
-    
+
     if (!cleanNumber || cleanNumber.length < 10) {
-      this.showContactError('Sorry, this worker\'s phone number is not available for WhatsApp contact.');
+      this.showContactError(
+        "Sorry, this worker's phone number is not available for WhatsApp contact.",
+      );
       return;
     }
-    
+
     this.showContactConfirmation(worker, cleanNumber, event);
   }
 
-  private showContactConfirmation(worker: WorkerProfile, cleanPhoneNumber: string, event: Event): void {
+  private showContactConfirmation(
+    worker: WorkerProfile,
+    cleanPhoneNumber: string,
+    event: Event,
+  ): void {
     // Create confirmation dialog
     const dialog = document.createElement('div');
     dialog.className = 'whatsapp-confirmation-dialog';
@@ -878,7 +947,7 @@ export class FreelancerWorkersComponent implements OnInit, AfterViewInit {
       cancelBtn.style.fontWeight = '600';
       cancelBtn.style.cursor = 'pointer';
       cancelBtn.style.transition = 'all 0.3s ease';
-      
+
       // Add hover effect
       cancelBtn.addEventListener('mouseenter', () => {
         cancelBtn.style.background = 'rgba(199, 167, 110, 0.2)';
@@ -899,7 +968,7 @@ export class FreelancerWorkersComponent implements OnInit, AfterViewInit {
       confirmBtn.style.cursor = 'pointer';
       confirmBtn.style.boxShadow = '0 8px 25px rgba(16, 185, 129, 0.3)';
       confirmBtn.style.transition = 'all 0.3s ease';
-      
+
       // Add hover effect
       confirmBtn.addEventListener('mouseenter', () => {
         confirmBtn.style.transform = 'translateY(-2px)';
@@ -944,23 +1013,23 @@ export class FreelancerWorkersComponent implements OnInit, AfterViewInit {
 
   private proceedWithWhatsApp(worker: WorkerProfile, phoneNumber: string): void {
     const message = `Hello ${this.getWorkerDisplayName(worker)}, I'm interested in your freelancer services. Could we discuss further?`;
-    
+
     // Create WhatsApp URL
     const whatsappUrl = `https://wa.me/${phoneNumber.replace(/\D/g, '')}?text=${encodeURIComponent(message)}`;
-    
+
     // Try to open WhatsApp
     try {
       // Open WhatsApp in a new tab
       const newWindow = window.open(whatsappUrl, '_blank');
-      
+
       // Check if popup was blocked
       if (!newWindow || newWindow.closed || typeof newWindow.closed == 'undefined') {
-       // console.warn('Popup blocked, trying alternative method');
+        // console.warn('Popup blocked, trying alternative method');
         // Alternative: redirect in same window
         window.location.href = whatsappUrl;
       }
     } catch (error) {
-     // console.error('Error opening WhatsApp:', error);
+      // console.error('Error opening WhatsApp:', error);
       // Fallback: redirect in same window
       window.location.href = whatsappUrl;
     }
@@ -1013,33 +1082,43 @@ export class FreelancerWorkersComponent implements OnInit, AfterViewInit {
   viewProfile(worker: WorkerProfile): void {
     const workerId = worker.user_id || worker.id;
     if (!workerId) {
-      this.messageService.add({ severity: 'error', summary: this.translateService.instant('toasts.error'), detail: this.translateService.instant('toasts.worker_id_not_found') });
+      this.messageService.add({
+        severity: 'error',
+        summary: this.translateService.instant('toasts.error'),
+        detail: this.translateService.instant('toasts.worker_id_not_found'),
+      });
       return;
     }
 
     this.subscriptionPermissionService.canViewWorkerProfile(workerId).subscribe({
       next: (canView) => {
         if (!canView) {
-          this.messageService.add({ 
-            severity: 'warn', 
-            summary: this.translateService.instant('toasts.subscription_required'), 
+          this.messageService.add({
+            severity: 'warn',
+            summary: this.translateService.instant('toasts.subscription_required'),
             detail: this.translateService.instant('toasts.subscription_required_detail'),
-            life: 5000 
+            life: 5000,
           });
           return;
         }
-        
+
         // Use profile ID (worker.id) for navigation, not user_id
         // The backend route expects a profile ID, not a user ID
         const profileId = worker.id;
         if (profileId) {
-          const route = this.languageService.getRouteWithLanguage(`/company/allcvs/view/${profileId}`);
+          const route = this.languageService.getRouteWithLanguage(
+            `/company/allcvs/view/${profileId}`,
+          );
           this.router.navigate([route]);
         }
       },
       error: () => {
-        this.messageService.add({ severity: 'error', summary: this.translateService.instant('toasts.error'), detail: this.translateService.instant('toasts.failed_check_permissions') });
-      }
+        this.messageService.add({
+          severity: 'error',
+          summary: this.translateService.instant('toasts.error'),
+          detail: this.translateService.instant('toasts.failed_check_permissions'),
+        });
+      },
     });
   }
 
@@ -1048,29 +1127,29 @@ export class FreelancerWorkersComponent implements OnInit, AfterViewInit {
     const img = event.target;
     const workerName = img.alt || 'Worker';
     const initials = this.getInitials(workerName);
-    
+
     // Create a data URI for a simple avatar with initials
     const canvas = document.createElement('canvas');
     canvas.width = 100;
     canvas.height = 100;
     const ctx = canvas.getContext('2d');
-    
+
     if (ctx) {
       // Background gradient
       const gradient = ctx.createLinearGradient(0, 0, 100, 100);
       gradient.addColorStop(0, '#C7A76E');
       gradient.addColorStop(1, '#B8965A');
-      
+
       ctx.fillStyle = gradient;
       ctx.fillRect(0, 0, 100, 100);
-      
+
       // Add initials
       ctx.fillStyle = 'white';
       ctx.font = 'bold 32px Arial, sans-serif';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
       ctx.fillText(initials, 50, 50);
-      
+
       // Set the canvas as the image source
       img.src = canvas.toDataURL();
     }
@@ -1109,11 +1188,11 @@ export class FreelancerWorkersComponent implements OnInit, AfterViewInit {
 
   formatPhoneNumber(worker: WorkerProfile): string {
     if (!worker.phone_number) return '';
-    
+
     // Get country code and phone number
     const countryCode = worker.phone_country_code || '';
     const phoneNumber = worker.phone_number || '';
-    
+
     // Combine country code and phone number
     let fullNumber = '';
     if (countryCode) {
@@ -1123,10 +1202,10 @@ export class FreelancerWorkersComponent implements OnInit, AfterViewInit {
     } else {
       fullNumber = phoneNumber;
     }
-    
+
     // Remove all non-digit characters except +
     const cleaned = fullNumber.replace(/[^\d+]/g, '');
-    
+
     // Format based on length (keeping + for international numbers)
     if (cleaned.startsWith('+') && cleaned.length >= 11) {
       // International format: +XX XXX XXX XXXX
@@ -1138,7 +1217,7 @@ export class FreelancerWorkersComponent implements OnInit, AfterViewInit {
       // Local format: XXX-XXX-XXXX
       return cleaned.replace(/(\d{3})(\d{3})(\d{4})/, '$1-$2-$3');
     }
-    
+
     return fullNumber; // Return combined number if can't format
   }
 
@@ -1156,13 +1235,13 @@ export class FreelancerWorkersComponent implements OnInit, AfterViewInit {
   // Update active filters
   updateActiveFilters(): void {
     const formValue = this.searchForm.value;
-    const filters: {key: string, label: string, value: any}[] = [];
+    const filters: { key: string; label: string; value: any }[] = [];
 
     if (formValue.skills) {
       filters.push({
         key: 'skills',
         label: 'Skills',
-        value: formValue.skills
+        value: formValue.skills,
       });
     }
 
@@ -1170,7 +1249,7 @@ export class FreelancerWorkersComponent implements OnInit, AfterViewInit {
       filters.push({
         key: 'location',
         label: 'Location',
-        value: formValue.location
+        value: formValue.location,
       });
     }
 
@@ -1178,7 +1257,7 @@ export class FreelancerWorkersComponent implements OnInit, AfterViewInit {
       filters.push({
         key: 'nationality',
         label: 'Nationality',
-        value: formValue.nationality
+        value: formValue.nationality,
       });
     }
 
@@ -1186,7 +1265,7 @@ export class FreelancerWorkersComponent implements OnInit, AfterViewInit {
       filters.push({
         key: 'profession',
         label: 'Profession',
-        value: formValue.profession
+        value: formValue.profession,
       });
     }
 
@@ -1196,7 +1275,7 @@ export class FreelancerWorkersComponent implements OnInit, AfterViewInit {
       filters.push({
         key: 'experience',
         label: 'Experience',
-        value: `${minExp}-${maxExp} years`
+        value: `${minExp}-${maxExp} years`,
       });
     }
 
@@ -1204,7 +1283,7 @@ export class FreelancerWorkersComponent implements OnInit, AfterViewInit {
       filters.push({
         key: 'education',
         label: 'Education',
-        value: formValue.education
+        value: formValue.education,
       });
     }
 
@@ -1220,9 +1299,16 @@ export class FreelancerWorkersComponent implements OnInit, AfterViewInit {
   // Check if there are active filters
   hasActiveFilters(): boolean {
     const formValue = this.searchForm.value;
-    return !!(formValue.skills || formValue.location || formValue.nationality || 
-              formValue.profession || formValue.min_experience || formValue.max_experience || 
-              formValue.education || formValue.category);
+    return !!(
+      formValue.skills ||
+      formValue.location ||
+      formValue.nationality ||
+      formValue.profession ||
+      formValue.min_experience ||
+      formValue.max_experience ||
+      formValue.education ||
+      formValue.category
+    );
   }
 
   goToPage(page: number): void {
@@ -1231,7 +1317,7 @@ export class FreelancerWorkersComponent implements OnInit, AfterViewInit {
     }
 
     this.currentPage.set(page);
-    
+
     // Get current search parameters
     const formValue = this.searchForm.value;
     const params: WorkerSearchParams = {};
@@ -1273,34 +1359,43 @@ export class FreelancerWorkersComponent implements OnInit, AfterViewInit {
     const current = this.getCurrentPage();
     const last = this.getLastPage();
     const pages: number[] = [];
-    
+
     // Show up to 5 page numbers
     const start = Math.max(1, current - 2);
     const end = Math.min(last, start + 4);
-    
+
     for (let i = start; i <= end; i++) {
       pages.push(i);
     }
-    
+
     return pages;
   }
 
   // Freelancer Statistics Methods
   getUniqueProfessions(): number {
-    const professions = new Set(this.workers().map(worker => worker.profession));
+    const professions = new Set(this.workers().map((worker) => worker.profession));
     return professions.size;
   }
 
   getAverageExperience(): number {
-    const workersWithExperience = this.workers().filter(worker => worker.experience && worker.experience > 0);
+    const workersWithExperience = this.workers().filter(
+      (worker) => worker.experience && worker.experience > 0,
+    );
     if (workersWithExperience.length === 0) return 0;
-    
-    const totalExperience = workersWithExperience.reduce((sum: number, worker: WorkerProfile) => sum + (worker.experience || 0), 0);
+
+    const totalExperience = workersWithExperience.reduce(
+      (sum: number, worker: WorkerProfile) => sum + (worker.experience || 0),
+      0,
+    );
     return Math.round(totalExperience / workersWithExperience.length);
   }
 
   getCountriesCount(): number {
-    const countries = new Set(this.workers().map((worker: WorkerProfile) => worker.country_of_residence).filter(Boolean));
+    const countries = new Set(
+      this.workers()
+        .map((worker: WorkerProfile) => worker.country_of_residence)
+        .filter(Boolean),
+    );
     return countries.size;
   }
 }

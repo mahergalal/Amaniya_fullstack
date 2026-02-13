@@ -1331,7 +1331,8 @@ export const EN_TRANSLATIONS = {
     visibility_preferences: 'Privacy & Visibility',
     visibility_description: 'Control who can see your profile and information.',
     show_to_companies: 'Show profile to companies',
-    show_to_companies_description: 'Allow companies to view your profile when searching for candidates.',
+    show_to_companies_description:
+      'Allow companies to view your profile when searching for candidates.',
     toast_visibility_updated: 'Visibility preferences updated',
     toast_visibility_enabled: 'Your profile is now visible to companies.',
     toast_visibility_disabled: 'Your profile is now hidden from companies.',
@@ -2319,8 +2320,7 @@ export const EN_TRANSLATIONS = {
     payment_success_message:
       'Your payment was processed successfully. Your subscription is now active.',
     payment_cancelled_title: 'Payment Cancelled',
-    payment_cancelled_message:
-      'Your payment was cancelled. You can try again anytime.',
+    payment_cancelled_message: 'Your payment was cancelled. You can try again anytime.',
     toast_error: 'Error',
     toast_company_not_found: 'Company not found. Please try again.',
     toast_login_required: 'Please log in to continue',
@@ -2501,6 +2501,7 @@ export const EN_TRANSLATIONS = {
     hero_subtitle:
       'Connect with skilled professionals who bring expertise and dedication to every project',
     search_placeholder: 'Search workers by name, country, skills, profession...',
+    filter_search_placeholder: 'Enter keywords to search...',
     search_skills_placeholder: 'Search by specific skills',
     search_location_placeholder: 'Search by country or location',
     filter_nationality: 'Select Nationality',
@@ -2558,6 +2559,8 @@ export const EN_TRANSLATIONS = {
     stat_specializations: 'Specializations',
     stat_avg_experience: 'Avg. Experience (Years)',
     stat_countries: 'Countries Represented',
+    search_placeholder: 'Search by name, skills, profession...',
+    filter_search_placeholder: 'Enter keywords to search...',
   },
   professionals: {
     badge_text: 'Skilled Professionals',
@@ -2569,6 +2572,8 @@ export const EN_TRANSLATIONS = {
     stat_specializations: 'Specializations',
     stat_avg_experience: 'Avg. Experience (Years)',
     stat_countries: 'Countries Represented',
+    search_placeholder: 'Search by name, skills, profession...',
+    filter_search_placeholder: 'Enter keywords to search...',
   },
   unskilled_workers: {
     badge_text: 'Unskilled Workers',
@@ -2580,6 +2585,8 @@ export const EN_TRANSLATIONS = {
     stat_specializations: 'Specializations',
     stat_avg_experience: 'Avg. Experience (Years)',
     stat_countries: 'Countries Represented',
+    search_placeholder: 'Search by name, skills, profession...',
+    filter_search_placeholder: 'Enter keywords to search...',
   },
   view_worker_profile: {
     back_to_workers: 'Back to Workers',

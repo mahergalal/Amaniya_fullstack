@@ -8,17 +8,17 @@
       <div class="gradient-orb orb-2"></div>
       <div class="gradient-orb orb-3"></div>
     </div>
-    
+
     <!-- Hero Image -->
     <div class="hero-image-container">
-      <img 
-        src="assets/images/uae-professionals-meeting.jpg" 
+      <img
+        src="assets/images/uae-professionals-meeting.jpg"
         alt="UAE Nationals Professional Meeting"
         class="hero-image"
-        onerror="this.style.display='none'"
+        onerror="this.style.display = 'none'"
       />
     </div>
-    
+
     <div class="w-full relative z-10 h-full flex items-center justify-center">
       <div class="text-center w-full">
         <div class="hero-content">
@@ -42,10 +42,11 @@
           <span class="badge-text">{{ 'tawteen.badge_text' | translate }}</span>
         </div>
         <h2 class="section-title">
-          {{ 'tawteen.section_title_1' | translate }} <span class="gradient-text">{{ 'tawteen.section_title_2' | translate }}</span>
+          {{ 'tawteen.section_title_1' | translate }}
+          <span class="gradient-text">{{ 'tawteen.section_title_2' | translate }}</span>
         </h2>
         <p class="section-subtitle">{{ 'tawteen.section_subtitle' | translate }}</p>
-        
+
         <!-- UAE Nationals Statistics -->
         <div class="uae-stats" *ngIf="!isLoading() && !error()">
           <div class="stats-grid">
@@ -79,7 +80,7 @@
                 <i class="pi pi-filter filter-icon"></i>
                 <h3 class="filter-title">{{ 'tawteen.filter_title' | translate }}</h3>
               </div>
-              <button 
+              <button
                 type="button"
                 class="filter-toggle-btn"
                 (click)="toggleFilters()"
@@ -88,7 +89,7 @@
                 <i class="pi pi-chevron-down" [class.rotated]="showFilters()"></i>
               </button>
             </div>
-            
+
             <div class="filter-card-content" [class.expanded]="showFilters()">
               <form [formGroup]="searchForm" class="filter-form">
                 <!-- General Search -->
@@ -99,24 +100,32 @@
                       {{ 'tawteen.filter_keywords' | translate }}
                     </label>
                     <div class="boolean-toggle-wrapper">
-                      <p-inputSwitch 
+                      <p-inputSwitch
                         [(ngModel)]="booleanSearchEnabled"
                         (ngModelChange)="onSearch()"
-                        [ngModelOptions]="{standalone: true}"
+                        [ngModelOptions]="{ standalone: true }"
                         class="boolean-switch"
                         [pTooltip]="'tawteen.filter_boolean_placeholder' | translate"
                         tooltipPosition="top"
                       ></p-inputSwitch>
                       <span class="boolean-label" [class.active]="booleanSearch()">
-                        {{ booleanSearch() ? ('tawteen.filter_boolean_on' | translate) : ('tawteen.filter_boolean_off' | translate) }}
+                        {{
+                          booleanSearch()
+                            ? ('tawteen.filter_boolean_on' | translate)
+                            : ('tawteen.filter_boolean_off' | translate)
+                        }}
                       </span>
                     </div>
                   </div>
                   <div class="input-wrapper">
-                    <input 
-                      type="text" 
-                      pInputText 
-                      [placeholder]="booleanSearch() ? ('tawteen.filter_boolean_placeholder' | translate) : ('tawteen.filter_search_placeholder' | translate)"
+                    <input
+                      type="text"
+                      pInputText
+                      [placeholder]="
+                        booleanSearch()
+                          ? ('tawteen.filter_boolean_placeholder' | translate)
+                          : ('tawteen.filter_search_placeholder' | translate)
+                      "
                       [value]="generalSearch()"
                       (input)="generalSearch.set($event.target.value)"
                       (keyup.enter)="onSearch()"
@@ -130,7 +139,7 @@
                     </div>
                   }
                 </div>
-                
+
                 <!-- Skills Filter -->
                 <div class="filter-group">
                   <label class="filter-label">
@@ -138,9 +147,9 @@
                     {{ 'tawteen.filter_skills' | translate }}
                   </label>
                   <div class="input-wrapper">
-                    <input 
-                      type="text" 
-                      pInputText 
+                    <input
+                      type="text"
+                      pInputText
                       [placeholder]="'tawteen.filter_skills_placeholder' | translate"
                       formControlName="skills"
                       (keyup.enter)="onSearch()"
@@ -148,7 +157,7 @@
                     />
                   </div>
                 </div>
-                
+
                 <!-- Location Filter -->
                 <div class="filter-group">
                   <label class="filter-label">
@@ -156,15 +165,21 @@
                     {{ 'tawteen.filter_location' | translate }}
                   </label>
                   <div class="dropdown-wrapper">
-                    <p-dropdown 
-                      [options]="locations" 
+                    <p-dropdown
+                      [options]="locations"
                       [placeholder]="'tawteen.filter_location_placeholder' | translate"
-                      [showClear]="true"
+                      [showClear]="!!searchForm.get('location')?.value"
+                      [ngClass]="{ 'dropdown-has-value': !!searchForm.get('location')?.value }"
                       [filter]="true"
                       [filterPlaceholder]="'tawteen.filter_location_search' | translate"
                       formControlName="location"
                       class="filter-dropdown modern-dropdown"
-                      [style]="{'width': '100%', 'border': '2px solid #E5E7EB', 'border-radius': '12px', 'background': 'linear-gradient(135deg, #FFFFFF 0%, #F8FAFC 100%)'}"
+                      [style]="{
+                        width: '100%',
+                        border: '2px solid #E5E7EB',
+                        'border-radius': '12px',
+                        background: 'linear-gradient(135deg, #FFFFFF 0%, #F8FAFC 100%)',
+                      }"
                     >
                       <ng-template pTemplate="selectedItem" let-selectedOption>
                         <div class="selected-item" *ngIf="selectedOption">
@@ -181,10 +196,10 @@
                     </p-dropdown>
                   </div>
                 </div>
-                
+
                 <!-- Nationality Filter (Hidden - Fixed to United Arab Emirates) -->
                 <!-- This filter is hidden from the UI but always applies United Arab Emirates filter -->
-                
+
                 <!-- Profession Filter -->
                 <div class="filter-group">
                   <label class="filter-label">
@@ -192,15 +207,20 @@
                     {{ 'tawteen.filter_profession' | translate }}
                   </label>
                   <div class="dropdown-wrapper">
-                    <p-dropdown 
-                      [options]="professions" 
+                    <p-dropdown
+                      [options]="professions"
                       [placeholder]="'tawteen.filter_profession_placeholder' | translate"
                       [showClear]="true"
                       [filter]="true"
                       [filterPlaceholder]="'tawteen.filter_profession_search' | translate"
                       formControlName="profession"
                       class="filter-dropdown modern-dropdown"
-                      [style]="{'width': '100%', 'border': '2px solid #E5E7EB', 'border-radius': '12px', 'background': 'linear-gradient(135deg, #FFFFFF 0%, #F8FAFC 100%)'}"
+                      [style]="{
+                        width: '100%',
+                        border: '2px solid #E5E7EB',
+                        'border-radius': '12px',
+                        background: 'linear-gradient(135deg, #FFFFFF 0%, #F8FAFC 100%)',
+                      }"
                     >
                       <ng-template pTemplate="selectedItem" let-selectedOption>
                         <div class="selected-item" *ngIf="selectedOption">
@@ -217,7 +237,7 @@
                     </p-dropdown>
                   </div>
                 </div>
-                
+
                 <!-- Experience Range -->
                 <div class="filter-group">
                   <label class="filter-label">
@@ -226,9 +246,9 @@
                   </label>
                   <div class="experience-range-wrapper">
                     <div class="experience-inputs">
-                      <input 
-                        type="number" 
-                        pInputText 
+                      <input
+                        type="number"
+                        pInputText
                         [placeholder]="'tawteen.filter_experience_min' | translate"
                         formControlName="min_experience"
                         (keyup.enter)="onSearch()"
@@ -236,9 +256,9 @@
                         min="0"
                       />
                       <span class="experience-separator">-</span>
-                      <input 
-                        type="number" 
-                        pInputText 
+                      <input
+                        type="number"
+                        pInputText
                         [placeholder]="'tawteen.filter_experience_max' | translate"
                         formControlName="max_experience"
                         (keyup.enter)="onSearch()"
@@ -248,7 +268,7 @@
                     </div>
                   </div>
                 </div>
-                
+
                 <!-- Category Filter -->
                 <div class="filter-group">
                   <label class="filter-label">
@@ -256,15 +276,28 @@
                     {{ 'tawteen.filter_category' | translate }}
                   </label>
                   <div class="dropdown-wrapper">
-                    <p-dropdown 
-                      [options]="jobCategories()" 
-                      optionLabel="label" 
+                    <p-dropdown
+                      [options]="jobCategories()"
+                      optionLabel="label"
                       optionValue="value"
                       [placeholder]="'tawteen.filter_category_all' | translate"
-                      [showClear]="true"
+                      [showClear]="
+                        searchForm.get('category')?.value != null &&
+                        searchForm.get('category')?.value !== ''
+                      "
+                      [ngClass]="{
+                        'dropdown-has-value':
+                          searchForm.get('category')?.value != null &&
+                          searchForm.get('category')?.value !== '',
+                      }"
                       formControlName="category"
                       class="filter-dropdown modern-dropdown"
-                      [style]="{'width': '100%', 'border': '2px solid #E5E7EB', 'border-radius': '12px', 'background': 'linear-gradient(135deg, #FFFFFF 0%, #F8FAFC 100%)'}"
+                      [style]="{
+                        width: '100%',
+                        border: '2px solid #E5E7EB',
+                        'border-radius': '12px',
+                        background: 'linear-gradient(135deg, #FFFFFF 0%, #F8FAFC 100%)',
+                      }"
                     >
                       <ng-template pTemplate="selectedItem" let-selectedOption>
                         <div class="selected-item" *ngIf="selectedOption">
@@ -281,14 +314,14 @@
                     </p-dropdown>
                   </div>
                 </div>
-                
+
                 <!-- Quick Filter Tags -->
                 <div class="quick-filters-section">
                   <h4 class="quick-filters-title">
                     <i class="pi pi-bolt"></i>
                     {{ 'tawteen.quick_filters_title' | translate }}
                   </h4>
-                  
+
                   <!-- Popular Locations -->
                   <div class="quick-filter-group">
                     <h5 class="quick-filter-subtitle">
@@ -297,17 +330,18 @@
                     </h5>
                     <div class="filter-tags">
                       @for (location of popularLocations; track location) {
-                        <button 
+                        <button
                           type="button"
                           class="filter-tag"
                           [class.active]="searchForm.get('location')?.value === location"
-                          (click)="selectLocation(location)">
+                          (click)="selectLocation(location)"
+                        >
                           {{ location }}
                         </button>
                       }
                     </div>
                   </div>
-                  
+
                   <!-- Popular Professions -->
                   <div class="quick-filter-group">
                     <h5 class="quick-filter-subtitle">
@@ -316,32 +350,28 @@
                     </h5>
                     <div class="filter-tags">
                       @for (profession of popularProfessions; track profession) {
-                        <button 
+                        <button
                           type="button"
                           class="filter-tag"
                           [class.active]="searchForm.get('profession')?.value === profession"
-                          (click)="selectProfession(profession)">
+                          (click)="selectProfession(profession)"
+                        >
                           {{ profession }}
                         </button>
                       }
                     </div>
                   </div>
                 </div>
-                
+
                 <!-- Filter Actions -->
                 <div class="filter-actions">
-                  <button 
-                    pButton 
-                    (click)="onSearch()"
-                    class="search-btn"
-                    type="button"
-                  >
+                  <button pButton (click)="onSearch()" class="search-btn" type="button">
                     <i class="pi pi-search"></i>
                     <span>{{ 'tawteen.filter_apply' | translate }}</span>
                   </button>
-                  
-                  <button 
-                    pButton 
+
+                  <button
+                    pButton
                     (click)="onClearFilters()"
                     class="clear-btn"
                     type="button"
@@ -356,267 +386,312 @@
             </div>
           </div>
         </div>
-        
+
         <!-- Right Side Content -->
         <div class="workers-content-wrapper">
-
-      <!-- Active Filters Display -->
-      @if (activeFilters().length > 0) {
-        <div class="active-filters-container mb-8">
-          <div class="bg-white rounded-xl shadow-sm p-6">
-            <div class="flex flex-wrap items-center gap-3">
-              <span class="text-sm font-medium text-gray-700">{{ 'tawteen.active_filters' | translate }}:</span>
-              @for (filter of activeFilters(); track filter.key) {
-                <span class="active-filter-tag">
-                  <i class="pi pi-tag mr-1"></i>
-                  {{ filter.label }}: {{ filter.value }}
-                  <button 
-                    type="button"
-                    class="remove-filter-btn"
-                    (click)="removeFilter(filter.key)">
-                    <i class="pi pi-times"></i>
-                  </button>
-                </span>
-              }
-              <button 
-                pButton 
-                [label]="'tawteen.active_filters_clear' | translate" 
-                icon="pi pi-times"
-                [outlined]="true"
-                severity="secondary"
-                size="small"
-                (click)="onClearFilters()"
-                class="ml-auto">
-              </button>
+          <!-- Active Filters Display -->
+          @if (activeFilters().length > 0) {
+            <div class="active-filters-container mb-8">
+              <div class="bg-white rounded-xl shadow-sm p-6">
+                <div class="flex flex-wrap items-center gap-3">
+                  <span class="text-sm font-medium text-gray-700"
+                    >{{ 'tawteen.active_filters' | translate }}:</span
+                  >
+                  @for (filter of activeFilters(); track filter.key) {
+                    <span class="active-filter-tag">
+                      <i class="pi pi-tag mr-1"></i>
+                      {{ filter.label }}: {{ filter.value }}
+                      <button
+                        type="button"
+                        class="remove-filter-btn"
+                        (click)="removeFilter(filter.key)"
+                      >
+                        <i class="pi pi-times"></i>
+                      </button>
+                    </span>
+                  }
+                  <button
+                    pButton
+                    [label]="'tawteen.active_filters_clear' | translate"
+                    icon="pi pi-times"
+                    [outlined]="true"
+                    severity="secondary"
+                    size="small"
+                    (click)="onClearFilters()"
+                    class="ml-auto"
+                  ></button>
+                </div>
+              </div>
             </div>
-          </div>
-        </div>
-      }
+          }
 
-      <!-- Tawteen Workers Grid -->
-      <div class="workers-content">
-          
-          <!-- Loading State -->
-          <div *ngIf="isLoading()" class="loading-container flex flex-col items-center justify-center py-20">
-            <p-progressSpinner 
-              [style]="{ width: '60px', height: '60px' }"
-              strokeWidth="4"
-              animationDuration=".5s"
-            ></p-progressSpinner>
-            <p class="loading-text text-xl text-gray-600 mt-6">{{ 'tawteen.loading_text' | translate }}</p>
-          </div>
+          <!-- Tawteen Workers Grid -->
+          <div class="workers-content">
+            <!-- Loading State -->
+            <div
+              *ngIf="isLoading()"
+              class="loading-container flex flex-col items-center justify-center py-20"
+            >
+              <p-progressSpinner
+                [style]="{ width: '60px', height: '60px' }"
+                strokeWidth="4"
+                animationDuration=".5s"
+              ></p-progressSpinner>
+              <p class="loading-text text-xl text-gray-600 mt-6">
+                {{ 'tawteen.loading_text' | translate }}
+              </p>
+            </div>
 
-          <!-- Error State -->
-          <div *ngIf="error() && !isLoading()" class="error-container flex flex-col items-center py-20">
-            <div class="bg-white rounded-2xl shadow-lg p-8 max-w-md mx-auto">
-              <p-message 
-                [text]="error()!"
-                severity="error"
-              ></p-message>
-              <div class="text-center mt-6 space-y-3">
-                <button 
-                  pButton 
-                  [label]="'tawteen.error_retry' | translate" 
-                  icon="pi pi-refresh" 
-                  (click)="loadWorkers()"
+            <!-- Error State -->
+            <div
+              *ngIf="error() && !isLoading()"
+              class="error-container flex flex-col items-center py-20"
+            >
+              <div class="bg-white rounded-2xl shadow-lg p-8 max-w-md mx-auto">
+                <p-message [text]="error()!" severity="error"></p-message>
+                <div class="text-center mt-6 space-y-3">
+                  <button
+                    pButton
+                    [label]="'tawteen.error_retry' | translate"
+                    icon="pi pi-refresh"
+                    (click)="loadWorkers()"
+                    class="px-6 py-3 rounded-xl font-semibold transition-all duration-300"
+                  ></button>
+                </div>
+              </div>
+            </div>
+
+            <!-- No Results -->
+            <div
+              *ngIf="!isLoading() && !error() && workers().length === 0"
+              class="no-results flex justify-center py-20"
+            >
+              <div class="no-results-content text-center max-w-md">
+                <div
+                  class="w-24 h-24 bg-gray-100 rounded-full flex items-center justify-center mx-auto mb-6"
+                >
+                  <i class="pi pi-users text-4xl text-gray-400"></i>
+                </div>
+                <h3 class="text-2xl font-bold text-gray-900 mb-4">
+                  {{ 'tawteen.no_results_title' | translate }}
+                </h3>
+                <p class="text-gray-600 mb-8">{{ 'tawteen.no_results_desc' | translate }}</p>
+                <button
+                  pButton
+                  [label]="'tawteen.no_results_clear' | translate"
+                  icon="pi pi-times"
+                  severity="secondary"
+                  [outlined]="true"
+                  (onClick)="onClearFilters()"
                   class="px-6 py-3 rounded-xl font-semibold transition-all duration-300"
                 ></button>
               </div>
             </div>
-          </div>
 
-          <!-- No Results -->
-          <div *ngIf="!isLoading() && !error() && workers().length === 0" class="no-results flex justify-center py-20">
-            <div class="no-results-content text-center max-w-md">
-              <div class="w-24 h-24 bg-gray-100 rounded-full flex items-center justify-center mx-auto mb-6">
-                <i class="pi pi-users text-4xl text-gray-400"></i>
-              </div>
-              <h3 class="text-2xl font-bold text-gray-900 mb-4">{{ 'tawteen.no_results_title' | translate }}</h3>
-              <p class="text-gray-600 mb-8">{{ 'tawteen.no_results_desc' | translate }}</p>
-              <button 
-                pButton 
-                [label]="'tawteen.no_results_clear' | translate" 
-                icon="pi pi-times" 
-                severity="secondary"
-                [outlined]="true"
-                (onClick)="onClearFilters()"
-                class="px-6 py-3 rounded-xl font-semibold transition-all duration-300"
-              ></button>
-            </div>
-          </div>
+            <!-- Ultra-Modern Workers Grid -->
+            <div *ngIf="!isLoading() && !error() && workers().length > 0" class="workers-grid">
+              <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                <div
+                  *ngFor="let worker of workers(); let i = index"
+                  class="worker-card-modern"
+                  [style.animation-delay]="i * 0.1 + 's'"
+                  [attr.data-theme]="themeService.currentTheme()"
+                >
+                  <!-- Card Background Glow -->
+                  <div class="card-glow"></div>
 
-        <!-- Ultra-Modern Workers Grid -->
-          <div *ngIf="!isLoading() && !error() && workers().length > 0" class="workers-grid">
-          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            <div 
-              *ngFor="let worker of workers(); let i = index" 
-              class="worker-card-modern"
-              [style.animation-delay]="(i * 0.1) + 's'"
-                [attr.data-theme]="themeService.currentTheme()"
-              >
-              <!-- Card Background Glow -->
-              <div class="card-glow"></div>
-              
-              <!-- Card Content -->
-              <div class="card-content">
-                <!-- Profile Section -->
-                <div class="profile-section">
-                  <div class="avatar-container">
-                    <div class="avatar-ring">
-                      <div class="avatar-image">
-                        <img 
-                          [src]="getProfilePhotoUrl(worker)" 
-                          [alt]="getWorkerDisplayName(worker)"
-                          (error)="onImageError($event)"
-                        />
+                  <!-- Card Content -->
+                  <div class="card-content">
+                    <!-- Profile Section -->
+                    <div class="profile-section">
+                      <div class="avatar-container">
+                        <div class="avatar-ring">
+                          <div class="avatar-image">
+                            <img
+                              [src]="getProfilePhotoUrl(worker)"
+                              [alt]="getWorkerDisplayName(worker)"
+                              (error)="onImageError($event)"
+                            />
+                          </div>
+                        </div>
+
+                        <!-- UAE National Badge -->
+                        <div class="uae-badge">
+                          <i class="pi pi-flag"></i>
+                          <span>UAE</span>
+                        </div>
+
+                        <!-- Featured Badge -->
+                        <div *ngIf="isFeaturedWorker(worker)" class="featured-badge">
+                          <i class="pi pi-star-fill"></i>
+                        </div>
+
+                        <!-- Online Status -->
+                        <div class="online-status"></div>
                       </div>
-                    </div>
-                    
-                    <!-- UAE National Badge -->
-                    <div class="uae-badge">
-                      <i class="pi pi-flag"></i>
-                      <span>UAE</span>
-                    </div>
-                    
-                    <!-- Featured Badge -->
-                    <div *ngIf="isFeaturedWorker(worker)" class="featured-badge">
-                      <i class="pi pi-star-fill"></i>
-                    </div>
-                    
-                    <!-- Online Status -->
-                    <div class="online-status"></div>
-                  </div>
 
-                  <!-- Worker Name -->
-                  <div class="worker-info">
-                    <h3 class="worker-name">{{ getWorkerDisplayName(worker) }}</h3>
+                      <!-- Worker Name -->
+                      <div class="worker-info">
+                        <h3 class="worker-name">{{ getWorkerDisplayName(worker) }}</h3>
                       </div>
                     </div>
 
-                <!-- Worker Details -->
-                <div class="worker-details">
-                    <!-- Current Location -->
-                  <div class="detail-row" *ngIf="getWorkerLocation(worker)">
-                    <div class="detail-icon">
-                      <i class="pi pi-map-marker"></i>
-                    </div>
-                    <div class="detail-content">
-                      <span class="detail-label">{{ 'tawteen.worker_location' | translate }}</span>
-                      <span class="detail-value">{{ getWorkerLocation(worker) }}</span>
+                    <!-- Worker Details -->
+                    <div class="worker-details">
+                      <!-- Current Location -->
+                      <div class="detail-row" *ngIf="getWorkerLocation(worker)">
+                        <div class="detail-icon">
+                          <i class="pi pi-map-marker"></i>
+                        </div>
+                        <div class="detail-content">
+                          <span class="detail-label">{{
+                            'tawteen.worker_location' | translate
+                          }}</span>
+                          <span class="detail-value">{{ getWorkerLocation(worker) }}</span>
                         </div>
                       </div>
-                  
-                  <!-- Nationality -->
-                  <div class="detail-row" *ngIf="worker.nationality">
-                    <div class="detail-icon">
-                      <i class="pi pi-flag"></i>
-                    </div>
-                    <div class="detail-content">
-                      <span class="detail-label">{{ 'tawteen.worker_nationality' | translate }}</span>
-                      <span class="detail-value">{{ getNationalityLabel(worker.nationality) }}</span>
-                    </div>
-                  </div>
-                  
-                  <!-- Profession -->
-                  <div class="detail-row" *ngIf="getWorkerJobTitle(worker)">
-                    <div class="detail-icon">
-                      <i class="pi pi-briefcase"></i>
-                    </div>
-                    <div class="detail-content">
-                      <span class="detail-label">{{ 'tawteen.worker_profession' | translate }}</span>
-                      <span class="detail-value">{{ getWorkerJobTitle(worker) }}</span>
-                    </div>
-                  </div>
-                  
-                  <!-- Years of Experience -->
-                  <div class="detail-row" *ngIf="getWorkerExperience(worker) > 0">
-                    <div class="detail-icon">
-                      <i class="pi pi-clock"></i>
-                    </div>
-                    <div class="detail-content">
-                      <span class="detail-label">{{ 'tawteen.worker_experience' | translate }}</span>
-                      <span class="detail-value">{{ getWorkerExperience(worker) }} {{ getWorkerExperience(worker) === 1 ? ('tawteen.worker_year' | translate) : ('tawteen.worker_years' | translate) }}</span>
-                    </div>
-                  </div>
-                  
-                  <!-- Languages -->
-                  <div class="detail-row">
-                    <div class="detail-icon">
-                      <i class="pi pi-globe"></i>
-                    </div>
-                    <div class="detail-content">
-                      <span class="detail-label">{{ 'tawteen.worker_languages' | translate }}</span>
-                      <span class="detail-value">{{ getWorkerLanguages(worker) || ('tawteen.worker_languages_not_specified' | translate) }}</span>
-                    </div>
-                  </div>
 
-                  <!-- Education Level -->
-                  <div class="detail-row" *ngIf="worker.education">
-                    <div class="detail-icon">
-                      <i class="pi pi-graduation-cap"></i>
-                    </div>
-                    <div class="detail-content">
-                      <span class="detail-label">{{ 'tawteen.worker_education' | translate }}</span>
-                      <span class="detail-value">{{ worker.education }}</span>
-                    </div>
-                  </div>
+                      <!-- Nationality -->
+                      <div class="detail-row" *ngIf="worker.nationality">
+                        <div class="detail-icon">
+                          <i class="pi pi-flag"></i>
+                        </div>
+                        <div class="detail-content">
+                          <span class="detail-label">{{
+                            'tawteen.worker_nationality' | translate
+                          }}</span>
+                          <span class="detail-value">{{
+                            getNationalityLabel(worker.nationality)
+                          }}</span>
+                        </div>
+                      </div>
 
-                  <!-- Skills Preview -->
-                  <div class="detail-row" *ngIf="worker.skills && worker.skills.length > 0">
-                    <div class="detail-icon">
-                      <i class="pi pi-cog"></i>
-                    </div>
-                    <div class="detail-content">
-                      <span class="detail-label">{{ 'tawteen.worker_skills' | translate }}</span>
-                      <div class="skills-preview">
-                        <span class="skill-tag" *ngFor="let skill of worker.skills.slice(0, 3)">{{ skill }}</span>
-                        <span class="more-skills" *ngIf="worker.skills.length > 3">+{{ worker.skills.length - 3 }} {{ 'tawteen.worker_more_skills' | translate }}</span>
+                      <!-- Profession -->
+                      <div class="detail-row" *ngIf="getWorkerJobTitle(worker)">
+                        <div class="detail-icon">
+                          <i class="pi pi-briefcase"></i>
+                        </div>
+                        <div class="detail-content">
+                          <span class="detail-label">{{
+                            'tawteen.worker_profession' | translate
+                          }}</span>
+                          <span class="detail-value">{{ getWorkerJobTitle(worker) }}</span>
+                        </div>
+                      </div>
+
+                      <!-- Years of Experience -->
+                      <div class="detail-row" *ngIf="getWorkerExperience(worker) > 0">
+                        <div class="detail-icon">
+                          <i class="pi pi-clock"></i>
+                        </div>
+                        <div class="detail-content">
+                          <span class="detail-label">{{
+                            'tawteen.worker_experience' | translate
+                          }}</span>
+                          <span class="detail-value"
+                            >{{ getWorkerExperience(worker) }}
+                            {{
+                              getWorkerExperience(worker) === 1
+                                ? ('tawteen.worker_year' | translate)
+                                : ('tawteen.worker_years' | translate)
+                            }}</span
+                          >
+                        </div>
+                      </div>
+
+                      <!-- Languages -->
+                      <div class="detail-row">
+                        <div class="detail-icon">
+                          <i class="pi pi-globe"></i>
+                        </div>
+                        <div class="detail-content">
+                          <span class="detail-label">{{
+                            'tawteen.worker_languages' | translate
+                          }}</span>
+                          <span class="detail-value">{{
+                            getWorkerLanguages(worker) ||
+                              ('tawteen.worker_languages_not_specified' | translate)
+                          }}</span>
+                        </div>
+                      </div>
+
+                      <!-- Education Level -->
+                      <div class="detail-row" *ngIf="worker.education">
+                        <div class="detail-icon">
+                          <i class="pi pi-graduation-cap"></i>
+                        </div>
+                        <div class="detail-content">
+                          <span class="detail-label">{{
+                            'tawteen.worker_education' | translate
+                          }}</span>
+                          <span class="detail-value">{{ worker.education }}</span>
+                        </div>
+                      </div>
+
+                      <!-- Skills Preview -->
+                      <div class="detail-row" *ngIf="worker.skills && worker.skills.length > 0">
+                        <div class="detail-icon">
+                          <i class="pi pi-cog"></i>
+                        </div>
+                        <div class="detail-content">
+                          <span class="detail-label">{{
+                            'tawteen.worker_skills' | translate
+                          }}</span>
+                          <div class="skills-preview">
+                            <span
+                              class="skill-tag"
+                              *ngFor="let skill of worker.skills.slice(0, 3)"
+                              >{{ skill }}</span
+                            >
+                            <span class="more-skills" *ngIf="worker.skills.length > 3"
+                              >+{{ worker.skills.length - 3 }}
+                              {{ 'tawteen.worker_more_skills' | translate }}</span
+                            >
+                          </div>
+                        </div>
                       </div>
                     </div>
                   </div>
 
-                 
+                  <!-- Action Buttons -->
+                  <div class="card-actions">
+                    <button
+                      class="action-btn primary-btn whatsapp-btn"
+                      (click)="contactViaWhatsApp(worker, $event)"
+                      [title]="'tawteen.worker_contact_whatsapp' | translate"
+                      type="button"
+                    >
+                      <i class="pi pi-whatsapp"></i>
+                      <span class="btn-label">{{ 'tawteen.worker_whatsapp' | translate }}</span>
+                    </button>
+                    <button
+                      class="action-btn secondary-btn"
+                      (click)="viewProfile(worker)"
+                      type="button"
+                    >
+                      <i class="pi pi-eye"></i>
+                      <span>{{ 'tawteen.worker_view_profile' | translate }}</span>
+                    </button>
+                  </div>
+                </div>
               </div>
-            </div>
 
-              <!-- Action Buttons -->
-              <div class="card-actions">
-                <button 
-                  class="action-btn primary-btn whatsapp-btn"
-                  (click)="contactViaWhatsApp(worker, $event)"
-                  [title]="'tawteen.worker_contact_whatsapp' | translate"
-                  type="button"
-                >
-                  <i class="pi pi-whatsapp"></i>
-                  <span class="btn-label">{{ 'tawteen.worker_whatsapp' | translate }}</span>
-                </button>
-                <button 
-                  class="action-btn secondary-btn"
-                  (click)="viewProfile(worker)"
-                  type="button"
-                >
-                  <i class="pi pi-eye"></i>
-                  <span>{{ 'tawteen.worker_view_profile' | translate }}</span>
-                </button>
-              </div>
+              <!-- Pagination -->
+              @if (totalRecords() > perPage()) {
+                <div class="flex justify-center">
+                  <p-paginator
+                    [first]="(currentPage() - 1) * perPage()"
+                    [rows]="perPage()"
+                    [totalRecords]="totalRecords()"
+                    [rowsPerPageOptions]="[12, 24, 48]"
+                    (onPageChange)="onPageChange($event)"
+                  >
+                  </p-paginator>
+                </div>
+              }
             </div>
           </div>
-
-          <!-- Pagination -->
-          @if (totalRecords() > perPage()) {
-            <div class="flex justify-center">
-              <p-paginator 
-                [first]="(currentPage() - 1) * perPage()"
-                [rows]="perPage()"
-                [totalRecords]="totalRecords()"
-                [rowsPerPageOptions]="[12, 24, 48]"
-                (onPageChange)="onPageChange($event)">
-              </p-paginator>
-            </div>
-          }
         </div>
-        </div>
-      </div>
       </div>
     </div>
   </section>

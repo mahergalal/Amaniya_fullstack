@@ -368,21 +368,43 @@ class BooleanSearchParser
             return;
         }
         
+        // Subquery uses DB::table('worker_profiles') so no orWhereHas
         $query->where(function ($q) use ($term) {
-            $q->whereRaw("first_name ILIKE ?", ["%{$term}%"])
-              ->orWhereRaw("last_name ILIKE ?", ["%{$term}%"])
-              ->orWhereRaw("(COALESCE(first_name, '') || ' ' || COALESCE(last_name, '')) ILIKE ?", ["%{$term}%"])
-              ->orWhere('nationality', 'ILIKE', "%{$term}%")
-              ->orWhere('education', 'ILIKE', "%{$term}%")
-              ->orWhere('country_of_residence', 'ILIKE', "%{$term}%")
-              ->orWhere('profession', 'ILIKE', "%{$term}%")
-              ->orWhere('worker_type', 'ILIKE', "%{$term}%")
-              ->orWhere('specialization', 'ILIKE', "%{$term}%")
-              ->orWhere('course', 'ILIKE', "%{$term}%")
-              ->orWhere('highest_education', 'ILIKE', "%{$term}%")
-              ->orWhere('institute_location', 'ILIKE', "%{$term}%")
-              ->orWhere('bio', 'ILIKE', "%{$term}%");
+            $this->applyTermConditions($q, $term, false);
         });
+    }
+    
+    /**
+     * Apply term conditions (shared between applyTermSearch and applyTermSearchToSubquery).
+     * Supports both Eloquent builder (with orWhereHas) and subquery (table-qualified columns only).
+     */
+    private function applyTermConditions($q, string $term, bool $includeUserAndSkills = true): void
+    {
+        $t = 'worker_profiles.';
+        $q->whereRaw("{$t}first_name ILIKE ?", ["%{$term}%"])
+          ->orWhereRaw("{$t}last_name ILIKE ?", ["%{$term}%"])
+          ->orWhereRaw("(COALESCE({$t}first_name, '') || ' ' || COALESCE({$t}last_name, '')) ILIKE ?", ["%{$term}%"])
+          ->orWhere("{$t}nationality", 'ILIKE', "%{$term}%")
+          ->orWhere("{$t}education", 'ILIKE', "%{$term}%")
+          ->orWhere("{$t}country_of_residence", 'ILIKE', "%{$term}%")
+          ->orWhere("{$t}profession", 'ILIKE', "%{$term}%")
+          ->orWhere("{$t}worker_type", 'ILIKE', "%{$term}%")
+          ->orWhere("{$t}specialization", 'ILIKE', "%{$term}%")
+          ->orWhere("{$t}course", 'ILIKE', "%{$term}%")
+          ->orWhere("{$t}highest_education", 'ILIKE', "%{$term}%")
+          ->orWhere("{$t}institute_location", 'ILIKE', "%{$term}%")
+          ->orWhere("{$t}bio", 'ILIKE', "%{$term}%")
+          // JSON columns: exact match and partial match (so "web" matches "Web Development")
+          ->orWhereRaw("COALESCE({$t}skills::text, '') ILIKE ?", ["%{$term}%"])
+          ->orWhereRaw("COALESCE({$t}keyskills::text, '') ILIKE ?", ["%{$term}%"])
+          ->orWhereRaw("COALESCE({$t}languages::text, '') ILIKE ?", ["%{$term}%"]);
+
+        if ($includeUserAndSkills) {
+            $q->orWhereHas('user', function ($userQuery) use ($term) {
+                $userQuery->where('name', 'ILIKE', "%{$term}%")
+                         ->orWhere('email', 'ILIKE', "%{$term}%");
+            });
+        }
     }
     
     /**
@@ -397,32 +419,7 @@ class BooleanSearchParser
         }
         
         $query->where(function ($q) use ($term) {
-            // Search in worker profile name fields
-            $q->whereRaw("first_name ILIKE ?", ["%{$term}%"])
-              ->orWhereRaw("last_name ILIKE ?", ["%{$term}%"])
-              ->orWhereRaw("(COALESCE(first_name, '') || ' ' || COALESCE(last_name, '')) ILIKE ?", ["%{$term}%"])
-              // Search in worker profile fields
-              ->orWhere('nationality', 'ILIKE', "%{$term}%")
-              ->orWhere('education', 'ILIKE', "%{$term}%")
-              ->orWhere('country_of_residence', 'ILIKE', "%{$term}%")
-              ->orWhere('profession', 'ILIKE', "%{$term}%")
-              ->orWhere('worker_type', 'ILIKE', "%{$term}%")
-              ->orWhere('specialization', 'ILIKE', "%{$term}%")
-              ->orWhere('course', 'ILIKE', "%{$term}%")
-              ->orWhere('highest_education', 'ILIKE', "%{$term}%")
-              ->orWhere('institute_location', 'ILIKE', "%{$term}%")
-              ->orWhere('bio', 'ILIKE', "%{$term}%")
-              // Search in user fields
-              ->orWhereHas('user', function ($userQuery) use ($term) {
-                  $userQuery->where('name', 'ILIKE', "%{$term}%")
-                           ->orWhere('email', 'ILIKE', "%{$term}%");
-              })
-              // Search in skills (JSON array)
-              ->orWhere(function ($skillQuery) use ($term) {
-                  $skillQuery->whereJsonContains('skills', $term)
-                            ->orWhereJsonContains('keyskills', $term)
-                            ->orWhereJsonContains('languages', $term);
-              });
+            $this->applyTermConditions($q, $term, true);
         });
     }
     

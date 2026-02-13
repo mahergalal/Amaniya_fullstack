@@ -74,13 +74,9 @@ export class CompanyDashboardComponent implements OnInit {
   successRate = signal<number>(0);
   successRatePerformance = signal<string>('Needs improvement');
 
-  // Hiring Funnel
+  // Hiring Funnel (Job Views + Applications only)
   jobViews = signal<number>(0);
-  interviews = signal<number>(0);
-  hires = signal<number>(0);
   applicationsProgress = signal<number>(0);
-  interviewsProgress = signal<number>(0);
-  hiresProgress = signal<number>(0);
 
   // Chart Data
   applicationTrendData: any;
@@ -107,7 +103,9 @@ export class CompanyDashboardComponent implements OnInit {
     },
     {
       title: this.translateService.instant('company_dashboard.action_manage_applications'),
-      description: this.translateService.instant('company_dashboard.action_manage_applications_desc'),
+      description: this.translateService.instant(
+        'company_dashboard.action_manage_applications_desc',
+      ),
       icon: 'pi pi-users',
       color: 'linear-gradient(135deg, #4facfe 0%, #00f2fe 100%)',
       route: '/company/applications',
@@ -123,7 +121,9 @@ export class CompanyDashboardComponent implements OnInit {
     },
     {
       title: this.translateService.instant('company_dashboard.action_subscription_plans'),
-      description: this.translateService.instant('company_dashboard.action_subscription_plans_desc'),
+      description: this.translateService.instant(
+        'company_dashboard.action_subscription_plans_desc',
+      ),
       icon: 'pi pi-shopping-cart',
       color: 'linear-gradient(135deg, #fa709a 0%, #fee140 100%)',
       route: '/company/products',
@@ -205,6 +205,7 @@ export class CompanyDashboardComponent implements OnInit {
   }
 
   private async loadDashboardData(): Promise<void> {
+    let applicationTrendsSet = false;
     try {
       this.isLoading.set(true);
 
@@ -223,28 +224,25 @@ export class CompanyDashboardComponent implements OnInit {
           // Set success rate performance from API or use default translated value
           const performance = stats.success_rate_performance || 'Needs improvement';
           this.successRatePerformance.set(
-            performance === 'Needs improvement' 
+            performance === 'Needs improvement'
               ? this.translateService.instant('company_dashboard.performance_needs_improvement')
-              : performance
+              : performance,
           );
 
-          // Hiring Funnel
+          // Hiring Funnel (Job Views + Applications only)
           if (stats.hiring_funnel) {
             this.jobViews.set(stats.hiring_funnel.job_views || 0);
-            this.interviews.set(stats.hiring_funnel.interviews || 0);
-            this.hires.set(stats.hiring_funnel.hires || 0);
-            this.applicationsProgress.set(stats.hiring_funnel.applications_progress || 0);
-            this.interviewsProgress.set(stats.hiring_funnel.interviews_progress || 0);
-            this.hiresProgress.set(stats.hiring_funnel.hires_progress || 0);
+            this.applicationsProgress.set(stats.hiring_funnel.applications_progress ?? 0);
           }
 
-          // Application Trends Chart
+          // Application Trends Chart (dynamic from API)
           if (stats.application_trends && Array.isArray(stats.application_trends)) {
             this.updateApplicationTrendsChart(stats.application_trends);
+            applicationTrendsSet = true;
           }
         }
       } catch (statsError) {
-       // console.warn('Error loading statistics, using fallback:', statsError);
+        // console.warn('Error loading statistics, using fallback:', statsError);
       }
 
       // Load jobs - use getCompanyJobsWithCursor same as company/jobs page
@@ -286,13 +284,13 @@ export class CompanyDashboardComponent implements OnInit {
             if (!this.totalJobs()) {
               this.totalJobs.set(jobsData.length || 0);
               this.activeJobs.set(
-                jobsData.filter((job: Job) => job.status === 'active').length || 0
+                jobsData.filter((job: Job) => job.status === 'active').length || 0,
               );
             }
           }
         }
       } catch (jobsError) {
-       // console.error('Error loading company jobs:', jobsError);
+        // console.error('Error loading company jobs:', jobsError);
       }
 
       // Load applications - use getCompanyApplications for company users
@@ -337,15 +335,21 @@ export class CompanyDashboardComponent implements OnInit {
           if (!this.totalApplications()) {
             this.totalApplications.set(applications.length || 0);
             this.pendingApplications.set(
-              applications.filter((app: Application) => app.status === 'applied').length || 0
+              applications.filter((app: Application) => app.status === 'applied').length || 0,
             );
+          }
+
+          // Application Trends fallback: build from loaded applications if API didn't return trends
+          if (!applicationTrendsSet && applications.length > 0) {
+            const trend = this.buildApplicationTrendsFromApplications(applications);
+            this.updateApplicationTrendsChart(trend);
           }
         }
       } catch (applicationsError) {
-       // console.error('Error loading company applications:', applicationsError);
+        // console.error('Error loading company applications:', applicationsError);
       }
     } catch (error) {
-    //  console.error('Error loading dashboard data:', error);
+      //  console.error('Error loading dashboard data:', error);
     } finally {
       this.isLoading.set(false);
     }
@@ -397,7 +401,7 @@ export class CompanyDashboardComponent implements OnInit {
     };
   }
 
-  private updateApplicationTrendsChart(trends: any[]): void {
+  private updateApplicationTrendsChart(trends: { label: string; count: number }[]): void {
     const labels = trends.map((t) => t.label);
     const data = trends.map((t) => t.count);
 
@@ -405,7 +409,7 @@ export class CompanyDashboardComponent implements OnInit {
       labels: labels,
       datasets: [
         {
-          label: 'Applications',
+          label: this.translateService.instant('company_dashboard.stat_applications'),
           data: data,
           borderColor: '#667eea',
           backgroundColor: 'rgba(102, 126, 234, 0.1)',
@@ -414,6 +418,39 @@ export class CompanyDashboardComponent implements OnInit {
         },
       ],
     };
+  }
+
+  /** Build application trends (last 6 months) from application list when API doesn't return trends. */
+  private buildApplicationTrendsFromApplications(
+    applications: Application[],
+  ): { label: string; count: number }[] {
+    const now = new Date();
+    const monthNames = [
+      'Jan',
+      'Feb',
+      'Mar',
+      'Apr',
+      'May',
+      'Jun',
+      'Jul',
+      'Aug',
+      'Sep',
+      'Oct',
+      'Nov',
+      'Dec',
+    ];
+    const result: { label: string; count: number }[] = [];
+    for (let i = 5; i >= 0; i--) {
+      const d = new Date(now.getFullYear(), now.getMonth() - i, 1);
+      const monthStart = new Date(d.getFullYear(), d.getMonth(), 1).getTime();
+      const monthEnd = new Date(d.getFullYear(), d.getMonth() + 1, 0, 23, 59, 59).getTime();
+      const count = applications.filter((app) => {
+        const t = new Date(app.created_at || 0).getTime();
+        return t >= monthStart && t <= monthEnd;
+      }).length;
+      result.push({ label: monthNames[d.getMonth()], count });
+    }
+    return result;
   }
 
   getGreeting(): string {
@@ -436,15 +473,14 @@ export class CompanyDashboardComponent implements OnInit {
     const routeWithLanguage = this.languageService.getRouteWithLanguage(route);
     this.router
       .navigate([routeWithLanguage])
-      .then((success) => {
-      })
+      .then((success) => {})
       .catch((error) => {
-       // console.error('CompanyDashboardComponent: Navigation error:', error);
+        // console.error('CompanyDashboardComponent: Navigation error:', error);
       });
   }
 
   getStatusSeverity(
-    status: string
+    status: string,
   ): 'success' | 'info' | 'warning' | 'danger' | 'secondary' | 'contrast' | undefined {
     switch (status?.toLowerCase()) {
       case 'applied':
@@ -468,5 +504,19 @@ export class CompanyDashboardComponent implements OnInit {
   onJobClick(job: Job): void {
     const route = this.languageService.getRouteWithLanguage(`/company/jobs/view/${job.id}`);
     this.router.navigate([route]);
+  }
+
+  getJobTypeLabel(type: string): string {
+    if (!type) return '';
+    const key = `company_jobs.job_types.${type}`;
+    const translated = this.translateService.instant(key);
+    return translated !== key ? translated : type;
+  }
+
+  getJobStatusLabel(status: string): string {
+    if (!status) return '';
+    const key = `company_jobs.job_statuses.${status}`;
+    const translated = this.translateService.instant(key);
+    return translated !== key ? translated : status;
   }
 }

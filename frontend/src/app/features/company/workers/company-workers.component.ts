@@ -1,4 +1,14 @@
-import { Component, OnInit, inject, signal, AfterViewInit, ElementRef, ViewChild, OnDestroy, computed } from '@angular/core';
+import {
+  Component,
+  OnInit,
+  inject,
+  signal,
+  AfterViewInit,
+  ElementRef,
+  ViewChild,
+  OnDestroy,
+  computed,
+} from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule, ReactiveFormsModule, FormBuilder, FormGroup } from '@angular/forms';
 import { RouterModule, ActivatedRoute, Router } from '@angular/router';
@@ -94,11 +104,11 @@ interface PaginationInfo {
     TooltipModule,
     TranslateModule,
     HeaderComponent,
-    FooterComponent
+    FooterComponent,
   ],
   providers: [MessageService],
   templateUrl: './company-workers.component.html',
-  styleUrl: './company-workers.component.scss'
+  styleUrl: './company-workers.component.scss',
 })
 export class CompanyWorkersComponent implements OnInit, AfterViewInit, OnDestroy {
   private workerProfileService = inject(WorkerProfileService);
@@ -110,7 +120,7 @@ export class CompanyWorkersComponent implements OnInit, AfterViewInit, OnDestroy
   private router = inject(Router);
   private translateService = inject(TranslateService);
   public languageService = inject(LanguageService);
-  
+
   @ViewChild('filterCard', { static: false }) filterCard!: ElementRef;
 
   // For cleanup
@@ -135,33 +145,48 @@ export class CompanyWorkersComponent implements OnInit, AfterViewInit, OnDestroy
   // Form
   searchForm: FormGroup;
   showFilters = signal<boolean>(true); // Default to expanded for better UX
-  
+
   // General search
   generalSearch = signal<string>('');
   booleanSearch = signal<boolean>(false);
-  
+
   // Boolean search getter/setter for ngModel compatibility
   get booleanSearchEnabled(): boolean {
     return this.booleanSearch();
   }
-  
+
   set booleanSearchEnabled(value: boolean) {
     this.booleanSearch.set(value);
   }
 
   // Filter options - computed for dynamic translation
   educationLevels = computed(() => [
-    { label: this.translateService.instant('worker_profile.education_high_school'), value: 'High School' },
-    { label: this.translateService.instant('worker_profile.education_associate'), value: 'Associate Degree' },
-    { label: this.translateService.instant('worker_profile.education_bachelor'), value: "Bachelor's Degree" },
-    { label: this.translateService.instant('worker_profile.education_master'), value: "Master's Degree" },
+    {
+      label: this.translateService.instant('worker_profile.education_high_school'),
+      value: 'High School',
+    },
+    {
+      label: this.translateService.instant('worker_profile.education_associate'),
+      value: 'Associate Degree',
+    },
+    {
+      label: this.translateService.instant('worker_profile.education_bachelor'),
+      value: "Bachelor's Degree",
+    },
+    {
+      label: this.translateService.instant('worker_profile.education_master'),
+      value: "Master's Degree",
+    },
     { label: this.translateService.instant('worker_profile.education_phd'), value: 'PhD' },
-    { label: this.translateService.instant('worker_profile.education_professional'), value: 'Professional Certification' }
+    {
+      label: this.translateService.instant('worker_profile.education_professional'),
+      value: 'Professional Certification',
+    },
   ]);
 
   // Search options from API
   nationalities: string[] = [];
-  
+
   // Helper function for template
   getNationalityLabel = getNationalityLabel;
   locations: string[] = [];
@@ -169,29 +194,60 @@ export class CompanyWorkersComponent implements OnInit, AfterViewInit, OnDestroy
 
   // Popular options for quick filters
   popularLocations = [
-    'United Arab Emirates', 'Saudi Arabia', 'Qatar', 'Kuwait', 'Oman', 'Bahrain',
-    'Egypt', 'Jordan', 'Lebanon', 'Turkey', 'India', 'Pakistan'
+    'United Arab Emirates',
+    'Saudi Arabia',
+    'Qatar',
+    'Kuwait',
+    'Oman',
+    'Bahrain',
+    'Egypt',
+    'Jordan',
+    'Lebanon',
+    'Turkey',
+    'India',
+    'Pakistan',
   ];
 
   popularProfessions = [
-    'Software Engineer', 'Web Developer', 'Data Scientist', 'Project Manager',
-    'Business Analyst', 'Marketing Manager', 'Sales Representative', 'Accountant'
+    'Software Engineer',
+    'Web Developer',
+    'Data Scientist',
+    'Project Manager',
+    'Business Analyst',
+    'Marketing Manager',
+    'Sales Representative',
+    'Accountant',
   ];
 
   // Worker type options - computed for dynamic translation
   workerTypes = computed(() => [
     { label: this.translateService.instant('worker_profile.worker_type_all'), value: '' },
-    { label: this.translateService.instant('worker_profile.worker_type_employee'), value: 'employee' },
-    { label: this.translateService.instant('worker_profile.worker_type_contractor'), value: 'contractor' },
-    { label: this.translateService.instant('worker_profile.worker_type_freelancer'), value: 'freelancer' },
-    { label: this.translateService.instant('worker_profile.worker_type_consultant'), value: 'consultant' },
+    {
+      label: this.translateService.instant('worker_profile.worker_type_employee'),
+      value: 'employee',
+    },
+    {
+      label: this.translateService.instant('worker_profile.worker_type_contractor'),
+      value: 'contractor',
+    },
+    {
+      label: this.translateService.instant('worker_profile.worker_type_freelancer'),
+      value: 'freelancer',
+    },
+    {
+      label: this.translateService.instant('worker_profile.worker_type_consultant'),
+      value: 'consultant',
+    },
     { label: this.translateService.instant('worker_profile.worker_type_intern'), value: 'intern' },
-    { label: this.translateService.instant('worker_profile.worker_type_student'), value: 'student' }
+    {
+      label: this.translateService.instant('worker_profile.worker_type_student'),
+      value: 'student',
+    },
   ]);
 
   // Active filters tracking
-  activeFilters = signal<{key: string, label: string, value: any}[]>([]);
-  
+  activeFilters = signal<{ key: string; label: string; value: any }[]>([]);
+
   jobCategories = computed(() => [
     { label: this.translateService.instant('tawteen.filter_category_all'), value: '' },
     { label: this.translateService.instant('tawteen.category_housemaid'), value: 'Housemaid' },
@@ -203,7 +259,7 @@ export class CompanyWorkersComponent implements OnInit, AfterViewInit, OnDestroy
     { label: this.translateService.instant('tawteen.category_gardener'), value: 'Gardener' },
     { label: this.translateService.instant('tawteen.category_electrician'), value: 'Electrician' },
     { label: this.translateService.instant('tawteen.category_plumber'), value: 'Plumber' },
-    { label: this.translateService.instant('tawteen.category_other'), value: 'Other' }
+    { label: this.translateService.instant('tawteen.category_other'), value: 'Other' },
   ]);
 
   constructor() {
@@ -216,14 +272,14 @@ export class CompanyWorkersComponent implements OnInit, AfterViewInit, OnDestroy
       min_experience: [null],
       max_experience: [null],
       education: [''],
-      category: ['']
+      category: [''],
     });
   }
 
   ngOnInit(): void {
     // Get initial query params and apply filters
     const params = this.route.snapshot.queryParams;
-    
+
     if (params['skills']) {
       this.searchForm.patchValue({ skills: params['skills'] });
     }
@@ -252,17 +308,16 @@ export class CompanyWorkersComponent implements OnInit, AfterViewInit, OnDestroy
       this.generalSearch.set(params['search']);
     }
     if (params['boolean_search']) {
-      this.booleanSearch.set(params['boolean_search'] === 'true' || params['boolean_search'] === true);
+      this.booleanSearch.set(
+        params['boolean_search'] === 'true' || params['boolean_search'] === true,
+      );
     }
-    
+
     // Load data in parallel for better performance
     this.loadDataInParallel();
-    
+
     // Setup debounced search
-    this.searchSubject$.pipe(
-      debounceTime(300),
-      takeUntil(this.destroy$)
-    ).subscribe(() => {
+    this.searchSubject$.pipe(debounceTime(300), takeUntil(this.destroy$)).subscribe(() => {
       this.performSearch();
     });
   }
@@ -277,35 +332,35 @@ export class CompanyWorkersComponent implements OnInit, AfterViewInit, OnDestroy
    */
   private loadDataInParallel(): void {
     this.isLoading.set(true);
-    
+
     forkJoin({
       searchOptions: this.workerProfileService.getSearchOptions(),
       permissions: this.subscriptionPermissionService.canViewProfiles(),
-      workers: this.workerProfileService.getWorkerProfiles(this.buildSearchParams())
-    }).pipe(
-      takeUntil(this.destroy$)
-    ).subscribe({
-      next: (results) => {
-        // Handle search options
-        if (results.searchOptions.success && results.searchOptions.data) {
-          this.nationalities = results.searchOptions.data.nationalities;
-          this.locations = results.searchOptions.data.locations;
-          this.professions = results.searchOptions.data.professions;
-        }
-        
-        // Handle permissions
-        this.canViewProfiles.set(!!results.permissions);
-        
-        // Handle workers
-        this.handleWorkersResponse(results.workers);
-        this.isLoading.set(false);
-      },
-      error: (error) => {
-        //console.error('Error loading data:', error);
-        this.error.set('Failed to load data. Please try again.');
-        this.isLoading.set(false);
-      }
-    });
+      workers: this.workerProfileService.getWorkerProfiles(this.buildSearchParams()),
+    })
+      .pipe(takeUntil(this.destroy$))
+      .subscribe({
+        next: (results) => {
+          // Handle search options
+          if (results.searchOptions.success && results.searchOptions.data) {
+            this.nationalities = results.searchOptions.data.nationalities;
+            this.locations = results.searchOptions.data.locations;
+            this.professions = results.searchOptions.data.professions;
+          }
+
+          // Handle permissions
+          this.canViewProfiles.set(!!results.permissions);
+
+          // Handle workers
+          this.handleWorkersResponse(results.workers);
+          this.isLoading.set(false);
+        },
+        error: (error) => {
+          //console.error('Error loading data:', error);
+          this.error.set('Failed to load data. Please try again.');
+          this.isLoading.set(false);
+        },
+      });
   }
 
   /**
@@ -317,7 +372,7 @@ export class CompanyWorkersComponent implements OnInit, AfterViewInit, OnDestroy
       page: this.currentPage(),
       per_page: this.pageSize(),
       sort_by: 'updated_at',
-      sort_direction: 'desc'
+      sort_direction: 'desc',
     };
 
     if (this.generalSearch()) {
@@ -358,22 +413,37 @@ export class CompanyWorkersComponent implements OnInit, AfterViewInit, OnDestroy
   }
 
   /**
-   * Handle workers API response
+   * Handle workers API response.
+   * When there are no matches (e.g. boolean search returns empty), show "No Workers Found" instead of an error.
    */
   private handleWorkersResponse(response: any): void {
-    if (response.data && Array.isArray(response.data)) {
-      this.workers.set(response.data);
-      
+    const data = response?.data;
+    if (Array.isArray(data)) {
+      this.workers.set(data);
+      this.error.set(null);
+
       if (response.pagination) {
         this.paginationInfo.set(response.pagination);
         this.totalWorkers.set(response.pagination.total);
         this.totalRecords.set(response.pagination.total);
       } else {
-        this.totalWorkers.set(response.data.length);
-        this.totalRecords.set(response.data.length);
+        this.totalWorkers.set(data.length);
+        this.totalRecords.set(data.length);
       }
     } else {
-      this.error.set(response.message || 'Failed to load worker profiles');
+      // Success response but no data array (e.g. no matches for boolean search) -> show "No Workers Found"
+      this.workers.set([]);
+      this.error.set(null);
+      this.totalWorkers.set(0);
+      this.totalRecords.set(0);
+      this.paginationInfo.set({
+        current_page: this.currentPage(),
+        per_page: this.pageSize(),
+        total: 0,
+        last_page: 0,
+        from: 0,
+        to: 0,
+      });
     }
   }
 
@@ -390,15 +460,15 @@ export class CompanyWorkersComponent implements OnInit, AfterViewInit, OnDestroy
           mutation.addedNodes.forEach((node) => {
             if (node.nodeType === Node.ELEMENT_NODE) {
               const element = node as Element;
-              
+
               // Check if it's a dropdown panel
               if (element.classList.contains('p-dropdown-panel')) {
                 this.positionFilterIcons(element);
               }
-              
+
               // Also check for nested dropdown panels
               const dropdownPanels = element.querySelectorAll('.p-dropdown-panel');
-              dropdownPanels.forEach(panel => this.positionFilterIcons(panel));
+              dropdownPanels.forEach((panel) => this.positionFilterIcons(panel));
             }
           });
         }
@@ -408,24 +478,26 @@ export class CompanyWorkersComponent implements OnInit, AfterViewInit, OnDestroy
     // Start observing
     observer.observe(document.body, {
       childList: true,
-      subtree: true
+      subtree: true,
     });
   }
 
   private positionFilterIcons(panel: Element): void {
     // Find all filter containers in the panel
     const filterContainers = panel.querySelectorAll('.p-dropdown-filter-container');
-    
-    filterContainers.forEach(container => {
+
+    filterContainers.forEach((container) => {
       // Find the filter input
       const filterInput = container.querySelector('.p-dropdown-filter') as HTMLInputElement;
       if (filterInput) {
         // Set proper padding for the icon
         filterInput.style.paddingRight = '40px';
-        
+
         // Find existing icons and position them
-        const icons = container.querySelectorAll('i[class*="pi-"], .p-input-icon, .p-dropdown-filter-icon');
-        icons.forEach(icon => {
+        const icons = container.querySelectorAll(
+          'i[class*="pi-"], .p-input-icon, .p-dropdown-filter-icon',
+        );
+        icons.forEach((icon) => {
           const iconElement = icon as HTMLElement;
           iconElement.style.position = 'absolute';
           iconElement.style.right = '24px';
@@ -438,18 +510,18 @@ export class CompanyWorkersComponent implements OnInit, AfterViewInit, OnDestroy
           iconElement.style.pointerEvents = 'none';
           iconElement.style.transition = 'all 0.2s ease';
         });
-        
+
         // Add focus event listener to change icon color
         filterInput.addEventListener('focus', () => {
-          icons.forEach(icon => {
+          icons.forEach((icon) => {
             const iconElement = icon as HTMLElement;
             iconElement.style.color = '#C7A76E';
             iconElement.style.opacity = '1';
           });
         });
-        
+
         filterInput.addEventListener('blur', () => {
-          icons.forEach(icon => {
+          icons.forEach((icon) => {
             const iconElement = icon as HTMLElement;
             iconElement.style.color = '#6B7280';
             iconElement.style.opacity = '0.7';
@@ -466,41 +538,60 @@ export class CompanyWorkersComponent implements OnInit, AfterViewInit, OnDestroy
     // Build search params, merging with provided params
     const searchParams: WorkerSearchParams = {
       ...this.buildSearchParams(),
-      ...params
+      ...params,
     };
 
-    this.workerProfileService.getWorkerProfiles(searchParams).pipe(
-      takeUntil(this.destroy$)
-    ).subscribe({
-      next: (response: any) => {
-        this.handleWorkersResponse(response);
-        this.isLoading.set(false);
-      },
-      error: (error) => {
-        //console.error('API Error:', error);
-        
-        if (error.status === 401) {
-          this.error.set('Authentication required. Please log in again.');
-        } else if (error.status === 403) {
-          this.error.set('Access denied. You need company permissions to view worker profiles.');
-        } else if (error.status === 404) {
-          this.error.set('Worker profiles endpoint not found. Please contact support.');
-        } else {
-          this.error.set(`Error loading worker profiles: ${error.message || 'Unknown error'}`);
-        }
-        this.isLoading.set(false);
-      }
-    });
+    this.workerProfileService
+      .getWorkerProfiles(searchParams)
+      .pipe(takeUntil(this.destroy$))
+      .subscribe({
+        next: (response: any) => {
+          this.handleWorkersResponse(response);
+          this.isLoading.set(false);
+        },
+        error: (error) => {
+          const isServerUnavailable =
+            error?.status === 502 ||
+            error?.status === 503 ||
+            error?.status === 504 ||
+            (typeof error?.message === 'string' &&
+              error.message.toLowerCase().includes('unavailable'));
+
+          if (isServerUnavailable) {
+            this.workers.set([]);
+            this.error.set(null);
+            this.totalWorkers.set(0);
+            this.totalRecords.set(0);
+            this.paginationInfo.set({
+              current_page: this.currentPage(),
+              per_page: this.pageSize(),
+              total: 0,
+              last_page: 0,
+              from: 0,
+              to: 0,
+            });
+          } else if (error.status === 401) {
+            this.error.set('Authentication required. Please log in again.');
+          } else if (error.status === 403) {
+            this.error.set('Access denied. You need company permissions to view worker profiles.');
+          } else if (error.status === 404) {
+            this.error.set('Worker profiles endpoint not found. Please contact support.');
+          } else {
+            this.error.set(`Error loading worker profiles: ${error.message || 'Unknown error'}`);
+          }
+          this.isLoading.set(false);
+        },
+      });
   }
 
   onSearch(): void {
     // Reset to first page when searching
     this.currentPage.set(1);
     this.updateActiveFilters();
-    
+
     // Use debounced search for better performance
     this.searchSubject$.next();
-    
+
     // Update URL with search params
     const urlParams = { ...this.searchForm.value };
     if (this.generalSearch()) {
@@ -512,7 +603,7 @@ export class CompanyWorkersComponent implements OnInit, AfterViewInit, OnDestroy
     this.router.navigate([], {
       relativeTo: this.route,
       queryParams: urlParams,
-      queryParamsHandling: 'merge'
+      queryParamsHandling: 'merge',
     });
   }
 
@@ -533,18 +624,18 @@ export class CompanyWorkersComponent implements OnInit, AfterViewInit, OnDestroy
       min_experience: null,
       max_experience: null,
       education: '',
-      category: ''
+      category: '',
     });
     this.generalSearch.set('');
     this.booleanSearch.set(false);
     this.activeFilters.set([]);
     this.currentPage.set(1);
     this.loadWorkers();
-    
+
     // Clear URL params
     this.router.navigate([], {
       relativeTo: this.route,
-      queryParams: {}
+      queryParams: {},
     });
   }
 
@@ -552,9 +643,18 @@ export class CompanyWorkersComponent implements OnInit, AfterViewInit, OnDestroy
     this.showFilters.set(!this.showFilters());
   }
 
-  getCategoryLabel(value: string): string {
-    const category = this.jobCategories().find(cat => cat.value === value);
-    return category ? category.label : value;
+  getCategoryLabel(value: string | { label: string; value: string } | null): string {
+    if (value == null) return '';
+    // PrimeNG selectedItem may pass the full option object or the optionValue
+    const valueKey =
+      typeof value === 'object' && value !== null && 'value' in value
+        ? (value as { label: string; value: string }).value
+        : String(value);
+    const category = this.jobCategories().find((cat) => cat.value === valueKey);
+    if (category) return category.label;
+    if (typeof value === 'object' && value !== null && 'label' in value)
+      return (value as { label: string; value: string }).label;
+    return valueKey;
   }
 
   onPageChange(event: PaginatorState): void {
@@ -590,30 +690,34 @@ export class CompanyWorkersComponent implements OnInit, AfterViewInit, OnDestroy
           .join(', ');
       }
     }
-    
+
     // Handle languages as array (fallback)
     if (worker.languages && Array.isArray(worker.languages) && worker.languages.length > 0) {
-      return worker.languages
-        .map(lang => this.getLanguageDisplayName(lang))
-        .join(', ');
+      return worker.languages.map((lang) => this.getLanguageDisplayName(lang)).join(', ');
     }
-    
+
     // Also check personal_information.languages
     if (worker.personal_information?.languages) {
-      if (typeof worker.personal_information.languages === 'object' && !Array.isArray(worker.personal_information.languages)) {
+      if (
+        typeof worker.personal_information.languages === 'object' &&
+        !Array.isArray(worker.personal_information.languages)
+      ) {
         const languageEntries = Object.entries(worker.personal_information.languages);
         if (languageEntries.length > 0) {
           return languageEntries
             .map(([language, proficiency]) => this.getLanguageDisplayName(language)) // Convert to display name
             .join(', ');
         }
-      } else if (Array.isArray(worker.personal_information.languages) && worker.personal_information.languages.length > 0) {
+      } else if (
+        Array.isArray(worker.personal_information.languages) &&
+        worker.personal_information.languages.length > 0
+      ) {
         return worker.personal_information.languages
-          .map(lang => this.getLanguageDisplayName(lang))
+          .map((lang) => this.getLanguageDisplayName(lang))
           .join(', ');
       }
     }
-    
+
     return '';
   }
 
@@ -624,40 +728,40 @@ export class CompanyWorkersComponent implements OnInit, AfterViewInit, OnDestroy
     // Language mapping based on the Language enum from the backend
     const languageMap: { [key: string]: string } = {
       // Enum values
-      'english': 'English',
-      'arabic': 'Arabic',
-      'french': 'French',
-      'german': 'German',
-      'spanish': 'Spanish',
-      'italian': 'Italian',
-      'portuguese': 'Portuguese',
-      'russian': 'Russian',
-      'chinese': 'Chinese (Mandarin)',
-      'japanese': 'Japanese',
-      'korean': 'Korean',
-      'hindi': 'Hindi',
-      'urdu': 'Urdu',
-      'bengali': 'Bengali',
-      'punjabi': 'Punjabi',
-      'tamil': 'Tamil',
-      'turkish': 'Turkish',
-      'dutch': 'Dutch',
-      'swedish': 'Swedish',
-      'norwegian': 'Norwegian',
-      'danish': 'Danish',
-      'finnish': 'Finnish',
-      'polish': 'Polish',
-      'czech': 'Czech',
-      'greek': 'Greek',
-      'hebrew': 'Hebrew',
-      'thai': 'Thai',
-      'vietnamese': 'Vietnamese',
-      'indonesian': 'Indonesian',
-      'malay': 'Malay',
-      'tagalog': 'Tagalog',
-      'swahili': 'Swahili',
-      'afrikaans': 'Afrikaans',
-      
+      english: 'English',
+      arabic: 'Arabic',
+      french: 'French',
+      german: 'German',
+      spanish: 'Spanish',
+      italian: 'Italian',
+      portuguese: 'Portuguese',
+      russian: 'Russian',
+      chinese: 'Chinese (Mandarin)',
+      japanese: 'Japanese',
+      korean: 'Korean',
+      hindi: 'Hindi',
+      urdu: 'Urdu',
+      bengali: 'Bengali',
+      punjabi: 'Punjabi',
+      tamil: 'Tamil',
+      turkish: 'Turkish',
+      dutch: 'Dutch',
+      swedish: 'Swedish',
+      norwegian: 'Norwegian',
+      danish: 'Danish',
+      finnish: 'Finnish',
+      polish: 'Polish',
+      czech: 'Czech',
+      greek: 'Greek',
+      hebrew: 'Hebrew',
+      thai: 'Thai',
+      vietnamese: 'Vietnamese',
+      indonesian: 'Indonesian',
+      malay: 'Malay',
+      tagalog: 'Tagalog',
+      swahili: 'Swahili',
+      afrikaans: 'Afrikaans',
+
       // Numeric indices (0-based)
       '0': 'English',
       '1': 'Arabic',
@@ -691,7 +795,7 @@ export class CompanyWorkersComponent implements OnInit, AfterViewInit, OnDestroy
       '29': 'Malay',
       '30': 'Tagalog',
       '31': 'Swahili',
-      '32': 'Afrikaans'
+      '32': 'Afrikaans',
     };
 
     const languageKey = String(language);
@@ -719,7 +823,7 @@ export class CompanyWorkersComponent implements OnInit, AfterViewInit, OnDestroy
   private createDefaultAvatar(worker: WorkerProfile): string {
     const name = this.getWorkerDisplayName(worker);
     const initials = this.getInitials(name);
-    
+
     // Create a simple SVG data URI
     const svg = `
       <svg width="100" height="100" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
@@ -733,7 +837,7 @@ export class CompanyWorkersComponent implements OnInit, AfterViewInit, OnDestroy
         <text x="50" y="50" text-anchor="middle" dy="0.35em" fill="white" font-family="Arial, sans-serif" font-size="32" font-weight="bold">${initials}</text>
       </svg>
     `;
-    
+
     return 'data:image/svg+xml;base64,' + btoa(svg);
   }
 
@@ -745,7 +849,9 @@ export class CompanyWorkersComponent implements OnInit, AfterViewInit, OnDestroy
     return 'Expert';
   }
 
-  getExperienceLevelColor(experience: number): 'success' | 'info' | 'warning' | 'danger' | 'secondary' {
+  getExperienceLevelColor(
+    experience: number,
+  ): 'success' | 'info' | 'warning' | 'danger' | 'secondary' {
     if (experience === 0) return 'info';
     if (experience < 2) return 'success';
     if (experience < 5) return 'warning';
@@ -778,11 +884,11 @@ export class CompanyWorkersComponent implements OnInit, AfterViewInit, OnDestroy
    */
   formatProfessionValue(profession: string): string {
     if (!profession) return '';
-    
+
     // Replace underscores with spaces and capitalize each word
     return profession
       .split('_')
-      .map(word => word.charAt(0).toUpperCase() + word.slice(1).toLowerCase())
+      .map((word) => word.charAt(0).toUpperCase() + word.slice(1).toLowerCase())
       .join(' ');
   }
 
@@ -794,14 +900,14 @@ export class CompanyWorkersComponent implements OnInit, AfterViewInit, OnDestroy
 
   contactViaWhatsApp(worker: WorkerProfile, event: Event): void {
     event.stopPropagation();
-    
+
     const workerId = worker.user_id || worker.id;
     if (!workerId) {
-      this.messageService.add({ 
-        severity: 'error', 
-        summary: this.translateService.instant('toasts.error'), 
+      this.messageService.add({
+        severity: 'error',
+        summary: this.translateService.instant('toasts.error'),
         detail: this.translateService.instant('toasts.worker_id_not_found'),
-        life: 5000 
+        life: 5000,
       });
       return;
     }
@@ -810,26 +916,26 @@ export class CompanyWorkersComponent implements OnInit, AfterViewInit, OnDestroy
     this.subscriptionPermissionService.canContactWorker(workerId).subscribe({
       next: (canContact) => {
         if (!canContact) {
-          this.messageService.add({ 
-            severity: 'warn', 
-            summary: this.translateService.instant('toasts.subscription_required'), 
+          this.messageService.add({
+            severity: 'warn',
+            summary: this.translateService.instant('toasts.subscription_required'),
             detail: this.translateService.instant('toasts.subscription_required_detail'),
-            life: 5000 
+            life: 5000,
           });
           return;
         }
-        
+
         // Permission granted, proceed with WhatsApp contact
         this.openWhatsAppContact(worker, event);
       },
       error: () => {
-        this.messageService.add({ 
-          severity: 'error', 
-          summary: this.translateService.instant('toasts.error'), 
+        this.messageService.add({
+          severity: 'error',
+          summary: this.translateService.instant('toasts.error'),
           detail: this.translateService.instant('toasts.failed_check_permissions'),
-          life: 5000 
+          life: 5000,
         });
-      }
+      },
     });
   }
 
@@ -837,7 +943,7 @@ export class CompanyWorkersComponent implements OnInit, AfterViewInit, OnDestroy
     // Get worker's phone number with country code
     const countryCode = worker.phone_country_code || '';
     const phoneNumber = worker.phone_number || '';
-    
+
     // Combine country code and phone number for WhatsApp
     let fullNumber = '';
     if (countryCode && phoneNumber) {
@@ -848,24 +954,32 @@ export class CompanyWorkersComponent implements OnInit, AfterViewInit, OnDestroy
       fullNumber = phoneNumber;
     } else {
       // Show error if no phone number
-      this.showContactError('Sorry, this worker\'s phone number is not available for WhatsApp contact.');
+      this.showContactError(
+        "Sorry, this worker's phone number is not available for WhatsApp contact.",
+      );
       return;
     }
-    
+
     // Remove all non-digit characters except + for WhatsApp URL
     const cleanNumber = fullNumber.replace(/[^\d+]/g, '');
-    
+
     // Validate phone number
     if (!cleanNumber || cleanNumber.length < 10) {
-      this.showContactError('Sorry, this worker\'s phone number is not available for WhatsApp contact.');
+      this.showContactError(
+        "Sorry, this worker's phone number is not available for WhatsApp contact.",
+      );
       return;
     }
-    
+
     // Show confirmation dialog
     this.showContactConfirmation(worker, cleanNumber, event);
   }
 
-  private showContactConfirmation(worker: WorkerProfile, cleanPhoneNumber: string, event: Event): void {
+  private showContactConfirmation(
+    worker: WorkerProfile,
+    cleanPhoneNumber: string,
+    event: Event,
+  ): void {
     // Create confirmation dialog
     const dialog = document.createElement('div');
     dialog.className = 'whatsapp-confirmation-dialog';
@@ -957,7 +1071,7 @@ export class CompanyWorkersComponent implements OnInit, AfterViewInit, OnDestroy
       cancelBtn.style.fontWeight = '600';
       cancelBtn.style.cursor = 'pointer';
       cancelBtn.style.transition = 'all 0.3s ease';
-      
+
       // Add hover effect
       cancelBtn.addEventListener('mouseenter', () => {
         cancelBtn.style.background = 'rgba(199, 167, 110, 0.2)';
@@ -978,7 +1092,7 @@ export class CompanyWorkersComponent implements OnInit, AfterViewInit, OnDestroy
       confirmBtn.style.cursor = 'pointer';
       confirmBtn.style.boxShadow = '0 8px 25px rgba(16, 185, 129, 0.3)';
       confirmBtn.style.transition = 'all 0.3s ease';
-      
+
       // Add hover effect
       confirmBtn.addEventListener('mouseenter', () => {
         confirmBtn.style.transform = 'translateY(-2px)';
@@ -1023,18 +1137,18 @@ export class CompanyWorkersComponent implements OnInit, AfterViewInit, OnDestroy
 
   private proceedWithWhatsApp(worker: WorkerProfile, phoneNumber: string): void {
     const message = `Hello ${this.getWorkerDisplayName(worker)}, I'm interested in your services. Could we discuss further?`;
-    
+
     // Create WhatsApp URL
     const whatsappUrl = `https://wa.me/${phoneNumber.replace(/\D/g, '')}?text=${encodeURIComponent(message)}`;
-    
+
     // Try to open WhatsApp
     try {
       // Open WhatsApp in a new tab
       const newWindow = window.open(whatsappUrl, '_blank');
-      
+
       // Check if popup was blocked
       if (!newWindow || newWindow.closed || typeof newWindow.closed == 'undefined') {
-       // console.warn('Popup blocked, trying alternative method');
+        // console.warn('Popup blocked, trying alternative method');
         // Alternative: redirect in same window
         window.location.href = whatsappUrl;
       }
@@ -1092,7 +1206,7 @@ export class CompanyWorkersComponent implements OnInit, AfterViewInit, OnDestroy
     // Load more workers by going to next page
     const nextPage = this.currentPage() + 1;
     this.currentPage.set(nextPage);
-    
+
     // Get current search parameters
     const formValue = this.searchForm.value;
     const params: WorkerSearchParams = {};
@@ -1129,14 +1243,13 @@ export class CompanyWorkersComponent implements OnInit, AfterViewInit, OnDestroy
     this.loadWorkers(params);
   }
 
-
   goToPage(page: number): void {
     if (page < 1 || page > this.getLastPage() || page === this.getCurrentPage()) {
       return;
     }
 
     this.currentPage.set(page);
-    
+
     // Get current search parameters
     const formValue = this.searchForm.value;
     const params: WorkerSearchParams = {};
@@ -1181,15 +1294,15 @@ export class CompanyWorkersComponent implements OnInit, AfterViewInit, OnDestroy
     const current = this.getCurrentPage();
     const last = this.getLastPage();
     const pages: number[] = [];
-    
+
     // Show up to 5 page numbers
     const start = Math.max(1, current - 2);
     const end = Math.min(last, start + 4);
-    
+
     for (let i = start; i <= end; i++) {
       pages.push(i);
     }
-    
+
     return pages;
   }
 
@@ -1198,7 +1311,7 @@ export class CompanyWorkersComponent implements OnInit, AfterViewInit, OnDestroy
     const testNumber = '1234567890'; // Replace with a real test number
     const message = 'Hello, this is a test message from the worker platform.';
     const whatsappUrl = `https://wa.me/${testNumber}?text=${encodeURIComponent(message)}`;
-    
+
     window.open(whatsappUrl, '_blank');
   }
 
@@ -1206,11 +1319,11 @@ export class CompanyWorkersComponent implements OnInit, AfterViewInit, OnDestroy
   viewProfile(worker: WorkerProfile): void {
     const workerId = worker.user_id || worker.id;
     if (!workerId) {
-      this.messageService.add({ 
-        severity: 'error', 
-        summary: this.translateService.instant('toasts.error'), 
+      this.messageService.add({
+        severity: 'error',
+        summary: this.translateService.instant('toasts.error'),
         detail: this.translateService.instant('toasts.worker_id_not_found'),
-        life: 5000 
+        life: 5000,
       });
       return;
     }
@@ -1219,27 +1332,27 @@ export class CompanyWorkersComponent implements OnInit, AfterViewInit, OnDestroy
     this.subscriptionPermissionService.canViewWorkerProfile(workerId).subscribe({
       next: (canView) => {
         if (!canView) {
-          this.messageService.add({ 
-            severity: 'warn', 
-            summary: this.translateService.instant('toasts.subscription_required'), 
+          this.messageService.add({
+            severity: 'warn',
+            summary: this.translateService.instant('toasts.subscription_required'),
             detail: this.translateService.instant('toasts.subscription_required_detail'),
-            life: 5000 
+            life: 5000,
           });
           return;
         }
-        
+
         // Permission granted, navigate to profile
         this.navigateToProfile(worker);
       },
       error: (error) => {
         //console.error('Permission check error:', error);
-        this.messageService.add({ 
-          severity: 'error', 
-          summary: this.translateService.instant('toasts.error'), 
+        this.messageService.add({
+          severity: 'error',
+          summary: this.translateService.instant('toasts.error'),
           detail: this.translateService.instant('toasts.failed_check_permissions'),
-          life: 5000 
+          life: 5000,
         });
-      }
+      },
     });
   }
 
@@ -1251,22 +1364,22 @@ export class CompanyWorkersComponent implements OnInit, AfterViewInit, OnDestroy
       const route = this.languageService.getRouteWithLanguage(`/company/allcvs/view/${profileId}`);
       this.router.navigate([route]);
     } else {
-      this.messageService.add({ 
-        severity: 'error', 
-        summary: this.translateService.instant('common.error'), 
+      this.messageService.add({
+        severity: 'error',
+        summary: this.translateService.instant('common.error'),
         detail: this.translateService.instant('common.error'),
-        life: 5000 
+        life: 5000,
       });
     }
   }
 
   // Test method to force toast notification (for debugging)
   testToastNotification(): void {
-    this.messageService.add({ 
-      severity: 'warn', 
-      summary: 'Test Toast', 
+    this.messageService.add({
+      severity: 'warn',
+      summary: 'Test Toast',
       detail: 'This is a test toast notification',
-      life: 5000 
+      life: 5000,
     });
   }
 
@@ -1274,14 +1387,13 @@ export class CompanyWorkersComponent implements OnInit, AfterViewInit, OnDestroy
   testApiConnection(): void {
     // Test with a simple fetch
     fetch(`${environment.apiUrl}/worker-profiles`)
-      .then(response => {
+      .then((response) => {
         return response.json();
       })
-      .then(data => {
-      })
-      .catch(error => {
-       // console.error('Fetch error:', error);
-       // console.error('API connection failed!');
+      .then((data) => {})
+      .catch((error) => {
+        // console.error('Fetch error:', error);
+        // console.error('API connection failed!');
       });
   }
 
@@ -1290,29 +1402,29 @@ export class CompanyWorkersComponent implements OnInit, AfterViewInit, OnDestroy
     const img = event.target;
     const workerName = img.alt || 'Worker';
     const initials = this.getInitials(workerName);
-    
+
     // Create a data URI for a simple avatar with initials
     const canvas = document.createElement('canvas');
     canvas.width = 100;
     canvas.height = 100;
     const ctx = canvas.getContext('2d');
-    
+
     if (ctx) {
       // Background gradient
       const gradient = ctx.createLinearGradient(0, 0, 100, 100);
       gradient.addColorStop(0, '#C7A76E');
       gradient.addColorStop(1, '#B8965A');
-      
+
       ctx.fillStyle = gradient;
       ctx.fillRect(0, 0, 100, 100);
-      
+
       // Add initials
       ctx.fillStyle = 'white';
       ctx.font = 'bold 32px Arial, sans-serif';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
       ctx.fillText(initials, 50, 50);
-      
+
       // Set the canvas as the image source
       img.src = canvas.toDataURL();
     }
@@ -1351,11 +1463,11 @@ export class CompanyWorkersComponent implements OnInit, AfterViewInit, OnDestroy
 
   formatPhoneNumber(worker: WorkerProfile): string {
     if (!worker.phone_number) return '';
-    
+
     // Get country code and phone number
     const countryCode = worker.phone_country_code || '';
     const phoneNumber = worker.phone_number || '';
-    
+
     // Combine country code and phone number
     let fullNumber = '';
     if (countryCode) {
@@ -1365,10 +1477,10 @@ export class CompanyWorkersComponent implements OnInit, AfterViewInit, OnDestroy
     } else {
       fullNumber = phoneNumber;
     }
-    
+
     // Remove all non-digit characters except +
     const cleaned = fullNumber.replace(/[^\d+]/g, '');
-    
+
     // Format based on length (keeping + for international numbers)
     if (cleaned.startsWith('+') && cleaned.length >= 11) {
       // International format: +XX XXX XXX XXXX
@@ -1380,7 +1492,7 @@ export class CompanyWorkersComponent implements OnInit, AfterViewInit, OnDestroy
       // Local format: XXX-XXX-XXXX
       return cleaned.replace(/(\d{3})(\d{3})(\d{4})/, '$1-$2-$3');
     }
-    
+
     return fullNumber; // Return combined number if can't format
   }
 
@@ -1398,13 +1510,13 @@ export class CompanyWorkersComponent implements OnInit, AfterViewInit, OnDestroy
   // Update active filters
   updateActiveFilters(): void {
     const formValue = this.searchForm.value;
-    const filters: {key: string, label: string, value: any}[] = [];
+    const filters: { key: string; label: string; value: any }[] = [];
 
     if (formValue.skills) {
       filters.push({
         key: 'skills',
         label: this.translateService.instant('company_workers.filter_label_skills'),
-        value: formValue.skills
+        value: formValue.skills,
       });
     }
 
@@ -1412,7 +1524,7 @@ export class CompanyWorkersComponent implements OnInit, AfterViewInit, OnDestroy
       filters.push({
         key: 'location',
         label: this.translateService.instant('company_workers.filter_label_location'),
-        value: formValue.location
+        value: formValue.location,
       });
     }
 
@@ -1420,7 +1532,7 @@ export class CompanyWorkersComponent implements OnInit, AfterViewInit, OnDestroy
       filters.push({
         key: 'nationality',
         label: this.translateService.instant('company_workers.filter_label_nationality'),
-        value: formValue.nationality
+        value: formValue.nationality,
       });
     }
 
@@ -1428,7 +1540,7 @@ export class CompanyWorkersComponent implements OnInit, AfterViewInit, OnDestroy
       filters.push({
         key: 'profession',
         label: this.translateService.instant('company_workers.filter_label_profession'),
-        value: formValue.profession
+        value: formValue.profession,
       });
     }
 
@@ -1436,7 +1548,7 @@ export class CompanyWorkersComponent implements OnInit, AfterViewInit, OnDestroy
       filters.push({
         key: 'worker_type',
         label: this.translateService.instant('company_workers.filter_label_worker_type'),
-        value: formValue.worker_type
+        value: formValue.worker_type,
       });
     }
 
@@ -1446,7 +1558,7 @@ export class CompanyWorkersComponent implements OnInit, AfterViewInit, OnDestroy
       filters.push({
         key: 'experience',
         label: this.translateService.instant('company_workers.filter_label_experience'),
-        value: `${minExp}-${maxExp} ${this.translateService.instant('company_workers.worker_years')}`
+        value: `${minExp}-${maxExp} ${this.translateService.instant('company_workers.worker_years')}`,
       });
     }
 
@@ -1454,7 +1566,7 @@ export class CompanyWorkersComponent implements OnInit, AfterViewInit, OnDestroy
       filters.push({
         key: 'education',
         label: this.translateService.instant('company_workers.filter_label_education'),
-        value: formValue.education
+        value: formValue.education,
       });
     }
 
@@ -1470,8 +1582,16 @@ export class CompanyWorkersComponent implements OnInit, AfterViewInit, OnDestroy
   // Check if there are active filters
   hasActiveFilters(): boolean {
     const formValue = this.searchForm.value;
-    return !!(formValue.skills || formValue.location || formValue.nationality || 
-              formValue.profession || formValue.worker_type || formValue.min_experience || formValue.max_experience || 
-              formValue.education || formValue.category);
+    return !!(
+      formValue.skills ||
+      formValue.location ||
+      formValue.nationality ||
+      formValue.profession ||
+      formValue.worker_type ||
+      formValue.min_experience ||
+      formValue.max_experience ||
+      formValue.education ||
+      formValue.category
+    );
   }
 }

@@ -1852,14 +1852,16 @@ export const AR_TRANSLATIONS = {
       'قد تحتوي المنصة على روابط لمواقع أو خدمات الطرف الثالث. نحن لسنا مسؤولين عن ممارسات الخصوصية أو محتوى هؤلاء الأطراف الثالثة. نشجعك على مراجعة سياسات الخصوصية لأي مواقع تابعة لطرف ثالث تزورها.',
     section_13_text:
       'قد نقوم بتحديث هذه السياسة من وقت لآخر. سنقوم بإشعارك بأي تغييرات جوهرية عن طريق نشر السياسة المحدثة على هذه الصفحة وتحديث تاريخ "آخر تحديث" في الأعلى. ننصحك بمراجعة هذه السياسة بشكل دوري للبقاء على اطلاع حول كيفية حمايتنا لمعلوماتك.',
-    section_13_email: 'للاستفسارات المتعلقة بسياسة الخصوصية، يرجى الاتصال بنا على: info@amaniyajobs.com',
+    section_13_email:
+      'للاستفسارات المتعلقة بسياسة الخصوصية، يرجى الاتصال بنا على: info@amaniyajobs.com',
     section_14_text:
       'إذا كان لديك أي أسئلة أو مخاوف بشأن هذه السياسة أو ممارسات الخصوصية لدينا، يرجى الاتصال بنا على: info@amaniyajobs.com',
     section_15_text:
       'إذا كنت موجودًا في ولايات قضائية معينة (مثل الاتحاد الأوروبي)، فلديك الحق في تقديم شكوى إلى سلطة حماية البيانات المحلية الخاصة بك إذا كنت تعتقد أننا لم نعالج مخاوفك بشكل مرضٍ.',
     section_16_text:
       'إذا كنت باحثًا عن عمل، قد نشارك معلوماتك مع أصحاب العمل والمسؤولين عن التوظيف عندما تتقدم بطلب للحصول على وظيفة أو تجعل ملفك الشخصي قابلاً للبحث. يمكنك التحكم في من يمكنه عرض ملفك الشخصي من خلال إعدادات الخصوصية.',
-    section_16_email: 'للاستفسارات المتعلقة بخصوصية الباحثين عن عمل، يرجى الاتصال بنا على: info@amaniyajobs.com',
+    section_16_email:
+      'للاستفسارات المتعلقة بخصوصية الباحثين عن عمل، يرجى الاتصال بنا على: info@amaniyajobs.com',
     section_17_title: '17) أحكام خاصة لأصحاب العمل/المسؤولين عن التوظيف',
     contact_email: 'البريد الإلكتروني:',
     contact_support: 'بريد الدعم:',
@@ -2449,6 +2451,7 @@ export const AR_TRANSLATIONS = {
     hero_title_3: 'الاستثنائية',
     hero_subtitle: 'تواصل مع المحترفين المهرة الذين يجلبون الخبرة والتفاني لكل مشروع',
     search_placeholder: 'البحث عن العمال بالاسم، البلد، المهارات، المهنة...',
+    filter_search_placeholder: 'أدخل الكلمات المفتاحية للبحث...',
     search_skills_placeholder: 'البحث بمهارات محددة',
     search_location_placeholder: 'البحث بالبلد أو الموقع',
     filter_nationality: 'اختر الجنسية',
@@ -2506,6 +2509,8 @@ export const AR_TRANSLATIONS = {
     stat_specializations: 'التخصصات',
     stat_avg_experience: 'متوسط الخبرة (بالسنوات)',
     stat_countries: 'البلدان الممثلة',
+    search_placeholder: 'البحث بالاسم والمهارات والمهنة...',
+    filter_search_placeholder: 'أدخل الكلمات المفتاحية للبحث...',
   },
   professionals: {
     badge_text: 'المحترفون المهرة',
@@ -2517,6 +2522,8 @@ export const AR_TRANSLATIONS = {
     stat_specializations: 'التخصصات',
     stat_avg_experience: 'متوسط الخبرة (بالسنوات)',
     stat_countries: 'البلدان الممثلة',
+    search_placeholder: 'البحث بالاسم والمهارات والمهنة...',
+    filter_search_placeholder: 'أدخل الكلمات المفتاحية للبحث...',
   },
   unskilled_workers: {
     badge_text: 'العمال غير المهرة',
@@ -2528,6 +2535,8 @@ export const AR_TRANSLATIONS = {
     stat_specializations: 'التخصصات',
     stat_avg_experience: 'متوسط الخبرة (بالسنوات)',
     stat_countries: 'البلدان الممثلة',
+    search_placeholder: 'البحث بالاسم والمهارات والمهنة...',
+    filter_search_placeholder: 'أدخل الكلمات المفتاحية للبحث...',
   },
   view_worker_profile: {
     back_to_workers: 'العودة إلى العمال',
@@ -3153,7 +3162,8 @@ export const AR_TRANSLATIONS = {
     section_9_item_4: 'الاسترداد',
     section_9_email: 'يرجى التواصل معنا: 📧 info@amaniyajobs.com',
     section_10_title: '10) القانون الحاكم',
-    section_10_text: 'تخضع هذه السياسة لقوانين دولة الإمارات العربية المتحدة واللوائح المحلية ذات الصلة.',
+    section_10_text:
+      'تخضع هذه السياسة لقوانين دولة الإمارات العربية المتحدة واللوائح المحلية ذات الصلة.',
     section_11_title: '11) التواصل لدعم الفوترة',
     section_11_text: 'للاستفسارات المتعلقة بالدفع أو الاسترداد:',
     section_11_email: '📧 info@amaniyajobs.com',
@@ -3179,7 +3189,8 @@ export const AR_TRANSLATIONS = {
     section_1_item_3: 'أهم إنجازين لك',
     section_1_item_4: 'ما الذي ستضيفه للشركة',
     section_1_example_label: '✔ مثال قوي:',
-    section_1_example: 'HR Manager with 15+ years of experience, reduced hiring costs by AED 2M and led recruitment of 7,000+ employees.',
+    section_1_example:
+      'HR Manager with 15+ years of experience, reduced hiring costs by AED 2M and led recruitment of 7,000+ employees.',
     section_2_title: '🧩 ثانيًا: ركّز على الإنجازات وليس المهام',
     section_2_wrong: '❌ خطأ شائع:',
     section_2_wrong_item_1: 'مسؤول عن التوظيف',

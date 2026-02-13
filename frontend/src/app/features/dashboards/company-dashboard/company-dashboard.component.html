@@ -238,7 +238,7 @@
                     <div class="job-meta flex items-center gap-3">
                       <span
                         class="job-type bg-blue-100 text-blue-800 px-3 py-1 rounded-full text-sm font-medium"
-                        >{{ job.type }}</span
+                        >{{ getJobTypeLabel(job.type) }}</span
                       >
                       <span
                         class="job-status px-3 py-1 rounded-full text-sm font-medium"
@@ -248,7 +248,7 @@
                             : 'bg-gray-100 text-gray-800'
                         "
                       >
-                        {{ job.status }}
+                        {{ getJobStatusLabel(job.status) }}
                       </span>
                     </div>
                   </div>
@@ -325,7 +325,7 @@
                     <p class="application-date">
                       <i class="pi pi-calendar"></i>
                       {{ 'company_dashboard.recent_applications_applied' | translate }}
-                      {{ application.created_at | date : 'MMM d' }}
+                      {{ application.created_at | date: 'MMM d' }}
                     </p>
                   </div>
                   <div class="application-status">
@@ -407,32 +407,6 @@
                   </div>
                   <p-progressBar
                     [value]="applicationsProgress()"
-                    [showValue]="false"
-                    class="w-full"
-                  ></p-progressBar>
-                </div>
-                <div class="flex flex-col gap-2">
-                  <div class="flex justify-between items-center">
-                    <span class="text-sm font-semibold text-gray-600">{{
-                      'company_dashboard.hiring_funnel_interviews' | translate
-                    }}</span>
-                    <span class="text-lg font-bold text-gray-900">{{ interviews() }}</span>
-                  </div>
-                  <p-progressBar
-                    [value]="interviewsProgress()"
-                    [showValue]="false"
-                    class="w-full"
-                  ></p-progressBar>
-                </div>
-                <div class="flex flex-col gap-2">
-                  <div class="flex justify-between items-center">
-                    <span class="text-sm font-semibold text-gray-600">{{
-                      'company_dashboard.hiring_funnel_hires' | translate
-                    }}</span>
-                    <span class="text-lg font-bold text-gray-900">{{ hires() }}</span>
-                  </div>
-                  <p-progressBar
-                    [value]="hiresProgress()"
                     [showValue]="false"
                     class="w-full"
                   ></p-progressBar>
