@@ -18,6 +18,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Tymon\JWTAuth\Facades\JWTAuth;
+use App\Models\User;
 
 /**
  * Authentication Controller
@@ -97,6 +98,27 @@ class AuthController extends Controller
         } catch (\Exception $e) {
             return $this->serverError('Registration failed', $e->getMessage());
         }
+    }
+
+    /**
+     * Check if an email is available for registration (not already taken).
+     * Used for real-time validation on registration forms.
+     *
+     * @param Request $request expects query param: email
+     * @return JsonResponse { "data": { "available": true|false } }
+     */
+    public function checkEmail(Request $request): JsonResponse
+    {
+        $request->validate([
+            'email' => ['required', 'email'],
+        ]);
+
+        $email = $request->query('email');
+        $exists = User::where('email', $email)->exists();
+
+        return $this->success([
+            'available' => !$exists,
+        ]);
     }
 
     /**

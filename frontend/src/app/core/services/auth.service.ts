@@ -1,7 +1,7 @@
 import { Injectable, inject, signal, Injector, PLATFORM_ID } from '@angular/core';
 import { Router } from '@angular/router';
 import { isPlatformBrowser } from '@angular/common';
-import { Observable, tap, finalize, BehaviorSubject, throwError, of, timer, switchMap, catchError } from 'rxjs';
+import { Observable, tap, finalize, BehaviorSubject, throwError, of, timer, switchMap, catchError, map } from 'rxjs';
 import { ApiService } from './api.service';
 import { User, AuthResponse, LoginRequest, RegisterRequest, UserRole } from '../models';
 import { environment } from '../../../environments/environment';
@@ -111,7 +111,8 @@ export class AuthService {
           this.navigateToDashboard(response.data.user);
         }
         this.isLoading.set(false);
-      })
+      }),
+      finalize(() => this.isLoading.set(false))
     );
   }
 
@@ -129,7 +130,21 @@ export class AuthService {
           this.navigateToDashboard(response.data.user);
         }
         this.isLoading.set(false);
-      })
+      }),
+      finalize(() => this.isLoading.set(false))
+    );
+  }
+
+  /**
+   * Check if an email is available for registration (not already taken).
+   * Used for real-time validation on worker and company registration forms.
+   */
+  checkEmailAvailable(email: string): Observable<{ available: boolean }> {
+    if (!email || !email.includes('@')) {
+      return of({ available: true });
+    }
+    return this.apiService.get<{ available: boolean }>('/auth/check-email', { email }).pipe(
+      map(res => ({ available: (res as any)?.data?.available ?? true }))
     );
   }
 

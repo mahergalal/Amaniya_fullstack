@@ -202,6 +202,8 @@
                   formControlName="phoneCountryCode"
                   [options]="countryCodes"
                   placeholder="Code"
+                  [filter]="true"
+                  [filterPlaceholder]="'auth.step_by_step.phone_code_search' | translate"
                   styleClass="form-input phone-code-dropdown"
                 >
                 </p-dropdown>

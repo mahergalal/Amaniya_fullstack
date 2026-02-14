@@ -45,6 +45,10 @@ Route::prefix('auth')->group(function () {
         Route::post('forgot-password/request', [ForgotPasswordController::class, 'sendOtp'])->name('auth.forgot-password.request');
     });
     
+    Route::middleware('throttle:30,1')->group(function () {
+        Route::get('check-email', [AuthController::class, 'checkEmail'])->name('auth.check-email');
+    });
+
     Route::middleware('throttle:10,60')->group(function () {
         Route::post('register', [AuthController::class, 'register'])->name('auth.register');
         Route::post('register/multi-step', [AuthController::class, 'multiStepRegister'])->name('auth.multi-step-register');

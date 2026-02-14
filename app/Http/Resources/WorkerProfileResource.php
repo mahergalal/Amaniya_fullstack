@@ -282,9 +282,9 @@ class WorkerProfileResource extends JsonResource
     private function calculateProfileCompleteness(): int
     {
         $fields = [
-            // Personal Information
-            'first_name' => !empty($this->user?->first_name),
-            'last_name' => !empty($this->user?->last_name),
+            // Personal Information (check profile first, then user - profile is what we return)
+            'first_name' => !empty($this->first_name) || !empty($this->user?->first_name),
+            'last_name' => !empty($this->last_name) || !empty($this->user?->last_name),
             'birth_date' => !empty($this->birth_date),
             'country_of_residence' => !empty($this->country_of_residence),
             'gender' => !empty($this->gender),

@@ -21,15 +21,18 @@ import { WorkerProfile } from '../models';
  * 14. desired_work_type
  * 15. expected_salary
  * 16. skills
- * 17. cv_path
+ * 17. cv (cv_path, has_cv, or cv_url)
  */
 export function calculateProfileCompletionPercentage(profile: WorkerProfile | null): number {
   if (!profile) return 0;
 
+  const hasArray = (arr: unknown): boolean =>
+    Array.isArray(arr) && arr.length > 0;
+
   const fields: { [key: string]: boolean } = {
     // Personal Information (8 fields)
-    first_name: !!(profile.user?.first_name || profile.first_name),
-    last_name: !!(profile.user?.last_name || profile.last_name),
+    first_name: !!(profile.user?.first_name ?? profile.first_name),
+    last_name: !!(profile.user?.last_name ?? profile.last_name),
     birth_date: !!profile.birth_date,
     country_of_residence: !!profile.country_of_residence,
     gender: !!profile.gender,
@@ -38,21 +41,22 @@ export function calculateProfileCompletionPercentage(profile: WorkerProfile | nu
     worker_type: !!profile.worker_type,
 
     // Education (1 field)
-    education_records: !!(profile.education_records && profile.education_records.length > 0),
+    education_records: hasArray(profile.education_records),
 
     // Work Experience (1 field)
-    work_experiences: !!(profile.work_experiences && profile.work_experiences.length > 0),
+    work_experiences: hasArray(profile.work_experiences),
 
     // Job Preferences (5 fields)
     desired_professional_level: !!profile.desired_professional_level,
-    desired_job_titles: !!(profile.desired_job_titles && profile.desired_job_titles.length > 0),
-    desired_countries: !!(profile.desired_countries && profile.desired_countries.length > 0),
+    desired_job_titles: hasArray(profile.desired_job_titles),
+    desired_countries: hasArray(profile.desired_countries),
     desired_work_type: !!profile.desired_work_type,
     expected_salary: !!profile.expected_salary,
 
     // Skills and Additional Info (2 fields)
-    skills: !!(profile.skills && profile.skills.length > 0),
-    cv: !!(profile.cv_path || profile.has_cv),
+    skills: hasArray(profile.skills),
+    // CV: count as complete if any of path, flag, or URL is present (API may return only one)
+    cv: !!(profile.cv_path || profile.has_cv || profile.cv_url),
   };
 
   const completedFields = Object.values(fields).filter(Boolean).length;

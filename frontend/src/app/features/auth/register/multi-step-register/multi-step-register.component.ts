@@ -8,6 +8,7 @@ import {
   FormArray,
   AbstractControl,
   ValidationErrors,
+  AsyncValidatorFn,
 } from '@angular/forms';
 import { Router, RouterModule } from '@angular/router';
 import { CardModule } from 'primeng/card';
@@ -42,6 +43,8 @@ import { ActivatedRoute } from '@angular/router';
 import { environment } from '../../../../../environments/environment';
 import { MessageService } from 'primeng/api';
 import { EnumService } from '../../../../core/services/enum.service';
+import { Observable, of, Subscription } from 'rxjs';
+import { map, catchError, debounceTime, switchMap } from 'rxjs/operators';
 
 export interface EducationRecord {
   education_level: string;
@@ -152,6 +155,8 @@ export class MultiStepRegisterComponent implements OnInit, OnDestroy {
 
   // Store selected CV file to upload after registration
   private selectedCVFile: File | null = null;
+
+  private emailCheckSubscription: Subscription | null = null;
 
   // CV Parsing signals
   isParsingCV = signal(false);
@@ -1668,6 +1673,30 @@ export class MultiStepRegisterComponent implements OnInit, OnDestroy {
     });
   }
 
+  private setupEmailAvailabilityCheck(): void {
+    const emailControl = this.step1Form.get('email');
+    if (!emailControl) return;
+    this.emailCheckSubscription = emailControl.valueChanges.pipe(
+      debounceTime(400),
+      switchMap((email: string) => {
+        if (!email || !String(email).includes('@')) return of(null);
+        return this.authService.checkEmailAvailable(String(email).trim()).pipe(
+          map(res => (res.available ? null : { emailTaken: true })),
+          catchError(() => of(null))
+        );
+      })
+    ).subscribe(err => {
+      if (!emailControl) return;
+      if (err) {
+        emailControl.setErrors({ ...(emailControl.errors || {}), ...err });
+      } else {
+        const current = { ...(emailControl.errors || {}) };
+        delete current['emailTaken'];
+        emailControl.setErrors(Object.keys(current).length ? current : null);
+      }
+    });
+  }
+
   private initializeForms(): void {
     // Step 1: Basic Information
     this.step1Form = this.fb.group(
@@ -1704,6 +1733,8 @@ export class MultiStepRegisterComponent implements OnInit, OnDestroy {
         validators: (group: FormGroup) => this.passwordMatchValidator(group),
       }
     );
+
+    this.setupEmailAvailabilityCheck();
 
     // Step 2: Education
     this.step2Form = this.fb.group({
@@ -2059,14 +2090,20 @@ export class MultiStepRegisterComponent implements OnInit, OnDestroy {
         }
       },
       error: (error) => {
-        // console.error('Registration error:', error);
-
-        // Handle validation errors
         if (error.status === 422 && error.error?.errors) {
           const validationErrors = error.error.errors;
           const errorMessages: string[] = [];
 
-          // Format validation errors
+          const emailErrors = validationErrors['email'];
+          if (emailErrors && Array.isArray(emailErrors)) {
+            const emailControl = this.step1Form.get('email');
+            if (emailControl) {
+              emailControl.setErrors({ ...(emailControl.errors || {}), emailTaken: true });
+              emailControl.markAsTouched();
+            }
+            this.currentStep.set(1);
+          }
+
           Object.keys(validationErrors).forEach((field) => {
             const messages = validationErrors[field];
             if (Array.isArray(messages)) {
@@ -2081,7 +2118,6 @@ export class MultiStepRegisterComponent implements OnInit, OnDestroy {
             error.error?.message || error.message || 'Registration failed. Please try again.';
         }
 
-        // Scroll to top to show error
         window.scrollTo({ top: 0, behavior: 'smooth' });
       },
     });
@@ -2114,6 +2150,9 @@ export class MultiStepRegisterComponent implements OnInit, OnDestroy {
     }
     if (field?.hasError('email')) {
       return 'Please enter a valid email address';
+    }
+    if (field?.hasError('emailTaken')) {
+      return this.translateService.instant('auth.step_by_step.email_already_registered') || 'This email is already registered. Please sign in or use a different email.';
     }
     if (field?.hasError('minlength')) {
       const minLength = field.errors?.['minlength'].requiredLength;
@@ -2317,14 +2356,20 @@ export class MultiStepRegisterComponent implements OnInit, OnDestroy {
         });
       },
       error: (error) => {
-        // console.error('Registration error:', error);
-
-        // Handle validation errors
         if (error.status === 422 && error.error?.errors) {
           const validationErrors = error.error.errors;
           const errorMessages: string[] = [];
 
-          // Format validation errors
+          const emailErrors = validationErrors['email'];
+          if (emailErrors && Array.isArray(emailErrors)) {
+            const emailControl = this.step1Form.get('email');
+            if (emailControl) {
+              emailControl.setErrors({ ...(emailControl.errors || {}), emailTaken: true });
+              emailControl.markAsTouched();
+            }
+            this.currentStep.set(1);
+          }
+
           Object.keys(validationErrors).forEach((field) => {
             const messages = validationErrors[field];
             if (Array.isArray(messages)) {
@@ -2339,7 +2384,6 @@ export class MultiStepRegisterComponent implements OnInit, OnDestroy {
             error.error?.message || error.message || 'Registration failed. Please try again.';
         }
 
-        // Scroll to top to show error
         window.scrollTo({ top: 0, behavior: 'smooth' });
       },
     });
@@ -2412,7 +2456,7 @@ export class MultiStepRegisterComponent implements OnInit, OnDestroy {
   }
 
   ngOnDestroy(): void {
-    // Clean up blob URL when component is destroyed
+    this.emailCheckSubscription?.unsubscribe();
     if (this.imagePreviewUrl) {
       URL.revokeObjectURL(this.imagePreviewUrl);
     }

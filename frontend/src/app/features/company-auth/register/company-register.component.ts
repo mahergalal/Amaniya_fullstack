@@ -1,4 +1,4 @@
-import { Component, inject, computed, OnInit } from '@angular/core';
+import { Component, inject, computed, OnInit, OnDestroy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormBuilder, FormGroup, Validators, ReactiveFormsModule } from '@angular/forms';
 import { Router, RouterModule, ActivatedRoute } from '@angular/router';
@@ -14,6 +14,8 @@ import { AuthService } from '../../../core/services/auth.service';
 import { UserRole } from '../../../core/models';
 import { LanguageService, Language } from '../../../core/services/language.service';
 import { TranslationService } from '../../../core/services/translation.service';
+import { Subscription, of } from 'rxjs';
+import { debounceTime, switchMap, map, catchError } from 'rxjs/operators';
 
 @Component({
   selector: 'app-company-register',
@@ -34,7 +36,7 @@ import { TranslationService } from '../../../core/services/translation.service';
   templateUrl: './company-register.component.html',
   styleUrl: './company-register.component.scss'
 })
-export class CompanyRegisterComponent implements OnInit {
+export class CompanyRegisterComponent implements OnInit, OnDestroy {
   private fb = inject(FormBuilder);
   private authService = inject(AuthService);
   private router = inject(Router);
@@ -46,6 +48,7 @@ export class CompanyRegisterComponent implements OnInit {
   registerForm: FormGroup;
   isLoading = this.authService.isLoading;
   errorMessage: string = '';
+  private emailCheckSubscription: Subscription | null = null;
   
   // Language-aware routes
   loginRoute = computed(() => {
@@ -72,12 +75,40 @@ export class CompanyRegisterComponent implements OnInit {
 
   ngOnInit(): void {
     this.syncLanguage();
-    
-    // Subscribe to route changes to update language if needed
+    this.setupEmailAvailabilityCheck();
+
     this.route.paramMap.subscribe(params => {
       const langParam = params.get('lang');
       if (langParam && (langParam === 'en' || langParam === 'ar')) {
         this.syncLanguage(langParam as Language);
+      }
+    });
+  }
+
+  ngOnDestroy(): void {
+    this.emailCheckSubscription?.unsubscribe();
+  }
+
+  private setupEmailAvailabilityCheck(): void {
+    const emailControl = this.registerForm.get('email');
+    if (!emailControl) return;
+    this.emailCheckSubscription = emailControl.valueChanges.pipe(
+      debounceTime(400),
+      switchMap((email: string) => {
+        if (!email || !String(email).includes('@')) return of(null);
+        return this.authService.checkEmailAvailable(String(email).trim()).pipe(
+          map(res => (res.available ? null : { emailTaken: true })),
+          catchError(() => of(null))
+        );
+      })
+    ).subscribe(err => {
+      if (!emailControl) return;
+      if (err) {
+        emailControl.setErrors({ ...(emailControl.errors || {}), ...err });
+      } else {
+        const current = { ...(emailControl.errors || {}) };
+        delete current['emailTaken'];
+        emailControl.setErrors(Object.keys(current).length ? current : null);
       }
     });
   }
@@ -115,10 +146,21 @@ export class CompanyRegisterComponent implements OnInit {
         // Navigation is handled by authService
       },
       error: (error) => {
+        if (error.status === 422 && error.error?.errors?.email) {
+          const emailControl = this.registerForm.get('email');
+          if (emailControl) {
+            emailControl.setErrors({ ...(emailControl.errors || {}), emailTaken: true });
+            emailControl.markAsTouched();
+          }
+        }
+
         const httpError = error.error;
         const responseBody = httpError?.error;
-        
-        if (responseBody && responseBody.message) {
+        const validationErrors = error.error?.errors;
+
+        if (validationErrors?.email?.length) {
+          this.errorMessage = validationErrors.email[0];
+        } else if (responseBody?.message) {
           this.errorMessage = responseBody.message;
         } else {
           this.errorMessage = error.message || this.translateService.instant('company_auth.register.registration_failed') || 'Registration failed. Please try again.';
@@ -157,6 +199,9 @@ export class CompanyRegisterComponent implements OnInit {
     }
     if (field?.hasError('email')) {
       return this.translateService.instant('company_auth.register.email_invalid') || 'Please enter a valid email address';
+    }
+    if (field?.hasError('emailTaken')) {
+      return this.translateService.instant('company_auth.register.email_already_registered') || 'This email is already registered. Please sign in or use a different email.';
     }
     if (field?.hasError('minlength')) {
       const requiredLength = field.errors?.['minlength'].requiredLength;
