@@ -1348,19 +1348,21 @@ export const EN_TRANSLATIONS = {
   about: {
     title: 'About Amaniya',
     description_1:
-      'Amaniya is a leading job portal platform that connects talented professionals with their dream careers across the Middle East and North Africa region. We are committed to making the job search process simple, efficient, and rewarding for both job seekers and employers.',
+      'Amaniya Network and Website Services is a licensed digital platform established in Abu Dhabi, United Arab Emirates. The company specializes in website content publishing and online advertisement services.',
     description_2:
-      'Our platform leverages cutting-edge technology to match candidates with the right opportunities, ensuring that every connection made through Amaniya has the potential to transform careers and businesses.',
+      'Our platform provides a structured digital space where individuals can publish their professional profiles and CVs, and where businesses can post job advertisements and related announcements across various industries.',
     description_3:
-      'With thousands of active job listings and a growing network of employers, Amaniya has become the trusted partner for professionals seeking their next career move and companies looking to build exceptional teams.',
+      'Amaniya operates strictly as a technology and content platform. We do not provide recruitment services, manpower supply, employment mediation, visa processing, or candidate selection. The platform does not participate in hiring decisions and does not charge commissions for employment.',
     description_4:
-      'We believe that everyone deserves access to meaningful employment opportunities, and we are dedicated to breaking down barriers in the job market to make this vision a reality.',
-    vision: 'Our Vision',
+      'Our role is limited to facilitating digital visibility and information sharing between users. Any communication, agreement, or employment contract made between employers and candidates is solely their responsibility.',
+      description_5:
+      'We are committed to transparency, compliance, and ethical digital practices. Amaniya functions independently as a content and advertising platform and does not engage in direct employment activities.',
+      vision: 'Our Vision',
     vision_text:
       'To become the most trusted and innovative job portal in the MENA region, empowering millions of professionals to find their ideal careers while helping businesses discover exceptional talent.',
     mission: 'Our Mission',
     mission_text:
-      'To bridge the gap between talented professionals and forward-thinking employers by providing a seamless, transparent, and efficient platform that transforms how people connect with career opportunities.',
+      ' To simplify digital access to professional opportunities through structured, reliable, and innovative online solutions',
     why_unique_title: 'Why Amaniya is Unique',
     why_unique_features: {
       simple: 'Simple and user-friendly interface designed for ease of use',
