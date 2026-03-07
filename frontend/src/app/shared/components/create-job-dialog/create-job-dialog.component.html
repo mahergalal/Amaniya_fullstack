@@ -89,11 +89,12 @@
           <div class="location-details">
             <div class="detail-item">
               <label class="detail-label">{{ 'company_jobs.create_dialog.location' | translate }}</label>
-              <input 
-                pInputText 
+              <p-dropdown
                 formControlName="location"
+                [options]="jobLocationModes()"
                 [placeholder]="'company_jobs.create_dialog.location_placeholder' | translate"
-                class="detail-input">
+                styleClass="detail-dropdown">
+              </p-dropdown>
             </div>
           </div>
 

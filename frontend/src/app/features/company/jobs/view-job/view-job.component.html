@@ -174,12 +174,13 @@
                       'company_jobs.view_job.location' | translate
                     }}</label>
                     @if (isEditing()) {
-                    <input
-                      pInputText
+                    <p-dropdown
                       formControlName="location"
+                      [options]="jobLocationModes()"
                       [placeholder]="'company_jobs.update_dialog.location_placeholder' | translate"
-                      class="detail-input"
-                    />
+                      styleClass="detail-dropdown"
+                    >
+                    </p-dropdown>
                     } @else {
                     <div class="detail-value">{{ job()?.location }}</div>
                     }

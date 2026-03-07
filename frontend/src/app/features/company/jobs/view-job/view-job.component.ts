@@ -97,6 +97,12 @@ export class ViewJobComponent implements OnInit {
     { label: 'Closed', value: JobStatus.CLOSED }
   ]);
 
+  jobLocationModes = signal([
+    { label: 'Remote', value: 'Remote' },
+    { label: 'On-Site', value: 'On-Site' },
+    { label: 'Hybrid', value: 'Hybrid' }
+  ]);
+
   statusOptions = [
     { label: 'Applied', value: 'applied' },
     { label: 'Under Review', value: 'under_review' },
@@ -128,6 +134,21 @@ export class ViewJobComponent implements OnInit {
       { label: this.translateService.instant('company_jobs.job_statuses.active'), value: JobStatus.ACTIVE },
       { label: this.translateService.instant('company_jobs.job_statuses.inactive'), value: JobStatus.INACTIVE },
       { label: this.translateService.instant('company_jobs.job_statuses.closed'), value: JobStatus.CLOSED }
+    ]);
+
+    this.jobLocationModes.set([
+      {
+        label: this.translateService.instant('company_jobs.update_dialog.location_remote'),
+        value: this.translateService.instant('company_jobs.update_dialog.location_remote')
+      },
+      {
+        label: this.translateService.instant('company_jobs.update_dialog.location_onsite'),
+        value: this.translateService.instant('company_jobs.update_dialog.location_onsite')
+      },
+      {
+        label: this.translateService.instant('company_jobs.update_dialog.location_hybrid'),
+        value: this.translateService.instant('company_jobs.update_dialog.location_hybrid')
+      }
     ]);
   }
 
